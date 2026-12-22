@@ -8,9 +8,9 @@ public:
 	char unk_ed8[8];
 	int field_ee0;	// 0xee0
 	float field_ee4;	// 0xee4
-	float field_ee8;	// 0xee8
-	float field_eec;	// 0xeec
-	float field_ef0;	// 0xef0
+	int field_ee8;	// 0xee8
+	int field_eec;	// 0xeec
+	int field_ef0;	// 0xef0
 	int field_ef4;	// 0xef4
 	float field_ef8;	// 0xef8
 	int field_efc;	// 0xefc
@@ -30,22 +30,14 @@ public:
 	snd_element_t *field_f34;	// 0xf34
 	snd_element_t *field_f38;	// 0xf38
 	c_item_t *field_f3c;	// 0xf3c
-	char unk_f40[120];
-	int field_fb8;	// 0xfb8
-	int field_fbc;	// 0xfbc
-	int field_fc0;	// 0xfc0
-	int field_fc4;	// 0xfc4
-	int field_fc8;	// 0xfc8
-	int field_fcc;	// 0xfcc
+	vec3_t flash_vertices[6];	// 0xf40
+	vec2_t flash_uv[6];	// 0xf88
+	unsigned int flash_colors[6];	// 0xfb8
 	bool field_fd0;	// 0xfd0
 	float field_fd4;	// 0xfd4
 	float field_fd8;	// 0xfd8
-	float field_fdc;	// 0xfdc
-	float field_fe0;	// 0xfe0
-	float field_fe4;	// 0xfe4
-	float field_fe8;	// 0xfe8
-	float field_fec;	// 0xfec
-	float field_ff0;	// 0xff0
+	vec3_t field_fdc;	// 0xfdc
+	vec3_t field_fe8;	// 0xfe8
 	int field_ff4;	// 0xff4
 	int field_ff8;	// 0xff8
 	int field_ffc;	// 0xffc

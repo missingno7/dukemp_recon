@@ -11,12 +11,19 @@ public:
 	bool field_a18;	// 0xa18
 	char unk_a19[23];
 	float field_a30;	// 0xa30
-	char unk_a34[284];
+	char unk_a34[120];
+	vec3_t vertices[6];	// 0xaac
+	vec2_t texcoords[6];	// 0xaf4
+	unsigned long colors[6];	// 0xb24
+	c_item_t *field_b3c;	// 0xb3c
+	char unk_b40[12];
+	float field_b4c;	// 0xb4c
 	float field_b50;	// 0xb50
 	float field_b54;	// 0xb54
 	float field_b58;	// 0xb58
 	float field_b5c;	// 0xb5c
-	char unk_b60[16];
+	int field_b60;	// 0xb60
+	char unk_b64[12];
 	float field_b70;	// 0xb70
 	bool field_b74;	// 0xb74
 	char unk_b75[6619];

@@ -2,24 +2,25 @@
 #ifndef GAME_CLASS_128F48_H
 #define GAME_CLASS_128F48_H
 #include "game/gen/class_12c288.h"
+#include "game/gen/particles_e.h"
 
 extern const char *classname_monst_gloppoid1;
 extern const char *classname_monst_gloppoid2;
 
 class class_128f48 : public class_12c288 {	// size 0xf14
 public:
-	char unk_ef0[4];
+	float field_ef0;	// 0xef0
 	float field_ef4;	// 0xef4
 	float field_ef8;	// 0xef8
 	float field_efc;	// 0xefc
-	char unk_f00[1];
+	bool field_f00;	// 0xf00
 	bool field_f01;	// 0xf01
 	bool field_f02;	// 0xf02
 	bool field_f03;	// 0xf03
 	bool field_f04;	// 0xf04
 	snd_element_t *field_f08;	// 0xf08
 	snd_element_t *field_f0c;	// 0xf0c
-	entity_t *field_f10;	// 0xf10
+	particles_e *field_f10;	// 0xf10
 	class_128f48();
 	virtual ~class_128f48();
 	virtual void c_handler();

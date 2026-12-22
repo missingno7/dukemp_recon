@@ -2,6 +2,9 @@
 #ifndef GAME_CLASS_129970_H
 #define GAME_CLASS_129970_H
 #include "game/gen/class_12c288.h"
+#include "game/gen/free_light_e.h"
+#include "game/gen/lens_flare_e.h"
+#include "game/gen/particles_e.h"
 
 extern const char *classname_actor_debris;
 extern const char *classname_actor_explo;
@@ -13,9 +16,9 @@ public:
 	snd_element_t *field_ef8;	// 0xef8
 	snd_element_t *field_efc;	// 0xefc
 	float field_f00;	// 0xf00
-	char unk_f04[4];
+	float field_f04;	// 0xf04
 	float field_f08;	// 0xf08
-	entity_t *field_f0c;	// 0xf0c
+	free_light_e *field_f0c;	// 0xf0c
 	int field_f10;	// 0xf10
 	int field_f14;	// 0xf14
 	int field_f18;	// 0xf18
@@ -26,11 +29,11 @@ public:
 	int field_f34;	// 0xf34
 	float field_f38;	// 0xf38
 	int field_f3c;	// 0xf3c
-	entity_t *field_f40;	// 0xf40
+	particles_e *field_f40;	// 0xf40
 	int field_f44;	// 0xf44
-	entity_t *field_f48;	// 0xf48
+	lens_flare_e *field_f48;	// 0xf48
 	short field_f4c;	// 0xf4c
-	char unk_f4e[1];
+	bool field_f4e;	// 0xf4e
 	bool field_f4f;	// 0xf4f
 	bool field_f50;	// 0xf50
 	bool field_f51;	// 0xf51

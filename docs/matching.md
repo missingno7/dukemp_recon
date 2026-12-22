@@ -33,3 +33,4 @@ inside data (vtable slots, record members) need the same proof as targets in cod
 
 Files: units in `config/units*.json`, names in `config/symbols*.json` (one suffix per writer so that parallel lanes never share a file), accepted set in `config/accepted.json`
 (only `verify.py --accept` writes it, only the integrator runs it).
+- Better names for accepted functions: list `at`, `old`, `new` and `why` in `config/renames.json`. The gate allows it only for names we invented, and only while the function is STRICT at the same address and size.

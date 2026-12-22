@@ -131,6 +131,18 @@ def a18():
     lost = verify.lost_from({'m:0x1': {'name': '?right@@YAXXZ', 'size': 8, 'unit': 'a'}}, {'m:0x1': {'?wrong@@YAXXZ': 8}}); return [('STRICT' if not lost else 'REJECTED', 'accepted.json entry', f'lost={lost}')]
 
 
+QN = '?invert@quat_t@@QAEAAV1@XZ'
+def rn(old, new, names, why='test'): a, bad = verify.renamed({'p3shared:0x1': {'name': old, 'size': 8, 'unit': 'a'}}, {'p3shared:0x1': names}, [{'at': 'p3shared:0x1', 'old': old, 'new': new, 'why': why}]); return [('REJECTED' if bad or verify.lost_from(a, {'p3shared:0x1': names}) else 'STRICT', new, str(bad))]
+@attack('rename (positive control)', 'a name of ours becomes a better one of ours')
+def r0(): return [(s if s != 'STRICT' else 'STRICT (control)', n, w) for s, n, w in rn('?sub_1@@YAXXZ', '?update@@YAXXZ', {'?update@@YAXXZ': 8})]
+@attack('rename: original name replaced', 'an exported function gets another name')
+def r1(): return rn(QN, '?other@@YAXXZ', {'?other@@YAXXZ': 8})
+@attack('rename: function no longer matches', 'the new name is not strict at that address')
+def r2(): return rn('?sub_1@@YAXXZ', '?update@@YAXXZ', {})
+@attack('rename: other size', 'strict, but with fewer bytes than accepted')
+def r3(): return rn('?sub_1@@YAXXZ', '?update@@YAXXZ', {'?update@@YAXXZ': 4})
+
+
 # --- synthetic oracle: compiled and linked here with the pinned toolchain ---------------------------------------------------
 FL = DLL + ['-GX']
 def synth(change, *parts, bind=()):

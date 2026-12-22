@@ -2144,7 +2144,7 @@
   },
   {
    "module": "duke_base",
-   "src": "src/duke_base/unknown/c7630.cpp",
+   "src": "src/duke_base/particle_system.cpp",
    "flags": [
     "-GX"
    ]

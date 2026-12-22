@@ -115,6 +115,7 @@
 "??0psm_info_t@@QAE@XZ": {"rva": "0x1d30", "evidence": "STRONG: locks the dll and sets refs = 1; called by psm_alloc_info on its allocation"}
 },
 "ds8": {
+"?parse_wav@ds8_device_t@@QAE_NPAXPAPAUtWAVEFORMATEX@@PAPAXPAH@Z": {"rva": "0x33f0", "evidence": "STRONG: called at 0x232f in 0x2220; member called on this"},
 "??_7ds8_proc_t@@6B@": {"rva": "0x713c", "evidence": "STRONG: only vtable whose constructor calls dlguard_proc_t::dlguard_proc_t; stored in 0x18e0"},
 "??_7ds8_device_t@@6B@": {"rva": "0x7150", "evidence": "STRONG: only vtable whose constructor calls snd_device_t::snd_device_t; stored in 0x1930"},
 "??_Gds8_proc_t@@UAEPAXI@Z": {"rva": "0x1900", "evidence": "STRONG: slot 0 of 0x713c"},

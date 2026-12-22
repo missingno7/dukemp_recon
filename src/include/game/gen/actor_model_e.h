@@ -22,7 +22,7 @@ public:
 	char *att_skin;	// 0xadc
 	int att_skin_count;	// 0xae0
 	skmod_model_t *field_ae4;	// 0xae4
-	int field_ae8;	// 0xae8
+	skmod_model_t **field_ae8;	// 0xae8
 	int field_aec;	// 0xaec
 	bool field_af0;	// 0xaf0
 	bool field_af1;	// 0xaf1

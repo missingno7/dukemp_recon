@@ -4,6 +4,56 @@
 #include "game/gen/class_137378.h"
 
 class actor_player_e;
+class particles_e;
+
+// One voice of a monster. Names are ours.
+struct monst_sound_t {	// size 0x24
+	snd_element_t *sound;	// 0x0
+	int flags;	// 0x4, for snd_new
+	float field_8;	// 0x8
+	int field_c;	// 0xc
+	int field_10;	// 0x10
+	float min_delay;	// 0x14
+	float max_delay;	// 0x18
+	float delay;	// 0x1c
+	bool random;	// 0x20
+	void set_delay(float min, float max)
+	{
+		random = true;
+		min_delay = min;
+		max_delay = max;
+		delay = (rand() % (int)(max * 100.0f)) * 0.01f + min_delay;
+	}
+	void set(const char *name, entity_proc_t *server)
+	{
+		if (sound) {
+			snd_delete(sound);
+			sound = 0;
+		}
+		flags = 1;
+		if (strlen(name))
+			sound = snd_new(name, flags, server);
+		else
+			sound = 0;
+		if (sound && (flags & 1))
+			snd_distances(sound, 400.0f, 2000.0f);
+	}
+};
+
+class particle_system_t;
+
+// State of a dissolving monster. Names are ours.
+struct monst_dissolve_t {
+	float time;	// 0x0
+	char unk_4[12];
+	particle_system_t *particles;	// 0x10
+	char unk_14[4];
+	float radius;	// 0x18
+	float spark_delay;	// 0x1c
+	float smoke_delay;	// 0x20
+	bool field_24;	// 0x24
+	bool active;	// 0x25
+};
 class monst_talker_mgr_e;
 extern const char *classname_actor_gibs;
 
@@ -78,12 +128,18 @@ public:
 	char unk_dc8[4];
 	int field_dcc;	// 0xdcc
 	char unk_dd0[4];
-	int field_dd4;	// 0xdd4
+	monst_dissolve_t *dissolve;	// 0xdd4
 	float field_dd8;	// 0xdd8
 	int field_ddc;	// 0xddc
 	float field_de0;	// 0xde0
 	int field_de4;	// 0xde4
-	char unk_de8[236];
+	monst_sound_t idle_sound;	// 0xde8
+	monst_sound_t notice_sound;	// 0xe0c
+	monst_sound_t field_e30;	// 0xe30
+	monst_sound_t field_e54;	// 0xe54
+	monst_sound_t pain_sound;	// 0xe78
+	monst_sound_t death_sound;	// 0xe9c
+	char unk_ec0[20];
 	monst_talker_mgr_e *field_ed4;	// 0xed4
 	class_12b838();
 	virtual ~class_12b838();
@@ -193,6 +249,8 @@ public:
 	void sub_34e30();
 	void sub_34e70(const vec3_t *a1);
 	void sub_34f60();
+	void sub_35120(int count, vec3_t position);
+	vec3_t sub_cc040(float scale);
 	static evalue_def_t evd_rotation, evd_always_awake, evd_specify_path, evd_path_type, evd_spawnscript, evd_path_point;
 	static evalue_def_t *last_evalue_def() { return &evd_path_point; }
 };

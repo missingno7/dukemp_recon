@@ -5,17 +5,33 @@
 
 extern const char *classname_actor_camera;
 
+// Moves the camera for a while; name ours.
+struct camera_shot_t {	// size 0x60
+	vec3_t position;	// 0x0
+	vec3_t rotation;	// 0xc
+	int field_18;	// 0x18
+	int field_1c;	// 0x1c
+	int field_20;	// 0x20
+	float duration;	// 0x24
+	bool field_28;	// 0x28
+	vec3_t velocity;	// 0x2c
+	vec3_t rotation_velocity;	// 0x38
+	vec3_t impulse;	// 0x44
+	vec3_t rotation_impulse;	// 0x50
+	float start;	// 0x5c
+};
+
 class actor_camera_e : public class_137000 {	// size 0xb94
 public:
-	char unk_a64[200];
+	camera_shot_t field_a64;	// 0xa64
+	camera_shot_t field_ac4;	// 0xac4
+	int field_b24;	// 0xb24
+	int field_b28;	// 0xb28
 	bool field_b2c;	// 0xb2c
 	char unk_b2d[7];
 	int field_b34;	// 0xb34
 	char unk_b38[4];
-	int field_b3c;	// 0xb3c
-	int field_b40;	// 0xb40
-	char unk_b44[8];
-	int field_b4c;	// 0xb4c
+	vptrlist_t field_b3c;	// 0xb3c, of camera_shot_t
 	bmem_manager field_b50;	// 0xb50
 	char unk_b64[48];
 	actor_camera_e();

@@ -96,3 +96,62 @@ void particles_e::system()
 {
 	entity_t::system();
 }
+
+// Lines of the editor: one command takes the next vertices of v. The macros are ours.
+#define ADD_COMMAND(t, vertex_count, c) \
+	commands[n].type = t; \
+	commands[n].offset = nv; \
+	commands[n].count = vertex_count; \
+	commands[n].color = c; \
+	nv += vertex_count; \
+	n++;
+
+#define ADD_LINE(p0, p1, c) \
+	v[nv] = p0; \
+	v[nv + 1] = p1; \
+	ADD_COMMAND(DTE_LINE, 2, c)
+
+#define ADD_FACE(p0, p1, p2, p3, c) \
+	v[nv] = p0; \
+	v[nv + 1] = p1; \
+	v[nv + 2] = p2; \
+	v[nv + 3] = p3; \
+	v[nv + 4] = p0; \
+	ADD_COMMAND(DTE_LINE_STRIP, 5, c)
+
+// Two faces and the four edges between them
+#define ADD_BOX(p, c) \
+	ADD_FACE(p[0], p[1], p[3], p[2], c) \
+	ADD_FACE(p[4], p[5], p[7], p[6], c) \
+	ADD_LINE(p[0], p[4], c) \
+	ADD_LINE(p[1], p[5], c) \
+	ADD_LINE(p[3], p[7], c) \
+	ADD_LINE(p[2], p[6], c)
+
+// Editor: the bounds of the particles (blue) and the box of the emitter
+int particles_e::edit_draw(edit_draw_command_t *commands, vec3_t *v, edit_draw_state_t state, const vec3_t &)
+{
+	int n = 0;
+	int nv = 0;
+	bbox_t box;
+	matrix_t matrix;
+	matrix.unify();
+	matrix.translate(mass.r_position);
+	if (state == DSE_SELECTED || state == DSE_GHOST) {
+		if (bounds.length_squared() > 0.001f) {
+			box.set(-bounds[0], -bounds[1], -bounds[2], bounds[0], bounds[1], bounds[2]);
+			box.expand();
+			box.transform(&matrix);
+			ADD_BOX(box.transformed, 0xff)
+		}
+	}
+	if (state == DSE_SELECTED || state == DSE_GHOST) {
+		if (mass.dimensions.length_squared() > 0.001) {
+			box.set(-mass.dimensions[0], -mass.dimensions[1], -mass.dimensions[2], mass.dimensions[0], mass.dimensions[1], mass.dimensions[2]);
+			box.expand();
+			box.transform(&matrix);
+			ADD_BOX(box.transformed, 0)
+		}
+	}
+	return n;
+}

@@ -1,0 +1,8 @@
+[
+ {
+  "at": "duke_base:0xc7630",
+  "old": "?sub_c7630@class_c7630@@QAE_NXZ",
+  "new": "?sub_c7630@particle_system_t@@QAE_NXZ",
+  "why": "class identified: called with sub_c6470 on the same object"
+ }
+]

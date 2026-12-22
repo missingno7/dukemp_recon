@@ -3,8 +3,85 @@
 #include "p3/if_ci.h"
 #include "game/gen/game_module_t.h"
 
+extern const char *classname_monst_gatoroid1;
+extern const char *classname_monst_gatoroid3;
+extern const char *classname_monst_gatoroidB;
+
 class_1284e8::~class_1284e8()
 {
+}
+
+void class_1284e8::init()
+{
+	class_12b838::init();
+	field_ee8 = 0;
+	field_eec = 0;
+	field_ef0 = 0;
+	field_ee0 &= ~0xe3;
+	field_b7c |= 0x400000;
+	field_f2c = snd_new("sounds/e02/monst/gatoroid_fire.ogg", 1, server);
+	if (field_f2c)
+		snd_distances(field_f2c, 1000.0f, 3000.0f);
+	field_f34 = snd_new("sounds/e02/monst/gatoroid_kick_prep.ogg", 1, server);
+	if (field_f34)
+		snd_distances(field_f2c, 1000.0f, 3000.0f);
+	field_f38 = snd_new("sounds/e02/monst/gatoroid_kick.ogg", 1, server);
+	if (field_f38)
+		snd_distances(field_f2c, 1000.0f, 3000.0f);
+	pain_sound.set("sounds/e02/monst/gatoroid_pain.ogg", server);
+	pain_sound.field_10 = 1;
+	pain_sound.field_8 = 1.0f;
+	idle_sound.set("sounds/e02/monst/gatoroid_idle.ogg", server);
+	idle_sound.set_delay(6.0f, 14.0f);
+	death_sound.set("sounds/e02/monst/gatoroid_death.ogg", server);
+	death_sound.field_10 = 2;
+	notice_sound.set("sounds/e02/monst/gatoroid_notice.ogg", server);
+	notice_sound.field_10 = 10000;
+	notice_sound.field_8 = 1.0f;
+
+	if (field_ae4 && field_aec > 0) {
+		skmod_set_part_visible_by_name(field_ae8[0], "hat", false);
+		skmod_set_part_visible_by_name(field_ae8[0], "cuffs", false);
+		skmod_set_part_visible_by_name(field_ae8[0], "loincloth", false);
+		skmod_set_part_visible_by_name(field_ae8[0], "sword", false);
+		skmod_set_part_visible_by_name(field_ae8[0], "armor", false);
+		if (get_classname() != classname_monst_gatoroid1) {
+			skmod_set_part_visible_by_name(field_ae8[0], "hat", true);
+			if (get_classname() == classname_monst_gatoroid3 || get_classname() == classname_monst_gatoroidB) {
+				skmod_set_part_visible_by_name(field_ae8[0], "sword", true);
+				skmod_set_part_visible_by_name(field_ae8[0], "armor", true);
+			}
+		}
+	}
+
+	// muzzle flash: a quad of two triangles
+	field_f3c = mm_precache("shaders/effects/pigcop_weapon_flash.shd");
+	flash_uv[0].set(0.0f, 0.0f);
+	flash_uv[1].set(1.0f, 0.0f);
+	flash_uv[2].set(0.0f, 1.0f);
+	flash_uv[3].set(1.0f, 0.0f);
+	flash_uv[4].set(1.0f, 1.0f);
+	flash_uv[5].set(0.0f, 1.0f);
+	flash_colors[0] = 0xffffffff;
+	flash_colors[1] = 0xffffffff;
+	flash_colors[2] = 0xffffffff;
+	flash_colors[3] = 0xffffffff;
+	flash_colors[4] = 0xffffffff;
+	flash_colors[5] = 0xffffffff;
+	flash_vertices[0].set(0.0f, 7.0f, -7.0f);
+	flash_vertices[1].set(0.0f, 7.0f, 7.0f);
+	flash_vertices[2].set(0.0f, -7.0f, -7.0f);
+	flash_vertices[3].set(0.0f, 7.0f, 7.0f);
+	flash_vertices[4].set(0.0f, -7.0f, 7.0f);
+	flash_vertices[5].set(0.0f, -7.0f, -7.0f);
+
+	field_fdc.set(10.0f, 13.48f, 40.0f);
+	field_fdc *= field_c08;
+	field_fe8.set(-13.0f, 13.48f, 18.0f);
+	field_fe8 *= field_c08;
+	field_ee0 |= 8;
+	field_efc = 0;
+	field_f00 = 0;
 }
 
 void class_1284e8::destroy()

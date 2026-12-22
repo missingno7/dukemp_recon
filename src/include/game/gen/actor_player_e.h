@@ -32,7 +32,11 @@ public:
 	int field_e60;	// 0xe60
 	int field_e64;	// 0xe64
 	int field_e68;	// 0xe68
-	char unk_e6c[108];
+	char unk_e6c[76];
+	vptrlist_t *field_eb8;	// 0xeb8
+	int field_ebc;	// 0xebc
+	bool field_ec0;	// 0xec0
+	char unk_ec1[23];
 	bool field_ed8;	// 0xed8
 	char unk_ed9[579];
 	int field_111c;	// 0x111c

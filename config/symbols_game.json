@@ -13132,6 +13132,10 @@
 "evidence": "direct call target in the original, name ours; called from 0x29b40",
 "rva": "0x2ac10"
 },
+"?sub_2cd0@boss_mechnukem_head_e@@QAEXH@Z": {
+"evidence": "STRONG: called at 0x268d in 0x2330; member called on this",
+"rva": "0x2cd0"
+},
 "?sub_2ea30@class_12b838@@QAEXHH@Z": {
 "evidence": "direct call target in the original, name ours; called from 0x1ae10 0x1eef0 0x210f0 0x22850",
 "rva": "0x2ea30"
@@ -13188,6 +13192,26 @@
 "evidence": "direct call target in the original, name ours; called from 0x3a990",
 "rva": "0x3a9c0"
 },
+"?sub_3e440@actor_proj_glopp_e@@QAEXXZ": {
+"evidence": "STRONG: called at 0x3e7aa in 0x3e790; member called on this",
+"rva": "0x3e440"
+},
+"?sub_3e990@actor_proj_glopp_e@@QAEXXZ": {
+"evidence": "STRONG: called at 0x3e816 in 0x3e790; member called on this",
+"rva": "0x3e990"
+},
+"?sub_3e9f0@actor_proj_glopp_e@@QAEXXZ": {
+"evidence": "STRONG: called at 0x3e8cf in 0x3e790; member called on this",
+"rva": "0x3e9f0"
+},
+"?sub_3f7d0@actor_proj_glopp_e@@QAEXXZ": {
+"evidence": "STRONG: called at 0x3e8d8 in 0x3e790; member called on this",
+"rva": "0x3f7d0"
+},
+"?sub_3fbd0@actor_proj_glopp_e@@QAEMPBX@Z": {
+"evidence": "STRONG: called at 0x3e913 in 0x3e790; member called on this",
+"rva": "0x3fbd0"
+},
 "?sub_48a40@actor_proj_laser_bolt_e@@QAEXXZ": {
 "evidence": "direct call target in the original, name ours; called from 0x47f10",
 "rva": "0x48a40"
@@ -13207,6 +13231,10 @@
 "?sub_4b220@actor_proj_pbomb_e@@QAEXXZ": {
 "evidence": "direct call target in the original, name ours; called from 0x4aa60 0x4fe90",
 "rva": "0x4b220"
+},
+"?sub_4bf0@boss_mechnukem_head_e@@QAE?AVvec3_t@@XZ": {
+"evidence": "STRONG: called at 0x2da9 in 0x2cd0; member called on this, returns through a hidden pointer",
+"rva": "0x4bf0"
 },
 "?sub_4de20@actor_proj_plasma_e@@QAEXXZ": {
 "evidence": "name ours; called by actor_proj_plasma_e::c_handler 0x4ced0 at 0x4cf2b with the same this",
@@ -13392,9 +13420,17 @@
 "evidence": "direct call target in the original, name ours; called from 0x60800 0x60cf0 0x60ea0",
 "rva": "0x60c30"
 },
+"?sub_6460@boss_mechnukem_head_e@@QAEXXZ": {
+"evidence": "STRONG: called at 0x2b48 in 0x2a10; member called on this",
+"rva": "0x6460"
+},
 "?sub_64c0@boss_mechnukem_head_e@@QAEXPAVarea_damage_e@@_N@Z": {
 "evidence": "direct call target in the original, name ours; called from 0x923f0",
 "rva": "0x64c0"
+},
+"?sub_64f0@boss_mechnukem_head_e@@QAEXHH_N@Z": {
+"evidence": "STRONG: called at 0x2a22 in 0x2a10; member called on this",
+"rva": "0x64f0"
 },
 "?sub_655b0@actor_debris_e@@QAEXPBD@Z": {
 "evidence": "direct call target in the original, name ours; called from 0x19e90 0x226d0 0x232b0 0x2b280",
@@ -13672,9 +13708,61 @@
 "evidence": "direct call target in the original, name ours; called from 0xc2c20",
 "rva": "0xc2c40"
 },
-"?sub_c7630@class_c7630@@QAE_NXZ": {
-"evidence": "name ours; called by 0x3c2e0, 0x3d300, 0x6b320, 0xcbcc0, 0xcb630, 0x650f0",
+"?sub_c6470@particle_system_t@@QAEXPAVentity_proc_t@@@Z": {
+"evidence": "STRONG: called at 0x196d7 in 0x19640; member called on the object at +0xd74",
+"rva": "0xc6470"
+},
+"?sub_c6710@particle_system_t@@QAEXPAUpsys_particle_t@@@Z": {
+"evidence": "STRONG: called at 0xc6abf in 0xc6a60; member called on this of 0xc6a60",
+"rva": "0xc6710"
+},
+"?sub_c6750@particle_system_t@@QAEXPAUpsys_particle_t@@@Z": {
+"evidence": "STRONG: called at 0xc6b19 in 0xc6a60; member called on this of 0xc6a60",
+"rva": "0xc6750"
+},
+"?sub_c6970@particle_system_t@@QAEXPAUpsys_particle_t@@@Z": {
+"evidence": "STRONG: called at 0xc6aea in 0xc6a60; member called on this of 0xc6a60",
+"rva": "0xc6970"
+},
+"?sub_c6a60@particle_system_t@@QAEXXZ": {
+"evidence": "STRONG: called at 0xc648a in 0xc6470; member called on this of 0xc6470",
+"rva": "0xc6a60"
+},
+"?sub_c6d40@particle_system_t@@QAEXPAVvec3_t@@@Z": {
+"evidence": "STRONG: called at 0xc6b2a in 0xc6a60; member called on this of 0xc6a60",
+"rva": "0xc6d40"
+},
+"?sub_c6d90@particle_system_t@@QAEXPAUpsys_particle_t@@@Z": {
+"evidence": "STRONG: called at 0xc6b42 in 0xc6a60; member called on this of 0xc6a60",
+"rva": "0xc6d90"
+},
+"?sub_c6e70@particle_system_t@@QAEXPAUpsys_particle_t@@@Z": {
+"evidence": "STRONG: called at 0xc6b4c in 0xc6a60; member called on this of 0xc6a60",
+"rva": "0xc6e70"
+},
+"?sub_c7110@particle_system_t@@QAEXPAUpsys_particle_t@@@Z": {
+"evidence": "STRONG: called at 0xc6b56 in 0xc6a60; member called on this of 0xc6a60",
+"rva": "0xc7110"
+},
+"?sub_c71f0@particle_system_t@@QAEXPAUpsys_particle_t@@@Z": {
+"evidence": "STRONG: called at 0xc6b60 in 0xc6a60; member called on this of 0xc6a60",
+"rva": "0xc71f0"
+},
+"?sub_c75f0@particle_system_t@@QAEXABVvec3_t@@@Z": {
+"evidence": "STRONG: called at 0xc6bd2 in 0xc6a60; member called on this of 0xc6a60",
+"rva": "0xc75f0"
+},
+"?sub_c7630@particle_system_t@@QAE_NXZ": {
+"evidence": "name ours; 0x3c2e0 calls it and particle_system_t::sub_c6470 on the same object at +0xc88",
 "rva": "0xc7630"
+},
+"?sub_c76a0@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z": {
+"evidence": "STRONG: called at 0xc7688 in 0xc7650; member called on this",
+"rva": "0xc76a0"
+},
+"?sub_c91d0@switched_effect_t@@QAEXXZ": {
+"evidence": "STRONG: called at 0x2a83 in 0x2a10; member called on the object at +0xf34",
+"rva": "0xc91d0"
 },
 "?sub_c9550@trail_t@@QAEXPAVentity_proc_t@@@Z": {
 "evidence": "name ours; called by 0x1a890 at 0x1aab1 with an element of the array at 0xf0c",
@@ -13736,6 +13824,10 @@
 "evidence": "direct call target in the original, name ours; called from 0xd2160 0xd6020 0xe8030",
 "rva": "0xe7f40"
 },
+"?sub_e7f40@game_module_t@@QAEMXZ": {
+"evidence": "STRONG: called at 0x216aa in 0x212c0; the caller loads ecx with game_module",
+"rva": "0xe7f40"
+},
 "?sub_e8030@game_module_t@@QAEHXZ": {
 "evidence": "direct call target in the original, name ours; called from 0xf4f0",
 "rva": "0xe8030"
@@ -13748,8 +13840,8 @@
 "evidence": "direct call target in the original, name ours; called from 0xce900",
 "rva": "0xe8f90"
 },
-"?sub_e9120@game_module_t@@QAEPAVentity_t@@PAVvprocess_t@@PBDH@Z": {
-"evidence": "direct call target in the original, name ours; called from 0x13e0 0x19e90 0x1e880 0x226d0",
+"?sub_e9120@game_module_t@@QAEPAVentity_t@@PAVvprocess_t@@PBD1@Z": {
+"evidence": "STRONG: called at 0x14b3 in 0x13e0; same function as the older binding with an int as third parameter; it is a name (string literals passed)",
 "rva": "0xe9120"
 },
 "?sub_f1400@breakable_e@@QAEXXZ": {

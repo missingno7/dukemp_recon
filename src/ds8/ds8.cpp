@@ -4,6 +4,8 @@
 #include <mmsystem.h>
 #include <dsound.h>
 #include <dxerr8.h>
+#include <string.h>
+#include <sys/stat.h>
 #include "plugins/snd_device.h"
 #include "p3/p3_process.h"
 #include "p3/p3_containers.h"
@@ -32,7 +34,26 @@ extern void (*hw_device_remove)(hw_device_t *device);
 extern c_item_ops *(*snd_sys_get_sound_ops)();
 
 // vorbisfile.dll
-struct OggVorbis_File;
+struct OggVorbis_File {
+	int opaque[180];
+};
+
+struct vorbis_info {
+	int version;
+	int channels;
+	long rate;
+};
+
+struct ov_callbacks {
+	size_t (*read_func)(void *data, size_t size, size_t count, void *file);
+	int (*seek_func)(void *file, __int64 offset, int whence);
+	int (*close_func)(void *file);
+	long (*tell_func)(void *file);
+};
+
+int ov_open_callbacks(void *datasource, OggVorbis_File *vf, char *initial, long ibytes, ov_callbacks callbacks);
+vorbis_info *ov_info(OggVorbis_File *vf, int link);
+long ov_read(OggVorbis_File *vf, char *buffer, int length, int bigendianp, int word, int sgned, int *bitstream);
 __int64 ov_pcm_total(OggVorbis_File *vf, int link);
 double ov_time_total(OggVorbis_File *vf, int link);
 __int64 ov_pcm_tell(OggVorbis_File *vf);
@@ -126,6 +147,8 @@ public:
 	virtual float snd_get_stream_position_sec(snd_element_t *sound);
 	virtual void snd_set_stream_position(snd_element_t *sound, int position);
 
+	// Finds the format and the samples of a RIFF WAVE file; name ours (0x33f0).
+	bool parse_wav(void *file, WAVEFORMATEX **format, void **samples, int *size);
 	void check_distance(snd_element_t *sound);
 	int start_sound(snd_element_t *sound);
 	void stop_sound(snd_element_t *sound);
@@ -330,6 +353,95 @@ void ds8_device_t::check_distance(snd_element_t *sound)
 	}
 }
 
+static size_t stream_read(void *data, size_t size, size_t count, void *file);
+static int stream_seek(void *file, __int64 offset, int whence);
+static int stream_close(void *file);
+static long stream_tell(void *file);
+
+#pragma pack(push, 1)
+struct sample_header_t {  // the samples follow; name ours
+	WAVEFORMATEX format;
+	int size;  // 0x12
+};
+#pragma pack(pop)
+
+// Loads a whole sound, .wav or .ogg.
+void *ds8_device_t::ci_mem_load(c_item_t *item)
+{
+	const char *name = item->name;
+	void *data = 0;
+	char ext[64];
+	v_fnsplit(name, 0, 0, ext);
+	if (strcmp(ext, "wav") && strcmp(ext, "ogg")) {
+		error("<ds8> unsupported file: '%s'", name);
+		return 0;
+	}
+	void *file = vfs_open(name, 0, 0x1b6);
+	if (!file) {
+		error("<ds8> cannot open file: '%s'", name);
+		return 0;
+	}
+	sample_header_t header;
+	if (!strcmp(ext, "wav")) {
+		struct _stat st;
+		vfs_fstat(file, &st);
+		int length = st.st_size;
+		void *buffer = mm_alloc_mem(length);
+		vfs_read(file, buffer, length);
+		WAVEFORMATEX *format;
+		void *samples;
+		int size;
+		if (parse_wav(buffer, &format, &samples, &size)) {
+			header.format = *format;
+			header.size = size;
+			data = ci_alloc_mem(item, size + sizeof(sample_header_t));
+			*(sample_header_t *)data = header;
+			mm_memcpy((char *)data + sizeof(sample_header_t), samples, size);
+		} else
+			error("<ds8> unsupported wav file: '%s'", name);
+		mm_free_mem(buffer);
+	}
+	if (!strcmp(ext, "ogg")) {
+		OggVorbis_File vf;
+		ov_callbacks callbacks = { stream_read, stream_seek, stream_close, stream_tell };
+		if (ov_open_callbacks(file, &vf, 0, 0, callbacks) < 0)
+			error("<ds8> error loading ogg file: '%s'", name);
+		else {
+			int bitstream = -1;
+			vorbis_info *info = ov_info(&vf, -1);
+			int size = (int)ov_pcm_total(&vf, -1) * info->channels * 2;
+			header.format.cbSize = 0;
+			header.format.wFormatTag = WAVE_FORMAT_PCM;
+			header.format.nChannels = info->channels;
+			header.format.nSamplesPerSec = info->rate;
+			header.format.wBitsPerSample = 16;
+			header.format.nBlockAlign = header.format.nChannels * 2;
+			header.format.nAvgBytesPerSec = header.format.nBlockAlign * header.format.nSamplesPerSec;
+			header.size = size;
+			data = ci_alloc_mem(item, size + sizeof(sample_header_t));
+			*(sample_header_t *)data = header;
+			char *p = (char *)data + sizeof(sample_header_t);
+			while (size > 0) {
+				int n = ov_read(&vf, p, size, 0, 2, 1, &bitstream);
+				if (n <= 0) {
+					if (n < 0)
+						error("<ds8> error decoding ogg file: '%s'", item->name);
+					break;
+				}
+				size -= n;
+				p += n;
+			}
+			ov_clear(&vf);
+		}
+	}
+	vfs_close(file);
+	if (data) {
+		item->flags |= CIF_MEM_VALID;
+		ci_mlru_add(item);
+	}
+	return data;
+}
+
 static size_t stream_read(void *data, size_t size, size_t count, void *file)
 {
 	return vfs_read(file, data, size * count) / size;
@@ -349,13 +461,6 @@ static long stream_tell(void *file)
 {
 	return vfs_seek(file, 0, SEEK_CUR);
 }
-
-struct ov_callbacks {
-	size_t (*read_func)(void *data, size_t size, size_t count, void *file);
-	int (*seek_func)(void *file, __int64 offset, int whence);
-	int (*close_func)(void *file);
-	long (*tell_func)(void *file);
-};
 
 ov_callbacks stream_callbacks = { stream_read, stream_seek, stream_close, stream_tell };
 

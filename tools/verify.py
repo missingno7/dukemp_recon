@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asmlist, cc, nasm
 from coff import Obj
-from match import PROFILES, functions, settle, extents
+from match import PROFILES, functions, settle, extents, known
 from pelib import ROOT, FIRST_PARTY, verify_oracles
 
 UNITS, ACC = ROOT / 'config/units.json', ROOT / 'config/accepted.json'
@@ -50,6 +50,22 @@ def lost_from(acc, names):
     return [k for k in acc if (len_ := names.get(k, {}).get(plain(acc[k]['name']))) is None or len_ != acc[k]['size']]
 
 
+def renamed(acc, names, listed=None):
+    """(accepted entries under their new names, problems). config/renames.json lists every change of a name we invented. A listed change counts only if the
+    original does not name the old one and the function is STRICT under the new name at the same address with the same size. --accept makes it permanent."""
+    if listed is None: p = ROOT / 'config/renames.json'; listed = json.loads(p.read_text()) if p.exists() else []
+    acc = dict(acc); bad = []
+    for x in listed:
+        k = x['at']; e = acc.get(k); hard = known(k.split(':')[0]).get(x['old'])
+        if e is None or e['name'] != x['old']:
+            if e is None or e['name'] != x['new']: bad.append((k, 'no accepted entry has the old name'))
+        elif hard and not hard[1].startswith('binding'): bad.append((k, f'{x["old"]} is an original name ({hard[1]})'))
+        elif not x.get('why'): bad.append((k, 'no reason given'))
+        elif names.get(k, {}).get(plain(x['new'])) != e['size']: bad.append((k, f'not STRICT as {x["new"]}'))
+        else: acc[k] = {**e, 'name': x['new']}
+    return acc, bad
+
+
 def overlaps(best):
     out = []; by = defaultdict(list)
     for (k, r), f in best.items(): by[k].append((r, r + len(f.data), f.name))
@@ -69,7 +85,8 @@ def main(a):
     names = defaultdict(dict)
     for f in fns:
         if f.state == 'STRICT': names[f'{f.module}:{f.rva:#x}'][plain(f.name)] = len(f.data)
-    lost = lost_from(acc, names)
+    acc, wrong = renamed(acc, names); lost = lost_from(acc, names)
+    for x in wrong: print('RENAME', *x); ok = False
     if len({(u['module'], u['src']) for u in units}) != len(units): print('UNIT LISTED TWICE'); ok = False
     for x in asmlist.scan(): print('FORBIDDEN', *x); ok = False
     for n, w in asmlist.mark(fns):

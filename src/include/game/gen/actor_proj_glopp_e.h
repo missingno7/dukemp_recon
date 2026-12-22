@@ -2,21 +2,53 @@
 #ifndef GAME_ACTOR_PROJ_GLOPP_E_H
 #define GAME_ACTOR_PROJ_GLOPP_E_H
 #include "game/gen/class_12da78.h"
+#include "game/particle_system.h"
 
 extern const char *classname_actor_proj_glopp;
+
+// Name ours.
+struct glopp_sounds_t {
+	snd_element_t *sounds[6];
+	int count;	// 0x18
+	bool playing()
+	{
+		for (int i = 0; i < count; i++) {
+			if (sounds[i] && snd_playing(sounds[i]))
+				return true;
+		}
+		return false;
+	}
+};
+
+// Name ours.
+struct glopp_hit_t {
+	char unk_0[36];
+	vec3_t position;	// 0x24
+};
 
 class actor_proj_glopp_e : public class_12da78 {	// size 0x1040
 public:
 	char unk_bd4[100];
 	float field_c38;	// 0xc38
 	float field_c3c;	// 0xc3c
-	char unk_c40[20];
+	bool field_c40;	// 0xc40
+	object_e *field_c44;	// 0xc44
+	vec3_t field_c48;	// 0xc48
 	int type;	// 0xc54
 	bool silent;	// 0xc58
 	int replicate;	// 0xc5c
 	char unk_c60[16];
-	const void *field_c70;	// 0xc70
-	char unk_c74[972];
+	const glopp_hit_t *field_c70;	// 0xc70
+	char unk_c74[208];
+	float field_d44;	// 0xd44
+	int field_d48;	// 0xd48
+	int field_d4c;	// 0xd4c
+	glopp_sounds_t sounds;	// 0xd50
+	float field_d6c;	// 0xd6c
+	int field_d70;	// 0xd70
+	particle_system_t particles;	// 0xd74
+	bool field_103c;	// 0x103c
+	bool field_103d;	// 0x103d
 	actor_proj_glopp_e();
 	virtual ~actor_proj_glopp_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_replicate; }
@@ -30,6 +62,9 @@ public:
 	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);
 	virtual void vf_128(const vec3_t &a1);
 	void sub_3e440();
+	void sub_3e990();
+	void sub_3e9f0();
+	void sub_3f7d0();
 	float sub_3fbd0(const void *a1);
 	void sub_3fbe0();
 	static evalue_def_t evd_type, evd_silent, evd_replicate;

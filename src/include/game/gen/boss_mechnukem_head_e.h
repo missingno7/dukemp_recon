@@ -4,6 +4,15 @@
 #include "game/gen/actor_mover_e.h"
 
 class area_damage_e;
+
+// Effect with a switch; destructor in slot 0. Name ours.
+class switched_effect_t {
+public:
+	bool active;	// 0x4
+	virtual ~switched_effect_t();
+	void sub_c91d0();
+};
+
 extern const char *classname_boss_mechnukem_head;
 
 class boss_mechnukem_head_e : public actor_mover_e {	// size 0x1140
@@ -18,11 +27,41 @@ public:
 	pin_t field_df4;	// 0xdf4
 	pin_t field_e5c;	// 0xe5c
 	pin_t field_ec4;	// 0xec4
-	char unk_f2c[32];
+	int field_f2c;	// 0xf2c
+	actor_model_e *field_f30;	// 0xf30
+	switched_effect_t *field_f34;	// 0xf34
+	char unk_f38[20];
 	int field_f4c;	// 0xf4c
-	char unk_f50[316];
+	char unk_f50[272];
+	float field_1060;	// 0x1060
+	vptrlist_t field_1064;	// 0x1064
+	snd_element_t *field_1078[4];	// 0x1078
+	snd_element_t *field_1088;	// 0x1088
 	int field_108c;	// 0x108c
-	char unk_1090[176];
+	float health;	// 0x1090
+	char unk_1094[44];
+	int field_10c0;	// 0x10c0
+	float field_10c4;	// 0x10c4
+	float field_10c8;	// 0x10c8
+	vec3_t field_10cc;	// 0x10cc
+	char unk_10d8[33];
+	bool field_10f9;	// 0x10f9
+	skmod_model_t *field_10fc;	// 0x10fc
+	skmod_anim_data_t *field_1100;	// 0x1100
+	skmod_anim_data_t *field_1104;	// 0x1104
+	int field_1108;	// 0x1108
+	skmod_anim_t *field_110c;	// 0x110c
+	snd_element_t *field_1110;	// 0x1110
+	snd_element_t **field_1114;	// 0x1114, two
+	skmod_anim_data_t **field_1118;	// 0x1118, six
+	skmod_anim_t *field_111c[2];	// 0x111c
+	int field_1124;	// 0x1124
+	entity_base_t *field_1128;	// 0x1128
+	int field_112c;	// 0x112c
+	int field_1130;	// 0x1130
+	float field_1134;	// 0x1134
+	float field_1138;	// 0x1138
+	float field_113c;	// 0x113c
 	boss_mechnukem_head_e();
 	virtual ~boss_mechnukem_head_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_rotation; }
@@ -46,7 +85,9 @@ public:
 	void sub_2cd0(int a1);
 	void sub_31c0(int a1, const char *a2, int a3);
 	void sub_32b0(int a1);
-	void sub_4bf0(int a1);
+	vec3_t sub_4bf0();
+	void sub_6460();
+	void sub_64f0(int a1, int a2, bool a3);
 	void sub_64c0(area_damage_e *a1, bool a2);
 	static evalue_def_t evd_rotation;
 	static evalue_def_t *last_evalue_def() { return &evd_rotation; }

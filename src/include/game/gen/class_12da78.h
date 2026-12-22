@@ -7,7 +7,8 @@ class class_12a088;
 
 class class_12da78 : public class_12d858 {	// size 0xbd4
 public:
-	char unk_b28[8];
+	float frame_time;	// 0xb28
+	char unk_b2c[4];
 	int field_b30;	// 0xb30
 	char unk_b34[140];
 	float field_bc0;	// 0xbc0
