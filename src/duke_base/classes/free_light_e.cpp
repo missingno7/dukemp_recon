@@ -1,4 +1,4 @@
-// Generated from the original by tools/classgen.py; names: see the header.
+// First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/free_light_e.h"
 #include "p3/if_rend.h"

@@ -2127,6 +2127,27 @@
    "flags": [
     "-GX"
    ]
+  },
+  {
+   "module": "duke_base",
+   "src": "src/duke_base/unknown/15af0.cpp",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "duke_base",
+   "src": "src/duke_base/unknown/8ae80.cpp",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "duke_base",
+   "src": "src/duke_base/unknown/c7630.cpp",
+   "flags": [
+    "-GX"
+   ]
   }
  ]
 }

@@ -131,7 +131,8 @@ public:
 	void stop_sound(snd_element_t *sound);
 	bool load_sound(snd_element_t *sound);
 	bool open_stream(snd_element_t *sound);
-	void restore_sound(snd_element_t *sound);
+	bool restore_sound(snd_element_t *sound);
+	bool fill_buffer(void *samples, snd_element_t *sound);
 	void fill_stream(snd_element_t *sound, int half);
 	void play_stream(snd_element_t *sound);
 	int get_ds_volume(snd_element_t *sound);
@@ -357,6 +358,20 @@ struct ov_callbacks {
 };
 
 ov_callbacks stream_callbacks = { stream_read, stream_seek, stream_close, stream_tell };
+
+// Loads the samples into the hardware buffer again after it was lost.
+bool ds8_device_t::restore_sound(snd_element_t *sound)
+{
+	void *samples = ci_get_mem_fix(sound->item);
+	if (!samples)
+		return false;
+	if (!fill_buffer(samples, sound)) {
+		ci_unfix(sound->item);
+		return false;
+	}
+	ci_unfix(sound->item);
+	return true;
+}
 
 int ds8_device_t::start_sound(snd_element_t *sound)
 {

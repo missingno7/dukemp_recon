@@ -2,11 +2,12 @@
 #ifndef GAME_CLASS_127AB0_H
 #define GAME_CLASS_127AB0_H
 #include "game/gen/class_12bbc0.h"
+#include "game/game_types.h"
 
 extern const char *classname_actor_debris;
 extern const char *classname_actor_explo;
 
-class class_127ab0 : public class_12bbc0 {	// size 0xf08
+class class_127ab0 : public class_12bbc0 {	// size 0x1d40 in all three derived classes; the trails end at 0x19c8, the rest may belong to those
 public:
 	int field_ed8;	// 0xed8
 	char unk_edc[4];
@@ -19,6 +20,9 @@ public:
 	bool field_efc;	// 0xefc
 	int field_f00;	// 0xf00
 	float field_f04;	// 0xf04
+	int field_f08;	// 0xf08
+	trail_t field_f0c[3];	// 0xf0c
+	char unk_19c8[888];
 	class_127ab0();
 	virtual ~class_127ab0();
 	virtual const char *get_default_name();
@@ -47,6 +51,7 @@ public:
 	virtual void vf_206();
 	virtual void vf_207(int a1, int a2);
 	void sub_1a390();
+	void sub_1a890();
 };
 
 #endif

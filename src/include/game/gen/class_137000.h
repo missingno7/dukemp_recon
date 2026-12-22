@@ -41,11 +41,11 @@ public:
 	virtual void vf_95();	// slot 95
 	virtual void vf_96();	// slot 96
 	virtual void vf_97(int a1);	// slot 97
-	virtual void vf_98(int a1);	// slot 98
+	virtual void vf_98(const vec3_t &a1);	// slot 98
 	virtual void vf_99(int a1);	// slot 99
 	virtual void vf_100(int a1);	// slot 100
 	virtual void vf_101(int a1, int a2, int a3);	// slot 101
-	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);	// slot 102
+	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);	// slot 102; a3 is a const vec3_t &
 	virtual int vf_103(int a1);	// slot 103
 	virtual void vf_104(int a1);	// slot 104
 	virtual void vf_105(int a1, int a2, int a3, int a4);	// slot 105

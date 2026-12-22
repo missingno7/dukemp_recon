@@ -12,4 +12,17 @@ void ld_png_init()
 	ci_makeup_ops(&ld_png_ops);
 }
 
-// ld_png_register (0x2840) is held out: not reconstructed.
+c_item_t *ld_png_register(void *user, memory_manager *manager, const char *name)
+{
+	char ext[256];
+	v_fnsplit(name, 0, 0, ext);
+	if (!strcmp(ext, "png")) {
+		c_item_t *item = mm_get_new_item();
+		item->ci_ops = &ld_png_ops;
+		item->manager = manager;
+		ci_set_name(item, name);
+		loaders_lock();
+		return item;
+	}
+	return 0;
+}

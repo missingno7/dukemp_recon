@@ -1,4 +1,4 @@
-// Generated from the original by tools/classgen.py; names: see the header.
+// First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/counter_e.h"
 #include "game/gen/game_module_t.h"
@@ -56,6 +56,23 @@ void counter_e::store_user_state(void *a1)
 	vfs_write(a1, &field_2a0, 4);
 	vfs_write(a1, &field_2a4, 4);
 	vfs_write(a1, &field_2a8, 4);
+}
+
+void counter_e::restore_user_state(void *a1)
+{
+	char v1;
+	vfs_read(a1, &v1, 1);
+	start.value = v1;
+	vfs_read(a1, &v1, 1);
+	stop.value = v1;
+	vfs_read(a1, &v1, 1);
+	reset.value = v1;
+	vfs_read(a1, &output.value, 4);
+	vfs_read(a1, &field_298, 4);
+	vfs_read(a1, &field_29c, 4);
+	vfs_read(a1, &field_2a0, 4);
+	vfs_read(a1, &field_2a4, 4);
+	vfs_read(a1, &field_2a8, 4);
 }
 
 void counter_e::system()

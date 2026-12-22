@@ -568,6 +568,17 @@ int dx8_ibuffer_t::get_free(unsigned int stride)
 	return (int)(size - pos - stride + 1) / (int)stride;
 }
 
+void *dx8_ibuffer_t::lock(unsigned int stride, unsigned int count)
+{
+	doffset = (pos + stride - 1) / stride;
+	unsigned int offset = doffset * stride;
+	pos = offset + stride * count;
+	DWORD flags = offset ? D3DLOCK_NOOVERWRITE | D3DLOCK_NOSYSLOCK : D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK;
+	if (FAILED(ib->Lock(offset, stride * count, &locked, flags)))
+		return 0;
+	return locked;
+}
+
 void dx8_ibuffer_t::unlock()
 {
 	ib->Unlock();

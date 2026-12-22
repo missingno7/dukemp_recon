@@ -1,4 +1,4 @@
-// Generated from the original by tools/classgen.py; names: see the header.
+// First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/class_1379c8.h"
 #include "game/gen/actor_player_e.h"

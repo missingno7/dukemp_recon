@@ -2,6 +2,17 @@
 #define P3_COLLIDE_H
 #include "p3_types.h"
 
+class kdop_node_t {  // member names ours
+public:
+	kdop_node_t *left;      // 0x0  null: leaf
+	kdop_node_t *right;     // 0x4
+	float min[5];           // 0x8
+	float max[5];           // 0x1c
+	int unk_30;             // 0x30
+	unsigned int count;     // 0x34
+	unsigned int index[1];  // 0x38  triangles of a leaf; the top six bits select the object
+};
+
 class cd_object_t {  // layout unknown
 public:
     P3_API virtual ~cd_object_t();  // vslot 0
@@ -63,6 +74,7 @@ public:
     P3_API virtual void build_begin();  // vslot 14
     P3_API virtual void build_end();  // vslot 15
     P3_API virtual bool build_object(cd_object_t *);  // vslot 16
+    void mark_tree(kdop_node_t *node, unsigned int object);  // name ours
     P3_API cd_multi_t(unsigned int = 8);  // default arguments: `default constructor closure'
     P3_API virtual ~cd_multi_t();
     P3_API virtual int check_plane(const vec4_t &);

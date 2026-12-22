@@ -1,4 +1,4 @@
-// Generated from the original by tools/classgen.py; names: see the header.
+// First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/actor_proj_laser_bolt_e.h"
 #include "game/gen/class_12da78.h"
 #include "p3/if_ci.h"

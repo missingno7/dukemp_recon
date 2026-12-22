@@ -763,6 +763,19 @@ SKMOD_API double skmod_get_anim_parm(c_item_t *item, int index, int parm)
 	return value;
 }
 
+SKMOD_API void skmod_anim_priority(c_item_t *item, int index, double priority)
+{
+	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
+	float value = (float)priority;
+	int err = GrannySetControlPriority(skmod_control(inst, index), value);
+	if (err) {
+		const char *text;
+		GrannyExplainErrorCode(err, &text);
+		error("<skmod> skmod_anim_priority : granny error - %s", text);
+	}
+	ci_unfix(item);
+}
+
 SKMOD_API void skmod_remove_anim(c_item_t *item, int index)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);

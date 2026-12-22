@@ -1,4 +1,4 @@
-// Generated from the original by tools/classgen.py; names: see the header.
+// First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/class_12c940.h"
 #include "game/gen/class_12b838.h"
@@ -8,6 +8,17 @@
 static int def_morph_target_level = 1;
 
 evalue_def_t class_12c940::evd_morph_target_level = { class_12b838::last_evalue_def(), "morph_target_level", 0, &def_morph_target_level, ET_INT, 0x0, sizeof(int), -1, offsetof(class_12c940, morph_target_level), -1, -1, 0, ME_INT, 0 };
+
+class_12c940::class_12c940()
+{
+	type_user |= 64;
+	field_b7c |= 0x81000;
+	field_ee0 = 0;
+	field_ee4 = 0;
+	field_ee8 = 0;
+	field_bdc = 2;
+	morph_target_level = def_morph_target_level;
+}
 
 void class_12c940::touch(colldesc_t *a1)
 {

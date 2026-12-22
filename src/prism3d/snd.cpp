@@ -1,5 +1,5 @@
 // Sound elements and sound device selection (0x212c0-0x22092). File name: ours.
-// Missing: snd_distances (held out), the module set-up around 0x21180/0x21d90 and the process class at 0x220a0.
+// Missing: the module set-up around 0x21180/0x21d90 and the process class at 0x220a0.
 #include <string.h>
 #include "prism3d/snd.h"
 #include "prism3d/hw.h"
@@ -312,6 +312,14 @@ void snd_volume(snd_element_t *e, float f)
 	if (e->flags & SND_HW)
 		snd_device->snd_volume(e, f);
 	e->volume = f;
+}
+
+P3_EXPORT void snd_distances(snd_element_t *e, float min_distance, float max_distance)
+{
+	if (e->flags & SND_HW)
+		snd_device->snd_distances(e, min_distance, max_distance);
+	e->min_distance = min_distance;
+	e->max_distance = max_distance;
 }
 
 P3_EXPORT void snd_rate(snd_element_t *e, float f)

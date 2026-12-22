@@ -224,9 +224,9 @@
    "rva": "0xa5e0",
    "evidence": "name inferred; called by 0x4990, 0xa860, 0xabd0, srv_net_receive"
   },
-  "?get_server_n@spawn_mgr_t@@QAEPAXH@Z": {
+  "?get_server_n@spawn_mgr_t@@QAEPAVclient_world_t@@PBD@Z": {
    "rva": "0xc9a0",
-   "evidence": "name inferred; called by 0xc860, 0xca20, 0xcb50, spawn_get_server_n"
+   "evidence": "name inferred; compares its argument with the name of each server; called by try_connect_world 0xc6d0, 0xc860, 0xca20, 0xcb50, spawn_get_server_n"
   },
   "?get_server@spawn_mgr_t@@QAEPAXH@Z": {
    "rva": "0xca70",
@@ -483,6 +483,22 @@
   "?vfs_drivers_cmd@@3Ucmd_t@@A": {
    "rva": "0x3c610",
    "evidence": "name inferred; command structure 'vfs_drivers', registered with cmd_register_command"
+  },
+  "?try_connect_world@spawn_mgr_t@@QAEPAVclient_world_t@@PBD@Z": {
+   "rva": "0xc6d0",
+   "evidence": "name inferred: only call in spawn_try_connect_world 0x22240, which passes its argument on"
+  },
+  "?connect@client_world_t@@QAEXPBDG@Z": {
+   "rva": "0xaec0",
+   "evidence": "name inferred from its message 'connecting to (%s:%s:%d)'; called by 0xc6d0"
+  },
+  "?search@spawn_mgr_t@@QAEXPBD@Z": {
+   "rva": "0xcf30",
+   "evidence": "name inferred; called by spawn_search 0x222b0 with the formatted text"
+  },
+  "?rend_pools@@3Vvptrlist_t@@A": {
+   "rva": "0xa088c",
+   "evidence": "name inferred; vptrlist_t (this of find_ptr and remove_pos) in rend_unregister_pool 0x1f4f0; also used by 0x1df40, 0x1e6e0, 0x1f410"
   }
  }
 }

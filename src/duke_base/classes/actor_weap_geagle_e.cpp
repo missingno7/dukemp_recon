@@ -1,4 +1,4 @@
-// Generated from the original by tools/classgen.py; names: see the header.
+// First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/actor_weap_geagle_e.h"
 #include "game/gen/class_131598.h"
 #include "game/gen/class_130c50.h"

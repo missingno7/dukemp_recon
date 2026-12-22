@@ -4724,6 +4724,10 @@
 "evidence": "vtable slot 2",
 "rva": "0x100cd0"
 },
+"?add@input_history_t@@QAEXPAVentity_t@@M@Z": {
+"evidence": "name ours; called by actor_player_e::physics 0x7d090 and by 0x81d20",
+"rva": "0x8ae80"
+},
 "?block@actor_player_e@@UAEXPAVobject_e@@0@Z": {
 "evidence": "vtable slot 91 at 0x136c14; class and member names: see tools/classgen.py",
 "rva": "0x7ac50"
@@ -13048,6 +13052,10 @@
 "evidence": "direct call target in the original, name ours; called from 0x11d300 0x11d380",
 "rva": "0x11d350"
 },
+"?sub_15af0@class_15af0@@QAEXXZ": {
+"evidence": "name ours; called by 0x14530 at 0x1469b",
+"rva": "0x15af0"
+},
 "?sub_167a0@boss_queenroach_e@@QAEXHPAD@Z": {
 "evidence": "direct call target in the original, name ours; called from 0x18d90",
 "rva": "0x167a0"
@@ -13063,6 +13071,10 @@
 "?sub_18d90@trigger_queenroach_e@@QAEXXZ": {
 "evidence": "direct call target in the original, name ours; called from 0x18d60",
 "rva": "0x18d90"
+},
+"?sub_1a890@class_127ab0@@QAEXXZ": {
+"evidence": "name ours; called by class_127ab0::c_handler 0x19640 at 0x196b5 with the same this",
+"rva": "0x1a890"
 },
 "?sub_1c7c0@class_1284e8@@QAEXXZ": {
 "evidence": "direct call target in the original, name ours; called from 0x1b700",
@@ -13195,6 +13207,10 @@
 "?sub_4b220@actor_proj_pbomb_e@@QAEXXZ": {
 "evidence": "direct call target in the original, name ours; called from 0x4aa60 0x4fe90",
 "rva": "0x4b220"
+},
+"?sub_4de20@actor_proj_plasma_e@@QAEXXZ": {
+"evidence": "name ours; called by actor_proj_plasma_e::c_handler 0x4ced0 at 0x4cf2b with the same this",
+"rva": "0x4de20"
 },
 "?sub_4e6b0@actor_proj_plasma_e@@QAEXXZ": {
 "evidence": "direct call target in the original, name ours; called from 0x4e610",
@@ -13655,6 +13671,14 @@
 "?sub_c2c40@stairs_e@@QAEXXZ": {
 "evidence": "direct call target in the original, name ours; called from 0xc2c20",
 "rva": "0xc2c40"
+},
+"?sub_c7630@class_c7630@@QAE_NXZ": {
+"evidence": "name ours; called by 0x3c2e0, 0x3d300, 0x6b320, 0xcbcc0, 0xcb630, 0x650f0",
+"rva": "0xc7630"
+},
+"?sub_c9550@trail_t@@QAEXPAVentity_proc_t@@@Z": {
+"evidence": "name ours; called by 0x1a890 at 0x1aab1 with an element of the array at 0xf0c",
+"rva": "0xc9550"
 },
 "?sub_d0620@explo_effect1_e@@QAEXXZ": {
 "evidence": "direct call target in the original, name ours; called from 0xd05f0",
@@ -14688,7 +14712,7 @@
 "evidence": "vtable slot 113 at 0x14664c; class and member names: see tools/classgen.py",
 "rva": "0xf3bd0"
 },
-"?vf_114@actor_model_e@@UAEXHH@Z": {
+"?vf_114@actor_model_e@@UAEXPBD0@Z": {
 "evidence": "vtable slot 114 at 0x137780; class and member names: see tools/classgen.py",
 "rva": "0x8f950"
 },
@@ -15352,7 +15376,7 @@
 "evidence": "vtable slot 143 at 0x130e8c; class and member names: see tools/classgen.py",
 "rva": "0x50870"
 },
-"?vf_143@class_132820@@UAEHXZ": {
+"?vf_143@class_132820@@UAEPAUpickup_desc_t@@XZ": {
 "evidence": "vtable slot 143 at 0x132a5c; class and member names: see tools/classgen.py",
 "rva": "0x5d540"
 },
@@ -17468,7 +17492,7 @@
 "evidence": "vtable slot 97 at 0x137184; class and member names: see tools/classgen.py",
 "rva": "0x8b350"
 },
-"?vf_98@class_137000@@UAEXH@Z": {
+"?vf_98@class_137000@@UAEXABVvec3_t@@@Z": {
 "evidence": "vtable slot 98 at 0x137188; class and member names: see tools/classgen.py",
 "rva": "0x8b300"
 },

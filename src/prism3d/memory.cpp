@@ -101,7 +101,31 @@ void citem_gen_destroy(c_item_t *item)
 	}
 }
 
-// c_item_t::clean (0x12f50) belongs here; it is a held-out function.
+// Operations of an item that no loader has claimed. (name ours)
+static c_item_ops citem_gen_ops = {
+	citem_gen_mem_load, citem_gen_mem_free, citem_gen_mem_move, citem_gen_hw_load, citem_gen_hw_free, citem_gen_destroy, -1, 0
+};
+
+// Back to the state of an unused item. An anonymous item has no room for a name.
+void c_item_t::clean()
+{
+	flags &= CI_ANON;
+	if (!(flags & CI_ANON))
+		name[0] = 0;
+	mem_data = 0;
+	hw_data = 0;
+	size = 0;
+	refs = 0;
+	locked = 0;
+	fixed = 0;
+	hw_refs = 0;
+	prio = 0;
+	atime = 0;
+	ci_ops = &citem_gen_ops;
+	first_child = 0;
+	parent = 0;
+	im_data = 0;
+}
 
 int c_item_t::set_name(const char *s)
 {
@@ -471,7 +495,45 @@ c_item_t *memory_manager::get_resource_fld(const char *name, void *loader, c_ite
 	return 0;
 }
 
-// memory_manager::insert_free_mb (0x139f0) belongs here; it is a held-out function.
+// The free list is sorted by size, largest first; blocks of one size hang on the first of them.
+void memory_manager::insert_free_mb(mem_block *b)
+{
+	mem_block *p;
+
+	if (!f_freemem) {
+		f_freemem = b;
+		b->f.nexts = 0;
+		b->f.prevs = 0;
+		b->f.firstsame = 0;
+		return;
+	}
+	if (f_freemem->size < b->size) {
+		f_freemem->f.prevs = b;
+		b->f.nexts = f_freemem;
+		b->f.prevs = 0;
+		b->f.firstsame = 0;
+		f_freemem = b;
+		return;
+	}
+	p = f_freemem;
+	while (p->f.nexts && p->f.nexts->size >= b->size)
+		p = p->f.nexts;
+	if (p->size > b->size) {
+		b->f.nexts = p->f.nexts;
+		if (b->f.nexts)
+			b->f.nexts->f.prevs = b;
+		b->f.prevs = p;
+		p->f.nexts = b;
+		b->f.firstsame = 0;
+	} else {
+		b->f.prevs = p;
+		b->f.nexts = p->f.firstsame;
+		if (b->f.nexts)
+			b->f.nexts->f.prevs = b;
+		p->f.firstsame = b;
+		b->f.firstsame = 0;
+	}
+}
 
 void *memory_manager::alloc_mem(unsigned int size, c_item_t *item)
 {

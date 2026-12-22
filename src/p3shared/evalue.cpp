@@ -50,6 +50,18 @@ void me_gen_realloc(void *obj, evalue_def_t *def, unsigned int num)
 	*p = mem_sys_realloc(*p, num * def->evalue_size);
 }
 
+bool me_gen_diff_orig(const void *obj, evalue_def_t *def, unsigned int idx)
+{
+	if (!def->orig)
+		return true;
+	const char *p;
+	if (def->type_flags & 2)
+		p = *(const char **)((const char *)obj + def->offs) + idx * def->evalue_size;
+	else
+		p = (const char *)obj + def->offs + idx * def->evalue_size;
+	return memcmp(p, def->orig, def->evalue_size) != 0;
+}
+
 bool me_gen_diff_orig_tautol(const void *, evalue_def_t *, unsigned int)
 {
 	return true;

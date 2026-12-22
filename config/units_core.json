@@ -34,6 +34,14 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/cd_multi.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/crc.cpp",
    "profile": "dll",
    "flags": [
@@ -227,6 +235,14 @@
   {
    "module": "p3shared",
    "src": "src/p3shared/id_sys.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/inflate.cpp",
    "profile": "dll",
    "flags": [
     "-GX"

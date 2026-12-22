@@ -229,7 +229,16 @@ P3_EXPORT void warning_proc(const char *s)
 	log_printf(buf);
 }
 
-// error_proc (0x1510) belongs here; it is a held-out function.
+P3_EXPORT void error_proc(const char *s)
+{
+	char buf[MSG_SIZE];
+
+	history_add(s);
+	if (hooks.error)
+		hooks.error(s);
+	strip_colors(buf, s);
+	log_printf(buf);
+}
 
 #define ERROR_PREFIX "\\r*** ERROR *** "
 #define WARNING_PREFIX "\\y*** WARN *** "

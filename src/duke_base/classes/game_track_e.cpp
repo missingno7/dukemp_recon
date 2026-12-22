@@ -1,4 +1,4 @@
-// Generated from the original by tools/classgen.py; names: see the header.
+// First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/game_track_e.h"
 #include "game/gen/game_module_t.h"
@@ -43,6 +43,15 @@ void game_track_e::edit_init()
 		set_value_size("add_offset", route_point_count);
 	}
 	field_b34 = true;
+}
+
+void game_track_e::destroy()
+{
+	class_138490::destroy();
+	mem_sys_free(field_b28);
+	field_b28 = 0;
+	mem_sys_free(field_b2c);
+	field_b2c = 0;
 }
 
 unsigned int game_track_e::edit_camera_ctrl()

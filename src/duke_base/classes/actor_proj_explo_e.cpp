@@ -1,6 +1,12 @@
-// Generated from the original by tools/classgen.py; names: see the header.
+// First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/actor_proj_explo_e.h"
 #include "game/gen/game_module_t.h"
+
+actor_proj_explo_e::actor_proj_explo_e()
+{
+	field_bc4 = 150.0f;
+	field_bc0 = 40.0f;
+}
 
 actor_proj_explo_e::~actor_proj_explo_e()
 {

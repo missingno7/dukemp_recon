@@ -292,6 +292,25 @@ void gl_device_t::shutdown()
 	gl_guard->unlock();
 }
 
+extern "C" __declspec(dllexport) bool gl_read(gl_device_t *device, const char *file_name);
+
+// Registers the default renderer with every display mode from 512x384 at 16 bits.
+bool gl_device_t::detect()
+{
+	r_renderer_t *renderer = renderer_alloc();
+	renderer_insert(renderer);
+	strcpy(renderer->name, "default");
+	strcpy(renderer->driver, "opengl32.dll");
+	gl_read(this, renderer->driver);
+	renderer->can_render_windowed = true;
+	DEVMODE mode;
+	for (int i = 0; EnumDisplaySettings(0, i, &mode); i++) {
+		if (mode.dmPelsWidth >= 512 && mode.dmPelsHeight >= 384 && mode.dmBitsPerPel >= 16)
+			renderer->add_mode(mode.dmPelsWidth, mode.dmPelsHeight, mode.dmBitsPerPel, mode.dmBitsPerPel, 0, 0, mode.dmDisplayFrequency, 0);
+	}
+	return true;
+}
+
 void gl_device_t::suspend()
 {
 	r_device_t::suspend();

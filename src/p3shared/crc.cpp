@@ -1,6 +1,22 @@
-// Cyclic redundancy checks: small ones as hash functions (used by vhash.cpp), CRC-32 for files. The macros are ours.
+// Adler-32 checksum. Cyclic redundancy checks: small ones as hash functions (used by vhash.cpp), CRC-32 for files. The macros are ours.
 #define P3_API __declspec(dllexport)
 #include "p3/p3_checksum.h"
+
+#define ADLER_BASE 65521  // largest prime below 65536
+
+void adler32_add(unsigned long *adler, const void *data, unsigned int n)
+{
+	const unsigned char *p = (const unsigned char *)data;
+	unsigned long s1 = *adler & 0xffff;
+	unsigned long s2 = (*adler >> 16) & 0xffff;
+	unsigned int i = 0;
+	while (n--) {
+		s1 = (s1 + p[i]) % ADLER_BASE;
+		s2 = (s2 + s1) % ADLER_BASE;
+		i++;
+	}
+	*adler = (s2 << 16) + s1;
+}
 
 #define CRC_BIT(width, poly) \
 	if (crc & (1 << (width - 1))) \

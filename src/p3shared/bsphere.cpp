@@ -8,6 +8,13 @@ void bsphere_t::expand()
 	radsqr = radius * radius;
 }
 
+void bsphere_t::set(const vec3_t &c, float r)
+{
+	center = c;
+	radius = r;
+	radsqr = radius * radius;
+}
+
 void bsphere_t::resize(const vec3_t &p)
 {
 	vec3_t d;

@@ -51,7 +51,7 @@ public:
 	virtual void vf_111();	// slot 111
 	virtual void vf_112();	// slot 112
 	virtual void vf_113(const char *a1, int a2, int a3);	// slot 113
-	virtual void vf_114(int a1, int a2);	// slot 114
+	virtual void vf_114(const char *a1, const char *a2);	// slot 114
 	virtual void vf_115(const char *a1, const char *a2);	// slot 115
 	virtual void vf_116(int a1, const char *a2);	// slot 116
 	virtual void vf_117(int a1);	// slot 117

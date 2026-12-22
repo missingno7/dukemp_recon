@@ -7,9 +7,10 @@ extern const char *classname_actor_gibs;
 
 class class_12c940 : public class_12bbc0 {	// size 0xef0
 public:
-	char unk_ed8[12];
+	char unk_ed8[8];
+	int field_ee0;	// 0xee0
 	snd_element_t *field_ee4;	// 0xee4
-	char unk_ee8[4];
+	int field_ee8;	// 0xee8
 	int morph_target_level;	// 0xeec
 	class_12c940();
 	virtual ~class_12c940();

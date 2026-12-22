@@ -2,6 +2,7 @@
 #ifndef GAME_CLASS_132820_H
 #define GAME_CLASS_132820_H
 #include "game/gen/class_137378.h"
+#include "game/game_types.h"
 
 class class_132820 : public class_137378 {	// size 0xd14
 public:
@@ -43,7 +44,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void touch(colldesc_t *);
-	virtual int vf_143();	// slot 143
+	virtual pickup_desc_t *vf_143();	// slot 143
 	virtual void vf_144(int a1);	// slot 144
 	virtual int vf_145();	// slot 145
 	virtual int vf_146();	// slot 146

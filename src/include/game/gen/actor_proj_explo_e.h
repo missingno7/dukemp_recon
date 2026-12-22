@@ -6,8 +6,8 @@
 class actor_proj_explo_e : public class_12d858 {	// size 0xbd0
 public:
 	char unk_b28[152];
-	int field_bc0;	// 0xbc0
-	int field_bc4;	// 0xbc4
+	float field_bc0;	// 0xbc0
+	float field_bc4;	// 0xbc4
 	char unk_bc8[8];
 	actor_proj_explo_e();
 	virtual ~actor_proj_explo_e();

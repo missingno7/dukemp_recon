@@ -131,6 +131,10 @@
   "??_Gdef_value_t@@UAEPAXI@Z": {
    "rva": "0xad20",
    "evidence": "class name inferred; slot 2 of the table at 0x34718 stored by 0xad00"
+  },
+  "?mark_tree@cd_multi_t@@QAEXPAVkdop_node_t@@I@Z": {
+   "rva": "0x8fa0",
+   "evidence": "name inferred; called by cd_multi_t::build_object 0x8ef0 with the tree of the new object and its number << 26"
   }
  }
 }

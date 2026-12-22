@@ -107,7 +107,7 @@ GRANNY_API GrannyAddControlledAnimation(granny_sequence_t sequence, granny_anima
 GRANNY_API GrannyReleaseControlledAnimation(granny_control_t control);
 GRANNY_API GrannyRemoveControlledAnimation(granny_control_t control);
 GRANNY_API GrannyHasControlExpired(granny_control_t control, int *expired);
-GRANNY_API GrannySetControlPriority(granny_control_t control, int priority);
+GRANNY_API GrannySetControlPriority(granny_control_t control, float priority);
 GRANNY_API GrannySetAnimationParameter(granny_control_t control, int parm, double value);
 GRANNY_API GrannyGetAnimationParameter(granny_control_t control, int parm, double *value);
 

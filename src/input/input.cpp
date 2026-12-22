@@ -850,6 +850,21 @@ bool dinput_device_t::init()
 	return true;
 }
 
+void dinput_device_t::shutdown()
+{
+	if (mouse)
+		mouse_close();
+	if (keyboard)
+		keyboard_close();
+	joy_close();
+	if (dinput) {
+		dinput->Release();
+		dinput = 0;
+	}
+	input_guard->unlock();
+	state = HS_shutdown;
+}
+
 void dinput_device_t::set_active(bool on)
 {
 	active = on;

@@ -1,7 +1,29 @@
 // C interface of the spawn process (servers, worlds, connections). File name: ours. Function names: export table; the class and its
 // members are named after the exported function that calls them.
-// Missing here: spawn_search (held out) and the empty functions spawn_display_connections and spawn_replicate_entity.
+// Missing here: the empty functions spawn_display_connections and spawn_replicate_entity.
+#include <stdarg.h>
+#include <string.h>
 #include "prism3d/prism3d.h"
+#include "p3/p3_containers.h"
+#include "p3/p3_system.h"
+
+// Debug check of the original, compiled out: the alignment of an empty do-while(0) is left. Name ours.
+#define SPAWN_CHECK() do { } while (0)
+
+class client_world_t {  // entity process seen from the client; name ours
+public:
+	void connect(const char *address, unsigned short port);  // name from its message "connecting to (%s:%s:%d)"
+};
+
+struct master_entry_t {  // server announced by the master list, data of a list node; names ours
+	char name[128];         // 0x0
+	unsigned short port;    // 0x80
+};
+
+struct net_iface_t {  // names ours
+	int unk_0;
+	const char *address;    // 0x4
+};
 
 class spawn_mgr_t {
 public:
@@ -12,7 +34,7 @@ public:
 	virtual void set_game_proc(void *proc);  // vslot 4
 	virtual void *game_world_alloc(void *arg);  // vslot 5
 	virtual void game_world_free(void *world);  // vslot 6
-	void *get_server_n(int n);
+	client_world_t *get_server_n(const char *name);
 	int get_sid(int n);
 	void *get_server(int sid);
 	void server_add(void *server);
@@ -20,10 +42,11 @@ public:
 	void set_value(const char *name, const char *value);
 	void set_pin(const char *name, unsigned long uid, unsigned long pin, long value);
 	void try_connect(void *address);
-	void try_connect_world(void *address);
+	client_world_t *try_connect_world(const char *name);
 	void disconnect_world(void *world);
 	void disconnect();
 	void draw_server(void *server, int flags);
+	void search(const char *pattern);
 	void *search_get();
 	void search_stop();
 	void *allocate_server();
@@ -34,14 +57,36 @@ public:
 	bool updated();
 	void *get_master_list();
 	char unk_4[0xc4];
-	void *iface[1];  // 0xc8, count unknown
+	net_iface_t *iface[6];       // 0xc8, count unknown
+	net_iface_t *master_iface;   // 0xe0, name ours; may be the seventh of the array
+	char unk_e4[0x20];
+	vdatalist_t master_list;     // 0x104  master_entry_t
 };
 
 extern spawn_mgr_t *spawn_mgr;
 
-P3_EXPORT void *spawn_get_server_n(int n)
+client_world_t *spawn_mgr_t::try_connect_world(const char *name)
 {
-	return spawn_mgr->get_server_n(n);
+	vdatalist_t::node_t *n;
+	master_entry_t *e;
+
+	for (n = master_list.get_first(); n; n = master_list.get_next(n)) {
+		e = (master_entry_t *)vdatalist_t::get_data(n);
+		if (!strcmp(e->name, name))
+			break;
+	}
+	if (!n)
+		return 0;
+	client_world_t *world = get_server_n(name);
+	if (world)
+		world->connect(master_iface->address, e->port);
+	SPAWN_CHECK();
+	return world;
+}
+
+P3_EXPORT void *spawn_get_server_n(const char *name)
+{
+	return spawn_mgr->get_server_n(name);
 }
 
 P3_EXPORT int spawn_get_sid(int n)
@@ -79,9 +124,9 @@ P3_EXPORT void spawn_try_connect(void *address)
 	spawn_mgr->try_connect(address);
 }
 
-P3_EXPORT void spawn_try_connect_world(void *address)
+P3_EXPORT void *spawn_try_connect_world(const char *name)
 {
-	spawn_mgr->try_connect_world(address);
+	return spawn_mgr->try_connect_world(name);
 }
 
 P3_EXPORT void spawn_disconnect_world(void *world)
@@ -97,6 +142,17 @@ P3_EXPORT void spawn_disconnect()
 P3_EXPORT void spawn_draw_server(void *server, int flags)
 {
 	spawn_mgr->draw_server(server, flags);
+}
+
+P3_EXPORT void spawn_search(const char *fmt, ...)
+{
+	char buf[1024];
+	va_list ap;
+
+	va_start(ap, fmt);
+	v_vsnprintf(buf, sizeof(buf), fmt, ap);
+	va_end(ap);
+	spawn_mgr->search(buf);
 }
 
 P3_EXPORT void *spawn_search_get()

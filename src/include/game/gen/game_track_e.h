@@ -19,8 +19,8 @@ public:
 	int add_offset_count;	// 0xb1c
 	int sync_cameras;	// 0xb20
 	bool looped;	// 0xb24
-	int field_b28;	// 0xb28
-	int field_b2c;	// 0xb2c
+	void *field_b28;	// 0xb28
+	void *field_b2c;	// 0xb2c
 	int field_b30;	// 0xb30
 	bool field_b34;	// 0xb34
 	game_track_e();

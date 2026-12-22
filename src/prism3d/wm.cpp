@@ -1,5 +1,4 @@
 // Game windows: which object is seen and controlled through which window (0x23dc0-0x24142). File name: ours.
-// Missing: wm_close (held out).
 #include "prism3d/cmd.h"
 #include "p3/p3_entity.h"
 
@@ -28,13 +27,12 @@ public:
 
 extern cmd_t wm_cmd;
 extern void (*gwindow_hide)(gwindow_t *w);
+extern "C" void (*client_close)(gwindow_t *w);
 extern gwindow_t *(*gwindow_create)(int, void *);
 extern void (*gwindow_show)(gwindow_t *w);
 extern void (*gwindow_draw)(gwindow_t *w, entity_proc_t *world, const matrix_t *m, const matrix_t *i);
 
 static window_t windows[WINDOWS];
-
-P3_EXPORT void wm_close(int i);
 
 void window_t::clear()
 {
@@ -63,6 +61,8 @@ void window_t::release(object_e *e)
 	}
 }
 
+P3_EXPORT void wm_close(int i);
+
 P3_EXPORT bool wm_create(int i, void *arg)
 {
 	window_t *w = &windows[i];
@@ -72,6 +72,15 @@ P3_EXPORT bool wm_create(int i, void *arg)
 	w->window = gwindow_create(0, arg);
 	w->open = true;
 	return true;
+}
+
+P3_EXPORT void wm_close(int i)
+{
+	window_t *w = &windows[i];
+
+	w->open = false;
+	client_close(w->window);
+	w->release(0);
 }
 
 P3_EXPORT void wm_show(int i)

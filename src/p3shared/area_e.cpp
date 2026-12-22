@@ -64,6 +64,16 @@ bool area_e::inside(const vec3_t &p)
 	return false;
 }
 
+bool area_e::ref_inside(const vec3_t &p)
+{
+	bsp_entry_t *bsp = get_bsp();
+	if (bsp) {
+		if (area_ref_inside(bsp, p))
+			return true;
+	}
+	return false;
+}
+
 float area_e::inside_dist(const vec3_t &, const vec3_t &)
 {
 	return 0.0f;
