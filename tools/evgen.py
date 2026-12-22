@@ -184,4 +184,6 @@ def main(a):
     sf.write_text(json.dumps(S, indent=0, sort_keys=True) + '\n'); print('written', n, 'records')
 
 
-if __name__ == '__main__': main(sys.argv[1:])
+if __name__ == '__main__':
+    if any(x.startswith('-') for x in sys.argv[1:]): raise SystemExit(__doc__)
+    main(sys.argv[1:])

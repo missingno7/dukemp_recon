@@ -212,9 +212,10 @@ class Emu:
             self.writes.append((a, size, v & ((1 << 8 * size) - 1), uc.reg_read(UC_X86_REG_EIP), f))
     def _block(self, uc, a, size, _):
         if self.trace is None: return
+        sp = uc.reg_read(UC_X86_REG_ESP)
+        while self.trace_stack and self.trace_stack[-1][1] < sp: self.trace_stack.pop()      # every block: a return makes esp rise above the entry value
         if a in self.fstart():
-            sp = uc.reg_read(UC_X86_REG_ESP)
-            while self.trace_stack and self.trace_stack[-1][1] <= sp: self.trace_stack.pop()
+            if self.trace_stack and self.trace_stack[-1][1] == sp: self.trace_stack.pop()       # tail jump
             cx = uc.reg_read(UC_X86_REG_ECX); self.trace_stack.append((a, sp, cx)); self.trace.append((len(self.trace_stack), a, cx, len(self.writes or ())))
     def fstart(self):
         if not hasattr(self, '_fs'): self._fs = {self.base[m.key] + r for m in self.mods for r in func_starts(m)}
@@ -497,14 +498,20 @@ def rows(M, target, done):
             dn = [x for off, x, _ in o['vptrs'] if off == 0]; w = [p for off, x, p in o['vptrs'] if off == 0 and x == k]
             dt = func_of(K, w[0][1]) if w and w[0][0] and w[0][0].key == k[0] else None
         else: sdd = dt = None
+        imp_d = False
+        if k in M.family and sdd and dt is None and not resolve(K, sdd):       # `??_G` calls ~T first; an implicit ~T only jumps to the base destructor and stores no vptr
+            for ad, sz, mn, op in cs.disasm_lite(K.read(sdd, 16), sdd):
+                if mn == 'call' and op[:2] == '0x': dt = int(op, 16); imp_d = True; break
         r = reg.get(k)
         ctor = r and rel(r['ctor'])
-        if r and ctor is None: ctor = 'inlined in factory'
+        if r:
+            w = [p for off, x, p in r['vptrs'] if off == 0 and x == k]
+            if ctor is None or w and func_of(w[-1][0], w[-1][1]) == rel(r['factory']): ctor = 'inlined in factory'     # implicit constructor
         if not r:
             c = [f for f in up if f not in (dt, sdd)]; ctor = c[0] if len(c) == 1 else None
         rec = dict(id=rid(k), name=nm[0] if nm else None, name_src=nm[1] if nm else 'unknown', base=rid(b), base_name=(M.vname.get(b) or [None])[0],
                    evidence=dict(M.edge_ev[(k, b)]) if b else {}, depth=len(M.anc(k)), root=(M.vname.get((M.anc(k) or [k])[-1]) or [None])[0],
-                   size=h(r['size']) if r else None, ctor=h(ctor) if isinstance(ctor, int) else ctor, dtor=h(dt), scalar_deleting_dtor=h(sdd) if k in M.family else None, slots=n, new_slots=n - bn, overrides=ov)
+                   size=h(r['size']) if r else None, ctor=h(ctor) if isinstance(ctor, int) else ctor, dtor=h(dt), scalar_deleting_dtor=h(sdd) if k in M.family else None, implicit=[x for x, y in (('ctor', ctor == 'inlined in factory'), ('dtor', imp_d)) if y], slots=n, new_slots=n - bn, overrides=ov)
         if k in M.family:
             (root, ri, rf), (cn, ci, cf) = M.ident(k); rm, rr = e.where(root) if root else (None, None)
             rec.update(classname=e.cstr(cn) if cn else None, own_getter=h(cf) if not ci and nm and nm[1] != 'registration' or (k[0] == 'p3shared' and not ci) else None, evalue_root=f'{rm.key}:{rr:#x}' if rm else None)
@@ -522,7 +529,11 @@ def rows(M, target, done):
                 nx = [min(o for o in lv[c] if o >= b0) for c in kids[k] if c in lv and any(o >= b0 for o in lv[c])]
                 rec['size_range'] = [h(b0), h(min(nx + [reg[c]['size'] for c in kids[k] if c in reg])) if nx or any(c in reg for c in kids[k]) else None]
             f = lambda n, v: v if n < 4 or v < 0x1000 else (lambda w: f'&{w[0].key}:{w[1]:#x}' if w[0] else '&heap' if HEAP <= v < STACK else hex(v))(e.where(v))
-            rec['ctor_stores'] = [[h(o), n, f(n, v)] for o, (n, v) in sorted(own.items())]
+            runs = []
+            for o, (n, v) in sorted(own.items()):
+                if runs and runs[-1][1] == n and runs[-1][2] == v and runs[-1][0] + n * runs[-1][3] == o: runs[-1][3] += 1
+                else: runs.append([o, n, v, 1])
+            rec['ctor_stores'] = [[h(o), n, f(n, v)] + [c] * (c > 1) for o, n, v, c in runs]        # [offset, size, value(, repeat)]
         C.append(rec)
     return C, V, fn
 
@@ -544,13 +555,52 @@ def build():
     return C, V, F, models
 
 
+def registries(M):
+    """Console variables, commands and resource loaders of every module (emulated DLL_register; prism3d: immediate pushed before the
+    call), and tables of identifier strings (enumerator names, event names) with the number of identical copies in the image."""
+    out = {'cvars': [], 'commands': [], 'loaders': [], 'name_tables': []}
+    def add(m, n, a, rd):          # cvar_t: 0xD0 bytes, name[32], default[64], flags +0x60, set callback +0x64
+        if n == 'cvar_register_variable':
+            f, cb = struct.unpack('<II', rd(a + 0x60, 8)); z = lambda b: b.split(b'\0')[0].decode('latin1')
+            out['cvars'].append([m.key, z(rd(a, 32)), h(a), z(rd(a + 32, 64)), f, h(cb - m.base) if cb else None])
+        elif n == 'cmd_register_command':
+            nm, fn = struct.unpack('<II', rd(a, 8)); out['commands'].append([m.key, m.cstr(nm - m.base), h(a), h(fn - m.base)])
+    for t in FIRST_PARTY:
+        m = mod(t)
+        if t == 'prism3d':
+            ex = {r: n for _, r, n in m.exports}
+            for x in range(m.text[0] + 5, m.text[1] - 5):
+                if m.img[x] == 0xE8 and m.img[x - 5] == 0x68:
+                    n = ex.get(x + 5 + struct.unpack_from('<i', m.img, x + 1)[0]); a = m.u32(x - 4) - m.base
+                    if n in ('cvar_register_variable', 'cmd_register_command') and m.section_of(a) == '.data': add(m, n, a, m.read)
+            continue
+        if t == 'duke_base': reg = M.reg
+        elif t == 'p3shared': continue
+        else:
+            e, _ = boot(('p3shared', t), t); e.call(e.base[t] + next(r for _, r, n in m.exports if n == 'DLL_register'), [e.alloc(0x200, 0)], limit=5000000); reg = e.calls
+        b = BASES.get(t, ORPHAN)
+        for n, g, _ in reg:
+            if n == 'mm_register_loader': out['loaders'].append([t, h(g[1] - b)])
+            elif m.section_of(g[0] - b) == '.data': add(m, n, g[0] - b, m.read)
+    m = M.m; rel = set(m.relocs); va, vs, _ = m.sections['.data']; c = collections.defaultdict(list); run = []
+    for r in range(va, va + vs, 4):          # enumerator names: runs of pointers to PREFIX_name strings with one prefix
+        v = m.u32(r) - m.base; x = re.fullmatch(r'([A-Z]{2,5}_)\w+', m.cstr(v)) if r in rel and m.section_of(v) == '.data' else None
+        if run and not (x and run[-1][1][1] == x[1]):
+            if len(run) > 3: c[tuple(q[0] for _, q in run)].append(run[0][0])
+            run = []
+        if x: run.append((r, x))
+    out['name_tables'] = [{'names': list(k), 'copies': len(a), 'at': [h(x) for x in a]} for k, a in sorted(c.items(), key=lambda q: -len(q[1]))]
+    return out
+
+
 if __name__ == '__main__':
     C, V, F, models = build(); M = models['duke_base']
     un = {k: v for k, v in F.items() if len({x[0].split('@')[0] for x in v if x[1] != 'import'}) == 1}
     summary = dict(vtables=dict(collections.Counter(v['vtable'].split(':')[0] for v in V)), named_tables=sum(v['cls'] is not None for v in V),
                    functions_with_slot_name=dict(collections.Counter(k[0] for k in F)), unique_method_name=dict(collections.Counter(k[0] for k in un)),
                    unique_not_exported=dict(collections.Counter(k[0] for k, v in un.items() if all(x[1] in ('mangled via vtable slot', 'codeview vslot') for x in v))))
-    if BUILD == 'gog': dump(ROOT / 'db/classes.json', C, tool='tools/entities.py', registrations=len(M.classes), registered_tables=sum('order' in c for c in C), rows_total=len(C), duke_base_sha256=mod('duke_base').sha256)
+    R = registries(M); print('registries', {k: len(v) for k, v in R.items()})
+    if BUILD == 'gog': dump(ROOT / 'db/classes.json', C, registries=R, tool='tools/entities.py', registrations=len(M.classes), registered_tables=sum('order' in c for c in C), rows_total=len(C),  duke_base_sha256=mod('duke_base').sha256)
     if BUILD == 'gog': dump(ROOT / 'db/vtables.json', V, tool='tools/entities.py', slot_row='[slot, function rva, name, name source]; only slots that differ from the base table', summary=summary)
     print(json.dumps(summary, indent=1)); print('registrations', len(M.classes), 'errors', [c['name'] for c in M.classes if c['err']], M.reg_err)
     print('unnamed', [c['id'] for c in C if not c['name']])

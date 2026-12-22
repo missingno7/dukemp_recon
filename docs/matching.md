@@ -6,6 +6,8 @@
     python -I tools/second.py FILE.cpp [-f SUB] [-v]      # same source against the unoptimized p3builder.exe
     python -I tools/negctl.py                             # deliberate errors that must be rejected
     python -I tools/verify.py [--report|--accept]         # gate: oracles, controls, all units, regressions against config/accepted.json
+    python -I tools/readme.py                             # update the README progress table from config/accepted.json
+    python -I tools/publish.py                            # integrator: gate a clean export of HEAD, push main only if it passes
 
 | State | Meaning |
 |---|---|

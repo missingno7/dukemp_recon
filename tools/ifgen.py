@@ -53,4 +53,6 @@ def main():
     sf.write_text(json.dumps(S, indent=0, sort_keys=True) + '\n', newline='\n'); print(f'{len(G)} interface files, {n} loaders, {b} bytes')
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    if sys.argv[1:]: raise SystemExit(__doc__)
+    main()
