@@ -11,6 +11,8 @@
 struct vfs_ops;
 struct vfs_dirent;
 struct vfs_mount;
+class entity_proc_t;
+struct zip_stream_t;
 
 struct vfs_inode {  // size 0x24
 	int refs;
@@ -37,7 +39,12 @@ struct vfs_file {  // size 0x14
 	vfs_inode *inode;       // 0x4
 	long pos;               // 0x8
 	int unk_c;
-	int fd;                 // 0x10
+	union {  // 0x10: depends on the file system
+		int fd;
+		char *names;            // directory: zero-terminated names
+		entity_proc_t *world;   // netfs
+		zip_stream_t *stream;   // zipfs: compressed file
+	};
 };
 
 struct vfs_mount {  // size 0x28
@@ -71,7 +78,11 @@ struct vfs_ops {
 };
 
 #define VFS_IS_ERR(x) ((unsigned long)(x) > (unsigned long)-1024)
+#define VFS_ACCESS(flags) ((flags) & (_O_RDONLY | _O_WRONLY | _O_RDWR))
 #define VFS_IS_DIR(mode) (((mode) & _S_IFMT) == _S_IFDIR)
+
+extern vfs_ops vfs_dir_ops;   // 'Directory_fs_operations'
+extern vfs_ops vfs_osfs_ops;  // 'osfs_wrapper'
 
 vfs_mount *vfs_new_mount(const char *name, vfs_inode *dir, const vfs_ops *ops);
 vfs_inode *vfs_new_inode();
@@ -82,6 +93,8 @@ vfs_dirent *vfs_new_dirent(const char *name, int length);
 int vfs_hash(const char *name, int length);
 void vfs_free_dirent(vfs_dirent *e);
 void vfs_free_mount(vfs_mount *m);
+void vfs_free_inode(vfs_inode *n);
+void vfs_free_file(vfs_file *f);
 int vfs_put_inode(vfs_inode *n, int count);
 void vfs_add_dirent(vfs_inode *dir, vfs_dirent *e);
 void vfs_mount_add(vfs_mount *m, vfs_inode *n);
@@ -89,6 +102,10 @@ void vfs_mount_add_unique(vfs_mount *m, vfs_inode *n);
 vfs_dirent *vfs_find(vfs_inode *dir, const char *name, int length);
 vfs_dirent *vfs_find_dir(vfs_inode *dir, const char *name, int length);
 vfs_inode *vfs_lookup(vfs_inode *dir, const char *path);
+int vfs_inode_fstat(vfs_file *f, struct _stat *st);
+vfs_inode *vfs_new_os_inode(const char *path);
+int vfs_register_type(vfs_ops *ops);
+void vfs_register_pak();
 vfs_dirent *vfs_create_path(vfs_inode *dir, vfs_mount *m, const char *path, int order);
 
 P3_EXPORT const char *vfs_get_fallback_device();

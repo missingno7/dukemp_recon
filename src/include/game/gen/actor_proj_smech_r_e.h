@@ -26,7 +26,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void touch(colldesc_t *);
-	virtual void vf_128(const vec3_t &a1);
+	virtual void apply_acceleration(const vec3_t &a1);
 };
 
 #endif

@@ -33,8 +33,8 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);
-	virtual int vf_103(int a1);
+	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual const char *vf_103(float *a1);
 	virtual void vf_106(unsigned char a1);
 	void sub_72570();
 	void sub_727e0();

@@ -24,7 +24,7 @@ obstacle_e::~obstacle_e()
 void obstacle_e::init()
 {
 	model_e::init();
-	field_af0 = false;
+	draw_enabled = false;
 	mass.physics = 0;
 	field_15b0 = 0;
 	field_15b4 = 1;

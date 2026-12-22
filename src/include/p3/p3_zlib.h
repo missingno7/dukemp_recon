@@ -7,7 +7,10 @@ struct z_inflate_state_t {  // member names after zlib
 	unsigned int avail_in;  // 0x4
 	unsigned long hold;     // 0x8
 	unsigned int bits;      // 0xc
-	int unk_10[4];          // 0x10
+	unsigned char *next_out;  // 0x10
+	unsigned char *window;  // 0x14
+	unsigned int avail_out; // 0x18
+	int unk_1c;             // 0x1c
 	int last;               // 0x20  bit 0: this is the last block
 	unsigned int wbits;     // 0x24
 	unsigned char method;   // 0x28

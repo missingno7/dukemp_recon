@@ -11,7 +11,7 @@ void monst_rat_e::destroy()
 
 monst_rat_e::monst_rat_e()
 {
-	field_b9c = 1;
+	monst_type = 1;
 }
 
 monst_rat_e::~monst_rat_e()

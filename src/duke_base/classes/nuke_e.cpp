@@ -8,7 +8,7 @@ const char *classname_nuke = "nuke";
 nuke_e::nuke_e()
 {
 	field_cb4 |= 7;
-	field_b01 = true;
+	gravity_disabled = true;
 }
 
 int nuke_e::vf_146()

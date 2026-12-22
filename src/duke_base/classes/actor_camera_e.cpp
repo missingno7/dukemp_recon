@@ -1,6 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/actor_camera_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/game_process.h"
 
 const char *classname_actor_camera = "actor_camera";
 
@@ -42,13 +43,13 @@ void actor_camera_e::sub_8d5c0(int a1)
 	}
 }
 
-inline int get_server(game_module_t *m) { return m->field_8; }
 static float camera_direction = -1.0f;
 
 void actor_camera_e::process_input(int a1)
 {
 	if (a1 >= 0) {
-		float dt = sys_get_timedelta((void *)(get_server(game_module) + 0x548));
+		game_base_proc_t *game = game_module->game;
+		float dt = sys_get_timedelta(game->timer);
 		vec3_t delta(0.0f, 0.0f, 0.0f);
 		delta[0] += inp_impulse_value(0x66, a1);
 		delta[0] -= inp_impulse_value(0x65, a1);

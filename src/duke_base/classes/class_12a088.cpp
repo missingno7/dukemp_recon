@@ -5,9 +5,9 @@
 
 class_12a088::class_12a088()
 {
-	field_b7c |= 0x80000;
+	flags.can_morph = true;
 	field_bdc = 0;
-	field_b9c = 6;
+	monst_type = 6;
 }
 
 class_12a088::~class_12a088()
@@ -29,7 +29,7 @@ void class_12a088::vf_151()
 	}
 }
 
-void class_12a088::vf_102(int a1, float a2, int a3, int a4, int a5)
+void class_12a088::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
 {
 	class_12b838::vf_102(a1, a2, a3, a4, a5);
 }

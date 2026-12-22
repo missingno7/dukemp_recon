@@ -64,7 +64,7 @@ void actor_explo_e::sub_66d20()
 	}
 	sub_66d90();
 	sub_66e50();
-	field_af0 = false;
+	draw_enabled = false;
 	if (!field_b1d) {
 		field_c38 = true;
 		field_c50 = (field_c44 + 3.0f);

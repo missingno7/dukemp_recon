@@ -6,11 +6,9 @@ class_12c288::~class_12c288()
 {
 }
 
-void class_12c288::vf_214(int a1)
+void class_12c288::vf_214(float a1)
 {
-	field_c3c = 0;
-	field_c40 = a1;
-	field_c44 = 0;
+	velocity.set(0.0f, a1, 0.0f);
 }
 
 void class_12c288::store_user_state(void *a1)

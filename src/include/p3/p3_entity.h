@@ -167,9 +167,9 @@ public:
     P3_API virtual void net_send_update();  // vslot 62
     P3_API virtual void net_recv_update(bool);  // vslot 63
     P3_API long net_send(const void *, unsigned int, bool);
-    long net_send_u8(unsigned char, unsigned char); // bool?
-    long net_send_u16(unsigned short, unsigned char); // bool?
-    long net_send_u32(unsigned long, unsigned char); // bool?
+    long net_send_u8(unsigned char v, bool reliable) { return net_send(&v, sizeof(v), reliable); }
+    long net_send_u16(unsigned short v, bool reliable) { return net_send(&v, sizeof(v), reliable); }
+    long net_send_u32(unsigned long v, bool reliable) { return net_send(&v, sizeof(v), reliable); }
     P3_API long net_receive(void *, unsigned int);
     long net_receive_u8(unsigned char *); // bool?
     long net_receive_u16(unsigned short *);
@@ -359,7 +359,7 @@ public:
 
 class material_t {  // layout: constructor; class key unknown
 public:
-    int unk_0;  // 0x0
+    float unk_0;  // 0x0; float: the game stores 1.0f
     int unk_4;  // 0x4
     P3_API material_t();
 };

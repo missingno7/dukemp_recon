@@ -135,6 +135,34 @@
   "?mark_tree@cd_multi_t@@QAEXPAVkdop_node_t@@I@Z": {
    "rva": "0x8fa0",
    "evidence": "name inferred; called by cd_multi_t::build_object 0x8ef0 with the tree of the new object and its number << 26"
+  },
+  "?find_all@cd_object_t@@AAE_NPAVkdop_node_t@@@Z": {
+   "rva": "0x3ec0",
+   "evidence": "name inferred; walks the tree and links every leaf; called at 0x3f3c in 0x3f10"
+  },
+  "?find_kdop@cd_object_t@@AAE_NPAVkdop_node_t@@@Z": {
+   "rva": "0x3fc0",
+   "evidence": "name inferred; links the leaves which the query volume touches; called at 0x4217 in 0x40b0"
+  },
+  "?ray_hits_side@cd_object_t@@AAE_NPBVkdop_node_t@@HHH@Z": {
+   "rva": "0x46b0",
+   "evidence": "name inferred; ray against the two sides of one axis; called at 0x4a50 in 0x4840"
+  },
+  "?ray_hits@cd_object_t@@AAE_NPBVkdop_node_t@@@Z": {
+   "rva": "0x4840",
+   "evidence": "name inferred; ray against a volume; called at 0x4a99 in 0x4a90"
+  },
+  "?find_ray@cd_object_t@@AAE_NPAVkdop_node_t@@@Z": {
+   "rva": "0x4a90",
+   "evidence": "name inferred; links the leaves which the ray touches; called at 0x4e34 in 0x4af0"
+  },
+  "?ray_triangle@cd_object_t@@AAE_NABVvec3_t@@00PAM@Z": {
+   "rva": "0x4e60",
+   "evidence": "name inferred; ray against a triangle; called at 0x5184 in 0x5110"
+  },
+  "?draw_kdop_node@@YAXPAVcd_object_t@@PAVkdop_node_t@@KKHH_N@Z": {
+   "rva": "0x34d0",
+   "evidence": "name inferred; recursive part of draw_kdop_tree; called at 0x34c4 in 0x3490"
   }
  }
 }

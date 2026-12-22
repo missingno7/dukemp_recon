@@ -81,9 +81,9 @@ public:
 	virtual void vf_94(int a1, int a2);
 	virtual void vf_95();
 	virtual void vf_96();
-	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);
-	virtual int vf_103(int a1);
-	virtual void vf_111();
+	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual const char *vf_103(float *a1);
+	virtual void load_model();
 	virtual void vf_131(int a1, int a2);	// slot 131
 	void sub_da60(int a1);
 	void sub_167a0(int a1, char *a2);

@@ -17,20 +17,20 @@ void class_129970::init()
 {
 	class_12b838::init();
 	field_f00 = 0.0f;
-	field_b7c |= 0x800;
+	flags.explodes = true;
 	field_f4f = false;
 	field_f50 = false;
 	field_f51 = false;
-	if (field_ae4) {
+	if (model_inst) {
 		if (get_classname() != classname_monst_hovermech3) {
-			skmod_set_part_visible_by_name(field_ae4, "hovermech_gun", false);
-			skmod_set_part_visible_by_name(field_ae4, "hovermech_anchor", false);
-			skmod_set_part_visible_by_name(field_ae4, "hovermech_barrel", false);
-			skmod_set_part_visible_by_name(field_ae4, "hovermech_slide", false);
+			skmod_set_part_visible_by_name(model_inst, "hovermech_gun", false);
+			skmod_set_part_visible_by_name(model_inst, "hovermech_anchor", false);
+			skmod_set_part_visible_by_name(model_inst, "hovermech_barrel", false);
+			skmod_set_part_visible_by_name(model_inst, "hovermech_slide", false);
 			if (get_classname() == classname_monst_hovermech1)
 				mass.stop_matcher.deny_superset(2, 0x100, false);
 		} else
-			vf_123(0.7f);
+			set_height_scale(0.7f);
 	}
 
 	field_f0c = (free_light_e *)game_module->sub_e9120(server, "free_light", 0);
@@ -66,8 +66,8 @@ void class_129970::init()
 			field_f4e = false;
 	}
 
-	death_sound.set("sounds/e01/monst/hover_mech_death.ogg", server);
-	death_sound.field_10 = 2;
+	sounds.voice[MSND_DEATH].set("sounds/e01/monst/hover_mech_death.ogg", server);
+	sounds.voice[MSND_DEATH].priority = 2;
 	field_ef4 = snd_new("sounds/e01/monst/hover_mech_cameraclick.ogg", 1, server);
 	if (field_ef4)
 		snd_distances(field_ef4, 500.0f, 1500.0f);
@@ -77,7 +77,7 @@ void class_129970::init()
 	field_efc = snd_new("sounds/e01/monst/hover_mech_attack.ogg", 1, server);
 	if (field_efc)
 		snd_distances(field_efc, 500.0f, 1500.0f);
-	dissolve->radius = 2.0f;
+	hyper_mode->spark_radius = 2.0f;
 
 	float effects = game_module->sub_e7f40();
 	field_f40 = (particles_e *)game_module->sub_e9120(server, trail_class, 0);
@@ -104,7 +104,7 @@ void class_129970::init()
 	field_f40->rate_max = 0.0f;
 	field_f40->rate_min = 0.0f;
 
-	field_f44 = skmod_get_part_index(field_ae4, "hovermech_eye");
+	field_f44 = skmod_get_part_index(model_inst, "hovermech_eye");
 	field_f4c = 0;
 	sub_226d0(1);
 	field_f08 = 0.0f;
@@ -150,18 +150,18 @@ void class_129970::vf_152()
 	class_12b838::vf_152();
 }
 
-void class_129970::vf_192(int a1, int a2, int a3, int a4)
+void class_129970::vf_192(bool a1, bool a2, int a3, int a4)
 {
 	class_12b838::vf_192(a1, a2, a3, a4);
-	if (field_af0) {
+	if (draw_enabled) {
 		if (field_f48) {
 			srv_kill(server, field_f48);
 			field_f48 = 0;
 		}
 		if (a4 != 10 || a3 != -1) {
-			field_b7c |= 0x100;
-			field_af0 = false;
-			field_b01 = false;
+			flags.gibbed = true;
+			draw_enabled = false;
+			gravity_disabled = false;
 			sub_226d0(0);
 			field_b80 = 1;
 		}

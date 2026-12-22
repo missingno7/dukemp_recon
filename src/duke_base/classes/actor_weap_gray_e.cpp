@@ -23,7 +23,7 @@ void actor_weap_gray_e::c_handler()
 	}
 	field_cb9 = true;
 	if (field_b10 == 6) {
-		field_af0 = true;
+		draw_enabled = true;
 	}
 }
 

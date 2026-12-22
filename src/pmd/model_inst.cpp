@@ -227,18 +227,17 @@ void model_inst_t::compute_lerp_data(void)
 	lerp_coef = ((float)model_time - anim_time) / delta;
 }
 
-// Not matched: vec3_t::lerp is hand-written x87 code in the original, see pmd/engine_inline.h.
 void model_inst_t::lerp_vertices(int part)
 {
 	int num_vertices = model_data->parts[part].num_vertices;
 	pmd_packed_data_t *first_frame = model_data->frames[part] + first_idx * num_vertices;
 	pmd_packed_data_t *second_frame = model_data->frames[part] + second_idx * num_vertices;
-	vec3_t *cur_vert = vertices[part];
-	vec3_t *cur_norm = normals[part];
 	vec3_t c_low, c_high;
 
 	c_low = model_data->compresion * (1.0f - lerp_coef);
 	c_high = model_data->compresion * lerp_coef;
+	vec3_t *cur_vert = vertices[part];
+	vec3_t *cur_norm = normals[part];
 
 	for (int ii = 0; ii < num_vertices; ii++) {
 		for (int jj = 0; jj < 3; jj++)
@@ -272,7 +271,6 @@ void model_inst_t::fill_vertices(int part)
 	}
 }
 
-// Not matched yet: same operations, register allocation differs.
 bool model_inst_t::collide(const vec3_t &start, const vec3_t &end, vec3_t *intersec)
 {
 	model_data = (pmd_header_t *)model_data_item->get_mem();
@@ -325,14 +323,13 @@ bool model_inst_t::collide(const vec3_t &start, const vec3_t &end, vec3_t *inter
 						i1 = 1;
 					}
 
-					float a = v1[i0] * v2[i1];
-					float b = v2[i0] * v1[i1];
+					float d = v2[i1] * v1[i0] -
+						v1[i1] * v2[i0];
 
-					float d = 1.0f / (a - b);
-					col_offset[0] = (v2[i1] * v[i0] - v2[i0] * v[i1]) * d;
-					col_offset[1] = (v[i1] * v1[i0] - v1[i1] * v[i0]) * d;
-					ret = true;
+					col_offset[0] = (v2[i1] * v[i0] - v2[i0] * v[i1]) / d;
+					col_offset[1] = (v[i1] * v1[i0] - v1[i1] * v[i0]) / d;
 				}
+				ret = true;
 			}
 		}
 	}
@@ -345,13 +342,15 @@ bool model_inst_t::collide(const vec3_t &start, const vec3_t &end, vec3_t *inter
 	return ret;
 }
 
-// Not matched yet: operand order and scheduling of `ret = true` differ in the offset computation (7 instructions).
 bool model_inst_t::collide_part(int part_idx, const vec3_t &start, const vec3_t &end, vec3_t *intersec)
 {
 	model_data = (pmd_header_t *)model_data_item->get_mem();
 	float last_len = 1e16f;
 	bool ret = false;
 
+	// `part` is not used. The line records have one line without code here, and only with a declaration of this kind the sum in
+	// dist_squared comes out in the original order. What the line said is not known.
+	pmd_part_t *part = &model_data->parts[part_idx];
 	vec3_t *cur_vert = vertices[part_idx];
 	unsigned short *tri_idx = model_data->tri_indices[part_idx];
 
@@ -397,14 +396,13 @@ bool model_inst_t::collide_part(int part_idx, const vec3_t &start, const vec3_t 
 					i1 = 1;
 				}
 
-				float a = v1[i0] * v2[i1];
-				float b = v2[i0] * v1[i1];
+				float d = v2[i1] * v1[i0] -
+					v1[i1] * v2[i0];
 
-				float d = 1.0f / (a - b);
-				col_offset[0] = (v2[i1] * v[i0] - v2[i0] * v[i1]) * d;
-				col_offset[1] = (v[i1] * v1[i0] - v1[i1] * v[i0]) * d;
-				ret = true;
+				col_offset[0] = (v2[i1] * v[i0] - v2[i0] * v[i1]) / d;
+				col_offset[1] = (v[i1] * v1[i0] - v1[i1] * v[i0]) / d;
 			}
+			ret = true;
 		}
 	}
 

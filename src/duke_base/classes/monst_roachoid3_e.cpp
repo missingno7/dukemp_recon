@@ -13,16 +13,16 @@ void monst_roachoid3_e::init()
 
 void monst_roachoid3_e::vf_168()
 {
-	if (field_b94 != 11) {
+	if (state != 11) {
 		class_12b838::vf_168();
 	} else {
-		field_c60 = 11;
+		next_anim = 11;
 	}
 }
 
 bool monst_roachoid3_e::vf_180()
 {
-	if (field_c68 >= 10 && field_c68 <= 12) {
+	if (anim >= 10 && anim <= 12) {
 		return false;
 	} else {
 		return class_12b838::vf_180();

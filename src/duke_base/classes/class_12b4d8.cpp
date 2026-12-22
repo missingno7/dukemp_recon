@@ -5,7 +5,7 @@
 class_12b4d8::class_12b4d8()
 {
 	field_bdc = 0;
-	field_b9c = 12;
+	monst_type = 12;
 	field_ef8 = 0.5f;
 	field_efc = 0.5f;
 	field_f00 = 0.2f;
@@ -15,11 +15,12 @@ class_12b4d8::class_12b4d8()
 	field_f08 = 0.52f;
 	field_f0c = 0.3f;
 	sub_2ac10(0);
-	field_b7c |= 0x900000;
+	flags.can_hyper = true;
+	flags.gun_light = true;
 	field_f5c = 0;
 	field_f18 = false;
-	field_bac = 600.0f;
-	field_bb0 = 1.0f;
+	ranged_dist = 600.0f;
+	melee_dist = 1.0f;
 	field_f14 = 1;
 }
 

@@ -26,13 +26,12 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void build_camera_matrices(matrix_t *, matrix_t *);
 	virtual void touch(colldesc_t *);
-	virtual void vf_100(int a1);
-	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);
-	virtual int vf_103(int a1);
-	virtual void vf_111();
+	virtual vec3_t vf_100();
+	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual const char *vf_103(float *a1);
+	virtual void load_model();
 	virtual void vf_131(int a1);	// slot 131
 	void sub_db90(int a1, char *a2);
-	void sub_907c0(int a1, const char *a2);
 };
 
 #endif

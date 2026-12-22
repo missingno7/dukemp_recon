@@ -15,7 +15,7 @@ void class_137378::c_handler()
 {
 	actor_mover_e::c_handler();
 	vf_141();
-	vf_130();
+	check_ground();
 	vf_140();
 }
 
@@ -37,12 +37,12 @@ void class_137378::physics()
 	actor_mover_e::physics();
 }
 
-void class_137378::vf_130()
+void class_137378::check_ground()
 {
 	if (field_b71) {
-		actor_mover_e::vf_130();
+		actor_mover_e::check_ground();
 	} else {
-		field_b00 = true;
+		on_ground = true;
 	}
 }
 
@@ -61,7 +61,7 @@ void class_137378::vf_141()
 void class_137378::pre_draw()
 {
 	entity_t::pre_draw();
-	if (field_b60 > 0.0f && field_af1 && field_af0) {
+	if (field_b60 > 0.0f && model_enabled && draw_enabled) {
 		vf_142();
 	}
 }

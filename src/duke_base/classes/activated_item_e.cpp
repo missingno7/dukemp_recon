@@ -48,11 +48,11 @@ void activated_item_e::vf_129(int a1)
 	if (!field_d5c || !activate_once) {
 		field_d5c = true;
 		if (field_d58) {
-			skmod_anim_t *v1 = skmod_add_animation(field_ae4, field_d58);
+			skmod_anim_t *v1 = skmod_add_animation(model_inst, field_d58);
 			if (v1) {
-				skmod_set_anim_parm(field_ae4, v1, 3, 1.0f);
+				skmod_set_anim_parm(model_inst, v1, 3, 1.0f);
 			}
-			skmod_release_anim(field_ae4, v1);
+			skmod_release_anim(model_inst, v1);
 		}
 	}
 }
@@ -71,19 +71,19 @@ void activated_item_e::restore_user_state(void *a1)
 	int v1;
 	vfs_read(a1, &v1, 4);
 	vfs_read(a1, &field_d5c, 1);
-	if (field_d5c && field_d58 && field_ae4) {
-		skmod_anim_t *v2 = skmod_add_animation(field_ae4, field_d58);
+	if (field_d5c && field_d58 && model_inst) {
+		skmod_anim_t *v2 = skmod_add_animation(model_inst, field_d58);
 		if (v2) {
-			skmod_set_anim_parm(field_ae4, v2, 3, 1.0f);
+			skmod_set_anim_parm(model_inst, v2, 3, 1.0f);
 		}
-		skmod_release_anim(field_ae4, v2);
+		skmod_release_anim(model_inst, v2);
 	}
 }
 
 void activated_item_e::draw(const vec3_t &a1)
 {
 	model_e::draw(a1);
-	if (field_af1 && field_ae4) {
-		skmod_set_model_enabled(field_ae4, true);
+	if (model_enabled && model_inst) {
+		skmod_set_model_enabled(model_inst, true);
 	}
 }

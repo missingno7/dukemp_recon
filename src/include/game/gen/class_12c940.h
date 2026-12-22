@@ -7,7 +7,6 @@ extern const char *classname_actor_gibs;
 
 class class_12c940 : public class_12bbc0 {	// size 0xef0
 public:
-	char unk_ed8[8];
 	int field_ee0;	// 0xee0
 	snd_element_t *field_ee4;	// 0xee4
 	int field_ee8;	// 0xee8
@@ -20,7 +19,7 @@ public:
 	virtual void touch(colldesc_t *);
 	virtual void vf_144();
 	virtual void vf_149();
-	virtual void vf_184();
+	virtual vec3_t vf_184(int a1);
 	virtual void vf_194(bool a1);
 	void sub_37a70(const char *a1, int a2, int a3);
 	static evalue_def_t evd_morph_target_level;

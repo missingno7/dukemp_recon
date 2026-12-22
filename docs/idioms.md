@@ -64,3 +64,23 @@ PROVEN in C2.DLL for the order, STRONG for the use counts. `python -I tools/slot
 - PROVEN by component: `vec3_dot(a, b)` and `vec3_dot(b, a)` differ (0x307c0); `a <= b` and `b >= a` differ in the test of the FPU flags (0x3faa0).
 - PROVEN by component: `x = (rand() % 101) * 0.01f; y = x * 360.0f;` keeps two multiplications; in one expression the constants are folded, also through an inline function (0xd0470).
 - PROVEN by component: a value clamped with `V_MIN`/`V_MAX` stays on the FPU as `double` or written inside the macro; a `float` local is stored first (0x1127b0).
+
+## Bit fields (lane G02)
+
+- PROVEN by component (0x2d320, 0x2dab0, 0x30b40): `flags.x = f();` with a `bool` function and an `unsigned int x : 1` member gives `and old, ~m; and eax, 1; shl eax, n; xor eax, old`. An `int` with masks gives branches or another order.
+  So the state word of the monsters (`class_12b838::flags`, 0xb7c) is a bit field structure. Constant assignments give the same code in both forms.
+- The Windows headers define `hyper` as a macro (`__int64`): it cannot be a member name.
+
+## Lane G09 (actor_model, tracks, areas, ui handlers)
+
+| Idiom | Effect | Level, tested at |
+|---|---|---|
+| `x[1] = h; x[1] -= s * x[1] * 2.0f;` step by step | the first value stays on the FPU stack and is consumed (`fsubp`); `h - s * h * 2.0f` reads `h` from memory again, a local `h` keeps a copy (`fsubr`, `fstp st(0)`) | PROVEN, 0x8fc90 |
+| `a[0] = a[2] = 0.0f;` | stores [2] before [0]; the constructor or `set` stores [0] first | PROVEN, 0x8fc90 |
+| `max(fabs(a), fabs(b))` with the macro of the C library | spills `fabs(b)` as a qword, `fcom qword`, reload | PROVEN, 0x8fa30 |
+| `(1.0f - (-s)) * (a - b)` in parentheses | without `(-s)` or without the outer pair the operands of `fmulp` change places | PROVEN, 0x8ff00 |
+| `n > i` instead of `i < n` | `cmp [n], reg; jbe` instead of `cmp reg, [n]; jae` | PROVEN, 0x8f560 |
+| `if (count > 1) { for (i = 1; i < count; i++)` | the guard compares with the constant; without the `if` it compares with the register of `i` | PROVEN, 0x8f950 |
+| two vectors used as pair: `vec3_t line[2]` | one stack object of 24 bytes in the slot order | PROVEN, 0x90260 |
+- PROVEN by component: a `bool` member passed to a `bool` parameter gives `xor eax, eax; mov al, [m]; push eax`; passed to an `int` parameter it gives `movzx eax, byte ptr [m]`. So the caller tells the parameter type (0xe7170, called from 0xad030).
+- PROVEN by component: a pointer parameter that is walked in a loop gets another register order when it is copied to a local first (`const char *s = name;`) and the loop is `if (*s) do ... while (*s)` (0xe7720).

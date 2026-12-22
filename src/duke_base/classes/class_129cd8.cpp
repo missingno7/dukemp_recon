@@ -19,43 +19,43 @@ void class_129cd8::vf_151()
 
 void class_129cd8::vf_168()
 {
-	if (field_b94 != 4) {
+	if (state != 4) {
 		class_12b838::vf_168();
 	} else {
-		field_c60 = 9;
+		next_anim = 9;
 	}
 }
 
 void class_129cd8::vf_175()
 {
-	if (field_b94 == 15) {
-		if (field_c68 == 26) {
-			field_c60 = 1;
+	if (state == 15) {
+		if (anim == 26) {
+			next_anim = 1;
 		} else {
-			field_c60 = 33;
+			next_anim = 33;
 		}
 	}
 }
 
 void class_129cd8::vf_170()
 {
-	if (field_c68 && field_b94 != 1) {
-		if (field_b94 == 2) {
-			field_c60 = field_b94;
+	if (anim && state != 1) {
+		if (state == 2) {
+			next_anim = state;
 		}
 	} else {
-		field_c60 = 1;
+		next_anim = 1;
 	}
 }
 
 void class_129cd8::vf_179()
 {
-	if (field_c68 >= 0 && field_c68 <= 1) {
-		field_c60 = 53;
+	if (anim >= 0 && anim <= 1) {
+		next_anim = 53;
 	}
 }
 
-void class_129cd8::vf_190(int a1)
+void class_129cd8::vf_190(const monst_alert_t *a1)
 {
 	class_12b838::vf_190(a1);
 }

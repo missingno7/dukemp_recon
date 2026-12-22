@@ -12,7 +12,8 @@ evalue_def_t class_12c940::evd_morph_target_level = { class_12b838::last_evalue_
 class_12c940::class_12c940()
 {
 	type_user |= 64;
-	field_b7c |= 0x81000;
+	flags.shrunk = true;
+	flags.can_morph = true;
 	field_ee0 = 0;
 	field_ee4 = 0;
 	field_ee8 = 0;
@@ -58,19 +59,19 @@ void class_12c940::destroy()
 
 void class_12c940::vf_149()
 {
-	if (field_b94 < 20) {
-		if (field_b7c & 32) {
-			sub_2ea30(0, 0);
+	if (state < 20) {
+		if (flags.alert) {
+			sub_2ea30(0.0f, false);
 		}
-		if (!field_b00) {
-			field_b94 = 9;
+		if (!on_ground) {
+			state = 9;
 		} else {
 			vf_154();
-			if (field_c68 != 14 && field_c68 != 13 && field_b94 != 13 && field_b94 != 12) {
+			if (anim != 14 && anim != 13 && state != 13 && state != 12) {
 				vf_166();
 				vf_165();
 			} else {
-				field_be0 = server->loc_time;
+				next_state_time = server->loc_time;
 			}
 		}
 	}

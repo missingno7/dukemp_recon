@@ -6,7 +6,8 @@ const char *classname_monst_ratoidB = "monst_ratoidB";
 
 monst_ratoidB_e::monst_ratoidB_e()
 {
-	field_b7c |= 0x3000000;
+	flags.boss = true;
+	flags.dormant = true;
 	activate.assign(PA_input);
 	activate.set_type(PT_logical);
 	regp(&activate, "activate");
@@ -33,8 +34,8 @@ void monst_ratoidB_e::c_handler()
 
 void monst_ratoidB_e::vf_153()
 {
-	if (field_c68 != 13 && field_c68 != 14 && field_b94 != 12 && field_b94 != 13) {
-		field_b7c |= 2;
+	if (anim != 13 && anim != 14 && state != 12 && state != 13) {
+		flags.want_turn = true;
 	}
 }
 

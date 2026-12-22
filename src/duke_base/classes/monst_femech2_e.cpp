@@ -7,8 +7,8 @@ const char *classname_monst_femech2 = "monst_femech2";
 void monst_femech2_e::init()
 {
 	class_127ab0::init();
-	field_bac = 1.0f;
-	field_bb0 = 150.0f;
+	ranged_dist = 1.0f;
+	melee_dist = 150.0f;
 	field_f00 = 50;
 	field_f08 = 7;
 	field_ef4 = 0.3f;

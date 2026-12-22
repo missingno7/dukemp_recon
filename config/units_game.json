@@ -2148,6 +2148,13 @@
    "flags": [
     "-GX"
    ]
+  },
+  {
+   "module": "duke_base",
+   "src": "src/duke_base/game_module.cpp",
+   "flags": [
+    "-GX"
+   ]
   }
  ]
 }

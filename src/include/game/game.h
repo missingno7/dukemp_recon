@@ -9,7 +9,12 @@
 
 // The process that owns an entity (entity_t::server). STRONG: its doubles at 0x38 and 0x40 are read as frame time and time, the place
 // of vprocess_t::loc_tdelta and loc_time. The class itself is only known by name; move to p3_process.h once proven.
-class entity_proc_t : public vprocess_t {};
+class entity_proc_t : public vprocess_t {
+public:
+	unsigned int flags;	// 0xc8: 8 with the connection to other computers (test in 0x792f0)
+	char unk_cc[8];
+	int sid;	// 0xd4: number of the server, the `s=' of a search (use in 0xe70e0)
+};
 
 #include "game/api.h"
 

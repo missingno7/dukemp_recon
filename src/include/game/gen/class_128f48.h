@@ -29,8 +29,8 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual int vf_103(int a1);
-	virtual void vf_107(int a1, int a2, unsigned char a3);
+	virtual const char *vf_103(float *a1);
+	virtual void vf_107(double a1, unsigned char a2);
 	virtual void vf_151();
 	virtual void vf_152();
 	virtual void vf_153();
@@ -40,12 +40,12 @@ public:
 	virtual void vf_166();
 	virtual void vf_170();
 	virtual void vf_186();
-	virtual void vf_192(int a1, int a2, int a3, int a4);
+	virtual void vf_192(bool a1, bool a2, int a3, int a4);
 	virtual void vf_199(int a1);
 	virtual void vf_201(int a1);
-	virtual int vf_204();
+	virtual const char *vf_204();
 	virtual void vf_205();
-	virtual void vf_206();
+	virtual monst_anim_set_t *vf_206();
 	void sub_20130();
 	void sub_20630();
 	void sub_206b0();

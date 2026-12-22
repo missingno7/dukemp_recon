@@ -4,6 +4,7 @@
 #include "game/gen/ui_group_e.h"
 
 class ui_view_e;
+class ui_handler_e;
 
 class ui_window_e : public ui_group_e {	// size 0x23c
 public:
@@ -14,7 +15,7 @@ public:
 	ui_view_e *field_210;	// 0x210
 	int field_214;	// 0x214
 	int field_218;	// 0x218
-	int field_21c;	// 0x21c
+	ui_handler_e *handler_entity;	// 0x21c
 	float field_220;	// 0x220
 	float field_224;	// 0x224
 	int field_228;	// 0x228

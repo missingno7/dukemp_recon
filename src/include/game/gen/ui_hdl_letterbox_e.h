@@ -5,12 +5,13 @@
 
 class ui_hdl_letterbox_e : public ui_handler_default_e {	// size 0x1e0
 public:
-	int field_1d4;	// 0x1d4
-	int field_1d8;	// 0x1d8
-	int field_1dc;	// 0x1dc
+	int state;	// 0x1d4
+	double start_time;	// 0x1d8
 	ui_hdl_letterbox_e();
 	virtual ~ui_hdl_letterbox_e();
 	virtual void handler();
+	void sub_a2fa0();	// open
+	void sub_a2fc0();	// close
 };
 
 #endif

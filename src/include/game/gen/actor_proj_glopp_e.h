@@ -65,8 +65,8 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);
-	virtual void vf_128(const vec3_t &a1);
+	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void apply_acceleration(const vec3_t &a1);
 	void sub_3e440();
 	void sub_3e990();
 	void sub_3e9f0();

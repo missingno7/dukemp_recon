@@ -5,13 +5,15 @@
 
 class ui_hdl_black_e : public ui_handler_default_e {	// size 0x1e0
 public:
-	int field_1d4;	// 0x1d4
-	int field_1d8;	// 0x1d8
-	int field_1dc;	// 0x1dc
+	float field_1d4;	// 0x1d4: how black the screen is
+	float field_1d8;	// 0x1d8: value of the frame before
+	float field_1dc;	// 0x1dc
 	ui_hdl_black_e();
 	virtual ~ui_hdl_black_e();
 	virtual void handler();
 	virtual void vf_70();
+	void sub_9eae0(float a1, bool a2, bool a3);
+	float sub_9ed30();
 };
 
 #endif

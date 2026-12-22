@@ -42,7 +42,8 @@ public:
 	int get_var(const char *name, void *p, int size);
 	void gs_store(void *);
 	void gs_restore(void *);
-	void net_receive(void *, int);
+	int net_receive(void *, int);
+	int net_send(const void *, int);
 	void dm_store_sethandle(void *);
 	void dm_play_sethandle(void *);
 	void *dm_gethandle();

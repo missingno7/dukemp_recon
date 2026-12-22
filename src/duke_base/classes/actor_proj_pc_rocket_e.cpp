@@ -10,7 +10,7 @@ actor_proj_pc_rocket_e::actor_proj_pc_rocket_e()
 	field_bd4 = 0;
 	field_c10 = 0;
 	field_c18 = 0;
-	field_b01 = true;
+	gravity_disabled = true;
 }
 
 actor_proj_pc_rocket_e::~actor_proj_pc_rocket_e()

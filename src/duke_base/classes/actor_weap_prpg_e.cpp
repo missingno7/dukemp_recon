@@ -13,7 +13,7 @@ void actor_weap_prpg_e::c_handler()
 	sub_5a110();
 	sub_5a4f0();
 	if (field_b10 == 6) {
-		field_af0 = true;
+		draw_enabled = true;
 	}
 	sub_5add0();
 }

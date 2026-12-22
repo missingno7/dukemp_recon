@@ -2,7 +2,7 @@
 #include "game/gen/class_136e40.h"
 #include "game/gen/game_module_t.h"
 
-void class_136e40::vf_107(int a1, int a2, unsigned char a3)
+void class_136e40::vf_107(double a1, unsigned char a2)
 {
 }
 

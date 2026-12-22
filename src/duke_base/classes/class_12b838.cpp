@@ -20,7 +20,7 @@ evalue_def_t class_12b838::evd_path_point = { &class_12b838::evd_spawnscript, "p
 
 bool class_12b838::vf_146()
 {
-	if (field_c68 && field_c68 != 1 && field_c68 != 13 && field_c68 != 15) {
+	if (anim && anim != 1 && anim != 13 && anim != 15) {
 		return false;
 	} else {
 		return true;
@@ -58,46 +58,46 @@ void class_12b838::vf_144()
 
 void class_12b838::vf_171()
 {
-	field_c60 = 15;
+	next_anim = 15;
 }
 
 void class_12b838::vf_172()
 {
-	if (field_b94 != 12) {
-		field_c60 = 14;
+	if (state != 12) {
+		next_anim = 14;
 	} else {
-		field_c60 = 13;
+		next_anim = 13;
 	}
 }
 
 void class_12b838::vf_174()
 {
-	field_c60 = 16;
+	next_anim = 16;
 }
 
 void class_12b838::vf_175()
 {
-	if (field_b94 == 14) {
-		field_c60 = 27;
+	if (state == 14) {
+		next_anim = 27;
 	} else {
-		field_c60 = 33;
+		next_anim = 33;
 	}
 }
 
 void class_12b838::vf_176()
 {
-	field_c60 = 64;
+	next_anim = 64;
 }
 
 void class_12b838::vf_177()
 {
-	field_c60 = 65;
+	next_anim = 65;
 }
 
 void class_12b838::vf_178()
 {
-	if (field_b9c != 7) {
-		field_c60 = 17;
+	if (monst_type != 7) {
+		next_anim = 17;
 	}
 }
 
@@ -109,18 +109,18 @@ void class_12b838::vf_193()
 void class_12b838::vf_95()
 {
 	class_137378::vf_95();
-	if (field_c74) {
-		if (!skmod_anim_finished(field_ae4, field_c74)) {
-			skmod_remove_anim(field_ae4, field_c74);
+	if (anim_handle) {
+		if (!skmod_anim_finished(model_inst, anim_handle)) {
+			skmod_remove_anim(model_inst, anim_handle);
 		}
 	}
-	if (field_c78) {
-		if (!skmod_anim_finished(field_ae4, field_c78)) {
-			skmod_remove_anim(field_ae4, field_c78);
+	if (hurt_anim_handle) {
+		if (!skmod_anim_finished(model_inst, hurt_anim_handle)) {
+			skmod_remove_anim(model_inst, hurt_anim_handle);
 		}
 	}
-	field_c78 = 0;
-	field_c74 = 0;
+	hurt_anim_handle = 0;
+	anim_handle = 0;
 }
 
 void class_12b838::vf_96()
@@ -130,16 +130,16 @@ void class_12b838::vf_96()
 
 void class_12b838::vf_198()
 {
-	field_c68 = 0;
-	field_c74 = 0;
-	field_c60 = 1;
+	anim = 0;
+	anim_handle = 0;
+	next_anim = 1;
 	vf_200();
 }
 
 entity_t *class_12b838::sub_347a0()
 {
-	if (field_dc0) {
-		return srv_spawn_script(server, (const char *)(field_dc0 + 48), 0);
+	if (morph) {
+		return srv_spawn_script(server, morph->target, 0);
 	} else {
 		return 0;
 	}

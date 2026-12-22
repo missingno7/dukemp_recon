@@ -4,7 +4,7 @@
 
 class_12bbc0::class_12bbc0()
 {
-	field_b01 = false;
+	gravity_disabled = false;
 }
 
 class_12bbc0::~class_12bbc0()

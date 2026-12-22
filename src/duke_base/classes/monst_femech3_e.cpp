@@ -5,11 +5,11 @@
 
 const char *classname_monst_femech3 = "monst_femech3";
 
-void monst_femech3_e::vf_125(float a1)
+void monst_femech3_e::set_alpha(float a1)
 {
-	if (field_c04 == 3) {
-		class_12b838::vf_125(a1);
+	if (death_type == 3) {
+		class_12b838::set_alpha(a1);
 	} else {
-		sub_90930(a1);
+		set_brightness(a1);
 	}
 }

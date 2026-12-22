@@ -58,7 +58,6 @@ c_item_ops pmd_inst_ops = {
 	-1,
 };
 
-// Not matched: vec3_t::lerp is hand-written x87 code in the original, see pmd/engine_inline.h.
 c_item_t *pmd_alloc(const char *model_name, const char *shader_names)
 {
 	c_item_t *model_data_item;
@@ -145,7 +144,7 @@ c_item_t *pmd_alloc(const char *model_name, const char *shader_names)
 
 			if (!inst->shaders[ii]->size) {
 				ci_dec_refs(inst->shaders[ii]);
-				error("<pmd> cannot load shader of %s", s_name);
+				error("<pmd> cannot load shader of %s", model_name);
 				inst->shaders[ii] = mm_precache("specials/notfound.shd");
 			}
 			s_name += strlen(s_name) + 1;

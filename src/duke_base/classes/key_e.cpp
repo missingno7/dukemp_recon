@@ -15,7 +15,7 @@ key_e::key_e()
 {
 	key_type = def_key_type;
 	field_cb4 |= 2;
-	field_b01 = true;
+	gravity_disabled = true;
 }
 
 int key_e::vf_146()

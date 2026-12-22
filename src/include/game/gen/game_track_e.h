@@ -38,18 +38,18 @@ public:
 	virtual void pre_init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	virtual void vf_112();
-	virtual void vf_113();
-	virtual void vf_114();
-	virtual void vf_115();
-	virtual void vf_116();
-	virtual void vf_117();
-	virtual void vf_118();
-	virtual void vf_119();
+	virtual int vf_112();
+	virtual void vf_113(class_137378 *a1, vec3_t *a2);
+	virtual bool vf_114(class_137378 *a1, vec3_t *a2);
+	virtual bool vf_115(class_137378 *a1);
+	virtual void vf_116(class_137378 *a1);
+	virtual void vf_117(vec3_t *a1, class_137378 *a2);
+	virtual void vf_118(vec3_t *a1, const vec3_t &a2);
+	virtual void vf_119(class_137378 *a1, camera_shot_t *a2);
 	virtual void vf_120();
-	virtual void vf_121();
-	virtual void vf_122();
-	virtual void vf_123();
+	virtual bool vf_121(class_137378 *a1);
+	virtual bool vf_122(int a1, float *a2, float *a3, bool *a4);
+	virtual void vf_123(vec3_t *a1);
 	virtual void vf_124(int a1, int a2, int a3, int a4);	// slot 124
 	virtual void vf_125(int a1, int a2, int a3, int a4);	// slot 125
 	void sub_95410(int a1, int a2, int a3, int a4);

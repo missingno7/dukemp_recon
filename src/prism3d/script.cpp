@@ -2,6 +2,7 @@
 #include <string.h>
 #include "prism3d/srv.h"
 #include "prism3d/cmd.h"
+#include "prism3d/sys.h"
 #include "p3/p3_memory.h"
 #include "p3/if_mm.h"
 #include "p3/if_ci.h"
@@ -28,8 +29,6 @@ inline void *operator new(size_t size)
 	return mem_sys_alloc(size);
 }
 
-P3_EXPORT void sys_library(const char *name, bool client);
-P3_EXPORT void sys_version(int *major, int *minor, int *build);
 
 // The lists of an entity get their node memory from these two.
 static bmem_manager *ptr_nodes;
@@ -52,7 +51,7 @@ P3_EXPORT void script_link_dlls(const char *dir, bool client)
 	text_parser_t p;
 	char file[256];
 	char line[256];
-	int major, minor, build;
+	int system, minor, major;
 
 	message("<sys> loading game libraries");
 	v_snprintf(file, sizeof(file), "%s/sys.ini", dir);
@@ -70,8 +69,8 @@ P3_EXPORT void script_link_dlls(const char *dir, bool client)
 			if (!strstr(line, "dx8") && !strstr(line, "ds8"))
 				sys_library(line, client);
 			else {
-				sys_version(&major, &minor, &build);
-				if (major != 5 || build >= 5)
+				sys_version(&system, &minor, &major);
+				if (system != 5 || major >= 5)
 					sys_library(line, client);
 			}
 		}

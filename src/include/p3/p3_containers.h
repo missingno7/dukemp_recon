@@ -76,7 +76,7 @@ public:
     P3_API void move_to_start(node_t *);
     P3_API void move_to_end(node_t *);
     P3_API void *remove_pos(node_t *);
-    void remove_ptr(void *);
+    void remove_ptr(void *p) { remove_pos(find_ptr(p, NULL)); }  // body inferred, proven by component in duke_base 0xe6f90
     bool remove_ptr_try(void *);
     P3_API void remove_all();
     P3_API node_t *find_ptr(const void *, node_t *);

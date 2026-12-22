@@ -53,16 +53,16 @@ void monst_ratoid3_e::vf_215()
 void monst_ratoid3_e::vf_194(bool a1)
 {
 	class_12b838::vf_194(a1);
-	if (field_b7c & 0x100) {
+	if (flags.gibbed) {
 		sub_27d00();
 	}
 }
 
-void monst_ratoid3_e::vf_125(float a1)
+void monst_ratoid3_e::set_alpha(float a1)
 {
-	class_12b838::vf_125(a1);
-	if (field_c04 != 10 && field_ae4) {
-		skmod_set_color(field_ae4, skmod_get_part_index(field_ae4, "pack"), (((((((int)((a1 * 255.0f)) << 8) | (int)((a1 * 255.0f))) << 8) | (int)((a1 * 255.0f))) << 8) | (int)((a1 * 255.0f))));
+	class_12b838::set_alpha(a1);
+	if (death_type != 10 && model_inst) {
+		skmod_set_color(model_inst, skmod_get_part_index(model_inst, "pack"), (((((((int)((a1 * 255.0f)) << 8) | (int)((a1 * 255.0f))) << 8) | (int)((a1 * 255.0f))) << 8) | (int)((a1 * 255.0f))));
 	}
 }
 

@@ -34,7 +34,31 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/cd_box.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/cd_mesh.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/cd_multi.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/cd_object.cpp",
    "profile": "dll",
    "flags": [
     "-GX"

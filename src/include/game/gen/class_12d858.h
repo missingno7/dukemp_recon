@@ -15,7 +15,7 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_128(const vec3_t &a1);
+	virtual void apply_acceleration(const vec3_t &a1);
 	virtual void vf_131(int a1, int a2);	// slot 131
 	virtual void vf_132();	// slot 132
 	virtual void vf_133(int a1);	// slot 133

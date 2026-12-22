@@ -12,11 +12,11 @@ static int def_morph_target_level = 1;
 
 evalue_def_t monst_fly_e::evd_morph_target_level = { class_12b838::last_evalue_def(), "morph_target_level", 0, &def_morph_target_level, ET_INT, 0x0, sizeof(int), -1, offsetof(monst_fly_e, morph_target_level), -1, -1, 0, ME_INT, 0 };
 
-void monst_fly_e::vf_197(int a1)
+void monst_fly_e::vf_197(const vec3_t &a1)
 {
 }
 
-void monst_fly_e::vf_102(int a1, float a2, int a3, int a4, int a5)
+void monst_fly_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
 {
 	class_12b838::vf_102(a1, a2, a3, a4, a5);
 }
@@ -38,9 +38,9 @@ void monst_fly_e::destroy()
 	}
 }
 
-void monst_fly_e::vf_192(int a1, int a2, int a3, int a4)
+void monst_fly_e::vf_192(bool a1, bool a2, int a3, int a4)
 {
-	field_b7c |= 0x100;
+	flags.gibbed = true;
 	class_12b838::vf_192(a1, a2, a3, a4);
 	mass.coll_matcher.deny_superset(2, 0, false);
 	mass.stop_matcher.deny_superset(2, 0, false);
@@ -49,13 +49,13 @@ void monst_fly_e::vf_192(int a1, int a2, int a3, int a4)
 
 void monst_fly_e::vf_149()
 {
-	if (field_b94 < 20) {
-		sub_2ea30(0, 0);
+	if (state < 20) {
+		sub_2ea30(0.0f, false);
 		vf_154();
-		if (field_c68 != 14 && field_c68 != 13 && field_b94 != 13 && field_b94 != 12) {
+		if (anim != 14 && anim != 13 && state != 13 && state != 12) {
 			vf_166();
 		} else {
-			field_be0 = server->loc_time;
+			next_state_time = server->loc_time;
 		}
 	}
 }

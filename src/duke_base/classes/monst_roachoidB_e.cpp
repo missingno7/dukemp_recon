@@ -10,7 +10,7 @@ void monst_roachoidB_e::init()
 	field_f64 = false;
 	field_f5c = 0;
 	field_f60 = 0;
-	field_bac = 600.0f;
+	ranged_dist = 600.0f;
 }
 
 monst_roachoidB_e::~monst_roachoidB_e()

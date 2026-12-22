@@ -3,7 +3,21 @@
 #define GAME_CLASS_137000_H
 #include "game/game.h"
 
+struct camera_shot_t;
 class monst_hovermech3_e;
+
+// Text that floats above an object for a while; name ours.
+struct popup_text_t {	// size 0x128
+	bool local;	// 0x0: position is relative to the object
+	vec3_t pos;	// 0x4
+	float width;	// 0x10
+	float height;	// 0x14
+	void *window;	// 0x18
+	char text[256];	// 0x1c
+	float alpha;	// 0x11c
+	unsigned long color;	// 0x120
+	float duration;	// 0x124
+};
 
 class class_137000 : public object_e {	// size 0xa64
 public:
@@ -18,10 +32,7 @@ public:
 	int field_a34;	// 0xa34
 	bmem_manager field_a38;	// 0xa38
 	char unk_a4c[4];
-	int field_a50;	// 0xa50
-	int field_a54;	// 0xa54
-	char unk_a58[8];
-	int field_a60;	// 0xa60
+	vptrlist_t field_a50;	// 0xa50, of popup_text_t
 	class_137000();
 	virtual ~class_137000();
 	virtual void c_handler();
@@ -42,14 +53,16 @@ public:
 	virtual void vf_96();	// slot 96
 	virtual void vf_97(int a1);	// slot 97
 	virtual void vf_98(const vec3_t &a1);	// slot 98
-	virtual void vf_99(int a1);	// slot 99
-	virtual void vf_100(int a1);	// slot 100
+	virtual void vf_99(camera_shot_t *a1);	// slot 99
+	virtual vec3_t vf_100();	// slot 100
 	virtual void vf_101(int a1, int a2, int a3);	// slot 101
-	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);	// slot 102; a3 is a const vec3_t &
-	virtual int vf_103(int a1);	// slot 103
+	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);	// slot 102; a3 is a const vec3_t &
+	virtual const char *vf_103(float *a1);	// slot 103
 	virtual void vf_104(int a1);	// slot 104
-	virtual void vf_105(int a1, int a2, int a3, int a4);	// slot 105
+	virtual void vf_105(vec3_t *a1, vec3_t a2);	// slot 105
 	virtual void vf_106(unsigned char a1);	// slot 106
+	popup_text_t *sub_8bfc0();
+	void sub_8c030(popup_text_t *a1);
 	void sub_8b520(monst_hovermech3_e *a1);
 };
 

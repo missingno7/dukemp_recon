@@ -9,8 +9,6 @@ extern const char *classname_actor_explo;
 
 class class_127ab0 : public class_12bbc0 {	// size 0x1d40 in all three derived classes; the trails end at 0x19c8, the rest may belong to those
 public:
-	int field_ed8;	// 0xed8
-	char unk_edc[4];
 	snd_element_t *field_ee0;	// 0xee0
 	char unk_ee4[8];
 	float field_eec;	// 0xeec
@@ -32,7 +30,7 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual int vf_103(int a1);
+	virtual const char *vf_103(float *a1);
 	virtual void vf_149();
 	virtual void vf_151();
 	virtual void vf_152();
@@ -40,16 +38,16 @@ public:
 	virtual void vf_186();
 	virtual void vf_187();
 	virtual void vf_188();
-	virtual void vf_190(int a1);
-	virtual void vf_192(int a1, int a2, int a3, int a4);
+	virtual void vf_190(const monst_alert_t *a1);
+	virtual void vf_192(bool a1, bool a2, int a3, int a4);
 	virtual void vf_194(bool a1);
 	virtual bool vf_195();
 	virtual bool vf_196();
 	virtual void vf_199(int a1);
-	virtual int vf_204();
+	virtual const char *vf_204();
 	virtual void vf_205();
-	virtual void vf_206();
-	virtual void vf_207(int a1, int a2);
+	virtual monst_anim_set_t *vf_206();
+	virtual void vf_207(int a1, const monst_event_t *a2);
 	void sub_1a390();
 	void sub_1a890();
 };

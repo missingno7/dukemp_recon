@@ -3,16 +3,15 @@
 #define GAME_CLASS_12BBC0_H
 #include "game/gen/class_12b838.h"
 
-class class_12bbc0 : public class_12b838 {	// size 0xed8
+class class_12bbc0 : public class_12b838 {	// size 0xee0
 public:
 	class_12bbc0();
 	virtual ~class_12bbc0();
-	virtual void vf_181();
-	virtual void vf_182();
-	virtual void vf_183();
-	virtual void vf_184();
+	virtual bool vf_181(int a1);
+	virtual void vf_182(const vec3_t &a1);
+	virtual void vf_183(float a1);
+	virtual vec3_t vf_184(int a1);
 	virtual void vf_187();
-	void sub_90930(float a1);
 };
 
 #endif

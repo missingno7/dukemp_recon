@@ -45,9 +45,9 @@ void actor_proj_glopp_e::c_handler()
 			mass.r_position = field_c70->position;
 			set_transforms_dirty();
 			if (sub_3fbd0(field_c70) > 8.0f)
-				field_b00 = true;
+				on_ground = true;
 			else
-				field_b00 = false;
+				on_ground = false;
 		}
 	}
 }
@@ -76,7 +76,7 @@ void actor_proj_glopp_e::sub_3faa0(const glopp_hit_t *a1)
 			float dx = pos[0] - a1->position[0];
 			float dz = pos[2] - a1->position[2];
 			if ((float)sqrt(dx * dx + dz * dz) <= radius + v1->mass.dimensions[0])
-				v1->vf_102(3, field_bc0, (int)&vec3_t(0.0f, 0.0f, 0.0f), (int)this, (int)sub_398a0());
+				v1->vf_102(3, field_bc0, vec3_t(0.0f, 0.0f, 0.0f), this, sub_398a0());
 		}
 		v1 = (class_137000 *)spawn_search_get();
 	}

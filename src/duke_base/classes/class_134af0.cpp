@@ -40,7 +40,7 @@ void class_134af0::init()
 	mass.stop_matcher.deny_superset(0x100, 0x400, false);
 	mass.stop_matcher.deny_superset(2, 0x1000, false);
 	if (ambient) {
-		field_b01 = true;
+		gravity_disabled = true;
 		mass.physics = 0;
 	}
 }

@@ -5,7 +5,6 @@
 
 class class_1284e8 : public class_12bbc0 {	// size 0x1000
 public:
-	char unk_ed8[8];
 	int field_ee0;	// 0xee0
 	float field_ee4;	// 0xee4
 	int field_ee8;	// 0xee8
@@ -60,14 +59,14 @@ public:
 	virtual void vf_166();
 	virtual void vf_186();
 	virtual void vf_187();
-	virtual void vf_191(int a1, float a2, int a3, int a4, int a5);
-	virtual void vf_192(int a1, int a2, int a3, int a4);
+	virtual void vf_191(int a1, float a2, const vec3_t &a3, int a4, entity_t *a5);
+	virtual void vf_192(bool a1, bool a2, int a3, int a4);
 	virtual void vf_199(int a1);
 	virtual void vf_201(int a1);
-	virtual int vf_204();
+	virtual const char *vf_204();
 	virtual void vf_205();
-	virtual void vf_206();
-	virtual void vf_207(int a1, int a2);
+	virtual monst_anim_set_t *vf_206();
+	virtual void vf_207(int a1, const monst_event_t *a2);
 	virtual void vf_214();	// slot 214
 	virtual void vf_215();	// slot 215
 	void sub_1c7c0();

@@ -7,7 +7,6 @@ class spawner_entity_e;
 
 class class_134af0 : public class_137378 {	// size 0xc84
 public:
-	char unk_b74[8];
 	int *contents;	// 0xb7c
 	int contents_count;	// 0xb80
 	int scheme_type;	// 0xb84
@@ -34,8 +33,8 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);
-	virtual int vf_103(int a1);
+	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual const char *vf_103(float *a1);
 	virtual void vf_106(unsigned char a1);
 	virtual void vf_143(int a1);	// slot 143
 	virtual void vf_144();	// slot 144

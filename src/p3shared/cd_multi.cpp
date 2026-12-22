@@ -2,6 +2,7 @@
 #define P3_API __declspec(dllexport)
 #include "p3/p3_math.h"
 #include "p3/p3_collide.h"
+#include "heap.h"
 
 // Puts the number of the object into all triangle indices of its tree.
 void cd_multi_t::mark_tree(kdop_node_t *node, unsigned int object)
@@ -10,7 +11,7 @@ void cd_multi_t::mark_tree(kdop_node_t *node, unsigned int object)
 		mark_tree(node->left, object);
 		mark_tree(node->right, object);
 	} else {
-		for (unsigned int i = 0; i < node->count; i++)
-			node->index[i] |= object;
+		for (unsigned int i = 0; i < ((kdop_leaf_t *)node)->list.count; i++)
+			((kdop_leaf_t *)node)->list.index[i] |= object;
 	}
 }

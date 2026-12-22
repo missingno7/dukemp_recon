@@ -54,8 +54,8 @@ void model_e::draw(const vec3_t &a1)
 	if (visible.value || field_d48) {
 		actor_model_e::draw(a1);
 	}
-	if (field_ae4) {
-		skmod_set_model_enabled(field_ae4, ((unsigned int)field_d54 > 0));
+	if (model_inst) {
+		skmod_set_model_enabled(model_inst, ((unsigned int)field_d54 > 0));
 	}
 }
 

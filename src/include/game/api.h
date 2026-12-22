@@ -5,8 +5,26 @@
 #include "p3/p3_types.h"
 
 class skmod_model_t;	// model instance handle (name ours)
+class ui_window_e;
 class skmod_anim_t;	// animation running on a model instance (name ours)
 class skmod_anim_data_t;	// loaded animation (name ours)
+struct phys_constraint_t;	// constraint between two objects (name ours)
+
+// Keys and what they are bound to; layout from src/include/prism3d/cmd.h.
+struct impulse_t {	// size 0x54
+	char unk_0[64];
+	char alias[16];	// 0x40
+	int refs;	// 0x50
+};
+
+struct trigger_t {	// size 0x240
+	char unk_0[16];
+	char name[48];	// 0x10: without the device
+	char unk_40[24];
+	float axis[9];	// 0x58
+	int buttons[32];	// 0x7c, size not proven
+	char unk_fc[324];
+};
 
 P3_IF(void, message, (const char *, ...));
 P3_IF(void, warning, (const char *, ...));
@@ -15,6 +33,11 @@ P3_IF(void, error, (const char *, ...));
 P3_IF(void, spawn_search, (const char *, ...));
 P3_IF(entity_t *, spawn_search_get, ());
 P3_IF(float, inp_impulse_value, (int, int));
+P3_IF(impulse_t *, inp_impulse_get, (int));
+P3_IF(trigger_t *, inp_trigger, (int));
+P3_IF(trigger_t *, inp_trigger_impulsealias, (const char *, int, trigger_t *));
+P3_IF(int, inp_joy_get_count, ());
+P3_IF(void, inp_add_constant_force, (int, int, int, float));
 P3_IF(float, sys_get_timedelta, (void *));
 P3_IF(void, spawn_search_stop, ());
 P3_IF(void, spawn_set_pin, (int, int, const char *, unsigned long));
@@ -40,16 +63,24 @@ P3_IF(cvar_t *, cvar_get, (const char *));
 P3_IF(void, cmd_execute, (const char *));
 P3_IF(int, cmd_argc, ());
 P3_IF(const char **, cmd_argv, ());
-P3_IF(void *, wm_get_object, (int));
+P3_IF(entity_t *, wm_get_object, (int));
+P3_IF(entity_t *, wm_get_input, (int));
 P3_IF(float, sys_get_time, ());
 P3_IF(float, sys_rand, ());
+P3_IF(void, sys_unregister_var, (const char *));
+P3_IF(void, lcl_api_release, ());
+P3_IF(void, process_add, (vprocess_t *, unsigned int, unsigned int, void (*)(vprocess_t *)));
+P3_IF(void, rend_projection_get, (float *, float *, float *));
 
+P3_IF(vdatalist_t *, phys_collide_history, (entity_proc_t *));
 P3_IF(int, phys_ray_test, (entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *));
-P3_IF(int, phys_bound_test, (entity_proc_t *, const vec3_t &, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *));
-P3_IF(bool, phys_bound_collide, (entity_proc_t *, const vec3_t &, const vec3_t &, const vec3_t &, colldesc_t *, tmatcher_t *, tmatcher_t *));
+P3_IF(colldesc_t *, phys_bound_test, (entity_proc_t *, const vec3_t &, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *));
+P3_IF(bool, phys_bound_collide, (entity_proc_t *, const vec3_t &, const vec3_t &, const vec3_t &, vec3_t *, tmatcher_t *, tmatcher_t *));
 P3_IF(int, phys_ray_collide, (entity_proc_t *, const vec3_t &, const vec3_t &, colldesc_t *, tmatcher_t *, tmatcher_t *));
+P3_IF(phys_constraint_t *, phys_constraint_create, (entity_proc_t *, int, entity_t *, entity_t *));
+P3_IF(void, phys_constraint_delete, (entity_proc_t *, phys_constraint_t *));
 
-P3_IF(skmod_model_t *, skmod_alloc, (const char *, int, int));
+P3_IF(skmod_model_t *, skmod_alloc, (const char *, const char **, int));
 P3_IF(void, skmod_free, (skmod_model_t *));
 P3_IF(void, skmod_draw, (skmod_model_t *));
 P3_IF(float, skmod_get_time, ());
@@ -75,14 +106,26 @@ P3_IF(void, skmod_set_shader_by_part_name, (skmod_model_t *, const char *, const
 P3_IF(void, skmod_set_color, (skmod_model_t *, int, unsigned long));
 P3_IF(void, skmod_set_model_enabled, (skmod_model_t *, bool));
 P3_IF(void, skmod_set_light_limit, (skmod_model_t *, int));
+P3_IF(void, skmod_attach_model, (skmod_model_t *, const char *, skmod_model_t *, const char *));
 P3_IF(void, skmod_detach_model, (skmod_model_t *));
+P3_IF(void, skmod_overlay_model, (skmod_model_t *, skmod_model_t *));
+P3_IF(void, skmod_unoverlay_model, (skmod_model_t *));
+P3_IF(void, skmod_calc_dimensions, (skmod_model_t *, vec3_t *, vec3_t *));
+P3_IF(void, skmod_set_model_position, (skmod_model_t *, const vec3_t &));
+P3_IF(void, skmod_set_model_bucket, (skmod_model_t *, int));
+P3_IF(bool, skmod_ray_collide, (skmod_model_t *, const vec3_t &, const vec3_t &, vec3_t *, vec3_t *));
 
-P3_IF(entity_t *, ui_wget, (const char *, const char *, int));
+P3_IF(ui_window_e *, ui_wget, (const char *, const char *, int));
 P3_IF(void, ui_wshow, (void *, int));
 P3_IF(void, ui_whide, (void *));
 P3_IF(void *, ui_pget, (int));
 P3_IF(void, pml_set_bounds, (const rect_t *));
-P3_IF(void *, material_get_data, (int));
+P3_IF(material_t *, material_get_data, (int));
+P3_IF(void, material_set_data, (int, material_t *));
+P3_IF(void, material_set_default_data, (material_t *));
+P3_IF(const char *, material_idx2name, (int));
+P3_IF(void, material_db_request, ());
+P3_IF(void, material_db_release, ());
 P3_IF(void, decal_remove_single, (entity_proc_t *, int));
 
 #endif

@@ -6,7 +6,6 @@
 
 class class_132820 : public class_137378 {	// size 0xd14
 public:
-	char unk_b74[8];
 	pin_t field_b7c;	// 0xb7c
 	pin_t field_be4;	// 0xbe4
 	pin_t field_c4c;	// 0xc4c

@@ -9,8 +9,8 @@ monst_roach_e::monst_roach_e()
 	field_ef0 = 0;
 	field_ef4 = 0;
 	field_ef8 = 0;
-	field_b7c |= 0x4000;
-	field_b9c = 3;
+	flags.bit_14 = true;
+	monst_type = 3;
 }
 
 monst_roach_e::~monst_roach_e()

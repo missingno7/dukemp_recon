@@ -4,10 +4,10 @@
 
 void class_127ab0::vf_168()
 {
-	if (field_b94 != 10) {
+	if (state != 10) {
 		class_12b838::vf_168();
 	} else {
-		field_c60 = 19;
+		next_anim = 19;
 	}
 }
 
@@ -20,16 +20,16 @@ void class_127ab0::sub_1a890()
 		int v1, v2;
 		switch (i) {
 		case 0:
-			v1 = skmod_get_bone_index(field_ae4, "Box01");
-			v2 = skmod_get_bone_index(field_ae4, "Box03");
+			v1 = skmod_get_bone_index(model_inst, "Box01");
+			v2 = skmod_get_bone_index(model_inst, "Box03");
 			break;
 		case 1:
-			v1 = skmod_get_bone_index(field_ae4, "Box03");
-			v2 = skmod_get_bone_index(field_ae4, "Box05");
+			v1 = skmod_get_bone_index(model_inst, "Box03");
+			v2 = skmod_get_bone_index(model_inst, "Box05");
 			break;
 		case 2:
-			v1 = skmod_get_bone_index(field_ae4, "Box05");
-			v2 = skmod_get_bone_index(field_ae4, "Box07");
+			v1 = skmod_get_bone_index(model_inst, "Box05");
+			v2 = skmod_get_bone_index(model_inst, "Box07");
 			break;
 		default:
 			continue;
@@ -40,11 +40,11 @@ void class_127ab0::sub_1a890()
 		vec3_t v4(0.0f, 0.0f, 0.0f), v5(0.0f, 0.0f, 0.0f);
 		matrix_t v6, v7;
 		v6.unify();
-		v6.scale(vec3_t(field_c08, field_c08, field_c08));
-		skmod_get_bone_transform(field_ae4, v1, &v7);
+		v6.scale(vec3_t(scale, scale, scale));
+		skmod_get_bone_transform(model_inst, v1, &v7);
 		v7 *= v6;
 		v7.mult_point(&v4);
-		skmod_get_bone_transform(field_ae4, v2, &v7);
+		skmod_get_bone_transform(model_inst, v2, &v7);
 		v7 *= v6;
 		v7.mult_point(&v5);
 		matrix_t v8 = mass.axial.matrix;
@@ -56,7 +56,7 @@ void class_127ab0::sub_1a890()
 	}
 }
 
-void class_127ab0::vf_190(int a1)
+void class_127ab0::vf_190(const monst_alert_t *a1)
 {
 	class_12b838::vf_190(a1);
 }

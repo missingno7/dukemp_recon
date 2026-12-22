@@ -5,7 +5,6 @@
 
 class class_12c288 : public class_12b838 {	// size 0xef0
 public:
-	char unk_ed8[8];
 	int field_ee0;	// 0xee0
 	int field_ee4;	// 0xee4
 	int field_ee8;	// 0xee8
@@ -17,11 +16,11 @@ public:
 	virtual void vf_106(unsigned char a1);
 	virtual void vf_148();
 	virtual void vf_155();
-	virtual void vf_181();
-	virtual void vf_182();
-	virtual void vf_183();
-	virtual void vf_184();
-	virtual void vf_214(int a1);	// slot 214
+	virtual bool vf_181(int a1);
+	virtual void vf_182(const vec3_t &a1);
+	virtual void vf_183(float a1);
+	virtual vec3_t vf_184(int a1);
+	virtual void vf_214(float a1);	// slot 214
 	virtual void vf_215(int a1, int a2);	// slot 215
 };
 

@@ -1,4 +1,4 @@
-// Virtual file system. Addresses 0x2cd0-0x40a7; the mount commands and the two file systems (0x40b0-0x5cac) are missing.
+// Virtual file system. The interface and the console commands (0x2cd0-0x46db).
 #include "prism3d/vfs.h"
 #include "prism3d/cmd.h"
 #include "p3/p3_system.h"
@@ -15,13 +15,13 @@ static int vfs_num_devices;
 static vfs_ops **vfs_types;
 static char vfs_root_name[12];
 
-extern vfs_ops vfs_dir_ops;   // 'Directory_fs_operations'
-extern vfs_ops vfs_osfs_ops;  // 'osfs_wrapper'
-extern cmd_t vfs_mount_cmd;
-extern cmd_t vfs_umount_cmd;
-extern cmd_t vfs_drivers_cmd;
-void vfs_register_pak();
-vfs_inode *vfs_new_os_inode(const char *path);
+static void mount_f();
+static void umount_f();
+static void vfs_drivers_f();
+
+static cmd_t mount_cmd = { "mount", mount_f };
+static cmd_t umount_cmd = { "umount", umount_f };
+static cmd_t vfs_drivers_cmd = { "vfs_drivers", vfs_drivers_f };
 
 #define VFS_MODE_RDWR 2
 #define VFS_FALLBACK_ORDER 0xfffe
@@ -119,6 +119,16 @@ int vfs_hash(const char *name, int length)
 void vfs_free_dirent(vfs_dirent *e)
 {
 	mem_sys_free(e);
+}
+
+void vfs_free_inode(vfs_inode *n)
+{
+	mem_sys_free(n);
+}
+
+void vfs_free_file(vfs_file *f)
+{
+	mem_sys_free(f);
 }
 
 void vfs_free_mount(vfs_mount *m)
@@ -362,8 +372,8 @@ void vfs_init()
 	vfs_devices[1]->access = VFS_MODE_RDWR;
 	vfs_mount_add(vfs_devices[1], vfs_root);
 	vfs_devices[0] = 0;
-	cmd_register_command(&vfs_mount_cmd);
-	cmd_register_command(&vfs_umount_cmd);
+	cmd_register_command(&mount_cmd);
+	cmd_register_command(&umount_cmd);
 	cmd_register_command(&vfs_drivers_cmd);
 }
 
@@ -556,7 +566,7 @@ P3_EXPORT const char *vfs_get_fallback_device()
 	return vfs_devices[0]->name;
 }
 
-static int inode_fstat(vfs_file *f, struct _stat *st)
+int vfs_inode_fstat(vfs_file *f, struct _stat *st)
 {
 	return f->inode->ops->stat(f->inode, st);
 }
@@ -593,11 +603,10 @@ P3_EXPORT int vfs_mkdir(const char *path, unsigned short mode)
 	return 0;
 }
 
-#define ACCESS(flags) ((flags) & (_O_RDONLY | _O_WRONLY | _O_RDWR))
 #define CAN_OPEN(flags, access) \
-	((ACCESS(flags) == _O_RDONLY && (ACCESS(access) == _O_RDONLY || ACCESS(access) == _O_RDWR)) \
-	|| (ACCESS(flags) == _O_WRONLY && (ACCESS(access) == _O_WRONLY || ACCESS(access) == _O_RDWR)) \
-	|| (ACCESS(flags) == _O_RDWR && ACCESS(access) == _O_RDWR))
+	((VFS_ACCESS(flags) == _O_RDONLY && (VFS_ACCESS(access) == _O_RDONLY || VFS_ACCESS(access) == _O_RDWR)) \
+	|| (VFS_ACCESS(flags) == _O_WRONLY && (VFS_ACCESS(access) == _O_WRONLY || VFS_ACCESS(access) == _O_RDWR)) \
+	|| (VFS_ACCESS(flags) == _O_RDWR && VFS_ACCESS(access) == _O_RDWR))
 
 P3_EXPORT void *vfs_open(const char *path, int flags, unsigned short mode)
 {
@@ -787,4 +796,136 @@ P3_EXPORT const char *vfs_get_device_name(void *file)
 	if (file)
 		return ((vfs_file *)file)->inode->mount->name;
 	return vfs_root_name;
+}
+
+static void mount_f()
+{
+	char device[512];
+	char dir[512];
+	bool remount = false;
+	int access = VFS_MODE_RDWR;
+	bool fallback = false;
+	int prio = -1;
+	int i;
+
+	device[0] = '\0';
+	dir[0] = '\0';
+	for (i = 1; i < cmd_argc(); i++) {
+		if (*cmd_argv()[i] == '-') {
+			if (!strcmp(cmd_argv()[i], "-o")) {
+				const char *p, *end;
+
+				i++;
+				if (i == cmd_argc()) {
+					error("no arguments to -o");
+					return;
+				}
+				for (p = cmd_argv()[i];; p = end + 1) {
+					for (end = p; *end && *end != ','; end++)
+						;
+					if (end - p == 7 && !memcmp(p, "remount", 7))
+						remount = true;
+					else if (end - p == 2 && !memcmp(p, "fb", 2))
+						fallback = true;
+					else if (end - p == 2 && !memcmp(p, "rw", 2))
+						access = _O_RDWR;
+					else if (end - p == 2 && !memcmp(p, "ro", 2))
+						access = _O_RDONLY;
+					else if (!memcmp(p, "p", 1))
+						prio = v_atoi(p + 1);
+					else {
+						error("unknown o-argument, type %s -h for usage", cmd_argv()[0]);
+						return;
+					}
+					if (!*end)
+						break;
+				}
+			} else if (!strcmp(cmd_argv()[i], "-h")) {
+				message("mount [ -o options ] device mount_point");
+				message(" options: comma separated list of following items:");
+				message("          remount - remount mounted device");
+				message("          fb      - set fallback device");
+				message("          rw      - mount read/write");
+				message("          ro      - mount read-only");
+				message("          pNUM    - priority");
+				return;
+			} else {
+				error("unknown option, type %s -h for usage", cmd_argv()[0]);
+				return;
+			}
+		} else if (dir[0]) {
+			error("too many arguments, type %s -h for usage", cmd_argv()[0]);
+			return;
+		} else if (device[0])
+			v_strncpy0(dir, cmd_argv()[i], sizeof(dir));
+		else
+			v_strncpy0(device, cmd_argv()[i], sizeof(device));
+	}
+
+	if (!device[0]) {
+		message("%-2.2s %-60.60s %-6.6s %-4.4s", "id", "device", "access", "prio");
+		for (i = 0; i < vfs_num_devices; i++) {
+			vfs_mount *m = vfs_devices[i];
+
+			if (m)
+				message("%2d %-60.60s %-6.6s %4d", i, m->name,
+					VFS_ACCESS(m->access) == _O_RDWR ? "rw" : VFS_ACCESS(m->access) == _O_RDONLY ? "ro" : "wr", m->order);
+		}
+	} else if (remount) {
+		for (i = 0; i < vfs_num_devices; i++)
+			if (!strcmp(device, vfs_devices[i]->name)) {
+				if (vfs_remount(i) < 0)
+					error("remount failed: %s", strerror(errno));
+				return;
+			}
+		error("device not found");
+	} else if (fallback) {
+		if (vfs_devices[0]) {
+			error("fallback device already exists");
+			return;
+		}
+		if (access != VFS_MODE_RDWR) {
+			error("fallback device must be mounted rdwr");
+			return;
+		}
+		if (strcmp(dir, "/") && dir[0]) {
+			error("fallback device must be mounted on root");
+			return;
+		}
+		if (vfs_mount_fallback(device) < 0)
+			error("mount failed: %s", strerror(errno));
+	} else {
+		if (!dir[0]) {
+			error("too few arguments, type %s -h for usage", cmd_argv()[0]);
+			return;
+		}
+		if (prio < 0) {
+			error("priority not specified");
+			return;
+		}
+		if (vfs_mount_device(dir, device, prio, access) < 0)
+			error("mount failed: %s", strerror(errno));
+	}
+}
+
+static void umount_f()
+{
+	if (cmd_argc() == 2 && strcmp(cmd_argv()[1], "-h")) {
+		for (int i = 0; i < vfs_num_devices; i++)
+			if (vfs_devices[i] && !strcmp(cmd_argv()[1], vfs_devices[i]->name)) {
+				if (vfs_unmount(i) < 0)
+					error("umount failed: %s", strerror(errno));
+				return;
+			}
+		error("device not found");
+		return;
+	}
+	message("usage: umount device_name");
+}
+
+static void vfs_drivers_f()
+{
+	message("available vfs-filesystem drivers:");
+	for (vfs_ops **p = vfs_types; *p; p++)
+		message(" %s", (*p)->name);
 }

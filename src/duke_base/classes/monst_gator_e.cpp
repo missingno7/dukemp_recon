@@ -8,7 +8,7 @@ const char *classname_monst_gator = "monst_gator";
 
 monst_gator_e::monst_gator_e()
 {
-	field_b9c = 2;
+	monst_type = 2;
 }
 
 monst_gator_e::~monst_gator_e()
@@ -31,7 +31,7 @@ void monst_gator_e::c_handler()
 		class_137378::c_handler();
 	} else {
 		class_12b838::c_handler();
-		if (pending_signal != SIG_term && !(field_b7c & 0x200)) {
+		if (pending_signal != SIG_term && !flags.dead) {
 			sub_37a70("sounds/e02/monst/gator.ogg", 5, 15);
 		}
 	}

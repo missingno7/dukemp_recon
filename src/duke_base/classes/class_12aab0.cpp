@@ -5,10 +5,11 @@
 
 class_12aab0::class_12aab0()
 {
-	field_b7c |= 0x84000;
+	flags.bit_14 = true;
+	flags.can_morph = true;
 	field_bdc = 0;
-	field_b9c = 8;
-	field_bac = 400.0f;
+	monst_type = 8;
+	ranged_dist = 400.0f;
 }
 
 class_12aab0::~class_12aab0()
@@ -39,7 +40,7 @@ void class_12aab0::vf_144()
 	mass.stop_matcher.deny_superset(2, 0x10000000, false);
 }
 
-void class_12aab0::vf_192(int a1, int a2, int a3, int a4)
+void class_12aab0::vf_192(bool a1, bool a2, int a3, int a4)
 {
 	class_12b838::vf_192(a1, a2, a3, a4);
 	if (field_ee0) {
@@ -69,11 +70,11 @@ void class_12aab0::vf_186()
 	}
 }
 
-void class_12aab0::vf_125(float a1)
+void class_12aab0::set_alpha(float a1)
 {
-	if (field_c04 == 3) {
-		class_12b838::vf_125(a1);
+	if (death_type == 3) {
+		class_12b838::set_alpha(a1);
 	} else {
-		sub_90930(a1);
+		set_brightness(a1);
 	}
 }

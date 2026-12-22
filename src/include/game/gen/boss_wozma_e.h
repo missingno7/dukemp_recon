@@ -35,8 +35,8 @@ public:
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
 	virtual void touch(colldesc_t *);
-	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);
-	virtual void vf_111();
+	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void load_model();
 	void sub_17910();
 };
 

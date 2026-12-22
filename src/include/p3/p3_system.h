@@ -62,6 +62,7 @@ inline int v_vsnprintf0(char *buf, unsigned int size, const char *format, char *
         buf[size - 1] = '\0';
     return n;
 }
+template<class T> inline T v_min(T a, T b) { return a < b ? a : b; }
 template<class T> inline T v_max(T a, T b) { return a > b ? a : b; }
 template<class T> inline T v_clamp(T v, T min, T max) { return v < min ? min : v > max ? max : v; }
 template<class T> inline void v_swap(T &a, T &b) { T t = b; b = a; a = t; }
@@ -73,7 +74,7 @@ P3_UNPROVEN(memcpy32b);  // function pointer, signature unknown
 P3_UNPROVEN(memset32b);  // function pointer, signature unknown
 extern "C" P3_API void *(__cdecl *mm_memcpy)(void *, const void *, unsigned int);  // codeview
 P3_UNPROVEN(p3d_get_cpu_name);  // function pointer, signature unknown
-P3_UNPROVEN(p3d_get_cpu_speed);  // function pointer, signature unknown
+extern "C" P3_API unsigned int (__cdecl *p3d_get_cpu_speed)();  // signature: prism3d.exe 0x2cb0
 P3_UNPROVEN(p3d_get_cpu_vendor);  // function pointer, signature unknown
 P3_UNPROVEN(p3d_identify_cpu);  // function pointer, signature unknown
 P3_UNPROVEN(p3d_trig_init_tables);  // function pointer, signature unknown

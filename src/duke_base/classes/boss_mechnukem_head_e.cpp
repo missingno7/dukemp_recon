@@ -68,7 +68,7 @@ void boss_mechnukem_head_e::destroy()
 	field_1118 = 0;
 	if (field_f30) {
 		if (field_10f9) {
-			field_f30->vf_121((int)this);
+			field_f30->detach_actor(this);
 			if (field_1128)
 				field_1128->add_child(this);
 		}
@@ -80,7 +80,7 @@ void boss_mechnukem_head_e::destroy()
 static const float hover_height = 200.0f;	// 0x126a9c, name ours
 
 // Damage. The head stops at two marks of its health, where the next phase of the fight begins.
-void boss_mechnukem_head_e::vf_102(int a1, float a2, int a3, int a4, int a5)
+void boss_mechnukem_head_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
 {
 	int stage = 0;
 	if (field_f4c == 2 || field_f4c == 4 || field_f4c == 5 || field_f4c == 7 || field_f4c == 8 || field_10c0 == 2)

@@ -12,7 +12,7 @@ void class_137000::net_receive_user_state(void *a1)
 	restore_user_state(a1);
 }
 
-void class_137000::vf_102(int a1, float a2, int a3, int a4, int a5)
+void class_137000::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
 {
 }
 
@@ -42,11 +42,11 @@ void class_137000::vf_96()
 	field_a14 = false;
 }
 
-void class_137000::vf_99(int a1)
+void class_137000::vf_99(camera_shot_t *a1)
 {
 }
 
-int class_137000::vf_103(int a1)
+const char *class_137000::vf_103(float *a1)
 {
 	return 0;
 }

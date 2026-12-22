@@ -17,8 +17,8 @@ public:
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
 	virtual const vec3_t &get_world_pos();
-	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);
-	virtual int vf_103(int a1);
+	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual const char *vf_103(float *a1);
 };
 
 #endif

@@ -3,43 +3,139 @@
 #define GAME_ACTOR_PLAYER_E_H
 #include "game/gen/class_137378.h"
 
+#include "game/player_states.h"
+#include "game/player_stats.h"
+
 class class_130c50;
+class actor_weap_base_e;
+class actor_jetpack_e;
+class input_history_t;
+class skmod_anim_t;
+struct phys_constraint_t;
 extern const char *classname_actor_player;
+
+// A request that waits its turn; three of them are kept. Name ours.
+struct player_request_t {	// size 0xc
+	int field_0;	// 0x0
+	int field_4;	// 0x4
+	int field_8;	// 0x8
+};
+
+// Arrow that points at an object; list actor_player_e::field_eb0. Name ours.
+class arrow_e;
+struct hint_arrow_t {	// size 0x18
+	entity_t *target;	// 0x0
+	arrow_e *arrow;	// 0x4
+	float alpha;	// 0x8
+	bool visible;	// 0xc
+	int field_10;	// 0x10
+	entity_proc_t *server;	// 0x14
+};
 
 class actor_player_e : public class_137378 {	// size 0x1120
 public:
-	char unk_b74[8];
-	int field_b7c;	// 0xb7c
-	char unk_b80[140];
-	int field_c0c;	// 0xc0c
-	int field_c10;	// 0xc10
-	char unk_c14[476];
-	int field_df0;	// 0xdf0
-	char unk_df4[8];
-	int field_dfc;	// 0xdfc
-	char unk_e00[52];
-	int field_e34;	// 0xe34
-	int field_e38;	// 0xe38
-	int field_e3c;	// 0xe3c
-	int field_e40;	// 0xe40
-	int field_e44;	// 0xe44
-	int field_e48;	// 0xe48
-	float field_e4c;	// 0xe4c
-	float field_e50;	// 0xe50
-	float field_e54;	// 0xe54
+	int field_b7c;	// 0xb7c: current state
+	player_state_t *states[18];	// 0xb80
+	entity_t *field_bc8;	// 0xbc8: used by state 11
+	entity_t *field_bcc;	// 0xbcc: state 5
+	entity_t *field_bd0;	// 0xbd0: state 10
+	entity_t *field_bd4;	// 0xbd4: state 8
+	entity_t *field_bd8;	// 0xbd8
+	entity_t *field_bdc;	// 0xbdc: state 7
+	vec3_t field_be0;	// 0xbe0
+	vec3_t field_bec;	// 0xbec
+	vec3_t field_bf8;	// 0xbf8
+	int field_c04;	// 0xc04
+	int field_c08;	// 0xc08: index of the skin of the body
+	int field_c0c;	// 0xc0c: animation state, requested
+	int field_c10;	// 0xc10: current
+	int field_c14;	// 0xc14: previous
+	int field_c18;	// 0xc18: additive animation state, requested
+	int field_c1c;	// 0xc1c: current
+	int field_c20;	// 0xc20: previous
+	int field_c24;	// 0xc24: pain animation state, requested
+	int field_c28;	// 0xc28: current
+	int field_c2c;	// 0xc2c: previous
+	skmod_anim_t *field_c30[12];	// 0xc30
+	skmod_anim_t *field_c60[12];	// 0xc60
+	float field_c90;	// 0xc90
+	skmod_anim_t *field_c94[12];	// 0xc94
+	skmod_anim_t *field_cc4[12];	// 0xcc4
+	skmod_anim_t *field_cf4[12];	// 0xcf4
+	skmod_anim_t *field_d24[12];	// 0xd24
+	skmod_anim_t *field_d54[12];	// 0xd54
+	float field_d84;	// 0xd84
+	float field_d88;	// 0xd88
+	bool field_d8c;	// 0xd8c
+	bool field_d8d;	// 0xd8d
+	bool field_d8e;	// 0xd8e
+	skmod_anim_t *field_d90[12];	// 0xd90
+	player_request_t field_dc0[3];	// 0xdc0
+	void *field_de4;	// 0xde4: pose
+	skmod_anim_t *field_de8;	// 0xde8: animation of the pose
+	float field_dec;	// 0xdec: bend of the spine
+	actor_weap_base_e *field_df0;	// 0xdf0: weapon in the hand
+	actor_weap_base_e *field_df4;	// 0xdf4: weapon that comes next
+	actor_jetpack_e *field_df8;	// 0xdf8
+	entity_t *field_dfc;	// 0xdfc: flashlight
+	unsigned int field_e00;	// 0xe00: input
+	unsigned int field_e04;	// 0xe04: input of the frame before
+	float field_e08;	// 0xe08
+	float field_e0c;	// 0xe0c: time until the restart after a death
+	float field_e10;	// 0xe10
+	float field_e14;	// 0xe14
+	float field_e18;	// 0xe18: time of the last footstep
+	char unk_e1c[4];
+	float field_e20;	// 0xe20
+	float field_e24;	// 0xe24
+	float field_e28;	// 0xe28
+	int field_e2c;	// 0xe2c: bone of the right hand
+	bool field_e30;	// 0xe30
+	bool field_e31;	// 0xe31
+	vec3_t field_e34;	// 0xe34: wanted movement
+	vec3_t field_e40;	// 0xe40: current movement
+	vec3_t field_e4c;	// 0xe4c: impulse
 	int field_e58;	// 0xe58
 	float field_e5c;	// 0xe5c
-	int field_e60;	// 0xe60
-	int field_e64;	// 0xe64
-	int field_e68;	// 0xe68
-	char unk_e6c[76];
+	vec3_t field_e60;	// 0xe60
+	char unk_e6c[36];
+	vec3_t field_e90;	// 0xe90: additional rotation
+	vec3_t field_e9c;	// 0xe9c: last position
+	int field_ea8;	// 0xea8
+	vptrlist_t *field_eac;	// 0xeac: touched entities
+	vptrlist_t *field_eb0;	// 0xeb0: hint arrows
+	vptrlist_t *field_eb4;	// 0xeb4: damage effects
 	vptrlist_t *field_eb8;	// 0xeb8
-	int field_ebc;	// 0xebc
+	bool field_ebc;	// 0xebc
+	bool field_ebd;	// 0xebd
+	bool field_ebe;	// 0xebe
+	bool field_ebf;	// 0xebf
 	bool field_ec0;	// 0xec0
-	char unk_ec1[23];
-	bool field_ed8;	// 0xed8
-	char unk_ed9[579];
-	int field_111c;	// 0x111c
+	float field_ec4;	// 0xec4: height of the next popup text
+	float field_ec8;	// 0xec8
+	int field_ecc;	// 0xecc
+	bool field_ed0;	// 0xed0
+	float field_ed4;	// 0xed4
+	bool field_ed8;	// 0xed8: ammunition does not run out
+	snd_element_t *field_edc[2];	// 0xedc
+	snd_element_t *field_ee4;	// 0xee4
+	snd_element_t *field_ee8;	// 0xee8
+	snd_element_t *field_eec;	// 0xeec
+	snd_element_t *field_ef0[32][4];	// 0xef0: sounds of the events
+	dstring_t field_10f0;	// 0x10f0
+	float field_10f4;	// 0x10f4
+	bool field_10f8;	// 0x10f8
+	bool field_10f9;	// 0x10f9
+	bool field_10fa;	// 0x10fa
+	float field_10fc;	// 0x10fc
+	float field_1100;	// 0x1100
+	float field_1104;	// 0x1104
+	float field_1108;	// 0x1108
+	int field_110c;	// 0x110c: weapon to change to, -1: none
+	float field_1110;	// 0x1110
+	phys_constraint_t *field_1114;	// 0x1114
+	input_history_t *field_1118;	// 0x1118
+	player_stats_t *field_111c;	// 0x111c
 	actor_player_e();
 	virtual ~actor_player_e();
 	virtual const char *get_classname() { return classname_actor_player; }
@@ -59,47 +155,91 @@ public:
 	virtual void vf_95();
 	virtual void vf_96();
 	virtual void vf_97(int a1);
-	virtual void vf_99(int a1);
-	virtual void vf_100(int a1);
-	virtual void vf_102(int a1, float a2, int a3, int a4, int a5);
-	virtual int vf_103(int a1);
+	virtual void vf_99(camera_shot_t *a1);
+	virtual vec3_t vf_100();
+	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual const char *vf_103(float *a1);
 	virtual void vf_106(unsigned char a1);
-	virtual void vf_107(int a1, int a2, unsigned char a3);
-	virtual void vf_128(const vec3_t &a1);
-	virtual void vf_130();
+	virtual void vf_107(double a1, unsigned char a2);
+	virtual void apply_acceleration(const vec3_t &a1);
+	virtual void check_ground();
 	virtual void vf_131();
-	virtual void vf_134(int a1, int a2);
-	virtual void vf_135(const vec3_t &a1);
-	virtual void vf_136(int a1);
+	virtual void vf_134(const vec3_t &a1, const vec3_t &a2);
+	virtual void vf_135(vec3_t *a1);
+	virtual void vf_136(vec3_t *a1);
 	virtual int vf_137(int a1, int a2);
 	virtual int vf_138(int a1);
-	virtual int vf_139();
-	virtual void vf_143(int a1, int a2, int a3, int a4, int a5);	// slot 143
+	virtual const char *vf_139();
+	virtual void vf_143(int a1, float a2, const vec3_t &a3, entity_t *a4, entity_t *a5);	// slot 143
 	virtual void vf_144(int a1);	// slot 144
-	virtual void vf_145(int a1, int a2);	// slot 145
+	virtual void vf_145(const char *a1, const char *a2);	// slot 145
 	virtual void vf_146();	// slot 146
 	virtual void vf_147();	// slot 147
-	virtual void vf_148(int a1, int a2);	// slot 148
+	virtual void vf_148(const char *a1, const char *a2);	// slot 148
+	void sub_77420();
+	void sub_77550();
 	void sub_77560();
+	float sub_775b0(int a1);
 	void sub_775d0(int a1);
 	void sub_77610(int a1);
-	void sub_77800(int a1);
-	void sub_778c0(int a1);
-	void sub_77fb0(char *a1, float a2, int a3, bool a4);
-	void sub_78aa0(int a1, int a2);
-	void sub_792f0(int a1, int a2, int a3, int a4, int a5);
-	void sub_79e70(int a1, int a2, int a3);
-	void sub_7a2d0(int a1);
+	void sub_77620(int a1);
+	void sub_776b0(int a1);
+	void sub_776d0(entity_t *a1);
+	void sub_77800(bool a1);
+	void sub_778c0(bool a1);
+	void sub_77a70();
+	bool sub_77e30(int a1);
+	void sub_77e60(int event, int channel);
+	void sub_77fb0(const char *a1, float a2, bool a3, bool a4);
+	void sub_78170(entity_t *a1);
+	void sub_785f0();
+	void sub_78aa0(bool a1, colldesc_t *a2);
+	void sub_792f0(int type, int sub, int amount, bool show, bool sound);
+	void sub_793a0(int type, int sub, int amount, bool show, bool sound);
+	void sub_79530(int amount, bool show);
+	void sub_796e0(int amount, int sub, bool show);
+	void sub_797b0(int sub, bool show);
+	void sub_799c0(bool show);
+	void sub_79a10(bool show);
+	void sub_79ad0(int amount, bool show);
+	void sub_79b90(int amount, bool show);
+	void sub_79d10(int sub, bool show);
+	void sub_79dd0(bool show);
+	void sub_79e00(bool show);
+	void sub_79e70(int type, const vec3_t *dir, float amount);
+	void sub_7a2d0(bool a1);
+	void sub_7a300(bool a1);
 	void sub_7a840();
 	void sub_7acb0(float a1, float a2, float a3, int a4);
+	void sub_7adf0(vec3_t a1);
+	float sub_7b310();
+	bool sub_7b350();
+	void sub_7b380();
+	void sub_7b680();
+	void sub_7b690();
 	void sub_7b730();
+	void sub_7b9a0(const char *text, unsigned long color, float duration);
+	void sub_7ba90();
+	int sub_7bbe0(entity_t *a1, int a2);
 	void sub_7bdc0(class_130c50 *a1);
+	void sub_7bea0();
 	void sub_7c9e0();
+	void sub_7ca70();
 	void sub_7d1e0(int a1);
 	void sub_7d980();
+	void sub_7db90();
 	bool sub_7e050();
 	void sub_7e090();
 	void sub_7e190();
+	void sub_7e200();
+	void sub_7e280();
+	void sub_7e370(vec4_t *a1);
+	void sub_7e3a0(int a1, int a2, int a3);
+	void sub_7e7c0();
+	void sub_7efc0(vec3_t *a1);
+	bool sub_7f030();
+	bool sub_7f090();
+	void sub_7f2f0(entity_t *a1);
 };
 
 #endif

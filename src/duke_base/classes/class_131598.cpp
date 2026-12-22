@@ -43,7 +43,7 @@ void class_131598::sub_56160()
 	if (!v1) {
 		if (1 & field_b04) {
 			if (vf_135(2, 0, 1065353216, -1082130432, -1082130432, -1082130432)) {
-				field_af0 = true;
+				draw_enabled = true;
 				field_b10 = 2;
 				field_b08 |= 1;
 			}

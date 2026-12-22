@@ -58,9 +58,9 @@ P3_EXPORT void cvar_register_variable(cvar_t *v, bool shadow)
 
 	v->shadow = shadow;
 	v->value = v->text;
-	v->ext_value = v->def_value;
+	v->ext_value = v->def_text;
 	if (!v->direct)
-		v_strncpy0(v->text, v->def_value, 64);
+		v_strncpy0(v->text, v->def_text, 64);
 	old = cvar_get(v->name);
 	if (shadow) {
 		if (old) {

@@ -17,7 +17,7 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_125(float a1);
+	virtual void set_alpha(float a1);
 	virtual void vf_194(bool a1);
 	virtual void vf_214();
 	virtual void vf_215();

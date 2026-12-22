@@ -1,4 +1,5 @@
-// actor_model: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_model: layout and slots recovered by tools/classgen.py; the names of the methods from slot 111 on, of the other new methods and of the
+// members without a property record are ours.
 #ifndef GAME_ACTOR_MODEL_E_H
 #define GAME_ACTOR_MODEL_E_H
 #include "game/gen/class_136e40.h"
@@ -10,27 +11,27 @@ public:
 	char model_path[64];	// 0xa68
 	vec3_t model_scale;	// 0xaa8
 	char *skin_path;	// 0xab4
-	int skin_path_count;	// 0xab8
+	unsigned int skin_path_count;	// 0xab8
 	char *skin_part;	// 0xabc
-	int skin_part_count;	// 0xac0
+	unsigned int skin_part_count;	// 0xac0
 	char *att_bone_prnt;	// 0xac4
-	int att_bone_prnt_count;	// 0xac8
+	unsigned int att_bone_prnt_count;	// 0xac8
 	char *att_bone_chld;	// 0xacc
-	int att_bone_chld_count;	// 0xad0
+	unsigned int att_bone_chld_count;	// 0xad0
 	char *att_model;	// 0xad4
-	int att_model_count;	// 0xad8
+	unsigned int att_model_count;	// 0xad8
 	char *att_skin;	// 0xadc
-	int att_skin_count;	// 0xae0
-	skmod_model_t *field_ae4;	// 0xae4
-	skmod_model_t **field_ae8;	// 0xae8
-	int field_aec;	// 0xaec
-	bool field_af0;	// 0xaf0
-	bool field_af1;	// 0xaf1
-	bool field_af2;	// 0xaf2
-	bool field_af3;	// 0xaf3
-	int field_af4;	// 0xaf4
-	skmod_anim_t *field_af8;	// 0xaf8
-	float field_afc;	// 0xafc
+	unsigned int att_skin_count;	// 0xae0
+	skmod_model_t *model_inst;	// 0xae4
+	skmod_model_t **attachments;	// 0xae8; models attached to bones, or drawn over the whole model
+	int attachment_count;	// 0xaec
+	bool draw_enabled;	// 0xaf0
+	bool model_enabled;	// 0xaf1; last value given to skmod_set_model_enabled
+	bool exact_collision_enabled;	// 0xaf2
+	bool collide_outside_bounds;	// 0xaf3; tests the model even where the ray misses the bounds of the object
+	int debug_draw_level;	// 0xaf4; value of g_debug from which the bounds are drawn
+	skmod_anim_t *anim;	// 0xaf8
+	float height_scale;	// 0xafc; -1 to 1: part of the height that is left, measured from the feet, or from the head if negative
 	actor_model_e();
 	virtual ~actor_model_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_skins; }
@@ -48,23 +49,28 @@ public:
 	virtual void update_local_transforms();
 	virtual unsigned int vis_samplepoints(const vec3_t **);
 	virtual void vf_96();
-	virtual void vf_111();	// slot 111
-	virtual void vf_112();	// slot 112
-	virtual void vf_113(const char *a1, int a2, int a3);	// slot 113
-	virtual void vf_114(const char *a1, const char *a2);	// slot 114
-	virtual void vf_115(const char *a1, const char *a2);	// slot 115
-	virtual void vf_116(int a1, const char *a2);	// slot 116
-	virtual void vf_117(int a1);	// slot 117
-	virtual void vf_118(int a1, int a2, int a3, int a4);	// slot 118
-	virtual void vf_119();	// slot 119
-	virtual void vf_120(int a1, int a2, int a3);	// slot 120
-	virtual void vf_121(int a1);	// slot 121
-	virtual void vf_122(int a1);	// slot 122
-	virtual void vf_123(float a1);	// slot 123
-	virtual float vf_124();	// slot 124
-	virtual void vf_125(float a1);	// slot 125
-	virtual void vf_126();	// slot 126
-	virtual int vf_127();	// slot 127
+	virtual void load_model();	// slot 111
+	virtual void load_attachments();	// slot 112
+	virtual void set_model(const char *path, const char **shaders, int shader_count);	// slot 113
+	virtual void set_model_skin(const char *path, const char *skin);	// slot 114
+	virtual void set_part_skin_by_name(const char *part, const char *skin);	// slot 115
+	virtual void set_part_skin(int part, const char *skin);	// slot 116
+	virtual void update_dimensions(bool with_attachments);	// slot 117
+	virtual void attach_model(const char *parent_bone, const char *child_bone, const char *path, const char *skin);	// slot 118
+	virtual void free_attachments();	// slot 119
+	virtual void attach_actor(const char *parent_bone, const char *child_bone, actor_model_e *actor);	// slot 120
+	virtual void detach_actor(actor_model_e *actor);	// slot 121
+	virtual void get_bounds(bbox_t *bounds);	// slot 122
+	virtual void set_height_scale(float scale);	// slot 123
+	virtual float get_height_scale();	// slot 124
+	virtual void set_alpha(float alpha);	// slot 125
+	virtual void free_model();	// slot 126
+	virtual bool has_model_owner();	// slot 127
+	void get_bone_local_pos(vec3_t *pos, int bone);
+	void get_bone_local_pos(vec3_t *pos, const char *bone);
+	void get_bone_world_pos(vec3_t *pos, int bone);
+	void get_bone_world_pos(vec3_t *pos, const char *bone);
+	void set_brightness(float level);
 	static evalue_def_t evd_model_path, evd_skin_path, evd_skin_part, evd_model_scale, evd_att_bone_prnt, evd_att_bone_chld, evd_att_model, evd_att_skin, evd_attach, evd_skins;
 	static evalue_def_t *last_evalue_def() { return &evd_skins; }
 };

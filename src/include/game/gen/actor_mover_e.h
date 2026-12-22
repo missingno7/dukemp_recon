@@ -1,4 +1,4 @@
-// actor_mover: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_mover: layout and slots recovered by tools/classgen.py; the names of the members and of the new methods are ours.
 #ifndef GAME_ACTOR_MOVER_E_H
 #define GAME_ACTOR_MOVER_E_H
 #include "game/gen/actor_model_e.h"
@@ -7,16 +7,13 @@ extern const char *classname_actor_mover;
 
 class actor_mover_e : public actor_model_e {	// size 0xb1c
 public:
-	bool field_b00;	// 0xb00
-	bool field_b01;	// 0xb01
-	bool field_b02;	// 0xb02
-	bool field_b03;	// 0xb03
-	float field_b04;	// 0xb04
-	float field_b08;	// 0xb08
-	int field_b0c;	// 0xb0c
-	int field_b10;	// 0xb10
-	int field_b14;	// 0xb14
-	char unk_b18[4];
+	bool on_ground;	// 0xb00
+	bool gravity_disabled;	// 0xb01
+	bool gravity_disabled_saved;	// 0xb02
+	bool sliding;	// 0xb03
+	float friction;	// 0xb04
+	float friction_scale;	// 0xb08
+	vec4_t ground_plane;	// 0xb0c
 	actor_mover_e();
 	virtual ~actor_mover_e();
 	virtual const char *get_classname() { return classname_actor_mover; }
@@ -27,13 +24,12 @@ public:
 	virtual void touch(colldesc_t *);
 	virtual void vf_95();
 	virtual void vf_96();
-	virtual void vf_99(int a1);
-	virtual void vf_128(const vec3_t &a1);	// slot 128
-	virtual void vf_129(int a1);	// slot 129
-	virtual void vf_130();	// slot 130
-	void sub_90720(void *a1, int a2);
-	void sub_90d80();
-	void sub_91210();
+	virtual void vf_99(camera_shot_t *a1);
+	virtual void apply_acceleration(const vec3_t &a1);	// slot 128
+	virtual void move_along_ground(const vec3_t &a1);	// slot 129
+	virtual void check_ground();	// slot 130
+	void apply_friction();
+	void apply_gravity();
 };
 
 #endif

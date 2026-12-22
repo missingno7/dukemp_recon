@@ -28,10 +28,12 @@ public:
 	const char *get_string() { return linked ? linked->get_string() : direct ? ext_value : value; }
 
 	char name[32];
-	char def_value[72];    // 0x20
+	char def_text[64];     // 0x20
+	int type;              // 0x60: 0 integer, 1 float, 2 string
+	bool (*callback)(cvar_t *, const char *);  // 0x64: checks a new value
 	bool archive;          // 0x68
 	bool direct;           // 0x69: the text lives at ext_value
-	char unk_6a[2];
+	bool unk_6a;
 	int hash;              // 0x6c
 	char unk_70;
 	bool shadow;           // 0x71

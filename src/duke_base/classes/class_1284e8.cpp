@@ -18,7 +18,7 @@ void class_1284e8::init()
 	field_eec = 0;
 	field_ef0 = 0;
 	field_ee0 &= ~0xe3;
-	field_b7c |= 0x400000;
+	flags.punch_flash = true;
 	field_f2c = snd_new("sounds/e02/monst/gatoroid_fire.ogg", 1, server);
 	if (field_f2c)
 		snd_distances(field_f2c, 1000.0f, 3000.0f);
@@ -28,28 +28,28 @@ void class_1284e8::init()
 	field_f38 = snd_new("sounds/e02/monst/gatoroid_kick.ogg", 1, server);
 	if (field_f38)
 		snd_distances(field_f2c, 1000.0f, 3000.0f);
-	pain_sound.set("sounds/e02/monst/gatoroid_pain.ogg", server);
-	pain_sound.field_10 = 1;
-	pain_sound.field_8 = 1.0f;
-	idle_sound.set("sounds/e02/monst/gatoroid_idle.ogg", server);
-	idle_sound.set_delay(6.0f, 14.0f);
-	death_sound.set("sounds/e02/monst/gatoroid_death.ogg", server);
-	death_sound.field_10 = 2;
-	notice_sound.set("sounds/e02/monst/gatoroid_notice.ogg", server);
-	notice_sound.field_10 = 10000;
-	notice_sound.field_8 = 1.0f;
+	sounds.voice[MSND_PAIN].set("sounds/e02/monst/gatoroid_pain.ogg", server);
+	sounds.voice[MSND_PAIN].priority = 1;
+	sounds.voice[MSND_PAIN].interval = 1.0f;
+	sounds.voice[MSND_IDLE].set("sounds/e02/monst/gatoroid_idle.ogg", server);
+	sounds.voice[MSND_IDLE].set_delay(6.0f, 14.0f);
+	sounds.voice[MSND_DEATH].set("sounds/e02/monst/gatoroid_death.ogg", server);
+	sounds.voice[MSND_DEATH].priority = 2;
+	sounds.voice[MSND_NOTICE].set("sounds/e02/monst/gatoroid_notice.ogg", server);
+	sounds.voice[MSND_NOTICE].priority = 10000;
+	sounds.voice[MSND_NOTICE].interval = 1.0f;
 
-	if (field_ae4 && field_aec > 0) {
-		skmod_set_part_visible_by_name(field_ae8[0], "hat", false);
-		skmod_set_part_visible_by_name(field_ae8[0], "cuffs", false);
-		skmod_set_part_visible_by_name(field_ae8[0], "loincloth", false);
-		skmod_set_part_visible_by_name(field_ae8[0], "sword", false);
-		skmod_set_part_visible_by_name(field_ae8[0], "armor", false);
+	if (model_inst && attachment_count > 0) {
+		skmod_set_part_visible_by_name(attachments[0], "hat", false);
+		skmod_set_part_visible_by_name(attachments[0], "cuffs", false);
+		skmod_set_part_visible_by_name(attachments[0], "loincloth", false);
+		skmod_set_part_visible_by_name(attachments[0], "sword", false);
+		skmod_set_part_visible_by_name(attachments[0], "armor", false);
 		if (get_classname() != classname_monst_gatoroid1) {
-			skmod_set_part_visible_by_name(field_ae8[0], "hat", true);
+			skmod_set_part_visible_by_name(attachments[0], "hat", true);
 			if (get_classname() == classname_monst_gatoroid3 || get_classname() == classname_monst_gatoroidB) {
-				skmod_set_part_visible_by_name(field_ae8[0], "sword", true);
-				skmod_set_part_visible_by_name(field_ae8[0], "armor", true);
+				skmod_set_part_visible_by_name(attachments[0], "sword", true);
+				skmod_set_part_visible_by_name(attachments[0], "armor", true);
 			}
 		}
 	}
@@ -76,9 +76,9 @@ void class_1284e8::init()
 	flash_vertices[5].set(0.0f, -7.0f, -7.0f);
 
 	field_fdc.set(10.0f, 13.48f, 40.0f);
-	field_fdc *= field_c08;
+	field_fdc *= scale;
 	field_fe8.set(-13.0f, 13.48f, 18.0f);
-	field_fe8 *= field_c08;
+	field_fe8 *= scale;
 	field_ee0 |= 8;
 	field_efc = 0;
 	field_f00 = 0;
@@ -110,7 +110,7 @@ void class_1284e8::vf_166()
 	class_12b838::vf_166();
 }
 
-void class_1284e8::vf_192(int a1, int a2, int a3, int a4)
+void class_1284e8::vf_192(bool a1, bool a2, int a3, int a4)
 {
 	class_12b838::vf_192(a1, a2, a3, a4);
 	if (field_f2c) {
@@ -120,11 +120,11 @@ void class_1284e8::vf_192(int a1, int a2, int a3, int a4)
 	}
 }
 
-void class_1284e8::vf_191(int a1, float a2, int a3, int a4, int a5)
+void class_1284e8::vf_191(int a1, float a2, const vec3_t &a3, int a4, entity_t *a5)
 {
-	if (a2 != 0.0f && field_c68 >= 42 && field_c68 <= 44) {
-		field_b7c &= -4194305;
-		field_dd8 = 1.0f;
+	if (a2 != 0.0f && anim >= 42 && anim <= 44) {
+		flags.punch_flash = false;
+		punch_flash_time = 1.0f;
 		mass.position_velocity[0] = 0.0f;
 		mass.position_velocity[1] = 0.0f;
 		mass.position_velocity[2] = 0.0f;
@@ -151,7 +151,7 @@ void class_1284e8::restore_user_state(void *a1)
 void class_1284e8::draw(const vec3_t &a1)
 {
 	class_12b838::draw(a1);
-	if (field_fd0 == true && !(field_b7c & 0x200)) {
+	if (field_fd0 == true && !flags.dead) {
 		sub_1e5e0();
 	}
 }

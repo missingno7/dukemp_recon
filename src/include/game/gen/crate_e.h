@@ -16,7 +16,7 @@ public:
 	virtual bool edit_val_changed(const char *, int, const char *, const char *);
 	virtual const char *get_default_name() { return classname_crate; }
 	virtual void init();
-	virtual int vf_103(int a1);
+	virtual const char *vf_103(float *a1);
 	virtual void vf_144();
 	static evalue_def_t evd_crate_type;
 	static evalue_def_t *last_evalue_def() { return &evd_crate_type; }

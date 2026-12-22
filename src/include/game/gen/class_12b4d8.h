@@ -8,7 +8,6 @@ extern const char *classname_actor_explo;
 
 class class_12b4d8 : public class_12bbc0 {	// size 0xf60
 public:
-	char unk_ed8[8];
 	snd_element_t *field_ee0;	// 0xee0
 	snd_element_t *field_ee4;	// 0xee4
 	snd_element_t *field_ee8;	// 0xee8
@@ -39,16 +38,16 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void touch(colldesc_t *);
 	virtual void vf_101(int a1, int a2, int a3);
-	virtual int vf_103(int a1);
+	virtual const char *vf_103(float *a1);
 	virtual void vf_104(int a1);
 	virtual void vf_152();
 	virtual void vf_186();
 	virtual void vf_188();
-	virtual void vf_192(int a1, int a2, int a3, int a4);
+	virtual void vf_192(bool a1, bool a2, int a3, int a4);
 	virtual void vf_199(int a1);
 	virtual void vf_201(int a1);
-	virtual int vf_204();
-	virtual void vf_206();
+	virtual const char *vf_204();
+	virtual monst_anim_set_t *vf_206();
 	void sub_2abd0(float a1);
 	void sub_2ac10(int a1);
 };

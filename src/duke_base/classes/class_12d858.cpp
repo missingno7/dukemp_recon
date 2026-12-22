@@ -21,13 +21,13 @@ void class_12d858::c_handler()
 
 void class_12d858::vf_134(const vec3_t &a1)
 {
-	vf_128(a1);
+	apply_acceleration(a1);
 	cartes_2_ypr(&mass.c_rotation, a1);
 }
 
-void class_12d858::vf_128(const vec3_t &a1)
+void class_12d858::apply_acceleration(const vec3_t &a1)
 {
-	actor_mover_e::vf_128(a1);
+	actor_mover_e::apply_acceleration(a1);
 	cartes_2_ypr(&mass.c_rotation, a1);
 }
 
