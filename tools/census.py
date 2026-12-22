@@ -24,7 +24,7 @@ Ins = collections.namedtuple('Ins', 'size kind target mnem ptrs var')   # ptrs: 
 
 
 # attributions without a local copy of the library member
-ATTR = {('ds8', '6489a6313a7e010a'): 'DX8.1 dxerr8.lib:DXGetErrorString8 (STRONG, not byte-proven: local SDK is 8.0)'}
+ATTR = {('ds8', '6489a6313a7e010a'): 'DX8.1 dxerr8.lib:DXGetErrorString8A (PROVEN, tools/libsrc.py)'}
 
 
 def prev_lea(img, a):

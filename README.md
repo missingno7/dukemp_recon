@@ -38,6 +38,9 @@ compared with the unedited official 1.0.1 patch and reported separately.
 **What counts.** Only exact matches. "Nearly the same" is not counted, and neither is a function where some address is still unproven.
 Third-party code is left out of the totals: the Microsoft C runtime, Granny, Ogg and Vorbis, and the launcher `dukenukemmp.exe`.
 
+**Sound libraries: done.** `ogg.dll`, `vorbis.dll` and `vorbisfile.dll` did not need to be reconstructed. Compiled from the public Xiph.Org source of
+December 2001, all three files are identical to the originals except for the build time stamps ([details](docs/sources.md)).
+
 **What it does not show yet.** The comparison is made function by function. Whole programs are not linked and compared at this stage.
 
 ## How it works
@@ -54,6 +57,7 @@ compiler. It is sensitive to how code is written, so an exact match also rules o
 | Property tables in `duke_base.dll` | Class and property names of the game objects, with their position in memory |
 | `p3builder.exe` from the level editor on the CD | A build of part of the engine without optimization, which shows the original order of statements and small helper functions |
 | The CD version, the 1.0.1 patch and the demo | Other builds of the same code |
+| Public source of zlib and the Independent JPEG Group | Parts of the decompression and JPEG code in `p3shared.dll` |
 
 These are only clues. The target program decides whether they fit.
 
@@ -85,12 +89,13 @@ python -I tools/readme.py             # update the progress table above
 |---|---|
 | [`src/duke_base`](src/duke_base) | Game code |
 | [`src/p3shared`](src/p3shared) | Shared engine library |
+| [`src/pmd`](src/pmd) | Character model driver (pmd.dll) |
 | [`src/vexgen`](src/vexgen) | Functions that connect the modules, shared by several programs |
 | [`src/include`](src/include) | Headers |
 | [`tools`](tools) | Comparison, analysis and generators |
 | [`config`](config) | Compiler and game file hashes, list of source files, accepted functions |
 | [`db`](db) | Generated lists of functions and names |
-| [`docs`](docs) | [Toolchain](docs/toolchain.md), [matching rules](docs/matching.md), [source patterns](docs/idioms.md), [external sources](docs/external.md) |
+| [`docs`](docs) | [Toolchain](docs/toolchain.md), [matching rules](docs/matching.md), [source patterns](docs/idioms.md), [external sources](docs/external.md), [public source used](docs/sources.md) |
 
 [AGENTS.md](AGENTS.md) has the working rules for contributors.
 
