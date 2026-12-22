@@ -40,7 +40,7 @@ Flags on Microsoft/NSIS redistributables inside installers are noise (their own 
 | PTTM patch 1.07 | obtained-not-analysed | Inno payload not unpacked | |
 | Deer Hunter 5 patch 1.1 (Sunstorm, 2001) | analysed-absent | none; other engine (`STE3*.dll`, MFC), not Prism3D | VC6 |
 | Deer Hunter 5 demo | obtained-not-analysed | InstallShield cabs not unpacked; same product, low value |
-| Hard Truck: 18 WoS CD `sys/pmd.dll` (297932 bytes, 2002-07) | located-inaccessible | Size equals the patch's "old" size; symbols likely (HYPOTHESIS). Seen only as a retail copy inside a pirate compilation: not fetched |
+| Hard Truck: 18 WoS disc and GOG copy | **confirmed-present** | Supplied by the user. Complete debug data in `pmd.dll`; adds no layouts for Duke, see `docs/external.md` | July and November 2002 builds |
 | Hard Truck 18 WoS Steam depot 1318751 | located-inaccessible | Purchase |
 | Hunting Unlimited 1, Shark!, 911 Fire Rescue (2001, `sys/` layout, earliest relatives) | located-inaccessible | Only retail copies in pirate compilations seen; `pmd.dll` 32-37 KB suggests stripped |
 | Free demos of HT 2002, HU1, Shark, 911, Deer Drive 2001 | searched-not-found | archive.org, discmaster filename search; Wayback was largely offline for scssoft.com |
@@ -60,7 +60,7 @@ Flags on Microsoft/NSIS redistributables inside installers are noise (their own 
 
 ## Most valuable open leads
 
-1. A legitimately owned Hard Truck: 18 WoS (2002) `sys/` directory (disc or Steam): full `pmd.dll` symbols if
+1. (Closed) Hard Truck: 18 WoS (2002): obtained, see `docs/external.md`. Earlier plan: A legitimately owned Hard Truck: 18 WoS (2002) `sys/` directory (disc or Steam): full `pmd.dll` symbols if
    unstripped, and 1.0 base files to rebuild patch 1.2 completely (`prism3d`, `p3shared`, `game.dll`).
 2. (Closed) The iOS executable: 1.0.14 names no game functions, see `docs/external.md`.
 3. SCS demos from 2001-2002 on cover discs under other file names (InstallShield payloads that discmaster did not unpack).

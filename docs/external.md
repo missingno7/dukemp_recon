@@ -83,3 +83,18 @@ development page (served decoy text containing instructions; ignored).
 `shared_texture`, `rst_controller` and `smart_point` occur in no first-party PC module: that code belongs to the mobile port. The earlier hypothesis that the iOS program names internal game
 functions is **NEGATIVE** for 1.0.14. The symbol table lies outside the range covered by App Store encryption, so an unmodified copy shows the same names.
 The package itself is a cracked copy (a cracker's tag, encryption removed). By the rule in `AGENTS.md` its code and strings were not analyzed, and its names are not used as a source.
+
+## Hard Truck: 18 Wheels of Steel, GOG copy (checked 2026-12-22)
+
+Supplied by the user in `assets/steel/gog` (GOG id 1088641408). `sys/pmd.dll`, 2002-11-14, 297,944 bytes, SHA-256 `19bb0fda013e...`: **complete CodeView and COFF debug data (PROVEN)**.
+
+- Types: 234 named types against 233 in Duke's own `pmd.dll`, 214 shared, 191 of them with the same members and size. No type that is incomplete in Duke is completed here.
+  Renderer, light and object classes were already reworked (`pass_t` 56 to 280 bytes, `light_t` 1076 to 112), so their layouts must **not** be used for Duke.
+- Code equal with relocated fields masked, functions of 24 bytes or more: p3shared 835 of 1,069 (116,755 B), prism3d 564 of 773 (62,158 B), psm 92 of 112, duke_base against `game.dll` 207 of 3,536 (27,224 B).
+- Names for functions that Duke does not export (equal code, one candidate; STRONG): prism3d `0x5f50` `process_store_cfg`, `0x9870` `tmatcher_t::deny_subset`. Very common shapes such as destructors do not identify a function.
+- Original disc, July 2002 (`HT18WOS.mdf`, volume 2002-08-05, no protection found on the files read): `pmd.dll` 2002-07-29, 297,932 bytes, SHA-256 `0442ae6c4aba...`, also with complete debug data.
+  Its named types, members and sizes give the same comparison with Duke as the November build. Equal code is slightly higher: p3shared 857 functions (122,621 B), prism3d 577 (66,205 B), duke_base 219 (29,808 B).
+  `ogg.dll`, `vorbis.dll` and `vorbisfile.dll` are byte-identical to Duke's.
+- Second disc (`HT18WOS.ISO`, mastered 2002-11-14): its installer index lists the same file sizes as the GOG copy, so it is taken as the same build (STRONG, not unpacked).
+
+Use: confirmation of shared types, and two more builds of engine code. It is not a source of new class layouts.
