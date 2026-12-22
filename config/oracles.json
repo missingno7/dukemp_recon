@@ -1,0 +1,110 @@
+{
+ "primary": {
+  "id": "eu-cd-2002-05",
+  "description": "European multilingual CD, Prism3D 1.0.0 (May 2 2002) release; installed files identical to CD files",
+  "modules": {
+   "prism3d": {
+    "path": "assets/duke/prism3d.exe",
+    "sha256": "640fb5b3d248c013116a0bb2e78765af5bbab0efce625378bae1224465fb654a",
+    "size": 487424,
+    "role": "first_party"
+   },
+   "p3shared": {
+    "path": "assets/duke/p3shared.dll",
+    "sha256": "1df8b6aebe57d58b5a1275caf1da7ae694431df41dcc74994d3371a2b31cc2ee",
+    "size": 327680,
+    "role": "first_party"
+   },
+   "duke_base": {
+    "path": "assets/duke/duke/sys/duke_base.dll",
+    "sha256": "15e96f73e9435898c8cf652f70f8e6f58517f9a48ca63489216790aed1f416c8",
+    "size": 1769472,
+    "role": "first_party"
+   },
+   "client": {
+    "path": "assets/duke/sys/client.dll",
+    "sha256": "75928694db25a0e78348920147dc9562ad427f2b2096f17f735953d7a3c3eac1",
+    "size": 28672,
+    "role": "first_party"
+   },
+   "ds8": {
+    "path": "assets/duke/sys/ds8.dll",
+    "sha256": "8da7e7879760f7b4a0b77d9c81605eabc62b8965a4731708a352bf76571f56bb",
+    "size": 69632,
+    "role": "first_party"
+   },
+   "dx8": {
+    "path": "assets/duke/sys/dx8.dll",
+    "sha256": "8fda835b8213c5832b978532dd4d6b855553bf424d878d0b737a539cf7134985",
+    "size": 53248,
+    "role": "first_party"
+   },
+   "gl": {
+    "path": "assets/duke/sys/gl.dll",
+    "sha256": "0ce40cfe4524c24fc18348d80cd68be1ab5b98e6e2ccf7ca667549b9a36e09bf",
+    "size": 69632,
+    "role": "first_party"
+   },
+   "input": {
+    "path": "assets/duke/sys/input.dll",
+    "sha256": "8bb02c108ab2b319dee4322f0e6f845b51ec549736be63e7dbb6759cc5370a1f",
+    "size": 36864,
+    "role": "first_party"
+   },
+   "loaders": {
+    "path": "assets/duke/sys/loaders.dll",
+    "sha256": "daff0c07db8fb180dfa451249ea3e0d4e24b4559c122ab2b7b224a51c8d24b72",
+    "size": 49152,
+    "role": "first_party"
+   },
+   "pmd": {
+    "path": "assets/duke/sys/pmd.dll",
+    "sha256": "f2542d5484dda74cf8a25e94d18a5eb3301dd37421ae2818749528eb42e4568b",
+    "size": 290048,
+    "role": "first_party"
+   },
+   "psm": {
+    "path": "assets/duke/sys/psm.dll",
+    "sha256": "82daeceb29493611e45c368301ec0626bfcf159b57aa35d9436a990b88659262",
+    "size": 57344,
+    "role": "first_party"
+   },
+   "skmod": {
+    "path": "assets/duke/sys/skmod.dll",
+    "sha256": "1043207b42ef6450584114059a9cd7ebf0f3bec000202c851957faf8820416ca",
+    "size": 45056,
+    "role": "first_party"
+   },
+   "granny": {
+    "path": "assets/duke/sys/granny.dll",
+    "sha256": "39af024ee18f1a962ad51e9bf690d491b027c505a159bfdd8c3312b700229c1b",
+    "size": 491520,
+    "role": "third_party"
+   },
+   "ogg": {
+    "path": "assets/duke/sys/ogg.dll",
+    "sha256": "a391e1e2dbbb11f1c5041482223e8b014530649bccbf6c2cb95d9f173981445f",
+    "size": 49152,
+    "role": "third_party"
+   },
+   "vorbis": {
+    "path": "assets/duke/sys/vorbis.dll",
+    "sha256": "b594b271958676d3526e17db686e02d0f7e8ecb380582ffc8b9e09001d4a6801",
+    "size": 102400,
+    "role": "third_party"
+   },
+   "vorbisfile": {
+    "path": "assets/duke/sys/vorbisfile.dll",
+    "sha256": "e5fd294664e08b7220cc4a620295594082861220ad6a805b92096e98c3a3905e",
+    "size": 28672,
+    "role": "third_party"
+   },
+   "dukenukemmp": {
+    "path": "assets/duke/DukeNukemMP.exe",
+    "sha256": "62191cc7c0fb5963c6d01b095984e7e204b79e3b28738635f3191d013f537b89",
+    "size": 262144,
+    "role": "launcher"
+   }
+  }
+ }
+}

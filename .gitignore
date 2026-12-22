@@ -1,0 +1,10 @@
+/assets/
+/build/
+/research/
+__pycache__/
+*.obj
+*.pyc
+*.exe
+*.dll
+*.pdb
+.claude/settings.local.json
