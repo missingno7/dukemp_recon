@@ -1,0 +1,52 @@
+// unregistered class: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+#ifndef GAME_CLASS_127AB0_H
+#define GAME_CLASS_127AB0_H
+#include "game/gen/class_12bbc0.h"
+
+extern const char *classname_actor_debris;
+extern const char *classname_actor_explo;
+
+class class_127ab0 : public class_12bbc0 {	// size 0xf08
+public:
+	int field_ed8;	// 0xed8
+	char unk_edc[4];
+	snd_element_t *field_ee0;	// 0xee0
+	char unk_ee4[8];
+	float field_eec;	// 0xeec
+	int field_ef0;	// 0xef0
+	float field_ef4;	// 0xef4
+	char unk_ef8[4];
+	bool field_efc;	// 0xefc
+	int field_f00;	// 0xf00
+	float field_f04;	// 0xf04
+	class_127ab0();
+	virtual ~class_127ab0();
+	virtual const char *get_default_name();
+	virtual void c_handler();
+	virtual void init();
+	virtual void destroy();
+	virtual void draw(const vec3_t &);
+	virtual void store_user_state(void *);
+	virtual void restore_user_state(void *);
+	virtual int vf_103(int a1);
+	virtual void vf_149();
+	virtual void vf_151();
+	virtual void vf_152();
+	virtual void vf_168();
+	virtual void vf_186();
+	virtual void vf_187();
+	virtual void vf_188();
+	virtual void vf_190(int a1);
+	virtual void vf_192(int a1, int a2, int a3, int a4);
+	virtual void vf_194(bool a1);
+	virtual bool vf_195();
+	virtual bool vf_196();
+	virtual void vf_199(int a1);
+	virtual int vf_204();
+	virtual void vf_205();
+	virtual void vf_206();
+	virtual void vf_207(int a1, int a2);
+	void sub_1a390();
+};
+
+#endif

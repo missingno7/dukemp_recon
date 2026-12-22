@@ -1,0 +1,39 @@
+// decal_pmd: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+#ifndef GAME_DECAL_PMD_E_H
+#define GAME_DECAL_PMD_E_H
+#include "game/game.h"
+
+class decal_pmd_e : public decal_e {	// size 0x12e8
+public:
+	char model_name[64];	// 0xa5c
+	char model_skins[64];	// 0xa9c
+	char unk_adc[960];
+	vec3_t model_rotation;	// 0xe9c
+	vec3_t model_scale;	// 0xea8
+	char play_animation[1024];	// 0xeb4
+	char rand_rotation[3];	// 0x12b4
+	bool clip2plane;	// 0x12b7
+	int model_skins_count;	// 0x12b8
+	char unk_12bc[36];
+	bool field_12e0;	// 0x12e0
+	c_item_t *field_12e4;	// 0x12e4
+	decal_pmd_e();
+	virtual evalue_def_t *get_evalue_root() { return &evd_clip2plane; }
+	virtual const char *get_classname() { return "decal_pmd"; }
+	virtual const char *get_default_name() { return "decal_pmd"; }
+	virtual void handler();
+	virtual void init();
+	virtual void destroy();
+	virtual void draw(const vec3_t &);
+	virtual void store_user_state(void *);
+	virtual void restore_user_state(void *);
+	virtual void new_at(const colldesc_t *, void *, bool);
+	virtual bool remove(int);
+	virtual int remove_from(tmatcher_t *);
+	virtual void die();
+	int sub_10de80();
+	static evalue_def_t evd_dimensions, evd_model_name, evd_model_skins, evd_model_rotation, evd_model_scale, evd_play_animation, evd_rand_rotation, evd_clip2plane;
+	static evalue_def_t *last_evalue_def() { return &evd_clip2plane; }
+};
+
+#endif

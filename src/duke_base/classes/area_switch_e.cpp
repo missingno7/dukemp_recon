@@ -1,0 +1,77 @@
+// Generated from the original by tools/classgen.py; names: see the header.
+#include "game/gen/area_switch_e.h"
+#include "game/gen/game_module_t.h"
+#include <stddef.h>
+
+const char *classname_area_switch = "area_switch";
+
+static const char *enum_switch_type[] = { "Manual Buzzer", (const char *)0, "Manual Toggle", (const char *)1, "Manual Trigger Once", (const char *)2, "Manual Trigger Always", (const char *)3, "Auto Buzzer", (const char *)4, "Auto Toggle", (const char *)5, "Auto Trigger Once", (const char *)6, "Auto Trigger Always", (const char *)7, 0 };
+static const char *enum_sound_type[] = { "On/Off", (const char *)0, "Quiet", (const char *)1, 0 };
+static const char *enum_animation_type[] = { "Punch", (const char *)0, "Lever", (const char *)1, 0 };
+static const char *enum_trigger_type[] = { "All (auto)", (const char *)0, "Player", (const char *)1, "Monsters (auto)", (const char *)2, "Obstacles (auto)", (const char *)3, 0 };
+static int def_switch_type = 1;
+static int def_trigger_type = 1;
+static int def_on_value = 1;
+static bool def_hint_arrow = true;
+static int def_sound_type = 0;
+static int def_animation_type = 0;
+static int def_off_value = 0;
+static bool def_start_on = false;
+
+evalue_def_t area_switch_e::evd_switch_type = { class_1379c8::last_evalue_def(), "switch_type", 0, &def_switch_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_switch_e, switch_type), -1, -1, 0, ME_INT, (void *)enum_switch_type };
+evalue_def_t area_switch_e::evd_on_value = { &area_switch_e::evd_switch_type, "on_value", 0, &def_on_value, ET_INT, 0x0, sizeof(int), -1, offsetof(area_switch_e, on_value), -1, -1, 0, ME_INT, 0 };
+evalue_def_t area_switch_e::evd_off_value = { &area_switch_e::evd_on_value, "off_value", 0, &def_off_value, ET_INT, 0x0, sizeof(int), -1, offsetof(area_switch_e, off_value), -1, -1, 0, ME_INT, 0 };
+evalue_def_t area_switch_e::evd_start_on = { &area_switch_e::evd_off_value, "start_on", 0, &def_start_on, ET_BOOL, 0x0, 1, -1, offsetof(area_switch_e, start_on), -1, -1, 0, ME_BOOL, 0 };
+evalue_def_t area_switch_e::evd_hint_arrow = { &area_switch_e::evd_start_on, "hint_arrow", 0, &def_hint_arrow, ET_BOOL, 0x0, 1, -1, offsetof(area_switch_e, hint_arrow), -1, -1, 0, ME_BOOL, 0 };
+evalue_def_t area_switch_e::evd_sound_on = { &area_switch_e::evd_hint_arrow, "sound_on", 0, "", ET_SOUND, 0x0, 64, -1, offsetof(area_switch_e, sound_on), -1, -1, 0, ME_STRING, 0 };
+evalue_def_t area_switch_e::evd_sound_off = { &area_switch_e::evd_sound_on, "sound_off", 0, "", ET_SOUND, 0x0, 64, -1, offsetof(area_switch_e, sound_off), -1, -1, 0, ME_STRING, 0 };
+evalue_def_t area_switch_e::evd_sound_type = { &area_switch_e::evd_sound_off, "sound_type", 0, &def_sound_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_switch_e, sound_type), -1, -1, 0, ME_INT, (void *)enum_sound_type };
+evalue_def_t area_switch_e::evd_animation_type = { &area_switch_e::evd_sound_type, "animation_type", 0, &def_animation_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_switch_e, animation_type), -1, -1, 0, ME_INT, (void *)enum_animation_type };
+evalue_def_t area_switch_e::evd_trigger_type = { &area_switch_e::evd_animation_type, "trigger_type", 0, &def_trigger_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_switch_e, trigger_type), -1, -1, 0, ME_INT, (void *)enum_trigger_type };
+
+void area_switch_e::init()
+{
+	object_e::init();
+	field_af4 = start_on;
+	if (sound_type != 1) {
+		field_c6c = snd_new(sound_on, 1, server);
+		field_c70 = snd_new(sound_off, 1, server);
+	}
+}
+
+void area_switch_e::destroy()
+{
+	entity_t::destroy();
+	if (field_c6c) {
+		snd_delete(field_c6c);
+	}
+	if (field_c70) {
+		snd_delete(field_c70);
+	}
+}
+
+void area_switch_e::store_user_state(void *a1)
+{
+	int v1 = 1;
+	class_1379c8::store_user_state(a1);
+	vfs_write(a1, &v1, 4);
+	vfs_write(a1, &field_af4, 1);
+}
+
+void area_switch_e::restore_user_state(void *a1)
+{
+	class_1379c8::restore_user_state(a1);
+	int v1;
+	vfs_read(a1, &v1, 4);
+	vfs_read(a1, &field_af4, 1);
+}
+
+void area_switch_e::vf_113(int a1)
+{
+	field_c64 = a1;
+}
+
+void area_switch_e::vf_114(int a1)
+{
+	field_c68 = a1;
+}

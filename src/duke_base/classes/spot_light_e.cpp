@@ -1,0 +1,53 @@
+// Generated from the original by tools/classgen.py; names: see the header.
+#include "game/weapon_states.h"
+#include "game/gen/spot_light_e.h"
+#include "p3/if_rend.h"
+#include "game/gen/game_module_t.h"
+#include <stddef.h>
+
+static const bool def_start_on = true;
+static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
+
+evalue_def_t spot_light_e::evd_rotation = { &light_e::evd_separate_map, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t spot_light_e::evd_start_on = { &spot_light_e::evd_rotation, "start_on", 0, &def_start_on, ET_BOOL, 0x0, 1, -1, offsetof(spot_light_e, start_on), -1, -1, 0, ME_BOOL, 0 };
+
+void spot_light_e::store_user_state(void *a1)
+{
+	entity_t::store_user_state(a1);
+	char v1 = activate.value;
+	vfs_write(a1, &v1, 1);
+}
+
+void spot_light_e::restore_user_state(void *a1)
+{
+	entity_t::restore_user_state(a1);
+	char v1;
+	vfs_read(a1, &v1, 1);
+	activate.value = v1;
+}
+
+spot_light_e::~spot_light_e()
+{
+}
+
+void spot_light_e::system()
+{
+	entity_t::system();
+}
+
+void spot_light_e::pre_draw()
+{
+	if (activate.value) {
+		if (rend_sphere_visible(get_world_pos(), mass.bound_radius)) {
+			rend_register_light(this, 1);
+		}
+	}
+}
+
+void spot_light_e::handler()
+{
+	light_e::handler();
+	if (activate.value) {
+		change++;
+	}
+}

@@ -1,0 +1,22 @@
+// Generated from the original by tools/classgen.py; names: see the header.
+#include "game/weapon_states.h"
+#include "game/gen/portal_dest_e.h"
+#include "game/gen/game_module_t.h"
+#include <stddef.h>
+
+static vec3_t def_rel_dest(0.0f, 0.0f, 32.0f);
+static vec3_t def_dest_rotation(0.0f, 0.0f, 0.0f);
+
+evalue_def_t portal_dest_e::evd_rel_dest = { class_14af50::last_evalue_def(), "rel_dest", 0, &def_rel_dest, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(portal_dest_e, rel_dest), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t portal_dest_e::evd_dest_rotation = { &portal_dest_e::evd_rel_dest, "dest_rotation", 0, &def_dest_rotation, ET_ANGLEPOINT, 0x0, sizeof(vec3_t), -1, offsetof(portal_dest_e, dest_rotation), -1, -1, 0, ME_POINT, 0 };
+
+void portal_dest_e::retransform(axial_t *a1)
+{
+	a1->mult(&field_b04.matrix, &field_b04.inverse);
+	a1->mult(&mass.axial.inverse, &mass.axial.matrix);
+}
+
+void portal_dest_e::pre_init()
+{
+	object_e::pre_init();
+}

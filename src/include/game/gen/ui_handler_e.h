@@ -1,0 +1,27 @@
+// ui_handler: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+#ifndef GAME_UI_HANDLER_E_H
+#define GAME_UI_HANDLER_E_H
+#include "game/game.h"
+
+class ui_handler_e : public entity_t {	// size 0xe8
+public:
+	int field_e4;	// 0xe4
+	ui_handler_e();
+	virtual const char *get_classname() { return "ui_handler"; }
+	virtual void handler();
+	virtual void sig_system();
+	virtual void init();
+	virtual bool vf_64(int a1, int a2, int a3, int a4);	// slot 64
+	virtual bool vf_65(int a1, int a2, int a3, int a4);	// slot 65
+	virtual int vf_66(int a1);	// slot 66
+	virtual int vf_67(int a1);	// slot 67
+	virtual void vf_68();	// slot 68
+	virtual void vf_69();	// slot 69
+	virtual void vf_70();	// slot 70
+	virtual void vf_71();	// slot 71
+	virtual void vf_72();	// slot 72
+	virtual void vf_73();	// slot 73
+	virtual void vf_74();	// slot 74
+};
+
+#endif

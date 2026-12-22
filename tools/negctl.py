@@ -19,15 +19,15 @@ def pick(fs, n): return next(f for f in fs if n in f.name)
 
 def generated():
     """Controls on the generated duke_base records: initialised private data, records defined by the unit, placement of _$E functions."""
-    src = (ROOT / 'src/duke_base/evalues/area_damage_e.cpp').read_text(); out = []
+    src = (ROOT / 'src/duke_base/classes/area_damage_e.cpp').read_text(); out = []
     def state(text):
-        fs = settle(list(functions(Obj(cc.build(text, PROFILES['dll'])), 'duke_base', 'ctl')))
+        fs = settle(list(functions(Obj(cc.build(text, PROFILES['dll'] + ['-GX'])), 'duke_base', 'ctl')))
         return [f for f in fs if '_$E' in f.name]
     import re
     from concurrent.futures import ThreadPoolExecutor
     m = re.search(r'static const float (\w+) = ([\d.]+)f;', src); r = re.search(r'= \{ &(\w+)::(evd_\w+), "(\w+)"', src); own = re.search(r'evalue_def_t (\w+::evd_\w+) = \{ &', src)[1]
     bad = [('wrong value of a private constant', m[0], f'static const float {m[1]} = {float(m[2]) + 1}f;'), ('wrong string in a record', f'"{r[3]}"', f'"{r[3]}x"'),
-           ('wrong link between records', f'= {{ &{r[1]}::{r[2]}', f'= {{ &{own}'), ('wrong member offset in a record', ', -1, 0x', ', -1, 0x1')]
+           ('wrong link between records', f'= {{ &{r[1]}::{r[2]}', f'= {{ &{own}'), ('wrong member offset in a record', ', -1, offsetof(', ', -1, 4 + offsetof(')]
     assert all(a in src for _, a, _ in bad)
     with ThreadPoolExecutor(5) as ex: res = list(ex.map(state, [src] + [src.replace(a, b, 1) for _, a, b in bad]))
     n = sum(f.state == 'STRICT' for f in res[0]); out.append(('generated records strict', n >= 6 and all(f.state != 'MISMATCH' for f in res[0])))

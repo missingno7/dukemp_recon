@@ -186,8 +186,9 @@ def main(a):
     for last, c, p, nm in ch:
         try: cls, text, syms = emit(last, c, p, nm, rec, vals, cls_of)
         except (ValueError, KeyError, UnicodeError) as e: print('skipped', hex(last), nm, repr(e)); continue
-        (out / f'{cls}.cpp').write_text(text, encoding='ascii', newline='\n'); units.append({'module': 'duke_base', 'src': f'src/duke_base/evalues/{cls}.cpp'}); n += len(c)
         for k, r in syms.items(): S.setdefault('duke_base', {})[k] = {'rva': hex(r), 'evidence': 'record name string; class by get_evalue_root() and registration' if nm else 'record name string; class unnamed'}
+        if (ROOT / f'src/duke_base/classes/{cls}.cpp').exists(): continue            # the class file (tools/classgen.py) owns these records
+        (out / f'{cls}.cpp').write_text(text, encoding='ascii', newline='\n'); units.append({'module': 'duke_base', 'src': f'src/duke_base/evalues/{cls}.cpp'}); n += len(c)
     (ROOT / 'config/units.json').write_text('{"units": [\n' + ',\n'.join(json.dumps(u) for u in units) + '\n]}\n')
     sf.write_text(json.dumps(S, indent=0, sort_keys=True) + '\n'); print('written', n, 'records')
 

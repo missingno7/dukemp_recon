@@ -1,0 +1,45 @@
+// ui_slider: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+#ifndef GAME_UI_SLIDER_E_H
+#define GAME_UI_SLIDER_E_H
+#include "game/gen/ui_view_e.h"
+
+class ui_slider_e : public ui_view_e {	// size 0x2e0
+public:
+	dstring_t background;	// 0x1e4
+	dstring_t s_pml;	// 0x1e8
+	dstring_t n_pml;	// 0x1ec
+	dstring_t p_pml;	// 0x1f0
+	dstring_t d_pml;	// 0x1f4
+	unsigned char n_pml_flags;	// 0x1f8
+	unsigned char s_pml_flags;	// 0x1f9
+	unsigned char d_pml_flags;	// 0x1fa
+	unsigned char p_pml_flags;	// 0x1fb
+	unsigned char background_flags;	// 0x1fc
+	bool action_on_drag;	// 0x1fd
+	bool field_1fe;	// 0x1fe
+	char unk_1ff[3];
+	bool field_202;	// 0x202
+	char unk_203[201];
+	int field_2cc;	// 0x2cc
+	int field_2d0;	// 0x2d0
+	char unk_2d4[8];
+	bool field_2dc;	// 0x2dc
+	ui_slider_e();
+	virtual evalue_def_t *get_evalue_root() { return &evd_action_on_drag; }
+	virtual const char *get_classname() { return "ui_slider"; }
+	virtual void handler();
+	virtual void vf_70();
+	virtual bool vf_72(const char *a1);
+	virtual void vf_78(int a1);
+	virtual bool vf_80(int a1, int a2, int a3, int a4);
+	virtual void vf_83(bool a1);
+	virtual void vf_84(int a1);	// slot 84
+	virtual void vf_85(int a1);	// slot 85
+	virtual void vf_86(int a1);	// slot 86
+	virtual void vf_87();	// slot 87
+	void sub_118d90(int a1, int a2);
+	static evalue_def_t evd_background, evd_s_pml, evd_n_pml, evd_p_pml, evd_d_pml, evd_action_on_drag;
+	static evalue_def_t *last_evalue_def() { return &evd_action_on_drag; }
+};
+
+#endif

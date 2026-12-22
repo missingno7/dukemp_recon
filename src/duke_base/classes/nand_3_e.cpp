@@ -1,0 +1,56 @@
+// Generated from the original by tools/classgen.py; names: see the header.
+#include "game/gen/nand_3_e.h"
+#include "game/gen/game_module_t.h"
+
+nand_3_e::nand_3_e()
+{
+	regp(&input1, "input1");
+	regp(&input2, "input2");
+	regp(&input3, "input3");
+	regp(&output, "output");
+	output.assign(PA_output);
+}
+
+nand_3_e::~nand_3_e()
+{
+}
+
+void nand_3_e::handler()
+{
+	if (input1.changed || input2.changed || input3.changed) {
+		output.send(sid, uid, (!input1.value || !input2.value || !input3.value));
+		input1.reset();
+		input2.reset();
+		input3.reset();
+	}
+}
+
+void nand_3_e::store_user_state(void *a1)
+{
+	char v1 = input1.value;
+	vfs_write(a1, &v1, 1);
+	v1 = input2.value;
+	vfs_write(a1, &v1, 1);
+	v1 = input3.value;
+	vfs_write(a1, &v1, 1);
+	v1 = output.value;
+	vfs_write(a1, &v1, 1);
+}
+
+void nand_3_e::restore_user_state(void *a1)
+{
+	char v1;
+	vfs_read(a1, &v1, 1);
+	input1.value = v1;
+	vfs_read(a1, &v1, 1);
+	input2.value = v1;
+	vfs_read(a1, &v1, 1);
+	input3.value = v1;
+	vfs_read(a1, &v1, 1);
+	output.value = v1;
+}
+
+void nand_3_e::system()
+{
+	entity_t::system();
+}

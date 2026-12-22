@@ -1,0 +1,29 @@
+// unregistered class: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+#ifndef GAME_CLASS_12C940_H
+#define GAME_CLASS_12C940_H
+#include "game/gen/class_12bbc0.h"
+
+extern const char *classname_actor_gibs;
+
+class class_12c940 : public class_12bbc0 {	// size 0xef0
+public:
+	char unk_ed8[12];
+	snd_element_t *field_ee4;	// 0xee4
+	char unk_ee8[4];
+	int morph_target_level;	// 0xeec
+	class_12c940();
+	virtual ~class_12c940();
+	virtual evalue_def_t *get_evalue_root() { return &evd_morph_target_level; }
+	virtual void init();
+	virtual void destroy();
+	virtual void touch(colldesc_t *);
+	virtual void vf_144();
+	virtual void vf_149();
+	virtual void vf_184();
+	virtual void vf_194(bool a1);
+	void sub_37a70(const char *a1, int a2, int a3);
+	static evalue_def_t evd_morph_target_level;
+	static evalue_def_t *last_evalue_def() { return &evd_morph_target_level; }
+};
+
+#endif

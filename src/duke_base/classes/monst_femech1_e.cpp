@@ -1,0 +1,15 @@
+// Generated from the original by tools/classgen.py; names: see the header.
+#include "game/gen/monst_femech1_e.h"
+#include "game/gen/game_module_t.h"
+
+const char *classname_monst_femech1 = "monst_femech1";
+
+void monst_femech1_e::init()
+{
+	class_127ab0::init();
+	field_bac = 1.0f;
+	field_bb0 = 150.0f;
+	field_f00 = 40;
+	field_f08 = 1;
+	field_ef4 = 0.6f;
+}

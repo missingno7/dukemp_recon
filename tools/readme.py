@@ -36,11 +36,11 @@ def section():
             e = extents(m, True); a = acc.get(m, {})
             assert set(a) <= set(e), f'{m}: accepted address outside the first-party census'
             t = [x + y for x, y in zip(t, (len(a), len(e), sum(e[r] for r in a), sum(e.values())))]
-            g = [r for r in a if a[r]['unit'].startswith(('src/duke_base/evalues/', 'src/vexgen/'))]; gen[0] += len(g); gen[1] += sum(e[r] for r in g)
+            g = [r for r in a if a[r]['unit'].startswith(('src/duke_base/', 'src/vexgen/'))]; gen[0] += len(g); gen[1] += sum(e[r] for r in g)
         row(name, t); T = [x + y for x, y in zip(T, t)]
     row('**Total**', T); own = [v for a in acc.values() for v in a.values() if v.get('self')]; asm = [v for a in acc.values() for v in a.values() if v.get('asm')]
-    return '\n'.join(out + ['', f'Of this, {gen[0]:,} functions ({gen[1]:,} bytes) come from source that our tools generate: the property tables of the game classes and the '
-                                'functions that connect the modules. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.', '',
+    return '\n'.join(out + ['', f'Of this, {gen[0]:,} functions ({gen[1]:,} bytes) come from source that our tools generate: the game classes and the functions that connect the modules. '
+                                'In the generated game classes many members and functions still have placeholder names such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.', '',
                                f'{len(own):,} of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the '
                                 'checker proves that our source always means the same thing by our name for it.', '',
                                f"{len(asm):,} of the matched functions ({sum(v['size'] for v in asm):,} bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an "

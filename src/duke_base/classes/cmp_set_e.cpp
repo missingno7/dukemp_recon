@@ -1,0 +1,38 @@
+// Generated from the original by tools/classgen.py; names: see the header.
+#include "game/gen/cmp_set_e.h"
+#include "game/gen/game_module_t.h"
+#include <stddef.h>
+
+const char *classname_cmp_set = "cmp_set";
+
+static const char *const enum_compare_type[] = { "In Set", (const char *)0, "Not in set", (const char *)1, 0 };
+static const char *const enum_signal_type[] = { "True & False", (const char *)0, "Only True", (const char *)1, "Only False", (const char *)2, 0 };
+static int def_compare_type = 0;
+static int def_signal_type = 0;
+static bool def_pass_through = false;
+
+evalue_def_t cmp_set_e::evd_compare_type = { &entity_t::evd_run_visible, "compare_type", 0, &def_compare_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(cmp_set_e, compare_type), -1, -1, 0, ME_INT, (void *)enum_compare_type };
+evalue_def_t cmp_set_e::evd_values = { &cmp_set_e::evd_compare_type, "values", 0, "1", ET_STRING, 0x0, 4, -1, offsetof(cmp_set_e, values), -1, -1, 0, ME_DSTRING, 0 };
+evalue_def_t cmp_set_e::evd_pass_through = { &cmp_set_e::evd_values, "pass_through", 0, &def_pass_through, ET_BOOL, 0x0, 1, -1, offsetof(cmp_set_e, pass_through), -1, -1, 0, ME_BOOL, 0 };
+evalue_def_t cmp_set_e::evd_signal_type = { &cmp_set_e::evd_pass_through, "signal_type", 0, &def_signal_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(cmp_set_e, signal_type), -1, -1, 0, ME_INT, (void *)enum_signal_type };
+
+cmp_set_e::cmp_set_e()
+{
+	type_user |= 0x200000;
+	input.assign(PA_input);
+	input.set_type(PT_analog);
+	regp(&input, "input");
+	output.assign(PA_output);
+	output.set_type(PT_analog);
+	regp(&output, "output");
+	values.set("1");
+	compare_type = def_compare_type;
+	signal_type = def_signal_type;
+	pass_through = def_pass_through;
+	field_1c4 = 0;
+	field_1c8 = 0;
+}
+
+cmp_set_e::~cmp_set_e()
+{
+}

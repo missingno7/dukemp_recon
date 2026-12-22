@@ -1,0 +1,23 @@
+// ui_hdl_intro: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+#ifndef GAME_UI_HDL_INTRO_E_H
+#define GAME_UI_HDL_INTRO_E_H
+#include "game/gen/ui_handler_default_e.h"
+
+class ui_hdl_intro_e : public ui_handler_default_e {	// size 0x11e0
+public:
+	char unk_1d4[4096];
+	int field_11d4;	// 0x11d4
+	int field_11d8;	// 0x11d8
+	int field_11dc;	// 0x11dc
+	ui_hdl_intro_e();
+	virtual ~ui_hdl_intro_e();
+	virtual void handler();
+	virtual bool vf_65(int a1, int a2, int a3, int a4);
+	virtual void vf_68();
+	virtual void vf_69();
+	virtual void vf_70();
+	virtual void vf_71();
+	void sub_a2c20();
+};
+
+#endif

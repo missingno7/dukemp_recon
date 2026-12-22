@@ -1,0 +1,22 @@
+// Generated from the original by tools/classgen.py; names: see the header.
+#include "game/gen/monst_hovermech1_e.h"
+#include "game/gen/game_module_t.h"
+
+const char *classname_monst_hovermech1 = "monst_hovermech1";
+
+void monst_hovermech1_e::init()
+{
+	class_129970::init();
+	field_f38 = 5.0f;
+	field_b60 = 0.6f;
+	field_bac = 5.0f;
+}
+
+bool monst_hovermech1_e::vf_145()
+{
+	return false;
+}
+
+void monst_hovermech1_e::vf_186()
+{
+}

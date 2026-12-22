@@ -1,0 +1,47 @@
+// Common declarations of the game module (duke_base.dll). File name and everything marked "ours" is not original.
+#ifndef GAME_GAME_H
+#define GAME_GAME_H
+#include "game/entities.h"
+#include "p3/p3_evalue.h"
+#include "p3/if_mm.h"
+#include "p3/if_vfs.h"
+#include "p3/p3_process.h"
+
+// The process that owns an entity (entity_t::server). STRONG: its doubles at 0x38 and 0x40 are read as frame time and time, the place
+// of vprocess_t::loc_tdelta and loc_time. The class itself is only known by name; move to p3_process.h once proven.
+class entity_proc_t : public vprocess_t {};
+
+#include "game/api.h"
+
+typedef unsigned int uint;
+
+// Inline in the original: the defaults of rect properties are stored member by member in the initialisers.
+inline rect_t::rect_t(float _l, float _r, float _t, float _b) { l = _l; r = _r; t = _t; b = _b; }
+
+// Command that opens the main menu. The data of 200 translation units of the module holds this pointer: static object of a header.
+static const char *main_menu_command = "ui s menu_main:screen:ui_hdl_mainmenu ui/scripts/scr_mmenu.sc";	// name ours
+
+// Every allocation of the module goes through the engine heap (inline: each user calls the pointer directly).
+inline void *operator new(size_t size) { return mem_sys_alloc(size); }
+inline void operator delete(void *p) { mem_sys_free(p); }
+
+
+// Class property records: the chain continues with the last record of the base class.
+#define ME_OPS(T, C, D) me_##T##_get, me_##T##_set, me_gen_remove, me_gen_insert, me_gen_realloc, me_##T##_diff_orig, me_##C##_constr, me_##D##_destr, me_##T##_bstore, me_##T##_brestore
+#define ME_GROUP \
+	(unsigned int (*)(const void *, evalue_def_t *, unsigned int, char *, unsigned int))me_invalid_call, (bool (*)(void *, evalue_def_t *, unsigned int, const char *))me_invalid_call, \
+	(void (*)(void *, evalue_def_t *, unsigned int, unsigned int))me_invalid_call, (bool (*)(void *, evalue_def_t *, unsigned int, unsigned int))me_invalid_call, \
+	(void (*)(void *, evalue_def_t *, unsigned int))me_invalid_call, (bool (*)(const void *, evalue_def_t *, unsigned int))me_invalid_call, \
+	(void (*)(void *, evalue_def_t *, unsigned int, unsigned int))me_invalid_call, (void (*)(void *, evalue_def_t *, unsigned int, unsigned int))me_invalid_call, \
+	(void (*)(void *, evalue_def_t *, unsigned int, void *, long (*)(void *, const void *, unsigned int)))me_invalid_call, \
+	(void (*)(void *, evalue_def_t *, unsigned int, void *, long (*)(void *, void *, unsigned int)))me_invalid_call
+#define ME_BOOL    ME_OPS(bool, gen, gen)
+#define ME_INT     ME_OPS(int, gen, gen)
+#define ME_U32     ME_OPS(u32, gen, gen)
+#define ME_REAL    ME_OPS(real, gen, gen)
+#define ME_POINT   ME_OPS(point, gen, gen)
+#define ME_RECT    ME_OPS(rect, gen, gen)
+#define ME_STRING  ME_OPS(string, string, gen)
+#define ME_DSTRING ME_OPS(dstring, dstring, dstring)
+
+#endif

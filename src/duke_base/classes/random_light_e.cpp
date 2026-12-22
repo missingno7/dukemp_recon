@@ -1,0 +1,66 @@
+// Generated from the original by tools/classgen.py; names: see the header.
+#include "game/weapon_states.h"
+#include "game/gen/random_light_e.h"
+#include "game/gen/game_module_t.h"
+#include <stddef.h>
+
+static const float def_on_value = 1.0f;
+static const float def_off_value = 0.0f;
+static const float def_off_delay_min = 0.4f;
+static const float def_off_delay_max = 0.6f;
+static const float def_on_delay_min = 0.1f;
+static const float def_on_delay_max = 0.3f;
+static const bool def_start_on = true;
+
+evalue_def_t random_light_e::evd_on_value = { &light_e::evd_separate_map, "on_value", 0, &def_on_value, ET_REAL, 0x0, 4, -1, offsetof(random_light_e, on_value), -1, -1, 0, ME_REAL, 0 };
+evalue_def_t random_light_e::evd_off_value = { &random_light_e::evd_on_value, "off_value", 0, &def_off_value, ET_REAL, 0x0, 4, -1, offsetof(random_light_e, off_value), -1, -1, 0, ME_REAL, 0 };
+evalue_def_t random_light_e::evd_off_delay_min = { &random_light_e::evd_off_value, "off_delay_min", 0, &def_off_delay_min, ET_REAL, 0x0, 4, -1, offsetof(random_light_e, off_delay_min), -1, -1, 0, ME_REAL, 0 };
+evalue_def_t random_light_e::evd_off_delay_max = { &random_light_e::evd_off_delay_min, "off_delay_max", 0, &def_off_delay_max, ET_REAL, 0x0, 4, -1, offsetof(random_light_e, off_delay_max), -1, -1, 0, ME_REAL, 0 };
+evalue_def_t random_light_e::evd_on_delay_min = { &random_light_e::evd_off_delay_max, "on_delay_min", 0, &def_on_delay_min, ET_REAL, 0x0, 4, -1, offsetof(random_light_e, on_delay_min), -1, -1, 0, ME_REAL, 0 };
+evalue_def_t random_light_e::evd_on_delay_max = { &random_light_e::evd_on_delay_min, "on_delay_max", 0, &def_on_delay_max, ET_REAL, 0x0, 4, -1, offsetof(random_light_e, on_delay_max), -1, -1, 0, ME_REAL, 0 };
+evalue_def_t random_light_e::evd_start_on = { &random_light_e::evd_on_delay_max, "start_on", 0, &def_start_on, ET_BOOL, 0x0, 1, -1, offsetof(random_light_e, start_on), -1, -1, 0, ME_BOOL, 0 };
+
+random_light_e::random_light_e()
+{
+	on_value = def_on_value;
+	off_value = def_off_value;
+	off_delay_min = def_off_delay_min;
+	off_delay_max = def_off_delay_max;
+	on_delay_min = def_on_delay_min;
+	on_delay_max = def_on_delay_max;
+	start_on = true;
+	field_a9c = 10.0f;
+	mass.separate_map = 1;
+	regp(&activate, "activate");
+	activate.assign(PA_input);
+}
+
+random_light_e::~random_light_e()
+{
+}
+
+void random_light_e::store_user_state(void *a1)
+{
+	entity_t::store_user_state(a1);
+	char v1 = activate.value;
+	vfs_write(a1, &v1, 1);
+	v1 = field_aa0;
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, &field_a9c, 4);
+}
+
+void random_light_e::restore_user_state(void *a1)
+{
+	entity_t::restore_user_state(a1);
+	char v1;
+	vfs_read(a1, &v1, 1);
+	activate.value = v1;
+	vfs_read(a1, &v1, 1);
+	field_aa0 = v1;
+	vfs_read(a1, &field_a9c, 4);
+}
+
+void random_light_e::system()
+{
+	entity_t::system();
+}

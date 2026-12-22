@@ -48,7 +48,16 @@ def split(t):
     return (m[1].strip(), m[2], [int(x) for x in re.findall(r'\d+', m[3])]) if m else None
 
 
+HELD = {int(x['rva'], 16) for x in json.loads((ROOT / 'config/heldout.json').read_text())['functions'] if x['m'] == 'duke_base'}     # never read
+
+
 PLAIN = {0x1869dc: ('game_module_t', 'game_module')}                                # objects without virtual functions behind a global pointer (names ours)
+
+
+# STRONG: the areas test type_user & 0x100 of the argument and then call slots 146/147 and set 0x10fa, which of the classes with that flag
+# only actor_player (149 slots, 0x1120 bytes) has; 0xe7060 returns the entity with the same flag
+SLOTARG = {('class_1379c8', 110): ['entity_t *'], ('class_1379c8', 111): ['actor_player_e *']}
+RETURNS = {0xe7060: 'actor_player_e *'}
 
 
 class World:
@@ -63,9 +72,12 @@ class World:
                     for x in d: z *= x
                     e = max(e, o + z)
                 c.size = e + 3 & ~3
-        for p in [*sorted((INC / 'p3').glob('if_*.h')), INC / 'game/api.h']: s.ifaces(p.read_text())
+        s.home = {}; common = (INC / 'game/game.h').read_text()
+        for p in [*sorted((INC / 'p3').glob('if_*.h')), INC / 'game/api.h']:
+            k = set(s.api); s.ifaces(p.read_text())
+            if f'p3/{p.name}' not in common and p.parent.name == 'p3': s.home.update({n: f'p3/{p.name}' for n in set(s.api) - k})
         s.names = {r: n for n, (r, e) in match.known('duke_base').items() if not re.match(r'\?(sub_|new_)', n)}
-        s.ftol = 0x11d966; s.km, s.kh, s.returned = {}, {}, {}; s.pins = {}; s.helpers = {}; s.game()
+        s.ftol = 0x11d966; s.km, s.kh, s.returned, s.kc = {}, {}, {}, {}; s.pins = {}; s.helpers = {}; s.game()
 
     def headers(s, t):
         cur, depth = None, 0
@@ -139,6 +151,7 @@ class World:
 
     def helper(s, t):
         if t in s.helpers: return s.helpers[t]
+        if t in HELD: s.helpers[t] = None; return None
         s.helpers[t] = None; I = list(MD.disasm(M.read(t, F[t]['size']), t)); q = [i for i in I if i.mnemonic == 'ret']
         J = [k for k, i in enumerate(I) if i.mnemonic == 'jmp' and not (i.op_str.startswith('0x') and t <= int(i.op_str, 16) < t + F[t]['size'])]
         if not q and (not J or any(not re.match(r'0x|dword ptr \[0x', I[k].op_str) for k in J)): return None
@@ -170,7 +183,8 @@ class World:
         z = [i for i in I if i.mnemonic[0] == 'f' and i.mnemonic[:3] not in ('fst', 'fco', 'fnst')]; last = next((i for i in reversed(I[:I.index(q[-1])] if q else []) if i.mnemonic not in ('pop', 'add', 'mov', 'nop')), None)
         h.ret = 'float' if last is not None and last.mnemonic[0] == 'f' and last.mnemonic[:3] not in ('fst', 'fco', 'fns') else r or 'void'
         if h.ret == 'void': h.ret = s.returned.get(t, 'void')
-        if t in s.kh and s.kh[t][0][-1] == '*': h.ret = s.kh[t][0]
+        if t in RETURNS: h.ret = RETURNS[t]
+        elif t in s.kh and s.kh[t][0][-1] == '*': h.ret = s.kh[t][0]
         return h
 
     # ---- hierarchy
@@ -658,6 +672,10 @@ class Fun:
                 args = [''] * h.nargs; ret = h.ret; cc_ = 'thiscall' if h.this else 'cdecl'; name = ('m', None, h.name, h) if h.this else ('f', h.name, h)
                 if h.this:
                     c = s.typeof(s.reg(st, 'ecx'))
+                    if c is None and t in s.w.kc:                                   # the class is known from other calls
+                        c = s.w.kc[t]; e = s.reg(st, 'ecx')
+                        if isinstance(e, Ld) and s.typeof(e.base): s.w.km[s.typeof(e.base), e.off] = c
+                        else: c = None
                     if c is None: raise No('helper on unknown object ' + s.tell(s.reg(st, 'ecx')))
                     h.callers.add((c, s.rva))
                 else: h.callers.add((None, s.rva))
@@ -1162,6 +1180,7 @@ class Gen:
                 if k in c.over and k not in c.slots:
                     a = c.over[k]; n = 0; r = None
                     if M.read(a, 2) == b'\xff\x25' and M.imports.get(M.u32(a + 2) - M.base, ('', ''))[1] == '_purecall': c.slots[k] = f'void vf_{k}()'; c.pure.add(k); del c.over[k]; continue
+                    if a in HELD: a = next((d.over[k] for d in s.todo if w.isa(d.name, c.name) and k in d.over and d.over[k] not in HELD), None)
                     if a in F:
                         I = list(MD.disasm(M.read(a, F[a]['size']), a)); q = [i for i in I if i.mnemonic == 'ret']; n = q[-1].operands[0].imm // 4 if q and q[-1].operands else 0
                         try: f = Fun(w, a, c.name, 'method'); r = returns(f)
@@ -1187,7 +1206,7 @@ class Gen:
         for c, k, n in new:
             R_, P = [], [[] for _ in range(n)]
             for d in s.todo:
-                if k not in d.over or not w.isa(d.name, c.name) or d.over[k] not in F: continue
+                if k not in d.over or not w.isa(d.name, c.name) or d.over[k] not in F or ('duke_base', d.over[k]) in s.held: continue
                 a = d.over[k]
                 try: f = Fun(w, a, d.name, 'method', None, [(None, f'a{i + 1}') for i in range(n)])
                 except No: continue
@@ -1198,11 +1217,12 @@ class Gen:
                     if v.t: P[i].append(v.t)
                     elif v.byte and not any(isinstance(z, tuple) and z[0] == 'and' and (z[1] is v or isinstance(z[1], tuple) and len(z[1]) > 1 and z[1][1] is v) for q in flat(f.body) for e in exprs(q) for z in nodes(e)): P[i].append('unsigned char' if any(j.mnemonic == 'movzx' and '[esp' in j.op_str for j in f.ins) else 'bool')
                     for q in flat(f.body) if getattr(f, 'body', None) else []:
-                        if q[0] == 'call': P[i] += [t for e, t in q[3] if e is v and t and t[-1] in '*&' and t != 'void *']
+                        if q[0] == 'call': P[i] += [t for e, t in q[3] if e is v and t and t[-1] in '*&' and t not in ('void *', 'const void *')]
                 fr = [i for i in f.ins if i.mnemonic == 'ret']; j = f.ins[:f.ins.index(fr[-1])] if fr else []
                 j = next((i for i in reversed(j) if i.mnemonic not in ('pop', 'add', 'mov', 'nop')), None)
                 if j is not None and j.mnemonic in ('fld', 'fadd', 'fmul', 'fsub', 'fchs', 'fabs', 'fsqrt') : R_[-1] = 'float'
             v = [x for x in R_ if x and x != 'nothing']; r = 'void' if 'nothing' in R_ or not v else max(sorted(set(v)), key=v.count) if len(v) * 2 > len(R_) else 'void'
+            if (c.name, k) in SLOTARG and len(A := SLOTARG[c.name, k]) == n: P = [[x] for x in A]
             if r == 'void': r = w.returned.get((c.name, k), r)
             A = [max(sorted(set(x)), key=x.count) if x else 'int' for x in P]
             c.slots[k] = f"{r} vf_{k}({', '.join(decl_(x, f'a{i + 1}') for i, x in enumerate(A))})"
@@ -1285,7 +1305,9 @@ class Gen:
                 for n in flat(f.body):
                     if n[0] == 'call':
                         for e, t in n[3]: see(f.cls, e, t.replace('const char', 'char') if t != 'const char *' else t)
-                        if n[1][0] == 'm' and n[1][1] and n[2] is not None: see(f.cls, n[2], n[1][1] + ' *')
+                        if n[1][0] == 'm' and n[2] is not None:
+                            q = n[1][1] or isinstance(n[1][-1], Helper) and n[1][-1].cls
+                            if q: see(f.cls, n[2], q + ' *')
                     elif n[0] == 'set' and isinstance(n[2], Res): see(f.cls, n[1], n[2].ret)
         return out
 
@@ -1502,19 +1524,31 @@ class Gen:
         A = [a for a, n in s.ptrs.items() if s.owner.get(a) == c.name]
         return ([min(s.w.chain[c.name][1])] if c.name in s.w.chain else []) or A
 
+    def types_used(s, c, f):
+        """game classes a function looks into through pointers"""
+        for n in flat(f.body):
+            for e in exprs(n):
+                for x in nodes(e):
+                    q = f'{s.w.km.get((f.cls, x.off))}' if isinstance(x, Ld) and x.base == 'this' else (x.helper.ret if x.helper else x.ret or '')[:-1].strip() if isinstance(x, Res) else (x.t or '')[:-1].strip() if isinstance(x, Var) else ''
+                    if q in s.w.cls and not s.w.cls[q].engine: yield [q]
+
     def source(s, c, drop=()):
         w = s.w; T = [f'// Generated from the original by tools/classgen.py; names: see the header.', *(['#include "game/weapon_states.h"'] if any(weapon_header(a) for a in s.data_of(c)[:1]) else []), f'#include "game/gen/{c.name}.h"', *[f'#include "game/gen/{n}.h"' for n, _ in PLAIN.values()], '']
         own = [a for a, n in s.ptrs.items() if s.owner.get(a) == c.name]
         for a in sorted(own): T.append(f'const char *{s.ptrs[a]} = {cstring(M.cstr(M.u32(a) - M.base))};')
         if own: T.append('')
         if c.recs: T += [x for x in c.recs if not x.startswith('evalue_def_t')] + [''] + [x for x in c.recs if x.startswith('evalue_def_t')] + ['']
-        c.lines = {}
+        c.lines = {}; k0 = next(i for i, x in enumerate(T) if 'game/gen/' in x) + 1
         for (a, n), f in sorted(s.funs[c.name].items(), key=lambda x: x[0][0]):
             if (a, n) in drop: continue
             k = [k for k, x in c.over.items() if x == a and k in (0, 1, 20)]
             if k and f.size <= 16: continue
             t = f.src = s.text(c, f)
             if t:
+                for x in sorted({h.cls for h in f.uses if h.this and h.cls} | {x for x in re.findall(r'\b(\w+_[et]) \*', t) if x in w.cls and not w.cls[x].engine} | {y for v in s.types_used(c, f) for y in v}):
+                    if x != c.name and f'#include "game/gen/{x}.h"' not in T: T.insert(k0, f'#include "game/gen/{x}.h"'); c.lines = {k: (l + 1, z) for k, (l, z) in c.lines.items()}
+                for x in sorted({w.home[x] for x in re.findall(r'\b(\w+)\(', t) if x in w.home}):
+                    if f'#include "{x}"' not in T: T.insert(k0, f'#include "{x}"'); c.lines = {k: (l + 1, z) for k, (l, z) in c.lines.items()}
                 for h in sorted((h for h in f.uses if not h.this), key=lambda h: h.rva):
                     if f'{s.proto(h)};' not in T: T += [f'{s.proto(h)};']
                 c.lines[a, n] = (sum(x.count('\n') + 1 for x in T) + 1, t.count('\n') + 1); T += [t, '']
@@ -1640,12 +1674,13 @@ def put(p, t):
 
 def main(a):
     if '--dump' not in a: (ROOT / 'config/symbols_game.json').write_text('{}\n'); match.known.cache_clear()     # our own names of the last run are not input
-    engine_order(); M.relocset = set(M.relocs); km, kh, returned = {}, {}, {}
-    for turn in range(3):                                                           # member and helper types found in one pass open more code in the next
-        w = World(); w.plain(); w.km, w.kh = km, kh; w.returned = returned; g = Gen(w)
-        if turn == 2: break
+    engine_order(); M.relocset = set(M.relocs); km, kh, returned, kc = {}, {}, {}, {}
+    for turn in range(4):                                                           # member and helper types found in one pass open more code in the next
+        w = World(); w.plain(); w.km, w.kh = km, kh; w.returned = returned; w.kc = kc; g = Gen(w)
+        if turn == 3: break
         g.externs, g.ptrs, g.owner = {}, {}, {}; g.scan(); g.layout(); g.helper_types()
         km = {(c.name, o): t[:-1].strip() for c in w.cls.values() if not c.engine for o, (t, _, d) in c.members.items() if t[-1:] == '*' and not d and t[:-1].strip() in w.cls}
+        kc = {a: h.cls for a, h in w.helpers.items() if h and h.cls and h.this}
         kh = {a: (h.ret, [p[0] for p in h.params]) for a, h in w.helpers.items() if h}
     g.externs, g.ptrs, g.owner = {}, {}, {}
     if '--dump' in a:
@@ -1720,7 +1755,30 @@ def main(a):
     for q in p.iterdir(): q.unlink()
     for c, L in near.items(): (p / f'{c}.cpp').write_text('\n'.join(L), newline='\n')
     print('pruned', sum(map(len, near.values())), 'classes', count(r)); q = register(); print('together', count({**r, **q, **{x: 'STRICT' for x, s in [*r.items(), *q.items()] if s == 'STRICT'}}))
+    R_ = [f'src/duke_base/evalues/{c.name}.cpp' for c in todo if c.recs and not isinstance(B[c.name][2], str) and (ROOT / f'src/duke_base/evalues/{c.name}.cpp').exists()]
+    (ROOT / 'build/workers/GAME/replaces.json').write_text(json.dumps(R_, indent=0) + '\n')      # property units whose records the class units define
     (ROOT / 'config/units_game.json').write_text(json.dumps({'units': [{'module': 'duke_base', 'src': 'src/duke_base/register.cpp', 'flags': ['-GX']}] + [{'module': 'duke_base', 'src': f'src/duke_base/classes/{c.name}.cpp', 'flags': ['-GX']} for c in todo if not isinstance(B[c.name][2], str)]}, indent=1) + '\n', newline='\n')
+
+
+def name_offsets():
+    """Property records name the member instead of its offset (same bytes). Members come from the generated headers, own class first."""
+    H = {}
+    def hdr(c):
+        if c not in H:
+            p = ROOT / f'src/include/game/gen/{c}.h'; H[c] = ({}, None)
+            if p.exists():
+                t = p.read_text(encoding='latin1'); b = re.search(r'class ' + re.escape(c) + r' : public (\w+)', t); k = t[t.index('class ' + c):]
+                H[c] = ({int(o, 16): n for n, o in re.findall(r'^\t[\w :*<>]+?[ *](\w+)(?:\[\w+\])*;\s*// (0x[0-9a-f]+)$', k, re.M)}, b and b[1])
+        return H[c]
+    def sub(m):
+        k = c = m[1]; o = int(m[4], 16)
+        while k and o not in hdr(k)[0]: k = hdr(k)[1]
+        return f'{c}::{m[2]}{m[3]}, -1, offsetof({c}, {hdr(k)[0][o]}), -1, -1' if k else m[0]
+    for p in (ROOT / 'src/duke_base/classes').glob('*.cpp'):
+        t = p.read_text(encoding='latin1'); u = re.sub(r'(\w+)::(evd_\w+)( = \{[^\n]*?), -1, (0x[0-9a-f]+), -1, -1', sub, t)
+        if u != t:
+            if '<stddef.h>' not in u: i = [m.end() for m in re.finditer(r'^#include [^\n]*\n', u, re.M)][-1]; u = u[:i] + '#include <stddef.h>\n' + u[i:]
+            p.write_bytes(u.encode('latin1'))
 
 
 def count(r): n = defaultdict(lambda: [0, 0]); [(n[s].__setitem__(0, n[s][0] + 1), n[s].__setitem__(1, n[s][1] + F[a]['size'] if a in F else n[s][1])) for a, s in r.items()]; return dict(n)
@@ -1741,4 +1799,6 @@ def report(g, B):
     return {a: f.state for a, f in best.items()}
 
 
-if __name__ == '__main__': main(sys.argv[1:])
+if __name__ == '__main__':
+    main(sys.argv[1:])
+    if '--dump' not in sys.argv: name_offsets()

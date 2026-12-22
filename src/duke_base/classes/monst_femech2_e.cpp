@@ -1,0 +1,20 @@
+// Generated from the original by tools/classgen.py; names: see the header.
+#include "game/gen/monst_femech2_e.h"
+#include "game/gen/game_module_t.h"
+
+const char *classname_monst_femech2 = "monst_femech2";
+
+void monst_femech2_e::init()
+{
+	class_127ab0::init();
+	field_bac = 1.0f;
+	field_bb0 = 150.0f;
+	field_f00 = 50;
+	field_f08 = 7;
+	field_ef4 = 0.3f;
+	entity_t *v1 = srv_spawn_entity(server, classname_actor_proj_fm_bolt2, 0);
+	if (v1) {
+		v1->init();
+		srv_kill(server, v1);
+	}
+}
