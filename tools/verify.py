@@ -24,9 +24,9 @@ def build_all(units):
     with ThreadPoolExecutor(max(4, (os.cpu_count() or 8) * 5 // 8)) as ex: return list(ex.map(one, units))
 
 
-def run():
+def run(build=build_all):
     units = [u for p in sorted((ROOT / 'config').glob('units*.json')) for u in json.loads(p.read_text())['units']]
-    objs = build_all(units)
+    objs = build(units)
     fns = [f for u, o in zip(units, objs) for f in functions(o, u['module'], u['src'])]
     asm = nasm.build(); fns += [f for u, o in asm for f in functions(o, u['module'], u['src'])]
     return units + [u for u, _ in asm], asm, settle(fns)
@@ -74,11 +74,9 @@ def overlaps(best):
     return out
 
 
-def main(a):
-    print('oracles verified:', verify_oracles()); cc.check_pins()
-    side = [subprocess.Popen([sys.executable, '-I', str(ROOT / 'tools' / t.split()[0]), *t.split()[1:]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for t in ('negctl.py', 'attacks.py', 'nasm.py --control')]   # in parallel with the build
-    ok = True; units, asm, fns = run(); best = rows(fns)
-    for p in side: print(p.communicate()[0].rstrip()); ok &= p.returncode == 0
+def judge(units, asm, fns, a):
+    """(passed, {address: function} of the strict ones). tools/lane.py uses the same judgement."""
+    ok = True; best = rows(fns)
     if overlaps(best): print('OVERLAP', overlaps(best)); ok = False
     acc = json.loads(ACC.read_text()) if ACC.exists() else {}
     have = {f'{k}:{r:#x}': f for (k, r), f in best.items() if f.state == 'STRICT'}
@@ -109,7 +107,16 @@ def main(a):
     if '--accept' in a and ok and not lost:
         acc.update({k: {'name': f.name, 'size': len(f.data), 'unit': f.unit, **({'self': 1} if f.self else {}), **({'folded': 1} if f.folded else {}), **({'asm': f.asm} if getattr(f, 'asm', '') else {})} for k, f in have.items()})
         ACC.write_text('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(acc[k])}' for k in sorted(acc)) + '\n}\n'); print('accepted', len(acc))
-    print('GATE', 'PASS' if ok and not lost else 'FAIL'); return 0 if ok and not lost else 1
+    return ok and not lost, have
+
+
+def main(a):
+    print('oracles verified:', verify_oracles()); cc.check_pins()
+    side = [subprocess.Popen([sys.executable, '-I', str(ROOT / 'tools' / t.split()[0]), *t.split()[1:]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for t in ('negctl.py', 'attacks.py', 'nasm.py --control')]   # in parallel with the build
+    fns = run(); ok = True
+    for p in side: print(p.communicate()[0].rstrip()); ok &= p.returncode == 0
+    if not ok: a = [x for x in a if x != '--accept']
+    ok &= judge(*fns, a)[0]; print('GATE', 'PASS' if ok else 'FAIL'); return 0 if ok else 1
 
 
 if __name__ == '__main__': sys.exit(main(sys.argv[1:]))
