@@ -1,17 +1,98 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/ui_button_group_e.h"
+#include "game/gen/ui_window_e.h"
+#include "game/game_process.h"
+#include "game/api.h"
 #include "game/gen/game_module_t.h"
 
 
 evalue_def_t ui_button_group_e::evd_text = { ui_group_e::last_evalue_def(), "text", 0, "", ET_STRING, 0x0, 4, -1, 0x1e8, 0x1ec, -1, 0, ME_DSTRING, 0 };
 
-void ui_button_group_e::vf_83(bool a1)
+ui_button_group_e::~ui_button_group_e()
 {
-	ui_group_e::vf_83(a1);
-	if ((char)a1 & 17) {
+}
+
+void ui_button_group_e::handler()
+{
+	ui_group_e::handler();
+	if (field_1d0 && !was_active) {
+		for (ui_view_e *view = (ui_view_e *)child_list; view; view = (ui_view_e *)view->next_in_context) {
+			view->vf_77(1);
+		}
+		if (window && child_list) {
+			ui_view_e *last = get_last_child();
+			if (get_prev_child(last) && get_prev_child(get_prev_child(last))) {
+				window->set_focus(get_prev_child(last));
+			} else {
+				window->set_focus(last);
+			}
+		}
+	} else if (!field_1d0 && was_active) {
+		for (ui_view_e *view = (ui_view_e *)child_list; view; view = (ui_view_e *)view->next_in_context) {
+			view->vf_77(0);
+			view->vf_76();
+		}
+	}
+	was_active = field_1d0;
+	if (text_flags & 4) {
+		text_flags &= ~4;
+		vf_83(16);
+	}
+}
+
+void ui_button_group_e::vf_70()
+{
+	if (is_visible()) {
+		if (!field_1ed) {
+			pml_set_ref((float)fabs(csystem.r - csystem.l), (float)fabs(csystem.t - csystem.b));
+			pml_set_bounds(&field_1b0);
+			pml_render(text.get_text());
+			pml_buffer_get(pml);
+			field_1ed = true;
+		}
+		if (field_1d0) {
+			ui_group_e::vf_70();
+		} else {
+			pml_buffer_flush(pml, 0, 0);
+		}
+	}
+}
+
+void ui_button_group_e::vf_83(char flags)
+{
+	ui_group_e::vf_83(flags);
+	if (flags & 17) {
 		field_1ed = false;
 	}
+}
+
+bool ui_button_group_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
+{
+	if (window && view != this) {
+		if (message == 10) {
+			if (!*(unsigned char *)a4) {
+				unsigned short key = *(unsigned short *)a3;
+				if (key == 0xcb) {
+					window->set_focus(get_next_child(view));
+					return true;
+				} else if (key == 0xcd) {
+					window->set_focus(get_prev_child(view));
+					return true;
+				}
+			}
+		} else if (message == 32) {
+			int buttons = *(int *)a3;
+			if (buttons & 1) {
+				window->set_focus(get_next_child(view));
+				return true;
+			} else if (buttons & 2) {
+				window->set_focus(get_prev_child(view));
+				return true;
+			}
+		}
+	}
+	return ui_group_e::vf_80(view, message, a3, a4);
 }
 
 entity_base_t *ui_button_group_e::sub_114270()

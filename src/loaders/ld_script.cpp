@@ -9,15 +9,6 @@ c_item_ops ld_script_ops = { ld_script_load, 0, 0, 0, 0, ld_destroy, -1, -1 };
 // Runs the preprocessor over a script; false if `out' is too small.
 bool script_process(char *src, int size, char *out, int *out_size, int max_size);
 
-// Runs the preprocessor over a script; false if `out' is too small.
-bool script_process(char *src, int size, char *out, int *out_size, int max_size);
-
-// Runs the preprocessor over a script; false if `out' is too small.
-bool script_process(char *src, int size, char *out, int *out_size, int max_size);
-
-// Runs the preprocessor over a script; false if `out' is too small.
-bool script_process(char *src, int size, char *out, int *out_size, int max_size);
-
 void *ld_script_load(c_item_t *item)
 {
 	char *mem = 0;

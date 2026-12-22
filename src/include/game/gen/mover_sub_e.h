@@ -27,7 +27,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void vf_108();
-	virtual void vf_110();
+	virtual bool vf_110();
 	virtual void vf_118(int a1);
 	virtual void vf_121(int a1);	// slot 121
 	virtual float vf_122();	// slot 122

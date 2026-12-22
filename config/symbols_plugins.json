@@ -1601,6 +1601,66 @@
   "?script_process@@YA_NPADH0PAHH@Z": {
    "rva": "0x4d50",
    "evidence": "called at 0x2a17 with the script, its size, the output buffer, the address of the output size and the size of the buffer"
+  },
+  "?parse_command@@YAHPBD@Z": {
+   "rva": "0x4d70",
+   "evidence": "first function of the object, called for every UVMod, ColorGen ... line"
+  },
+  "?parse_blend@@YA?AW4blend_func_t@@PBD@Z": {
+   "rva": "0x4ff0",
+   "evidence": "called for blendfunc"
+  },
+  "?parse_filter@@YA?AW4filter_t@@PBD@Z": {
+   "rva": "0x50b0",
+   "evidence": "called for minfilter and magfilter"
+  },
+  "?parse_color@@YAXPAVtext_parser_t@@PAVinst_t@@@Z": {
+   "rva": "0x5160",
+   "evidence": "called for the colour of a direct command"
+  },
+  "?parse_wave@@YAXPAVtext_parser_t@@PAVinst_t@@@Z": {
+   "rva": "0x51f0",
+   "evidence": "called for wave commands"
+  },
+  "?parse_alpha@@YAXPAVtext_parser_t@@PAVinst_t@@@Z": {
+   "rva": "0x5370",
+   "evidence": "called for alpha waves"
+  },
+  "?parse_compare@@YA?AW4equal_func_t@@PBD@Z": {
+   "rva": "0x53b0",
+   "evidence": "called for alphafunc and depthfunc"
+  },
+  "?parse_common@@YAXPAVtext_parser_t@@PAVshader_t@@PBD@Z": {
+   "rva": "0x5470",
+   "evidence": "called for a common block at 0x6ddf"
+  },
+  "?parse_fog_density@@YAXPAVpass_t@@PAVinst_t@@PAVtext_parser_t@@@Z": {
+   "rva": "0x6b10",
+   "evidence": "called for fogdensity"
+  },
+  "?preprocess@@YA_NPADH0PAHH@Z": {
+   "rva": "0x4700",
+   "evidence": "called by script_process at 0x4d6b with its own arguments"
+  },
+  "_out_ptr": {
+   "rva": "0xae70",
+   "evidence": "store of `out' at 0x4d5c"
+  },
+  "_var_count": {
+   "rva": "0xae74",
+   "evidence": "cleared at 0x4d56, bound of the loops over the names"
+  },
+  "_var_values": {
+   "rva": "0xae78",
+   "evidence": "floats indexed at 0x4a8a, 200 entries up to the names"
+  },
+  "_var_names": {
+   "rva": "0xb198",
+   "evidence": "strings of 33 bytes, 200 entries up to 0xcb60"
+  },
+  "_out_total": {
+   "rva": "0xcb60",
+   "evidence": "cleared at 0x4d61, result stored at 0x4cce"
   }
  },
  "pmd": {

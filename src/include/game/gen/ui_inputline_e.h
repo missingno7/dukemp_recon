@@ -10,11 +10,12 @@ public:
 	dstring_t cursor;	// 0x1ec
 	int limit;	// 0x1f0
 	bool keep_input;	// 0x1f4
-	bool field_1f5;	// 0x1f5
-	char unk_1f6[258];
+	char input[259];	// 0x1f5: name ours
 	int field_2f8;	// 0x2f8
 	char unk_2fc[92];
 	ui_inputline_e();
+	void clear();	// 0x117410, name ours
+	const char *get_text();	// 0x117480, name ours
 	virtual evalue_def_t *get_evalue_root() { return &evd_keep_input; }
 	virtual const char *get_classname() { return "ui_inputline"; }
 	virtual void handler();

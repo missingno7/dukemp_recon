@@ -13,13 +13,15 @@ public:
 	snd_element_t *field_f0;	// 0xf0
 	snd_element_t *field_f4;	// 0xf4
 	snd_element_t *field_f8;	// 0xf8
-	int field_fc;	// 0xfc
-	int field_100;	// 0x100
-	int field_104;	// 0x104
-	char unk_108[192];
-	int field_1c8;	// 0x1c8
-	char unk_1cc[4];
-	int field_1d0;	// 0x1d0
+	unsigned int field_fc;	// 0xfc
+	unsigned int field_100;	// 0x100
+	unsigned int field_104;	// 0x104
+	int field_108[16];	// 0x108: views without a click sound
+	int field_148[16];	// 0x148: views with an accept sound
+	int field_188[16];	// 0x188: views with a refusal sound
+	int tooltip_view;	// 0x1c8: name ours
+	float tooltip_time;	// 0x1cc: name ours
+	float clock;	// 0x1d0: name ours
 	ui_handler_default_e();
 	virtual const char *get_classname() { return classname_ui_handler_default; }
 	virtual void handler();

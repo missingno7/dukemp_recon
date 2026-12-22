@@ -2,7 +2,7 @@
 
 An entry names one function in one source file and cites sites in the original: module:address and the size of the core, the part of the
 assembly that does not depend on the surrounding code. The checks:
-  1. every assembly block of src/ lies inside a listed function; _emit, naked, db and byte data are never allowed, nor is dead code (if (0)) that only steers the compiler
+  1. every assembly block of src/ lies inside a listed function; _emit, naked, db and byte data are never allowed, nor is dead code (if (0)) in a function; a disabled check inside a macro (LIST_CHECK) is allowed
   2. all cited sites hold the same original bytes, whole instructions, at least 5 bytes, and the listed function contains the same instructions
   3. outside the core the listed function only moves operands (mov, fld, fst, fstp, push, pop)
   4. the compiler never produces the core: no function of a unit that does not include the listed file contains it

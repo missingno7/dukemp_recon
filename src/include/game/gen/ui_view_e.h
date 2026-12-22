@@ -20,10 +20,7 @@ public:
 	int id;	// 0x1a4
 	int field_1a8;	// 0x1a8
 	bool field_1ac;	// 0x1ac
-	int field_1b0;	// 0x1b0
-	int field_1b4;	// 0x1b4
-	int field_1b8;	// 0x1b8
-	int field_1bc;	// 0x1bc
+	rect_t field_1b0;	// 0x1b0: bounds of the text
 	float field_1c0;	// 0x1c0
 	float field_1c4;	// 0x1c4
 	float field_1c8;	// 0x1c8
@@ -63,8 +60,8 @@ public:
 	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);	// slot 80
 	virtual int vf_81(int a1);	// slot 81
 	virtual int vf_82(int a1);	// slot 82
-	virtual void vf_83(bool a1);	// slot 83
-	bool is_visible() const { return field_1e2; }	// 0x114ea0, name ours
+	virtual void vf_83(char flags);	// slot 83
+	bool is_visible() const;	// 0x114ea0: field_1e2, name ours
 	bool sub_114eb0();
 	int sub_115170();
 	int set_id(int new_id);	// 0x115180, returns the old one, name ours

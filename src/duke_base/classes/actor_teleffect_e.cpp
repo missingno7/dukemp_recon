@@ -1,22 +1,390 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/actor_teleffect_e.h"
+#include "game/gen/flashlight_e.h"
+#include "plugins/p3_inl.h"
+#include "p3/if_mm.h"
+#include <float.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
 #include "p3/if_rend.h"
 #include "game/gen/game_module_t.h"
 
 const char *classname_actor_teleffect = "actor_teleffect";
 
+// Memory of a model instance, as far as this file needs it
+struct skmod_model_mem_t {
+	char unk_0[0x114];
+	int *vertex_counts;	// 0x114, of the parts
+	int *index_counts;	// 0x118
+	char unk_11c[8];
+	vec2_t **coords;	// 0x124
+};
+
+static const float effect_time = 1.0f;
+static const float normal_length = 15.0f;
+static const float ring_height = 80.0f;
+static const float sprite_speed = 50.0f;
+static const float sprite_step = 3.0f;
+static const float ring_start = effect_time * 0.0f;
+static const float ring_end = effect_time * 0.75f;
+static const float ring_time = ring_end - ring_start;
+static const float fade_start = effect_time * 0.3f;
+static const float fade_end = effect_time * 0.8f;
+static const float fade_time = fade_end - fade_start;
+static const float sprite_start = effect_time * 0.5f;
+static const float sprite_end = effect_time;
+static const float sprite_time = sprite_end - sprite_start;
+
+actor_teleffect_e::actor_teleffect_e()
+{
+	storeable_state = 0;
+	mass.physics = 0;
+	sprite_shader = 0;
+	model_shader = 0;
+	ring_shader = 0;
+	field_a90 = false;
+	start_time = 0.0;
+	model = 0;
+	rising = 0;
+	falling = 0;
+	rising_count = 0;
+	falling_count = 0;
+	reverse = false;
+	part_count = 0;
+	memset(part_mesh, 0, sizeof(part_mesh));
+	memset(&ring, 0, sizeof(ring));
+	memset(part_color, 0, sizeof(part_color));
+	memset(part_mesh_size, 0, sizeof(part_mesh_size));
+	sound_in = 0;
+	sound_out = 0;
+	light = 0;
+}
+
 actor_teleffect_e::~actor_teleffect_e()
 {
 }
 
+void actor_teleffect_e::init()
+{
+	object_e::init();
+	sound_out = snd_new("sounds/e01/other/teleport_out.ogg", 1, server);
+	sound_in = snd_new("sounds/e01/other/teleport_in.ogg", 1, server);
+	sprite_shader = mm_precache("shaders/particles/teleffect.shd");
+	model_shader = mm_precache("shaders/effects/te_model_mesh.shd");
+	ring_shader = mm_precache("shaders/effects/te_round_mesh.shd");
+	entity_t *entity = game_module->sub_e9120(server, classname_flashlight, 0);
+	if (entity) {
+		possess(entity);
+		light = (flashlight_e *)entity;
+		light->set_value("enlight_object", "true");
+		light->set_value("cast_shadow", "false");
+		light->set_value("light_envelope", "0");
+		light->set_value("distance", "100");
+		light->set_value("luminance", "255");
+		light->set_value("color", "< 0 10 75 >");
+		light->init();
+	}
+}
+
+void actor_teleffect_e::destroy()
+{
+	class_137000::destroy();
+	if (sprite_shader)
+		ci_dec_refs(sprite_shader);
+	sprite_shader = 0;
+	if (model_shader)
+		ci_dec_refs(model_shader);
+	model_shader = 0;
+	if (ring_shader)
+		ci_dec_refs(ring_shader);
+	ring_shader = 0;
+	if (ring.vertices)
+		mem_sys_free(ring.vertices);
+	if (ring.colors)
+		mem_sys_free(ring.colors);
+	if (ring.coords)
+		mem_sys_free(ring.coords);
+	if (ring.indices)
+		mem_sys_free(ring.indices);
+	if (ring.normals)
+		mem_sys_free(ring.normals);
+	if (rising)
+		mem_sys_free(rising);
+	rising = 0;
+	if (falling)
+		mem_sys_free(falling);
+	falling = 0;
+	for (int i = 0; i < 64; i++) {
+		if (part_mesh[i])
+			mem_sys_free(part_mesh[i]);
+		part_mesh[i] = 0;
+	}
+	if (sound_out)
+		snd_delete(sound_out);
+	sound_out = 0;
+	if (sound_in)
+		snd_delete(sound_in);
+	sound_in = 0;
+	sub_76130(0);
+	memset(&ring, 0, sizeof(ring));
+	if (light)
+		srv_kill(server, light);
+}
+
+void actor_teleffect_e::sub_748a0(skmod_model_t *a1, bool a2)
+{
+	update_transforms();
+	sub_76130((c_item_t *)a1);
+	double now = server->loc_time;
+	start_time = now;
+	reverse = a2;
+	sub_75240();
+	sub_75370(true);
+	sub_74ff0();
+	sub_75660();
+	if (sound_out && !a2) {
+		snd_position(sound_out, get_world_pos());
+		snd_distances(sound_out, 1000.0f, 10000.0f);
+		snd_play(sound_out);
+	} else if (sound_in && a2) {
+		snd_position(sound_in, get_world_pos());
+		snd_distances(sound_in, 1000.0f, 10000.0f);
+		snd_play(sound_in);
+	}
+	set_transforms_dirty();
+	sub_75f80();
+	sub_74bb0();
+	sub_75b50();
+	sub_75e00();
+}
+
+bool actor_teleffect_e::sub_749b0()
+{
+	if (start_time == 0.0)
+		return false;
+	if (start_time > 0.0 && server->loc_time - start_time < effect_time)
+		return false;
+	return true;
+}
+
+void actor_teleffect_e::c_handler()
+{
+	float t = 0.0f;
+	class_137000::c_handler();
+	if (start_time > 0.0 && model) {
+		t = (float)(server->loc_time - start_time);
+		sub_75f80();
+		sub_74bb0();
+		sub_75370(false);
+		sub_75b50();
+		sub_75e00();
+		t = reverse ? 1.0f - t / effect_time : t / effect_time;
+	}
+	if (sub_749b0())
+		sub_76130(0);
+	if (light && t > 0.0f) {
+		light->mass.scale = (int)(65536.0f * 0.92f * t + 65536.0f * (t * (0.08f * t_sin_r((float)server->loc_time * 35.0f))));
+	}
+	if (light && t <= 0.0f)
+		light->activate.send(sid, uid, 0);
+	else if (light && t > 0.0f)
+		light->activate.send(sid, uid, 1);
+}
+
 void actor_teleffect_e::draw(const vec3_t &a1)
 {
-	if (field_a98 > 0.0 && field_a64) {
+	if (start_time > 0.0 && model) {
 		update_transforms();
 		rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
 		sub_74f50();
 		sub_74d90();
 		sub_74df0();
 		rend_pop();
+	}
+}
+
+void actor_teleffect_e::sub_74d90()
+{
+	if (ring_shader)
+		rend_cache_render(0x8007, 0, 0, 0.0f, G_TRIANGLE_LIST, ring_shader, ring.vertex_count, ring.index_count, &ring.vertices, &ring.colors, &ring.coords, &ring.normals, 0, ring.indices, 0, 0.0f, 0xffffffff);
+}
+
+void actor_teleffect_e::sub_74f50()
+{
+	if (model) {
+		vec3_t pos(0.0f, 0.0f, 0.0f);
+		rend_sprite(sprite_shader, pos, 255.0f, rising_count, rising, 0.05f, 0.05f, 0, -1.0f);
+		rend_sprite(sprite_shader, pos, 255.0f, falling_count, falling, 0.05f, 0.05f, 0, -1.0f);
+	}
+}
+
+void actor_teleffect_e::sub_75240()
+{
+	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
+	if (model) {
+		part_count = __min(64, skmod_get_part_count((skmod_model_t *)model));
+		for (int i = 0; i < part_count; i++) {
+			part_mesh_size[i] = skmod_copy_mesh((skmod_model_t *)model, i, 0, 0);
+			if (part_mesh_size[i] > 0) {
+				if (part_mesh[i])
+					mem_sys_free(part_mesh[i]);
+				part_mesh[i] = (vec3_t *)mem_sys_alloc(part_mesh_size[i]);
+			}
+		}
+		if (model && mem)
+			ci_unfix(model);
+	}
+}
+
+void actor_teleffect_e::sub_75370(bool a1)
+{
+	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
+	if (model) {
+		if (a1) {
+			maxs.set(-99999.0f, -99999.0f, -99999.0f);
+			mins.set(99999.0f, 99999.0f, 99999.0f);
+		}
+		for (int i = 0; i < part_count; i++) {
+			skmod_copy_mesh((skmod_model_t *)model, i, part_mesh[i], part_mesh_size[i]);
+			vec3_t *vertices = part_mesh[i];
+			vec3_t *normals = vertices + mem->vertex_counts[i];
+			for (int j = 0; j < mem->vertex_counts[i]; j++) {
+				if (_isnan(normals[j][0]))
+					normals[j][0] = 0.0f;
+				if (_isnan(normals[j][1]))
+					normals[j][1] = 0.0f;
+				if (_isnan(normals[j][2]))
+					normals[j][2] = 0.0f;
+			}
+			if (a1) {
+				for (int j = 0; j < mem->vertex_counts[i]; j++) {
+					if (part_mesh[i][j][0] > maxs[0])
+						maxs[0] = part_mesh[i][j][0];
+					if (part_mesh[i][j][1] > maxs[1])
+						maxs[1] = part_mesh[i][j][1];
+					if (part_mesh[i][j][2] > maxs[2])
+						maxs[2] = part_mesh[i][j][2];
+					if (part_mesh[i][j][0] < mins[0])
+						mins[0] = part_mesh[i][j][0];
+					if (part_mesh[i][j][1] < mins[1])
+						mins[1] = part_mesh[i][j][1];
+					if (part_mesh[i][j][2] < mins[2])
+						mins[2] = part_mesh[i][j][2];
+				}
+			}
+		}
+		if (model && mem)
+			ci_unfix(model);
+	}
+}
+
+void actor_teleffect_e::sub_75660()
+{
+	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
+	float step = (1.0f / game_module->sub_e7f40()) * sprite_step;
+	if (mem) {
+		int total = 0;
+		int vertex = 0;
+		int part = 0;
+		int j = 0;
+		int i = 0;
+		for (int k = 0; k < part_count; k++)
+			total += (int)(mem->vertex_counts[k] * (1.0f / step));
+		rising_count = total / 2;
+		falling_count = total - total / 2;
+		if (falling)
+			mem_sys_free(falling);
+		falling = (sprite_t *)mem_sys_alloc(falling_count * sizeof(sprite_t));
+		if (rising)
+			mem_sys_free(rising);
+		rising = (sprite_t *)mem_sys_alloc(rising_count * sizeof(sprite_t));
+		while (i < rising_count || j < falling_count) {
+			if (i < rising_count) {
+				rising[i].pos = part_mesh[part][vertex];
+				rising[i].pos -= part_mesh[part][mem->vertex_counts[part] + vertex];
+				rising[i].color = 0xffffffff;
+				rising[i].rotation = (float)(rand() % 360);
+				if (reverse) {
+					rising[i].pos[1] += (0.2f + 0.8f * (rising[i].rotation / 360.0f)) * sprite_time * sprite_speed;
+					rising[i].color = 0;
+				}
+				rising[i].size = (rand() % 100 + 1) * 0.01f;
+				rising[i].uv0.set(0.0f, 0.0f);
+				rising[i].uv1.set(1.0f, 1.0f);
+				vertex += (int)step;
+				i++;
+				if (vertex >= mem->vertex_counts[part]) {
+					vertex = 0;
+					part++;
+					if (part >= part_count)
+						break;
+				}
+			}
+			if (j < falling_count) {
+				falling[j].pos = part_mesh[part][vertex];
+				falling[j].pos -= part_mesh[part][mem->vertex_counts[part] + vertex];
+				falling[j].color = 0xffffffff;
+				falling[j].rotation = (float)(rand() % 360);
+				if (reverse) {
+					falling[j].pos[1] -= (0.2f + 0.8f * (falling[j].rotation / 360.0f)) * sprite_time * sprite_speed;
+					falling[j].color = 0;
+				}
+				falling[j].size = (rand() % 100 + 1) * 0.01f;
+				falling[j].uv0.set(0.0f, 0.0f);
+				falling[j].uv1.set(1.0f, 1.0f);
+				vertex += (int)step;
+				j++;
+				if (vertex >= mem->vertex_counts[part]) {
+					vertex = 0;
+					part++;
+					if (part >= part_count)
+						break;
+				}
+			}
+		}
+	}
+	if (model && mem)
+		ci_unfix(model);
+}
+
+void actor_teleffect_e::sub_75e00()
+{
+	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
+	double now = server->loc_time;
+	double t = now - start_time;
+	float part = (float)((t - fade_start) / fade_time);
+	unsigned char alpha;
+	if (t < fade_start) {
+		if (reverse)
+			alpha = 0;
+		else
+			alpha = 255;
+	} else if (t > fade_end) {
+		if (reverse)
+			alpha = 255;
+		else
+			alpha = 0;
+	} else
+		alpha = (unsigned char)(int)((reverse ? part : 1.0f - part) * 255.0f);
+	if (alpha < 255)
+		skmod_set_model_bucket((skmod_model_t *)model, 2);
+	else
+		skmod_set_model_bucket((skmod_model_t *)model, 0);
+	for (int i = 0; i < part_count; i++)
+		skmod_set_color((skmod_model_t *)model, i, (alpha << 24) | 0xffffff);
+	if (model && mem)
+		ci_unfix(model);
+}
+
+void actor_teleffect_e::sub_76130(c_item_t *a1)
+{
+	if (model) {
+		ci_unlock(model);
+		model = 0;
+	}
+	if (a1) {
+		model = a1;
+		ci_lock(a1);
 	}
 }

@@ -2,7 +2,13 @@
 #include "game/weapon_states.h"
 #include "game/gen/mover_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/map_resources.h"
+#include "p3/p3_asm.h"
+#include "p3/p3_system.h"
+#include "plugins/p3_inl.h"
+#include <math.h>
 #include <stddef.h>
+#include <string.h>
 
 class class_178ab0 { public: static evalue_def_t evd_start_running; static evalue_def_t *last_evalue_def() { return &evd_start_running; } };
 static const float def_way_factor = 1.0f;
@@ -47,6 +53,78 @@ void mover_e::update_local_transforms()
 	mass.axial.rotate(mass.c_rotation);
 }
 
+mover_e::mover_e()
+{
+	type |= 0x1000004;
+	mass.physics = true;
+	way_point_count = 0;
+	way_rot_count = 0;
+	way_curve_count = 0;
+	way_factor_count = 0;
+	way_pause_count = 0;
+	way_speed_count = 0;
+	way_loop_count = 0;
+	way_loop_on_count = 0;
+	way_ramp_time_count = 0;
+	way_point = 0;
+	way_rot = 0;
+	way_curve = 0;
+	way_factor = 0;
+	way_pause = 0;
+	way_speed = 0;
+	way_loop = 0;
+	way_loop_on = 0;
+	way_ramp_time = 0;
+	regp(&active, "active");
+	regp(&run_to, "run_to");
+	regp(&loop_toggle, "loop_toggle");
+	regp(&reverse, "reverse");
+	regp(&point_signal, "point_signal");
+	regp(&pos_signal, "pos_signal");
+	regp(&running, "running");
+	active.assign(PA_input);
+	run_to.assign(PA_input);
+	loop_toggle.assign(PA_input);
+	reverse.assign(PA_input);
+	point_signal.assign(PA_output);
+	pos_signal.assign(PA_output);
+	running.assign(PA_output);
+	speed = def_speed;
+	active_ramp_time = def_active_ramp_time;
+	start_direction = def_start_direction;
+	start_point = 0;
+	start_running = true;
+	no_push = false;
+	way_stop_only = def_way_stop_only;
+	movement = def_movement;
+	path_type = def_path_type;
+	orientation = 0;
+	ascending = true;
+	cur_point = 0;
+	target_point = -1;
+	next_point = 0;
+	run_level = 1;
+	move_time = 0.0f;
+	pause_start = 0.0f;
+	way_rotation.set(0.0f, 0.0f, 0.0f);
+	way_position.set(0.0f, 0.0f, 0.0f);
+	ramp = 0.0f;
+	last_ramp = 0.0f;
+	lengths = 0;
+	total_length = 0.0f;
+	path = this;
+	mass.priority = 9999;
+	velocity.set(0.0f, 0.0f, 0.0f);
+	jumped = false;
+	mass.coll_matcher.reset_rules(true);
+	mass.stop_matcher.reset_rules(true);
+	mass.coll_matcher.deny_ptr(this);
+	mass.stop_matcher.deny_ptr(this);
+	mass.stop_matcher.deny_superset(0x100, 0, false);
+	mass.coll_matcher.deny_superset(0x100, 0, false);
+	mass.steady = false;
+}
+
 mover_e::~mover_e()
 {
 	mem_sys_free(way_point);
@@ -60,12 +138,250 @@ mover_e::~mover_e()
 	mem_sys_free(way_ramp_time);
 }
 
-void mover_e::vf_118(int a1)
+void mover_e::post_init()
+{
+	object_e::post_init();
+	if (!active.value)
+		pos_signal.send(sid, uid, cur_point);
+	if (box_item) {
+		const box_node_t *box = (const box_node_t *)ci_get_mem_nofail(box_item);
+		if (box) {
+			for (int i = 0; i < 3; i++)
+				mass.dimensions[i] = v_max(fabs(box->min[i]), fabs(box->max[i]));
+			compute_bbox();
+			compute_bsphere();
+		}
+	}
+}
+
+void mover_e::pre_destroy()
+{
+	object_e::pre_destroy();
+	mem_sys_free(lengths);
+	lengths = 0;
+}
+
+void mover_e::vf_118(int point)
 {
 	if (way_stop_only && !active.value) {
-		field_e7c = 0;
+		ramp = 0.0f;
 		running.send(sid, uid, 0);
 	}
+}
+
+float mover_e::vf_120(int point)
+{
+	float time = active_ramp_time;
+	if (point >= 0 && point < (int)way_ramp_time_count && way_ramp_time[point] >= 0.0f)
+		time = way_ramp_time[point];
+	return time;
+}
+
+void mover_e::vf_108()
+{
+	if (loop_toggle.changed) {
+		if (loop_toggle.value < way_loop_on_count)
+			way_loop_on[loop_toggle.value] ^= true;
+		loop_toggle.reset();
+		loop_toggle.value = 0;
+	}
+	if (run_to.changed) {
+		run_to.reset();
+		if (run_to.value != cur_point || active.value) {
+			active.receive(sid, uid, 1);
+			target_point = run_to.value;
+			if (target_point != next_point && (ascending && target_point <= cur_point || !ascending && target_point >= cur_point)) {
+				move_time = vf_113(cur_point, next_point, vf_115(cur_point, next_point)) - move_time;
+				int point = cur_point;
+				cur_point = next_point;
+				next_point = point;
+				ascending = !ascending;
+			}
+		}
+	}
+	if (reverse.changed) {
+		if (reverse.value)
+			vf_119();
+		reverse.reset();
+		reverse.value = 0;
+	}
+}
+
+void mover_e::vf_109()
+{
+	float delta = (float)server->loc_tdelta;
+	if (active.value) {
+		if (path->vf_120(cur_point) <= 0.0f)
+			ramp = 1.0f;
+		else if (ramp < 1.0f)
+			ramp += delta * (1.0f / path->vf_120(cur_point));
+	} else if (!way_stop_only) {
+		if (path->vf_120(next_point) <= 0.0f)
+			ramp = 0.0f;
+		else if (ramp > 0.0f)
+			ramp -= delta * (1.0f / path->vf_120(next_point));
+	}
+	ramp = v_clamp(ramp, 0.0f, 1.0f);
+	if (active.changed) {
+		if (ramp > 0.0f && !running.value) {
+			running.send(sid, uid, 1);
+			active.reset();
+		} else if (ramp == 0.0f && running.value == 1) {
+			running.send(sid, uid, 0);
+			active.reset();
+		}
+	}
+	last_ramp = ramp;
+}
+
+void mover_e::vf_119()
+{
+	float time = vf_115(cur_point, next_point);
+	time = vf_113(cur_point, next_point, time);
+	float done = move_time - vf_113(cur_point, next_point, (mass.r_position - way_position).length() + 0.01f);
+	done = V_MAX(0.0f, done);
+	move_time = time - done;
+	int point = cur_point;
+	cur_point = next_point;
+	next_point = point;
+	ascending ^= true;
+	way_position = mass.r_position;
+}
+
+void mover_e::physics()
+{
+	object_e::physics();
+	velocity.set(0.0f, 0.0f, 0.0f);
+	if (vec3_cmp(mass.r_position, way_position) == 1) {
+		if (jumped) {
+			mass.r_position = way_position;
+			set_transforms_dirty();
+		} else {
+			vec3_t delta;
+			delta.subm(way_position, mass.r_position);
+			if (mass.physics)
+				set_delta(delta);
+			else {
+				mass.r_position = way_position;
+				set_transforms_dirty();
+			}
+			if (server->loc_tdelta > 0.0)
+				velocity = delta / (float)server->loc_tdelta;
+		}
+	}
+	if (vec3_cmp(mass.c_rotation, way_rotation) == 1) {
+		mass.c_rotation = way_rotation;
+		set_transforms_dirty();
+	}
+}
+
+// Constant acceleration from the speed at the first point to the speed at the second one.
+float mover_e::vf_115(int from, int to)
+{
+	if (path->lengths)
+		return path->lengths[path->way_point_count * from + to];
+	return vf_114(from, to);
+}
+
+void mover_e::vf_116()
+{
+	if (target_point == -1 && path->way_pause[next_point] != 0.0f || target_point == next_point) {
+		if (path->way_pause[next_point] > 0.0f && target_point != next_point)
+			pause_start = (float)server->loc_time;
+		else
+			pause_start = 0.0f;
+		active.receive(sid, uid, 0);
+		if (vf_120(cur_point) <= 0.0f)
+			ramp = 0.0f;
+		target_point = -1;
+	}
+	if (cur_point != next_point)
+		vf_118(next_point);
+	cur_point = next_point;
+	if (target_point > -1) {
+		if (path->movement == 1) {
+			if (target_point < cur_point)
+				vf_117(&cur_point, &next_point, -1);
+			else if (target_point > cur_point)
+				vf_117(&cur_point, &next_point, 1);
+		} else if (target_point < cur_point) {
+			if (cur_point - target_point < (int)path->way_point_count - cur_point + target_point - 1)
+				vf_117(&cur_point, &next_point, -1);
+			else
+				vf_117(&cur_point, &next_point, 1);
+		} else {
+			if (target_point - cur_point < (int)path->way_point_count - target_point + cur_point - 1)
+				vf_117(&cur_point, &next_point, 1);
+			else
+				vf_117(&cur_point, &next_point, -1);
+		}
+	} else if (ascending)
+		vf_117(&cur_point, &next_point, 1);
+	else
+		vf_117(&cur_point, &next_point, -1);
+	point_signal.send(sid, uid, 1);
+}
+
+void mover_e::vf_117(int *from, int *to, int dir)
+{
+	if (path->way_loop_on[*from] && path->way_loop[*from] > -1 && path->way_loop[*from] < (int)path->way_point_count)
+		*to = path->way_loop[*from];
+	else
+		*to += dir;
+	if (*to < 0) {
+		if (path->movement == 2) {
+			*from = path->way_point_count - 1;
+			*to = *from - 1;
+			jumped = true;
+		} else if (path->movement == 0)
+			*to = path->way_point_count - 1;
+		else {
+			*to = 1;
+			ascending ^= true;
+		}
+	}
+	if (*to > (int)path->way_point_count - 1) {
+		if (path->movement == 2) {
+			*from = 0;
+			*to = 1;
+			jumped = true;
+		} else if (path->movement == 0)
+			*to = 0;
+		else {
+			*to = path->way_point_count - 2;
+			ascending ^= true;
+		}
+	}
+	move_time = 0.0f;
+}
+
+bool mover_e::edit_val_changed(const char *name, int index, const char *new_value, const char *old_value)
+{
+	entity_base_t::edit_val_changed(name, index, new_value, old_value);
+	if (strcmp(name, "speed") == 0) {
+		int old_speed = v_atoi(old_value);
+		for (int i = 0; i < (int)way_speed_count; i++) {
+			if (way_speed[i] == old_speed)
+				way_speed[i] = speed;
+		}
+		return true;
+	}
+	return false;
+}
+
+bool mover_e::edit_evalue_valid(evalue_def_t *def)
+{
+	if (strcmp(def->name, "way_curve") == 0) {
+		if (path_type != 1)
+			return false;
+	} else if (strcmp(def->name, "way_rot") == 0) {
+		if (orientation != 1)
+			return false;
+	} else if (strcmp(def->name, "rotation") == 0) {
+		if (orientation == 0)
+			return false;
+	}
+	return true;
 }
 
 void mover_e::store_user_state(void *a1)
@@ -73,17 +389,17 @@ void mover_e::store_user_state(void *a1)
 	entity_t::store_user_state(a1);
 	vfs_write(a1, &mass.r_position, 12);
 	vfs_write(a1, &mass.c_rotation, 12);
-	vfs_write(a1, &field_e4c, 4);
-	vfs_write(a1, &field_e50, 4);
-	vfs_write(a1, &field_e54, 4);
-	vfs_write(a1, &field_e58, 1);
-	vfs_write(a1, &field_e5c, 4);
-	vfs_write(a1, &field_e64, 12);
-	vfs_write(a1, &field_e70, 12);
-	vfs_write(a1, &field_e7c, 4);
-	vfs_write(a1, &field_e80, 4);
-	vfs_write(a1, &field_e90, 12);
-	vfs_write(a1, &field_e60, 4);
+	vfs_write(a1, &cur_point, 4);
+	vfs_write(a1, &next_point, 4);
+	vfs_write(a1, &target_point, 4);
+	vfs_write(a1, &ascending, 1);
+	vfs_write(a1, &move_time, 4);
+	vfs_write(a1, &way_rotation, 12);
+	vfs_write(a1, &way_position, 12);
+	vfs_write(a1, &ramp, 4);
+	vfs_write(a1, &last_ramp, 4);
+	vfs_write(a1, &velocity, 12);
+	vfs_write(a1, &pause_start, 4);
 	vfs_write(a1, &run_to.value, 4);
 	vfs_write(a1, &active.value, 4);
 	vfs_write(a1, &loop_toggle.value, 4);
@@ -98,17 +414,17 @@ void mover_e::restore_user_state(void *a1)
 	entity_t::restore_user_state(a1);
 	vfs_read(a1, &mass.r_position, 12);
 	vfs_read(a1, &mass.c_rotation, 12);
-	vfs_read(a1, &field_e4c, 4);
-	vfs_read(a1, &field_e50, 4);
-	vfs_read(a1, &field_e54, 4);
-	vfs_read(a1, &field_e58, 1);
-	vfs_read(a1, &field_e5c, 4);
-	vfs_read(a1, &field_e64, 12);
-	vfs_read(a1, &field_e70, 12);
-	vfs_read(a1, &field_e7c, 4);
-	vfs_read(a1, &field_e80, 4);
-	vfs_read(a1, &field_e90, 12);
-	vfs_read(a1, &field_e60, 4);
+	vfs_read(a1, &cur_point, 4);
+	vfs_read(a1, &next_point, 4);
+	vfs_read(a1, &target_point, 4);
+	vfs_read(a1, &ascending, 1);
+	vfs_read(a1, &move_time, 4);
+	vfs_read(a1, &way_rotation, 12);
+	vfs_read(a1, &way_position, 12);
+	vfs_read(a1, &ramp, 4);
+	vfs_read(a1, &last_ramp, 4);
+	vfs_read(a1, &velocity, 12);
+	vfs_read(a1, &pause_start, 4);
 	vfs_read(a1, &run_to.value, 4);
 	vfs_read(a1, &active.value, 4);
 	vfs_read(a1, &loop_toggle.value, 4);
@@ -117,7 +433,7 @@ void mover_e::restore_user_state(void *a1)
 	vfs_read(a1, &pos_signal.value, 4);
 	vfs_read(a1, &running.value, 4);
 	if (!active.value) {
-		pos_signal.send(sid, uid, field_e4c);
+		pos_signal.send(sid, uid, cur_point);
 	}
 	set_transforms_dirty();
 }

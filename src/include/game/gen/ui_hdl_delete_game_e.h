@@ -14,6 +14,7 @@ public:
 	virtual void vf_71();
 	virtual bool vf_75();
 	void sub_9f940();
+	void sub_9f9d0();
 };
 
 #endif

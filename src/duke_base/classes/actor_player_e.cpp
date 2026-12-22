@@ -1232,7 +1232,7 @@ void actor_player_e::block(object_e *a1, object_e *a2)
 		mover_adv_e *mover = (mover_adv_e *)a1;
 		if (mover->type_user & 8) {
 			if (mover->type_user & 0x10)
-				mover = (mover_adv_e *)mover->field_e84;
+				mover = (mover_adv_e *)mover->path;
 			if (mover->when_blocked == 0 && draw_enabled)
 				sub_7a2d0(true);
 		}

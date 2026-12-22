@@ -24,6 +24,7 @@ public:
 	utility_track_e *next_track;	// 0xe48
 	utility_track_e();
 	virtual ~utility_track_e();
+	bool sub_b7c90(object_e *object, int *point, float *time, int *step, int flags, float *distance, int a7);
 	virtual evalue_def_t *get_evalue_root() { return &evd_end_link_name; }
 	virtual const char *get_classname() { return classname_utility_track; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);

@@ -93,6 +93,10 @@ PROVEN in C2.DLL for the order, STRONG for the use counts. `python -I tools/slot
 
 | Idiom | Effect | Level, tested at |
 |---|---|---|
+| `(float)server->loc_time - f` against `server->loc_time - f` | first: `fld qword; fsub dword` without a store; second loads the float first (`fsubr`) | PROVEN 0x9abe0, 0x9a460, 0x9d980 |
+| `start = get_time()` (inline returning double) against `start = server->loc_time` | `fld/fstp qword` against two dword moves | PROVEN 0xa2fa0, 0xa2fc0 |
+| `float t = (float)(double - double)` compared and multiplied with float constants | stays in a register, constants are dwords; with `double t` they are qwords | PROVEN 0xa2e50 |
+| comparison with `(double)0.3f` | qword constant 0.30000001 | PROVEN 0x9a460 |
 | `x[1] = h; x[1] -= s * x[1] * 2.0f;` step by step | the first value stays on the FPU stack and is consumed (`fsubp`); `h - s * h * 2.0f` reads `h` from memory again, a local `h` keeps a copy (`fsubr`, `fstp st(0)`) | PROVEN, 0x8fc90 |
 | `a[0] = a[2] = 0.0f;` | stores [2] before [0]; the constructor or `set` stores [0] first | PROVEN, 0x8fc90 |
 | `max(fabs(a), fabs(b))` with the macro of the C library | spills `fabs(b)` as a qword, `fcom qword`, reload | PROVEN, 0x8fa30 |
@@ -135,6 +139,26 @@ The compiler is not deterministic: the same source and flags gave two results fo
 | `dec` counter against pointer compare | `for (i = 0, p = t; i < N; i++, p++)` against indexing |
 | usage message first or last | `if (argc < 2) { ...; return; }` against `if (argc >= 2) ... else` |
 | destructor called from `??_G` | defined out of line in the .cpp; an implicit one is expanded there |
+| `fld x; fdivr 1; fmul d` | `d * (1.0f / x)`; `1.0f / x * d` is folded to `d / x` (0xf3160) |
+| length of a difference, x first or z first | `(a - b).length()` loads x first, `a.dist(b)` z first when inlined into an argument (0xf3550) |
+| maximum of two doubles with an aligned frame | the template `v_max(fabs(a), fabs(b))`, not the macro with casts (0xf2dc0) |
+| both directions of a two-valued `? :` around an `if` | `y = p ? a : b; if (p) ...` keeps two tests, `if (p) y = a; ...` one (0xec740) |
+| countdown loop or reread bound | `int n = p->count; for (i = 0; i < n; i++)` counts down, a member in the condition is reread (0xf0040) |
+| three out pointers stay in the frame | an array `const vec3_t *points[3]`; three variables move to dead parameter slots (0xf01c0) |
+| `double now = loc_time; f(now + 0.25f, 6);` | the later argument is pushed before the addition; without the local after it | 0x7b2e0 |
+| `double now = server->loc_time; double t = now - start_time;` | `push edi` of the prologue moves behind the first `fld`; `t = loc_time - start_time` does not do that | 0x75e00 |
+| `if (a < b) f(m, 2); else f(m, 0);` | two pushes and a shared call; `f(m, a < b ? 2 : 0)` computes the argument with `setcc` | 0x75e00 |
+| `for (int j ...)` twice (second one in an inner block) against one shared `int j` | operand order of `[index + base]` in the second loop | 0x75370 |
+| `return f(x) ? true : false;` | `test al,al; setne al` | 0x77e30 |
+| `while (i < 12 && a[i]) f(a[i++]);` | the call comes after the increment | 0x778c0, 0x7f030 |
+| `(float)server->loc_tdelta * C` | `fld qword; fmul dword`; without the cast the constant becomes a qword | 0x785f0, 0x7e090 |
+| `(float)loc_time - x > (double)0.3f` | the constant is a qword that holds the value of the float | 0x78aa0 |
+| `V_MAX(level, x)` | `fld st(1); fcompp`; an `if` does not give that | 0x7b310 |
+| bool passed to a `bool` parameter / to an `int` parameter | pushed as it is / zero-extended first | 0x792f0, 0x797b0 |
+| `char s[N] = { 0 }` / `= ""` | immediate store / load from the literal | actor_player_e |
+| `v + vec3_t(0.0f, h, 0.0f)` | the additions of 0 disappear | 0x727e0, 0x72570 |
+| `pin.receive(...)` / `p = &pin; p->receive(...)` | direct call / virtual call | 0x6fc60 |
+| `static const float a = 1.0f; static const float b = a * 0.3f;` | `b` is computed by an initialiser at run time and `a` is loaded from .rdata | actor_teleffect_e, 0x7c7f0 |
 | `movzx eax, al` / `xor eax, eax` on the ways out of a bool function | `return cond() ? f() : 0;`; with `: false` only `al` is set (r_device.cpp) |
 | `test ah, 1; je` against `test ah, 5; jp` | `!(q >= c)` against `q < c` |
 | two equal `x / y; ret` blocks not merged | `return (float)(x / y);` keeps the block separate from an equal one (light.cpp 0x14320) |

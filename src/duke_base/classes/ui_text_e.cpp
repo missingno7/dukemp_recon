@@ -11,10 +11,10 @@ void ui_text_e::init()
 	ui_view_e::init();
 }
 
-void ui_text_e::vf_83(bool a1)
+void ui_text_e::vf_83(char flags)
 {
-	if ((char)a1 & 17) {
+	if (flags & 17) {
 		field_1e9 = false;
 	}
-	ui_view_e::vf_83(a1);
+	ui_view_e::vf_83(flags);
 }

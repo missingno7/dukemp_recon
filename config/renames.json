@@ -1,50 +1,302 @@
 [
-{"at": "duke_base:0xc7630", "old": "?sub_c7630@class_c7630@@QAE_NXZ", "new": "?active@particle_system_t@@QAE_NXZ", "why": "class identified: called with sub_c6470 on the same object; then the descriptive name instead of the address, both ours"},
-{"at": "duke_base:0x5760", "old": "?vf_102@boss_mechnukem_head_e@@UAEXHMHHH@Z", "new": "?vf_102@boss_mechnukem_head_e@@UAEXHMABVvec3_t@@PAVobject_e@@PAVentity_t@@@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x258c0", "old": "?vf_190@class_127ab0@@UAEXH@Z", "new": "?vf_190@class_127ab0@@UAEXPBUmonst_alert_t@@@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x1e120", "old": "?vf_191@class_1284e8@@UAEXHMHHH@Z", "new": "?vf_191@class_1284e8@@UAEXHMABVvec3_t@@HPAVentity_t@@@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x1cc50", "old": "?vf_192@class_1284e8@@UAEXHHHH@Z", "new": "?vf_192@class_1284e8@@UAEX_N0HH@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x1f850", "old": "?vf_107@class_128f48@@UAEXHHE@Z", "new": "?vf_107@class_128f48@@UAEXNE@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x20330", "old": "?vf_192@class_128f48@@UAEXHHHH@Z", "new": "?vf_192@class_128f48@@UAEX_N0HH@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x225f0", "old": "?vf_192@class_129970@@UAEXHHHH@Z", "new": "?vf_192@class_129970@@UAEX_N0HH@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x27870", "old": "?vf_102@class_12a088@@UAEXHMHHH@Z", "new": "?vf_102@class_12a088@@UAEXHMABVvec3_t@@PAVobject_e@@PAVentity_t@@@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x28ad0", "old": "?vf_192@class_12aab0@@UAEXHHHH@Z", "new": "?vf_192@class_12aab0@@UAEX_N0HH@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x1c60", "old": "?vf_107@class_136e40@@UAEXHHE@Z", "new": "?vf_107@class_136e40@@UAEXNE@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x1c40", "old": "?vf_102@class_137000@@UAEXHMHHH@Z", "new": "?vf_102@class_137000@@UAEXHMABVvec3_t@@PAVobject_e@@PAVentity_t@@@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x68c70", "old": "?vf_102@firework_e@@UAEXHMHHH@Z", "new": "?vf_102@firework_e@@UAEXHMABVvec3_t@@PAVobject_e@@PAVentity_t@@@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x36620", "old": "?vf_192@monst_fly_e@@UAEXHHHH@Z", "new": "?vf_192@monst_fly_e@@UAEX_N0HH@Z", "why": "argument types from the callers and the body"},
-{"at": "duke_base:0x37070", "old": "?vf_214@class_12c288@@UAEXH@Z", "new": "?vf_214@class_12c288@@UAEXM@Z", "why": "stores its argument as the vertical speed"},
-{"at": "duke_base:0x8f900", "old": "?vf_113@actor_model_e@@UAEXPBDHH@Z", "new": "?set_model@actor_model_e@@UAEXPBDPAPBDH@Z", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "duke_base:0x8fa00", "old": "?vf_115@actor_model_e@@UAEXPBD0@Z", "new": "?set_part_skin_by_name@actor_model_e@@UAEXPBD0@Z", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "duke_base:0x8f9e0", "old": "?vf_116@actor_model_e@@UAEXHPBD@Z", "new": "?set_part_skin@actor_model_e@@UAEXHPBD@Z", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "duke_base:0x1c70", "old": "?vf_124@actor_model_e@@UAEMXZ", "new": "?get_height_scale@actor_model_e@@UAEMXZ", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "duke_base:0x8f390", "old": "?vf_126@actor_model_e@@UAEXXZ", "new": "?free_model@actor_model_e@@UAEXXZ", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "duke_base:0x8f3c0", "old": "?vf_127@actor_model_e@@UAEHXZ", "new": "?has_model_owner@actor_model_e@@UAE_NXZ", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "duke_base:0x28e00", "old": "?vf_125@class_12aab0@@UAEXM@Z", "new": "?set_alpha@class_12aab0@@UAEXM@Z", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "duke_base:0x27fc0", "old": "?vf_125@monst_ratoid3_e@@UAEXM@Z", "new": "?set_alpha@monst_ratoid3_e@@UAEXM@Z", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "duke_base:0x9b1e0", "old": "?vf_99@class_137000@@UAEXH@Z", "new": "?vf_99@class_137000@@UAEXPAUcamera_shot_t@@@Z", "why": "parameter and return types corrected from the callers and overrides of the virtual slot; name was ours"},
-{"at": "duke_base:0x399e0", "old": "?vf_128@class_12d858@@UAEXABVvec3_t@@@Z", "new": "?apply_acceleration@class_12d858@@UAEXABVvec3_t@@@Z", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "duke_base:0x78a50", "old": "?vf_128@actor_player_e@@UAEXABVvec3_t@@@Z", "new": "?apply_acceleration@actor_player_e@@UAEXABVvec3_t@@@Z", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "duke_base:0x7d950", "old": "?vf_130@actor_player_e@@UAEXXZ", "new": "?check_ground@actor_player_e@@UAEXXZ", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "duke_base:0x8da60", "old": "?vf_130@class_137378@@UAEXXZ", "new": "?check_ground@class_137378@@UAEXXZ", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
-{"at": "dx8:0x1e80", "old": "?dx8_set_wireframe@@YA_NPAUcvar_def_t@@PBD@Z", "new": "?dx8_set_wireframe@@YA_NPAVcvar_t@@PBD@Z", "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"},
-{"at": "dx8:0x1eb0", "old": "?dx8_set_gamma@@YA_NPAUcvar_def_t@@PBD@Z", "new": "?dx8_set_gamma@@YA_NPAVcvar_t@@PBD@Z", "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"},
-{"at": "gl:0x1e70", "old": "?gl_set_wireframe@@YA_NPAUcvar_def_t@@PBD@Z", "new": "?gl_set_wireframe@@YA_NPAVcvar_t@@PBD@Z", "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"},
-{"at": "gl:0x1ea0", "old": "?gl_set_gamma@@YA_NPAUcvar_def_t@@PBD@Z", "new": "?gl_set_gamma@@YA_NPAVcvar_t@@PBD@Z", "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"},
-{"at": "gl:0x1fa0", "old": "?gl_set_sync@@YA_NPAUcvar_def_t@@PBD@Z", "new": "?gl_set_sync@@YA_NPAVcvar_t@@PBD@Z", "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"},
-{"at": "gl:0x5140", "old": "?get_value@cvar_def_t@@QAEPBDXZ", "new": "?get_value@cvar_t@@QAEPBDXZ", "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"},
-{"at": "duke_base:0xc6a60", "old": "?sub_c6a60@particle_system_t@@QAEXXZ", "new": "?move_particles@particle_system_t@@QAEXXZ", "why": "the class is identified; descriptive name instead of the address, both ours"},
-{"at": "duke_base:0xc76a0", "old": "?sub_c76a0@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z", "new": "?copy_mesh@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z", "why": "the class is identified; descriptive name instead of the address, both ours"},
-{"at": "duke_base:0x7acb0", "old": "?sub_7acb0@actor_player_e@@QAEXMMMH@Z", "new": "?sub_7acb0@actor_player_e@@QAEXVvec3_t@@H@Z", "why": "the caller 0x1c7c0 builds a vector in the argument area (sub esp, 12; mov eax, esp)"},
-{"at": "duke_base:0xcba60", "old": "?draw@fire_effect_t@@QAEXABVvec3_t@@_N@Z", "new": "?draw@fire_effect_t@@QAEXABVvec3_t@@M@Z", "why": "the class is identified; descriptive name instead of the address, both ours"},
-{"at": "duke_base:0xcc000", "old": "?draw@glow_effect_t@@QAEXABVvec3_t@@_N@Z", "new": "?draw@glow_effect_t@@QAEXABVvec3_t@@M@Z", "why": "the class is identified; descriptive name instead of the address, both ours"},
-{"at": "duke_base:0x5fea0", "old": "?vf_129@activated_item_e@@UAEXH@Z", "new": "?vf_129@activated_item_e@@UAEXPAVentity_t@@@Z", "why": "key_hole_e::vf_129 0x6e900 reads type and type_user of the argument and passes it on"},
-{"at": "duke_base:0xee2f0", "old": "?vf_103@map_e@@UAEXHH@Z", "new": "?vf_103@map_e@@UAEXPAVmesh_t@@PAVrpacket_t@@@Z", "why": "types of the parameters from the call at 0xee49b in 0xee300"},
-{"at": "duke_base:0xbc2a0", "old": "?vf_105@fader_entity_e@@UAEXHPAUmap_surface_t@@PAVc_item_t@@@Z", "new": "?vf_105@fader_entity_e@@UAEXIPAVmesh_t@@PAVc_item_t@@@Z", "why": "map_surface_t is the mesh_t of map_resources.h, whose layout the loader 0xec950 and map_e prove; both names ours"},
-{"at": "duke_base:0x11b670", "old": "?vf_80@ui_button_e@@UAE_NHHHH@Z", "new": "?vf_80@ui_button_e@@UAE_NPAVui_view_e@@HPAX1@Z", "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"},
-{"at": "duke_base:0xa0de0", "old": "?vf_64@ui_hdl_help_e@@UAE_NHHHH@Z", "new": "?vf_64@ui_hdl_help_e@@UAE_NHHPAX0@Z", "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"},
-{"at": "duke_base:0xa4a40", "old": "?vf_64@ui_hdl_msgbox_e@@UAE_NHHHH@Z", "new": "?vf_64@ui_hdl_msgbox_e@@UAE_NHHPAX0@Z", "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"},
-{"at": "duke_base:0xa9db0", "old": "?vf_65@ui_hdl_part_end_e@@UAE_NHHHH@Z", "new": "?vf_65@ui_hdl_part_end_e@@UAE_NPAVui_view_e@@HPAX1@Z", "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"},
-{"at": "duke_base:0xaa010", "old": "?vf_64@ui_hdl_quit_e@@UAE_NHHHH@Z", "new": "?vf_64@ui_hdl_quit_e@@UAE_NHHPAX0@Z", "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"},
-{"at": "duke_base:0xf8cb0", "old": "?vf_64@ui_handler_e@@UAE_NHHHH@Z", "new": "?vf_64@ui_handler_e@@UAE_NHHPAX0@Z", "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"}
+ {
+  "at": "duke_base:0xc7630",
+  "old": "?sub_c7630@class_c7630@@QAE_NXZ",
+  "new": "?active@particle_system_t@@QAE_NXZ",
+  "why": "class identified: called with sub_c6470 on the same object; then the descriptive name instead of the address, both ours"
+ },
+ {
+  "at": "duke_base:0x5760",
+  "old": "?vf_102@boss_mechnukem_head_e@@UAEXHMHHH@Z",
+  "new": "?vf_102@boss_mechnukem_head_e@@UAEXHMABVvec3_t@@PAVobject_e@@PAVentity_t@@@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x258c0",
+  "old": "?vf_190@class_127ab0@@UAEXH@Z",
+  "new": "?vf_190@class_127ab0@@UAEXPBUmonst_alert_t@@@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x1e120",
+  "old": "?vf_191@class_1284e8@@UAEXHMHHH@Z",
+  "new": "?vf_191@class_1284e8@@UAEXHMABVvec3_t@@HPAVentity_t@@@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x1cc50",
+  "old": "?vf_192@class_1284e8@@UAEXHHHH@Z",
+  "new": "?vf_192@class_1284e8@@UAEX_N0HH@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x1f850",
+  "old": "?vf_107@class_128f48@@UAEXHHE@Z",
+  "new": "?vf_107@class_128f48@@UAEXNE@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x20330",
+  "old": "?vf_192@class_128f48@@UAEXHHHH@Z",
+  "new": "?vf_192@class_128f48@@UAEX_N0HH@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x225f0",
+  "old": "?vf_192@class_129970@@UAEXHHHH@Z",
+  "new": "?vf_192@class_129970@@UAEX_N0HH@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x27870",
+  "old": "?vf_102@class_12a088@@UAEXHMHHH@Z",
+  "new": "?vf_102@class_12a088@@UAEXHMABVvec3_t@@PAVobject_e@@PAVentity_t@@@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x28ad0",
+  "old": "?vf_192@class_12aab0@@UAEXHHHH@Z",
+  "new": "?vf_192@class_12aab0@@UAEX_N0HH@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x1c60",
+  "old": "?vf_107@class_136e40@@UAEXHHE@Z",
+  "new": "?vf_107@class_136e40@@UAEXNE@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x1c40",
+  "old": "?vf_102@class_137000@@UAEXHMHHH@Z",
+  "new": "?vf_102@class_137000@@UAEXHMABVvec3_t@@PAVobject_e@@PAVentity_t@@@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x68c70",
+  "old": "?vf_102@firework_e@@UAEXHMHHH@Z",
+  "new": "?vf_102@firework_e@@UAEXHMABVvec3_t@@PAVobject_e@@PAVentity_t@@@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x36620",
+  "old": "?vf_192@monst_fly_e@@UAEXHHHH@Z",
+  "new": "?vf_192@monst_fly_e@@UAEX_N0HH@Z",
+  "why": "argument types from the callers and the body"
+ },
+ {
+  "at": "duke_base:0x37070",
+  "old": "?vf_214@class_12c288@@UAEXH@Z",
+  "new": "?vf_214@class_12c288@@UAEXM@Z",
+  "why": "stores its argument as the vertical speed"
+ },
+ {
+  "at": "duke_base:0x8f900",
+  "old": "?vf_113@actor_model_e@@UAEXPBDHH@Z",
+  "new": "?set_model@actor_model_e@@UAEXPBDPAPBDH@Z",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "duke_base:0x8fa00",
+  "old": "?vf_115@actor_model_e@@UAEXPBD0@Z",
+  "new": "?set_part_skin_by_name@actor_model_e@@UAEXPBD0@Z",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "duke_base:0x8f9e0",
+  "old": "?vf_116@actor_model_e@@UAEXHPBD@Z",
+  "new": "?set_part_skin@actor_model_e@@UAEXHPBD@Z",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "duke_base:0x1c70",
+  "old": "?vf_124@actor_model_e@@UAEMXZ",
+  "new": "?get_height_scale@actor_model_e@@UAEMXZ",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "duke_base:0x8f390",
+  "old": "?vf_126@actor_model_e@@UAEXXZ",
+  "new": "?free_model@actor_model_e@@UAEXXZ",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "duke_base:0x8f3c0",
+  "old": "?vf_127@actor_model_e@@UAEHXZ",
+  "new": "?has_model_owner@actor_model_e@@UAE_NXZ",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "duke_base:0x28e00",
+  "old": "?vf_125@class_12aab0@@UAEXM@Z",
+  "new": "?set_alpha@class_12aab0@@UAEXM@Z",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "duke_base:0x27fc0",
+  "old": "?vf_125@monst_ratoid3_e@@UAEXM@Z",
+  "new": "?set_alpha@monst_ratoid3_e@@UAEXM@Z",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "duke_base:0x9b1e0",
+  "old": "?vf_99@class_137000@@UAEXH@Z",
+  "new": "?vf_99@class_137000@@UAEXPAUcamera_shot_t@@@Z",
+  "why": "parameter and return types corrected from the callers and overrides of the virtual slot; name was ours"
+ },
+ {
+  "at": "duke_base:0x399e0",
+  "old": "?vf_128@class_12d858@@UAEXABVvec3_t@@@Z",
+  "new": "?apply_acceleration@class_12d858@@UAEXABVvec3_t@@@Z",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "duke_base:0x78a50",
+  "old": "?vf_128@actor_player_e@@UAEXABVvec3_t@@@Z",
+  "new": "?apply_acceleration@actor_player_e@@UAEXABVvec3_t@@@Z",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "duke_base:0x7d950",
+  "old": "?vf_130@actor_player_e@@UAEXXZ",
+  "new": "?check_ground@actor_player_e@@UAEXXZ",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "duke_base:0x8da60",
+  "old": "?vf_130@class_137378@@UAEXXZ",
+  "new": "?check_ground@class_137378@@UAEXXZ",
+  "why": "meaning of the function read from its code; the old name was a placeholder of ours"
+ },
+ {
+  "at": "dx8:0x1e80",
+  "old": "?dx8_set_wireframe@@YA_NPAUcvar_def_t@@PBD@Z",
+  "new": "?dx8_set_wireframe@@YA_NPAVcvar_t@@PBD@Z",
+  "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"
+ },
+ {
+  "at": "dx8:0x1eb0",
+  "old": "?dx8_set_gamma@@YA_NPAUcvar_def_t@@PBD@Z",
+  "new": "?dx8_set_gamma@@YA_NPAVcvar_t@@PBD@Z",
+  "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"
+ },
+ {
+  "at": "gl:0x1e70",
+  "old": "?gl_set_wireframe@@YA_NPAUcvar_def_t@@PBD@Z",
+  "new": "?gl_set_wireframe@@YA_NPAVcvar_t@@PBD@Z",
+  "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"
+ },
+ {
+  "at": "gl:0x1ea0",
+  "old": "?gl_set_gamma@@YA_NPAUcvar_def_t@@PBD@Z",
+  "new": "?gl_set_gamma@@YA_NPAVcvar_t@@PBD@Z",
+  "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"
+ },
+ {
+  "at": "gl:0x1fa0",
+  "old": "?gl_set_sync@@YA_NPAUcvar_def_t@@PBD@Z",
+  "new": "?gl_set_sync@@YA_NPAVcvar_t@@PBD@Z",
+  "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"
+ },
+ {
+  "at": "gl:0x5140",
+  "old": "?get_value@cvar_def_t@@QAEPBDXZ",
+  "new": "?get_value@cvar_t@@QAEPBDXZ",
+  "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"
+ },
+ {
+  "at": "duke_base:0xc6a60",
+  "old": "?sub_c6a60@particle_system_t@@QAEXXZ",
+  "new": "?move_particles@particle_system_t@@QAEXXZ",
+  "why": "the class is identified; descriptive name instead of the address, both ours"
+ },
+ {
+  "at": "duke_base:0xc76a0",
+  "old": "?sub_c76a0@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z",
+  "new": "?copy_mesh@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z",
+  "why": "the class is identified; descriptive name instead of the address, both ours"
+ },
+ {
+  "at": "duke_base:0x7acb0",
+  "old": "?sub_7acb0@actor_player_e@@QAEXMMMH@Z",
+  "new": "?sub_7acb0@actor_player_e@@QAEXVvec3_t@@H@Z",
+  "why": "the caller 0x1c7c0 builds a vector in the argument area (sub esp, 12; mov eax, esp)"
+ },
+ {
+  "at": "duke_base:0xcba60",
+  "old": "?draw@fire_effect_t@@QAEXABVvec3_t@@_N@Z",
+  "new": "?draw@fire_effect_t@@QAEXABVvec3_t@@M@Z",
+  "why": "the class is identified; descriptive name instead of the address, both ours"
+ },
+ {
+  "at": "duke_base:0xcc000",
+  "old": "?draw@glow_effect_t@@QAEXABVvec3_t@@_N@Z",
+  "new": "?draw@glow_effect_t@@QAEXABVvec3_t@@M@Z",
+  "why": "the class is identified; descriptive name instead of the address, both ours"
+ },
+ {
+  "at": "duke_base:0x5fea0",
+  "old": "?vf_129@activated_item_e@@UAEXH@Z",
+  "new": "?vf_129@activated_item_e@@UAEXPAVentity_t@@@Z",
+  "why": "key_hole_e::vf_129 0x6e900 reads type and type_user of the argument and passes it on"
+ },
+ {
+  "at": "duke_base:0xee2f0",
+  "old": "?vf_103@map_e@@UAEXHH@Z",
+  "new": "?vf_103@map_e@@UAEXPAVmesh_t@@PAVrpacket_t@@@Z",
+  "why": "types of the parameters from the call at 0xee49b in 0xee300"
+ },
+ {
+  "at": "duke_base:0xbc2a0",
+  "old": "?vf_105@fader_entity_e@@UAEXHPAUmap_surface_t@@PAVc_item_t@@@Z",
+  "new": "?vf_105@fader_entity_e@@UAEXIPAVmesh_t@@PAVc_item_t@@@Z",
+  "why": "map_surface_t is the mesh_t of map_resources.h, whose layout the loader 0xec950 and map_e prove; both names ours"
+ },
+ {
+  "at": "duke_base:0x11b670",
+  "old": "?vf_80@ui_button_e@@UAE_NHHHH@Z",
+  "new": "?vf_80@ui_button_e@@UAE_NPAVui_view_e@@HPAX1@Z",
+  "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"
+ },
+ {
+  "at": "duke_base:0xa0de0",
+  "old": "?vf_64@ui_hdl_help_e@@UAE_NHHHH@Z",
+  "new": "?vf_64@ui_hdl_help_e@@UAE_NHHPAX0@Z",
+  "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"
+ },
+ {
+  "at": "duke_base:0xa4a40",
+  "old": "?vf_64@ui_hdl_msgbox_e@@UAE_NHHHH@Z",
+  "new": "?vf_64@ui_hdl_msgbox_e@@UAE_NHHPAX0@Z",
+  "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"
+ },
+ {
+  "at": "duke_base:0xa9db0",
+  "old": "?vf_65@ui_hdl_part_end_e@@UAE_NHHHH@Z",
+  "new": "?vf_65@ui_hdl_part_end_e@@UAE_NPAVui_view_e@@HPAX1@Z",
+  "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"
+ },
+ {
+  "at": "duke_base:0xaa010",
+  "old": "?vf_64@ui_hdl_quit_e@@UAE_NHHHH@Z",
+  "new": "?vf_64@ui_hdl_quit_e@@UAE_NHHPAX0@Z",
+  "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"
+ },
+ {
+  "at": "duke_base:0xf8cb0",
+  "old": "?vf_64@ui_handler_e@@UAE_NHHHH@Z",
+  "new": "?vf_64@ui_handler_e@@UAE_NHHPAX0@Z",
+  "why": "parameters are the sending view (or its id), the message and two pointers: the callers and 0x9e520, 0x9ef20, 0x9f870 read through them"
+ },
+ {
+  "at": "duke_base:0x1179f0",
+  "old": "?vf_83@ui_text_e@@UAEX_N@Z",
+  "new": "?vf_83@ui_text_e@@UAEXD@Z",
+  "why": "the parameter is a set of flags: 0x9e452 passes 0x10 and 0x9ffd4 passes -1"
+ },
+ {
+  "at": "duke_base:0x9e500",
+  "old": "?vf_83@ui_button_group_e@@UAEX_N@Z",
+  "new": "?vf_83@ui_button_group_e@@UAEXD@Z",
+  "why": "the parameter is a set of flags: 0x9e452 passes 0x10 and 0x9ffd4 passes -1"
+ }
 ]

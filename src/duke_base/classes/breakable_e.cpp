@@ -1,6 +1,10 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/breakable_e.h"
+#include "game/map_resources.h"
+#include "p3/if_rend.h"
+#include "p3/p3_collide.h"
+#include "plugins/p3_inl.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
@@ -56,12 +60,75 @@ void breakable_e::init()
 	sub_f1400();
 }
 
+// The box around all meshes.
+void breakable_e::sub_f1400()
+{
+	vec3_t max, min;
+	min.set(KDOP_MAX, KDOP_MAX, KDOP_MAX);
+	max.set(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
+	if (mesh_item) {
+		const mesh_table_t *table = (const mesh_table_t *)ci_get_mem_fix(mesh_item);
+		if (table) {
+			for (unsigned int i = 0; i < table->count; i++) {
+				const mesh_t *mesh = table->meshes[i];
+				if (mesh) {
+					for (unsigned int j = 0; j < mesh->vertex_count; j++) {
+						if (mesh->vertices[j][0] < min[0])
+							min[0] = mesh->vertices[j][0];
+						if (mesh->vertices[j][0] > max[0])
+							max[0] = mesh->vertices[j][0];
+						if (mesh->vertices[j][1] < min[1])
+							min[1] = mesh->vertices[j][1];
+						if (mesh->vertices[j][1] > max[1])
+							max[1] = mesh->vertices[j][1];
+						if (mesh->vertices[j][2] < min[2])
+							min[2] = mesh->vertices[j][2];
+						if (mesh->vertices[j][2] > max[2])
+							max[2] = mesh->vertices[j][2];
+					}
+				}
+			}
+			ci_unfix(mesh_item);
+			mass.bbox.set(min[0], min[1], min[2], max[0], max[1], max[2]);
+			mass.bbox.expand();
+		}
+	}
+}
+
+void breakable_e::damage(object_e *source, float amount)
+{
+	field_b0c -= amount;
+	if (field_b0c < 0.0f && (server->flags & 8)) {
+		char message = 1;
+		net_send(&message, 1, true);
+	}
+}
+
 void breakable_e::vf_111()
 {
 	if (!broken.value) {
 		broken.send(sid, uid, 1);
 	}
 	mass.physics = 0;
+}
+
+void breakable_e::net_recv_update(bool a1)
+{
+	char message;
+	while (net_receive(&message, 1) > 0) {
+		if (message == 1 && !broken.value)
+			vf_111();
+	}
+}
+
+void breakable_e::draw(const vec3_t &camera)
+{
+	if (!vf_108()) {
+		update_transforms();
+		rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+		vf_106(camera);
+		rend_pop();
+	}
 }
 
 void breakable_e::vf_110()

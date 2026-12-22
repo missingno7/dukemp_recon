@@ -5,8 +5,9 @@
 
 class hdl_console_e : public ui_handler_default_e {	// size 0x1e0
 public:
-	char unk_1d4[8];
-	bool field_1dc;	// 0x1dc
+	float scroll_time;	// 0x1d4: names ours
+	int scroll_lines;	// 0x1d8
+	bool scrolling;	// 0x1dc
 	hdl_console_e();
 	virtual void handler();
 	virtual bool vf_64(int id, int message, void *a3, void *a4);

@@ -16,7 +16,7 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void vf_70();
-	virtual void vf_83(bool a1);
+	virtual void vf_83(char flags);
 	static evalue_def_t evd_text;
 	static evalue_def_t *last_evalue_def() { return &evd_text; }
 };

@@ -6,10 +6,10 @@
 class ui_view_e;
 class ui_hdl_intro_e : public ui_handler_default_e {	// size 0x11e0
 public:
-	char unk_1d4[4096];
+	dstring_t lines[1024];	// 0x1d4: 32 pages of 32 lines, names ours
 	int field_11d4;	// 0x11d4
-	int field_11d8;	// 0x11d8
-	int field_11dc;	// 0x11dc
+	int page;	// 0x11d8
+	float fade;	// 0x11dc
 	ui_hdl_intro_e();
 	virtual ~ui_hdl_intro_e();
 	virtual void handler();

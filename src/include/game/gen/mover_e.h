@@ -14,24 +14,24 @@ public:
 	int *way_loop;	// 0xb20
 	bool *way_loop_on;	// 0xb24
 	float *way_ramp_time;	// 0xb28
-	int way_point_count;	// 0xb2c
-	int way_rot_count;	// 0xb30
-	int way_curve_count;	// 0xb34
-	int way_factor_count;	// 0xb38
-	int way_pause_count;	// 0xb3c
-	int way_speed_count;	// 0xb40
-	int way_loop_count;	// 0xb44
-	int way_loop_on_count;	// 0xb48
-	int way_ramp_time_count;	// 0xb4c
-	bool field_b50;	// 0xb50
-	bool field_b51;	// 0xb51
-	int field_b54;	// 0xb54
+	unsigned int way_point_count;	// 0xb2c
+	unsigned int way_rot_count;	// 0xb30
+	unsigned int way_curve_count;	// 0xb34
+	unsigned int way_factor_count;	// 0xb38
+	unsigned int way_pause_count;	// 0xb3c
+	unsigned int way_speed_count;	// 0xb40
+	unsigned int way_loop_count;	// 0xb44
+	unsigned int way_loop_on_count;	// 0xb48
+	unsigned int way_ramp_time_count;	// 0xb4c
+	bool no_push;	// 0xb50
+	bool start_running;	// 0xb51
+	int start_point;	// 0xb54
 	int start_direction;	// 0xb58
 	int speed;	// 0xb5c
 	float active_ramp_time;	// 0xb60
 	bool way_stop_only;	// 0xb64
 	int path_type;	// 0xb68
-	int field_b6c;	// 0xb6c
+	int orientation;	// 0xb6c: 0 none, 1 way_rot, 2 along the path
 	int movement;	// 0xb70
 	pin_t run_to;	// 0xb74
 	pin_t active;	// 0xbdc
@@ -40,27 +40,22 @@ public:
 	pin_t point_signal;	// 0xd14
 	pin_t pos_signal;	// 0xd7c
 	pin_t running;	// 0xde4
-	int field_e4c;	// 0xe4c
-	int field_e50;	// 0xe50
-	int field_e54;	// 0xe54
-	bool field_e58;	// 0xe58
-	int field_e5c;	// 0xe5c
-	int field_e60;	// 0xe60
-	int field_e64;	// 0xe64
-	int field_e68;	// 0xe68
-	int field_e6c;	// 0xe6c
-	int field_e70;	// 0xe70
-	int field_e74;	// 0xe74
-	int field_e78;	// 0xe78
-	int field_e7c;	// 0xe7c
-	int field_e80;	// 0xe80
-	int field_e84;	// 0xe84
-	int field_e88;	// 0xe88
-	int field_e8c;	// 0xe8c
-	int field_e90;	// 0xe90
-	int field_e94;	// 0xe94
-	int field_e98;	// 0xe98
-	bool field_e9c;	// 0xe9c
+	// The names from here on are ours.
+	int cur_point;	// 0xe4c
+	int next_point;	// 0xe50
+	int target_point;	// 0xe54: from run_to, -1: none
+	bool ascending;	// 0xe58
+	float move_time;	// 0xe5c: since cur_point
+	float pause_start;	// 0xe60: 0: no pause
+	vec3_t way_rotation;	// 0xe64
+	vec3_t way_position;	// 0xe70
+	float ramp;	// 0xe7c: part of the full speed
+	float last_ramp;	// 0xe80
+	mover_e *path;	// 0xe84: the mover whose way is used
+	float *lengths;	// 0xe88: length of the way between every two points
+	float total_length;	// 0xe8c
+	vec3_t velocity;	// 0xe90
+	bool jumped;	// 0xe9c: movement "teleport" went to the other end
 	mover_e();
 	virtual ~mover_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_path_struct; }
@@ -80,19 +75,19 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void update_local_transforms();
-	virtual void vf_108();	// slot 108
-	virtual void vf_109();	// slot 109
-	virtual void vf_110();	// slot 110
-	virtual void vf_111(int a1, int a2, int a3);	// slot 111
-	virtual float vf_112(int a1, int a2, int a3);	// slot 112
-	virtual void vf_113(int a1, int a2, int a3);	// slot 113
-	virtual void vf_114(int a1, int a2);	// slot 114
-	virtual float vf_115(int a1, int a2);	// slot 115
-	virtual void vf_116();	// slot 116
-	virtual void vf_117(int a1, int a2, int a3);	// slot 117
-	virtual void vf_118(int a1);	// slot 118
-	virtual void vf_119();	// slot 119
-	virtual float vf_120(int a1);	// slot 120
+	virtual void vf_108();	// slot 108: signals run_to, loop_toggle, reverse
+	virtual void vf_109();	// slot 109: ramp
+	virtual bool vf_110();	// slot 110: moves, true: reached a point
+	virtual void vf_111(int from, int to, float dist);	// slot 111: position and rotation
+	virtual float vf_112(int from, int to, float time);	// slot 112: distance
+	virtual float vf_113(int from, int to, float dist);	// slot 113: time
+	virtual float vf_114(int from, int to);	// slot 114: length of the way
+	virtual float vf_115(int from, int to);	// slot 115: the same from the table
+	virtual void vf_116();	// slot 116: a point is reached
+	virtual void vf_117(int *from, int *to, int dir);	// slot 117: next point
+	virtual void vf_118(int point);	// slot 118
+	virtual void vf_119();	// slot 119: reverse
+	virtual float vf_120(int point);	// slot 120: ramp time
 	static evalue_def_t evd_way_stop_only, evd_speed, evd_active_ramp_time, evd_way_point, evd_way_rot, evd_way_curve, evd_way_factor, evd_way_pause, evd_way_speed, evd_way_loop, evd_way_loop_on, evd_way_ramp_time, evd_movement, evd_path_type, evd_start_direction, evd_path_struct;
 	static evalue_def_t *last_evalue_def() { return &evd_path_struct; }
 };

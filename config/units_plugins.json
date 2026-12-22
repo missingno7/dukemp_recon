@@ -26,6 +26,8 @@
   {"module": "loaders", "src": "src/loaders/ld_tga.cpp", "flags": ["-YX", "-Op"]},
   {"module": "loaders", "src": "src/loaders/ld_vtx.cpp", "flags": ["-YX", "-Op"]},
   {"module": "loaders", "src": "src/loaders/ld_plain.cpp", "flags": ["-YX", "-Op"]},
+  {"module": "loaders", "src": "src/loaders/script_proc.cpp", "flags": ["-YX", "-Op"]},
+  {"module": "loaders", "src": "src/loaders/shd_proc.cpp", "flags": ["-YX", "-Op"]},
   {"module": "loaders", "src": "src/loaders/loaders_dll.cpp", "flags": ["-YX", "-Op"]}
  ]
 }

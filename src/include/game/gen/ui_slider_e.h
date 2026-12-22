@@ -33,7 +33,7 @@ public:
 	virtual bool vf_72(const char *a1);
 	virtual void vf_78(int a1);
 	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);
-	virtual void vf_83(bool a1);
+	virtual void vf_83(char flags);
 	virtual void vf_84(int a1);	// slot 84
 	virtual void vf_85(int a1);	// slot 85
 	virtual void vf_86(int a1);	// slot 86
