@@ -1,0 +1,206 @@
+{
+"seed": 20260101,
+"rule": "uniform random per module among unlabelled first-party functions of 24..700 bytes; drawn before the pilot",
+"functions": [
+{
+"m": "p3shared",
+"rva": "0x2ce0",
+"size": 41
+},
+{
+"m": "p3shared",
+"rva": "0x1530",
+"size": 37
+},
+{
+"m": "p3shared",
+"rva": "0xf6d0",
+"size": 79
+},
+{
+"m": "p3shared",
+"rva": "0x32aa0",
+"size": 67
+},
+{
+"m": "p3shared",
+"rva": "0x1270",
+"size": 80
+},
+{
+"m": "p3shared",
+"rva": "0x8fa0",
+"size": 68
+},
+{
+"m": "p3shared",
+"rva": "0x2f4f0",
+"size": 444
+},
+{
+"m": "p3shared",
+"rva": "0x329b0",
+"size": 45
+},
+{
+"m": "p3shared",
+"rva": "0x32660",
+"size": 37
+},
+{
+"m": "p3shared",
+"rva": "0x3080",
+"size": 67
+},
+{
+"m": "duke_base",
+"rva": "0x9b0e0",
+"size": 157
+},
+{
+"m": "duke_base",
+"rva": "0x1037a0",
+"size": 190
+},
+{
+"m": "duke_base",
+"rva": "0x15af0",
+"size": 314
+},
+{
+"m": "duke_base",
+"rva": "0x4de20",
+"size": 448
+},
+{
+"m": "duke_base",
+"rva": "0xc7630",
+"size": 26
+},
+{
+"m": "duke_base",
+"rva": "0x37780",
+"size": 85
+},
+{
+"m": "duke_base",
+"rva": "0x1a890",
+"size": 579
+},
+{
+"m": "duke_base",
+"rva": "0x6bba0",
+"size": 70
+},
+{
+"m": "duke_base",
+"rva": "0x72280",
+"size": 363
+},
+{
+"m": "duke_base",
+"rva": "0xc81c0",
+"size": 303
+},
+{
+"m": "duke_base",
+"rva": "0x3b970",
+"size": 38
+},
+{
+"m": "duke_base",
+"rva": "0x94580",
+"size": 60
+},
+{
+"m": "duke_base",
+"rva": "0x8ae80",
+"size": 168
+},
+{
+"m": "duke_base",
+"rva": "0x5d390",
+"size": 296
+},
+{
+"m": "prism3d",
+"rva": "0xc6d0",
+"size": 170
+},
+{
+"m": "prism3d",
+"rva": "0x139f0",
+"size": 145
+},
+{
+"m": "prism3d",
+"rva": "0x21a20",
+"size": 46
+},
+{
+"m": "prism3d",
+"rva": "0x1f4f0",
+"size": 46
+},
+{
+"m": "prism3d",
+"rva": "0x12f50",
+"size": 63
+},
+{
+"m": "prism3d",
+"rva": "0x1510",
+"size": 74
+},
+{
+"m": "prism3d",
+"rva": "0x222b0",
+"size": 61
+},
+{
+"m": "prism3d",
+"rva": "0x23e80",
+"size": 46
+},
+{
+"m": "gl",
+"rva": "0x2380",
+"size": 204
+},
+{
+"m": "dx8",
+"rva": "0x2030",
+"size": 95
+},
+{
+"m": "dx8",
+"rva": "0x28b0",
+"size": 91
+},
+{
+"m": "ds8",
+"rva": "0x25e0",
+"size": 197
+},
+{
+"m": "input",
+"rva": "0x2730",
+"size": 86
+},
+{
+"m": "loaders",
+"rva": "0x2840",
+"size": 120
+},
+{
+"m": "psm",
+"rva": "0x6b60",
+"size": 67
+},
+{
+"m": "skmod",
+"rva": "0x4310",
+"size": 207
+}
+]
+}

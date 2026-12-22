@@ -112,7 +112,7 @@ class Emu:
         self.mods = [mod(k) for k in keys]; self.base = {k: BASES.get(k, ORPHAN) for k in keys}
         self.stub = {}; self.names = {}; self.calls = []; self.writes = None; self.trace = None; self.notes = collections.Counter()
         uc.mem_map(HEAP, 0x4000000); uc.mem_map(STACK, 0x200000); uc.mem_map(STUB, 0x1000000); uc.mem_map(TIB, 0x1000)
-        self.heap = HEAP + 0x1000; self.blocks = {}
+        self.heap = HEAP + 0x1000; self.blocks = {}; self.obj0 = None
         for m in self.mods:
             b = self.base[m.key]; img = bytearray(m.img); d = b - m.base
             for r in m.relocs: struct.pack_into('<I', img, r, (struct.unpack_from('<I', img, r)[0] + d) & 0xFFFFFFFF)
@@ -151,7 +151,7 @@ class Emu:
             if b <= a < b + m.size: return m, a - b
         return None, None
     def alloc(self, n, fill=0xCD):
-        a = self.heap; self.heap += (n + 0x4F) & ~15; self.blocks[a] = n
+        a = self.heap; self.obj0 = self.obj0 or a; self.heap += (n + 0x4F) & ~15; self.blocks[a] = n
         self.uc.mem_write(a, bytes([getattr(self, 'fill', fill)]) * min(n, 0x100000)); return a
 
     ASM = {'_ftol': '83ec08dd0c24585ac3', 'floor': 'dd442404c3', 'ceil': 'dd442404c3', 'atof': 'd9eec3', 'strtod': 'd9eec3', '_copysign': 'dd442404c3'}
@@ -204,13 +204,18 @@ class Emu:
         except UcError: return False
     def _write(self, uc, acc, a, size, v, _):
         if self.writes is not None and len(self.writes) > 200000: uc.emu_stop(); return    # runaway rep stos on scratch data
-        if self.writes is not None: self.writes.append((a, size, v & ((1 << 8 * size) - 1), uc.reg_read(UC_X86_REG_EIP)))
+        if self.writes is not None:
+            f = None
+            if self.trace is not None and self.obj0 and a >= HEAP and a < STACK:       # innermost active frame whose `this` is the object itself
+                sp = uc.reg_read(UC_X86_REG_ESP)
+                f = next((x[0] for x in reversed(self.trace_stack) if x[1] >= sp and x[2] == self.obj0), None)
+            self.writes.append((a, size, v & ((1 << 8 * size) - 1), uc.reg_read(UC_X86_REG_EIP), f))
     def _block(self, uc, a, size, _):
         if self.trace is None: return
         if a in self.fstart():
             sp = uc.reg_read(UC_X86_REG_ESP)
             while self.trace_stack and self.trace_stack[-1][1] <= sp: self.trace_stack.pop()
-            self.trace_stack.append((a, sp)); self.trace.append((len(self.trace_stack), a, uc.reg_read(UC_X86_REG_ECX), len(self.writes or ())))
+            cx = uc.reg_read(UC_X86_REG_ECX); self.trace_stack.append((a, sp, cx)); self.trace.append((len(self.trace_stack), a, cx, len(self.writes or ())))
     def fstart(self):
         if not hasattr(self, '_fs'): self._fs = {self.base[m.key] + r for m in self.mods for r in func_starts(m)}
         return self._fs
@@ -251,7 +256,7 @@ def boot(keys=('p3shared', 'pmd', 'duke_base'), target='duke_base'):
         for s, fs in init_table(m):
             for f in fs:
                 r = e.call(e.base[m.key] + f, writes=True)
-                if m.key == target: log.append((f, [(a - e.base[target], n, v) for a, n, v, pc in e.writes if e.where(a)[0] is m], e.calls, r[1]))
+                if m.key == target: log.append((f, [(a - e.base[target], n, v) for a, n, v, *_ in e.writes if e.where(a)[0] is m], e.calls, r[1]))
         if m.key == 'p3shared':   # binds the engine interface pointers and selects the C++ math routines
             D = {n: r for _, r, n in m.exports}; x = e.alloc(0x200, 0)
             e.shared_err = [e.call(e.base[m.key] + D['DLL_register'], [x])[1], e.call(e.base[m.key] + D['?p3d_init_cpu_trampoline@@YAXI_N0@Z'], [0, 0, 0])[1]]
@@ -264,6 +269,16 @@ def split_name(n):
     """'?init@entity_t@@UAEXXZ' -> ('init', 'entity_t', '@@UAEXXZ'); ctor/dtor -> ('??0', cls, tail)"""
     x = re.match(r'(\?\?_?[0-9A-Z])([A-Za-z]\w*)(@@.*)$', n) or re.match(r'\?(\w+)@(\w+)(@@.*)$', n)
     return x.groups() if x else None
+
+
+def codeview_slots():
+    """{class: {slot: method}} of the CodeView declarations in db/pmd_types.h (no mangled signature kept)"""
+    out = {}; c = None; f = ROOT / 'db/pmd_types.h'
+    for l in f.read_text().splitlines() if f.exists() else ():
+        x = re.match(r'(?:class|struct) (\w+)[^;]*\{', l); c = x[1] if x else None if l.startswith('}') else c
+        x = re.match(r'\s+virtual .*?(~?\w+)\(.*// vslot (\d+)', l)
+        if c and x: out.setdefault(c, {})[int(x[2])] = x[1]
+    return out
 
 
 class Model:
@@ -287,6 +302,19 @@ class Model:
             if STUB < v < STUB + 0xFFFFFF: self.iface[r] = e.names.get(v)
         e.snap(); self.classes = self.factories()
 
+    def levels(self):
+        """{table: {offset: (size, value)}} stores of each class's own constructor body and of members it constructs, over all objects built"""
+        lv = collections.defaultdict(dict)
+        for q in self.classes:
+            if not q['chain']: continue
+            fr = {}
+            for a, n, v, pc, f in q['writes']:
+                if a == q['obj'] and f and self.key(v) in q['chain']: fr[f] = self.key(v)        # last vptr a constructor stores is its class
+            for a, n, v, pc, f in q['writes']:
+                k = fr.get(f); o = a - q['obj']
+                if k and o and not (n == 1 and v == 0xCD): lv[k][o] = (n, v)
+        return lv
+
     def key(self, a):
         m, r = self.e.where(a); return (m.key, r) if m and (m.key, r) in self.vt else None
 
@@ -294,7 +322,7 @@ class Model:
         """Call `a` (thiscall on a scratch object, or a factory that allocates it); returns dict(obj, size, vptrs, frames, err)."""
         e = self.e; e.restore(); ob = obj
         if ob: size0 = size
-        r, err = e.call(a, args, ecx=ob or 0, trace=True, limit=400000)
+        e.obj0 = ob; r, err = e.call(a, args, ecx=ob or 0, trace=True, limit=400000)
         if not ob: ob = r; size0 = e.blocks.get(r)
         w = [x for x in e.writes if ob and ob <= x[0] < ob + (size0 or 0)]
         v = [(x[0] - ob, self.key(x[2]), e.where(x[3])) for x in w if x[1] == 4 and self.key(x[2])]
@@ -407,6 +435,11 @@ class Model:
         for q, c in seed.items(): imp[q] |= c
         self.imp = {q: c for q, c in imp.items() if q[0][0] == 'p3shared'}
         for q in set(imp) | set(exp): self.slot[q] = [x + ('import',) for x in imp[q]] if imp.get(q) else [x + ('export',) for x in exp[q]]
+        cv = codeview_slots()
+        for k, (n, _) in self.exp_owner.items():
+            for i, x in cv.get(n, {}).items():
+                q = (self.intro(k, i), i)
+                if x[0] != '~' and i < self.vt[k]['n'] and not self.slot.get(q): self.slot[q] = [(x, '', 'codeview')]
         # an import thunk names its slot exactly; an address shared by several exports (/OPT:ICF) leaves candidates, reduced by
         # elimination: a method already placed in another slot of the same lineage cannot name this one
         self.slotname = {}; self.slotamb = {q: list(c) for q, c in self.slot.items() if c}
@@ -436,7 +469,7 @@ def rid(k): return f'{k[0]}:{k[1]:#x}' if k else None
 def rows(M, target, done):
     """-> (class rows, vtable rows, {function key: set of names})"""
     e = M.e; C, V = [], []; fn = collections.defaultdict(set); m = M.m; rel = lambda a: e.where(a)[1] if a else None
-    reg = {c['chain'][-1]: c for c in M.classes if c['chain']}; alias = collections.Counter(c['chain'][-1] for c in M.classes if c['chain'])
+    reg = {c['chain'][-1]: c for c in M.classes if c['chain']}; lv = M.levels() if M.classes else {}; kids = collections.defaultdict(list); [kids[b].append(k) for k, b in M.base.items()]
     for k in sorted(M.vt):
         if k[0] in done: continue
         K = mod(k[0]); b = M.base.get(k); n = M.vt[k]['n']; nm = M.vname.get(k); slots = []; ov = 0
@@ -450,6 +483,7 @@ def rows(M, target, done):
                 cls = nm[0] if nm else '?'; ex = exports_at(K).get(t, [])
                 if ex and sn and f'?{sn[0]}@{cls}{sn[1]}' in ex: row += [f'?{sn[0]}@{cls}{sn[1]}', 'export']
                 elif len(ex) == 1: row += [ex[0], 'export']
+                elif sn and not sn[1]: row += [f'{cls}::{sn[0]}', 'codeview vslot']
                 elif sn: row += [(f'?{sn[0]}@{cls}{sn[1]}' if sn[0][0] != '?' else sn[0] + cls + sn[1]), 'mangled via vtable slot']
                 elif i == 2 and k in M.family: row += [f'??_G{cls}@@UAEPAXI@Z', 'mangled via vtable slot']
                 if ex: row[2:] and row.append(len(ex)) if len(ex) > 1 else None
@@ -482,6 +516,13 @@ def rows(M, target, done):
                 if off and M.vname.get(x): emb[off] = M.vname[x][0]
                 elif off: emb[off] = rid(x)
             rec['embedded'] = [[h(o), c] for o, c in sorted(emb.items())]
+        if k in lv:
+            b0 = max((o + x[0] for o, x in lv[k].items()), default=0); own = {o: x for o, x in lv[k].items() if o >= 0x74}
+            if not r and own:       # size of a class never allocated itself: after its last own store, before the first store of any derived class's own member
+                nx = [min(o for o in lv[c] if o >= b0) for c in kids[k] if c in lv and any(o >= b0 for o in lv[c])]
+                rec['size_range'] = [h(b0), h(min(nx + [reg[c]['size'] for c in kids[k] if c in reg])) if nx or any(c in reg for c in kids[k]) else None]
+            f = lambda n, v: v if n < 4 or v < 0x1000 else (lambda w: f'&{w[0].key}:{w[1]:#x}' if w[0] else '&heap' if HEAP <= v < STACK else hex(v))(e.where(v))
+            rec['ctor_stores'] = [[h(o), n, f(n, v)] for o, (n, v) in sorted(own.items())]
         C.append(rec)
     return C, V, fn
 
@@ -508,7 +549,7 @@ if __name__ == '__main__':
     un = {k: v for k, v in F.items() if len({x[0].split('@')[0] for x in v if x[1] != 'import'}) == 1}
     summary = dict(vtables=dict(collections.Counter(v['vtable'].split(':')[0] for v in V)), named_tables=sum(v['cls'] is not None for v in V),
                    functions_with_slot_name=dict(collections.Counter(k[0] for k in F)), unique_method_name=dict(collections.Counter(k[0] for k in un)),
-                   unique_not_exported=dict(collections.Counter(k[0] for k, v in un.items() if all(x[1] == 'mangled via vtable slot' for x in v))))
+                   unique_not_exported=dict(collections.Counter(k[0] for k, v in un.items() if all(x[1] in ('mangled via vtable slot', 'codeview vslot') for x in v))))
     if BUILD == 'gog': dump(ROOT / 'db/classes.json', C, tool='tools/entities.py', registrations=len(M.classes), registered_tables=sum('order' in c for c in C), rows_total=len(C), duke_base_sha256=mod('duke_base').sha256)
     if BUILD == 'gog': dump(ROOT / 'db/vtables.json', V, tool='tools/entities.py', slot_row='[slot, function rva, name, name source]; only slots that differ from the base table', summary=summary)
     print(json.dumps(summary, indent=1)); print('registrations', len(M.classes), 'errors', [c['name'] for c in M.classes if c['err']], M.reg_err)

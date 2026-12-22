@@ -41,8 +41,7 @@ def known(key):
         if f['kind'] == 'import_thunk':
             s = struct.unpack_from('<I', m.read(r, 6), 2)[0] - m.base
             if s in m.imports: n = m.imports[s][1]; d.setdefault(n if n[0] == '?' else '_' + n, (r, 'import thunk'))
-    p = ROOT / 'config/symbols.json'
-    if p.exists():
+    for p in sorted((ROOT / 'config').glob('symbols*.json')):                         # symbols.json: generators; symbols_<lane>.json: one per writer
         for n, v in json.loads(p.read_text()).get(key, {}).items():
             r = int(v['rva'], 16)
             if n in d and d[n][0] != r: raise SystemExit(f'{key}: binding {n} contradicts {d[n]}')

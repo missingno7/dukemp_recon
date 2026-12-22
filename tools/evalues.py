@@ -66,16 +66,24 @@ def collect(M, cv):
     exp = collections.defaultdict(list)
     for m in e.mods:
         for r, ns in exports_at(m).items(): exp[e.base[m.key] + r] += ns
-    out = []; words = {}
+    out = []; words = {}; seen = set(); rec, _ = evgen.collect(); B = e.base[M.m.key]; lists = []
     for r, ks in own.items():
         L = []; a = r
-        while a and (a == r or a not in own): L.append(a); a = e.r32(a)
+        while a and a not in seen: L.append(a); seen.add(a); a = e.r32(a)      # ancestors were walked first
+        lists.append((ks, L, a))
+    for b in sorted(rec):                                                      # records no list end reaches: attach to the list they continue
+        if B + b not in seen:
+            for ks, L, _ in lists:
+                if e.r32(B + b) in L: L.insert(0, B + b); seen.add(B + b)
+    for ks, L, up in lists:
         eng = next((M.vname[x][0] for x in [ks[0]] + M.anc(ks[0]) if x in M.vname and M.vname[x][0] in cv), None)
         for i, a in enumerate(reversed(L)):
             w = struct.unpack('<23I', e.uc.mem_read(a, 92)); d = dict(zip(F, w)); m, rv = e.where(a); t = d['type']; sz = d['evalue_size']; words[(m.key, rv)] = w
             fam = next((x[4:-4] for x in (n.split('@')[0] for n in exp[d['get']]) if x.startswith('?me_')), 'struct' if t == 0 else None)
             row = dict(cls=(M.vname.get(ks[0]) or [None])[0], owner=rid(ks[0]), order=i, name=e.cstr(d['name']), addr=f'{m.key}:{rv:#x}', et='ET_' + ET[t], accessor=fam,
                        ctype='dstring_t' if fam == 'dstring' else CT.get(t, f'char[{sz}]'), flags=h(d['type_flags']), size=sz, offs=h(d['offs']) if d['offs'] != 0xFFFFFFFF else None)
+            if a in L[:1] and a != roots[ks[0]]: row['unreachable'] = True
+            if i == 0 and up and up != roots.get(M.base.get(ks[0])): row['links_to'] = '{0.key}:{1:#x}'.format(*e.where(up))
             if len(ks) > 1: row['also'] = [rid(x) for x in ks[1:]]
             for n in ('max_table_size', 'offs_flags', 'offs_table_size'):
                 if d[n] != 0xFFFFFFFF: row[n] = h(d[n]) if n != 'max_table_size' else d[n]

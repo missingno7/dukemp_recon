@@ -1,5 +1,6 @@
-#include <math.h>
-#include "p3math.h"
+#define P3_API __declspec(dllexport)
+#define P3_PROVIDER
+#include "p3/p3_math.h"
 
 quat_t &quat_t::operator*=(const quat_t &q)
 {
@@ -25,35 +26,35 @@ quat_t quat_t::operator/(const quat_t &q) const
 quat_t quat_t::operator*(const quat_t &q) const
 {
 	quat_t r;
-	r.x = w * q[0] + x * q[3] - z * q[1] + y * q[2];
-	r.y = w * q[1] + y * q[3] + z * q[0] - x * q[2];
-	r.z = w * q[2] + z * q[3] - y * q[0] + x * q[1];
-	r.w = w * q[3] - x * q[0] - y * q[1] - z * q[2];
+	r[0] = data[3] * q[0] + data[0] * q[3] - data[2] * q[1] + data[1] * q[2];
+	r[1] = data[3] * q[1] + data[1] * q[3] + data[2] * q[0] - data[0] * q[2];
+	r[2] = data[3] * q[2] + data[2] * q[3] - data[1] * q[0] + data[0] * q[1];
+	r[3] = data[3] * q[3] - data[0] * q[0] - data[1] * q[1] - data[2] * q[2];
 	return r;
 }
 
 bool quat_t::operator==(const quat_t &q) const
 {
-	if (q.x == x && q.y == y && q.z == z && q.w == w)
+	if (q[0] == data[0] && q[1] == data[1] && q[2] == data[2] && q[3] == data[3])
 		return true;
 	return false;
 }
 
 inline quat_t &quat_t::operator+=(const quat_t &q)
 {
-	x += q[0];
-	y += q[1];
-	z += q[2];
-	w += q[3];
+	data[0] += q[0];
+	data[1] += q[1];
+	data[2] += q[2];
+	data[3] += q[3];
 	return *this;
 }
 
 inline quat_t &quat_t::operator-=(const quat_t &q)
 {
-	x -= q[0];
-	y -= q[1];
-	z -= q[2];
-	w -= q[3];
+	data[0] -= q[0];
+	data[1] -= q[1];
+	data[2] -= q[2];
+	data[3] -= q[3];
 	return *this;
 }
 
@@ -73,22 +74,21 @@ quat_t quat_t::operator-(const quat_t &q) const
 
 quat_t &quat_t::normalize()
 {
-	float l = sqrtf(x * x + y * y + z * z + w * w);
+	float l = sqrt(data[0] * data[0] + data[1] * data[1] + data[2] * data[2] + data[3] * data[3]);
 	if (l > 0.0f) {
-		l = 1.0f / l;
-		x *= l;
-		y *= l;
-		z *= l;
-		w *= l;
+		data[0] /= l;
+		data[1] /= l;
+		data[2] /= l;
+		data[3] /= l;
 	}
 	return *this;
 }
 
 quat_t &quat_t::invert()
 {
-	x = -x;
-	y = -y;
-	z = -z;
+	data[0] = -data[0];
+	data[1] = -data[1];
+	data[2] = -data[2];
 	return *this;
 }
 
@@ -103,14 +103,12 @@ quat_t quat_t::get_delta(const quat_t &q)
 
 quat_t &quat_t::lmul(const quat_t &a, const quat_t &b)
 {
-	*this = b * a;
-	return *this;
+	return *this = b * a;
 }
 
 quat_t &quat_t::rmul(const quat_t &a, const quat_t &b)
 {
-	*this = a * b;
-	return *this;
+	return *this = a * b;
 }
 
 quat_t &quat_t::rdiv(const quat_t &a, const quat_t &b)
@@ -118,25 +116,24 @@ quat_t &quat_t::rdiv(const quat_t &a, const quat_t &b)
 	quat_t inv;
 	inv = b;
 	inv.invert();
-	*this = a * inv;
-	return *this;
+	return *this = a * inv;
 }
 
 quat_t &quat_t::set(const vec3_t &axis, float angle)
 {
 	float a = DEG2RAD(angle * 0.5f);
 	float s = sinf(a);
-	((vec3_t *)this)->set(axis.x * s, axis.y * s, axis.z * s);
-	w = cosf(a);
+	((vec3_t *)this)->set(axis[0] * s, axis[1] * s, axis[2] * s);
+	data[3] = cosf(a);
 	return *this;
 }
 
 quat_t &quat_t::set_ypr(const vec3_t &ypr)
 {
 	quat_t qy, qp, qr;
-	qy.set(vec3_t(0.0f, 1.0f, 0.0f), ypr.y);
-	qp.set(vec3_t(1.0f, 0.0f, 0.0f), ypr.x);
-	qr.set(vec3_t(0.0f, 0.0f, 1.0f), ypr.z);
+	qy.set(vec3_t(0.0f, 1.0f, 0.0f), ypr[1]);
+	qp.set(vec3_t(1.0f, 0.0f, 0.0f), ypr[0]);
+	qr.set(vec3_t(0.0f, 0.0f, 1.0f), ypr[2]);
 	*this = qr * qp * qy;
 	return *this;
 }
@@ -154,7 +151,7 @@ void quat_t::get_cartes(vec3_t *dir)
 	static vec3_t axis(0.0f, 0.0f, 1.0f);
 	matrix_t m;
 	get_matrix(&m);
-	mult_point_matrix(dir, &axis, &m, 1, sizeof(vec3_t), sizeof(vec3_t));
+	m.mult_point(dir, axis);
 }
 
 vec3_t quat_t::get_ypr()

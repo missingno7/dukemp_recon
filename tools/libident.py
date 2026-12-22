@@ -258,7 +258,7 @@ def main():
         f.write('{"build": "%s", "trees": "%s", "note": "rva hex; whole-section matches incl. fixups; why=unique|unique-after|reference|corroborated",\n"sections": [\n' % (BUILD, VC))
         f.write(',\n'.join(json.dumps({**r, 'rva': hex(r['rva'])}) for _, rows, _, _ in res for r in rows))
         f.write('\n],\n"bindings": {\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps({n: hex(v) for n, v in sorted(b.items(), key=lambda t: t[1])})}' for k, _, _, b in res) + '\n}}\n')
-    (ROOT / 'build/workers/CENSUS/libident_rejected.json').write_text(json.dumps({k: b for k, _, b, _ in res}, indent=1))
+    (ROOT / f'build/workers/CENSUS/libident_rejected_{BUILD}.json').write_text(json.dumps({k: b for k, _, b, _ in res}, indent=1))
     for k, rows, bad, _ in res:
         c = [r for r in rows if r['code']]
         print(f'{k:12} code sections {len(c):5} bytes {sum(r["size"] for r in c):7} data {sum(r["size"] for r in rows if not r["code"]):6} rejected {len(bad)}  libs', dict(__import__("collections").Counter(r['lib'] for r in c)))

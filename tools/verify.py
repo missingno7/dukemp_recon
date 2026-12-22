@@ -25,7 +25,7 @@ def build_all(units):
 
 
 def run():
-    units = json.loads(UNITS.read_text())['units']
+    units = [u for p in sorted((ROOT / 'config').glob('units*.json')) for u in json.loads(p.read_text())['units']]
     objs = build_all(units)
     fns = [f for u, o in zip(units, objs) for f in functions(o, u['module'], u['src'])]
     return units, objs, settle(fns)

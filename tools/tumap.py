@@ -1,11 +1,11 @@
-"""Translation-unit segmentation. Regenerates db/tus.json from db/functions.json.   python -I tools/tumap.py [--score] [module ...]
+"""Translation-unit segmentation. Regenerates db/tus.json from db/functions.json.   python -I tools/tumap.py [-v] [module ...]
 
 LINK lays every section out in object order: .text, .rdata, .data, .bss, .CRT$XCU. Inside one object the own .data/.rdata section comes
 first, then the COMDATs (string literals, float constants, vtables) in order of first use. A COMDAT is kept in the first object that
 uses it. Hence p(d) = lowest function referencing data item d is monotone over d at object granularity, and a text position can be an
 object boundary only if every data section can be split at the same place ("consistent cut"). Evidence that a consistent cut is a
 boundary: static initialiser stubs open the object; own (non-string) data after string literals; a change of class (vtable) spans.
-Object counts of the Rich record bound the result. Ground truth: pmd.dll CodeView module contributions (--score).
+Object counts of the Rich record bound the result. Ground truth: pmd.dll CodeView module contributions.
 """
 import bisect, collections, json, re, sys
 from pathlib import Path
@@ -214,7 +214,7 @@ def main():
         if k == 'pmd': score(s, ch)
     if len(keys) == len(FIRST_PARTY):
         with open(DB / 'tus.json', 'w', newline='\n') as f:
-            f.write('{"build": "' + BUILD + '", "note": "tools/tumap.py: inferred object segments of .text in link order. start_zone = range where the boundary may lie. confidence STRONG | STRONG_ZONE (a boundary is certain by data layout, its exact function is not) | HYPOTHESIS. private_data = first/last/count of data items used by this segment only.",\n"rich_cxx_objects": ' + json.dumps(RICH) + ',\n"tus": [\n')
+            f.write('{"build": "' + BUILD + '", "note": "tools/tumap.py: inferred object segments of .text in link order. confidence rates the START boundary only: a segment may still hold several objects (compare segments per module with rich_cxx_objects). start_zone = range where the boundary may lie. confidence STRONG | STRONG_ZONE (a boundary is certain by data layout, its exact function is not) | HYPOTHESIS. private_data = first/last/count of data items used by this segment only.",\n"rich_cxx_objects": ' + json.dumps(RICH) + ',\n"tus": [\n')
             f.write(',\n'.join(map(json.dumps, rows)) + '\n]}\n')
 
 

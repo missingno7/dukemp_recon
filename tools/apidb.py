@@ -131,6 +131,13 @@ def slots(exp):
             elif i.m in ('ret', 'jmp', 'int3'): reg.clear(); st.clear()
             elif o and o[0][0] == 'r' and i.m not in ('test', 'cmp'):
                 reg.pop(o[0][1], None)
+    # one string stored in two different variables: the second is another variable whose string was miscopied
+    seen = {}; asked = {r['name'] for r in out}
+    for r in out:
+        a = seen.setdefault((r['module'], r['name']), r['slot'])
+        if a != r['slot']:
+            c = [n for n in cexp if n.startswith(r['name'] + '_') and n not in asked]
+            r.update(variable=c[0] if len(c) == 1 else r['name'] + '_2', variable_source='inferred')
     return out
 
 
@@ -523,11 +530,11 @@ def glue(sl):
             if cur is None or a >= cur['end']:
                 q = idx[a]
                 while not (C[q - 1].m in ('ret', 'nop', 'int3') and C[q].a % 16 == 0): q -= 1
-                e = func_extent(mod(k), C[q].a); cur = dict(module=k, rva=C[q].a, end=e[-1].a + e[-1].n, names=[]); out.append(cur)
-            cur['names'].append(r['name'])
+                e = func_extent(mod(k), C[q].a); cur = dict(module=k, rva=C[q].a, end=e[-1].a + e[-1].n, names=[], vars=[]); out.append(cur)
+            cur['names'].append(r['name']); cur['vars'].append(r.get('variable', r['name']))
     ref = {tuple(g['names']): pm.get(g['rva']) for g in out if g['module'] == 'pmd'}
     first = {g['names'][0]: pm.get(g['rva']) for g in out if g['module'] == 'pmd'}
-    return [dict(module=g['module'], rva=hx(g['rva']), size=g['end'] - g['rva'], name=ref.get(tuple(g['names'])) or first.get(g['names'][0]), n=len(g['names']), names=g['names']) for g in out]
+    return [dict(module=g['module'], rva=hx(g['rva']), size=g['end'] - g['rva'], name=ref.get(tuple(g['names'])) or first.get(g['names'][0]), n=len(g['names']), names=g['names'], **({'vars': g['vars']} if g['vars'] != g['names'] else {})) for g in out]
 
 
 def build():

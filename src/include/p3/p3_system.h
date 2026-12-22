@@ -1,0 +1,62 @@
+#ifndef P3_SYSTEM_H
+#define P3_SYSTEM_H
+#include "p3_types.h"
+
+P3_API int bit_count(unsigned int);
+P3_API int bit_size(unsigned int);
+P3_API void p3d_init_cpu_trampoline(unsigned int, bool, bool);
+P3_API void p3d_init_cpu_trampoline_pre();
+P3_API void p3shared_init(void *);
+P3_API void p3shared_shutdown();
+P3_API float v_atof(const char *);
+P3_API int v_atoi(const char *);
+P3_API void v_dos2unix_path(char *);
+P3_API int v_fclose(_iobuf *);
+P3_API bool v_file_append(const char *, const char *);
+P3_API bool v_file_copy(_iobuf *, _iobuf *);
+P3_API bool v_file_copy(const char *, const char *);
+P3_API bool v_filedir(const char *);
+P3_API unsigned int v_filesize(_iobuf *);
+P3_API void v_fnsplit(const char *, char *, char *, char *);
+P3_API void v_fnsplit(const char *, char *, char *);
+P3_API _iobuf *v_fopen(const char *, const char *);
+P3_API int v_fputs(const char *, _iobuf *);
+P3_API unsigned int v_fread(char *, unsigned int, unsigned int, _iobuf *);
+P3_API void v_freefile(void *);
+P3_API unsigned int v_fwrite(const char *, unsigned int, unsigned int, _iobuf *);
+P3_API char *v_get_token(const char *, char *, char);
+P3_API void *v_mempat(void *, const void *, unsigned int, unsigned int);
+P3_API void v_memset32(void *, int, int);
+P3_API void *v_mepcpy4_1(void *, unsigned int, const void *, unsigned int);
+P3_API void *v_mepcpy4_2(void *, unsigned int, const void *, unsigned int);
+P3_API void *v_mepcpy4_3(void *, unsigned int, const void *, unsigned int);
+P3_API void *v_mepcpys(void *, unsigned int, const void *, unsigned int, unsigned int, unsigned int);
+P3_API void *v_mepfill4_1(void *, unsigned int, const void *, unsigned int);
+P3_API bool v_mkdir(const char *);
+P3_API void *v_readfile(const char *, int *);
+P3_API void v_remove(const char *);
+P3_API void v_remove_slash(char *);
+P3_API bool v_removedir(const char *);
+P3_API bool v_rmdir(const char *);
+P3_API char *v_skip_wspace(const char *);
+P3_API int v_snprintf0(char *, unsigned int, const char *, ...);
+P3_API int v_snprintf(char *, unsigned int, const char *, ...);
+P3_API char *v_stpcat(char *, const char *);
+P3_API char *v_stpcpy(char *, const char *);
+P3_API char *v_stpncpy(char *, const char *, unsigned int);
+P3_API void v_strclr(char *);
+P3_API char *v_strdup(const char *);
+P3_API unsigned int v_strhash(const char *);
+P3_API void v_strncpy(char *, const char *, unsigned int);
+P3_API void v_unix2dos_path(char *);
+P3_API int v_vsnprintf(char *, unsigned int, const char *, char *);
+P3_UNPROVEN_FN(get_cpuflag_caps);
+P3_UNPROVEN(memcpy32b);  // function pointer, signature unknown
+P3_UNPROVEN(memset32b);  // function pointer, signature unknown
+extern "C" P3_API void *(__cdecl *mm_memcpy)(void *, const void *, unsigned int);  // codeview
+P3_UNPROVEN(p3d_get_cpu_name);  // function pointer, signature unknown
+P3_UNPROVEN(p3d_get_cpu_speed);  // function pointer, signature unknown
+P3_UNPROVEN(p3d_get_cpu_vendor);  // function pointer, signature unknown
+P3_UNPROVEN(p3d_identify_cpu);  // function pointer, signature unknown
+P3_UNPROVEN(p3d_trig_init_tables);  // function pointer, signature unknown
+#endif

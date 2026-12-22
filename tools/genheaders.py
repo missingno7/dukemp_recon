@@ -1,6 +1,8 @@
 """First-draft headers of the Prism3D API in db/headers/, and their acceptance test.
 
   python -I tools/genheaders.py           write db/headers/*.h from db/api.json, db/api_classes.json, db/pmd_types.h
+  python -I tools/genheaders.py --glue    rebuild the generated *_if_init functions of all DLLs and compare the bytes
+  python -I tools/genheaders.py --negative   the test must reject damaged headers
   python -I tools/genheaders.py --test    compile stub TUs with the pinned VC6 SP5 PP and compare the emitted decorated names
 
 Declarations come from decorated names (PROVEN) and, for the classes in pmd.dll's CodeView, from the complete original definition (PROVEN).
@@ -350,6 +352,26 @@ def test(hook=None):
     return res
 
 
+def glue_source(names, var):
+    """The original glue is one generated assignment per name; the types do not reach the machine code."""
+    return '#include <windows.h>\n' + '\n'.join(f'extern "C" void (*{n})();' for n in dict.fromkeys(var)) + '\nvoid g(void *lib)\n{\n' + \
+        '\n'.join(f'\t{v} = (void (*)())GetProcAddress((HMODULE)lib, "{n}");' for n, v in zip(names, var)) + '\n}\n'
+
+
+def glue(damage=lambda n: n):
+    """Compile every *_if_init function from its name list and compare all bytes, strings, the import and the slot of every relocation."""
+    import cc; tot = collections.Counter(); at = {(r['module'], r.get('variable', r['name'])): int(r['slot'], 16) for r in API['slots']}   # one variable, one slot
+    for g in API['glue']:
+        m = pelib.mod(g['module']); a = int(g['rva'], 16); sec, sy = coff(cc.build(glue_source(damage(g['names']), g.get('vars', g['names'])), ['/O2', '/MD', '/GX', '/Gy']))
+        t = next(s for s in sec if s[0] == '.text' and s[1]); b = bytearray(t[1]); z = g['size']; ok = 0 <= len(b) - z < 16 and set(b[z:]) <= {0x90}; b = b[:z]; o = bytearray(m.read(a, z))   # COMDAT padding is not part of the function
+        for va, si, ty in t[2]:
+            nm, _, s = sy[si][:3]; w = m.u32(a + va) - m.base; b[va:va + 4] = o[va:va + 4] = bytes(4)
+            ok &= m.imports.get(w, '--')[1] == 'GetProcAddress' if nm == '__imp__GetProcAddress@8' else m.cstr(w).encode() == sec[s - 1][1].rstrip(b'\0') if nm.startswith('??_C') else at.get((g['module'], nm[1:])) == w
+        ok &= b == o; tot.update(functions=1, bytes=g['size'], matched=ok, matched_bytes=g['size'] * ok)
+        if not ok and damage(['a', 'b']) == ['a', 'b']: print('  differs', g['module'], g['rva'], g['names'][0])
+    print('glue functions rebuilt from their name lists:', dict(tot))
+
+
 def ifs_names():
     return set(re.findall(r'^P3_IF(?:_UNPROVEN|_CPP)?\((?:.*?, )?(\w+)(?:, \(|\))', '\n'.join(p.read_text() for p in OUT.glob('if_*.h')), re.M))
 
@@ -372,6 +394,7 @@ def pmd_globals():
 
 if __name__ == '__main__':
     if '--negative' in sys.argv: negative(); sys.exit()
+    if '--glue' in sys.argv: glue(); print('control, first two strings of every list swapped (cmd_execute occurs twice, its list is unchanged):'); glue(lambda n: [n[1], n[0], *n[2:]]); print('control, last two strings swapped:'); glue(lambda n: [*n[:-2], n[-1], n[-2]]); sys.exit()
     if '--test' in sys.argv:
         bad = 0
         for k, (a, b, d) in test().items():
