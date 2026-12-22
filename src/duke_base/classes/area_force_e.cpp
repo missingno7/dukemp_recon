@@ -6,7 +6,6 @@
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_glopp_e.h"
 #include "game/game_types.h"
-#include "p3/if_rend.h"
 #include <math.h>
 #include <stddef.h>
 

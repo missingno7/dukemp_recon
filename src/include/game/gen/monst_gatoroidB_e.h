@@ -7,8 +7,8 @@ extern const char *classname_monst_gatoroidB;
 
 class monst_gatoroidB_e : public monst_gatoroid3_e {	// size 0x106c
 public:
-	pin_t field_1000;	// 0x1000
-	char unk_1068[4];
+	pin_t activate;	// 0x1000
+	float drop_health;	// 0x1068, the part of the health after which one spawnscript object is dropped
 	monst_gatoroidB_e();
 	virtual ~monst_gatoroidB_e();
 	virtual const char *get_classname() { return classname_monst_gatoroidB; }

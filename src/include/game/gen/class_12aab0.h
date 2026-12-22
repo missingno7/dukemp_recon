@@ -13,7 +13,7 @@ public:
 	virtual const char *get_default_name();
 	virtual void init();
 	virtual void destroy();
-	virtual const char *vf_103(float *a1);
+	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
 	virtual void set_alpha(float a1);
 	virtual void vf_144();
 	virtual void vf_152();

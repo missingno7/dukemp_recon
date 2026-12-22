@@ -73,7 +73,7 @@ public:
 	virtual void update_local_transforms();
 	virtual void touch(colldesc_t *);
 	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
-	virtual const char *vf_103(float *a1);
+	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
 	virtual void load_model();
 	void sub_2cd0(int a1);
 	void sub_31c0(int a1, const char *a2, int a3);

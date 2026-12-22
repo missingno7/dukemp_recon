@@ -27,11 +27,15 @@ ui_mgr_t *ui_mgr;
 bool no_sound;
 bool edit_ui;
 
-char log_name[128] = "prism3d.log";
-char default_mode[128] = "640x480x16";  // this and the next three: nothing refers to them
-char default_fullscreen_mode[128] = "640x480x16";
-char default_device[128] = "default";
-char default_renderer[128] = "gl";
+// Only the log name is used.
+static struct {
+	char log_name[128];
+	char mode[128];
+	char fullscreen_mode[128];
+	char device[128];
+	char renderer[128];
+} defaults = { "prism3d.log", "640x480x16", "640x480x16", "default", "gl" };
+
 static cvar_t game_var = { "GAME", "", 2, 0, false, true };
 static cvar_t cd_var = { "CD", "", 2, 0, false, true };
 static cvar_t icon_var = { "ICON", "", 2, 0, false, true };
@@ -57,7 +61,7 @@ static void parse_options()
 	if (cdl_param("-editui", 1) > 0)
 		edit_ui = true;
 	if (cdl_param("-log", 1) > 0 && cdl_argc() >= 2)
-		strcpy(log_name, cdl_argv(1));
+		strcpy(defaults.log_name, cdl_argv(1));
 	if (cdl_param("-nosound", 1) > 0)
 		no_sound = true;
 	if (cdl_param("-game", 1) > 0 && cdl_argc() >= 2) {
@@ -188,7 +192,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	if (p)
 		*p = '\0';
 	SetCurrentDirectory(path);
-	log_open(log_name, true);
+	log_open(defaults.log_name, true);
 	message_init();
 	process_mm_init();
 	p3shared_init(GetModuleHandle(0));

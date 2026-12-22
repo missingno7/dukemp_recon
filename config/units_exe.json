@@ -35,5 +35,6 @@
 {"module": "prism3d", "src": "src/prism3d/impulse.cpp", "profile": "exe"},
 {"module": "prism3d", "src": "src/prism3d/input.cpp", "profile": "exe"},
 {"module": "prism3d", "src": "src/prism3d/inp_proc.cpp", "profile": "exe"},
-{"module": "prism3d", "src": "src/prism3d/lcl.cpp", "profile": "exe"}
+{"module": "prism3d", "src": "src/prism3d/lcl.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/rend_cache.cpp", "profile": "exe"}
 ]}

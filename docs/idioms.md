@@ -35,6 +35,11 @@ PROVEN: the spelling matched strictly and the listed alternative, compiled at th
 | `inline void release(T *&p) { if (p) { ...; delete p; } p = 0; }` | differs from the same statements written in place | PROVEN, 0x2a10 |
 | `if (c) p = f(); else p = 0;` followed by `if (p && ...)` | differs from `?:` and from an early return | PROVEN, 0x1f240, 0x212c0, 0x1b070 (`monst_sound_t::set`) |
 | float member read through an inline getter | loaded and compared on the FPU (`fld`, `fcompp`) | STRONG, 0x35120; not confirmed in 0x8cca0 |
+| `inline double get_time() const { return server->loc_time; }` | `get_time() > time` loads both sides (`fld qword; fld dword; fcompp`), the member itself gives `fld; fcomp`; `(float)get_time() + c` also schedules differently from `(float)server->loc_time + c` | PROVEN by component, 0x1b700, 0x1c9d0, 0x1d990, 0x1df20 (the getter itself is inferred; a local `float now` helped as well in 0x1c9d0, 0x1d990) |
+| `vec3_t from, to; from = p; to = from + d;` | differs from `vec3_t to = from + d;`: the initialised form copies through integer registers | PROVEN, 0x1cca0, 0x1cde0, 0x1d2e0 |
+| `bool inside = a >= 15 && a <= 16; if (!inside) {A} else {B}` | A stays first; with the condition in the `if` the compiler moved B in front | PROVEN, 0x1c240 |
+| `if (names[i])` with `char (*names)[64]` | `add` followed by a separate `test eax, eax`; pointer arithmetic on `char *` uses the flags of the `add` | PROVEN, 0x1efe0 |
+| `vec3_t(0.0f, 1.0f, 0.0f) * 600.0f` | folded to three constants in a temporary that is copied once more | PROVEN, 0x1cd20 |
 | order of the first assignments of locals | moves stack slots; order of declaration and names of locals changed nothing | STRONG, 0x7b730 |
 
 ## When a small inline function is called instead of expanded (lane VECTOR)

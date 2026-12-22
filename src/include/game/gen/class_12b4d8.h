@@ -38,7 +38,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void touch(colldesc_t *);
 	virtual void vf_101(int a1, int a2, int a3);
-	virtual const char *vf_103(float *a1);
+	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
 	virtual void vf_104(int a1);
 	virtual void vf_152();
 	virtual void vf_186();

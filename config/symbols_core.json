@@ -231,6 +231,138 @@
   "??0light_s@r_state_t@@QAE@XZ": {
    "rva": "0x16600",
    "evidence": "compiler generated constructor, folded with the other functions that return this; argument of the vector constructor iterator at 0x1e175 in ??0r_device_t"
+  },
+  "?color_alloc@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x218c0",
+   "evidence": "function of the operation table entry at 0x49c78"
+  },
+  "?color_select@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21900",
+   "evidence": "function of the operation table entry at 0x49c90"
+  },
+  "?color_direct@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21990",
+   "evidence": "function of the operation table entry at 0x49cd8"
+  },
+  "?color_wave@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21a20",
+   "evidence": "function of the operation table entry at 0x49cf0"
+  },
+  "?wave@@YAMMHMMMMM@Z": {
+   "rva": "0x21ad0",
+   "evidence": "called at 0x21a57 and by seven more wave operations"
+  },
+  "?coloradd_direct@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21bf0",
+   "evidence": "function of the operation table entry at 0x49d38"
+  },
+  "?colormod_direct@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21c40",
+   "evidence": "function of the operation table entry at 0x49d20"
+  },
+  "?alpha_direct@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21c70",
+   "evidence": "function of the operation table entry at 0x49eb8"
+  },
+  "?alpha_wave@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21d20",
+   "evidence": "function of the operation table entry at 0x49ee8"
+  },
+  "?alphamod_wave@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21dc0",
+   "evidence": "function of the operation table entry at 0x49f00"
+  },
+  "?alpha_iwave@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21e70",
+   "evidence": "function of the operation table entry at 0x49ed0"
+  },
+  "?color_center@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21f20",
+   "evidence": "function of the operation table entry at 0x49de0"
+  },
+  "?light_points@@YA_NPAVireg_t@@PAKPBVvec3_t@@2HW4light_qual_t@@@Z": {
+   "rva": "0x22210",
+   "evidence": "called at 0x21f8d, 0x22085 and 0x22475"
+  },
+  "?color_vertex@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x223f0",
+   "evidence": "function of the operation table entry at 0x49e70"
+  },
+  "?color_expand@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x225b0",
+   "evidence": "function of the operation table entry at 0x49c60"
+  },
+  "?coloradd_wave@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22600",
+   "evidence": "function of the operation table entry at 0x49d50"
+  },
+  "?colormod_wave@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x226d0",
+   "evidence": "function of the operation table entry at 0x49d08"
+  },
+  "?vertex_alloc@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22780",
+   "evidence": "function of the operation table entry at 0x4a008"
+  },
+  "?vertex_select@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x227c0",
+   "evidence": "function of the operation table entry at 0x4a020"
+  },
+  "?normal_alloc@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22830",
+   "evidence": "function of the operation table entry at 0x4a038"
+  },
+  "?normal_select@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22870",
+   "evidence": "function of the operation table entry at 0x4a050"
+  },
+  "?uv_alloc@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x228e0",
+   "evidence": "function of the operation table entry at 0x49f18"
+  },
+  "?uv_select@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22930",
+   "evidence": "function of the operation table entry at 0x49f30"
+  },
+  "?uvmod_turb@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x229b0",
+   "evidence": "function of the operation table entry at 0x49f78"
+  },
+  "?uvmod_matrix@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22a70",
+   "evidence": "function of the operation table entry at 0x49ff0"
+  },
+  "?uv_environment@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22ad0",
+   "evidence": "function of the operation table entry at 0x49f48"
+  },
+  "?uv_environment_hw@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22c80",
+   "evidence": "function of the operation table entry at 0x49f60"
+  },
+  "?uvmod_transform@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22ce0",
+   "evidence": "function of the operation table entry at 0x49fd8"
+  },
+  "?r_stream_alloc@@YAPAUr_stream_t@@XZ": {
+   "rva": "0x22ee0",
+   "evidence": "called at 0x218c1, 0x22781, 0x22831 and 0x228ed"
+  },
+  "?r_stream_free_all@@YAXXZ": {
+   "rva": "0x22f10",
+   "evidence": "called at 0x1f192 and 0x1f28c in render_bucket"
+  },
+  "?r_op_find@@YAPAUr_op_t@@PBD0H@Z": {
+   "rva": "0x22f40",
+   "evidence": "called at 0x1f8cd and at every branch of 0x1f860"
+  },
+  "?op_add@@YAXPAUr_op_t@@@Z": {
+   "rva": "0x22f20",
+   "evidence": "called 41 times from r_ops_init, 0x22fb5 first"
+  },
+  "??0vec3_t@@QAE@MMM@Z": {
+   "rva": "0x15490",
+   "evidence": "same code as set, folded; called at 0x22e5f for the argument of rotate"
   }
  }
 }

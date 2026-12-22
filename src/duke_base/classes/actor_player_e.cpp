@@ -957,14 +957,14 @@ void actor_player_e::block(object_e *a1, object_e *a2)
 	}
 }
 
-void actor_player_e::sub_7acb0(float a1, float a2, float a3, int a4)
+void actor_player_e::sub_7acb0(vec3_t a1, int a2)
 {
-	if (mass.position_velocity[1] > 0.0f && a2 > 0.0f)
-		a2 = 0.0f;
-	field_e4c.set(a1, a2, a3);
+	if (mass.position_velocity[1] > 0.0f && a1[1] > 0.0f)
+		a1[1] = 0.0f;
+	field_e4c = a1;
 	field_e4c[1] = field_e4c[1] < 0.0f ? 0.0f : field_e4c[1];
 	field_e4c.normalize();
-	field_e4c.mul((float)a4);
+	field_e4c.mul((float)a2);
 	if (field_e4c[1] > 0.0f)
 		field_e58 = 2;
 	else

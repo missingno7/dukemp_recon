@@ -34,7 +34,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
-	virtual const char *vf_103(float *a1);
+	virtual const char *vf_103(float *) { return "scripts/particles/damage_metal.sc"; }
 	virtual void vf_106(unsigned char a1);
 	virtual void vf_143(int a1);	// slot 143
 	virtual void vf_144();	// slot 144

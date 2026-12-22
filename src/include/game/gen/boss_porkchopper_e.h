@@ -28,7 +28,7 @@ public:
 	virtual void touch(colldesc_t *);
 	virtual vec3_t vf_100();
 	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
-	virtual const char *vf_103(float *a1);
+	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
 	virtual void load_model();
 	virtual void vf_131(int a1);	// slot 131
 	void sub_db90(int a1, char *a2);

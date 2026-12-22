@@ -59,6 +59,7 @@ P3_IF(void, srv_kill, (entity_proc_t *, entity_t *));
 P3_IF(entity_t *, srv_spawn_script, (entity_proc_t *, const char *, const char *));
 P3_IF(entity_t *, srv_spawn_entity, (entity_proc_t *, const char *, const char *));
 P3_IF(void, srv_replicate, (entity_proc_t *, entity_t *));
+P3_IF(entity_t *, srv_spawn_script_ex, (entity_proc_t *, const char *, const char *, ent_role_t, ent_role_t));
 
 P3_IF(cvar_t *, cvar_get, (const char *));
 P3_IF(void, cmd_execute, (const char *));

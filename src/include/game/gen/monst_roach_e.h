@@ -19,7 +19,7 @@ public:
 	virtual void c_handler();
 	virtual void init();
 	virtual void destroy();
-	virtual const char *vf_103(float *a1);
+	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
 	virtual void vf_144();
 	virtual void vf_192(bool a1, bool a2, int a3, int a4);
 	virtual const char *vf_204();

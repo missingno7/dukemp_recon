@@ -210,7 +210,7 @@ public:
 	void sub_7a2d0(bool a1);
 	void sub_7a300(bool a1);
 	void sub_7a840();
-	void sub_7acb0(float a1, float a2, float a3, int a4);
+	void sub_7acb0(vec3_t a1, int a2);
 	void sub_7adf0(vec3_t a1);
 	float sub_7b310();
 	bool sub_7b350();

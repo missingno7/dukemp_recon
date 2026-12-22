@@ -32,7 +32,7 @@ public:
 	virtual void pre_draw();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual const char *vf_103(float *a1);
+	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
 	virtual void load_model();
 	void sub_18d0();
 	static evalue_def_t evd_rotation, evd_final_track;

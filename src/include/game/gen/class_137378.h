@@ -51,7 +51,7 @@ public:
 	virtual void vf_136(vec3_t *a1);	// slot 136
 	virtual int vf_137(int a1, int a2);	// slot 137
 	virtual int vf_138(int a1);	// slot 138
-	virtual const char *vf_139();	// slot 139
+	virtual const char *vf_139() { return "scripts/particles/decal_shadow.sc"; }	// slot 139
 	virtual void vf_140();	// slot 140
 	virtual void vf_141();	// slot 141
 	virtual void vf_142();	// slot 142

@@ -1,5 +1,5 @@
 [
-{"at": "duke_base:0xc7630", "old": "?sub_c7630@class_c7630@@QAE_NXZ", "new": "?sub_c7630@particle_system_t@@QAE_NXZ", "why": "class identified: called with sub_c6470 on the same object"},
+{"at": "duke_base:0xc7630", "old": "?sub_c7630@class_c7630@@QAE_NXZ", "new": "?active@particle_system_t@@QAE_NXZ", "why": "class identified: called with sub_c6470 on the same object; then the descriptive name instead of the address, both ours"},
 {"at": "duke_base:0x5760", "old": "?vf_102@boss_mechnukem_head_e@@UAEXHMHHH@Z", "new": "?vf_102@boss_mechnukem_head_e@@UAEXHMABVvec3_t@@PAVobject_e@@PAVentity_t@@@Z", "why": "argument types from the callers and the body"},
 {"at": "duke_base:0x258c0", "old": "?vf_190@class_127ab0@@UAEXH@Z", "new": "?vf_190@class_127ab0@@UAEXPBUmonst_alert_t@@@Z", "why": "argument types from the callers and the body"},
 {"at": "duke_base:0x1e120", "old": "?vf_191@class_1284e8@@UAEXHMHHH@Z", "new": "?vf_191@class_1284e8@@UAEXHMABVvec3_t@@HPAVentity_t@@@Z", "why": "argument types from the callers and the body"},
@@ -34,6 +34,6 @@
 {"at": "gl:0x1fa0", "old": "?gl_set_sync@@YA_NPAUcvar_def_t@@PBD@Z", "new": "?gl_set_sync@@YA_NPAVcvar_t@@PBD@Z", "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"},
 {"at": "gl:0x5140", "old": "?get_value@cvar_def_t@@QAEPBDXZ", "new": "?get_value@cvar_t@@QAEPBDXZ", "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"},
 {"at": "duke_base:0xc6a60", "old": "?sub_c6a60@particle_system_t@@QAEXXZ", "new": "?move_particles@particle_system_t@@QAEXXZ", "why": "the class is identified; descriptive name instead of the address, both ours"},
-{"at": "duke_base:0xc7630", "old": "?sub_c7630@particle_system_t@@QAE_NXZ", "new": "?active@particle_system_t@@QAE_NXZ", "why": "the class is identified; descriptive name instead of the address, both ours"},
-{"at": "duke_base:0xc76a0", "old": "?sub_c76a0@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z", "new": "?copy_mesh@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z", "why": "the class is identified; descriptive name instead of the address, both ours"}
+{"at": "duke_base:0xc76a0", "old": "?sub_c76a0@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z", "new": "?copy_mesh@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z", "why": "the class is identified; descriptive name instead of the address, both ours"},
+{"at": "duke_base:0x7acb0", "old": "?sub_7acb0@actor_player_e@@QAEXMMMH@Z", "new": "?sub_7acb0@actor_player_e@@QAEXVvec3_t@@H@Z", "why": "the caller 0x1c7c0 builds a vector in the argument area (sub esp, 12; mov eax, esp)"}
 ]

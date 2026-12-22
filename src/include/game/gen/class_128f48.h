@@ -29,7 +29,7 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual const char *vf_103(float *a1);
+	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
 	virtual void vf_107(double a1, unsigned char a2);
 	virtual void vf_151();
 	virtual void vf_152();

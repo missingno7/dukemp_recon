@@ -8,7 +8,8 @@ extern const char *classname_actor_debris;
 
 class actor_debris_e : public actor_mover_e {	// size 0xfb4
 public:
-	char unk_b1c[208];
+	pin_t activate;	// 0xb1c
+	char unk_b84[104];
 	bool start_active;	// 0xbec
 	int amount_min;	// 0xbf0
 	int amount_max;	// 0xbf4
@@ -21,7 +22,9 @@ public:
 	float field_c0c;	// 0xc0c
 	float field_c10;	// 0xc10
 	bool use_gravity;	// 0xc14
-	char unk_c15[107];
+	char unk_c15[11];
+	int field_c20;	// 0xc20
+	char unk_c24[92];
 	particle_system_t particles;	// 0xc80
 	int type;	// 0xf48
 	char unk_f4c[1];

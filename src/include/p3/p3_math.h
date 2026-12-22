@@ -207,11 +207,11 @@ public:
     P3_API void transpose();
     void create_inverse(const matrix_t &);
     P3_API void rotate(const vec3_t &);
-    void rotate(float, float, float);
+    void rotate(float x, float y, float z) { rotate(vec3_t(x, y, z)); }
     P3_API void translate(const vec3_t &);
-    void translate(float, float, float);
+    void translate(float x, float y, float z) { translate(vec3_t(x, y, z)); }
     P3_API void scale(const vec3_t &);
-    void scale(float, float, float);
+    void scale(float x, float y, float z) { scale(vec3_t(x, y, z)); }
     P3_API void rtranslate(const vec3_t &);
     P3_API void rscale(const vec3_t &);
     P3_API void inv_rotate(const vec3_t &);

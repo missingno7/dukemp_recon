@@ -18,7 +18,7 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual const vec3_t &get_world_pos();
 	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
-	virtual const char *vf_103(float *a1);
+	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
 };
 
 #endif

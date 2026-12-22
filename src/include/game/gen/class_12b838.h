@@ -80,7 +80,7 @@ public:
 	snd_element_t *hyper_sound;	// 0xc94
 	snd_element_t *vapor_sound;	// 0xc98
 	snd_element_t *swipe_sound;	// 0xc9c
-	char *spawnscript;	// 0xca0
+	char (*spawnscript)[64];	// 0xca0
 	int spawnscript_count;	// 0xca4
 	vec3_t field_ca8;	// 0xca8
 	vec3_t knock_back;	// 0xcb4
@@ -121,7 +121,7 @@ public:
 	virtual void vf_96();
 	virtual vec3_t vf_100();
 	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
-	virtual const char *vf_103(float *a1);
+	virtual const char *vf_103(float *) { return "scripts/particles/damage_blood.sc"; }
 	virtual void vf_106(unsigned char a1);
 	virtual void vf_107(double a1, unsigned char a2);
 	virtual void load_model();
@@ -129,7 +129,7 @@ public:
 	virtual void set_alpha(float a1);
 	virtual void vf_143();	// slot 143
 	virtual void vf_144();	// slot 144
-	virtual bool vf_145();	// slot 145
+	virtual bool vf_145() { return health > 0.0f; }	// slot 145
 	virtual bool vf_146();	// slot 146
 	virtual void vf_147();	// slot 147
 	virtual void vf_148();	// slot 148
@@ -198,6 +198,7 @@ public:
 	virtual void vf_211();	// slot 211
 	virtual void vf_212();	// slot 212
 	virtual void vf_213();	// slot 213
+	double get_time() const { return server->loc_time; }	// existence and name inferred: 0x1b700
 	void sub_2ea30(float time, bool set);
 	void sub_305b0();
 	bool sub_30690(const vec3_t &position);

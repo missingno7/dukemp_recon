@@ -233,6 +233,7 @@ public:
     unsigned int get_length() const { return text_buf(text)->length; }
     const char *get_text() const { return text; }
     dstring_t &operator=(const char *s) { set(s); return *this; }
+    dstring_t &operator=(const dstring_t &s) { set(s.text, s.get_length()); return *this; }  // body from the inlined copy in duke_base 0xca7c0
     P3_API dstring_t(const char *);
     P3_API dstring_t(const char *, unsigned int);
     P3_API dstring_t();

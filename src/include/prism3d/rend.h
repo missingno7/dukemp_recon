@@ -4,6 +4,7 @@
 // has them; the others are inferred from the bodies.
 #include "prism3d/prism3d.h"
 #include "p3/p3_render.h"
+#define IF_REND_H  // this file declares the same functions with better types
 
 #ifndef P3_BOOL8
 #define P3_BOOL8

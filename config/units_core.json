@@ -370,6 +370,14 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/r_ops.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/random.cpp",
    "profile": "dll",
    "flags": [
