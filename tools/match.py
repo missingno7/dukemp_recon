@@ -1,0 +1,184 @@
+"""Strict function comparator: compiled COFF object vs oracle module.
+
+  python -I tools/match.py MODULE FILE.cpp [-f NAME-SUBSTRING] [-v] [--profile P]     try a candidate (diagnostic, fresh compile)
+
+A function is identified by its decorated name: export, pmd debug symbol, or config/symbols.json. States:
+  STRICT            every byte of the COMDAT (own padding included) equal, relocation sites equal, every target proven
+  RELOC_NORMALIZED  bytes equal, but the listed targets have no independent proof yet
+  MISMATCH / UNPLACED
+Proven target: import slot or export of that exact name; debug symbol; registered binding (config/symbols.json with evidence);
+literal or float constant whose content equals the oracle; a function that itself matches at that address (fixed point over
+the build); a data symbol to which two or more different functions assign the same address, one address per symbol and one symbol per address.
+"""
+import functools, json, re, struct, sys
+from collections import defaultdict
+from dataclasses import dataclass, field
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pelib import mod, ROOT
+from coff import Obj
+import cc
+
+PROFILES = {'dll': ['-O2', '-G6', '-MD', '-W3'], 'exe': ['-O2', '-G6', '-MT', '-W3']}
+DIR32, DIR32NB, REL32 = 6, 7, 0x14
+CONTENT = re.compile(r'^(\?\?_C@|__real@|\$SG|_?\$T)')
+
+
+@functools.lru_cache(None)
+def known(key):
+    """decorated name -> (rva, evidence)"""
+    m = mod(key); d = {}
+    p = ROOT / 'db/pmd_symbols.json'
+    if key == 'pmd' and p.exists():
+        for s in json.loads(p.read_text())['symbols']: d.setdefault(s['name'], (int(s['rva'], 16), 'codeview'))
+    for _, r, n in m.exports:
+        if n: d[n if n[0] == '?' else '_' + n] = (r, 'export')
+    for r, (dll, n) in m.imports.items(): d['__imp_' + (n if n[0] in '?_' and n[0] == '?' else '_' + n)] = (r, 'import')
+    p = ROOT / 'config/symbols.json'
+    if p.exists():
+        for n, v in json.loads(p.read_text()).get(key, {}).items():
+            r = int(v['rva'], 16)
+            if n in d and d[n][0] != r: raise SystemExit(f'{key}: binding {n} contradicts {d[n]}')
+            d[n] = (r, 'binding: ' + v['evidence'])
+    return d
+
+
+@dataclass
+class Fn:
+    module: str; name: str; data: bytes; relocs: list; unit: str = ''
+    rva: int = None; state: str = 'UNPLACED'; why: str = ''; implied: dict = field(default_factory=dict)  # symbol -> rva
+
+
+def functions(obj, module, unit=''):
+    """One Fn per function symbol; a /Gy COMDAT is one function. Labels and jump tables stay inside the extent."""
+    for s in obj.sections:
+        if not s.name.startswith('.text'): continue
+        heads = sorted((y for y in obj.symbols.values() if y.section == s.index and y.type == 0x20), key=lambda y: y.value)
+        for i, y in enumerate(heads):
+            end = heads[i + 1].value if i + 1 < len(heads) else len(s.data)
+            rel = [(q.off - y.value, obj.symbols[q.sym], q.type) for q in s.relocs if y.value <= q.off < end]
+            f = Fn(module, y.name, s.data[y.value:end], rel, unit); f.obj, f.sec, f.start = obj, s.index, y.value; yield f
+
+
+def content(obj, y):
+    """Initialised bytes of a literal/constant symbol, up to the next symbol."""
+    s = obj.sections[y.section - 1]
+    nxt = min([z.value for z in obj.symbols.values() if z.section == y.section and z.value > y.value] + [len(s.data)])
+    return s.data[y.value:nxt], [q for q in s.relocs if y.value <= q.off < nxt]
+
+
+def compare(f, names):
+    m = mod(f.module)
+    if f.rva is None: f.state = 'UNPLACED'; return f
+    a, b = bytearray(f.data), bytearray(m.read(f.rva, len(f.data)))
+    f.implied, bad = {}, []
+    for off, y, t in f.relocs:
+        add, = struct.unpack_from('<I', a, off); got, = struct.unpack_from('<I', b, off)
+        if t == DIR32: tgt = got - add - m.base
+        elif t == REL32: tgt = got + f.rva + off + 4 - add
+        else: bad.append(f'reloc type {t}'); continue
+        tgt &= 0xffffffff
+        a[off:off + 4] = b[off:off + 4] = b'\0' * 4
+        if y.section == f.sec and y.type != 0x20:                                  # label / jump table in this function
+            if tgt != f.rva + y.value - f.start: bad.append(f'+{off:#x} {y.name}: local target {tgt:#x}')
+        elif y.name == f.name:
+            if tgt != f.rva: bad.append(f'+{off:#x} self reference {tgt:#x}')
+        elif CONTENT.match(y.name) and y.section > 0:
+            want, rel = content(f.obj, y)
+            if rel or m.section_of(tgt) not in ('.rdata', '.data') or m.read(tgt, len(want)) != want: bad.append(f'+{off:#x} {y.name}: content differs at {tgt:#x}')
+        elif y.name in names:
+            if names[y.name][0] != tgt: bad.append(f'+{off:#x} {y.name}: target {tgt:#x} != {names[y.name][0]:#x}')
+        elif f.implied.setdefault(y.name, tgt) != tgt: bad.append(f'+{off:#x} {y.name}: two addresses')
+    if m.relocs and {f.rva + o for o, _, t in f.relocs if t == DIR32} != set(m.relocs_in(f.rva, f.rva + len(a))): bad.append('relocation sites differ')
+    if a != b: bad.insert(0, f'{sum(x != y for x, y in zip(a, b))} of {len(a)} bytes differ')
+    f.state = 'MISMATCH' if bad else ('RELOC_NORMALIZED' if f.implied else 'STRICT')
+    f.why = '; '.join(bad[:4]); f.diff = (bytes(a), bytes(b)); return f
+
+
+def extent_ok(f):
+    """The oracle's own function boundary (census) must equal the candidate's, so a prefix or an over-long extent cannot pass."""
+    e = extents(f.module).get(f.rva)
+    if e is None: return False if extents(f.module) else None
+    pad = len(f.data) - e
+    return 0 <= pad < 16 and set(f.data[e:]) <= {0x90, 0xCC}
+
+
+@functools.lru_cache(None)
+def extents(key):
+    p = ROOT / 'db/extents.json'
+    return {int(r, 16): n for r, n in json.loads(p.read_text()).get(key, {}).items()} if p.exists() else {}
+
+
+def settle(fns, exclude=()):
+    """Compare everything and close proofs over the whole build. Mutates fns."""
+    per = defaultdict(list)
+    for f in fns: per[f.module].append(f)
+    for key, fs in per.items():
+        names = {n: v for n, v in known(key).items() if n not in exclude}
+        for f in fs:
+            f.rva = names[f.name][0] if f.name in names else None
+            compare(f, names)
+        pending = [f for f in fs if f.state == 'UNPLACED']                         # place helpers through matching callers
+        for _ in range(4):
+            guess = {n: r for f in fs if f.state in ('STRICT', 'RELOC_NORMALIZED') for n, r in f.implied.items()}
+            new = [f for f in pending if f.rva is None and f.name in guess]
+            for f in new: f.rva = guess[f.name]; compare(f, names)
+            if not new: break
+        for f in fs:
+            if f.state in ('STRICT', 'RELOC_NORMALIZED') and extent_ok(f) is False: f.state, f.why = 'MISMATCH', 'extent differs from the census'
+        use = defaultdict(lambda: defaultdict(set)); own = {}
+        for f in fs:
+            if f.state in ('STRICT', 'RELOC_NORMALIZED'):
+                own[f.name] = f.rva
+                for n, r in f.implied.items(): use[n][r].add(f.name)
+        rev = defaultdict(set)
+        for n, d in use.items():
+            for r in d: rev[r].add(n)
+        for n, v in names.items(): rev[v[0]].add(n)
+        ok = set()
+        for n, d in use.items():
+            r = next(iter(d))
+            data = mod(key).section_of(r) != '.text'
+            if len(d) == 1 and (own.get(n) == r or data and len(d[r]) >= 2 and rev[r] == {n}): ok.add(n)
+        alive = {f.name for f in fs if f.state in ('STRICT', 'RELOC_NORMALIZED')}
+        for f in fs:
+            clash = [n for n in f.implied if f.state != 'MISMATCH' and len(use[n]) > 1]
+            if clash: f.state, f.why = 'MISMATCH', f'{clash[0]}: other functions use another address'
+            elif f.state == 'RELOC_NORMALIZED':
+                open_ = [n for n in f.implied if n not in ok]
+                if open_: f.why = 'unproven: ' + ', '.join(f'{n}@{f.implied[n]:#x}' for n in open_)
+                else: f.state = 'STRICT'
+    return fns
+
+
+def show(f):
+    from odis import MD
+    import difflib
+    (a, b) = f.diff; m = mod(f.module); rel = {o: y.name for o, y, _ in f.relocs}
+    def lines(d, r=None):
+        out = []
+        for i in MD.disasm(d, 0):
+            n = [rel[o] for o in range(i.address, i.address + i.size) if o in rel] if r else []
+            t = re.sub(r'0x[0-9a-f]+', lambda x: x[0], i.op_str)
+            out.append((f'{i.mnemonic} {t}', f"{i.address:04x} {i.mnemonic} {i.op_str}{'  ; ' + n[0] if n else ''}"))
+        return out
+    A, B = lines(b), lines(a, True)
+    for tag, i, j, k, l in difflib.SequenceMatcher(None, [x[0] for x in A], [x[0] for x in B], False).get_opcodes():
+        for q in range(max(j - i, l - k)):
+            x = A[i + q][1] if i + q < j else ''; y = B[k + q][1] if k + q < l else ''
+            print(f"  {x:<52.52}{' ' if tag == 'equal' else '|'} {y}")
+
+
+def main(a):
+    key, src = a[0], Path(a[1]); prof = a[a.index('--profile') + 1] if '--profile' in a else ('exe' if key == 'prism3d' else 'dll')
+    fl = PROFILES[prof] + [x for x in a[2:] if x[:1] == '-' and len(x) > 2 and x[1] != '-']
+    try: o = Obj(cc.build(src, fl))
+    except cc.CompileError as e: raise SystemExit(str(e))
+    fs = settle(list(functions(o, key))); sub = a[a.index('-f') + 1] if '-f' in a else ''
+    for f in fs:
+        if sub in f.name and (f.state != 'UNPLACED' or sub):
+            print(f"{f.state:<17}{f.rva if f.rva is None else hex(f.rva)} {len(f.data):5} {f.name}  {f.why}")
+            if '-v' in a and f.state == 'MISMATCH': show(f)
+
+
+if __name__ == '__main__': main(sys.argv[1:])

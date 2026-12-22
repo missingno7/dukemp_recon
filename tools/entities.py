@@ -1,0 +1,416 @@
+"""Class registry, constructor chains and virtual tables recovered from the pinned binaries.
+
+  python -I tools/entities.py          -> db/classes.json, db/vtables.json (one record per line)
+
+Method. The modules are laid out in a CPU emulator (unicorn) at private bases with their relocations applied and imports
+bound to each other; CRT/kernel/engine-interface imports are python stubs, so no original program is ever run natively.
+1. static initialisers (_initterm table) are called one by one; every .data write is attributed to its initialiser;
+2. DLL_register is called; the engine functions it obtains with GetProcAddress are logging stubs, so every registration
+   (script_register, cmd_register_command, cvar_register_variable, mm_register_loader ...) is captured with arguments;
+3. each registered factory is called; vptr stores into the new object give the class chain base-first;
+4. every function that stores a vptr is also called with a scratch `this`, which gives chains for unregistered classes.
+"""
+import bisect, collections, json, re, struct, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pelib import mod, ROOT, FIRST_PARTY
+from unicorn import *
+from unicorn.x86_const import *
+from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+cs = Cs(CS_ARCH_X86, CS_MODE_32)
+HEAP, STACK, STUB, TIB, END = 0x50000000, 0x60000000, 0x70000000, 0x7F000000, 0x70FFFFF0
+BASES = {'duke_base': 0x10000000, 'p3shared': 0x20000000, 'pmd': 0x30000000, 'prism3d': 0x400000}
+ORPHAN = 0x34000000   # base for any other module under test
+h = lambda v: None if v is None else hex(v)
+
+
+# ---------------------------------------------------------------- static part
+def is_ptr_cell(m, rva, rel):
+    v = m.u32(rva) - m.base
+    return m.in_text(v) and (rva in rel if rel is not None else True)
+
+
+def func_starts(m, _c={}):
+    """Call targets, text addresses taken as data/immediates, exports. Approximate function starts, enough for attribution."""
+    if m.key in _c: return _c[m.key]
+    a, b = m.text; t = m.read(a, b - a); s = {r for _, r, n in m.exports if m.in_text(r)} | {m.entry}
+    for x in re.finditer(rb'\xe8', t):
+        if x.start() + 5 <= len(t):
+            v = a + x.start() + 5 + struct.unpack_from('<i', t, x.start() + 1)[0]
+            if m.in_text(v) and v % 16 == 0: s.add(v)
+    for r in m.relocs:
+        v = m.u32(r) - m.base
+        if m.in_text(v) and v % 16 == 0: s.add(v)
+    # functions nobody calls directly: aligned address after ret/jmp/padding in a linear sweep from the previous certain start
+    seed = sorted(s) + [b]
+    for p, q in zip(seed, seed[1:]):
+        prev = ''
+        for ad, sz, mn, op in cs.disasm_lite(t[p - a:q - a], p):
+            if ad % 16 == 0 and prev in ('ret', 'jmp', 'int3', 'nop') and mn not in ('nop', 'int3') and t[ad - a - 1] in (0x90, 0xCC, 0xC3) + tuple(range(256)) * (prev in ('ret', 'jmp')): s.add(ad)
+            prev = mn
+    _c[m.key] = sorted(s); return _c[m.key]
+
+
+def func_of(m, rva):
+    s = func_starts(m); i = bisect.bisect_right(s, rva) - 1
+    return s[i] if i >= 0 else None
+
+
+VSTORE = re.compile(rb'(?:\xc7[\x00-\x03\x06\x07]|\xc7[\x40-\x43\x45-\x47].|\xc7[\x80-\x83\x85-\x87]....|\xc7\x04\x24|\xc7\x44\x24.|\xc7\x84\x24....)$', re.S)
+
+
+def vtables(m, use_relocs=True, _c={}):
+    """{rva: dict(n=slots, stores=[rva of the storing instruction's immediate])}: tables of code pointers in .rdata whose
+    address is written to memory as an immediate (`mov [reg+d], imm32`)."""
+    k = (m.key, use_relocs)
+    if k in _c: return _c[k]
+    rel = set(m.relocs) if use_relocs and m.relocs else None
+    a, b = m.text; t = m.read(a, b - a); ra, rs, _ = m.sections['.rdata']
+    cells = [r - a for r in m.relocs_in(a, b)] if rel is not None else \
+        [x.start() + i for i in range(1) for x in re.finditer(rb'(?=[\x00-\xff]{4})', t, re.S)
+         if ra <= struct.unpack_from('<I', t, x.start())[0] - m.base < ra + rs]
+    st = collections.defaultdict(list); other = collections.defaultdict(list)
+    for o in cells:
+        v = struct.unpack_from('<I', t, o)[0] - m.base
+        if not (ra <= v < ra + rs and v % 4 == 0 and is_ptr_cell(m, v, rel)): continue
+        (st if VSTORE.search(t[max(0, o - 7):o]) else other)[v].append(a + o)
+    starts = sorted(set(st) | set(other)); out = {}
+    for i, v in enumerate(starts):
+        if v not in st: continue
+        e = starts[i + 1] if i + 1 < len(starts) else ra + rs; p = v
+        while p < e and is_ptr_cell(m, p, rel): p += 4
+        out[v] = dict(n=(p - v) // 4, stores=st[v])
+    _c[k] = out; return out
+
+
+def resolve(m, rva):
+    """Slot target -> (kind, name): follows `jmp [IAT]` thunks."""
+    c = m.read(rva, 6)
+    if c[:2] == b'\xff\x25':
+        i = m.imports.get(struct.unpack_from('<I', c, 2)[0] - m.base)
+        if i: return i
+    return None
+
+
+def exports_at(m, _c={}):
+    if m.key not in _c:
+        d = collections.defaultdict(list)
+        for _, r, n in m.exports:
+            if n: d[r].append(n)
+        _c[m.key] = d
+    return _c[m.key]
+
+
+# ---------------------------------------------------------------- emulator
+class Emu:
+    def __init__(self, keys=('p3shared', 'pmd', 'duke_base')):
+        self.uc = uc = Uc(UC_ARCH_X86, UC_MODE_32)
+        self.mods = [mod(k) for k in keys]; self.base = {k: BASES.get(k, ORPHAN) for k in keys}
+        self.stub = {}; self.names = {}; self.calls = []; self.writes = None; self.trace = None; self.notes = collections.Counter()
+        uc.mem_map(HEAP, 0x4000000); uc.mem_map(STACK, 0x200000); uc.mem_map(STUB, 0x1000000); uc.mem_map(TIB, 0x1000)
+        self.heap = HEAP + 0x1000; self.blocks = {}
+        for m in self.mods:
+            b = self.base[m.key]; img = bytearray(m.img); d = b - m.base
+            for r in m.relocs: struct.pack_into('<I', img, r, (struct.unpack_from('<I', img, r)[0] + d) & 0xFFFFFFFF)
+            uc.mem_map(b, (m.size + 0xFFFF) & ~0xFFFF); uc.mem_write(b, bytes(img))
+        exp = {m.path.name.lower(): (self.base[m.key], {n: r for _, r, n in m.exports}) for m in self.mods}
+        for m in self.mods:
+            for iat, (dll, n) in m.imports.items():
+                e = exp.get(dll)
+                self.w32(self.base[m.key] + iat, e[0] + e[1][n] if e and n in e[1] else self.stubaddr(n))
+        uc.mem_write(TIB, struct.pack('<IIII', 0xFFFFFFFF, STACK + 0x200000, STACK, 0) + b'\0' * 8 + struct.pack('<I', TIB))
+        uc.reg_write(UC_X86_REG_FS_BASE, TIB)
+        uc.hook_add(UC_HOOK_CODE, self._stub, begin=STUB, end=STUB + 0xFFFFFF)
+        uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, self._unmapped)
+        uc.hook_add(UC_HOOK_MEM_FETCH_UNMAPPED, self._fetch)
+        uc.hook_add(UC_HOOK_MEM_WRITE, self._write)
+        uc.hook_add(UC_HOOK_BLOCK, self._block)
+
+    # memory
+    def r32(self, a): return struct.unpack('<I', self.uc.mem_read(a, 4))[0]
+    def w32(self, a, v): self.uc.mem_write(a, struct.pack('<I', v & 0xFFFFFFFF))
+    def cstr(self, a, n=256):
+        if not a: return None
+        try: b = bytes(self.uc.mem_read(a, n))
+        except UcError:
+            try: b = bytes(self.uc.mem_read(a, 0x1000 - a % 0x1000))
+            except UcError: return None
+        return b.split(b'\0')[0].decode('latin1')
+    def where(self, a):
+        for m in self.mods:
+            b = self.base[m.key]
+            if b <= a < b + m.size: return m, a - b
+        return None, None
+    def alloc(self, n, fill=0xCD):
+        a = self.heap; self.heap += (n + 0x4F) & ~15; self.blocks[a] = n
+        self.uc.mem_write(a, bytes([fill]) * min(n, 0x100000)); return a
+
+    ASM = {'_ftol': '83ec08dd0c24585ac3', 'floor': 'dd442404c3', 'ceil': 'dd442404c3', 'atof': 'd9eec3', 'strtod': 'd9eec3', '_copysign': 'dd442404c3'}
+    POP = {'GetProcAddress': 8, 'DisableThreadLibraryCalls': 4, 'GetDriveTypeA': 4, 'GetLogicalDriveStringsA': 8, 'GetVolumeInformationA': 32,
+           'EnterCriticalSection': 4, 'LeaveCriticalSection': 4, 'InitializeCriticalSection': 4, 'DeleteCriticalSection': 4}
+    def stubaddr(self, n):
+        if n not in self.stub:
+            a = STUB + 0x100 + 16 * len(self.stub); self.stub[n] = a; self.names[a] = n
+            self.uc.mem_write(a, bytes.fromhex(self.ASM.get(n, 'c3')))
+        return self.stub[n]
+    def args(self, n=8):
+        sp = self.uc.reg_read(UC_X86_REG_ESP); return struct.unpack(f'<{n}I', self.uc.mem_read(sp + 4, 4 * n))
+    def _stub(self, uc, a, size, _):
+        n = self.names.get(a)
+        if n is None: return
+        g = self.args(); ret = self.r32(uc.reg_read(UC_X86_REG_ESP)); v = 0
+        if n == 'GetProcAddress': v = self.stubaddr(self.cstr(g[1]) or '?')
+        elif n in ('mem_sys_alloc', 'malloc', '??2@YAPAXI@Z'): v = self.alloc(g[0])
+        elif n in ('mem_sys_realloc', 'realloc'):
+            v = self.alloc(g[1])
+            if g[0]: uc.mem_write(v, bytes(uc.mem_read(g[0], min(g[1], self.blocks.get(g[0], 0)))))
+        elif n in ('_onexit', '__dllonexit'): v = g[0]
+        elif n == '_initterm': v = 0
+        elif n in ('memcpy', 'memmove'): uc.mem_write(g[0], bytes(uc.mem_read(g[1], g[2]))); v = g[0]
+        elif n in ('_stricmp', '_strcmpi'): x, y = self.cstr(g[0]) or '', self.cstr(g[1]) or ''; v = (x.lower() > y.lower()) - (x.lower() < y.lower())
+        elif n == 'strncmp': x, y = (self.cstr(g[0]) or '')[:g[2]], (self.cstr(g[1]) or '')[:g[2]]; v = (x > y) - (x < y)
+        elif n == 'strchr':
+            x = self.cstr(g[0]) or ''; i = x.find(chr(g[1] & 255)) ; v = g[0] + i if i >= 0 else 0
+        elif n == 'sys_library': v = self.alloc(0x200, 0)      # dll process object
+        if n not in ('mem_sys_alloc', 'malloc', 'memcpy', 'memmove'): self.calls.append((n, g, ret))
+        if n == 'sprintf': uc.mem_write(g[0], (self.cstr(g[1]) or '').encode('latin1') + b'\0')
+        if n in self.ASM: return
+        uc.reg_write(UC_X86_REG_EAX, v & 0xFFFFFFFF)
+        if n in self.POP:
+            sp = uc.reg_read(UC_X86_REG_ESP); uc.reg_write(UC_X86_REG_ESP, sp + 4 + self.POP[n]); uc.reg_write(UC_X86_REG_EIP, ret)
+    def _unmapped(self, uc, acc, a, size, v, _):
+        self.notes['unmapped data'] += 1
+        try: uc.mem_map(a & ~0xFFF, 0x2000)
+        except UcError:
+            try: uc.mem_map(a & ~0xFFF, 0x1000)
+            except UcError: return False
+        self.extra = getattr(self, 'extra', []); self.extra.append(a & ~0xFFF); return True
+    def _fetch(self, uc, acc, a, size, v, _):
+        sp = uc.reg_read(UC_X86_REG_ESP); self.notes[f'call to unbound {a:#x} from {self.r32(sp):#x}'] += 1
+        p = a & ~0xFFF; self.extra = getattr(self, 'extra', [])
+        try: uc.mem_map(p, 0x1000); self.extra.append(p)
+        except UcError: pass
+        try: uc.mem_write(a, b'\xc3' * min(16, p + 0x1000 - a)); uc.reg_write(UC_X86_REG_EAX, 0); return True
+        except UcError: return False
+    def _write(self, uc, acc, a, size, v, _):
+        if self.writes is not None: self.writes.append((a, size, v & ((1 << 8 * size) - 1), uc.reg_read(UC_X86_REG_EIP)))
+    def _block(self, uc, a, size, _):
+        if self.trace is None: return
+        if a in self.fstart():
+            sp = uc.reg_read(UC_X86_REG_ESP)
+            while self.trace_stack and self.trace_stack[-1][1] <= sp: self.trace_stack.pop()
+            self.trace_stack.append((a, sp)); self.trace.append((len(self.trace_stack), a, uc.reg_read(UC_X86_REG_ECX), len(self.writes or ())))
+    def fstart(self):
+        if not hasattr(self, '_fs'): self._fs = {self.base[m.key] + r for m in self.mods for r in func_starts(m)}
+        return self._fs
+
+    def call(self, a, args=(), ecx=0, limit=3000000, writes=False, trace=False):
+        """cdecl/thiscall call at absolute address; returns (eax, error|None)"""
+        uc = self.uc; sp = STACK + 0x1F0000 - 4 * len(args) - 4
+        self.w32(sp, END); [self.w32(sp + 4 + 4 * i, v) for i, v in enumerate(args)]
+        self.w32(TIB, 0xFFFFFFFF); uc.reg_write(UC_X86_REG_FPCW, 0x27F); uc.reg_write(UC_X86_REG_FPTAG, 0xFFFF); uc.reg_write(UC_X86_REG_FPSW, 0)
+        for r in (UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP): uc.reg_write(r, 0)
+        uc.reg_write(UC_X86_REG_ESP, sp); uc.reg_write(UC_X86_REG_ECX, ecx)
+        self.writes = [] if writes or trace else None; self.trace = [] if trace else None; self.trace_stack = []; self.calls = []
+        try: uc.emu_start(a, END, count=limit); err = None if uc.reg_read(UC_X86_REG_EIP) == END else 'limit'
+        except UcError as e: err = f'{e} at {uc.reg_read(UC_X86_REG_EIP):#x}'
+        for p in getattr(self, 'extra', []): 
+            for q in (p, p + 0x1000):
+                try: uc.mem_unmap(q, 0x1000)
+                except UcError: pass
+        self.extra = []; return uc.reg_read(UC_X86_REG_EAX), err
+
+
+def init_table(m):
+    """C++ static initialiser table: args of `_initterm(first, last)` in the CRT startup (two consecutive push imm32 + call)."""
+    best = []
+    t = m.read(m.text[0], m.text[1] - m.text[0])
+    for x in re.finditer(rb'\x68(....)\x68(....).{0,12}?\xe8', t, re.S):
+        e, s = (struct.unpack('<I', g)[0] - m.base for g in x.groups())
+        if m.section_of(s) == '.data' and m.section_of(e) == '.data' and 0 < e - s < 0x4000 and (e - s) % 4 == 0:
+            f = [m.u32(p) for p in range(s, e, 4)]
+            if all(v == 0 or m.in_text(v - m.base) for v in f): best.append((s, [v - m.base for v in f if v]))
+    return best
+
+
+def boot(keys=('p3shared', 'pmd', 'duke_base'), target='duke_base'):
+    """Emulator with all static initialisers run. Returns (emu, init log [(init rva, [(rva,size,value)], calls, err)])."""
+    e = Emu(keys); log = []
+    for m in e.mods:
+        for s, fs in init_table(m):
+            for f in fs:
+                r = e.call(e.base[m.key] + f, writes=True)
+                if m.key == target: log.append((f, [(a - e.base[target], n, v) for a, n, v, pc in e.writes if e.where(a)[0] is m], e.calls, r[1]))
+        if m.key == 'p3shared':   # binds the engine interface pointers and selects the C++ math routines
+            D = {n: r for _, r, n in m.exports}; x = e.alloc(0x200, 0)
+            e.shared_err = [e.call(e.base[m.key] + D['DLL_register'], [x])[1], e.call(e.base[m.key] + D['?p3d_init_cpu_trampoline@@YAXI_N0@Z'], [0, 0, 0])[1]]
+    return e, log
+
+
+
+# ---------------------------------------------------------------- class model
+def split_name(n):
+    """'?init@entity_t@@UAEXXZ' -> ('init', 'entity_t', '@@UAEXXZ'); ctor/dtor -> ('??0', cls, tail)"""
+    x = re.match(r'(\?\?_?[0-9A-Z])([A-Za-z]\w*)(@@.*)$', n) or re.match(r'\?(\w+)@(\w+)(@@.*)$', n)
+    return x.groups() if x else None
+
+
+class Model:
+    """Everything keyed by (module, vtable rva)."""
+    def __init__(self):
+        self.e, self.init = boot(); e = self.e; m = self.m = mod('duke_base'); self.B = e.base['duke_base']
+        D = {n: r for _, r, n in m.exports}
+        self.reg_err = [e.call(self.B + D['DLL_register'], [e.alloc(0x200, 0)], limit=50000000)[1]]; self.reg = e.calls
+        self.reg_err.append(e.call(self.B + D['DLL_game_init'], [e.alloc(0x200, 0)], limit=50000000)[1]); self.reg += e.calls
+        self.iface = {}                      # duke global -> engine function name (GetProcAddress results)
+        for r in range(m.sections['.data'][0], sum(m.sections['.data'][:2]) - 3, 4):
+            v = e.r32(self.B + r)
+            if STUB < v < STUB + 0xFFFFFF: self.iface[r] = e.names.get(v)
+        self.vt = {(k, v): t for k in ('p3shared', 'duke_base', 'pmd') for v, t in vtables(mod(k)).items()}
+        self.chain = {}; self.edge_ev = collections.defaultdict(collections.Counter); self.owner = {}; self.getter = {}
+        self.classes = self.factories(); self.scratch(); self.names()
+
+    def key(self, a):
+        m, r = self.e.where(a); return (m.key, r) if m and (m.key, r) in self.vt else None
+
+    def observe(self, a, args=(), obj=None, size=0x4000):
+        """Call `a` (thiscall on a scratch object, or a factory that allocates it); returns dict(obj, size, vptrs, frames, err)."""
+        e = self.e; h0 = e.heap; ob = obj
+        if ob: size0 = size
+        r, err = e.call(a, args, ecx=ob or 0, trace=True, limit=400000)
+        if not ob: ob = r; size0 = e.blocks.get(r)
+        w = [x for x in e.writes if ob and ob <= x[0] < ob + (size0 or 0)]
+        v = [(x[0] - ob, self.key(x[2]), e.where(x[3])) for x in w if x[1] == 4 and self.key(x[2])]
+        fr = [(d, t, c - ob) for d, t, c, _ in e.trace if ob and 0 <= c - ob < (size0 or 0)]
+        return dict(obj=ob, size=size0, vptrs=v, frames=fr, err=err, writes=w)
+
+    def add_chain(self, vp, how):
+        c = [k for o, k, _ in vp if o == 0]; c = [k for i, k in enumerate(c) if i == 0 or c[i - 1] != k]
+        for a, b in zip(c, c[1:]): self.edge_ev[(b, a)][how] += 1
+        return c
+
+    def factories(self):
+        e = self.e; out = []
+        for n, g, ret in self.reg:
+            if n != 'script_register': continue
+            name, cat, a3, a4, wrap, dele, fac = g[:7]; o = self.observe(fac)
+            c = self.add_chain(o['vptrs'], 'ctor'); top = c[-1] if c else None
+            ctor = next((t for d, t, off in o['frames'] if off == 0), None)
+            rec = dict(name=e.cstr(name), category=e.cstr(cat), order=len(out), flag3=a3, flag4=a4, spawn=wrap, deleter=dele, factory=fac,
+                       registered_by=ret, size=o['size'], ctor=ctor, chain=c, err=o['err'], frames=o['frames'], writes=o['writes'], obj=o['obj'], vptrs=o['vptrs'])
+            if top: self.owner.setdefault(top, []).append(rec)
+            out.append(rec)
+        return out
+
+    def ident(self, k):
+        """slot0/slot1 of a table in the entity family -> (evalue root addr, classname string, getter rva)"""
+        m, v = k; M = mod(m); B = self.e.base[m]; r = []
+        for s in (0, 1):
+            t = M.u32(v + 4 * s) - M.base; c = M.read(t, 7); i = resolve(M, t)
+            if i:
+                q = mod('p3shared'); t = next((x for _, x, n in q.exports if n == i[1]), None); c = q.read(t, 7) if t else b''; BB = self.e.base['p3shared']; qb = q.base
+            else: BB, qb = B, M.base
+            a = None
+            if c[:1] == b'\xb8' and c[5:6] == b'\xc3': a = struct.unpack_from('<I', c, 1)[0] - qb + BB
+            elif c[:1] == b'\xa1' and c[5:6] == b'\xc3': a = self.e.r32(struct.unpack_from('<I', c, 1)[0] - qb + BB)
+            r.append((a, i[1] if i else None, t))
+        return r
+
+    def scratch(self):
+        """Chains from every function that stores a vptr (constructors ascend, destructors descend) and from exported constructors."""
+        e = self.e; self.fn_vp = {}
+        for (k, v), t in list(self.vt.items()):
+            for st in t['stores']:
+                f = func_of(mod(k), st)
+                if (k, f) in self.fn_vp: continue
+                ob = e.alloc(0x3000, 0); o = self.observe(e.base[k] + f, [0, 0, 0, 0], ob, 0x3000)
+                self.fn_vp[(k, f)] = o
+        self.exp_owner = {}
+        P = mod('p3shared')
+        for _, r, n in P.exports:
+            s = split_name(n)
+            if s and s[0] in ('??0', '??1') and P.in_text(r):
+                ob = e.alloc(0x3000, 0); o = self.observe(e.base['p3shared'] + r, [0, 0, 0, 0], ob, 0x3000)
+                c = [k for off, k, _ in o['vptrs'] if off == 0]
+                if not c: continue
+                if s[0] == '??0': self.add_chain(o['vptrs'], 'ctor'); self.exp_owner[c[-1]] = (s[1], n)
+                else: self.exp_owner.setdefault(c[0], (s[1], n))
+        # local constructors/destructors: direction told by the scalar deleting destructor / slot identity
+        kids = {b for b, a in self.edge_ev}
+        for (k, f), o in self.fn_vp.items():
+            c = [x for off, x, _ in o['vptrs'] if off == 0]; c = [x for i, x in enumerate(c) if i == 0 or c[i - 1] != x]
+            if len(c) < 2: continue
+            up = sum((b, a) in self.edge_ev for a, b in zip(c, c[1:])); dn = sum((a, b) in self.edge_ev for a, b in zip(c, c[1:]))
+            n = [self.vt[x]['n'] for x in c]
+            if up > dn or (up == dn and n[-1] > n[0]) : [self.edge_ev[(b, a)].update(['ctor-local']) for a, b in zip(c, c[1:])]
+            elif dn > up or n[-1] < n[0]: [self.edge_ev[(a, b)].update(['dtor-local']) for a, b in zip(c, c[1:])]
+        self.base = {}
+        for (b, a), ev in self.edge_ev.items():
+            self.base.setdefault(b, collections.Counter())[a] += sum(ev.values())
+        self.conflicts = {b: c for b, c in self.base.items() if len(c) > 1}
+        self.base = {b: c.most_common(1)[0][0] for b, c in self.base.items()}
+
+    def anc(self, k):
+        s = []
+        while k in self.base and self.base[k] not in s: k = self.base[k]; s.append(k)
+        return s
+
+    def intro(self, k, i):
+        """top-most ancestor-or-self whose table already has slot i"""
+        t = k
+        for a in self.anc(k):
+            if self.vt[a]['n'] > i: t = a
+            else: break
+        return t
+
+    def names(self):
+        self.vname = {}
+        fam = {k for k in self.vt if any(self.exp_owner.get(a, ('',))[0] == 'entity_base_t' for a in [k] + self.anc(k))}; self.family = fam
+        seen = collections.Counter()
+        for k in self.vt:
+            if k in self.exp_owner: self.vname[k] = (self.exp_owner[k][0], 'mangled')
+            elif k in fam:
+                s = self.ident(k)[1]; b = self.base.get(k); cn = self.e.cstr(s[0]) if s[0] else None
+                own = not (b and self.ident(b)[1][2] == s[2])      # a class without its own getter inherits its parent's
+                if k in self.owner and not (cn and own): self.vname[k] = (self.owner[k][0]['name'], 'registration')
+                elif cn and own: self.vname[k] = (cn, 'string')
+        # slot names
+        self.slot = collections.defaultdict(collections.Counter)
+        for k in self.vt:
+            M = mod(k[0])
+            for i in range(self.vt[k]['n']):
+                t = M.u32(k[1] + 4 * i) - M.base; r = resolve(M, t)
+                if r and r[1] != '_purecall':
+                    s = split_name(r[1])
+                    if s: self.slot[(self.intro(k, i), i)][(s[0], s[2], 'import')] += 1000
+                elif k[0] == 'p3shared':
+                    an = {self.exp_owner[a][0] for a in [k] + self.anc(k) if a in self.exp_owner}
+                    for n in exports_at(M).get(t, []):
+                        s = split_name(n)
+                        if s and s[1] in an and s[2][2:3] == 'U': self.slot[(self.intro(k, i), i)][(s[0], s[2], 'export')] += 1
+        self.slotname = {}; self.slotamb = {}
+        for q, c in self.slot.items():
+            t = c.most_common(); b = [x for x in t if x[0][2] == 'import'] or t
+            u = {x[0][:2] for x in b}
+            if len(u) == 1 or b[0][1] > b[1][1]: self.slotname[q] = b[0][0]
+            if len(u) > 1: self.slotamb[q] = b
+
+    def slotinfo(self, k, i):
+        """-> (target rva, import name|None, slot method (method, tail)|None, inherited?)"""
+        M = mod(k[0]); t = M.u32(k[1] + 4 * i) - M.base; r = resolve(M, t); b = self.base.get(k); inh = False
+        if b and self.vt[b]['n'] > i:
+            N = mod(b[0]); u = N.u32(b[1] + 4 * i) - N.base; q = resolve(N, u)
+            if b[0] == k[0]: inh = u == t
+            if not inh and r:
+                inh = (q and q[1] == r[1]) or (b[0] == 'p3shared' and r[1] in exports_at(N).get(u, []))
+        return t, r[1] if r else None, self.slotname.get((self.intro(k, i), i)), bool(inh)
+
+
+if __name__ == '__main__':
+    M = Model()
+    print(M.reg_err, len(M.classes), collections.Counter(c['err'] for c in M.classes), 'nochain', [c['name'] for c in M.classes if not c['chain']])
+    print('vt', len(M.vt), 'family', len(M.family), 'named', len(M.vname), collections.Counter(v[1] for v in M.vname.values()), 'conflicts', len(M.conflicts))
+    print('exp_owner', len(M.exp_owner), {k[1]: v[0] for k, v in M.exp_owner.items()})
+    print('slots', len(M.slotname), len(M.slotamb), list(M.slotamb.items())[:10])
+    print('unnamed family', [(k, M.vname.get(M.base.get(k))) for k in M.family if k not in M.vname][:60])
+    for b, c in list(M.conflicts.items())[:10]: print(b, M.vname.get(b), {str(a): (M.vname.get(a), dict(M.edge_ev[(b, a)])) for a in c})
