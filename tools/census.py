@@ -477,7 +477,7 @@ class Census:
                 if FILL.fullmatch(m.img, p + r0.start(), p + r0.end()): fill[r0.start():r0.end()] = b'\1' * len(r0[0])
             for x, v in enumerate(marks):
                 q = p + x; bt = m.img[q]
-                if cat in ('library', 'library_residual') : k = cat if v in (1, 0) else 'library_table'
+                if cat.startswith('library'): k = cat if v in (1, 0) else cat if cat == 'library_unproven' else 'library_table'
                 else: k = cat if v == 1 else 'pad_inside' if v == 0 and fill[x] else 'jump_table' if v == 2 else 'switch_index' if v == 3 else 'pad_inside' if bt in (0x90, 0xcc) else 'unreached_in_function'
                 c[q - s.lo] = k
         x = 0

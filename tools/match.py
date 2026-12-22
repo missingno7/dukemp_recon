@@ -152,11 +152,24 @@ def sole_user(f, tgt):
     return bool(r) and mod(f.module).section_of(tgt) == '.data' and all(any(a <= x < b for a, b in own) for x in r)
 
 
+@functools.lru_cache(None)
+def jumps(key):
+    """target -> starts of the census initialisers that are a single jmp or start with a call/jmp to it"""
+    m = mod(key); d = defaultdict(list)
+    for r, f in census()[key].items():
+        if f['kind'] == 'static_init':
+            b = m.read(r, f['size'])
+            for i in range(0, f['size'] - 4):
+                if b[i] in (0xE8, 0xE9): d[(r + i + 5 + struct.unpack_from('<i', b, i + 1)[0]) & 0xffffffff].append(r)
+    return d
+
+
 def place_init(f, names, guess):
     """Compiler-named initialisers (_$E1...) carry no name in the original: take the one census initialiser that references what this one references."""
     c = None; m = mod(f.module)
     for off, y, t in f.relocs:
         n = f.scoped(y); r = names[n][0] if n in names else guess.get(n)
+        if t == REL32 and r is not None: c = (c if c is not None else set(jumps(f.module).get(r, []))) & set(jumps(f.module).get(r, []))
         if t != DIR32 or r is None or n.startswith('__imp_'): continue
         s = {x - off for x in referers(f.module).get((r + struct.unpack_from('<I', f.data, off)[0]) & 0xffffffff, [])}
         c = s if c is None else c & s
@@ -203,6 +216,7 @@ def settle(fns, exclude=()):
         pending = [f for f in fs if f.state == 'UNPLACED']                         # place helpers through matching callers
         for _ in range(8):
             guess = {n: r for f in fs if f.state in ('STRICT', 'RELOC_NORMALIZED') for n, r in {**f.hints, **f.implied}.items()}
+            guess.update({f.name: f.rva for f in fs if f.state in ('STRICT', 'RELOC_NORMALIZED') and '|_$E' in f.name})   # bodies already placed by their references
             for f in pending:
                 if f.rva is None and '|_$E' in f.name and f.name not in guess: place_init(f, names, guess)
             new = [f for f in pending if f.rva is None and f.name in guess]
