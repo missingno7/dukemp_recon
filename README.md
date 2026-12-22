@@ -18,17 +18,17 @@ played from this source yet.
 |---|---|---:|---:|
 | Game code (duke_base.dll) | `██░░░░░░░░░░░░░░░░░░░░░░░░░░░░` 9.8% | 1,506 / 8,697 | 112,831 / 1,141,844 |
 | Shared engine library (p3shared.dll) | `█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` 4.7% | 50 / 1,605 | 9,202 / 194,346 |
-| Engine and main program (prism3d.exe) | `░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` 0.0% | 1 / 1,279 | 80 / 145,774 |
+| Engine and main program (prism3d.exe) | `█████░░░░░░░░░░░░░░░░░░░░░░░░░` 18.3% | 429 / 1,279 | 26,754 / 145,774 |
 | OpenGL renderer (gl.dll) | `████░░░░░░░░░░░░░░░░░░░░░░░░░░` 13.6% | 9 / 67 | 3,242 / 23,785 |
 | Direct3D 8 renderer (dx8.dll) | `████░░░░░░░░░░░░░░░░░░░░░░░░░░` 14.1% | 9 / 135 | 3,242 / 22,888 |
 | Model code (pmd.dll, psm.dll, skmod.dll) | `████████░░░░░░░░░░░░░░░░░░░░░░` 27.5% | 109 / 314 | 17,649 / 64,006 |
 | Image, sound and other loaders (loaders.dll) | `███░░░░░░░░░░░░░░░░░░░░░░░░░░░` 12.9% | 8 / 74 | 3,136 / 24,131 |
 | Sound, input and client (ds8.dll, input.dll, client.dll) | `█████████░░░░░░░░░░░░░░░░░░░░░` 30.8% | 25 / 166 | 8,461 / 27,412 |
-| **Total** | `██░░░░░░░░░░░░░░░░░░░░░░░░░░░░` 9.6% | 1,717 / 12,337 | 157,843 / 1,644,186 |
+| **Total** | `███░░░░░░░░░░░░░░░░░░░░░░░░░░░` 11.2% | 2,145 / 12,337 | 184,517 / 1,644,186 |
 
 Of this, 1,589 functions (144,496 bytes) come from source that our tools generate: the property tables of the game classes and the functions that connect the modules. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.
 
-776 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
+1,076 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
 
 <!-- progress:end -->
 
