@@ -292,6 +292,7 @@ def census():
     return d
 
 
+@functools.lru_cache(None)
 def extents(key, first_party=False):
     """rva -> size without filler (tools/census.py, which never sees a candidate)."""
     return {r: f['size'] for r, f in census()[key].items() if not (first_party and f.get('lib'))}

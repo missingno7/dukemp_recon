@@ -4,12 +4,12 @@
   python -I tools/verify.py --accept   additionally record new STRICT functions (integrator only)
   python -I tools/verify.py --report   coverage table
 """
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cc, negctl
+import cc
 from coff import Obj
 from match import PROFILES, functions, settle, extents
 from pelib import ROOT, FIRST_PARTY, verify_oracles
@@ -21,7 +21,7 @@ def build_all(units):
     def one(u):
         try: return Obj(cc.build(ROOT / u['src'], PROFILES[u.get('profile', 'dll')] + u.get('flags', [])))
         except cc.CompileError as e: raise SystemExit(f"{u['src']}: {e}")
-    with ThreadPoolExecutor(12) as ex: return list(ex.map(one, units))
+    with ThreadPoolExecutor(max(4, (os.cpu_count() or 8) * 5 // 8)) as ex: return list(ex.map(one, units))
 
 
 def run():
@@ -68,9 +68,9 @@ def overlaps(best):
 
 def main(a):
     print('oracles verified:', verify_oracles()); cc.check_pins()
-    atk = subprocess.Popen([sys.executable, '-I', str(ROOT / 'tools/attacks.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)   # in parallel with the build
-    ok = negctl.run(); units, objs, fns = run(); best = rows(fns)
-    print(atk.communicate()[0].rstrip()); ok &= atk.returncode == 0
+    side = [subprocess.Popen([sys.executable, '-I', str(ROOT / 'tools' / t)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for t in ('negctl.py', 'attacks.py')]   # in parallel with the build
+    ok = True; units, objs, fns = run(); best = rows(fns)
+    for p in side: print(p.communicate()[0].rstrip()); ok &= p.returncode == 0
     if overlaps(best): print('OVERLAP', overlaps(best)); ok = False
     acc = json.loads(ACC.read_text()) if ACC.exists() else {}
     have = {f'{k}:{r:#x}': f for (k, r), f in best.items() if f.state == 'STRICT'}
