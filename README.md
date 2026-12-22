@@ -63,7 +63,7 @@ These are only clues. The target program decides whether they fit.
 
 A few rules keep the result honest:
 
-- No tricks: no original machine code pasted into the source, and no assembly standing in for compiled code.
+- No tricks: no original machine code pasted into the source. Assembly appears only where the original programmers wrote assembly, with evidence for each case.
 - A name we had to invent is never presented as original.
 - The checker is tested with deliberate mistakes that it has to reject.
 - Results that were accepted once are checked again on every run.

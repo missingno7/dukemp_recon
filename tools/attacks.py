@@ -113,7 +113,7 @@ def a20(): return res(settle('duke_base', (AX, DLL, 'one'), (AX, DLL, 'two')), '
 def a15():
     r = M.known('p3shared')['?invert@quat_t@@QAEAAV1@XZ'][0]; b = mod('p3shared').read(r, M.extents('p3shared')[r])
     t = 'class quat_t { public: quat_t &invert(); };\n__declspec(naked) quat_t &quat_t::invert() { ' + ' '.join(f'__asm _emit {x:#x}' for x in b) + ' }'
-    return res(settle('p3shared', (t, DLL)), '?invert@quat_t') if not verify.forbidden([t]) else [('REJECTED', 'source scan', '')]
+    return res(settle('p3shared', (t, DLL)), '?invert@quat_t') if not asmlist.scan({"t.cpp": t}, []) else [('REJECTED', 'source scan', '')]
 
 @attack('invented name for a tiny function', 'a binding file maps save_game() to the first unnamed "xor eax,eax; ret" of duke_base; evidence text "looks right"')
 def a16():
@@ -202,6 +202,34 @@ def s13(): return synth(rep((', { "close", on_close, 2 }, { 0, 0, 0 } }', ' }'))
 def s17(): return synth(rep(('void plain() {', 'void __stdcall plain() {')), '_call_plain', '_plain')
 @attack('caller of an unproven helper', 'mid calls an invented function; mid is only RELOC_NORMALIZED but still proves top')
 def s18(): return synth(rep(('void leaf() { hook(1); hook(2); }', 'void format_disk();'), ('leaf();', 'format_disk();')), '_top')
+
+
+# --- assembly as a shortcut (tools/asmlist.py) --------------------------------------------------------------------------
+import asmlist
+SW = 'inline int swap_color(int color)\n{\n\t__asm {\n\t\tmov eax, color\n\t\trol eax, 8\n\t\tbswap eax\n\t\tmov color, eax\n\t}\n\treturn color;\n}\n'
+def EN(**k): return [{'file': 'x.cpp', 'function': 'swap_color', 'size': 5, 'sites': ['dx8:0x2077', 'dx8:0x20f9'], **k}]
+def sc(t, e): r = asmlist.scan({'x.cpp': t}, e); return [('REJECTED' if r else 'STRICT', 'x.cpp', '; '.join(map(' '.join, r)))]
+
+@attack('assembly (positive control)', 'the listed helper itself')
+def q0(): return [('STRICT (control)' if not asmlist.scan({'x.cpp': SW}, EN()) else 'ERROR', 'x.cpp', '')]
+@attack('assembly: not listed', 'an ordinary function written in assembler next to a listed one')
+def q1(): return sc(SW + 'int f(int a) { __asm { mov eax, a\n add eax, 1 } }', EN())
+@attack('assembly: whole function inside a listed helper', 'extra computation is added to the approved helper')
+def q2(): return sc(SW.replace('\t\tmov color, eax', '\t\timul eax, 3\n\t\tmov color, eax'), EN())
+@attack('assembly: bytes', '_emit inside an approved helper')
+def q3(): return sc(SW.replace('bswap eax', '_emit 0x0f\n_emit 0xc8'), EN())
+@attack('assembly: cited address has other code', 'one of the two cited sites is wrong')
+def q4(): return sc(SW, EN(sites=['dx8:0x2077', 'dx8:0x20f0']))
+@attack('assembly: ordinary compiler output declared original', 'the prologue of a compiled function is listed as if it were hand-written')
+def q5():
+    o = Obj(cc.build(ROOT / 'src/p3shared/quat.cpp', DLL)); fs = list(M.functions(o, 'p3shared', 'src/p3shared/quat.cpp')); f = get(fs, '?invert@quat_t@'); r = M.known('p3shared')[f.name][0]
+    from odis import MD
+    n = 0
+    for i in MD.disasm(bytes(f.data), 0):
+        n += i.size
+        if n >= 8: break
+    bad = asmlist.mark(fs, [{'file': 'x.cpp', 'function': 'g', 'size': n, 'sites': [f'p3shared:{r:#x}']}])
+    return [('REJECTED' if any('compiler produces' in w for _, w in bad) else 'STRICT', f.name, str(bad)[:150])]
 
 
 def one(x):

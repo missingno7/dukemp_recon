@@ -12,6 +12,7 @@
 #include "p3/p3_math.h"
 #include "p3/p3_system.h"
 #include "p3/if_message.h"
+#include "p3/p3_asm.h"
 
 #undef gl_read
 
@@ -197,12 +198,6 @@ bool gl_set_wireframe(cvar_def_t *cvar, const char *value)
 	return true;
 }
 
-// Original: inline assembler (STRONG: fistp to a pushed word and pop eax, which this compiler does not generate). Plain C++ here, so the
-// functions that use it do not match.
-inline int round_int(float value)
-{
-	return (int)floor(value + 0.5f);
-}
 
 bool gl_set_gamma(cvar_def_t *cvar, const char *value)
 {

@@ -13,6 +13,7 @@
 #include "p3/p3_math.h"
 #include "p3/p3_system.h"
 #include "p3/if_message.h"
+#include "p3/p3_asm.h"
 
 struct hw_context_t {  // size 8 or more
 	HINSTANCE instance;      // 0x0
@@ -273,12 +274,6 @@ bool dx8_set_wireframe(cvar_def_t *cvar, const char *value)
 	return true;
 }
 
-// Original: inline assembler (STRONG: fistp to a pushed word and pop eax, which this compiler does not generate). Plain C++ here, so the
-// functions that use it do not match.
-inline int round_int(float value)
-{
-	return (int)floor(value + 0.5f);
-}
 
 
 bool dx8_set_gamma(cvar_def_t *cvar, const char *value)
@@ -298,11 +293,16 @@ bool dx8_set_gamma(cvar_def_t *cvar, const char *value)
 	return true;
 }
 
-// Swaps red and blue. Original: inline assembler (STRONG: rol and bswap, which this compiler does not generate). Plain C++ here, so the
-// functions that use it do not match.
+// Swaps red and blue. Inline assembler in the original, see config/assembly.json. The name is ours.
 inline DWORD swap_color(DWORD color)
 {
-	return (color & 0xff00ff00) | (color & 0xff) << 16 | (color >> 16 & 0xff);
+	__asm {
+		mov eax, color
+		rol eax, 8
+		bswap eax
+		mov color, eax
+	}
+	return color;
 }
 
 #define COPY_VEC3(src) \

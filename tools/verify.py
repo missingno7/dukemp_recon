@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cc
+import asmlist, cc
 from coff import Obj
 from match import PROFILES, functions, settle, extents
 from pelib import ROOT, FIRST_PARTY, verify_oracles
@@ -49,15 +49,6 @@ def lost_from(acc, names):
     return [k for k in acc if (len_ := names.get(k, {}).get(plain(acc[k]['name']))) is None or len_ != acc[k]['size']]
 
 
-def forbidden(files=None):
-    """No machine code in source: every tracked source and header, comments removed."""
-    out = []
-    for p in files or [p for p in (ROOT / 'src').rglob('*') if p.suffix in ('.cpp', '.c', '.h', '.inl')]:
-        t = re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"', ' ', p if isinstance(p, str) else p.read_text(encoding='latin1'), flags=re.S)
-        if x := re.search(r'\b_{0,2}(asm|emit)\b|\bnaked\b|#\s*pragma\s+(code_seg|comment)', t): out.append((str(p)[-60:], x[0]))
-    return out
-
-
 def overlaps(best):
     out = []; by = defaultdict(list)
     for (k, r), f in best.items(): by[k].append((r, r + len(f.data), f.name))
@@ -79,7 +70,9 @@ def main(a):
         if f.state == 'STRICT': names[f'{f.module}:{f.rva:#x}'][plain(f.name)] = len(f.data)
     lost = lost_from(acc, names)
     if len({(u['module'], u['src']) for u in units}) != len(units): print('UNIT LISTED TWICE'); ok = False
-    for x in forbidden(): print('FORBIDDEN', *x); ok = False
+    for x in asmlist.scan(): print('FORBIDDEN', *x); ok = False
+    for n, w in asmlist.mark(fns):
+        print('ASSEMBLY', n, w); ok &= w.startswith('no matching')
     for k in lost: print('LOST', k, acc[k]['name'])
     c = Counter((f.module, f.state) for f in best.values()); bad = [f for f in fns if f.state == 'MISMATCH']
     print('strict', len(have), 'of which new', len(set(have) - set(acc)), '| reloc-normalized', sum(v for (m, s), v in c.items() if s != 'STRICT'), '| mismatch', len(bad))
@@ -95,7 +88,7 @@ def main(a):
     for f in best.values():
         if f.edited: print('  EDITED BY GOG (compared with unedited 1.0.1)', f.module, hex(f.rva), f.name, f.state)
     if '--accept' in a and ok and not lost:
-        acc.update({k: {'name': f.name, 'size': len(f.data), 'unit': f.unit, **({'self': 1} if f.self else {}), **({'folded': 1} if f.folded else {})} for k, f in have.items()})
+        acc.update({k: {'name': f.name, 'size': len(f.data), 'unit': f.unit, **({'self': 1} if f.self else {}), **({'folded': 1} if f.folded else {}), **({'asm': f.asm} if getattr(f, 'asm', '') else {})} for k, f in have.items()})
         ACC.write_text('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(acc[k])}' for k in sorted(acc)) + '\n}\n'); print('accepted', len(acc))
     print('GATE', 'PASS' if ok and not lost else 'FAIL'); return 0 if ok and not lost else 1
 

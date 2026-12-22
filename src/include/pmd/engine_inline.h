@@ -88,14 +88,5 @@ inline void rpacket_t::dec_refs(void)
 
 inline c_item_t *rpacket_t::get_item(void) const { return item; }
 
-// The original is hand-written x87 code: p3builder.exe has the same instructions (0x1a9a4) in an unoptimized build. Users of lerp
-// can not match from C++.
-inline vec3_t &vec3_t::lerp(const vec3_t &a, const vec3_t &b, float t)
-{
-	x = a.x + (b.x - a.x) * t;
-	y = a.y + (b.y - a.y) * t;
-	z = a.z + (b.z - a.z) * t;
-	return *this;
-}
 
 #endif

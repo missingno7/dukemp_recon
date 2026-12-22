@@ -1,0 +1,49 @@
+{
+ "note": "Inline assembler of the original. Rules and checks: tools/asmlist.py",
+ "entries": [
+  {
+   "file": "src/include/p3/p3_asm.h",
+   "function": "vec3_lerp",
+   "size": 48,
+   "sites": [
+    "pmd:0x1b2f",
+    "pmd:0x3bbf",
+    "psm:0x5100",
+    "duke_base:0x29807",
+    "duke_base:0x818af"
+   ],
+   "level": "PROVEN",
+   "evidence": "The same 21 instructions with the same registers stand at 44 places in three modules, in functions with quite different register use, and twice in the unoptimized p3builder.exe (0x1a9b4, 0x39674). A compiler assigns registers anew at every inlining and never uses ebx this way without optimization."
+  },
+  {
+   "file": "src/include/p3/p3_asm.h",
+   "function": "round_int",
+   "size": 7,
+   "sites": [
+    "dx8:0x1f39",
+    "gl:0x1f29",
+    "loaders:0x5710",
+    "prism3d:0x1e2e6",
+    "p3shared:0x14b9f",
+    "duke_base:0xf5b41"
+   ],
+   "level": "STRONG",
+   "evidence": "fistp into a freshly pushed word followed by pop eax. The compiler converts float to int by calling __ftol. 109 identical places in six modules."
+  },
+  {
+   "file": "src/dx8/dx8.cpp",
+   "function": "swap_color",
+   "size": 5,
+   "sites": [
+    "dx8:0x2077",
+    "dx8:0x20f9",
+    "dx8:0x2243",
+    "dx8:0x22e1",
+    "dx8:0x246b",
+    "dx8:0x252f"
+   ],
+   "level": "STRONG",
+   "evidence": "rol and bswap. The compiler has no way to express bswap; it occurs only in the six vertex colour loops of dx8.dll."
+  }
+ ]
+}

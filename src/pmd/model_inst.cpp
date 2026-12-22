@@ -1,6 +1,7 @@
 #include "pmd/pmd_model.h"
 #include "p3/p3_system.h"
 #include "p3/if_mm.h"
+#include "p3/p3_asm.h"
 #include <math.h>
 #include <string.h>
 

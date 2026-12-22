@@ -56,8 +56,9 @@ Base `-O2 -G6 -MD`. Strict functions when one option is toggled for a whole modu
 
 ## Inline assembler in the original
 
-STRONG for three helpers: a red/blue swap with `rol` and `bswap` (dx8, six functions), rounding with `fistp` and `pop eax` (dx8 and gl gamma), and `vec3_t::lerp` (x87, also present in the
-unoptimized `p3builder.exe`). The source has plain C++ in their place, so the functions that use them do not match.
+Three helpers so far: a red/blue swap with `rol` and `bswap` (dx8, six functions), rounding with `fistp` and `pop eax` (109 places in six modules), and the interpolation helper behind
+`vec3_t::lerp` (the same x87 code at 44 places in three modules, and twice in the unoptimized `p3builder.exe`). They are written as inline assembler in the source.
+Evidence and sites: `config/assembly.json`. The gate checks them (`tools/asmlist.py`).
 
 ## A separate assembler module in p3shared.dll
 

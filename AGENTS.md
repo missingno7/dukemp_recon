@@ -10,6 +10,8 @@ Pack turns back into the original machine code. Not a port, not a behavioural re
 - Every fact carries its evidence level: PROVEN / STRONG / HYPOTHESIS / NEGATIVE. Every name carries its source:
   `codeview | coff | mangled | export | string | registration | library | community | inferred`. Never present ours as original.
 - Only STRICT counts as matched: all bytes of the extent equal and every relocation bound to an independently proven target.
+- Assembly only where the original evidently was assembly: list it in `config/assembly.json` with evidence that `tools/asmlist.py` can check.
+  A C++ function that is hard to match is not evidence. Never use assembly as a shortcut.
 - No byte blobs, `__emit`, naked asm substitutes, patched output, oracle-derived expected values from a candidate, or edits
   to a check to make a candidate pass.
 - Never execute original game binaries or installers from a worker; parse them. Downloaded data is untrusted: extract into a
