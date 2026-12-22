@@ -3,14 +3,34 @@
 #include "p3/p3_math.h"
 #include "p3/p3_collide.h"
 #include "p3/p3_system.h"
+#include "p3/p3_memory.h"
 #include "p3/if_message.h"
+#include "p3/if_tmr.h"
 #include "heap.h"
 
-cd_mesh_t::cd_mesh_t(float a, int b, unsigned int grow)
+struct cd_item_t {  // triangle to sort into the tree; names ours
+	unsigned short mesh;  // 0x0
+	int first;            // 0x4  first index
+	vec3_t center;        // 0x8
+	vec3_t lo;            // 0x14
+	vec3_t hi;            // 0x20
+};
+
+struct cd_split_t {  // node of the tree while it is built; names ours
+	cd_split_t *left;             // 0x0
+	cd_split_t *right;            // 0x4
+	vdatalist_t::node_t *first;   // 0x8  list nodes around the triangles of a leaf
+	vdatalist_t::node_t *last;    // 0xc
+	int count;                    // 0x10
+	vec3_t lo;                    // 0x14
+	vec3_t hi;                    // 0x20
+};
+
+cd_mesh_t::cd_mesh_t(float size, int triangles, unsigned int grow)
 {
 	tree = NULL;
-	field_a0 = a;
-	field_a4 = b;
+	min_size = size;
+	max_triangles = triangles;
 	mesh_grow = grow;
 	meshes = NULL;
 	mesh_count = 0;
@@ -89,6 +109,96 @@ bool cd_mesh_t::build_mesh(vec3_t *points, unsigned int count, unsigned long *in
 		meshes[mesh_count].points = meshes[mesh_count].source;
 	mesh_count++;
 	return true;
+}
+
+// Divides the triangles between first and last at their mean position, along the axis in which they vary most.
+cd_split_t *cd_mesh_t::split(vdatalist_t *nodes, vdatalist_t *items, vdatalist_t::node_t *first, vdatalist_t::node_t *last,
+	int count, const vec3_t &lo, const vec3_t &hi, int depth, bool leaf)
+{
+	vec3_t size(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+	if (leaf || (size[0] <= min_size && size[1] <= min_size && size[2] <= min_size) || count <= max_triangles) {
+		cd_split_t *s = (cd_split_t *)vdatalist_t::get_data(nodes->append());
+		s->left = s->right = NULL;
+		s->first = first;
+		s->last = last;
+		s->lo = lo;
+		s->hi = hi;
+		s->count = count;
+		return s;
+	}
+	vdatalist_t::node_t *n;
+	int c = 0;
+	vec3_t mean;
+	mean.set(0.0f, 0.0f, 0.0f);
+	for (n = first->next; n != last; n = n->next) {
+		cd_item_t *item = (cd_item_t *)vdatalist_t::get_data(n);
+		mean += item->center;
+		c++;
+	}
+	mean /= (float)c;
+	int axis;
+	{
+		vec3_t var;
+		var.set(0.0f, 0.0f, 0.0f);
+		for (n = first->next; n != last; n = n->next) {
+			cd_item_t *item = (cd_item_t *)vdatalist_t::get_data(n);
+			vec3_t d;
+			d.subm(mean, item->center);
+			d *= d;
+			var += d;
+		}
+		var /= (float)c;
+		axis = var[0] > var[1] ? (var[0] > var[2] ? 0 : 2) : (var[1] > var[2] ? 1 : 2);
+	}
+	vdatalist_t::node_t *middle = NULL;
+	int left_count = 0;
+	vec3_t left_lo;
+	left_lo.set(KDOP_MAX, KDOP_MAX, KDOP_MAX);
+	vec3_t right_lo;
+	right_lo.set(KDOP_MAX, KDOP_MAX, KDOP_MAX);
+	vec3_t left_hi;
+	left_hi.set(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
+	vec3_t right_hi;
+	right_hi.set(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
+	n = first->next;
+	do {
+		cd_item_t *item = (cd_item_t *)vdatalist_t::get_data(n);
+		if (item->center[axis] <= mean[axis]) {
+			left_lo.minimum(item->lo);
+			left_hi.maximum(item->hi);
+			vdatalist_t::node_t *moved = n;
+			n = n->next;
+			if (!middle)
+				middle = moved;
+			left_count++;
+			items->tremove_pos(moved);
+			items->tappend(first, moved);
+		} else {
+			right_lo.minimum(item->lo);
+			right_hi.maximum(item->hi);
+			n = n->next;
+		}
+	} while (n != last);
+	if (left_count == 0 || left_count == count)
+		return split(nodes, items, first, last, count, lo, hi, depth + 1, true);
+	middle = items->append(middle);
+	cd_split_t *s = (cd_split_t *)vdatalist_t::get_data(nodes->append());
+	s->left = split(nodes, items, first, middle, left_count, left_lo, left_hi, depth + 1, false);
+	s->right = split(nodes, items, middle, last, count - left_count, right_lo, right_hi, depth + 1, false);
+	s->last = s->first = NULL;
+	s->lo = lo;
+	s->hi = hi;
+	s->count = count;
+	return s;
+}
+
+// Counts the nodes that make_tree() creates, and returns their size in bytes.
+int cd_mesh_t::measure(const cd_split_t *s, int *nodes)
+{
+	++*nodes;
+	if (!s->left)
+		return s->count * sizeof(int) + 0x38;
+	return measure(s->left, nodes) + measure(s->right, nodes) + sizeof(kdop_node_t);
 }
 
 void cd_mesh_t::get_trinfo(int index, cd_trinfo_t *info, bool global)

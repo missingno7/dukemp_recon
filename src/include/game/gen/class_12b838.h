@@ -165,7 +165,7 @@ public:
 	virtual void vf_178();	// slot 178
 	virtual void vf_179();	// slot 179
 	virtual bool vf_180();	// slot 180
-	virtual bool vf_181(int a1) = 0;	// slot 181
+	virtual bool vf_181(const vec3_t *a1) = 0;	// slot 181
 	virtual void vf_182(const vec3_t &a1) = 0;	// slot 182
 	virtual void vf_183(float a1) = 0;	// slot 183
 	virtual vec3_t vf_184(int a1) = 0;	// slot 184

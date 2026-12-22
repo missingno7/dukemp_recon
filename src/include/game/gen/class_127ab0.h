@@ -2,25 +2,37 @@
 #ifndef GAME_CLASS_127AB0_H
 #define GAME_CLASS_127AB0_H
 #include "game/gen/class_12bbc0.h"
+#include "game/particle_system.h"
 #include "game/game_types.h"
+#include "game/electric_finger.h"
 
 extern const char *classname_actor_debris;
 extern const char *classname_actor_explo;
 
-class class_127ab0 : public class_12bbc0 {	// size 0x1d40 in all three derived classes; the trails end at 0x19c8, the rest may belong to those
+class class_127ab0 : public class_12bbc0 {	// size 0x1d40
 public:
-	snd_element_t *field_ee0;	// 0xee0
-	char unk_ee4[8];
-	float field_eec;	// 0xeec
-	int field_ef0;	// 0xef0
-	float field_ef4;	// 0xef4
-	char unk_ef8[4];
-	bool field_efc;	// 0xefc
-	int field_f00;	// 0xf00
-	float field_f04;	// 0xf04
-	int field_f08;	// 0xf08
-	trail_t field_f0c[3];	// 0xf0c
-	char unk_19c8[888];
+	snd_element_t *attack_sound;	// 0xee0
+	snd_element_t *step_sounds[2];	// 0xee4
+	float step_time;	// 0xeec
+	int step_count;	// 0xef0
+	float explosion_part;	// 0xef4, the rest scales the number of debris parts
+	float notice_time;	// 0xef8, seconds left
+	bool noticed;	// 0xefc
+	int run_chance;	// 0xf00, of 128
+	float taunt_end_time;	// 0xf04
+	int melee_damage_type;	// 0xf08
+	electric_finger_t bolts[3];	// 0xf0c, between the joints of the whip
+	c_item_t *flash_shader;	// 0x19c8
+	vec3_t flash_vertices[6];	// 0x19cc
+	vec2_t flash_uv[6];	// 0x1a14
+	unsigned long flash_colors[6];	// 0x1a44
+	bool flash;	// 0x1a5c
+	vec3_t flash_position;	// 0x1a60
+	float flash_alpha;	// 0x1a6c
+	float flash_rate;	// 0x1a70
+	float flash_time;	// 0x1a74
+	particle_system_t sparks;	// 0x1a78
+	static monst_anim_set_t anims;	// 0x17f5f4
 	class_127ab0();
 	virtual ~class_127ab0();
 	virtual const char *get_default_name();
@@ -44,11 +56,16 @@ public:
 	virtual bool vf_195();
 	virtual bool vf_196();
 	virtual void vf_199(int a1);
-	virtual const char *vf_204();
+	virtual const char *vf_204() { return "femech_anims"; }
 	virtual void vf_205();
-	virtual monst_anim_set_t *vf_206();
+	virtual monst_anim_set_t *vf_206() { return &anims; }
 	virtual void vf_207(int a1, const monst_event_t *a2);
+	bool sub_199a0();
 	void sub_1a390();
+	void sub_1a420();
+	void sub_1a500();
+	void sub_1a650();
+	void sub_1a6d0(const vec3_t &position);
 	void sub_1a890();
 };
 

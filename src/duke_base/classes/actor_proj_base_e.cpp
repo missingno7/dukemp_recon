@@ -10,7 +10,7 @@ actor_proj_base_e::actor_proj_base_e()
 	field_bd4 = 0;
 	field_cc0 = 0;
 	field_dc8 = 0;
-	field_bc0 = 5.0f;
+	damage = 5.0f;
 	field_df8 = 1.0f;
 }
 

@@ -102,10 +102,10 @@ public:
 	entity_t *sub_e9120(vprocess_t *server, const char *class_name, const char *name);
 	int sub_e9180(int button);
 	int sub_e91d0(int axis);
-	int sub_e9240(entity_proc_t *server, int *part, int *section);
+	int sub_e9240(entity_proc_t *server, int *part, int *section);	// of the map of a process
 	int sub_e9270(const char *map, int *part, int *section);	// episode, part and section out of a map name
 	bool sub_e9340(const char *file, const char *volume, const char *drive);
-	bool sub_e9560(char *path, int path_size, char *name, int name_size);	// free name for a picture
+	bool sub_e9560(char *name, int name_size, char *path, int path_size);	// free name for a picture
 	bool sub_e9600(const char *from, const char *to);
 };
 extern game_module_t *game_module;

@@ -1,6 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/area_damage_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/gen/boss_mechnukem_head_e.h"
 #include <stddef.h>
 
 const char *classname_area_damage = "area_damage";
@@ -42,6 +43,54 @@ void area_damage_e::init()
 	if (mechnuke_target) {
 		spawn_search("s=%d?t=%d?g=%d", sid, 2, 0x1000000);
 		field_b10 = spawn_search_get();
+		spawn_search_stop();
+	}
+}
+
+void area_damage_e::handler()
+{
+	float time = (float)server->loc_time;
+	if (field_b0d) {
+		field_b08 = time + pulse_rate;
+		field_b0c = false;
+		field_b0d = false;
+	}
+	if (!field_b0c && time >= field_b08) {
+		field_b0c = true;
+	}
+	if (area_active.changed) {
+		area_active.reset();
+		if (mechnuke_target && field_b10) {
+			((boss_mechnukem_head_e *)field_b10)->sub_64c0(this, area_active.value != 0);
+		}
+	}
+	vf_112();
+}
+
+void area_damage_e::vf_112()
+{
+	if (area_active.value && field_b0c) {
+		switch (damage_target) {
+		case 0:
+			spawn_search("s=%d?t=%d", sid, 2);
+			break;
+		case 1:
+			spawn_search("s=%d?t=%d?g=%d", sid, 2, 0x120);
+			break;
+		case 2:
+			spawn_search("s=%d?t=%d?g=%d", sid, 2, 0x100);
+			break;
+		case 3:
+			spawn_search("s=%d?t=%d?g=%d", sid, 2, 0x20);
+			break;
+		}
+		entity_t *entity;
+		while ((entity = spawn_search_get()) != 0) {
+			if (vf_110(entity)) {
+				((class_137000 *)entity)->vf_102(damage_type, damage_, vec3_t(0.0f, 0.0f, 0.0f), this, this);
+				field_b0d = true;
+			}
+		}
 		spawn_search_stop();
 	}
 }

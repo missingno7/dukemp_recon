@@ -5,7 +5,7 @@
 
 class class_130c50 : public actor_model_e {	// size 0xb90
 public:
-	char unk_b00[4];
+	int field_b00;	// 0xb00: index of the weapon
 	int field_b04;	// 0xb04
 	int field_b08;	// 0xb08
 	int field_b0c;	// 0xb0c

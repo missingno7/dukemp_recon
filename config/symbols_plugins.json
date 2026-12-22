@@ -312,7 +312,7 @@
   },
   "src/skmod/skmod.cpp|_part_name": {
    "rva": "0x9ff8",
-   "evidence": "STRONG: 256 byte buffer that skmod_get_part_name fills with v_stpncpy(…, 255) and returns"
+   "evidence": "STRONG: 256 byte buffer that skmod_get_part_name fills with v_stpncpy(\u00e2\u20ac\u00a6, 255) and returns"
   },
   "__imp__strlwr": {
    "rva": "0x6018",
@@ -321,6 +321,22 @@
   "__imp__stricmp": {
    "rva": "0x601c",
    "evidence": "import table: MSVCRT.dll _stricmp"
+  },
+  "?set@vec3_t@@QAEAAV1@MMM@Z": {
+   "rva": "0x3490",
+   "evidence": "called at 0x3415 and 0x3431 in 0x31f0 (exported skmod_ray_collide)"
+  },
+  "?vec3_normalize@@YAXPAVvec3_t@@@Z": {
+   "rva": "0x34b0",
+   "evidence": "called at 0x328d in 0x31f0 (exported skmod_ray_collide)"
+  },
+  "?ci_unfix@@YAXPAVc_item_t@@@Z": {
+   "rva": "0x5b30",
+   "evidence": "called at 0x3474 in 0x31f0 (exported skmod_ray_collide)"
+  },
+  "?skmod_open_model@@YA_NPAXPBDPAUskmod_model_t@@PA_N@Z": {
+   "rva": "0x1fd0",
+   "evidence": "called at 0x2573 in 0x24d0 (exported skmod_alloc) and at 0x200b by itself"
   }
  },
  "input": {
@@ -810,14 +826,6 @@
    "rva": "0x2f50",
    "evidence": "STRONG: called by ??_G 0x2f30"
   },
-  "?dx8_set_wireframe@@YA_NPAUcvar_def_t@@PBD@Z": {
-   "rva": "0x1e80",
-   "evidence": "STRONG: callback field of the variable dx8_wireframe"
-  },
-  "?dx8_set_gamma@@YA_NPAUcvar_def_t@@PBD@Z": {
-   "rva": "0x1eb0",
-   "evidence": "STRONG: callback field of the variable dx8_gamma"
-  },
   "??0dx8_vbuffer_t@@QAE@PAVdx8_device_t@@PAUIDirect3DDevice8@@@Z": {
    "rva": "0x2570",
    "evidence": "STRONG: called by 0x2980, calls CreateVertexBuffer"
@@ -945,6 +953,14 @@
   "?update_s_state@dx8_device_t@@QAEXPAUr_state_t@@@Z": {
    "rva": "0x64a0",
    "evidence": "STRONG: called by update_state 0x6aa0 for bit 1"
+  },
+  "?dx8_set_wireframe@@YA_NPAVcvar_t@@PBD@Z": {
+   "rva": "0x1e80",
+   "evidence": "STRONG: callback field of the variable dx8_wireframe"
+  },
+  "?dx8_set_gamma@@YA_NPAVcvar_t@@PBD@Z": {
+   "rva": "0x1eb0",
+   "evidence": "STRONG: callback field of the variable dx8_gamma"
   }
  },
  "gl": {
@@ -1148,22 +1164,6 @@
    "rva": "0x2190",
    "evidence": "STRONG: called by ??_G 0x2170"
   },
-  "?gl_set_wireframe@@YA_NPAUcvar_def_t@@PBD@Z": {
-   "rva": "0x1e70",
-   "evidence": "STRONG: callback field of the variable gl_wireframe"
-  },
-  "?gl_set_gamma@@YA_NPAUcvar_def_t@@PBD@Z": {
-   "rva": "0x1ea0",
-   "evidence": "STRONG: callback field of the variable gl_gamma"
-  },
-  "?gl_set_sync@@YA_NPAUcvar_def_t@@PBD@Z": {
-   "rva": "0x1fa0",
-   "evidence": "STRONG: callback field of the variable gl_sync"
-  },
-  "?get_value@cvar_def_t@@QAEPBDXZ": {
-   "rva": "0x5140",
-   "evidence": "STRONG: called by swap_buffers 0x2fd0 with the alias of gl_sync"
-  },
   "?gl_free@@YA_NXZ": {
    "rva": "0x6eb0",
    "evidence": "STRONG: called by DLL_shutdown 0x10e0, frees the library of gl_read"
@@ -1219,6 +1219,22 @@
   "?unk_69@gl_device_t@@UAEXHH@Z": {
    "rva": "0x5120",
    "evidence": "STRONG: slot 69 of 0x81f8"
+  },
+  "?gl_set_wireframe@@YA_NPAVcvar_t@@PBD@Z": {
+   "rva": "0x1e70",
+   "evidence": "STRONG: callback field of the variable gl_wireframe"
+  },
+  "?gl_set_gamma@@YA_NPAVcvar_t@@PBD@Z": {
+   "rva": "0x1ea0",
+   "evidence": "STRONG: callback field of the variable gl_gamma"
+  },
+  "?gl_set_sync@@YA_NPAVcvar_t@@PBD@Z": {
+   "rva": "0x1fa0",
+   "evidence": "STRONG: callback field of the variable gl_sync"
+  },
+  "?get_value@cvar_t@@QAEPBDXZ": {
+   "rva": "0x5140",
+   "evidence": "STRONG: called by swap_buffers 0x2fd0 with the alias of gl_sync"
   }
  },
  "loaders": {

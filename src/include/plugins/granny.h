@@ -24,12 +24,14 @@ struct granny_state_t {  // size 0xcc
 	char unk_3c[4];
 	const vec3_t *vertices;    // 0x40
 	int unk_44;                // 0x44
-	char unk_48[0x44];
-	const vec3_t *tcoords;     // 0x8c
-	char unk_90[0x10];
+	char unk_48[0x40];
+	const vec3_t *tcoords;     // 0x88
+	char unk_8c[0x14];
 	const vec3_t *normals;     // 0xa0
-	char unk_a4[0x10];
-	int index_count;           // 0xb4
+	char unk_a4[8];
+	unsigned int face_count;   // 0xac
+	unsigned int face_size;    // 0xb0  indices of a face
+	int unk_b4;                // 0xb4
 	const unsigned short *indices; // 0xb8
 	int unk_bc;
 	char unk_c0[0xc];
@@ -41,10 +43,10 @@ struct granny_texture_t {  // size 0x2c or less
 	char unk_8[0x24];
 };
 
-struct granny_intersection_t {  // size 0x24
-	vec3_t point;              // 0x0
-	vec3_t normal;             // 0xc
-	char unk_18[0xc];
+struct granny_intersection_t {  // size 0x28
+	float point[3];            // 0x0
+	float normal[3];           // 0xc
+	char unk_18[0x10];
 };
 
 struct granny_bone_t {  // size 0xdc

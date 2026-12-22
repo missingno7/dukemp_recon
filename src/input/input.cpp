@@ -591,112 +591,149 @@ bool dinput_device_t::joy_process()
 				break;
 			for (DWORD j = 0; j < count; j++) {
 				inp_event_t event;
-				int button;
+				int button = -1;
+				bool moved = false;
 				switch (data[j].dwOfs) {
 				case DIJOFS_BUTTON0:
 					button = 0;
-button_event:
+					break;
+				case DIJOFS_BUTTON1:
+					button = 1;
+					break;
+				case DIJOFS_BUTTON2:
+					button = 2;
+					break;
+				case DIJOFS_BUTTON3:
+					button = 3;
+					break;
+				case DIJOFS_BUTTON4:
+					button = 4;
+					break;
+				case DIJOFS_BUTTON5:
+					button = 5;
+					break;
+				case DIJOFS_BUTTON6:
+					button = 6;
+					break;
+				case DIJOFS_BUTTON7:
+					button = 7;
+					break;
+				case DIJOFS_BUTTON8:
+					button = 8;
+					break;
+				case DIJOFS_BUTTON9:
+					button = 9;
+					break;
+				case DIJOFS_BUTTON10:
+					button = 10;
+					break;
+				case DIJOFS_BUTTON11:
+					button = 11;
+					break;
+				case DIJOFS_BUTTON12:
+					button = 12;
+					break;
+				case DIJOFS_BUTTON13:
+					button = 13;
+					break;
+				case DIJOFS_BUTTON14:
+					button = 14;
+					break;
+				case DIJOFS_BUTTON15:
+					button = 15;
+					break;
+				case DIJOFS_BUTTON16:
+					button = 16;
+					break;
+				case DIJOFS_BUTTON17:
+					button = 17;
+					break;
+				case DIJOFS_BUTTON18:
+					button = 18;
+					break;
+				case DIJOFS_BUTTON19:
+					button = 19;
+					break;
+				case DIJOFS_BUTTON20:
+					button = 20;
+					break;
+				case DIJOFS_BUTTON21:
+					button = 21;
+					break;
+				case DIJOFS_BUTTON22:
+					button = 22;
+					break;
+				case DIJOFS_BUTTON23:
+					button = 23;
+					break;
+				case DIJOFS_BUTTON24:
+					button = 24;
+					break;
+				case DIJOFS_BUTTON25:
+					button = 25;
+					break;
+				case DIJOFS_BUTTON26:
+					button = 26;
+					break;
+				case DIJOFS_BUTTON27:
+					button = 27;
+					break;
+				case DIJOFS_BUTTON28:
+					button = 28;
+					break;
+				case DIJOFS_BUTTON29:
+					button = 29;
+					break;
+				case DIJOFS_BUTTON30:
+					button = 30;
+					break;
+				case DIJOFS_BUTTON31:
+					button = 31;
+					break;
+				case DIJOFS_X:
+					joy_x[i] = data[j].dwData;
+					moved = true;
+					break;
+				case DIJOFS_Y:
+					joy_y[i] = data[j].dwData;
+					moved = true;
+					break;
+				case DIJOFS_Z:
+					joy_z[i] = data[j].dwData;
+					moved = true;
+					break;
+				case DIJOFS_RX:
+					joy_rx[i] = data[j].dwData;
+					moved = true;
+					break;
+				case DIJOFS_RY:
+					joy_ry[i] = data[j].dwData;
+					moved = true;
+					break;
+				case DIJOFS_RZ:
+					joy_rz[i] = data[j].dwData;
+					moved = true;
+					break;
+				case DIJOFS_SLIDER(0):
+					joy_slider0[i] = data[j].dwData;
+					moved = true;
+					break;
+				case DIJOFS_SLIDER(1):
+					joy_slider1[i] = data[j].dwData;
+					moved = true;
+					break;
+				case DIJOFS_POV(0):
+					joy_pov[i] = data[j].dwData;
+					moved = true;
+					break;
+				}
+				if (button != -1) {
 					event.type = ((~data[j].dwData & 0x80) >> 7) | IE_JOY_BUTTON_DOWN;
 					event.joy.button = button;
 					event.joy.device = i;
 					inp_event(&event);
-					break;
-				case DIJOFS_BUTTON1:
-					button = 1;
-					goto button_event;
-				case DIJOFS_BUTTON2:
-					button = 2;
-					goto button_event;
-				case DIJOFS_BUTTON3:
-					button = 3;
-					goto button_event;
-				case DIJOFS_BUTTON4:
-					button = 4;
-					goto button_event;
-				case DIJOFS_BUTTON5:
-					button = 5;
-					goto button_event;
-				case DIJOFS_BUTTON6:
-					button = 6;
-					goto button_event;
-				case DIJOFS_BUTTON7:
-					button = 7;
-					goto button_event;
-				case DIJOFS_BUTTON8:
-					button = 8;
-					goto button_event;
-				case DIJOFS_BUTTON9:
-					button = 9;
-					goto button_event;
-				case DIJOFS_BUTTON10:
-					button = 10;
-					goto button_event;
-				case DIJOFS_BUTTON11:
-					button = 11;
-					goto button_event;
-				case DIJOFS_BUTTON12:
-					button = 12;
-					goto button_event;
-				case DIJOFS_BUTTON13:
-					button = 13;
-					goto button_event;
-				case DIJOFS_BUTTON14:
-					button = 14;
-					goto button_event;
-				case DIJOFS_BUTTON15:
-					button = 15;
-					goto button_event;
-				case DIJOFS_BUTTON16:
-					button = 16;
-					goto button_event;
-				case DIJOFS_BUTTON17:
-					button = 17;
-					goto button_event;
-				case DIJOFS_BUTTON18:
-					button = 18;
-					goto button_event;
-				case DIJOFS_BUTTON19:
-					button = 19;
-					goto button_event;
-				case DIJOFS_BUTTON20:
-					button = 20;
-					goto button_event;
-				case DIJOFS_BUTTON21:
-					button = 21;
-					goto button_event;
-				case DIJOFS_BUTTON22:
-					button = 22;
-					goto button_event;
-				case DIJOFS_BUTTON23:
-					button = 23;
-					goto button_event;
-				case DIJOFS_BUTTON24:
-					button = 24;
-					goto button_event;
-				case DIJOFS_BUTTON25:
-					button = 25;
-					goto button_event;
-				case DIJOFS_BUTTON26:
-					button = 26;
-					goto button_event;
-				case DIJOFS_BUTTON27:
-					button = 27;
-					goto button_event;
-				case DIJOFS_BUTTON28:
-					button = 28;
-					goto button_event;
-				case DIJOFS_BUTTON29:
-					button = 29;
-					goto button_event;
-				case DIJOFS_BUTTON30:
-					button = 30;
-					goto button_event;
-				case DIJOFS_BUTTON31:
-					button = 31;
-					goto button_event;
-				case DIJOFS_X:
-					joy_x[i] = data[j].dwData;
-move_event:
+				}
+				if (moved) {
 					event.type = IE_JOY_MOVE;
 					event.joy.x = (float)joy_x[i];
 					event.joy.y = (float)joy_y[i];
@@ -712,31 +749,6 @@ move_event:
 						event.joy.pov = 10;
 					event.joy.device = i;
 					inp_event(&event);
-					break;
-				case DIJOFS_Y:
-					joy_y[i] = data[j].dwData;
-					goto move_event;
-				case DIJOFS_Z:
-					joy_z[i] = data[j].dwData;
-					goto move_event;
-				case DIJOFS_RX:
-					joy_rx[i] = data[j].dwData;
-					goto move_event;
-				case DIJOFS_RY:
-					joy_ry[i] = data[j].dwData;
-					goto move_event;
-				case DIJOFS_RZ:
-					joy_rz[i] = data[j].dwData;
-					goto move_event;
-				case DIJOFS_SLIDER(0):
-					joy_slider0[i] = data[j].dwData;
-					goto move_event;
-				case DIJOFS_SLIDER(1):
-					joy_slider1[i] = data[j].dwData;
-					goto move_event;
-				case DIJOFS_POV(0):
-					joy_pov[i] = data[j].dwData;
-					goto move_event;
 				}
 			}
 		}

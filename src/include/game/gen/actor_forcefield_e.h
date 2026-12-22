@@ -15,6 +15,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
+	void sub_698a0(vec3_t *a1);
 };
 
 #endif

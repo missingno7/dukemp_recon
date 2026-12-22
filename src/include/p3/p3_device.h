@@ -26,12 +26,12 @@ public:
     P3_API virtual void set_active(bool);  // vslot 7
     P3_API virtual void process_input();  // vslot 8
     P3_API virtual void change_force(int, int, int);  // vslot 9
-    P3_API virtual bool joy_force_cap(int);  // vslot 10 (order within an identical-code group unknown)
-    P3_API virtual bool joy_switch(int);  // vslot 11 (order within an identical-code group unknown)
-    P3_API virtual bool start_force(int);  // vslot 12 (order within an identical-code group unknown)
+    P3_API virtual bool stop_force(int);  // vslot 10 (slots 10, 11, 15: use in prism3d and bodies in input.dll)
+    P3_API virtual bool start_force(int);  // vslot 11
+    P3_API virtual bool joy_switch(int);  // vslot 12
     P3_API virtual bool joy_get_name(int, char *, int);  // vslot 13
     P3_API virtual int joy_get_count();  // vslot 14
-    P3_API virtual bool stop_force(int);  // vslot 15 (order within an identical-code group unknown)
+    P3_API virtual bool joy_force_cap(int);  // vslot 15
     P3_API inp_device_t();
     P3_API virtual ~inp_device_t();
 };

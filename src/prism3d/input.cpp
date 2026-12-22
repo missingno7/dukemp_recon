@@ -1,0 +1,657 @@
+// Input front end: events of the devices become triggers, and triggers run bindings and drive impulses. Addresses 0x6ac0-0x8454.
+#include <windows.h>
+#undef RGB
+#include "prism3d/cmd.h"
+#include "prism3d/hw.h"
+#include "prism3d/inp.h"
+#include "prism3d/inp_proc.h"
+#include "prism3d/process.h"
+#include "prism3d/rend.h"
+#include "prism3d/sys.h"
+#include "prism3d/vfs.h"
+#include "prism3d/window.h"
+#include <fcntl.h>
+#include <stdlib.h>
+#include <string.h>
+
+void process_events(inp_event_t *events, int count, inp_event_t *later, int *num_later);  // 0x7290, does not match yet
+
+enum { MAX_EVENTS = 256, MAX_DELAYED = 16 };
+
+static bool set_filter(cvar_t *v, const char *s);
+static bool set_sensitivity(cvar_t *v, const char *s);
+static bool set_invert(cvar_t *v, const char *s);
+
+bool inp_game_keys = true;
+bool inp_active = true;
+bool inp_translate = true;
+
+static float sensitivity = 1.0f;
+
+static cvar_t m_filter = { "m_filter", "0", 0, set_filter, true };
+static cvar_t m_sensitivity = { "m_sensitivity", "1.0", 1, set_sensitivity, true };
+static cvar_t m_invert = { "m_invert", "0", 0, set_invert, true };
+static cvar_t i_grabpointer = { "i_grabpointer", "1", 0, 0, true };
+static cvar_t i_joystick1 = { "i_joystick1", "1", 0, 0, true };
+static cvar_t i_joystick2 = { "i_joystick2", "0", 0, 0, true };
+static cvar_t i_feedback = { "i_feedback", "1", 0, 0, true };
+
+#define NONE { "" }
+
+trigger_t triggers[TRIGGERS] = {
+	// keys
+	NONE, { "esc", "Escape", 1 }, { "1", "1", 1 }, { "2", "2", 1 }, { "3", "3", 1 }, { "4", "4", 1 }, { "5", "5", 1 },
+	{ "6", "6", 1 }, { "7", "7", 1 }, { "8", "8", 1 }, { "9", "9", 1 }, { "0", "0", 1 }, { "-", "-", 1 }, { "=", "=", 1 },
+	{ "bkspc", "Backspace", 1 }, { "tab", "Tab", 1 }, { "q", "Q", 1 }, { "w", "W", 1 }, { "e", "E", 1 }, { "r", "R", 1 },
+	{ "t", "T", 1 }, { "y", "Y", 1 }, { "u", "U", 1 }, { "i", "I", 1 }, { "o", "O", 1 }, { "p", "P", 1 }, { "[", "[", 1 },
+	{ "]", "]", 1 }, { "enter", "Enter", 1 }, { "lctrl", "Left Ctrl", 1 }, { "a", "A", 1 }, { "s", "S", 1 }, { "d", "D", 1 },
+	{ "f", "F", 1 }, { "g", "G", 1 }, { "h", "H", 1 }, { "j", "J", 1 }, { "k", "K", 1 }, { "l", "L", 1 }, { ";", ";", 1 },
+	{ "'", "'", 1 }, { "`", "`", 1 }, { "lshift", "Left Shift", 1 }, { "bslash", "Backslash", 1 }, { "z", "Z", 1 },
+	{ "x", "X", 1 }, { "c", "C", 1 }, { "v", "V", 1 }, { "b", "B", 1 }, { "n", "N", 1 }, { "m", "M", 1 }, { ",", ",", 1 },
+	{ ".", ".", 1 }, { "slash", "Slash", 1 }, { "rshift", "Right Shift", 1 }, { "num*", "Numpad *", 1 },
+	{ "lalt", "Left Alt", 1 }, { "space", "Space", 1 }, { "caps", "Caps Lock", 1 }, { "f1", "F1", 1 }, { "f2", "F2", 1 },
+	{ "f3", "F3", 1 }, { "f4", "F4", 1 }, { "f5", "F5", 1 }, { "f6", "F6", 1 }, { "f7", "F7", 1 }, { "f8", "F8", 1 },
+	{ "f9", "F9", 1 }, { "f10", "F10", 1 }, { "pause", "Pause", 1 }, { "scrollock", "Scroll Lock", 0 },
+	{ "num7", "Numpad 7", 1 }, { "num8", "Numpad 8", 1 }, { "num9", "Numpad 9", 1 }, { "num-", "Numpad -", 1 },
+	{ "num4", "Numpad 4", 1 }, { "num5", "Numpad 5", 1 }, { "num6", "Numpad 6", 1 }, { "num+", "Numpad +", 1 },
+	{ "num1", "Numpad 1", 1 }, { "num2", "Numpad 2", 1 }, { "num3", "Numpad 3", 1 }, { "num0", "Numpad 0", 1 },
+	{ "num.", "Numpad .", 1 }, { "prtscr", "Print Screen", 0 }, NONE, NONE, { "f11", "F11", 1 }, { "f12", "F12", 1 }, NONE,
+	NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE,
+	NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE,
+	NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE,
+	NONE, NONE, NONE, NONE, NONE, NONE, { "numenter", "Numpad Enter", 1 }, { "rctrl", "Right Ctrl", 1 }, NONE, NONE, NONE, NONE,
+	NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE,
+	{ "num/", "Numpad /", 1 }, NONE, NONE, { "ralt", "Right Alt", 1 }, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE,
+	NONE, NONE, NONE, { "numlock", "NumLock", 0 }, NONE, { "home", "Home", 1 }, { "uarrow", "Up Arrow", 1 },
+	{ "pgup", "Page Up", 1 }, { "", "", 1 }, { "larrow", "Left Arrow", 1 }, { "", "", 1 }, { "rarrow", "Right Arrow", 1 },
+	{ "", "", 1 }, { "end", "End", 1 }, { "darrow", "Down Arrow", 1 }, { "pgdn", "Page Down", 1 }, { "ins", "Insert", 1 },
+	{ "del", "Delete", 1 }, NONE, NONE, NONE, NONE, NONE, NONE, { "win1", "Windows 1", 1 }, { "win2", "Windows 2", 1 },
+	{ "win3", "Windows 3", 1 }, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE,
+	NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE,
+	// mouse
+	{ "mousex", "Mouse X", 1 }, { "mousey", "Mouse Y", 1 }, { "mouseleft", "Mouse Left", 0.3f },
+	{ "mouseright", "Mouse Right", 0.3f }, { "mouseup", "Mouse Up", 0.3f }, { "mousedown", "Mouse Down", 0.3f },
+	{ "mouse1", "Mouse 1", 1 }, { "mouse2", "Mouse 2", 1 }, { "mouse3", "Mouse 3", 1 }, { "mouse4", "Mouse 4", 1 },
+	{ "mouse5", "Mouse 5", 1 }, { "mouse6", "Mouse 6", 1 }, { "mouse7", "Mouse 7", 1 }, { "mouse8", "Mouse 8", 1 },
+	{ "mousewheelup", "Mouse Wheel Up", 1 }, { "mousewheeldown", "Mouse Wheel Down", 1 }, NONE, NONE, NONE, NONE, NONE, NONE,
+	NONE, NONE,
+	// first joystick
+	{ "js_b1", "Joy 1", 1 }, { "js_b2", "Joy 2", 1 }, { "js_b3", "Joy 3", 1 }, { "js_b4", "Joy 4", 1 }, { "js_b5", "Joy 5", 1 },
+	{ "js_b6", "Joy 6", 1 }, { "js_b7", "Joy 7", 1 }, { "js_b8", "Joy 8", 1 }, { "js_b9", "Joy 9", 1 },
+	{ "js_b10", "Joy 10", 1 }, { "", "", 1 }, { "", "", 1 }, { "", "", 1 }, { "js_left", "Joy Left", 0.3f },
+	{ "js_right", "Joy Right", 0.3f }, { "js_up", "Joy Up", 0.3f }, { "js_down", "Joy Down", 0.3f }, { "", "", 1 },
+	{ "", "", 1 }, { "", "", 1 },
+	// second joystick
+	{ "js2_b1", "Joy2 1", 1 }, { "js2_b2", "Joy2 2", 1 }, { "js2_b3", "Joy2 3", 1 }, { "js2_b4", "Joy2 4", 1 },
+	{ "js2_b5", "Joy2 5", 1 }, { "js2_b6", "Joy2 6", 1 }, { "js2_b7", "Joy2 7", 1 }, { "js2_b8", "Joy2 8", 1 },
+	{ "js2_b9", "Joy2 9", 1 }, { "js2_b10", "Joy2 10", 1 }, { "", "", 1 }, { "", "", 1 }, { "", "", 1 },
+	{ "js2_left", "Joy2 Left", 0.3f }, { "js2_right", "Joy2 Right", 0.3f }, { "js2_up", "Joy2 Up", 0.3f },
+	{ "js2_down", "Joy2 Down", 0.3f }, { "", "", 1 }, { "", "", 1 }, { "", "", 1 }, { "", "", 1 }, { "", "", 1 }, { "", "", 1 },
+	// joysticks
+	{ "js1", "Joystick1", 1 }, { "js2", "Joystick2", 1 }, { "js3", "Joystick3", 1 }, { "js4", "Joystick4", 1 },
+	{ "js5", "Joystick5", 1 }, { "js6", "Joystick6", 1 }, { "js7", "Joystick7", 1 }, { "js8", "Joystick8", 1 },
+	{ "js9", "Joystick9", 1 }, { "js10", "Joystick10", 1 },
+};
+
+static int force_read[JOYSTICKS];
+static float mouse_x, mouse_y;
+static float last_dx, last_dy;
+static inp_message_t messages[MAX_EVENTS];
+static int force_write[JOYSTICKS];
+static bool force_on[JOYSTICKS];
+static int joy_count;
+static inp_event_t delayed[2][MAX_DELAYED];
+static inp_event_t queue[MAX_EVENTS];
+static int joy2, joy1;
+static bool force_playing[JOYSTICKS];
+static unsigned int message_count;
+static int queue_count;
+static int num_delayed[2];
+static int page;
+bool inp_legacy;
+static int invert;
+static int filter;
+static int frame;
+static int mouse_state;
+static POINT saved_pos;
+
+static bool set_sensitivity(cvar_t *v, const char *s)
+{
+	sensitivity = v_atof(s);
+	return true;
+}
+
+static bool set_invert(cvar_t *v, const char *s)
+{
+	invert = v_atoi(s);
+	return true;
+}
+
+static bool set_filter(cvar_t *v, const char *s)
+{
+	filter = v_atoi(s);
+	return true;
+}
+
+void inp_init()
+{
+	int i, a, b;
+	trigger_t *t;
+
+	cvar_register_variable(&m_filter, false);
+	cvar_register_variable(&m_sensitivity, false);
+	cvar_register_variable(&m_invert, false);
+	cvar_register_variable(&i_grabpointer, false);
+	cvar_register_variable(&i_joystick1, false);
+	cvar_register_variable(&i_joystick2, false);
+	cvar_register_variable(&i_feedback, false);
+	last_dy = 0;
+	last_dx = 0;
+	for (i = 0, t = triggers; i < TRIGGERS; i++, t++) {
+		t->handled = false;
+		t->frame = -1;
+	}
+	message_count = 0;
+	queue_count = 0;
+	process_add(new inp_proc_t, -1, 0, 0);
+	for (i = 0, t = &triggers[TR_JOYSTICK]; i < JOYSTICKS; i++, t++)
+		memset(t->button, 0, sizeof(t->button));
+	joy1 = -1;
+	joy2 = -1;
+	a = v_atoi(i_joystick1.value);
+	b = v_atoi(i_joystick2.value);
+	if (a > 0)
+		a += TR_JOYSTICK - 1;
+	else
+		a = 0;
+	if (b > 0)
+		b += TR_JOYSTICK - 1;
+	else
+		b = 0;
+	inp_joy_switch(a, b);
+	memset(force_playing, 0, sizeof(force_playing));
+	memset(force_on, 0, sizeof(force_on));
+	memset(force_read, 0, sizeof(force_read));
+	memset(force_write, 0, sizeof(force_write));
+	for (unsigned int j = 0; j < JOYSTICKS; j++) {
+		memset(triggers[TR_JOYSTICK + j].axis, 0, sizeof(triggers[j].axis));
+		triggers[TR_JOYSTICK + j].pov = -1;
+	}
+}
+
+static void grab_mouse();
+static void release_mouse();
+
+void inp_shutdown()
+{
+	int count = hw_device_count();
+
+	for (int i = 0; i < count; i++) {
+		hw_device_t *d = hw_device_get(i);
+
+		if (d->type == HT_input) {
+			d->state = HS_running;
+			d->shutdown();
+		}
+	}
+}
+
+// Windows takes the pointer over; the triggers keep its position on the screen of the game.
+static void grab_mouse()
+{
+	POINT pos;
+	float x, y;
+
+	SetCapture(gwindow);
+	GetCursorPos(&pos);
+	ShowCursor(FALSE);
+	cursor_pos = saved_pos = pos;
+	inp_cursor_info(&x, &y);
+	inp_cursor_reset();
+	inp_cursor_put(x, y);
+}
+
+static void release_mouse()
+{
+	SetCursorPos(saved_pos.x, saved_pos.y);
+	ReleaseCapture();
+	ShowCursor(TRUE);
+}
+
+P3_EXPORT int inp_get_mouse_state()
+{
+	return mouse_state;
+}
+
+P3_EXPORT void inp_set_mouse_state(int state)
+{
+	if (mouse_state != state) {
+		mouse_state = state;
+		if (state == 1)
+			grab_mouse();
+		else
+			release_mouse();
+	}
+}
+
+P3_EXPORT void inp_set_mouse_sensitivity(float s, bool store)
+{
+	if (store) {
+		char text[16];
+
+		v_snprintf(text, sizeof(text), "%f", s);
+		text[sizeof(text) - 1] = '\0';
+		m_sensitivity.set(text);
+	} else
+		sensitivity = s;
+}
+
+P3_EXPORT float inp_get_mouse_sensitivity()
+{
+	return sensitivity;
+}
+
+P3_EXPORT void inp_cursor_reset()
+{
+	int x = ((int)client_rect.l + (int)client_rect.r) / 2;
+	int y = ((int)client_rect.t + (int)client_rect.b) / 2;
+
+	SetCursor(0);
+	SetCursorPos(x, y);
+	cursor_pos.x = x;
+	cursor_pos.y = y;
+	inp_cursor_set((float)x, (float)y);
+}
+
+// Moves the pointer back only when it has gone far.
+P3_EXPORT void inp_cursor_reset_lazy()
+{
+	int x = ((int)client_rect.l + (int)client_rect.r) / 2;
+	int y = ((int)client_rect.t + (int)client_rect.b) / 2;
+
+	if (abs(x - cursor_pos.x) >= 75 || abs(y - cursor_pos.y) >= 50) {
+		SetCursorPos(x, y);
+		cursor_pos.x = x;
+		cursor_pos.y = y;
+	}
+}
+
+P3_EXPORT trigger_t *inp_trigger(int code)
+{
+	return &triggers[code];
+}
+
+P3_EXPORT trigger_t *inp_trigger_name(const char *name)
+{
+	for (unsigned int i = 0; i < TRIGGERS; i++) {
+		trigger_t *t = &triggers[i];
+
+		if (!_stricmp(t->name, name))
+			return t;
+	}
+	return 0;
+}
+
+P3_EXPORT unsigned int inp_trigger_ptr2code(trigger_t *t)
+{
+	unsigned int code = t - triggers;
+
+	if (code >= TRIGGERS)
+		return -1;
+	return code;
+}
+
+// The next trigger after `after' that drives the impulse from this slot.
+P3_EXPORT trigger_t *inp_trigger_impulsealias(const char *alias, int slot, trigger_t *after)
+{
+	trigger_t *found = 0;
+	impulse_t *imp = inp_impulse_getaliased(alias);
+
+	unsigned int i;
+
+	if (imp) {
+		if (!after)
+			i = 0;
+		else
+			i = after + 1 - triggers;
+		for (; i < TRIGGERS; i++) {
+			trigger_t *t = &triggers[i];
+
+			if (t->impulse[slot] == imp) {
+				found = t;
+				break;
+			}
+		}
+	}
+	return found;
+}
+
+P3_EXPORT trigger_t *inp_trigger_command(const char *command, trigger_t *after)
+{
+	trigger_t *found = 0;
+	unsigned int i;
+
+	if (!after)
+		i = 0;
+	else
+		i = after + 1 - triggers;
+	for (; i < TRIGGERS; i++) {
+		trigger_t *t = &triggers[i];
+
+		if (t->bind && !_stricmp(command, t->bind->command)) {
+			found = t;
+			break;
+		}
+	}
+	return found;
+}
+
+#define TRIGGER_PRESS(t) do { (t).frame = frame; (t).down = true; } while (0)
+#define TRIGGER_CLEAR(t) do { (t).down = false; (t).amount = 0; (t).handled = false; } while (0)
+#define TRIGGER_MOVE(t, v) do { (t).down = false; (t).handled = true; (t).amount = (v); } while (0)
+
+#define DELAY(e) do { if (*num_later < MAX_DELAYED) later[(*num_later)++] = *(e); goto next; } while (0)
+
+P3_EXPORT void inp_process()
+{
+	inp_event_t *events, *later;
+	int *num_events, *num_later;
+	int i, a, b, count;
+	trigger_t *t;
+
+	frame++;
+	message_count = 0;
+	if (i_joystick1.changed || i_joystick2.changed) {
+		i_joystick1.changed = false;
+		i_joystick2.changed = false;
+		a = v_atoi(i_joystick1.value);
+		b = v_atoi(i_joystick2.value);
+		if (a > 0)
+			a += TR_JOYSTICK - 1;
+		else
+			a = 0;
+		if (b > 0)
+			b += TR_JOYSTICK - 1;
+		else
+			b = 0;
+		inp_joy_switch(a, b);
+	}
+	count = hw_device_count();
+	for (i = 0; i < count; i++) {
+		inp_device_t *d = (inp_device_t *)hw_device_get(i);
+
+		if (d->type == HT_input)
+			d->process_input();
+	}
+	if (page == 0) {
+		events = delayed[0];
+		later = delayed[1];
+		num_events = &num_delayed[0];
+		num_later = &num_delayed[1];
+	} else {
+		events = delayed[1];
+		later = delayed[0];
+		num_events = &num_delayed[1];
+		num_later = &num_delayed[0];
+	}
+	*num_later = 0;
+	process_events(events, *num_events, later, num_later);
+	*num_events = 0;
+	process_events(queue, queue_count, later, num_later);
+	queue_count = 0;
+	page = ~page;
+	for (i = 0, t = triggers; i < TRIGGERS; i++, t++) {
+		if (t->down) {
+			if (!t->handled) {
+				if (t->bind && (inp_game_keys || t->bind->always))
+					bind_execute(t->bind);
+				t->handled = true;
+			}
+			t->amount = t->scale;
+			if (inp_game_keys)
+				for (unsigned int j = 0; j < 4; j++)
+					if (t->impulse[j])
+						t->impulse[j]->add(j, t->amount);
+		} else if (t->handled) {
+			if (inp_game_keys)
+				for (unsigned int j = 0; j < 4; j++)
+					if (t->impulse[j])
+						t->impulse[j]->add(j, t->scale * t->amount);
+			t->handled = false;
+		}
+	}
+}
+
+P3_EXPORT void inp_set_active(bool active)
+{
+	int i, count;
+	trigger_t *t;
+
+	inp_active = active;
+	count = hw_device_count();
+	for (i = 0; i < count; i++) {
+		inp_device_t *d = (inp_device_t *)hw_device_get(i);
+
+		if (d->type == HT_input)
+			d->set_active(active);
+	}
+	if (active) {
+		if (mouse_state == 1)
+			grab_mouse();
+	} else if (mouse_state == 1)
+		release_mouse();
+	num_delayed[0] = 0;
+	num_delayed[1] = 0;
+	queue_count = 0;
+	for (i = 0, t = triggers; i < TRIGGERS; i++, t++) {
+		t->down = false;
+		t->handled = false;
+	}
+}
+
+void inp_set_game_keys(bool on)
+{
+	inp_game_keys = on;
+}
+
+inp_message_t *inp_get_messages(int *count)
+{
+	*count = message_count;
+	return messages;
+}
+
+P3_EXPORT void inp_cursor_info(float *x, float *y)
+{
+	*x = triggers[TR_MOUSE_X].amount;
+	*y = triggers[TR_MOUSE_Y].amount;
+}
+
+void inp_cursor_put(float x, float y)
+{
+	triggers[TR_MOUSE_X].amount = x;
+	triggers[TR_MOUSE_Y].amount = y;
+}
+
+// From pixels to -1..1.
+P3_EXPORT void inp_cursor_set(float x, float y)
+{
+	int width, height;
+
+	rend_get_params(&width, &height, 0);
+	triggers[TR_MOUSE_X].amount = x * 2.0f / (float)width - 1.0f;
+	triggers[TR_MOUSE_Y].amount = 1.0f - y * 2.0f / (float)height;
+}
+
+static inline inp_event_t *new_event()
+{
+	return &queue[queue_count++];
+}
+
+P3_EXPORT void inp_event(inp_event_t *e)
+{
+	if (queue_count < MAX_EVENTS)
+		*new_event() = *e;
+	else
+		v_assert(0);
+}
+
+#define CONFIG_HEADER "\r\n\r\n# prism3d bind config data\r\n\r\n"
+
+void inp_store_bindings(const char *path)
+{
+	char line[256];
+	int i, j;
+	trigger_t *t;
+	void *f = vfs_open(path, _O_WRONLY | _O_APPEND, 0666);
+
+	if (!f)
+		return;
+	verbose("storing bound commands");
+	vfs_write(f, CONFIG_HEADER, strlen(CONFIG_HEADER));
+	for (i = 0, t = triggers; i < TRIGGERS; i++, t++) {
+		if (t->bind && t->bind->archive) {
+			v_snprintf(line, sizeof(line), "bind_cmd %s \"%s\"%s\r\n", t->name, t->bind->command, t->bind->always ? " 1" : "");
+			line[sizeof(line) - 1] = '\0';
+			vfs_write(f, line, strlen(line));
+		}
+	}
+	for (i = 0, t = triggers; i < TRIGGERS; i++, t++) {
+		for (j = 0; j < 4; j++)
+			if (t->impulse[j] && t->impulse_flag[j]) {
+				v_snprintf(line, sizeof(line), "bind_imp %s \"%s\" %c\r\n", t->name, t->impulse[j]->alias, j == 0 ? ' ' : j + '0');
+				line[sizeof(line) - 1] = '\0';
+				vfs_write(f, line, strlen(line));
+			}
+	}
+	vfs_close(f);
+}
+
+// time 0: for an hour.
+P3_EXPORT void inp_add_constant_force(int code, int x, int y, float time)
+{
+	int joy = code - TR_JOYSTICK;
+
+	if (joy < joy_count && code >= TR_JOYSTICK && triggers[code].has_force && v_atoi(i_feedback.value)) {
+		int n = force_write[joy];
+
+		triggers[code].force[n].x = x;
+		triggers[code].force[n].y = y;
+		if (time == 0)
+			triggers[code].force[n].time = 3600.0f;
+		else
+			triggers[code].force[n].time = time;
+		force_write[joy]++;
+		if (force_write[joy] > JOY_FORCES - 1)
+			force_write[joy] = 0;
+		force_on[code - TR_JOYSTICK] = true;
+	}
+}
+
+static void update_forces(inp_device_t *d, float delta);
+
+P3_EXPORT void inp_process_force_feedback(float delta)
+{
+	int count = hw_device_count();
+
+	for (int i = 0; i < count; i++) {
+		inp_device_t *d = (inp_device_t *)hw_device_get(i);
+
+		if (d->type == HT_input)
+			update_forces(d, delta);
+	}
+}
+
+P3_EXPORT bool inp_joy_switch(int code, int code2)
+{
+	joy1 = -1;
+	joy2 = -1;
+	if (code)
+		joy1 = code - TR_JOYSTICK;
+	if (code2)
+		joy2 = code2 - TR_JOYSTICK;
+	trigger_t *t = triggers;
+
+	for (int i = 0; i < 2; i++, t += TR_JOY2) {
+		TRIGGER_CLEAR(t[TR_JOY_RIGHT]);
+		TRIGGER_CLEAR(t[TR_JOY_LEFT]);
+		TRIGGER_CLEAR(t[TR_JOY_UP]);
+		TRIGGER_CLEAR(t[TR_JOY_DOWN]);
+	}
+	return true;
+}
+
+P3_EXPORT bool inp_joy_get_name(int code, char *name, int size)
+{
+	if (code >= TR_JOYSTICK && code - TR_JOYSTICK < joy_count) {
+		int count = hw_device_count();
+
+		for (int i = 0; i < count; i++) {
+			inp_device_t *d = (inp_device_t *)hw_device_get(i);
+
+			if (d->type == HT_input)
+				return d->joy_get_name(code - TR_JOYSTICK, name, size);
+		}
+	}
+	return false;
+}
+
+P3_EXPORT bool inp_force_feedback_playing(int code)
+{
+	int joy = code - TR_JOYSTICK;
+
+	if (joy < joy_count && code >= TR_JOYSTICK)
+		return force_on[code - TR_JOYSTICK];
+	return false;
+}
+
+P3_EXPORT bool inp_force_feedback_stop(int code)
+{
+	int joy = code - TR_JOYSTICK;
+
+	if (joy < joy_count && code >= TR_JOYSTICK) {
+		int count = hw_device_count();
+
+		for (int i = 0; i < count; i++) {
+			inp_device_t *d = (inp_device_t *)hw_device_get(i);
+
+			if (d->type == HT_input && !d->stop_force(joy))
+				return false;
+		}
+		force_read[joy] = force_write[joy];
+		force_on[code - TR_JOYSTICK] = false;
+		force_playing[code - TR_JOYSTICK] = false;
+		return true;
+	}
+	return false;
+}
+
+P3_EXPORT int inp_joy_get_count()
+{
+	return joy_count;
+}
+
+static void update_forces(inp_device_t *d, float delta)
+{
+	for (int i = 0; i < joy_count; i++) {
+		if (!force_on[i])
+			continue;
+		if (!force_playing[i]) {
+			d->change_force(i, triggers[TR_JOYSTICK + i].force[force_read[i]].x, triggers[TR_JOYSTICK + i].force[force_read[i]].y);
+			d->start_force(i);
+			force_playing[i] = true;
+		} else {
+			triggers[TR_JOYSTICK + i].force[force_read[i]].time -= delta;
+			if (triggers[TR_JOYSTICK + i].force[force_read[i]].time < 0) {
+				force_read[i]++;
+				if (force_read[i] >= JOY_FORCES)
+					force_read[i] = 0;
+				if (force_read[i] == force_write[i]) {
+					force_on[i] = false;
+					d->stop_force(i);
+					force_playing[i] = false;
+				} else
+					d->change_force(i, triggers[TR_JOYSTICK + i].force[force_read[i]].x, triggers[TR_JOYSTICK + i].force[force_read[i]].y);
+			}
+		}
+	}
+}

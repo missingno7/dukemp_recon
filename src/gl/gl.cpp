@@ -3,37 +3,38 @@
 #include "plugins/basedefs.h"
 #include "plugins/gl_device.h"
 #include "plugins/cvar_def.h"
+#include "p3/p3_image.h"
 
-bool gl_set_gamma(cvar_def_t *cvar, const char *value);
-bool gl_set_sync(cvar_def_t *cvar, const char *value);
-bool gl_set_wireframe(cvar_def_t *cvar, const char *value);
+bool gl_set_gamma(cvar_t *cvar, const char *value);
+bool gl_set_sync(cvar_t *cvar, const char *value);
+bool gl_set_wireframe(cvar_t *cvar, const char *value);
 
 static const char *device_name = "OpenGL";
 static const char *device_ref_name = "gl";
 
-static cvar_def_t gl_hw = { "gl_hw", "<unknown>", 2, 0, false, true };
-static cvar_def_t gl_vendor = { "gl_vendor", "<unknown>", 2, 0, false, true };
-static cvar_def_t gl_version = { "gl_version", "<unknown>", 2, 0, false, true };
-static cvar_def_t gl_extensions = { "gl_extensions", "<unknown>", 2, 0, false, true };
-static cvar_def_t gl_fullscreen = { "gl_fullscreen", "1", 0, 0, true };
-static cvar_def_t gl_gamma = { "gl_gamma", "1.0", 1, gl_set_gamma, true };
-static cvar_def_t gl_tex_quality = { "gl_tex_quality", "0", 0, 0, true };
-static cvar_def_t gl_tex_detail = { "gl_tex_detail", "0", 0, 0, true };
-static cvar_def_t gl_tex_filter = { "gl_tex_filter", "4", 0, 0, true };
-static cvar_def_t gl_displayrefresh = { "gl_displayrefresh", "0", 0, 0, true };
-static cvar_def_t gl_sync = { "gl_sync", "0", 0, gl_set_sync, true };
-static cvar_def_t gl_ext_multitexture = { "gl_ext_multitexture", "1", 0, 0, true };
-static cvar_def_t gl_cva = { "gl_cva", "1", 0, 0, true };
-static cvar_def_t gl_automip = { "gl_automip", "1", 0, 0, true };
-static cvar_def_t gl_compress = { "gl_compress", "0", 0, 0, true };
-static cvar_def_t gl_compress_s3tc = { "gl_compress_s3tc", "0", 0, 0, true };
-static cvar_def_t gl_ext_edge_clamp = { "gl_ext_edge_clamp", "1", 0, 0, true };
-static cvar_def_t gl_ext_env_add = { "gl_ext_env_add", "1", 0, 0, true };
-static cvar_def_t gl_range_elements = { "gl_range_elements", "0", 0, 0, true };
-static cvar_def_t gl_lod_bias = { "gl_lod_bias", "1", 0, 0, true };
-static cvar_def_t gl_wireframe = { "gl_wireframe", "0", 0, gl_set_wireframe, false };
-static cvar_def_t gl_acc_envmap = { "gl_acc_envmap", "1", 0, 0, true };
-static cvar_def_t gl_acc_tmatrix = { "gl_acc_tmatrix", "1", 0, 0, true };
+static cvar_t gl_hw = { "gl_hw", "<unknown>", 2, 0, false, true };
+static cvar_t gl_vendor = { "gl_vendor", "<unknown>", 2, 0, false, true };
+static cvar_t gl_version = { "gl_version", "<unknown>", 2, 0, false, true };
+static cvar_t gl_extensions = { "gl_extensions", "<unknown>", 2, 0, false, true };
+static cvar_t gl_fullscreen = { "gl_fullscreen", "1", 0, 0, true };
+static cvar_t gl_gamma = { "gl_gamma", "1.0", 1, gl_set_gamma, true };
+static cvar_t gl_tex_quality = { "gl_tex_quality", "0", 0, 0, true };
+static cvar_t gl_tex_detail = { "gl_tex_detail", "0", 0, 0, true };
+static cvar_t gl_tex_filter = { "gl_tex_filter", "4", 0, 0, true };
+static cvar_t gl_displayrefresh = { "gl_displayrefresh", "0", 0, 0, true };
+static cvar_t gl_sync = { "gl_sync", "0", 0, gl_set_sync, true };
+static cvar_t gl_ext_multitexture = { "gl_ext_multitexture", "1", 0, 0, true };
+static cvar_t gl_cva = { "gl_cva", "1", 0, 0, true };
+static cvar_t gl_automip = { "gl_automip", "1", 0, 0, true };
+static cvar_t gl_compress = { "gl_compress", "0", 0, 0, true };
+static cvar_t gl_compress_s3tc = { "gl_compress_s3tc", "0", 0, 0, true };
+static cvar_t gl_ext_edge_clamp = { "gl_ext_edge_clamp", "1", 0, 0, true };
+static cvar_t gl_ext_env_add = { "gl_ext_env_add", "1", 0, 0, true };
+static cvar_t gl_range_elements = { "gl_range_elements", "0", 0, 0, true };
+static cvar_t gl_lod_bias = { "gl_lod_bias", "1", 0, 0, true };
+static cvar_t gl_wireframe = { "gl_wireframe", "0", 0, gl_set_wireframe, false };
+static cvar_t gl_acc_envmap = { "gl_acc_envmap", "1", 0, 0, true };
+static cvar_t gl_acc_tmatrix = { "gl_acc_tmatrix", "1", 0, 0, true };
 
 
 static const float flip_z[16] = {
@@ -56,7 +57,7 @@ void gl_proc_t::dll_finish()
 	}
 }
 
-bool gl_set_wireframe(cvar_def_t *cvar, const char *value)
+bool gl_set_wireframe(cvar_t *cvar, const char *value)
 {
 	gl_device_t *device = (gl_device_t *)cvar->user;
 	if (!device)
@@ -66,7 +67,7 @@ bool gl_set_wireframe(cvar_def_t *cvar, const char *value)
 }
 
 
-bool gl_set_gamma(cvar_def_t *cvar, const char *value)
+bool gl_set_gamma(cvar_t *cvar, const char *value)
 {
 	float gamma = v_clamp(v_atof(value), 0.25f, 2.0f);
 	gl_device_t *device = (gl_device_t *)cvar->user;
@@ -84,7 +85,7 @@ bool gl_set_gamma(cvar_def_t *cvar, const char *value)
 	return true;
 }
 
-bool gl_set_sync(cvar_def_t *cvar, const char *value)
+bool gl_set_sync(cvar_t *cvar, const char *value)
 {
 	gl_device_t *device = (gl_device_t *)cvar->user;
 	if (device && device->gl.wglSwapIntervalEXT) {
@@ -308,6 +309,14 @@ void gl_device_t::ortho(rect_t *rect, float near_plane, float far_plane, float f
 	projection_mode = PM_ORTHO;
 }
 
+void gl_device_t::get_image(void *image, rect_t *rect)
+{
+	int width = (int)(rect->r - rect->l);
+	int height = (int)(rect->t - rect->b);
+	gl.glReadPixels((GLint)rect->l, (GLint)rect->b, width, height, GL_RGB, GL_UNSIGNED_BYTE, image);
+	hbmp_flip(RGB, width, height, image);
+}
+
 void gl_device_t::hw_free(c_item_t *item)
 {
 	GLuint texture = (GLuint)item->hw_data;
@@ -328,13 +337,7 @@ void gl_device_t::hw_free(c_item_t *item)
 void gl_device_t::hw_flush()
 {
 	unsigned int v_count = reg.vpacket->driver->v_count(reg.vpacket);
-	unsigned int i_count;
-	if (reg.ipacket) {
-		i_count = reg.proto->count;
-		if (!i_count)
-			i_count = reg.ipacket->driver->i_count(reg.ipacket);
-	} else
-		i_count = 0;
+	unsigned int i_count = reg.ipacket ? (reg.proto->count ? reg.proto->count : reg.ipacket->driver->i_count(reg.ipacket)) : 0;
 	lock_arrays(v_count);
 	GLenum mode;
 	switch (reg.proto->type) {
@@ -412,6 +415,54 @@ void gl_device_t::line_strip(unsigned long color, const vec3_t *points, int coun
 
 void gl_device_t::prune_v()
 {
+}
+
+// Fetches the vertex streams of one pass and enters those that stay in system memory in the state of the pass.
+void gl_device_t::recache_v(unsigned int pass)
+{
+	static const int stream_order[5] = { 1, 2, 3, 4, 5 };
+	cspass_t *cpass = &reg.cshader->pass[pass];
+	reg.d_stream = reg.v_stream = reg.n_stream = reg.c_stream[0] = reg.c_stream[1] = 0;
+	r_state_t *state = &reg.state[pass];
+	for (unsigned int k = 0; k < 5; k++) {
+		int sid = stream_order[k];
+		cspass_t::s_t *s = &cpass->s[sid];
+		if (s->size) {
+			if (sid >= 4 && sid <= 7)
+				reg.layer = sid - 4;
+			gprocess(s);
+		}
+	}
+	if (reg.v_stream && reg.v_stream->hw && !reg.v_stream->gen) {
+		state->s_state.vertex_ptr = reg.v_stream->src;
+		state->s_state.vertex_state = true;
+	}
+	if (reg.d_stream) {
+		if (reg.d_stream->hw) {
+			if (!reg.d_stream->gen) {
+				state->s_state.diffuse_ptr = reg.d_stream->src;
+				state->s_state.diffuse_state = true;
+			}
+		} else if (reg.d_stream->count == 1)
+			state->r_state.primary = *(unsigned long *)reg.d_stream->src;
+	}
+	if (reg.n_stream && reg.n_stream->hw && !reg.n_stream->gen) {
+		state->s_state.normal_ptr = reg.n_stream->src;
+		state->s_state.normal_state = true;
+	}
+	for (unsigned int layer = 0; layer < reg.cshader->pass[pass].layer_count; layer++) {
+		r_stream_t *stream = reg.c_stream[layer];
+		if (stream && stream->hw) {
+			if (!stream->gen) {
+				state->s_state.texcoord_ptr[layer] = stream->src;
+				state->s_state.texcoord_state[layer] = true;
+			}
+			if (!stream->matrix.identity) {
+				state->t_state[layer].matrix.m = stream->matrix.m;
+				state->t_state[layer].matrix.identity = false;
+			}
+		}
+	}
 }
 
 void gl_device_t::recache_i()

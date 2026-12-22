@@ -24,6 +24,7 @@ public:
 	kill_stats_t *kill_stats;	// 0x5ac
 	char unk_5b0[24];
 	game_base_proc_t();
+	void sub_e35c0();	// frees field_568
 };
 
 #endif

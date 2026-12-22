@@ -163,6 +163,74 @@
   "?draw_kdop_node@@YAXPAVcd_object_t@@PAVkdop_node_t@@KKHH_N@Z": {
    "rva": "0x34d0",
    "evidence": "name inferred; recursive part of draw_kdop_tree; called at 0x34c4 in 0x3490"
+  },
+  "?free_tree@cd_multi_t@@AAEXXZ": {
+   "rva": "0x8460",
+   "evidence": "name inferred; frees the tree and the objects; called at 0x82fb in 0x82d0, jumped to at 0x8ee0"
+  },
+  "?split@cd_multi_t@@AAEPAUcd_split_t@@PAVvdatalist_t@@0PAUnode_t@3@1HABVvec3_t@@2H@Z": {
+   "rva": "0x87f0",
+   "evidence": "name inferred; divides a range of objects; called at 0x870e in 0x84d0"
+  },
+  "?measure@cd_multi_t@@AAEHPBUcd_split_t@@PAH@Z": {
+   "rva": "0x8cc0",
+   "evidence": "name inferred; size of the tree in bytes; called at 0x8721 in 0x84d0"
+  },
+  "?make_tree@cd_multi_t@@AAEPAVkdop_node_t@@PAVvdatalist_t@@PBUcd_split_t@@PAPADPAD@Z": {
+   "rva": "0x8d20",
+   "evidence": "name inferred; writes the tree into one memory block; called at 0x874a in 0x84d0"
+  },
+  "?unite_tree@cd_multi_t@@AAEXPAVkdop_node_t@@@Z": {
+   "rva": "0x8ff0",
+   "evidence": "name inferred; called at 0x83ec in 0x83a0"
+  },
+  "?split@cd_mesh_t@@AAEPAUcd_split_t@@PAVvdatalist_t@@0PAUnode_t@3@1HABVvec3_t@@2H_N@Z": {
+   "rva": "0x73e0",
+   "evidence": "name inferred; divides a range of triangles; called at 0x72a1 in 0x6f10"
+  },
+  "?measure@cd_mesh_t@@AAEHPBUcd_split_t@@PAH@Z": {
+   "rva": "0x7950",
+   "evidence": "name inferred; size of the tree in bytes; called at 0x72cc in 0x6f10"
+  },
+  "?make_tree@cd_mesh_t@@AAEPAVkdop_node_t@@PAVvdatalist_t@@PBUcd_split_t@@PAPADPADHPAH444@Z": {
+   "rva": "0x79a0",
+   "evidence": "name inferred; writes the tree into one memory block; called at 0x730b in 0x6f10"
+  },
+  "?encode_byte@@YAXPAEE@Z": {
+   "rva": "0x1aff0",
+   "evidence": "name inferred; run length encoder for one byte; called at 0x1b1ab, 0x1b1da and 0x1b20a in pcx_encode_image"
+  },
+  "?decode_rle32@@YAHPAXPBXH@Z": {
+   "rva": "0x26330",
+   "evidence": "name inferred; run length pixels of 32 bits; called at 0x262e1 in tga_decompress"
+  },
+  "?decode_raw32@@YAHPAXPBXH@Z": {
+   "rva": "0x263a0",
+   "evidence": "name inferred; pixels of 32 bits; called at 0x2627a in tga_decompress"
+  },
+  "?decode_rle24@@YAHPAXPBXH@Z": {
+   "rva": "0x263c0",
+   "evidence": "name inferred; run length pixels of 24 bits; called at 0x262f5 in tga_decompress"
+  },
+  "?decode_raw24@@YAHPAXPBXH@Z": {
+   "rva": "0x26430",
+   "evidence": "name inferred; pixels of 24 bits; called at 0x2628e in tga_decompress"
+  },
+  "?decode_rle_map@@YAHPAXPBXH1I@Z": {
+   "rva": "0x26460",
+   "evidence": "name inferred; run length color indices; called at 0x262c2 in tga_decompress"
+  },
+  "?decode_raw_map@@YAHPAXPBXH1I@Z": {
+   "rva": "0x26500",
+   "evidence": "name inferred; color indices; called at 0x26257 in tga_decompress"
+  },
+  "??0c_plane_s@r_state_t@@QAE@XZ": {
+   "rva": "0x16600",
+   "evidence": "compiler generated constructor, folded with the other functions that return this; argument of the vector constructor iterator at 0x1e163 in ??0r_device_t"
+  },
+  "??0light_s@r_state_t@@QAE@XZ": {
+   "rva": "0x16600",
+   "evidence": "compiler generated constructor, folded with the other functions that return this; argument of the vector constructor iterator at 0x1e175 in ??0r_device_t"
   }
  }
 }

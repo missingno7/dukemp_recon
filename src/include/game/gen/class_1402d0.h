@@ -7,12 +7,12 @@ class class_1402d0 : public entity_t {	// size 0x168
 public:
 	bool start_active;	// 0xe4
 	pin_t active;	// 0xe8
-	int field_150;	// 0x150
-	int field_154;	// 0x154
-	int field_158;	// 0x158
-	int field_15c;	// 0x15c
-	int field_160;	// 0x160
-	int field_164;	// 0x164
+	float field_150;	// 0x150
+	float field_154;	// 0x154
+	float field_158;	// 0x158
+	float field_15c;	// 0x15c
+	float field_160;	// 0x160
+	float field_164;	// 0x164
 	class_1402d0();
 	virtual ~class_1402d0();
 	virtual evalue_def_t *get_evalue_root() { return &evd_start_active; }

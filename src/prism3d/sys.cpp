@@ -56,7 +56,7 @@ static double last_delta;
 static double sys_time;
 static dll_func_t game_init;
 static dll_app_info_t app_info;
-static sys_var_t **vars;  // null-terminated
+sys_var_t **sys_vars;  // null-terminated
 static int num_libs;
 
 const char *os_name(int os);
@@ -72,8 +72,8 @@ void sys_init(dlguard_proc_t *host)
 	vtmr_init();
 	timer = vtmr_new();
 	cvar_register_variable(&sys_info, false);
-	vars = (sys_var_t **)mem_sys_alloc(VAR_BLOCK * sizeof(sys_var_t *));
-	vars[0] = 0;
+	sys_vars = (sys_var_t **)mem_sys_alloc(VAR_BLOCK * sizeof(sys_var_t *));
+	sys_vars[0] = 0;
 	rnd.seed((unsigned int)tmr_read());
 	if (host) {
 		host->dll_handle = GetModuleHandle(0);
@@ -153,9 +153,9 @@ const char *sys_get_system_string()
 void sys_shutdown()
 {
 	message("<sys> shutting down");
-	while (vars[0])
-		sys_unregister_var(vars[0]->name);
-	mem_sys_free(vars);
+	while (sys_vars[0])
+		sys_unregister_var(sys_vars[0]->name);
+	mem_sys_free(sys_vars);
 	vtmr_delete(timer);
 	timer = 0;
 	vtmr_shutdown();
@@ -285,18 +285,18 @@ void sys_register_var_ptr(const char *name, void *ptr)
 	unsigned char hash = var_hash(name);
 	int n;
 
-	for (n = 0; vars[n]; n++)
+	for (n = 0; sys_vars[n]; n++)
 		;
 	n++;
 	if (n % VAR_BLOCK == 0)
-		vars = (sys_var_t **)mem_sys_realloc(vars, (n + VAR_BLOCK) * sizeof(sys_var_t *));
-	vars[n] = 0;
+		sys_vars = (sys_var_t **)mem_sys_realloc(sys_vars, (n + VAR_BLOCK) * sizeof(sys_var_t *));
+	sys_vars[n] = 0;
 	n--;
-	vars[n] = (sys_var_t *)mem_sys_alloc(sizeof(sys_var_t) + strlen(name) + 1);
-	vars[n]->ptr = ptr;
-	vars[n]->size = -1;
-	vars[n]->hash = hash;
-	v_stpcpy(vars[n]->name, name);
+	sys_vars[n] = (sys_var_t *)mem_sys_alloc(sizeof(sys_var_t) + strlen(name) + 1);
+	sys_vars[n]->ptr = ptr;
+	sys_vars[n]->size = -1;
+	sys_vars[n]->hash = hash;
+	v_stpcpy(sys_vars[n]->name, name);
 }
 
 void sys_register_var_data(const char *name, const void *data, int size)
@@ -304,19 +304,52 @@ void sys_register_var_data(const char *name, const void *data, int size)
 	unsigned char hash = var_hash(name);
 	int n;
 
-	for (n = 0; vars[n]; n++)
+	for (n = 0; sys_vars[n]; n++)
 		;
 	n++;
 	if (n % VAR_BLOCK == 0)
-		vars = (sys_var_t **)mem_sys_realloc(vars, (n + VAR_BLOCK) * sizeof(sys_var_t *));
-	vars[n] = 0;
+		sys_vars = (sys_var_t **)mem_sys_realloc(sys_vars, (n + VAR_BLOCK) * sizeof(sys_var_t *));
+	sys_vars[n] = 0;
 	n--;
-	vars[n] = (sys_var_t *)mem_sys_alloc(VAR_ALIGN(sizeof(sys_var_t) + strlen(name) + 1) + size);
-	vars[n]->ptr = (char *)vars[n] + VAR_ALIGN(sizeof(sys_var_t) + strlen(name) + 1);
-	vars[n]->size = size;
-	vars[n]->hash = hash;
-	v_stpcpy(vars[n]->name, name);
-	memcpy(vars[n]->ptr, data, size);
+	sys_vars[n] = (sys_var_t *)mem_sys_alloc(VAR_ALIGN(sizeof(sys_var_t) + strlen(name) + 1) + size);
+	sys_vars[n]->ptr = (char *)sys_vars[n] + VAR_ALIGN(sizeof(sys_var_t) + strlen(name) + 1);
+	sys_vars[n]->size = size;
+	sys_vars[n]->hash = hash;
+	v_stpcpy(sys_vars[n]->name, name);
+	memcpy(sys_vars[n]->ptr, data, size);
+}
+
+void sys_unregister_var(const char *name)
+{
+	unsigned char hash = var_hash(name);
+	int i;
+
+	for (i = 0; sys_vars[i]; i++)
+		if (sys_vars[i]->hash == hash && !strcmp(sys_vars[i]->name, name)) {
+			mem_sys_free(sys_vars[i]);
+			sys_vars[i] = sys_vars[i + 1];
+			while (sys_vars[i]) {
+				i++;
+				sys_vars[i] = sys_vars[i + 1];
+			}
+			break;
+		}
+}
+
+void *sys_get_var(const char *name, void *def, int *size)
+{
+	unsigned char hash = var_hash(name);
+	int i;
+
+	for (i = 0; sys_vars[i]; i++)
+		if (sys_vars[i]->hash == hash && !strcmp(sys_vars[i]->name, name)) {
+			if (size)
+				*size = sys_vars[i]->size;
+			return sys_vars[i]->ptr;
+		}
+	if (size)
+		*size = -2;
+	return def;
 }
 
 void sys_version(int *system, int *minor, int *major)

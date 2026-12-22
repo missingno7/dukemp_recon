@@ -22,7 +22,7 @@ void actor_proj_laser_bolt_e::restore_user_state(void *a1)
 
 actor_proj_laser_bolt_e::actor_proj_laser_bolt_e()
 {
-	field_bc0 = 10.0f;
+	damage = 10.0f;
 	field_c64 = 0;
 	field_c68 = 50.0f;
 	field_c6c = 0.1f;

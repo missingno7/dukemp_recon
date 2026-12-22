@@ -18,7 +18,7 @@ vtimer_t::vtimer_t()
 
 void vtimer_t::start()
 {
-	last = ((tmr_read_t)tmr_read)();
+	last = tmr_read();
 	running = true;
 }
 
@@ -29,7 +29,7 @@ void vtimer_t::stop()
 
 void vtimer_t::update()
 {
-	update(((tmr_read_t)tmr_read)());
+	update(tmr_read());
 }
 
 void vtimer_t::update(unsigned __int64 now)

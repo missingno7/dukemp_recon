@@ -6,7 +6,8 @@
 
 // Disabled consistency check. The unoptimized p3builder.exe shows an empty `do { } while (0)` at every use. The DLL build kept a dead
 // statement in it: an inline destructor holding only this check is not treated as empty, so callers keep their unwind states.
-// The checked condition itself is lost.
+// The checked condition itself is lost. The unit of cd_multi_t has no unwind states for its lists, so they had no destructor there:
+// it defines LIST_NO_CHECK (name ours).
 #ifdef P3_STATIC
 #define LIST_CHECK() do { } while (0)
 #else
@@ -99,7 +100,9 @@ protected:
 public:
     vdatalist_t(void) { header.next = NULL; header.prev = NULL; count = 0; }
     vdatalist_t(bmem_manager *);
+#ifndef LIST_NO_CHECK
     ~vdatalist_t(void) { LIST_CHECK(); }
+#endif
     static unsigned int get_node_size(unsigned int size) { return (sizeof(node_t) + size + 3) & ~3; }
     P3_API void init_mm(unsigned int, unsigned int, bmem_manager *);
     P3_API void init_mm(bmem_manager *mm) { imem = mm; }

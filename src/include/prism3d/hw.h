@@ -5,10 +5,9 @@
 #include "p3/p3_device.h"
 
 struct HWND__;
-struct HINSTANCE__;
 
 struct hw_context_t {
-	HINSTANCE__ *instance;
+	HWND__ *main;    // the window that exists always
 	HWND__ *window;
 };
 
@@ -24,6 +23,7 @@ P3_EXPORT void hw_shutdown(hw_device_t *d);
 P3_EXPORT void hw_suspend(hw_device_t *d);
 P3_EXPORT void hw_revive(hw_device_t *d);
 
+void hw_frame();
 void hw_suspend_all();
 void hw_revive_all();
 

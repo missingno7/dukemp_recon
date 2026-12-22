@@ -338,7 +338,31 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/pcx.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/pin.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/pml_buffer.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/r_device.cpp",
    "profile": "dll",
    "flags": [
     "-GX"
@@ -411,6 +435,14 @@
   {
    "module": "p3shared",
    "src": "src/p3shared/texture_e.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/tga.cpp",
    "profile": "dll",
    "flags": [
     "-GX"

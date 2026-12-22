@@ -1,5 +1,7 @@
 // Game windows: which object is seen and controlled through which window (0x23dc0-0x24142). File name: ours.
+#include <string.h>
 #include "prism3d/cmd.h"
+#include "prism3d/spawn.h"
 #include "p3/p3_entity.h"
 
 struct gwindow_t {  // object behind the platform window; only one member known
@@ -25,7 +27,9 @@ public:
 
 #define WINDOWS 8
 
-extern cmd_t wm_cmd;
+static void wm_f();
+
+static cmd_t wm_cmd = { "wm", wm_f };
 extern void (*gwindow_hide)(gwindow_t *w);
 extern "C" void (*client_close)(gwindow_t *w);
 extern gwindow_t *(*gwindow_create)(int, void *);
@@ -185,4 +189,26 @@ P3_EXPORT void wm_close_inst(int i, object_e *e)
 	w->release(e);
 	if (!w->input && !w->object)
 		wm_close(i);
+}
+
+// Window n looks through an object of the game: wm <n> alt [<server> <unit>]
+static void wm_f()
+{
+	int argc = cmd_argc();
+	char **argv = cmd_argv();
+
+	if (argc < 3)
+		return;
+	int i = v_atoi(argv[1]);
+	if (!stricmp(argv[2], "alt")) {
+		if (argc >= 5) {
+			int server = v_atoi(argv[3]);
+			int unit = v_atoi(argv[4]);
+			spawn_search("s=%d?u=%d?t=%d", server, unit, 1);
+			object_e *e = (object_e *)spawn_search_get();
+			spawn_search_stop();
+			wm_alt_object(i, e);
+		} else
+			wm_alt_object(i, 0);
+	}
 }

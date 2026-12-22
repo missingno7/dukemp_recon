@@ -4,27 +4,27 @@
 #include "plugins/dx8_device.h"
 #include "plugins/cvar_def.h"
 
-bool dx8_set_gamma(cvar_def_t *cvar, const char *value);
-bool dx8_set_wireframe(cvar_def_t *cvar, const char *value);
+bool dx8_set_gamma(cvar_t *cvar, const char *value);
+bool dx8_set_wireframe(cvar_t *cvar, const char *value);
 
 static const char *device_name = "Direct3D8";
 static const char *device_ref_name = "dx8";
 
-static cvar_def_t dx8_fullscreen = { "dx8_fullscreen", "0", 0, 0, true };
-static cvar_def_t dx8_gamma = { "dx8_gamma", "1.0", 1, dx8_set_gamma, true };
-static cvar_def_t dx8_tex_quality = { "dx8_tex_quality", "0", 0, 0, true };
-static cvar_def_t dx8_tex_detail = { "dx8_tex_detail", "0", 0, 0, true };
-static cvar_def_t dx8_tex_filter = { "dx8_tex_filter", "4", 0, 0, true };
-static cvar_def_t dx8_hw = { "dx8_hw", "<unknown>", 2, 0, false, true };
-static cvar_def_t dx8_version = { "dx8_version", "<unknown>", 2, 0, false, true };
-static cvar_def_t dx8_wireframe = { "dx8_wireframe", "0", 0, dx8_set_wireframe, false };
-static cvar_def_t dx8_pfog = { "dx8_pfog", "1", 0, 0, true };
-static cvar_def_t dx8_rfog = { "dx8_rfog", "1", 0, 0, true };
-static cvar_def_t dx8_tnl = { "dx8_tnl", "1", 0, 0, true };
-static cvar_def_t dx8_lod_bias = { "dx8_lod_bias", "1", 0, 0, true };
-static cvar_def_t dx8_tex_square = { "dx8_tex_square", "0", 0, 0, true };
-static cvar_def_t dx8_displayrefresh = { "dx8_displayrefresh", "0", 0, 0, true };
-static cvar_def_t dx8_acc_tmatrix = { "dx8_acc_tmatrix", "1", 0, 0, true };
+static cvar_t dx8_fullscreen = { "dx8_fullscreen", "0", 0, 0, true };
+static cvar_t dx8_gamma = { "dx8_gamma", "1.0", 1, dx8_set_gamma, true };
+static cvar_t dx8_tex_quality = { "dx8_tex_quality", "0", 0, 0, true };
+static cvar_t dx8_tex_detail = { "dx8_tex_detail", "0", 0, 0, true };
+static cvar_t dx8_tex_filter = { "dx8_tex_filter", "4", 0, 0, true };
+static cvar_t dx8_hw = { "dx8_hw", "<unknown>", 2, 0, false, true };
+static cvar_t dx8_version = { "dx8_version", "<unknown>", 2, 0, false, true };
+static cvar_t dx8_wireframe = { "dx8_wireframe", "0", 0, dx8_set_wireframe, false };
+static cvar_t dx8_pfog = { "dx8_pfog", "1", 0, 0, true };
+static cvar_t dx8_rfog = { "dx8_rfog", "1", 0, 0, true };
+static cvar_t dx8_tnl = { "dx8_tnl", "1", 0, 0, true };
+static cvar_t dx8_lod_bias = { "dx8_lod_bias", "1", 0, 0, true };
+static cvar_t dx8_tex_square = { "dx8_tex_square", "0", 0, 0, true };
+static cvar_t dx8_displayrefresh = { "dx8_displayrefresh", "0", 0, 0, true };
+static cvar_t dx8_acc_tmatrix = { "dx8_acc_tmatrix", "1", 0, 0, true };
 
 // Indexed by p_st from P_ZERO.
 static int blend_modes[] = {
@@ -54,7 +54,7 @@ void dx8_proc_t::dll_finish()
 	}
 }
 
-bool dx8_set_wireframe(cvar_def_t *cvar, const char *value)
+bool dx8_set_wireframe(cvar_t *cvar, const char *value)
 {
 	dx8_device_t *device = (dx8_device_t *)cvar->user;
 	if (!device)
@@ -65,7 +65,7 @@ bool dx8_set_wireframe(cvar_def_t *cvar, const char *value)
 
 
 
-bool dx8_set_gamma(cvar_def_t *cvar, const char *value)
+bool dx8_set_gamma(cvar_t *cvar, const char *value)
 {
 	float gamma = v_clamp(v_atof(value), 0.25f, 2.0f);
 	IDirect3DDevice8 *device = (IDirect3DDevice8 *)cvar->user;

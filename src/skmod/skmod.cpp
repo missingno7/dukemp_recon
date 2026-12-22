@@ -172,6 +172,43 @@ static r_packet_driver_t skmod_driver = {
 	skmod_bound, 0, 0, 0, 0, 0, skmod_v_count, skmod_i_count, skmod_fetch, skmod_flush
 };
 
+// type, flags (1: rebuilt every frame, 2: static), size, stride, channel
+static sdesc_t skmod_desc_tbl[] = {
+	{ 1, 1, 12, 0, 0 },
+	{ 2, 1, 12, 0, 0 },
+	{ 4, 2,  8, 0, 0 },
+	{ 1, 2, 12, 0, 0 },
+	{ 2, 2, 12, 0, 0 },
+	{ 0, 2,  2, 0, 0 },
+};
+
+static sdesc_t *skmod_mesh_vertex[] = { &skmod_desc_tbl[0] };
+static sdesc_t *skmod_mesh_normal[] = { &skmod_desc_tbl[1] };
+static sdesc_t *skmod_mesh_coord[] = { &skmod_desc_tbl[2] };
+static sdesc_t *skmod_mesh_vertex_st[] = { &skmod_desc_tbl[3] };
+static sdesc_t *skmod_mesh_normal_st[] = { &skmod_desc_tbl[4] };
+static sdesc_t *skmod_mesh_index[] = { &skmod_desc_tbl[5] };
+
+// { index, vertex, normal, -, texture coordinates }: the streams shared by parts and the indices of one part
+static const pdesc_t skmod_mesh_desc[2] = {
+	{ {
+		{ 0, NULL },
+		{ 1, skmod_mesh_vertex },
+		{ 1, skmod_mesh_normal },
+		{ 0, NULL },
+		{ 1, skmod_mesh_coord },
+	} },
+	{ {
+		{ 1, skmod_mesh_index },
+		{ 0, NULL },
+		{ 0, NULL },
+		{ 0, NULL },
+		{ 0, NULL },
+	} },
+};
+
+static const char *notfound_shaders[] = { "specials/grn_notfound.shd" };
+
 unsigned char skmod_hash(const char *name)
 {
 	unsigned char hash = 0;
@@ -214,9 +251,11 @@ static bool skmod_open_model(granny_context_t context, const char *name, skmod_m
 {
 	*missing = false;
 	if (GrannyOpenModel(context, name, &model->model)) {
-		if (++open_level != 1 || !skmod_open_model(context, "specials/grn_notfound.grn", model, missing))
+		if (++open_level == 1) {
+			if (skmod_open_model(context, "specials/grn_notfound.grn", model, missing))
+				*missing = true;
+		} else
 			return false;
-		*missing = true;
 	}
 	open_level = 0;
 	GrannyTransformModel(model->model, base_origin, base_axes);
@@ -335,6 +374,199 @@ SKMOD_API double skmod_get_time()
 	return time;
 }
 
+#define ALIGN4(n) (((n) + 3) & ~3)
+
+SKMOD_API bool skmod_calc_dimensions(c_item_t *item, vec3_t *min, vec3_t *max);
+SKMOD_API void skmod_set_shader_by_name(c_item_t *item, const char *name, int part);
+
+SKMOD_API c_item_t *skmod_alloc(const char *name, const char **shaders, int shader_count)
+{
+	skmod_model_t *model;
+	c_item_t *item;
+	unsigned int hash = skmod_hash(name);
+	bool missing = false;
+	for (vptrlist_t::node_t *node = skmod_models[hash]->get_first(); node; node = skmod_models[hash]->get_next(node)) {
+		model = (skmod_model_t *)vptrlist_t::get_ptr(node);
+		if (model && stricmp(model->name, name) == 0)
+			goto found;
+	}
+	model = (skmod_model_t *)mem_sys_alloc(sizeof(skmod_model_t));
+	if (model) {
+		memset(model, 0, sizeof(*model));
+		v_strncpy(model->name, name, sizeof(model->name));
+		if (skmod_open_model(granny, name, model, &missing)) {
+			if (missing) {
+				shaders = notfound_shaders;
+				shader_count = 1;
+			}
+			skmod_models[hash]->append(model);
+		} else {
+			mem_sys_free(model);
+			model = 0;
+		}
+	}
+	if (!model)
+		return 0;
+found:
+	model->refs++;
+	item = mm_get_new_anitem();
+	if (!item) {
+		error("<skmod> cannot allocate instance of %s", name);
+		return 0;
+	}
+	skmod_inst_t *inst = (skmod_inst_t *)ci_alloc_mem(item, sizeof(skmod_inst_t));
+	item->flags |= CIF_MEM_VALID | CIF_MEM_READY;
+	ci_lock(item);
+	ci_fix(item);
+	inst->current = -1;
+	inst->model = model;
+	inst->item = item;
+	inst->unk_108 = 0;
+	inst->control = -1;
+	inst->bucket = 0;
+	inst->light_limit = 0;
+	if (GrannyOpenSequence(model->model, &inst->sequence)) {
+		ci_unlock(inst->item);
+		ci_unfix(item);
+		ci_dec_refs(inst->item);
+		model->refs--;
+		return 0;
+	}
+
+	granny_rendering_t rendering;
+	int count;
+	granny_state_t state;
+	if (GrannyLockSequenceForRendering(inst->sequence, 0x39, &rendering) == 0 &&
+		GrannyGetRenderingStatesLeft(rendering, &inst->part_count) == 0) {
+		GrannyUnlockRenderingState(&state);
+		GrannyUnlockRendering(rendering);
+	}
+
+	unsigned int size = ALIGN4(inst->part_count * 4) * 6 + ALIGN4(inst->part_count * 8) * 2 + ALIGN4(inst->part_count);
+	char *mem = (char *)mem_sys_alloc(size);
+	memset(mem, 0, size);
+	inst->v_counts = (unsigned int *)mem;
+	mem += ALIGN4(inst->part_count * sizeof(unsigned int));
+	inst->i_counts = (unsigned int *)mem;
+	mem += ALIGN4(inst->part_count * sizeof(unsigned int));
+	inst->tc_buffers = (vec2_t **)mem;
+	mem += ALIGN4(inst->part_count * sizeof(vec2_t *));
+	inst->tcoords = (vec2_t **)mem;
+	mem += ALIGN4(inst->part_count * sizeof(vec2_t *));
+	inst->part_names = (const char **)mem;
+	mem += ALIGN4(inst->part_count * sizeof(const char *));
+	inst->visible = (bool *)mem;
+	mem += ALIGN4(inst->part_count * sizeof(bool));
+	inst->colors = (unsigned long *)mem;
+	mem += ALIGN4(inst->part_count * sizeof(unsigned long));
+	inst->shaders = (c_item_t **)mem;
+	mem += ALIGN4(inst->part_count * sizeof(c_item_t *));
+	inst->s_packets = (rpacket_t **)mem;
+	mem += ALIGN4(inst->part_count * sizeof(rpacket_t *));
+	inst->d_packets = (rpacket_t **)mem;
+	mem += ALIGN4(inst->part_count * sizeof(rpacket_t *));
+	inst->times = (float *)mem;
+
+	memset(inst->visible, 1, inst->part_count * sizeof(bool));
+	memset(inst->colors, 0xff, inst->part_count * sizeof(unsigned long));
+	int i;
+	for (i = 0; i < inst->part_count; i++)
+		inst->times[i] = -1.0f;
+	inst->visible_count = inst->part_count;
+
+	if (!model->textures) {
+		GrannyAllowTextureFormat(granny, 0);
+		if (GrannyGetNewTexturesLeft(granny, &count) == 0) {
+			model->texture_count = count;
+			model->textures = (char **)mem_sys_alloc(count * sizeof(char *));
+			for (int j = 0; j < model->texture_count; j++) {
+				granny_texture_t texture;
+				if (GrannyLockNextNewTexture(granny, &texture) == 0) {
+					model->textures[j] = (char *)mem_sys_alloc(strlen(texture.name) + 1);
+					strcpy(model->textures[j], texture.name);
+					strlwr(model->textures[j]);
+					GrannyUnlockNewTexture(&texture, j);
+				}
+			}
+		}
+	}
+
+	int err = 0;
+	if (GrannyLockSequenceForRendering(inst->sequence, 0x39, &rendering) == 0) {
+		if (GrannyGetRenderingStatesLeft(rendering, &inst->part_count) == 0) {
+			const vec3_t *tcoords = 0;
+			rpacket_t *last = 0;
+			for (i = 0; i < inst->part_count; i++) {
+				rpacket_t *packet;
+				err = GrannyLockNextRenderingState(rendering, &state);
+				if (err) {
+					skmod_error(err);
+				} else {
+					inst->part_names[i] = model->textures[state.texture];
+					const char *shader = 0;
+					if (i < shader_count)
+						shader = shaders[i];
+					skmod_set_shader_by_name(item, shader, i);
+					inst->v_counts[i] = state.vertex_count;
+					inst->i_counts[i] = state.face_size * state.face_count;
+					if (state.tcoords == tcoords) {
+						inst->s_packets[i] = last;
+						last->inc_refs();
+						inst->tc_buffers[i] = 0;
+						packet = last;
+						inst->tcoords[i] = inst->tcoords[i - 1];
+					} else {
+						inst->s_packets[i] = rend_alloc_packet();
+						packet = inst->s_packets[i];
+						packet->flags = 7;
+						packet->driver = &skmod_driver;
+						packet->set_item(item);
+						packet->user[0] = (void *)i;
+						packet->desc = &skmod_mesh_desc[0];
+						inst->tc_buffers[i] = (vec2_t *)mem_sys_alloc(state.vertex_count * sizeof(vec2_t));
+						vec2_t *dst = inst->tc_buffers[i];
+						inst->tcoords[i] = dst;
+						const vec3_t *src = state.tcoords;
+						for (unsigned int j = 0; j < state.vertex_count; j++, dst++) {
+							(*dst)[0] = (*src)[0];
+							(*dst)[1] = (*src)[1];
+							src++;
+						}
+						tcoords = state.tcoords;
+					}
+					inst->d_packets[i] = rend_alloc_packet();
+					rpacket_t *index_packet = inst->d_packets[i];
+					index_packet->flags = 6;
+					index_packet->driver = &skmod_driver;
+					index_packet->set_item(item);
+					index_packet->user[0] = (void *)i;
+					index_packet->desc = &skmod_mesh_desc[1];
+					last = packet;
+				}
+				GrannyUnlockRenderingState(&state);
+			}
+		} else {
+			const char *text;
+			GrannyExplainErrorCode(err, &text);
+			error("<skmod> granny error - %s", text);
+		}
+		GrannyUnlockRendering(rendering);
+	} else {
+		const char *text;
+		GrannyExplainErrorCode(err, &text);
+		error("<skmod> granny error - %s", text);
+	}
+
+	vec3_t min, max;
+	inst->center.set(0.0f, 0.0f, 0.0f);
+	skmod_calc_dimensions(item, &min, &max);
+	inst->radius = (max - min).length();
+	inst->unk_e4 = true;
+	skmod_lock();
+	ci_unfix(item);
+	return item;
+}
+
 SKMOD_API void skmod_free(c_item_t *item)
 {
 	if (!item)
@@ -437,10 +669,11 @@ SKMOD_API bool skmod_ray_collide(c_item_t *item, const vec3_t *from, const vec3_
 {
 	granny_rays_t rays;
 	unsigned int count;
-	bool hit = false;
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
-	vec3_t dir = *to - *from;
-	float length = sqrtf(V3_DOT(dir, dir));
+	vec3_t dir;
+	dir = *to - *from;
+	bool hit = false;
+	float length = dir.length();
 	dir.normalize();
 	int err = GrannyLockSequenceForRayIntersection(inst->sequence, from, &dir, &rays);
 	if (err) {
@@ -458,7 +691,8 @@ SKMOD_API bool skmod_ray_collide(c_item_t *item, const vec3_t *from, const vec3_
 	for (; count > 0 && !hit; count--) {
 		granny_intersection_t isect;
 		ray_error(GrannyGetNextIntersection(rays, &isect));
-		vec3_t d = isect.point - *from;
+		vec3_t p(isect.point[0], isect.point[1], isect.point[2]);
+		vec3_t d = p - *from;
 		if (sqrtf(V3_DOT(d, d)) <= length) {
 			hit = true;
 			if (point)
@@ -584,8 +818,8 @@ SKMOD_API bool skmod_calc_dimensions(c_item_t *item, vec3_t *min, vec3_t *max)
 			float *lo = min->dp();
 			float *hi = max->dp();
 			if (i == 0) {
-				V3_COPY(lo, v);
-				V3_COPY(hi, lo);
+				V3_COPY((*min), v);
+				V3_COPY((*max), (*min));
 			}
 			for (unsigned int j = 0; j < state.vertex_count; j++, v += 3) {
 				if (v[0] < lo[0]) lo[0] = v[0];

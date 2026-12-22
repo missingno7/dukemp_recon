@@ -1,6 +1,183 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/class_127ab0.h"
+#include "p3/p3_collide.h"
+#include "p3/if_rend.h"
+#include "game/gen/actor_debris_e.h"
+#include "game/gen/actor_player_e.h"
+#include "game/gen/class_12da78.h"
 #include "game/gen/game_module_t.h"
+
+extern const char *classname_monst_femech3, *classname_monst_femechB, *classname_actor_proj_fm_bolt2;
+
+monst_anim_set_t class_127ab0::anims;
+
+class_127ab0::class_127ab0()
+{
+	monst_type = 10;
+	flags.can_hyper = true;
+	field_bdc = 0;
+	attack_sound = 0;
+	notice_time = 0.0f;
+	noticed = false;
+	run_chance = 100;
+	flash_shader = 0;
+	explosion_part = 0.0f;
+	step_sounds[0] = 0;
+	step_sounds[1] = 0;
+	melee_damage_type = 1;
+}
+
+class_127ab0::~class_127ab0()
+{
+}
+
+void class_127ab0::init()
+{
+	int i;
+	class_12b838::init();
+	field_b60 = scale * 0.6f;
+	if (model_inst) {
+		if (get_classname() == classname_monst_femech3 || get_classname() == classname_monst_femechB) {
+			skmod_set_part_visible_by_name(model_inst, "leg_internal", false);
+			skmod_set_part_visible_by_name(model_inst, "femech1_hair", false);
+		} else {
+			skmod_set_part_visible_by_name(model_inst, "leg_internal", false);
+		}
+	}
+	flags.explodes = true;
+	sounds.voice[MSND_IDLE].set("sounds/e01/monst/femmech_ambient.ogg", server);
+	sounds.voice[MSND_IDLE].set_delay(6.0f, 14.0f);
+	if (rand() % 4 > 0) {
+		char name[64];
+		sprintf(name, "sounds/e01/voice/fm_taunt%d.ogg", rand() % 6 + 1);
+		sounds.voice[MSND_NOTICE].set(name, server, 0);
+		sounds.voice[MSND_NOTICE].priority = 10000;
+		sounds.voice[MSND_NOTICE].interval = 1.0f;
+	}
+	sounds.voice[MSND_PAIN].set("sounds/e01/monst/femmech_pain.ogg", server);
+	sounds.voice[MSND_PAIN].priority = 1;
+	sounds.voice[MSND_PAIN].interval = 1.0f;
+	sounds.voice[MSND_DEATH].set("sounds/e01/monst/femmech_death.ogg", server);
+	sounds.voice[MSND_DEATH].priority = 2;
+	attack_sound = snd_new("sounds/e01/monst/femmech_attack.ogg", 1, server);
+	if (attack_sound)
+		snd_distances(attack_sound, 1000.0f, 3000.0f);
+	for (i = 0; i < 3; i++) {
+		electric_finger_t *bolt = &bolts[i];
+		bolt->fixed_end = true;
+		bolt->width = 6.0f;
+		bolt->init(20);
+		bolt->ignore(this, 0.2f, true, true);
+		bolt->active = false;
+	}
+	flash = false;
+	flash_shader = mm_precache("shaders/particles/electric_finger_flash.shd");
+	flash_vertices[0].set(-20.0f, 20.0f, 0.0f);
+	flash_vertices[1].set(20.0f, 20.0f, 0.0f);
+	flash_vertices[2].set(-20.0f, -20.0f, 0.0f);
+	flash_vertices[3].set(20.0f, 20.0f, 0.0f);
+	flash_vertices[4].set(20.0f, -20.0f, 0.0f);
+	flash_vertices[5].set(-20.0f, -20.0f, 0.0f);
+	flash_uv[0].set(0.0f, 0.0f);
+	flash_uv[1].set(1.0f, 0.0f);
+	flash_uv[2].set(0.0f, 1.0f);
+	flash_uv[3].set(1.0f, 0.0f);
+	flash_uv[4].set(1.0f, 1.0f);
+	flash_uv[5].set(0.0f, 1.0f);
+	flash_colors[0] = 0xffffffff;
+	flash_colors[1] = 0xffffffff;
+	flash_colors[2] = 0xffffffff;
+	flash_colors[3] = 0xffffffff;
+	flash_colors[4] = 0xffffffff;
+	flash_colors[5] = 0xffffffff;
+	sparks.coll_matcher.reset_rules(false);
+	sparks.stop_matcher.reset_rules(false);
+	sparks.stop_matcher.deny_superset(0x100, 0x10000, false);
+	sparks.stop_matcher.deny_superset(0x100, 0x20000, false);
+	sparks.stop_matcher.accept_superset(0x100, 0, true);
+	sparks.set_shader("shaders/particles/spark.shd");
+	sparks.alloc(30, 0);
+	sparks.gravity.set(0.0f, -300.0f, 0.0f);
+	step_sounds[0] = snd_new("sounds/e01/monst/femmech_walk01.ogg", 1, server);
+	step_sounds[1] = snd_new("sounds/e01/monst/femmech_walk02.ogg", 1, server);
+	step_time = 0.0f;
+	step_count = 0;
+	set_height_scale(0.71f);
+}
+
+void class_127ab0::destroy()
+{
+	int i;
+	class_12b838::destroy();
+	if (step_sounds[0]) {
+		snd_delete(step_sounds[0]);
+		step_sounds[0] = 0;
+	}
+	if (step_sounds[1]) {
+		snd_delete(step_sounds[1]);
+		step_sounds[1] = 0;
+	}
+	if (attack_sound) {
+		snd_delete(attack_sound);
+		attack_sound = 0;
+	}
+	for (i = 0; i < 3; i++)
+		bolts[i].release();
+	if (flash_shader)
+		ci_dec_refs(flash_shader);
+	flash_shader = 0;
+	sparks.release();
+}
+
+void class_127ab0::vf_149()
+{
+	class_12b838::vf_149();
+	if (anim == 19) {
+		if (taunt_end_time == 0.0f || (taunt_end_time != 0.0f && (float)server->loc_time > taunt_end_time)) {
+			state = 6;
+			taunt_end_time = 0.0f;
+		}
+	} else if (state != 10) {
+		taunt_end_time = 0.0f;
+	}
+}
+
+void class_127ab0::vf_152()
+{
+	float now = server->loc_time;
+	vec3_t direction;
+	ypr_2_cartes(&direction, mass.c_rotation);
+	if (flags.sees_player) {
+		notice_time = 5.0f;
+		noticed = true;
+	}
+	vec3_t v1 = player->mass.r_position;
+	vec3_t v2 = mass.r_position;
+	float dist = (v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[2] - v2[2]) * (v1[2] - v2[2]);
+	if (dist <= melee_dist * melee_dist) {
+		if (((anim < 24 || anim > 40) && now > next_attack_time && !player->sub_7b350()) || (anim >= 15 && anim <= 16))
+			state = 15;
+		else
+			state = 3;
+		return;
+	}
+	if (vf_181(&destination))
+		vf_182(mass.r_position + direction * 50.0f);
+	if (state != 6 && state != 10) {
+		if (sub_199a0())
+			state = (rand() & 0x7f) < run_chance ? 10 : 6;
+		else
+			state = 6;
+	}
+}
+
+void class_127ab0::vf_151()
+{
+	if (noticed)
+		class_12b838::vf_151();
+	else
+		class_12b838::vf_151();
+}
 
 void class_127ab0::vf_168()
 {
@@ -11,10 +188,311 @@ void class_127ab0::vf_168()
 	}
 }
 
+bool class_127ab0::sub_199a0()
+{
+	vec3_t v1 = get_world_pos();
+	vec3_t v2 = player->get_world_pos();
+	return (v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[2] - v2[2]) * (v1[2] - v2[2]) > melee_dist * melee_dist;
+}
+
+void class_127ab0::vf_186()
+{
+	vec3_t v1(0.0f, scale * -30.0f, scale * 115.0f);
+	matrix_t m;
+	m.unify();
+	m.rotate(mass.c_rotation);
+	m.mult_point(&v1);
+	v1 += get_world_pos();
+	vec3_t direction;
+	ypr_2_cartes(&direction, mass.c_rotation);
+	direction[1] = 0.0f;
+	class_12da78 *bolt = (class_12da78 *)srv_spawn_entity(server, classname_actor_proj_fm_bolt2, 0);
+	if (bolt) {
+		bolt->init();
+		bolt->damage = damage_ranged;
+		bolt->mass.r_position = v1;
+		bolt->mass.position_velocity = direction * 500.0f;
+		bolt->sub_39000(this, 0.5f, true, false);
+		gun_light->state = 1;
+		gun_light->time = (float)server->loc_time + 0.05f;
+		gun_light->position = bolt->mass.r_position;
+	}
+}
+
+void class_127ab0::vf_187()
+{
+	tmatcher_t matcher;
+	vec3_t size = mass.dimensions;
+	vec3_t from = get_world_pos();
+	vec3_t to;
+	mass.axial.matrix.mult_vector(&to, vec3_t(0.0f, 0.0f, 1.0f));
+	to *= melee_dist;
+	to += from;
+	matcher.reset_rules(false);
+	matcher.accept_superset(2, 0, true);
+	matcher.deny_superset(2, 0x400, false);
+	matcher.deny_ptr(this);
+	size[1] -= 25.0f;
+	vec3_t hit;
+	if (phys_bound_collide(server, from, to, size, &hit, &matcher, &matcher)) {
+		const vdatalist_t *list = phys_collide_history(server);
+		if (list) {
+			for (const vdatalist_t::node_t *pos = list->get_first(); pos; pos = list->get_next(pos)) {
+				colldesc_t *desc = (colldesc_t *)vdatalist_t::get_data(pos);
+				if (!desc)
+					continue;
+				class_137000 *object = (class_137000 *)desc->entity;
+				if (object->type & 2)
+					object->vf_102(melee_damage_type, damage_melee, to - from, this, this);
+				else
+					object->damage(this, 50.0f);
+			}
+		}
+	}
+}
+
+void class_127ab0::vf_192(bool a1, bool a2, int a3, int a4)
+{
+	class_12b838::vf_192(a1, a2, a3, a4);
+	for (int i = 0; i < 3; i++)
+		bolts[i].active = false;
+}
+
+void class_127ab0::vf_194(bool a1)
+{
+	if (!flags.gibbed && death_type != 3 && (a1 || !(health > -30.0f))) {
+		flags.gibbed = true;
+		vf_188();
+		mass.physics = false;
+	}
+}
+
+void class_127ab0::vf_188()
+{
+	float amount = 1.0f - explosion_part;
+	draw_enabled = false;
+	entity_t *explo = game_module->sub_e9120(server, classname_actor_explo, 0);
+	if (explo) {
+		explo->set_value("explosion_type", "1");
+		explo->set_value("damage_amount", "40");
+		explo->init();
+		((object_e *)explo)->mass.r_position = mass.r_position;
+	}
+	actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+	if (debris) {
+		debris->sub_655b0("robot");
+		debris->sub_65780("force_multiplier", 3.0f);
+		amount *= 50.0f;
+		debris->sub_65780("amount_min", amount);
+		debris->sub_65780("amount_max", amount);
+		debris->sub_65780("scale_min", scale * 0.3f);
+		debris->sub_65780("scale_max", scale * 0.9f);
+		debris->sub_65780("flare_deg", 180.0f);
+		debris->mass.r_position = mass.r_position;
+		debris->init();
+	}
+	field_b80 = 1;
+}
+
+void class_127ab0::vf_199(int a1)
+{
+	switch (a1) {
+	case 27:
+	case 33:
+		if (attack_sound) {
+			snd_position(attack_sound, get_world_pos());
+			snd_play(attack_sound);
+		}
+		break;
+	case 19:
+		if (taunt_end_time == 0.0f)
+			taunt_end_time = (float)server->loc_time + 1.0f;
+		break;
+	}
+	class_12b838::vf_199(a1);
+}
+
+bool class_127ab0::vf_195()
+{
+	float old = get_height_scale();
+	set_height_scale(0.71f);
+	if (get_height_scale() != 0.71f) {
+		set_height_scale(old);
+		return false;
+	}
+	return true;
+}
+
+bool class_127ab0::vf_196()
+{
+	float old = get_height_scale();
+	set_height_scale(0.41f);
+	if (get_height_scale() != 0.41f) {
+		set_height_scale(old);
+		return false;
+	}
+	return true;
+}
+
+void class_127ab0::store_user_state(void *file)
+{
+	int version = 1;
+	float now = server->loc_time;
+	vfs_write(file, &version, sizeof(version));
+	float time = step_time - now;
+	vfs_write(file, &time, sizeof(time));
+	vfs_write(file, &step_count, sizeof(step_count));
+	vfs_write(file, &notice_time, sizeof(notice_time));
+	vfs_write(file, &noticed, sizeof(noticed));
+	if (taunt_end_time != 0.0f) {
+		time = taunt_end_time - now;
+		vfs_write(file, &time, sizeof(time));
+	} else {
+		vfs_write(file, &taunt_end_time, sizeof(taunt_end_time));
+	}
+	class_12b838::store_user_state(file);
+}
+
+void class_127ab0::restore_user_state(void *file)
+{
+	int version;
+	vfs_read(file, &version, sizeof(version));
+	vfs_read(file, &step_time, sizeof(step_time));
+	vfs_read(file, &step_count, sizeof(step_count));
+	vfs_read(file, &notice_time, sizeof(notice_time));
+	vfs_read(file, &noticed, sizeof(noticed));
+	vfs_read(file, &taunt_end_time, sizeof(taunt_end_time));
+	class_12b838::restore_user_state(file);
+}
+
+void class_127ab0::vf_205()
+{
+	float now = (float)server->loc_time;
+	step_time += now;
+	if (taunt_end_time != 0.0f)
+		taunt_end_time += now;
+	class_12b838::vf_205();
+}
+
+void class_127ab0::vf_207(int a1, const monst_event_t *a2)
+{
+	if (flags.dead == true)
+		return;
+	switch (a1) {
+	case 5:
+		sub_1a420();
+		break;
+	case 6:
+		{
+			for (int i = 0; i < 3; i++)
+				bolts[i].active = false;
+		}
+		break;
+	default:
+		class_12b838::vf_207(a1, a2);
+		break;
+	}
+}
+
+void class_127ab0::draw(const vec3_t &a1)
+{
+	class_12b838::draw(a1);
+	for (int i = 0; i < 3; i++)
+		bolts[i].draw();
+	if (flash == true)
+		sub_1a500();
+	sparks.draw(a1, true);
+	sub_34e70(a1);
+}
+
+void class_127ab0::sub_1a390()
+{
+	float now = server->loc_time;
+	if (!on_ground)
+		return;
+	float delay;
+	switch (state) {
+	case 5:
+		delay = 0.45f;
+		break;
+	case 6:
+		delay = 0.45f;
+		break;
+	default:
+		return;
+	}
+	if (step_time + delay < now) {
+		int i = step_count++ & 1;
+		snd_position(step_sounds[i], get_world_pos());
+		snd_play(step_sounds[i]);
+		step_time = now;
+	}
+}
+
+void class_127ab0::sub_1a420()
+{
+	vec3_t v1(0.0f, scale * -30.0f, scale * 115.0f);
+	matrix_t m;
+	m.unify();
+	m.rotate(mass.c_rotation);
+	m.mult_point(&v1);
+	v1 += get_world_pos();
+	flash_position = v1;
+	flash = true;
+	flash_time = 0.2f;
+	flash_alpha = 1.0f;
+	flash_rate = 5.0f;
+	sub_1a6d0(v1);
+}
+
+void class_127ab0::sub_1a500()
+{
+	vec3_t v1 = flash_position;
+	matrix_t m;
+	m.unify();
+	m.translate(v1);
+	if (wm_get_object) {
+		object_e *view = (object_e *)wm_get_object(0);
+		if (view && (view->type & 2) && (view->type_user & 0x200)) {
+			vec3_t v4;
+			vec3_t v2;
+			v2 = view->get_world_pos();
+			vec3_t v3 = v1 - v2;
+			cartes_2_ypr(&v3, v3);
+			m.rotate(v3);
+		}
+	}
+	rend_push_mult(&m, &m);
+	if (flash_shader) {
+		vec3_t *vertices = flash_vertices;
+		vec2_t *uv = flash_uv;
+		unsigned long *colors = flash_colors;
+		rend_cache_render(0x45, 0, 0, 0.0f, (g_type)0, flash_shader, 6, 0, &vertices, &colors, &uv, 0, 0, 0, 0, 0, 0);
+	}
+	rend_pop();
+}
+
+void class_127ab0::sub_1a650()
+{
+	flash_alpha -= (float)server->loc_tdelta * flash_rate;
+	if (flash_alpha < 0.0f) {
+		flash = false;
+		return;
+	}
+	int i = (int)(flash_alpha * 255.0f);
+	unsigned long color = 0xff << 24 | i << 16 | i << 8 | i;
+	flash_colors[0] = color;
+	flash_colors[1] = color;
+	flash_colors[2] = color;
+	flash_colors[3] = color;
+	flash_colors[4] = color;
+	flash_colors[5] = color;
+}
+
 // Stretches the three trails between neighbouring bones of the model.
 void class_127ab0::sub_1a890()
 {
-	if (!field_f0c[0].active)
+	if (!bolts[0].active)
 		return;
 	for (int i = 0; i < 3; i++) {
 		int v1, v2;
@@ -36,7 +514,7 @@ void class_127ab0::sub_1a890()
 		}
 		if (v1 == -1 || v2 == -1)
 			continue;
-		trail_t *v3 = &field_f0c[i];
+		electric_finger_t *v3 = &bolts[i];
 		vec3_t v4(0.0f, 0.0f, 0.0f), v5(0.0f, 0.0f, 0.0f);
 		matrix_t v6, v7;
 		v6.unify();
@@ -52,7 +530,7 @@ void class_127ab0::sub_1a890()
 		v8.mult_point(&v5);
 		v3->start = v4;
 		v3->end = v5;
-		v3->sub_c9550(server);
+		v3->update(server);
 	}
 }
 

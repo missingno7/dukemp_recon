@@ -1,2160 +1,313 @@
-{
- "units": [
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/register.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/trigger_porkchopper_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/trigger_queenroach_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/map_settings_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_1402d0.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/juke_box_e_178668.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_view_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_handler_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/obstacle_mgr_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_137000.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_handler_default_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_model_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/cmp_set_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/command_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/credits_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/cvar_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/end_part_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/fade_to_black_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/player_start_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/juke_box_e_16add0.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/laser_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/launcher_entity_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monkey_bar_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/player_give_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/player_take_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/rope_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/script_entity_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/signaler_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/spawner_entity_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/timer_script_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/utility_track_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/voice_over_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/arrow_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/camera_effect_explosion_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/camera_quake_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/explo_effect1_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/lens_flare_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/punch_flash_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/sprite_explosion_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/timer_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/and_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/or_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/and_3_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/and_4_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/nand_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/nand_3_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/nand_4_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/xor_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/rnd_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/scale_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/_1of4_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/_1of10_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/_1of16_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/counter_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/not_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/cmp_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/flip_flop_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/gen_sprite_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/sprite_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/decal_placer_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_group_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_inputline_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_text_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_slider_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_logview_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_menuitem_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_button_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_frame_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_modelview_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_talker_mgr_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_forcefield_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/security_camera_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_teleffect_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_136e40.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_camera_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_button_group_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_black_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/hdl_console_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_credits_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_delete_game_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_episode_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_help_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_hud_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_intro_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_letterbox_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_loadgame_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_mainmenu_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_msgbox_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_newgame_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_nuke_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_options_controls_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_options_game_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_part_end_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_quit_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_security_cam_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_hdl_shortcuts_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_fade_text_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/firework_spawner_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/jet_exhaust_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/particle_damage_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/particle_debris_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/particle_dust_gen_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/particle_jetwash_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/particle_rain_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_input_alphanum_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/plainsound_e_145d18.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/map_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/free_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/particles_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/target_point_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/plain_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/random_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/sun_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/strobe_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ramp_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/controlled_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/lightning_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/warn_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/spot_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/waves_light_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/decal_wrap_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/decal_pmd_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/static_cam_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_window_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_historyline_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_model_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_1379c8.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ui_fade_image_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/plainsound_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/flashlight_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/particles_e_140a98.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_145ea0.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/decal_e_1469e8.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/decal_scaled_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/player_start_e_147258.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/dist_fog_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/fog_area_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_14af50.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/mechnukem_crane_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_130c50.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_jetpack_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/model_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/roach_pod_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_mover_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_damage_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_force_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_138490.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_138a88.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_ladder_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_mutate_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_139700.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_rain_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/blocker_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/bobber_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/fader_entity_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/force_field_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/platform_entity_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/seesaw_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/stairs_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/water_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/wave_effector_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/breakable_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/mover_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/mover_lin_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/mover_curve_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/rotor_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/pendulum_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/slide_door_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/hinged_door_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/portal_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/portal_dest_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/skylink_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/boss_mechnukem_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/boss_mechnukem_head_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/boss_porkchopper_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/boss_porkchopper_child_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/boss_queenroach_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/boss_wozma_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_12d858.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_131108.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_131598.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/activated_item_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_debris_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_explo_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_gibs_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_groundfire_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/obstacle_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_137378.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_cold_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_flashlight_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_funk_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/game_track_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_hide_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/help_area_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_ice_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_resist_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_switch_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_waypoint_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/breakable_adv_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/mover_adv_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_12b838.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_12da78.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_explo_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_weap_arifle_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_weap_base_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_weap_geagle_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_weap_gray_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_weap_pbomb_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_weap_pcannon_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_weap_prpg_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_weap_shotgun_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_weap_x3000_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_132820.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/babe_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_134af0.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/firework_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/key_hole_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_player_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/game_track_auto_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/map_change_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_secret_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/area_teleport_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/breakable_obstacle_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/mover_elect_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/mover_sub_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_12bbc0.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_12c288.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_base_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_bullet_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_fm_bolt_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_fm_bolt2_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_glopp_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_gray_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_homing_grenade_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_hover_grenade_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_incend_grenade_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_laser_bolt_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_mduke_ray_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_mduke_torp_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_pbomb_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_pc_rocket_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_plasma_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_prpg_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ammo_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/ego_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/forcefield_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/gun_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/jetpack_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/key_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/life_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/nuke_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/barrel_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/crate_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/mover_sub_train_car_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_127ab0.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_1284e8.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_128f48.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_129970.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_129cd8.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_12a088.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_12aab0.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_12b4d8.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_fly_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/class_12c940.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_homing_fragment_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_mduke_r_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_qr_acid_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_qr_barrel_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/actor_proj_smech_r_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_femech3_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_gatoroid3_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_gloppoid3_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_ratoid3_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_roachoid3_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_gator_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_pig_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_rat_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_roach_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_pigoid1_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_pigoid2_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_pigoid3_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_gloppoid1_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_gloppoid2_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_ratoid1_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_ratoid2_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_gatoroid1_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_gatoroid2_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_roachoid1_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_roachoid2_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_femech1_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_femech2_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_hovermech1_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_hovermech2_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_hovermech3_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_securitymech1_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_securitymech2_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_securitymech3_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_femechB_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_gatoroidB_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_gloppoidB_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_ratoidB_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/classes/monst_roachoidB_e.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/unknown/15af0.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/unknown/8ae80.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/particle_system.cpp",
-   "flags": [
-    "-GX"
-   ]
-  },
-  {
-   "module": "duke_base",
-   "src": "src/duke_base/game_module.cpp",
-   "flags": [
-    "-GX"
-   ]
-  }
- ]
-}
+{"units": [
+{"module": "duke_base", "src": "src/duke_base/register.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/trigger_porkchopper_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/trigger_queenroach_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/map_settings_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_1402d0.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/juke_box_e_178668.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_view_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_handler_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/obstacle_mgr_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_137000.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_handler_default_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_model_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/cmp_set_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/command_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/credits_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/cvar_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/end_part_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/fade_to_black_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/player_start_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/juke_box_e_16add0.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/laser_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/launcher_entity_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monkey_bar_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/player_give_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/player_take_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/rope_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/script_entity_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/signaler_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/spawner_entity_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/timer_script_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/utility_track_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/voice_over_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/arrow_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/camera_effect_explosion_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/camera_quake_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/explo_effect1_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/lens_flare_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/punch_flash_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/sprite_explosion_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/timer_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/and_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/or_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/and_3_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/and_4_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/nand_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/nand_3_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/nand_4_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/xor_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/rnd_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/scale_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/_1of4_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/_1of10_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/_1of16_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/counter_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/not_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/cmp_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/flip_flop_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/gen_sprite_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/sprite_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/decal_placer_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_group_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_inputline_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_text_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_slider_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_logview_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_menuitem_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_button_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_frame_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_modelview_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_talker_mgr_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_forcefield_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/security_camera_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_teleffect_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_136e40.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_camera_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_button_group_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_black_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/hdl_console_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_credits_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_delete_game_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_episode_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_help_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_hud_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_intro_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_letterbox_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_loadgame_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_mainmenu_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_msgbox_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_newgame_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_nuke_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_options_controls_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_options_game_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_options_graphics_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_part_end_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_quit_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_security_cam_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_hdl_shortcuts_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_fade_text_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/firework_spawner_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/jet_exhaust_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/particle_damage_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/particle_debris_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/particle_dust_gen_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/particle_jetwash_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/particle_rain_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_input_alphanum_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/plainsound_e_145d18.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/map_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/free_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/particles_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/target_point_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/plain_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/random_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/sun_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/strobe_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ramp_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/controlled_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/lightning_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/warn_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/spot_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/waves_light_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/decal_wrap_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/decal_pmd_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/static_cam_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_window_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_historyline_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_model_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_1379c8.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ui_fade_image_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/plainsound_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/flashlight_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/particles_e_140a98.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_145ea0.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/decal_e_1469e8.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/decal_scaled_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/player_start_e_147258.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/dist_fog_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/fog_area_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_14af50.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/mechnukem_crane_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_130c50.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_jetpack_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/model_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/roach_pod_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_mover_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_damage_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_force_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_138490.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_138a88.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_ladder_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_mutate_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_139700.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_rain_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/blocker_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/bobber_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/fader_entity_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/force_field_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/platform_entity_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/seesaw_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/stairs_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/water_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/wave_effector_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/breakable_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/mover_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/mover_lin_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/mover_curve_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/rotor_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/pendulum_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/slide_door_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/hinged_door_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/portal_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/portal_dest_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/skylink_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/boss_mechnukem_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/boss_mechnukem_head_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/boss_porkchopper_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/boss_porkchopper_child_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/boss_queenroach_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/boss_wozma_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_12d858.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_131108.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_131598.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/activated_item_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_debris_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_explo_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_gibs_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_groundfire_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/obstacle_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_137378.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_cold_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_flashlight_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_funk_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/game_track_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_hide_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/help_area_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_ice_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_resist_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_switch_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_waypoint_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/breakable_adv_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/mover_adv_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_12b838.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_12da78.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_explo_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_weap_arifle_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_weap_base_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_weap_geagle_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_weap_gray_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_weap_pbomb_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_weap_pcannon_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_weap_prpg_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_weap_shotgun_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_weap_x3000_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_132820.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/babe_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_134af0.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/firework_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/key_hole_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_player_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/game_track_auto_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/map_change_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_secret_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/area_teleport_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/breakable_obstacle_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/mover_elect_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/mover_sub_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_12bbc0.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_12c288.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_base_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_bullet_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_fm_bolt_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_fm_bolt2_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_glopp_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_gray_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_homing_grenade_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_hover_grenade_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_incend_grenade_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_laser_bolt_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_mduke_ray_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_mduke_torp_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_pbomb_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_pc_rocket_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_plasma_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_prpg_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ammo_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/ego_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/forcefield_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/gun_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/jetpack_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/key_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/life_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/nuke_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/barrel_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/crate_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/mover_sub_train_car_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_127ab0.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_1284e8.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_128f48.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_129970.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_129cd8.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_12a088.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_12aab0.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_12b4d8.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_fly_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/class_12c940.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_homing_fragment_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_mduke_r_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_qr_acid_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_qr_barrel_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_smech_r_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_femech3_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_gatoroid3_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_gloppoid3_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_ratoid3_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_roachoid3_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_gator_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_pig_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_rat_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_roach_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_pigoid1_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_pigoid2_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_pigoid3_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_gloppoid1_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_gloppoid2_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_ratoid1_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_ratoid2_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_gatoroid1_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_gatoroid2_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_roachoid1_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_roachoid2_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_femech1_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_femech2_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_hovermech1_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_hovermech2_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_hovermech3_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_securitymech1_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_securitymech2_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_securitymech3_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_femechB_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_gatoroidB_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_gloppoidB_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_ratoidB_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/monst_roachoidB_e.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/unknown/15af0.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/unknown/8ae80.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/particle_system.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/game_module.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/game_material.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/game_state.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/electric_finger.cpp", "flags": ["-GX"]}
+]}

@@ -1,6 +1,13 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/area_force_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/gen/actor_debris_e.h"
+#include "game/gen/actor_gibs_e.h"
+#include "game/gen/actor_player_e.h"
+#include "game/gen/actor_proj_glopp_e.h"
+#include "game/game_types.h"
+#include "p3/if_rend.h"
+#include <math.h>
 #include <stddef.h>
 
 const char *classname_area_force = "area_force";
@@ -50,4 +57,235 @@ area_force_e::area_force_e()
 
 area_force_e::~area_force_e()
 {
+}
+
+void area_force_e::handler()
+{
+	int mask = 0;
+	entity_t *entity;
+	world_e::handler();
+	if (area_active.value) {
+		if (affect_player | affect_monsters | affect_debris) {
+			if (affect_player) {
+				mask = 0x100;
+			}
+			if (affect_monsters) {
+				mask |= 0x20;
+			}
+			if (affect_debris) {
+				mask |= 0x180400;
+			}
+			spawn_search("s=%d?t=%d?g=%d", sid, 2, mask);
+			while ((entity = spawn_search_get()) != 0) {
+				if ((entity->type & 2) && (entity->type_user & 0x100)) {
+					push_object((object_e *)entity);
+				} else if ((entity->type & 2) && (entity->type_user & 0x20)) {
+					push_object((object_e *)entity);
+				} else if ((entity->type & 2) && (entity->type_user & 0x400)) {
+					push_object((object_e *)entity);
+				} else if ((entity->type & 2) && (entity->type_user & 0x80000)) {
+					push_debris((actor_debris_e *)entity);
+				} else if ((entity->type & 2) && (entity->type_user & 0x100000)) {
+					push_gibs((actor_gibs_e *)entity);
+				}
+			}
+			spawn_search_stop();
+		}
+		if (affect_particles) {
+			spawn_search("s=%d?t=%d", sid, 0x400000);
+			while ((entity = spawn_search_get()) != 0) {
+				if (entity->type & 0x400000) {
+					push_particles((particle_e *)entity);
+				}
+			}
+			spawn_search_stop();
+		}
+		if (affect_decals) {
+			spawn_search("s=%d?t=%d", sid, 0x4000);
+			while ((entity = spawn_search_get()) != 0) {
+				if (entity->type & 0x4000) {
+					push_object((object_e *)entity);
+				}
+			}
+			spawn_search_stop();
+		}
+	}
+}
+
+// The same as vec3_dist, but with the macro: the original expands it here.
+static inline float vec3_distance(const vec3_t &a, const vec3_t &b)
+{
+	vec3_t d;
+	float l;
+	V3_SUB(d.dp(), a.dp(), b.dp());
+	vec3_mag(&l, d);
+	return l;
+}
+
+void area_force_e::push_debris(actor_debris_e *debris)
+{
+	float factor = air_factor * 0.01f;
+	vec3_t center;
+	vec3_t force;
+	float radius;
+	debris->get_position(&center);
+	debris->get_radius(&radius);
+	if (vec3_distance(center, get_world_pos()) <= mass.bound_radius + radius) {
+		for (psys_particle_t *particle = debris->particles.first; particle; particle = particle->next) {
+			if (inside(particle->pos)) {
+				float strength = (float)power;
+				if (falloff_dist > 0) {
+					float z = particle->pos[2] - mass.r_position[2];
+					float y = particle->pos[1] - mass.r_position[1];
+					float x = particle->pos[0] - mass.r_position[0];
+					strength *= 1.0f - (float)sqrt(x * x + y * y + z * z) / (falloff_dist * 0.01f);
+					if (strength < 0.0f) {
+						strength = 0.0f;
+					}
+				}
+				float scale = multiplier.value * 0.01f;
+				force.set(0.0f, 0.0f, scale * strength * factor);
+				force.rotate(mass.c_rotation);
+				if (vec3_dot(force, force) > 0.0001) {
+					particle->velocity += force;
+				}
+			}
+		}
+		for (psys_debris_t *piece = debris->particles.first_debris; piece; piece = piece->next) {
+			const vec3_t &position = piece->position;
+			if (inside(position)) {
+				float strength = (float)power;
+				if (falloff_dist > 0) {
+					float z = position[2] - mass.r_position[2];
+					float y = position[1] - mass.r_position[1];
+					float x = position[0] - mass.r_position[0];
+					strength *= 1.0f - (float)sqrt(x * x + y * y + z * z) / (falloff_dist * 0.01f);
+					if (strength < 0.0f) {
+						strength = 0.0f;
+					}
+				}
+				float scale = multiplier.value * 0.01f;
+				force.set(0.0f, 0.0f, scale * strength * factor);
+				force.rotate(mass.c_rotation);
+				if (vec3_dot(force, force) > 0.0001) {
+					piece->velocity += force;
+				}
+			}
+		}
+	}
+}
+
+void area_force_e::push_gibs(actor_gibs_e *gibs)
+{
+	float factor = air_factor * 0.01f;
+	vec3_t center;
+	vec3_t force;
+	float radius;
+	gibs->get_position(&center);
+	gibs->get_radius(&radius);
+	if (vec3_distance(center, get_world_pos()) <= mass.bound_radius + radius) {
+		for (psys_particle_t *particle = gibs->particles.first; particle; particle = particle->next) {
+			if (inside(particle->pos)) {
+				float strength = (float)power;
+				if (falloff_dist > 0) {
+					float z = particle->pos[2] - mass.r_position[2];
+					float y = particle->pos[1] - mass.r_position[1];
+					float x = particle->pos[0] - mass.r_position[0];
+					strength *= 1.0f - (float)sqrt(x * x + y * y + z * z) / (falloff_dist * 0.01f);
+					if (strength < 0.0f) {
+						strength = 0.0f;
+					}
+				}
+				float scale = multiplier.value * 0.01f;
+				force.set(0.0f, 0.0f, scale * strength * factor);
+				force.rotate(mass.c_rotation);
+				if (vec3_dot(force, force) > 0.0001) {
+					particle->velocity += force;
+				}
+			}
+		}
+		for (psys_debris_t *piece = gibs->particles.first_debris; piece; piece = piece->next) {
+			const vec3_t &position = piece->position;
+			if (inside(position)) {
+				float strength = (float)power;
+				if (falloff_dist > 0) {
+					float z = position[2] - mass.r_position[2];
+					float y = position[1] - mass.r_position[1];
+					float x = position[0] - mass.r_position[0];
+					strength *= 1.0f - (float)sqrt(x * x + y * y + z * z) / (falloff_dist * 0.01f);
+					if (strength < 0.0f) {
+						strength = 0.0f;
+					}
+				}
+				float scale = multiplier.value * 0.01f;
+				force.set(0.0f, 0.0f, scale * strength * factor);
+				force.rotate(mass.c_rotation);
+				if (vec3_dot(force, force) > 0.0001) {
+					piece->velocity += force;
+				}
+			}
+		}
+	}
+}
+
+void area_force_e::push_object(object_e *object)
+{
+	float strength = (float)power;
+	float factor = 1.0f;
+	if (vf_110(object)) {
+		if (object->type_user & 4) {
+			factor = ((actor_mover_e *)object)->on_ground ? ground_factor * 0.01f : air_factor * 0.01f;
+		}
+		if (falloff_dist > 0) {
+			float z = object->mass.r_position[2] - mass.r_position[2];
+			float y = object->mass.r_position[1] - mass.r_position[1];
+			float x = object->mass.r_position[0] - mass.r_position[0];
+			strength *= 1.0f - (float)sqrt(x * x + y * y + z * z) / falloff_dist;
+			if (strength < 0.0f) {
+				strength = 0.0f;
+			}
+		}
+		float scale = multiplier.value * 0.01f;
+		vec3_t force(0.0f, 0.0f, scale * factor * strength);
+		force.rotate(mass.c_rotation);
+		limit_force(&force, object);
+		if (vec3_dot(force, force) > 0.0001) {
+			if (!object->mass.physics) {
+				if (object->get_classname() == classname_actor_proj_glopp) {
+					glopp_hit_t *glopp = ((actor_proj_glopp_e *)object)->field_c70;
+					if (glopp) {
+						glopp->position += force * (float)server->loc_tdelta;
+					}
+				} else {
+					object->mass.r_position += force * (float)server->loc_tdelta;
+					object->set_transforms_dirty();
+				}
+			} else {
+				switch (force_type) {
+				case 0:
+					object->set_delta(force * (float)server->loc_tdelta);
+					break;
+				case 1:
+					force *= mass.weight;
+					object->force_insert(force, (float)server->loc_tdelta);
+					break;
+				}
+			}
+		}
+	}
+}
+
+// Keeps a player on the wire or ladder.
+void area_force_e::limit_force(vec3_t *force, object_e *object)
+{
+	if ((object->type & 2) && (object->type_user & 0x100)) {
+		actor_player_e *player = (actor_player_e *)object;
+		if (player->field_b7c == 10) {
+			*force = vec3_t(0.0f, 0.0f, 0.0f);
+		}
+		if (player->field_b7c == 8 || player->field_b7c == 9) {
+			(*force)[1] = (*force)[1] < 0.0f ? 0.0f : (*force)[1];
+		}
+		player->sub_7e370(force);
+	}
 }

@@ -169,16 +169,16 @@ public:
 
 #define MAX_STREAMS 16
 
-static cvar_def_t ds8_reverse_stereo = { "ds8_reverse_stereo", "0", 0, 0, true };
-static cvar_def_t ds8_music_volume = { "ds8_music_volume", "1.0", 1, 0, true };
-static cvar_def_t ds8_sfx_volume = { "ds8_sfx_volume", "1.0", 1, 0, true };
-static cvar_def_t ds8_balance = { "ds8_balance", "0.5", 1, 0, true };
-static cvar_def_t ds8_music_enabled = { "ds8_music_enabled", "1", 0, 0, true };
-static cvar_def_t ds8_sfx_enabled = { "ds8_sfx_enabled", "1", 0, 0, true };
-static cvar_def_t ds8_3d_emulated = { "ds8_3d_emulated", "0", 0, 0, true };
-static cvar_def_t ds8_mix_rate = { "ds8_mix_rate", "44100", 0, 0, true };
-static cvar_def_t ds8_mix_depth = { "ds8_mix_depth", "16", 0, 0, true };
-static cvar_def_t ds8_mix_channels = { "ds8_mix_channels", "2", 0, 0, true };
+static cvar_t ds8_reverse_stereo = { "ds8_reverse_stereo", "0", 0, 0, true };
+static cvar_t ds8_music_volume = { "ds8_music_volume", "1.0", 1, 0, true };
+static cvar_t ds8_sfx_volume = { "ds8_sfx_volume", "1.0", 1, 0, true };
+static cvar_t ds8_balance = { "ds8_balance", "0.5", 1, 0, true };
+static cvar_t ds8_music_enabled = { "ds8_music_enabled", "1", 0, 0, true };
+static cvar_t ds8_sfx_enabled = { "ds8_sfx_enabled", "1", 0, 0, true };
+static cvar_t ds8_3d_emulated = { "ds8_3d_emulated", "0", 0, 0, true };
+static cvar_t ds8_mix_rate = { "ds8_mix_rate", "44100", 0, 0, true };
+static cvar_t ds8_mix_depth = { "ds8_mix_depth", "16", 0, 0, true };
+static cvar_t ds8_mix_channels = { "ds8_mix_channels", "2", 0, 0, true };
 
 static ds8_proc_t *ds8_guard;
 static ds8_device_t *ds8_device;

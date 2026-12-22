@@ -25,7 +25,7 @@ void actor_proj_glopp_e::c_handler()
 		field_d6c -= frame_time;
 	particles.origin = get_world_pos();
 	particles.radius_squared = 100.0f;
-	particles.sub_c6470(server);
+	particles.update(server);
 	sub_3e990();
 	if (!field_c40) {
 		if (field_103d && !pending_signal) {
@@ -76,7 +76,7 @@ void actor_proj_glopp_e::sub_3faa0(const glopp_hit_t *a1)
 			float dx = pos[0] - a1->position[0];
 			float dz = pos[2] - a1->position[2];
 			if ((float)sqrt(dx * dx + dz * dz) <= radius + v1->mass.dimensions[0])
-				v1->vf_102(3, field_bc0, vec3_t(0.0f, 0.0f, 0.0f), this, sub_398a0());
+				v1->vf_102(3, damage, vec3_t(0.0f, 0.0f, 0.0f), this, sub_398a0());
 		}
 		v1 = (class_137000 *)spawn_search_get();
 	}

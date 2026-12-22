@@ -9,20 +9,43 @@ public:
 	vec3_t pos;	// 0x0
 	unsigned long color;	// 0xc
 	float size;	// 0x10
-	int unk_14;	// 0x14
+	float rotation;	// 0x14
 	vec2_t uv0;	// 0x18
 	vec2_t uv1;	// 0x20
-	int unk_28;	// 0x28
+	sprite_t *next_sprite;	// 0x28
 };
 
-class trail_t {	// size 0x394; member function 0xc9550
-public:
-	int unk_0;	// 0x0
-	bool active;	// 0x4
-	vec3_t start;	// 0x8
-	vec3_t end;	// 0x14
-	char unk_20[884];
-	void sub_c9550(entity_proc_t *a1);
+// How decal_place puts a decal on a surface
+struct decal_params_t {	// size 0x30
+	int field_0;	// 0x0
+	float width;	// 0x4
+	float height;	// 0x8
+	unsigned long color_1;	// 0xc
+	unsigned long color_2;	// 0x10
+	float field_14;	// 0x14
+	vec3_t up;	// 0x18
+	float field_24;	// 0x24
+	int no_decal_count;	// 0x28
+	int *no_decal_materials;	// 0x2c, see game_module_t::sub_e7850
+	decal_params_t()
+	{
+		field_0 = 0;
+		width = height = 1.0f;
+		color_1 = color_2 = 0xffffffff;
+		field_14 = 180.0f;
+		up.set(0.0f, 1.0f, 0.0f);
+		field_24 = 1.0f;
+		no_decal_count = 0;
+	}
+};
+
+// Entity that something passes through for some time.
+struct touch_ignore_t {	// size 0x10
+	bool used;	// 0x0
+	float time;	// 0x4
+	entity_t *entity;	// 0x8
+	bool field_c;	// 0xc, the entry survives the next frame
+	bool field_d;	// 0xd, the entry stays for ever
 };
 
 // Description of a pickup: the record that the virtual function 143 of class_132820 returns.
@@ -42,6 +65,17 @@ public:
 	int index;	// 0x10c
 	float peak;	// 0x110
 	void add(entity_t *owner, float value);
+};
+
+// Particle of the engine class particle_e, see src/p3shared/particle_e.cpp
+class particle_t {	// size 0x38
+public:
+	sprite_t *sprite;	// 0x0
+	char unk_4[12];
+	vec3_t velocity;	// 0x10
+	char unk_1c[20];
+	particle_t *next;	// 0x30
+	particle_t *prev;	// 0x34
 };
 
 #endif

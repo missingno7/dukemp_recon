@@ -7,12 +7,13 @@ struct camera_shot_t;
 class monst_hovermech3_e;
 
 // Text that floats above an object for a while; name ours.
+class ui_view_e;
 struct popup_text_t {	// size 0x128
 	bool local;	// 0x0: position is relative to the object
 	vec3_t pos;	// 0x4
 	float width;	// 0x10
 	float height;	// 0x14
-	void *window;	// 0x18
+	ui_view_e *window;	// 0x18
 	char text[256];	// 0x1c
 	float alpha;	// 0x11c
 	unsigned long color;	// 0x120

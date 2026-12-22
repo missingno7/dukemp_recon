@@ -1,7 +1,6 @@
 // What the player owns and the counters of the statistics screen. Class, file and member names are ours.
 #ifndef GAME_PLAYER_STATS_H
 #define GAME_PLAYER_STATS_H
-#include <string.h>
 
 struct player_stats_t {	// size 0x15c
 	short health;	// 0x0
@@ -26,9 +25,9 @@ struct player_stats_t {	// size 0x15c
 	int field_150;	// 0x150
 	int field_154;	// 0x154
 	float field_158;	// 0x158
-	player_stats_t() { memset(this, 0, sizeof(*this)); }
-	~player_stats_t() {}
-	player_stats_t &operator=(const player_stats_t &s) { memcpy(this, &s, sizeof(*this)); return *this; }	// 0xea0a0
+	player_stats_t();	// 0xea070
+	~player_stats_t();	// 0xea090, folded with other empty functions
+	player_stats_t &operator=(const player_stats_t &s);	// 0xea0a0
 	void init(int skill, int, int);	// 0xea0c0
 	void restart(int skill);	// 0xea110
 	void take_equipment(const player_stats_t &s);	// 0xea1a0

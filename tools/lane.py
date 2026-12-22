@@ -210,6 +210,8 @@ def main(a):
         if c == 'sync' or bad: print('synchronized' if not bad else 'NOT SUBMITTED: look at the conflicts, then try again' if c == 'submit' else 'conflicts'); return int(bool(bad))
         ch = changed(); fixed = [r for r in ch if r in FIXED]
         if fixed: raise SystemExit(f'NOT SUBMITTED: report changes to {fixed}, a lane does not make them')
+        dev = [r for r in ch if re.fullmatch(r'(con|prn|aux|nul|com\d|lpt\d)', Path(r).name.split('.')[0], re.I)]
+        if dev: raise SystemExit(f'NOT SUBMITTED: {dev}: reserved device name of Windows, Git cannot open such a file')
         marks = [r for r in ch if (ROOT / r).exists() and b'<<<<<<< yours' in (ROOT / r).read_bytes()]
         if marks: raise SystemExit(f'NOT SUBMITTED: conflict markers in {marks}')
         ok, new, size = check(True)

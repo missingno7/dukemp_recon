@@ -7,7 +7,7 @@ extern const char *classname_monst_femechB;
 
 class monst_femechB_e : public monst_femech3_e {	// size 0x1da8
 public:
-	pin_t field_1d40;	// 0x1d40
+	pin_t activate;	// 0x1d40
 	monst_femechB_e();
 	virtual ~monst_femechB_e();
 	virtual const char *get_classname() { return classname_monst_femechB; }

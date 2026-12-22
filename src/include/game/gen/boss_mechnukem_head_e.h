@@ -2,16 +2,9 @@
 #ifndef GAME_BOSS_MECHNUKEM_HEAD_E_H
 #define GAME_BOSS_MECHNUKEM_HEAD_E_H
 #include "game/gen/actor_mover_e.h"
+#include "game/electric_finger.h"
 
 class area_damage_e;
-
-// Effect with a switch; destructor in slot 0. Name ours.
-class switched_effect_t {
-public:
-	bool active;	// 0x4
-	virtual ~switched_effect_t();
-	void sub_c91d0();
-};
 
 extern const char *classname_boss_mechnukem_head;
 
@@ -29,7 +22,7 @@ public:
 	pin_t field_ec4;	// 0xec4
 	int field_f2c;	// 0xf2c
 	actor_model_e *field_f30;	// 0xf30
-	switched_effect_t *field_f34;	// 0xf34
+	electric_finger_t *field_f34;	// 0xf34
 	char unk_f38[20];
 	int field_f4c;	// 0xf4c
 	char unk_f50[272];

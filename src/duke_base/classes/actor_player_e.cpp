@@ -1,9 +1,20 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "p3/p3_collide.h"
 #include "p3/p3_defs.h"
+#include "p3/p3_system.h"
 #include "game/gen/actor_player_e.h"
+#include "game/gen/actor_camera_e.h"
+#include "game/gen/actor_forcefield_e.h"
 #include "game/gen/actor_gibs_e.h"
 #include "game/gen/actor_weap_base_e.h"
+#include "game/gen/actor_weap_pbomb_e.h"
+#include "game/gen/actor_weap_x3000_e.h"
 #include "game/gen/arrow_e.h"
+#include "game/gen/class_138490.h"
+#include "game/gen/mover_adv_e.h"
+#include "game/gen/class_12b838.h"
+#include "game/gen/ui_text_e.h"
+#include "game/kill_stats.h"
 #include "game/monst_types.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,6 +24,10 @@
 #include "game/game_state.h"
 
 const char *classname_actor_player = "actor_player";
+
+// Ammunition of the weapons: kind and amount of one shot.
+extern int ammo_type[10];
+extern int ammo_use[10];
 
 // Shaders of the body: plain, berserk, shielded, both.
 static const char *player_skins[] = {
@@ -89,6 +104,9 @@ static const char *player_additive_names[] = {
 static const char *player_pain_names[] = {
 	"PPS_none", "PPS_default"
 };
+
+// Seconds that the picture takes to fade in and out.
+static const float fade_time = 0.2f;
 
 void actor_player_e::sub_77420()
 {
@@ -695,6 +713,89 @@ const char *actor_player_e::vf_103(float *a1)
 	return "scripts/particles/damage_blood.sc";
 }
 
+void actor_player_e::sub_79e70(int type, const vec3_t *dir, float amount)
+{
+	vec3_t velocity = vf_100();
+	vec3_t push(0.0f, 0.0f, 0.0f);
+	vec3_t facing;
+	if (amount == -1.0f)
+		amount = field_111c->health;
+	if (type != 5)
+		sub_77800(true);
+	gravity_disabled = false;
+	if (field_e0c <= 0.0f)
+		sub_775d0(0);
+	mass.stop_matcher.deny_superset(2, 0x20, false);
+	ypr_2_cartes(&facing, mass.c_rotation);
+	if (dir) {
+		push = *dir;
+		push.normalize();
+	}
+	switch (type) {
+	case 5:
+		if (game_module->sub_e70e0(server))
+			game_module->sub_e70e0(server)->sub_8d590(0);
+		if (field_e0c <= 0.0f && draw_enabled) {
+			if (amount > 0.0f && field_c10 != 22)
+				sub_77e60(6, 0);
+			sub_77610(22);
+			field_e0c = 1.0f;
+		}
+		break;
+	case 6:
+		if (field_e0c <= 0.0f && draw_enabled) {
+			sub_77e60(8, 0);
+			sub_77610(20);
+			field_e0c = 1.0f;
+		}
+		break;
+	default:
+		if (type != 7 && type != 8 && type != 3 && amount < -20.0f && draw_enabled) {
+			sub_77e60(7, 0);
+			mass.physics = 0;
+			if (field_df0)
+				field_df0->draw_enabled = false;
+			field_e0c = 3.0f;
+			for (entity_base_t *child = child_list; child; child = child->next_in_context) {
+				if ((child->type & 2) && (child->type_user & 0x8000))
+					((object_e *)child)->mass.physics = 0;
+			}
+			if (atoi(cvar_get("g_gore")->get_value())) {
+				draw_enabled = false;
+				actor_gibs_e *gibs = (actor_gibs_e *)game_module->sub_e9120(server, classname_actor_gibs, 0);
+				if (gibs) {
+					gibs->sub_6b5c0("duke");
+					gibs->field_bf8 = 1.0f;
+					gibs->field_bf0 = 15;
+					gibs->field_bf4 = 20;
+					gibs->field_c0c = 0.5f;
+					gibs->field_c10 = 1.5f;
+					gibs->field_bfc = 360.0f;
+					gibs->field_c15 = true;
+					gibs->field_c18.mulm(mass.dimensions, 1.5f);
+					gibs->mass.r_position = get_world_pos();
+					gibs->mass.position_velocity = velocity;
+					gibs->init();
+					game_module->sub_e89a0(0.0f, -30000.0f, 0.3f);
+				}
+			} else {
+				sub_77610(20);
+			}
+		} else if (field_e0c <= 0.0f && draw_enabled) {
+			sub_77e60(5, 0);
+			vec3_t sum;
+			sum.addm(facing, push);
+			if (sum.length() < 0.1f)
+				sub_77610(21);
+			else
+				sub_77610(20);
+			field_e0c = 1.0f;
+		}
+		break;
+	}
+	field_e08 = 0.0f;
+}
+
 void actor_player_e::sub_7a2d0(bool a1)
 {
 	if (a1)
@@ -702,9 +803,262 @@ void actor_player_e::sub_7a2d0(bool a1)
 	sub_79e70(0, 0, -1.0f);
 }
 
+void actor_player_e::sub_7a300(bool a1)
+{
+	if (field_ebc || game_module->game->paused)
+		return;
+	field_ebc = true;
+	if (game_module->game->field_568)
+		game_module->game->sub_e35c0();
+	if (field_df0) {
+		detach_actor(field_df0);
+		srv_kill(server, field_df0);
+	}
+	field_df0 = 0;
+	if (a1)
+		game_module->game->field_538 = 1;
+	else
+		game_module->game->field_538 = 2;
+}
+
+void actor_player_e::vf_145(const char *map, const char *name)
+{
+	int part;
+	game_state_t *state = game_module->state;
+	if (sub_7e050())
+		return;
+	game_module->sub_e9240(server, &part, 0);
+	if (strcmp(state->checkpoint_map, map) || strcmp(state->checkpoint_name, name) || state->checkpoint_track == -1)
+		game_module->sub_e8da0("@@i_prgsaved@@", 6.0f);
+	v_strncpy(state->checkpoint_map, map, sizeof(state->checkpoint_map));
+	v_strncpy(state->checkpoint_name, name, sizeof(state->checkpoint_name));
+	if (field_b20)
+		state->checkpoint_track = field_b20->uid;
+	else
+		state->checkpoint_track = -1;
+	state->field_22530 = state->stats;
+	state->field_22278 = state->stats;
+}
+
+void actor_player_e::vf_144(int weapon)
+{
+	char script[1024] = { 0 };
+	char bone_parent[256] = { 0 };
+	char bone_child[256] = { 0 };
+	char name[256] = { 'w', 'e', 'a', 'p', 'o', 'n', 0 };
+	field_110c = -1;
+	field_1110 = 0.0f;
+	if (field_df0 && (field_a14 || field_111c->health <= 0 || field_b7c == 9))
+		return;
+	if (weapon < 0 || weapon >= 8 || !field_111c->have_weapon[weapon])
+		return;
+	if (field_df0 && field_df0->field_b00 == weapon)
+		return;
+	if (field_df4 && field_df4->field_b00 == weapon)
+		return;
+	((player_state_3_t *)states[3])->field_4 = 0;
+	if (server->state == 0) {
+		net_send_u8(2, true);
+		net_send_u32(weapon, true);
+	}
+	def_pool_t *pool = game_module->sub_e6d10(0);
+	if (!pool)
+		return;
+	def_obj_t *def = pool->find("weap", weapon);
+	if (def) {
+		v_strncpy(script, def->get_value("script", -1), sizeof(script));
+		v_strncpy(bone_parent, def->get_value("bone_parent", -1), sizeof(bone_parent));
+		v_strncpy(bone_child, def->get_value("bone_child", -1), sizeof(bone_child));
+		v_strncpy(name, def->get_value("name", -1), sizeof(name));
+	}
+	actor_weap_base_e *weap = (actor_weap_base_e *)game_module->sub_e90e0(server, script, name);
+	if (weap) {
+		if (field_df4) {
+			field_df4->vf_130();
+			detach_actor(field_df4);
+			srv_kill(field_df4->server, field_df4);
+		}
+		field_df4 = weap;
+		attach_actor(bone_parent, bone_child, field_df4);
+		field_df4->field_b00 = weapon;
+		if (!field_a14 && field_df4->get_classname() != classname_actor_weap_x3000 && !game_module->state->field_2a6f0[weapon])
+			sub_77fb0(field_df4->name, 1.0f, false, false);
+		game_module->state->field_2a6f0[weapon] = 1;
+	}
+	if (field_df0)
+		field_df0->field_b04 &= ~1;
+}
+
 const char *actor_player_e::vf_139()
 {
 	return "scripts/particles/decal_shadow_plyr.sc";
+}
+
+void actor_player_e::sub_7a840()
+{
+	if ((!field_df0 && field_df4) || (!field_a14 && field_111c->health > 0 && field_df4 && field_b7c != 9)) {
+		if (!field_df0 || !(field_df0->field_b08 & 1)) {
+			if (field_df0) {
+				if (field_ee8)
+					snd_play(field_ee8);
+				field_df0->vf_130();
+				detach_actor(field_df0);
+				srv_kill(field_df0->server, field_df0);
+			}
+			field_df0 = field_df4;
+			field_df4 = 0;
+			if (field_111c)
+				field_111c->weapon = field_df0->field_b00;
+			field_df0->field_b04 |= 1;
+			field_d8c = true;
+		}
+	}
+	if (!field_df0)
+		vf_144(field_111c->weapon);
+}
+
+void actor_player_e::touch(colldesc_t *desc)
+{
+	float ratio = vf_100().length() / sub_775b0(0);
+	class_137378::touch(desc);
+	if (desc->entity && (desc->entity->type & 0x1000000) && !field_eac->find_ptr_try(desc->entity, 0))
+		field_eac->append(desc->entity);
+	if (desc->entity && (desc->entity->type & 0x200000) && (desc->entity->type_user & 0x400) && vf_100().length_squared() > 0.001f) {
+		double now = server->loc_time;
+		if (now - field_b78 > 1.0f - ratio + 0.1f) {
+			tmatcher_t match;
+			match.reset_rules(false);
+			match.accept_superset(0x200000, 0x400, true);
+			colldesc_t *hit = phys_ray_test(server, get_world_pos() + vec3_t(0.0f, mass.dimensions[1], 0.0f),
+				get_world_pos() - vec3_t(0.0f, mass.dimensions[1] * 2.0f, 0.0f), &match, &match);
+			if (hit) {
+				mass.axial.inverse.mult_point(&hit->local_pos);
+				sub_8e900(hit->local_pos + vec3_t(0.0f, 0.0f, ratio * mass.dimensions[2]), vec3_t(0.0f, 0.0f, -1.0f), desc);
+			}
+			field_b78 = server->loc_time;
+		}
+	}
+	if (mass.stop_matcher.validate(desc->entity))
+		field_e14 = field_e10;
+	states[field_b7c]->touch(this, desc);
+}
+
+void actor_player_e::block(object_e *a1, object_e *a2)
+{
+	class_137000::block(a1, a2);
+	if (a1 != a2 && (a1->type & 0x200000)) {
+		mover_adv_e *mover = (mover_adv_e *)a1;
+		if (mover->type_user & 8) {
+			if (mover->type_user & 0x10)
+				mover = (mover_adv_e *)mover->field_e84;
+			if (mover->when_blocked == 0 && draw_enabled)
+				sub_7a2d0(true);
+		}
+	}
+}
+
+void actor_player_e::sub_7acb0(float a1, float a2, float a3, int a4)
+{
+	if (mass.position_velocity[1] > 0.0f && a2 > 0.0f)
+		a2 = 0.0f;
+	field_e4c.set(a1, a2, a3);
+	field_e4c[1] = field_e4c[1] < 0.0f ? 0.0f : field_e4c[1];
+	field_e4c.normalize();
+	field_e4c.mul((float)a4);
+	if (field_e4c[1] > 0.0f)
+		field_e58 = 2;
+	else
+		field_e58 = 1;
+}
+
+void actor_player_e::sub_7adf0(vec3_t a1)
+{
+	entity_base_t *child = child_list;
+	actor_forcefield_e *shield = 0;
+	if (field_111c->power[1] > 0.0f) {
+		while (!shield && child) {
+			if ((child->type & 2) && (child->type_user & 0x8000))
+				shield = (actor_forcefield_e *)child;
+			child = child->next_in_context;
+		}
+		if (shield)
+			shield->sub_698a0(&a1);
+	}
+}
+
+void actor_player_e::c_handler()
+{
+	double dt = server->loc_tdelta;
+	class_137378::c_handler();
+	sub_7c9e0();
+	sub_7d980();
+	sub_7e090();
+	sub_7a840();
+	sub_7e190();
+	if (game_module->state->field_2a774 > 0 && field_b7c != 4)
+		field_b1c = true;
+	states[field_b7c]->think(this);
+	sub_7ca70();
+	sub_7c7f0();
+	sub_7bea0();
+	field_a64 = 1;
+	field_10fa = false;
+	sub_7d1e0(2);
+	sub_7cfb0();
+	sub_785f0();
+	sub_7db90();
+	sub_7b680();
+	field_e60 = mass.position_velocity;
+	field_111c->time += dt;
+	if (field_edc[1])
+		snd_position(field_edc[1], get_world_pos());
+	friction = __min(1.0, friction + dt * 2.0);
+	sub_7b690();
+	sub_7ba90();
+	if (!field_a14 && field_ecc > 0)
+		field_ecc--;
+	if (field_10f4 > 0.0f) {
+		field_10f4 -= (float)server->loc_tdelta;
+		if (field_10f4 <= 0.0f) {
+			field_10f4 = 0.0f;
+			sub_77fb0(field_10f0.get_text(), 0.0f, field_10f8, field_10f9);
+		}
+	}
+	if (sub_7b310() > 0.8f && sub_7b350() && !sub_77e30(0)) {
+		sub_77e60(4, 0);
+		sub_776b0(1);
+		field_e08 = __min(1.0f, field_e08 + 0.25f);
+	}
+	if (sub_775b0(23) > 0.0f && field_b7c != 16)
+		sub_775d0(16);
+	else if (sub_775b0(24) > 0.0f && field_b7c != 17)
+		sub_775d0(17);
+	else if (sub_775b0(24) == 0.0f && sub_775b0(23) == 0.0f && (field_b7c == 17 || field_b7c == 16))
+		sub_775d0(3);
+	if (field_111c->power[2] > 0.0f && !snd_playing(field_eec))
+		snd_play(field_eec);
+	else if (field_111c->power[2] <= 0.0f && snd_playing(field_eec))
+		snd_stop(field_eec);
+	field_ec4 = __min(0.0f, field_ec4 + (float)server->loc_tdelta * 50.0f);
+	if (field_110c != -1) {
+		field_1110 -= (float)server->loc_tdelta;
+		if (field_1110 <= 0.0f)
+			vf_144(field_110c);
+	}
+	if ((field_e00 & 0x80) && !(field_e04 & 0x80) && field_df0 && field_df0->field_b00 != 1 && (field_c10 == 4 || !sub_7f090())) {
+		if (field_111c->ammo[1] > 0) {
+			vf_144(1);
+			if (field_df0 && field_df4 && field_df4->get_classname() == classname_actor_weap_pbomb)
+				field_df4->field_c48 = field_df0->field_b00;
+		} else if (!field_a14) {
+			sub_77fb0("no_pipebomb", 0.5f, false, false);
+		}
+	}
+	if (!draw_enabled && field_df0)
+		field_df0->draw_enabled = false;
+	sub_7e200();
+	sub_7e280();
+	sub_7b380();
 }
 
 void actor_player_e::vf_107(double a1, unsigned char a2)
@@ -732,6 +1086,248 @@ bool actor_player_e::sub_7b350()
 			found = true;
 	}
 	return found;
+}
+
+void actor_player_e::sub_7b380()
+{
+	double dt = server->loc_tdelta;
+	if (wm_get_object(0) && ((entity_t *)wm_get_object(0))->server == server && game_module->game->field_534 == -1 && !field_ed0 && !sub_7e050()) {
+		float fade = game_module->sub_e71b0();
+		if (fade > 0.0f) {
+			fade -= (float)dt * (1.0f / fade_time);
+			fade = __min(1.0f, __max(0.0f, fade));
+			game_module->sub_e7170(fade, false, false);
+			if (fade <= 0.0f) {
+				if (game_module->state->field_2a774 > 0) {
+					if (!field_a14 && field_ecc == -1)
+						sub_77fb0("respawn", 0.0f, false, false);
+					game_module->state->field_22530 = game_module->state->stats;
+					game_module->state->field_2a774 = 0;
+				}
+				field_ed0 = true;
+			}
+		}
+	}
+	if (sub_7e050() && field_b7c != 2 && server == game_module->game->world) {
+		if (field_c10 == 20) {
+			if (skmod_get_time() - skmod_get_anim_parm(model_inst, field_d24[0], 0) > 1.7f && !field_d8e) {
+				sub_77e60(15, 1);
+				field_d8e = true;
+			}
+		} else if (field_c10 == 21) {
+			if (skmod_get_time() - skmod_get_anim_parm(model_inst, field_d24[0], 0) > 0.6f && !field_d8e) {
+				sub_77e60(15, 1);
+				field_d8e = true;
+			}
+		}
+		if (((field_c10 == 20 || field_c10 == 21) && skmod_anim_finished(model_inst, field_d24[0])) || (field_c10 != 20 && field_c10 != 21)) {
+			field_e0c -= dt;
+			if (game_module->sub_e71b0() == 1.0f)
+				sub_7a300(true);
+			else if (field_e0c <= fade_time)
+				game_module->sub_e7170(1.0f - field_e0c / fade_time, false, false);
+		}
+	}
+}
+
+void actor_player_e::sub_7b680()
+{
+	field_eac->remove_all();
+}
+
+void actor_player_e::sub_7b690()
+{
+	vec3_t pos = get_world_pos();
+	if (owner && !(owner->type & 0x100) && vec3_cmp(field_e9c, pos) == 1) {
+		colldesc_t *hit = phys_bound_test(server, field_e9c, pos, mass.dimensions, &mass.stop_matcher, &mass.coll_matcher);
+		if (hit) {
+			touch(hit);
+			object_e *other = (object_e *)hit->entity;
+			hit->entity = this;
+			other->touch(hit);
+		}
+	}
+}
+
+void actor_player_e::sub_7b730()
+{
+	vec3_t line[2];
+	line[0] = vec3_t(0.0f, 0.0f, 0.0f);
+	line[1] = vec3_t(0.0f, 0.0f, 1.0f);
+	mass.axial.matrix.mult_point(&line[0]);
+	mass.axial.matrix.mult_vector(&line[1]);
+	float range = game_module->sub_e8540(line[0], line[1], 5000.0f);
+	class_12b838 *monst;
+	spawn_search("s=%d?t=%d?g=%d", sid, 2, 0x20);
+	while ((monst = (class_12b838 *)spawn_search_get()) != 0) {
+		if (monst->health > 0.0f && !monst->flags.shrunk && monst->field_b71) {
+			vec3_t delta;
+			delta = monst->get_world_pos() - get_world_pos();
+			if (delta.length_squared() < range * range) {
+				mass.axial.inverse.mult_vector(&delta);
+				delta.normalize();
+				vec3_t forward;
+				forward = vec3_t(0.0f, 0.0f, 1.0f);
+				if (vec3_dot(delta, forward) > 0.707f) {
+					colldesc_t *hit = phys_ray_test(server, get_world_pos(), monst->get_world_pos(), &mass.stop_matcher, &mass.stop_matcher);
+					if (hit && hit->entity == monst && !monst->flags.bit_30) {
+						if (!field_eb8->find_ptr_try((char *)monst + monst->uid, 0)) {
+							game_module->sub_e6cf0(server)->sub_c5140(monst, 0);
+							field_eb8->append((char *)monst + monst->uid);
+						}
+					}
+				}
+			}
+		}
+	}
+	spawn_search_stop();
+}
+
+void actor_player_e::sub_7b9a0(const char *text, unsigned long color, float duration)
+{
+	char buffer[1024];
+	popup_text_t *popup = sub_8bfc0();
+	if (duration <= 0.0f)
+		duration = 4.0f;
+	if (popup) {
+		popup->pos.set(0.0f, field_ec4 + 48.0f, -10.0f);
+		mass.axial.matrix.mult_point(&popup->pos);
+		sprintf(buffer, "<FONT FACE=help.font XSCALE=0.25 YSCALE=0.25><COLOR VALUE=%%08X><ALIGN HSTYLE=CENTER VSTYLE=CENTER>%s</ALIGN></FONT>", text);
+		v_strncpy(popup->text, buffer, sizeof(popup->text) - 1);
+		popup->width = 640.0f;
+		popup->height = 480.0f;
+		popup->alpha = 1.0f;
+		popup->color = color;
+		popup->duration = duration;
+		field_ec4 -= 10.0f;
+	}
+}
+
+int actor_player_e::sub_7bbe0(entity_t *monst, int kind)
+{
+	char voice[256] = { 0 };
+	char name[16];
+	const char *prefix;
+	int score = 0;
+	float delay = 0.8f;
+	def_pool_t *pool = game_module->sub_e6d10(0);
+	def_obj_t *def = pool ? pool->find("player_voices", -1) : 0;
+	switch (kind) {
+	case 0:
+	case 2:
+		if (kind == 0) {
+			prefix = "see_";
+			delay = 0.4f;
+		} else {
+			prefix = "kill_";
+			delay = 0.8f;
+		}
+		v_strncpy(name, monst->get_classname(), 15);
+		name[12] = 0;
+		sprintf(voice, "%s%s", prefix, name);
+		if (rand() % 6 == 0 || !def || !def->find(voice, 0)) {
+			if (((class_12b838 *)monst)->flags.explodes)
+				sprintf(voice, "%smonst_mech", prefix);
+			else
+				sprintf(voice, "%smonst_mutant", prefix);
+		}
+		score = kind == 0 ? 8 : 4;
+		break;
+	case 5:
+		strcpy(voice, "kill_many");
+		score = 4;
+		delay = 0.8f;
+		break;
+	case 3:
+		strcpy(voice, "gib_monst");
+		score = 3;
+		delay = 0.8f;
+		break;
+	case 4:
+		strcpy(voice, "gib_pipebomb");
+		score = 19;
+		delay = 0.8f;
+		break;
+	}
+	if (!field_a14 && voice[0])
+		sub_77fb0(voice, delay, false, false);
+	return score;
+}
+
+void actor_player_e::sub_7bdc0(class_130c50 *a1)
+{
+	int weapon = a1->field_b00;
+	int best = -1;
+	int step = -1;
+	if (field_110c != -1 || sub_775b0(26) <= 0.0f)
+		return;
+	if (weapon == 0)
+		step = 1;
+	while (step != 0 && best == -1) {
+		int next = weapon + step;
+		weapon = next;
+		if (next < 0 || next >= 8)
+			break;
+		if (field_111c->have_weapon[weapon] && weapon != 1 && weapon != 4 && field_111c->ammo[ammo_type[weapon]] >= ammo_use[weapon])
+			best = weapon;
+		if (weapon == 0 || weapon >= 7) {
+			if (step >= 0)
+				break;
+			step = 1;
+		}
+	}
+	if (best == -1) {
+		if (!field_111c->have_weapon[4] || field_111c->ammo[ammo_type[4]] < ammo_use[4])
+			return;
+		best = 4;
+	}
+	field_110c = best;
+	field_1110 = 0.5f;
+}
+
+void actor_player_e::sub_7c9e0()
+{
+	int i;
+	for (i = 0; i < 27; i++) {
+		if (!player_cvars[i].cvar)
+			player_cvars[i].cvar = cvar_get(player_cvars[i].name);
+	}
+	for (i = 0; i < 27; i++) {
+		if (player_cvars[i].cvar && (player_cvars[i].cvar->changed || player_cvars[i].value <= -1.0f)) {
+			player_cvars[i].value = atof(player_cvars[i].cvar->value);
+			player_cvars[i].cvar->changed = false;
+		}
+	}
+	mass.stair_height = player_cvars[6].value;
+}
+
+void actor_player_e::sub_7cfb0()
+{
+	float now = server->loc_time;
+	if (wm_get_object(0) && ((entity_t *)wm_get_object(0))->server != server)
+		return;
+	if (game_module->sub_e71b0() == 1.0f)
+		return;
+	if (!on_ground && field_b7c != 6)
+		return;
+	if (!field_d24[0])
+		return;
+	float period;
+	switch (field_c10) {
+	case 3:
+		period = 0.45f;
+		break;
+	case 10:
+	case 11:
+		period = 0.25f;
+		break;
+	default:
+		return;
+	}
+	if (now - field_ec8 > period) {
+		sub_78aa0(false, 0);
+		field_ec8 = now - (now - field_ec8 - period);
+	}
 }
 
 void actor_player_e::check_ground()

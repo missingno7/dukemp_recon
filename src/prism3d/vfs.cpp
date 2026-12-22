@@ -13,7 +13,6 @@ static vfs_inode *vfs_root;
 static vfs_mount **vfs_devices;
 static int vfs_num_devices;
 static vfs_ops **vfs_types;
-static char vfs_root_name[12];
 
 static void mount_f();
 static void umount_f();
@@ -366,7 +365,7 @@ void vfs_init()
 	vfs_types[0] = 0;
 	vfs_register_type(&vfs_osfs_ops);
 	vfs_register_pak();
-	vfs_devices[1] = vfs_osfs_ops.create(vfs_root_name);
+	vfs_devices[1] = vfs_osfs_ops.create("");
 	vfs_devices[1]->dir = vfs_root;
 	vfs_devices[1]->order = 0;
 	vfs_devices[1]->access = VFS_MODE_RDWR;
@@ -795,7 +794,7 @@ P3_EXPORT const char *vfs_get_device_name(void *file)
 {
 	if (file)
 		return ((vfs_file *)file)->inode->mount->name;
-	return vfs_root_name;
+	return "";
 }
 
 static void mount_f()

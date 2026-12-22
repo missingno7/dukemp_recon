@@ -56,6 +56,7 @@ public:
 	virtual void vf_141();	// slot 141
 	virtual void vf_142();	// slot 142
 	void sub_8d8c0();
+	void sub_8e900(const vec3_t &pos, const vec3_t &dir, colldesc_t *desc);
 };
 
 #endif

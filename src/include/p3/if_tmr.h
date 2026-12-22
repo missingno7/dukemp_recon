@@ -5,6 +5,6 @@
 
 P3_IF_UNPROVEN(tmr_cycles_to_usec);  // at least 2 argument words (callee)
 P3_IF_UNPROVEN(tmr_get_cycles);  // at least 0 argument words (callee)
-P3_IF_UNPROVEN(tmr_read);  // at least 0 argument words (callee)
+P3_IF(unsigned __int64, tmr_read, ());
 
 #endif

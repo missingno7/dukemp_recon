@@ -24,7 +24,7 @@ extern "C" { void (*sys_register_var_data)(); }
 extern "C" { void (*sys_unregister_var)(); }
 extern "C" { void (*sys_get_var)(); }
 extern "C" { void (*sys_version)(int *, int *, int *); }
-extern "C" { void (*tmr_read)(); }
+extern "C" { unsigned __int64 (*tmr_read)(); }
 extern "C" { void (*tmr_get_cycles)(); }
 extern "C" { void (*tmr_cycles_to_usec)(); }
 
@@ -50,7 +50,7 @@ void sys_if_init(void *handle)
 	sys_unregister_var = (void (*)())GetProcAddress((HMODULE)handle, "sys_unregister_var");
 	sys_get_var = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_var");
 	sys_version = (void (*)(int *, int *, int *))GetProcAddress((HMODULE)handle, "sys_version");
-	tmr_read = (void (*)())GetProcAddress((HMODULE)handle, "tmr_read");
+	tmr_read = (unsigned __int64 (*)())GetProcAddress((HMODULE)handle, "tmr_read");
 	tmr_get_cycles = (void (*)())GetProcAddress((HMODULE)handle, "tmr_get_cycles");
 	tmr_cycles_to_usec = (void (*)())GetProcAddress((HMODULE)handle, "tmr_cycles_to_usec");
 }

@@ -1,9 +1,18 @@
 // Hardware device list. File name: ours.
+#include <winsock.h>
+#undef RGB
+#include "prism3d/cmd.h"
 #include "prism3d/hw.h"
+#include "prism3d/inp.h"
+#include "prism3d/main.h"
 #include "prism3d/rend.h"
+#include "prism3d/sys.h"
+#include "prism3d/window.h"
 
 P3_EXPORT void core_destroy_context_gwindow(HWND__ *window);
-extern HWND__ *gwindow;
+bool snd_device_init();
+bool rend_open();
+void rend_get_system();
 
 static hw_context_t context;
 static hw_device_t *devices[32];
@@ -84,7 +93,44 @@ void hw_revive(hw_device_t *d)
 	d->state = HS_running;
 }
 
-// The functions between hw_revive and these two (0x1bec0-0x1c10f) are missing.
+void hw_frame()
+{
+	for (int i = 0; i < device_count; i++)
+		if (devices[i]->state == HS_running)
+			devices[i]->handler();
+}
+
+#define VERSION "1.0.1"
+
+inline const char *cvar_string(const char *name)
+{
+	return cvar_get(name)->get_string();
+}
+
+// Starts video and sound and reports what was found.
+bool hw_start_devices()
+{
+	message("<cor> engine version : \\c%s %s \\g(release)", VERSION " (Jun 11 2002)", sys_get_system_string());
+	if (!rend_open())
+		return false;
+	message("<rnd> gfx driver: \\c%s\\d", cvar_string("r_device"));
+	message("<rnd> gfx renderer: \\c%s\\d", cvar_string("r_renderer"));
+	message("<rnd> low driver: \\c%s\\d", cvar_string("r_hw"));
+	message("<rnd> vendor: \\c%s\\d", cvar_string("r_vendor"));
+	message("<rnd> version: \\c%s\\d", cvar_string("r_version"));
+	message("<rnd> resolution: \\c%s\\d", cvar_string("r_mode"));
+	if (!no_sound) {
+		snd_device_init();
+		message("<snd> snd driver: \\c%s\\d", cvar_string("s_device"));
+	}
+	return true;
+}
+
+void hw_stop_input()
+{
+	inp_shutdown();
+}
+
 void hw_suspend_all()
 {
 	for (int i = 0; i < device_count; i++)
@@ -97,4 +143,33 @@ void hw_revive_all()
 	for (int i = 0; i < device_count; i++)
 		if (devices[i]->state == HS_suspended)
 			hw_revive(devices[i]);
+}
+
+// Creates the window and starts all devices. False: no video.
+bool hw_open()
+{
+	hw_context_t c;
+	WSADATA data;
+
+	core_create_main_window();
+	core_update_main_window();
+	c.main = main_window;
+	c.window = 0;
+	hw_set_context(&c);
+	rend_empty();
+	rend_get_system();
+	if (!hw_start_devices())
+		return false;
+	inp_open();
+	memset(&data, 0, sizeof(data));
+	WSAStartup(0x101, &data);
+	return true;
+}
+
+void hw_close()
+{
+	for (int i = 0; i < device_count; i++)
+		if (devices[i]->state != HS_shutdown)
+			devices[i]->shutdown();
+	WSACleanup();
 }

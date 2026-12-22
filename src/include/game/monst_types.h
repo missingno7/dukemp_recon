@@ -65,13 +65,13 @@ struct monst_sound_t {	// size 0x24
 		max_delay = max;
 		delay = (rand() % (int)(max * 100.0f)) * 0.01f + min_delay;
 	}
-	void set(const char *name, entity_proc_t *server)
+	void set(const char *name, entity_proc_t *server, int f = 1)
 	{
 		if (sound) {
 			snd_delete(sound);
 			sound = 0;
 		}
-		flags = 1;
+		flags = f;
 		if (strlen(name))
 			sound = snd_new(name, flags, server);
 		else
@@ -192,9 +192,10 @@ class monst_anim_set_t : public anim_set_t {	// size 0x20
 public:
 	virtual int find_id(const char *name)
 	{
-		for (int i = 0; i < MONST_ANIM_COUNT; i++) {
-			if (_stricmp(name, monst_anim_names[i]) == 0)
-				return i;
+		int i = 0;
+		while (i < MONST_ANIM_COUNT) {
+			if (_stricmp(name, monst_anim_names[i++]) == 0)
+				return i - 1;
 		}
 		return -1;
 	}

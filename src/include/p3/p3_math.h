@@ -138,9 +138,17 @@ public:
     float saxis_length(void) const;
     float axis_dist(const vec3_t &) const;
     float saxis_dist(const vec3_t &) const;
-    vec3_t &rotate_yaw(float);
+    vec3_t &rotate_yaw(float a) { return rotate_yaw_rad(DEG2RAD(a)); }  // body inferred
     vec3_t &rotatem_yaw(const vec3_t &, float);
-    vec3_t &rotate_yaw_rad(float);
+    vec3_t &rotate_yaw_rad(float a)  // body inferred (duke_base 0x1a6d0)
+    {
+        float s = t_sin_r(a);
+        float c = t_cos_r(a);
+        float t = dp()[0];
+        dp()[0] = t * c - s * dp()[2];
+        dp()[2] = dp()[2] * c + t * s;
+        return *this;
+    }
     vec3_t &rotatem_yaw_rad(const vec3_t &, float);
     float xz_length_squared(void) const;
     float xz_dist_squared(const vec3_t &) const;

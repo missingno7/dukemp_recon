@@ -18,10 +18,10 @@ void boss_mechnukem_head_e::s_handler()
 {
 }
 
-inline void release(switched_effect_t *&p)
+inline void release(electric_finger_t *&p)
 {
 	if (p) {
-		p->sub_c91d0();
+		p->release();
 		delete p;
 	}
 	p = 0;

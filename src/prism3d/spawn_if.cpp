@@ -3,67 +3,12 @@
 // Missing here: the empty functions spawn_display_connections and spawn_replicate_entity.
 #include <stdarg.h>
 #include <string.h>
-#include "prism3d/prism3d.h"
-#include "p3/p3_containers.h"
+#include "prism3d/spawn.h"
 #include "p3/p3_system.h"
 
 // Debug check of the original, compiled out: the alignment of an empty do-while(0) is left. Name ours.
 #define SPAWN_CHECK() do { } while (0)
 
-class client_world_t {  // entity process seen from the client; name ours
-public:
-	void connect(const char *address, unsigned short port);  // name from its message "connecting to (%s:%s:%d)"
-};
-
-struct master_entry_t {  // server announced by the master list, data of a list node; names ours
-	char name[128];         // 0x0
-	unsigned short port;    // 0x80
-};
-
-struct net_iface_t {  // names ours
-	int unk_0;
-	const char *address;    // 0x4
-};
-
-class spawn_mgr_t {
-public:
-	virtual void unk_v0();
-	virtual void unk_v1();
-	virtual void unk_v2();
-	virtual void unk_v3();
-	virtual void set_game_proc(void *proc);  // vslot 4
-	virtual void *game_world_alloc(void *arg);  // vslot 5
-	virtual void game_world_free(void *world);  // vslot 6
-	client_world_t *get_server_n(const char *name);
-	int get_sid(int n);
-	void *get_server(int sid);
-	void server_add(void *server);
-	void server_delete(void *server);
-	void set_value(const char *name, const char *value);
-	void set_pin(const char *name, unsigned long uid, unsigned long pin, long value);
-	void try_connect(void *address);
-	client_world_t *try_connect_world(const char *name);
-	void disconnect_world(void *world);
-	void disconnect();
-	void draw_server(void *server, int flags);
-	void search(const char *pattern);
-	void *search_get();
-	void search_stop();
-	void *allocate_server();
-	void *allocate_world(void *server);
-	void deallocate_world(void *world);
-	bool connected();
-	void update_master_list();
-	bool updated();
-	void *get_master_list();
-	char unk_4[0xc4];
-	net_iface_t *iface[6];       // 0xc8, count unknown
-	net_iface_t *master_iface;   // 0xe0, name ours; may be the seventh of the array
-	char unk_e4[0x20];
-	vdatalist_t master_list;     // 0x104  master_entry_t
-};
-
-extern spawn_mgr_t *spawn_mgr;
 
 client_world_t *spawn_mgr_t::try_connect_world(const char *name)
 {
@@ -109,14 +54,14 @@ P3_EXPORT void spawn_server_delete(void *server)
 	spawn_mgr->server_delete(server);
 }
 
-P3_EXPORT void spawn_set_value(const char *name, const char *value)
+P3_EXPORT bool spawn_set_value(const char *name, const char *value)
 {
-	spawn_mgr->set_value(name, value);
+	return spawn_mgr->set_value(name, value);
 }
 
-P3_EXPORT void spawn_set_pin(const char *name, unsigned long uid, unsigned long pin, long value)
+P3_EXPORT bool spawn_set_pin(const char *name, unsigned long uid, unsigned long pin, long value)
 {
-	spawn_mgr->set_pin(name, uid, pin, value);
+	return spawn_mgr->set_pin(name, uid, pin, value);
 }
 
 P3_EXPORT void spawn_try_connect(void *address)

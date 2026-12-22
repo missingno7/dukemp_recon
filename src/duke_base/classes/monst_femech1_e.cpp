@@ -9,7 +9,7 @@ void monst_femech1_e::init()
 	class_127ab0::init();
 	ranged_dist = 1.0f;
 	melee_dist = 150.0f;
-	field_f00 = 40;
-	field_f08 = 1;
-	field_ef4 = 0.6f;
+	run_chance = 40;
+	melee_damage_type = 1;
+	explosion_part = 0.6f;
 }

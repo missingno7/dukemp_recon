@@ -28,6 +28,13 @@ public:
 	virtual bool start_pain(actor_player_e *p, player_anim_t *anim, int slot);	// slot 15
 	virtual void vf_16(actor_player_e *p) {}	// slot 16
 	virtual void vf_17(actor_player_e *p);	// slot 17
+	float sub_89160(skmod_model_t *model, skmod_anim_t **anims);	// seconds left of the animations
+};
+
+// State 3, on the ground.
+class player_state_3_t : public player_state_t {
+public:
+	int field_4;	// 0x4
 };
 
 #endif

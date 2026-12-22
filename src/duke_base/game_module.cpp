@@ -24,8 +24,14 @@
 #include "p3/p3_system.h"
 #include "plugins/p3_inl.h"
 
+enum {
+	INPUT_JOYSTICK = 0x142	// number of the first joystick - 1 among the input devices; name ours
+};
+
 const char *module_var_name = "game_globals";
 void delete_game_process(vprocess_t *process);	// 0xe5dd0
+int sub_e96e0(const char *path, struct _stat *st);
+int sub_e96f0(const char *from, const char *to);
 
 game_module_t::game_module_t()
 {
@@ -570,4 +576,324 @@ const char *game_module_t::sub_e8480(const char *impulse, bool joystick)
 		}
 	}
 	return "??";
+}
+
+void game_module_t::sub_e89a0(float a1, float a2, float duration)
+{
+	static cvar_t *joystick = cvar_get("i_joystick1");
+	static double last_time;
+	static int value;
+	double now = sys_get_time();
+
+	if (joystick && (last_time == 0 || now - last_time > 1.0)) {
+		value = v_atoi(joystick->get_value());
+		last_time = now;
+	}
+	if (game && !game->paused && value > 0)
+		inp_add_constant_force(value + INPUT_JOYSTICK, (int)a1, (int)a2, duration);
+}
+
+void game_module_t::sub_e8ab0(vec3_t *result, const vec3_t &pos, const vec3_t &target, const vec3_t &old_target, float spring, float damp, float min_distance, float dt)
+{
+	vec3_t delta;
+	delta = pos - target;
+	*result = pos;
+	float length = delta.length();
+	if (length >= min_distance) {
+		vec3_t velocity;
+		velocity = (old_target - target) * dt;
+		float force = (velocity ^ delta) / length * damp + (min_distance - length) * spring;
+		delta.normalize();
+		delta *= force * dt;
+		*result = pos + delta;
+	}
+}
+
+entity_t *game_module_t::sub_e8be0(entity_t *entity, vec3_t pos, vec3_t dir)
+{
+	class_137000 *object = 0;
+	object_e *blood = 0;
+	float scale = -0.5f;
+
+	if (entity->type & 2)
+		object = (class_137000 *)entity;
+	const char *script = object->vf_103(&scale);
+	if (script && atoi(cvar_get("g_gore")->get_value())) {
+		blood = (object_e *)game_module->sub_e90e0(object->server, script, 0);
+		blood->mass.r_position = pos;
+		blood->mass.c_rotation = dir;
+		blood->mass.c_rotation.normalize();
+		if (!(object->type_user & 2) || !((actor_model_e *)object)->exact_collision_enabled) {
+			vec3_t offset;
+			offset = blood->mass.c_rotation * object->mass.dimensions[2] * scale;
+			blood->mass.r_position += offset;
+		}
+		cartes_2_ypr(&blood->mass.c_rotation, blood->mass.c_rotation);
+		blood->mass.position_velocity = object->vf_100();
+		blood->set_transforms_dirty();
+	}
+	return blood;
+}
+
+void game_module_t::sub_e8da0(const char *text, float time)
+{
+	vptrlist_t::node_t *node = messages.get_first();
+	hud_message_t *message = (hud_message_t *)mem_sys_alloc(sizeof(hud_message_t));
+
+	for (; node; node = messages.get_next(node)) {
+		hud_message_t *old = (hud_message_t *)vptrlist_t::get_ptr(node);
+		if (!strcmp(old->text, text)) {
+			old->time = V_MAX(old->time, time);
+			mem_sys_free(message);
+			return;
+		}
+	}
+	if (message) {
+		v_strncpy(message->text, text, sizeof(message->text));
+		message->time = time;
+		message->unk_54 = 0;
+		messages.append(message);
+	}
+}
+
+void game_module_t::sub_e8e80(float dt)
+{
+	vptrlist_t::node_t *node = messages.get_first();
+
+	while (node) {
+		vptrlist_t::node_t *expired = 0;
+		hud_message_t *message = (hud_message_t *)vptrlist_t::get_ptr(node);
+		if (message->time >= 0.0f) {
+			message->time -= dt;
+			if (message->time <= 0.0f) {
+				expired = node;
+				mem_sys_free(message);
+			}
+		}
+		node = messages.get_next(node);
+		if (expired)
+			messages.remove_pos(expired);
+	}
+}
+
+void game_module_t::sub_e8ef0(bool only_expired)
+{
+	vptrlist_t::node_t *next = messages.get_first();
+
+	while (next) {
+		vptrlist_t::node_t *node = next;
+		next = messages.get_next(next);
+		if (!only_expired || ((hud_message_t *)vptrlist_t::get_ptr(node))->time < 0.0f) {
+			mem_sys_free(vptrlist_t::get_ptr(node));
+			messages.remove_pos(node);
+		}
+	}
+}
+
+void game_module_t::sub_e8f50(class_1402d0 *area)
+{
+	if (!force_areas.find_ptr_try(area, 0))
+		force_areas.insert(force_areas.get_first(), area);
+}
+
+void game_module_t::sub_e8f90(class_1402d0 *area)
+{
+	vptrlist_t::node_t *node = force_areas.find_ptr_try(area, 0);
+	if (node)
+		force_areas.remove_pos(node);
+}
+
+void game_module_t::sub_e8fc0(entity_proc_t *server, vec3_t *a2, vec3_t *a3, vec3_t *a4)
+{
+	vec3_t v1(0.0f, 0.0f, 0.0f);
+	vec3_t v2(0.0f, 0.0f, 0.0f);
+
+	for (vptrlist_t::node_t *node = force_areas.get_first(); node; node = force_areas.get_next(node)) {
+		class_1402d0 *area = (class_1402d0 *)vptrlist_t::get_ptr(node);
+		if (area && (!server || area->server == server)) {
+			v1[0] += area->field_150;
+			v1[1] += area->field_154;
+			v1[2] += area->field_158;
+			v2[0] += area->field_15c;
+			v2[1] += area->field_160;
+			v2[2] += area->field_164;
+		}
+	}
+	if (a2)
+		*a2 = v1;
+	if (a3) {
+		(*a3)[0] = v2[0];
+		(*a3)[1] = v2[1];
+		(*a3)[2] = 0.0f;
+	}
+	if (a4) {
+		(*a4)[0] = 0.0f;
+		(*a4)[1] = 0.0f;
+		(*a4)[2] = v2[2];
+	}
+}
+
+entity_t *game_module_t::sub_e90e0(entity_proc_t *server, const char *script, const char *name)
+{
+	entity_t *e = srv_spawn_script(server, script, name && *name ? name : script);
+	if (e)
+		e->storeable_state = 0;
+	return e;
+}
+
+entity_t *game_module_t::sub_e9120(vprocess_t *server, const char *class_name, const char *name)
+{
+	static int number;
+	entity_t *e = srv_spawn_entity((entity_proc_t *)server, class_name, name);
+
+	if (e)
+		e->storeable_state = 0;
+	if (!name || !*name)
+		sprintf(e->name, "%s%i", class_name, number++);
+	return e;
+}
+
+int game_module_t::sub_e9180(int button)
+{
+	int joystick = v_atoi(cvar_get("i_joystick1")->value);
+	if (joystick > 0) {
+		trigger_t *trigger = inp_trigger(joystick + INPUT_JOYSTICK);
+		if (trigger)
+			return trigger->buttons[button];
+	}
+	return 0;
+}
+
+int game_module_t::sub_e91d0(int axis)
+{
+	int joystick = v_atoi(cvar_get("i_joystick1")->value);
+	if (joystick > 0) {
+		trigger_t *trigger = inp_trigger(joystick + INPUT_JOYSTICK);
+		if (trigger) {
+			if (trigger->axis[axis] > 0.5f)
+				return 1;
+			if (trigger->axis[axis] < -0.5f)
+				return -1;
+		}
+	}
+	return 0;
+}
+
+int game_module_t::sub_e9240(entity_proc_t *server, int *part, int *section)
+{
+	const char *map = "";
+
+	if (!server)
+		server = game->world;
+	if (server)
+		map = server->name;
+	return sub_e9270(map, part, section);
+}
+
+int game_module_t::sub_e9270(const char *map, int *part, int *section)
+{
+	char name[12];
+	int e = 0;
+	int p = 0;
+	int s = 0;
+
+	v_strncpy(name, map, 11);
+	if (strlen(name) >= 10) {
+		name[10] = '\0';
+		s = v_atoi(name + 8) - 1;
+	}
+	if (strlen(name) >= 6) {
+		name[6] = '\0';
+		p = v_atoi(name + 4) - 1;
+	}
+	if (strlen(name) >= 3) {
+		name[3] = '\0';
+		e = v_atoi(name + 1) - 1;
+		if (e < 0)
+			e = 0;
+	}
+	if (p < 0)
+		p = 0;
+	if (s < 0)
+		s = 0;
+	if (part)
+		*part = p;
+	if (section)
+		*section = s;
+	return e;
+}
+
+bool game_module_t::sub_e9560(char *name, int name_size, char *path, int path_size)
+{
+	for (int i = 0; i < 100000; i++) {
+		char dir[256];
+		struct _stat st;
+		_getcwd(dir, sizeof(dir));
+		v_snprintf0(name, name_size, "dnmp_%05d.bmp", i);
+		v_snprintf0(path, path_size, "%s/%s", dir, name);
+		if (sub_e96e0(path, &st) == -1)
+			return true;
+	}
+	return false;
+}
+
+bool game_module_t::sub_e9600(const char *from, const char *to)
+{
+	char dir[256];
+	char path[256];
+
+	_getcwd(dir, sizeof(dir));
+	v_snprintf0(path, sizeof(path), "%s/duke/base/%s", dir, from);
+	sub_e96f0(path, to);
+	return true;
+}
+
+// Kind of a drive: 1 for a CD-ROM, 0 for another one, -1 when it does not exist.
+int sub_e9660(const char *path)
+{
+	char root[4];
+	unsigned int n = 0;
+	const char *s = path;
+	char *d = root;
+	for (; n < 3 && *s; s++, d++) {
+		n++;
+		*d = *s;
+		if (*d == ':')
+			break;
+	}
+	root[n] = '\0';
+	switch (GetDriveType(root)) {
+	case DRIVE_UNKNOWN:
+		errno = ENOENT;
+		return -1;
+	case DRIVE_NO_ROOT_DIR:
+		errno = ENOENT;
+		return -1;
+	case DRIVE_CDROM:
+		return 1;
+	}
+	return 0;
+}
+
+unsigned long sub_e96c0(unsigned long size, char *drives)
+{
+	return GetLogicalDriveStrings(size, drives);
+}
+
+int sub_e96e0(const char *path, struct _stat *st)
+{
+	return _stat(path, st);
+}
+
+int sub_e96f0(const char *from, const char *to)
+{
+	return rename(from, to);
+}
+
+int sub_e9700(const char *root, char *name, unsigned long size)
+{
+	unsigned long serial, length, flags;
+	char system[256];
+
+	return GetVolumeInformation(root, name, size, &serial, &length, &flags, system, 255);
 }

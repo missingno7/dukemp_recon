@@ -6,6 +6,7 @@
 
 class skmod_model_t;	// model instance handle (name ours)
 class ui_window_e;
+struct decal_params_t;
 class skmod_anim_t;	// animation running on a model instance (name ours)
 class skmod_anim_data_t;	// loaded animation (name ours)
 struct phys_constraint_t;	// constraint between two objects (name ours)
@@ -56,7 +57,7 @@ P3_IF(bool, snd_paused, (snd_element_t *));
 
 P3_IF(void, srv_kill, (entity_proc_t *, entity_t *));
 P3_IF(entity_t *, srv_spawn_script, (entity_proc_t *, const char *, const char *));
-P3_IF(entity_t *, srv_spawn_entity, (entity_proc_t *, const char *, int));
+P3_IF(entity_t *, srv_spawn_entity, (entity_proc_t *, const char *, const char *));
 P3_IF(void, srv_replicate, (entity_proc_t *, entity_t *));
 
 P3_IF(cvar_t *, cvar_get, (const char *));
@@ -72,18 +73,19 @@ P3_IF(void, lcl_api_release, ());
 P3_IF(void, process_add, (vprocess_t *, unsigned int, unsigned int, void (*)(vprocess_t *)));
 P3_IF(void, rend_projection_get, (float *, float *, float *));
 
+P3_IF(int, skmod_copy_mesh, (skmod_model_t *, int, void *, unsigned int));
 P3_IF(vdatalist_t *, phys_collide_history, (entity_proc_t *));
-P3_IF(int, phys_ray_test, (entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *));
+P3_IF(colldesc_t *, phys_ray_test, (entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *));
 P3_IF(colldesc_t *, phys_bound_test, (entity_proc_t *, const vec3_t &, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *));
 P3_IF(bool, phys_bound_collide, (entity_proc_t *, const vec3_t &, const vec3_t &, const vec3_t &, vec3_t *, tmatcher_t *, tmatcher_t *));
-P3_IF(int, phys_ray_collide, (entity_proc_t *, const vec3_t &, const vec3_t &, colldesc_t *, tmatcher_t *, tmatcher_t *));
+P3_IF(bool, phys_ray_collide, (entity_proc_t *, const vec3_t &, const vec3_t &, vec3_t *, tmatcher_t *, tmatcher_t *));
 P3_IF(phys_constraint_t *, phys_constraint_create, (entity_proc_t *, int, entity_t *, entity_t *));
 P3_IF(void, phys_constraint_delete, (entity_proc_t *, phys_constraint_t *));
 
 P3_IF(skmod_model_t *, skmod_alloc, (const char *, const char **, int));
 P3_IF(void, skmod_free, (skmod_model_t *));
 P3_IF(void, skmod_draw, (skmod_model_t *));
-P3_IF(float, skmod_get_time, ());
+P3_IF(double, skmod_get_time, ());
 P3_IF(skmod_anim_data_t *, skmod_load_animation, (const char *));
 P3_IF(void, skmod_unload_animation, (skmod_anim_data_t *));
 P3_IF(skmod_anim_t *, skmod_add_animation, (skmod_model_t *, skmod_anim_data_t *));
@@ -92,7 +94,7 @@ P3_IF(void, skmod_release_anim, (skmod_model_t *, skmod_anim_t *));
 P3_IF(bool, skmod_anim_finished, (skmod_model_t *, skmod_anim_t *));
 P3_IF(void, skmod_anim_priority, (skmod_model_t *, skmod_anim_t *, double));
 P3_IF(void, skmod_set_anim_parm, (skmod_model_t *, skmod_anim_t *, int, double));
-P3_IF(float, skmod_get_anim_parm, (skmod_model_t *, skmod_anim_t *, int));
+P3_IF(double, skmod_get_anim_parm, (skmod_model_t *, skmod_anim_t *, int));
 P3_IF(int, skmod_get_part_count, (skmod_model_t *));
 P3_IF(int, skmod_get_part_index, (skmod_model_t *, const char *));
 P3_IF(const char *, skmod_get_part_name, (skmod_model_t *, int));
@@ -120,10 +122,11 @@ P3_IF(void, ui_wshow, (void *, int));
 P3_IF(void, ui_whide, (void *));
 P3_IF(void *, ui_pget, (int));
 P3_IF(void, pml_set_bounds, (const rect_t *));
-P3_IF(material_t *, material_get_data, (int));
+P3_IF(material_t *, material_get_data, (unsigned short));
 P3_IF(void, material_set_data, (int, material_t *));
 P3_IF(void, material_set_default_data, (material_t *));
 P3_IF(const char *, material_idx2name, (int));
+P3_IF(void *, decal_place, (entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *, const char *, const decal_params_t *, int, float));
 P3_IF(void, material_db_request, ());
 P3_IF(void, material_db_release, ());
 P3_IF(void, decal_remove_single, (entity_proc_t *, int));

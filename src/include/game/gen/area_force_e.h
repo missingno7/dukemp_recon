@@ -5,6 +5,9 @@
 
 extern const char *classname_area_force;
 
+class actor_debris_e;
+class actor_gibs_e;
+
 class area_force_e : public class_1379c8 {	// size 0xb78
 public:
 	pin_t multiplier;	// 0xaf4
@@ -24,6 +27,11 @@ public:
 	virtual const char *get_classname() { return classname_area_force; }
 	virtual const char *get_default_name() { return classname_area_force; }
 	virtual void handler();
+	void push_particles(particle_e *emitter);
+	void push_debris(actor_debris_e *debris);
+	void push_gibs(actor_gibs_e *gibs);
+	void push_object(object_e *object);
+	void limit_force(vec3_t *force, object_e *object);
 	static evalue_def_t evd_direction, evd_power, evd_force_type, evd_ground_factor, evd_air_factor, evd_affect_player, evd_affect_monsters, evd_affect_particles, evd_affect_debris, evd_affect_decals, evd_falloff_dist;
 	static evalue_def_t *last_evalue_def() { return &evd_falloff_dist; }
 };

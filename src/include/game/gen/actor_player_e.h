@@ -225,6 +225,8 @@ public:
 	void sub_7bea0();
 	void sub_7c9e0();
 	void sub_7ca70();
+	void sub_7c7f0();
+	void sub_7cfb0();
 	void sub_7d1e0(int a1);
 	void sub_7d980();
 	void sub_7db90();
@@ -233,7 +235,7 @@ public:
 	void sub_7e190();
 	void sub_7e200();
 	void sub_7e280();
-	void sub_7e370(vec4_t *a1);
+	void sub_7e370(vec3_t *a1);
 	void sub_7e3a0(int a1, int a2, int a3);
 	void sub_7e7c0();
 	void sub_7efc0(vec3_t *a1);

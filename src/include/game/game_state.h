@@ -13,15 +13,15 @@ enum {
 	AMMO_COUNT = 3
 };
 
-enum {	// float members of player_stats_t from nukes on
-	RESULT_NUKES,
-	RESULT_1,
-	RESULT_KILLS,
-	RESULT_3,
-	RESULT_TIME,
-	RESULT_5,
-	RESULT_COUNT
-};
+// Numbers of the float members of player_stats_t from nukes on. Constants and not enumerators: the table of their
+// properties is filled in at run time (0xea040).
+const int RESULT_NUKES = 0;
+const int RESULT_1 = 1;
+const int RESULT_KILLS = 2;
+const int RESULT_3 = 3;
+const int RESULT_TIME = 4;
+const int RESULT_5 = 5;
+const int RESULT_COUNT = 6;
 
 enum {	// parts of a save file
 	SAVE_PICTURE = 1,
@@ -33,7 +33,7 @@ class game_state_t {	// size 0x2a87c
 public:
 	char name[32];	// 0x0
 	int difficulty;	// 0x20
-	int unk_24;	// 0x24
+	bool unk_24[SKILL_COUNT];	// 0x24
 	bool finished[SKILL_COUNT][EPISODE_COUNT][PART_COUNT];	// 0x28
 	int unk_1b8;	// 0x1b8
 	float field_1bc;	// 0x1bc
@@ -67,7 +67,7 @@ public:
 	void scramble(void *data, unsigned int size);	// 0xeb370
 	void get_next_part(int *next_episode, int *next_part, int episode, int part);	// 0xeb3b0
 	void get_current_part(int *current_episode, int *current_part, int episode, int part);	// 0xeb4b0
-	float get_total(int skill, int result, float *possible);	// 0xeb540
+	float get_total(int result, int skill, float *possible);	// 0xeb540
 	bool is_finished(int skill);	// 0xeb6d0
 	bool is_started(int skill);	// 0xeb790
 	bool is_skill_open(int skill);	// 0xeb840
@@ -83,12 +83,15 @@ public:
 	float delay;	// 0x4
 	bool initialized;	// 0x8
 	vptrlist_t list;	// 0xc: entry_t
-	delay_list_t() { initialized = false; }
+	delay_list_t();
 	virtual ~delay_list_t();
 	void init(float delay);	// 0xeb930
 	void add(const char *name, float time);	// 0xeb960
 	void remove(const char *name);	// 0xeb9a0
 	bool expired(const char *name, float time);	// 0xeb9f0
 };
+
+extern int weapon_ammo[8];	// 0x186a34: kind of ammunition of every weapon
+extern const int state_version;	// 0x145b5c: written into saved games
 
 #endif

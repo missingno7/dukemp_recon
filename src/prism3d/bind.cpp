@@ -1,5 +1,6 @@
 // Key bindings: a trigger runs a command or drives an impulse. Addresses 0x6240-0x6510.
 #include "prism3d/cmd.h"
+#include "prism3d/inp.h"
 #include "p3/p3_system.h"
 #include <string.h>
 
@@ -88,7 +89,7 @@ P3_EXPORT bind_t *bind_get(const char *trigger)
 	return 0;
 }
 
-P3_EXPORT void bind_add_cmd(const char *trigger, const char *command, bool on_press, bool on_release)
+P3_EXPORT void bind_add_cmd(const char *trigger, const char *command, bool always, bool archive)
 {
 	trigger_t *t = inp_trigger_name(trigger);
 	bind_t *b;
@@ -99,8 +100,8 @@ P3_EXPORT void bind_add_cmd(const char *trigger, const char *command, bool on_pr
 			b = bind_alloc();
 		v_strncpy0(b->trigger, trigger, sizeof(b->trigger));
 		v_strncpy0(b->command, command, sizeof(b->command));
-		b->on_press = on_press;
-		b->on_release = on_release;
+		b->always = always;
+		b->archive = archive;
 		b->used = true;
 		t->bind = b;
 	} else

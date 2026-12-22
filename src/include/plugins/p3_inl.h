@@ -24,34 +24,26 @@ enum {  // c_item_t::flags
 
 inline void ci_fix(c_item_t *item)
 {
-	c_item_t *owner = item->parent;
-	if (!owner)
-		owner = item;
+	c_item_t *owner = item->parent ? item->parent : item;
 	owner->fixed++;
 }
 
 inline void ci_unfix(c_item_t *item)
 {
-	c_item_t *owner = item->parent;
-	if (!owner)
-		owner = item;
+	c_item_t *owner = item->parent ? item->parent : item;
 	if (--owner->fixed == 0 && item->locked + (item->flags & 3) == 0)
 		ci_mlru_add(item);
 }
 
 inline void ci_lock(c_item_t *item)
 {
-	c_item_t *owner = item->parent;
-	if (!owner)
-		owner = item;
+	c_item_t *owner = item->parent ? item->parent : item;
 	owner->locked++;
 }
 
 inline void ci_unlock(c_item_t *item)
 {
-	c_item_t *owner = item->parent;
-	if (!owner)
-		owner = item;
+	c_item_t *owner = item->parent ? item->parent : item;
 	if (--owner->locked == 0 && item->fixed + (item->flags & 3) == 0)
 		ci_mlru_add(item);
 }

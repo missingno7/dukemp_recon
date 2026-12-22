@@ -44,7 +44,7 @@ public:
 	bool silent;	// 0xc58
 	int replicate;	// 0xc5c
 	char unk_c60[16];
-	const glopp_hit_t *field_c70;	// 0xc70
+	glopp_hit_t *field_c70;	// 0xc70
 	char unk_c74[208];
 	float field_d44;	// 0xd44
 	int field_d48;	// 0xd48

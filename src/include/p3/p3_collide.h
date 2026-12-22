@@ -214,10 +214,15 @@ private:
 	unsigned int mesh_count;    // 0x94
 	unsigned int mesh_limit;    // 0x98
 	unsigned int mesh_grow;     // 0x9c
-	float field_a0;             // 0xa0
-	int field_a4;               // 0xa4
+	float min_size;             // 0xa0  smaller volumes are not divided
+	int max_triangles;          // 0xa4  for a leaf
 	bool built;                 // 0xa8
 	bool copy_points;           // 0xa9
+	struct cd_split_t *split(vdatalist_t *nodes, vdatalist_t *items, vdatalist_t::node_t *first, vdatalist_t::node_t *last,
+		int count, const vec3_t &lo, const vec3_t &hi, int depth, bool leaf);
+	int measure(const struct cd_split_t *s, int *nodes);
+	kdop_node_t *make_tree(vdatalist_t *items, const struct cd_split_t *s, char **memory, char *end, int depth,
+		int *min_depth, int *max_depth, int *total_depth, int *leaves);
 };
 
 class cd_multi_t : public cd_object_t {  // layout: member code; field names ours; base: inlined_vtable_store
@@ -225,21 +230,42 @@ public:
     P3_API virtual void build_begin();  // vslot 14
     P3_API virtual void build_end();  // vslot 15
     P3_API virtual bool build_object(cd_object_t *);  // vslot 16
-    void mark_tree(kdop_node_t *node, unsigned int object);  // name ours
     P3_API cd_multi_t(unsigned int = 8);  // default arguments: `default constructor closure'
     P3_API virtual ~cd_multi_t();
     P3_API virtual int check_plane(const vec4_t &);
     P3_API virtual kdop_node_t *get_tree();
     P3_API virtual void get_trinfo(int, cd_trinfo_t *, bool);
     P3_API virtual void rotate_tree(const quat_t &);
+private:
+	kdop_node_t *tree;           // 0x8c
+	cd_object_t **objects;       // 0x90
+	unsigned int object_limit;   // 0x94
+	unsigned int object_count;   // 0x98
+	void free_tree();
+	struct cd_split_t *split(vdatalist_t *nodes, vdatalist_t *items, vdatalist_t::node_t *first, vdatalist_t::node_t *last,
+		int count, const vec3_t &lo, const vec3_t &hi, int depth);
+	int measure(const struct cd_split_t *s, int *nodes);
+	kdop_node_t *make_tree(vdatalist_t *items, const struct cd_split_t *s, char **memory, char *end);
+public:
+	void mark_tree(kdop_node_t *node, unsigned int object);  // name ours
+private:
+	void unite_tree(kdop_node_t *node);
 };
 
-class colldesc_t {  // layout: constructor and uses in duke_base; names inferred
+class colldesc_t {  // size 0x5c; layout from the constructor (p3shared 0x91f0), collision_history_t::add and the readers in duke_base, names ours
 public:
-    entity_t *entity;  // 0x0
+    entity_t *entity;  // 0x0, the other side
     vec4_t plane;  // 0x4
-    char unk_14[0x18];
-    unsigned short material_idx;  // 0x2c
+    vec3_t local_pos;  // 0x14, relative to the object that is told
+    vec3_t field_20;  // 0x20
+    unsigned short material_idx;  // 0x2c, index for material_get_data
+    int field_30;  // 0x30
+    bool field_34;  // 0x34
+    vec3_t field_38;  // 0x38
+    vec3_t field_44;  // 0x44
+    int field_50;  // 0x50
+    char unk_54[4];
+    float time;  // 0x58, the history is sorted by it
     P3_API colldesc_t();
 };
 

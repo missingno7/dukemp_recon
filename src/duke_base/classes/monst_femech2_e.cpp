@@ -9,9 +9,9 @@ void monst_femech2_e::init()
 	class_127ab0::init();
 	ranged_dist = 1.0f;
 	melee_dist = 150.0f;
-	field_f00 = 50;
-	field_f08 = 7;
-	field_ef4 = 0.3f;
+	run_chance = 50;
+	melee_damage_type = 7;
+	explosion_part = 0.3f;
 	entity_t *v1 = srv_spawn_entity(server, classname_actor_proj_fm_bolt2, 0);
 	if (v1) {
 		v1->init();

@@ -16,7 +16,7 @@ public:
 	virtual void vf_106(unsigned char a1);
 	virtual void vf_148();
 	virtual void vf_155();
-	virtual bool vf_181(int a1);
+	virtual bool vf_181(const vec3_t *a1);
 	virtual void vf_182(const vec3_t &a1);
 	virtual void vf_183(float a1);
 	virtual vec3_t vf_184(int a1);

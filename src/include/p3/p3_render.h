@@ -114,7 +114,7 @@ public:
     char name[64];  // 0x10
     unsigned char use_gdi;  // 0x50
     unsigned char can_render_windowed;  // 0x51
-    unsigned char is_windowed;  // 0x52
+    bool is_windowed;  // 0x52
     int max_texture_size;  // 0x54
     unsigned char gamma_altered;  // 0x58
     unsigned short old_gamma_table[768];  // 0x5a
@@ -527,7 +527,7 @@ public:
     virtual void remove(void *) = 0;  // vslot 6
     void fix(int);
     void unfix(void);
-    int is_fixed(void);
+    int is_fixed(void) { return fixed; }
     // compiler generated: operator=, __local_vftable_ctor_closure, __vecDelDtor (vslot 0)
 };
 

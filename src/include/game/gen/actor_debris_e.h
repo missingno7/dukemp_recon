@@ -2,6 +2,7 @@
 #ifndef GAME_ACTOR_DEBRIS_E_H
 #define GAME_ACTOR_DEBRIS_E_H
 #include "game/gen/actor_mover_e.h"
+#include "game/particle_system.h"
 
 extern const char *classname_actor_debris;
 
@@ -20,11 +21,8 @@ public:
 	float field_c0c;	// 0xc0c
 	float field_c10;	// 0xc10
 	bool use_gravity;	// 0xc14
-	char unk_c15[111];
-	int field_c84;	// 0xc84
-	int field_c88;	// 0xc88
-	int field_c8c;	// 0xc8c
-	char unk_c90[696];
+	char unk_c15[107];
+	particle_system_t particles;	// 0xc80
 	int type;	// 0xf48
 	char unk_f4c[1];
 	bool field_f4d;	// 0xf4d
@@ -43,7 +41,8 @@ public:
 	int field_f84;	// 0xf84
 	int field_f88;	// 0xf88
 	int field_f8c;	// 0xf8c
-	char unk_f90[8];
+	char unk_f90[4];
+	float radius_squared;	// 0xf94
 	int field_f98;	// 0xf98
 	int field_f9c;	// 0xf9c
 	int field_fa0;	// 0xfa0
@@ -63,6 +62,8 @@ public:
 	virtual void vf_101(int a1, int a2, int a3);
 	void sub_655b0(const char *a1);
 	void sub_65780(const char *a1, float a2);
+	void get_position(vec3_t *position);
+	void get_radius(float *radius);
 	void sub_66250(const char *a1);
 	void sub_662c0(float a1, float a2);
 	static evalue_def_t evd_start_active, evd_type, evd_delay, evd_amount_min, evd_amount_max, evd_number_of_uses, evd_auto_reset, evd_rotation, evd_force_multiplier, evd_flare_degree, evd_use_gravity;

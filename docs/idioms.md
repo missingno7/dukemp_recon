@@ -69,6 +69,12 @@ PROVEN in C2.DLL for the order, STRONG for the use counts. `python -I tools/slot
 
 - PROVEN by component (0x2d320, 0x2dab0, 0x30b40): `flags.x = f();` with a `bool` function and an `unsigned int x : 1` member gives `and old, ~m; and eax, 1; shl eax, n; xor eax, old`. An `int` with masks gives branches or another order.
   So the state word of the monsters (`class_12b838::flags`, 0xb7c) is a bit field structure. Constant assignments give the same code in both forms.
+- PROVEN by component (0x18e30): a static data member of a class with a destructor gets a guarded termination function (`mov cl,[$S]; mov al,1; test al,cl; jne`); a global or a `static` object of the file does not. The animation sets of the monsters are static members.
+- PROVEN (0x19710, 0x1a290, 0x19a30): `(float)server->loc_time + 0.05f` adds a `float` constant (`fadd dword`); without the cast the constant becomes a `double`. The value is not stored either way.
+- PROVEN (0x1a390): `switch (state) { case 5: d = 0.45f; break; case 6: d = 0.45f; break; default: return; }` gives `sub eax,5; je; dec eax; jne`; `case 5: case 6:` with one body gives a range check.
+- PROVEN (0x199a0): `return a > b;` with floats in a `bool` function gives `mov eax,1` / `xor eax,eax`; `if (a > b) return true; return false;` gives `mov al,1`.
+- PROVEN (0x19790): `float d = x * x + z * z; if (d <= r * r)` and the sum written inside the comparison order the products differently.
+- PROVEN (0x1a6d0): a `for` loop to a constant counts down when the counter is not used, but not when the body has a `break`.
 - The Windows headers define `hyper` as a macro (`__int64`): it cannot be a member name.
 
 ## Lane G09 (actor_model, tracks, areas, ui handlers)
@@ -84,3 +90,21 @@ PROVEN in C2.DLL for the order, STRONG for the use counts. `python -I tools/slot
 | two vectors used as pair: `vec3_t line[2]` | one stack object of 24 bytes in the slot order | PROVEN, 0x90260 |
 - PROVEN by component: a `bool` member passed to a `bool` parameter gives `xor eax, eax; mov al, [m]; push eax`; passed to an `int` parameter it gives `movzx eax, byte ptr [m]`. So the caller tells the parameter type (0xe7170, called from 0xad030).
 - PROVEN by component: a pointer parameter that is walked in a loop gets another register order when it is copied to a local first (`const char *s = name;`) and the loop is `if (*s) do ... while (*s)` (0xe7720).
+- PROVEN by component: a named `const int N = 1;` (not an enumerator, not a literal) cast to a pointer in an aggregate is no static initializer: `_$E` stores this and all later elements at run time; elements before it and 0-valued constants stay static (game_state result_names, 0xea040).
+- PROVEN by component: a loop that ends in `add p, 4; jne top` also tests the pointer: `for (p = array; p && *p; p++)` (0xea6d0).
+- PROVEN by component: end test `mov r, s; sub r, names; cmp r, [count]` comes from a position variable, `for (int pos = 0; pos < count; pos = s - names)`; with `s - names < count` the spilled count is loaded first (0xea6d0).
+
+## Particle system and effects (lane G11)
+
+| Idiom | Effect | Level, tested at |
+|---|---|---|
+| `v.normalize();` | after much code it is expanded and its inner `vec3_normalize` becomes a call to 0x42e70; `vec3_normalize(&v);` written directly is expanded | PROVEN, 0xc6e70 |
+| `float d = vec3_dot(n, v * -1.0f); vel = n * 2.0f * d + v;` | reflection: the dot product in its own statement, the normal first | PROVEN, 0xc6e70 |
+| `v[0] = a; v[1] = b; v[2] = c;` | stores constants in the order of the source; `v.set(a, b, c)` moves the second and third in front of the first | PROVEN, 0xc9410, 0xca1e0 |
+| `a.dist(b)` | loads the components from z to x; `(a - b).length()` from x to z | PROVEN, 0xc9580 |
+| `float h = w * 2.0f;` before a loop | the value stays in memory; in the loop it is kept on the FPU stack | PROVEN, 0xc9580 |
+| pointers for `rend_cache_render` set after `rend_push_mult` | their addresses are computed early and stored late; set before the matrix calls they are stored early | PROVEN, 0xca1e0 |
+| `if (c) p = f(a); else p = f(b);` | one shared call, its stack is cleaned at once; with `f(c ? a : b)` the clean-up is delayed | STRONG, 0xc9220 |
+| `const colldesc_t *d` in every block instead of one local for the function | stores to a vector whose address escapes only later disappear | STRONG, 0xc9760 |
+
+The compiler is not deterministic: the same source and flags gave two results for `area_force_e::push_object` (0x93840), the wrong one in 11 of 60 runs.
