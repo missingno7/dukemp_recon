@@ -357,8 +357,10 @@ public:
     P3_API virtual const char *get_default_name() { return "logic"; }
 };
 
-class material_t {  // layout unknown; class key unknown
+class material_t {  // layout: constructor; class key unknown
 public:
+    int unk_0;  // 0x0
+    int unk_4;  // 0x4
     P3_API material_t();
 };
 

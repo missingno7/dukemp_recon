@@ -152,6 +152,7 @@ public:
 
 class entry_point_e : public world_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
+    int unk_a7c;  // 0xa7c
     axial_t dest_axial;  // 0xa80
     P3_API virtual void retransform(axial_t *);  // vslot 103
     P3_API virtual void retransform_dest(axial_t *, object_e *);  // vslot 104
@@ -188,7 +189,7 @@ public:
     int count;  // 0xa64
     particle_t *particles;  // 0xa68, max_particles nodes followed by as many sprites
     particle_t *used;  // 0xa6c
-    particle_t *free;  // 0xa70
+    particle_t *unused;  // 0xa70
     sprite_t *sprites;  // 0xa74
     P3_API virtual void react();  // vslot 94
     P3_API particle_e();
@@ -222,7 +223,7 @@ public:
     float rate;  // 0xa68
     unsigned int flags;  // 0xa6c, for snd_new
     vptrlist_t sounds;  // 0xa70
-    pin_acc_t active;  // 0xa84
+    pin_t active;  // 0xa84
     P3_API virtual void play();  // vslot 94
     P3_API virtual void stop();  // vslot 95
     P3_API sound_e();

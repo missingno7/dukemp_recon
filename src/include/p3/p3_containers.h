@@ -252,7 +252,23 @@ public:
     P3_API void select_shader(int);
 };
 
-class id_sys_t {  // layout unknown; class key unknown
+// Allocator of integer ids. Layout: member code; private names inferred.
+class id_sys_t {  // class key unknown
+    struct node_t {  // size 0x14
+        int id;  // 0x0, -1 - id while the entry is free
+        bool reserved;  // 0x4
+        void *data;  // 0x8
+        node_t *next;  // 0xc
+        node_t *prev;  // 0x10
+    };
+    bool fifo;  // 0x0, append released ids instead of prepending them
+    node_t *nodes;  // 0x4
+    node_t *first;  // 0x8
+    node_t *last;  // 0xc
+    int count;  // 0x10
+    void insert_free(node_t *);
+    node_t *remove_free(node_t *);
+    void grow(int);
 public:
     P3_API id_sys_t();
     P3_API ~id_sys_t();
@@ -318,7 +334,7 @@ public:
     P3_API vdatahash_t();
     P3_API ~vdatahash_t();
     P3_API void clear();
-    P3_API const vdatalist_t *elements();
+    P3_API const vdatalist_t *elements() { return &data; }
     P3_API void *find(const void *, unsigned int);
     P3_API void init_mm(int, int, bmem_manager *);
     P3_API void init_mm(bmem_manager *);
@@ -338,7 +354,7 @@ public:
     P3_API vptrhash_t();
     P3_API ~vptrhash_t();
     P3_API void clear();
-    P3_API const vptrlist_t *elements();
+    P3_API const vptrlist_t *elements() { return &ptrs; }
     P3_API void *find(const void *, unsigned int);
     P3_API void put(const void *, unsigned int, void *);
     P3_API void *remove_key(const void *, unsigned int);

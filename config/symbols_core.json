@@ -1,0 +1,136 @@
+{
+ "p3shared": {
+  "?get_value@cvar_t@@QAEPBDXZ": {
+   "rva": "0xa860",
+   "evidence": "name inferred; follows the pointer at 0x74 to another cvar_t; called by 0xa710"
+  },
+  "?get_default@cvar_t@@QAEPBDXZ": {
+   "rva": "0xa8e0",
+   "evidence": "name inferred; default string counterpart of 0xa860; called by 0xa710, 0xa890"
+  },
+  "?crc16_hash@@YAIPBXI@Z": {
+   "rva": "0xa1f0",
+   "evidence": "name inferred; CRC of 16 bits with polynomial 0x1021; entry of the function table at 0x4a63c"
+  },
+  "?crc14_hash@@YAIPBXI@Z": {
+   "rva": "0xa2a0",
+   "evidence": "name inferred; CRC of 14 bits with polynomial 0x202d; entry of the function table at 0x4a63c"
+  },
+  "?crc12_hash@@YAIPBXI@Z": {
+   "rva": "0xa350",
+   "evidence": "name inferred; CRC of 12 bits with polynomial 0x80f; entry of the function table at 0x4a63c"
+  },
+  "?crc10_hash@@YAIPBXI@Z": {
+   "rva": "0xa400",
+   "evidence": "name inferred; CRC of 10 bits with polynomial 0x233; entry of the function table at 0x4a63c"
+  },
+  "?crc8_hash@@YAIPBXI@Z": {
+   "rva": "0xa4b0",
+   "evidence": "name inferred; CRC of 8 bits with polynomial 0x7; entry of the function table at 0x4a63c"
+  },
+  "?crc6_hash@@YAIPBXI@Z": {
+   "rva": "0xa540",
+   "evidence": "name inferred; CRC of 6 bits with polynomial 0x23; entry of the function table at 0x4a63c"
+  },
+  "?crc4_hash@@YAIPBXI@Z": {
+   "rva": "0xa5d0",
+   "evidence": "name inferred; CRC of 4 bits with polynomial 0x3; entry of the function table at 0x4a63c"
+  },
+  "??_C@_00A@?$AA@": {
+   "rva": "0x4ac70",
+   "evidence": "pooled empty string literal; default value of the ME_STRING records of particle_e, sound_e and world_e , stored by the initialisers 0x1aa80 and 0x2e060"
+  },
+  "__imp__stricmp": {
+   "rva": "0x340a4",
+   "evidence": "import table: MSVCRT.dll _stricmp"
+  },
+  "__imp___fileno": {
+   "rva": "0x340b8",
+   "evidence": "import table: MSVCRT.dll _fileno"
+  },
+  "__imp___filelength": {
+   "rva": "0x340b4",
+   "evidence": "import table: MSVCRT.dll _filelength"
+  },
+  "__imp__fileno": {
+   "rva": "0x340b8",
+   "evidence": "import table: MSVCRT.dll _fileno, called by its old name"
+  },
+  "__imp__filelength": {
+   "rva": "0x340b4",
+   "evidence": "import table: MSVCRT.dll _filelength, called by its old name"
+  },
+  "?remove_free@id_sys_t@@AAEPAUnode_t@1@PAU21@@Z": {
+   "rva": "0x122d0",
+   "evidence": "name inferred; unlinks an entry from the free list; called by 0x12400"
+  },
+  "??0def_pool_t@@QAE@PAVdef_obj_t@@@Z": {
+   "rva": "0xbfb0",
+   "evidence": "constructor with the owning object; called by 0xad40"
+  },
+  "?init@def_pool_t@@AAEXPAVdef_obj_t@@@Z": {
+   "rva": "0xc020",
+   "evidence": "name inferred; common part of the constructors; called by 0xbf40"
+  },
+  "?init_mm_only@vdatahash_t@@SAXHHPAVbmem_manager@@@Z": {
+   "rva": "0x27cd0",
+   "evidence": "name inferred from vdatalist_t::init_mm_only; sets the block size of a manager; called by 0xae60"
+  },
+  "?write_to@def_obj_t@@QAEXPAX@Z": {
+   "rva": "0xbe30",
+   "evidence": "name inferred from def_pool_t::write_to; called by 0xc4d0"
+  },
+  "?parse@def_obj_t@@QAE_NPAVtext_parser_t@@@Z": {
+   "rva": "0xbc90",
+   "evidence": "name inferred from def_pool_t::parse; called by 0xc270"
+  },
+  "?inherit@def_obj_t@@QAEXPAV1@@Z": {
+   "rva": "0xbbd0",
+   "evidence": "name inferred; copies an object and records it as a base; called by 0xc270"
+  },
+  "?find@def_pool_t@@AAEPAVdef_obj_t@@PBDH_N@Z": {
+   "rva": "0xc7a0",
+   "evidence": "name inferred; find with a flag for the external pools; called by 0xc780, 0xc270"
+  },
+  "?find@def_pool_t@@AAEPAVdef_obj_t@@PBVarg_t@@H_N@Z": {
+   "rva": "0xc860",
+   "evidence": "name inferred; find of a separated path; called by 0xc7a0"
+  },
+  "?load_extdefs@def_pool_t@@AAEHPBD@Z": {
+   "rva": "0xcdb0",
+   "evidence": "name inferred from the message of the caller; called by 0xc270"
+  },
+  "?cipher@@YAXPAXH_NHPBD@Z": {
+   "rva": "0xc9b0",
+   "evidence": "name inferred from the message; called by 0xc0e0, 0xcc60"
+  },
+  "?cipher_index@@YAXHPADH@Z": {
+   "rva": "0xca60",
+   "evidence": "name inferred; called by 0xc9b0"
+  },
+  "?cipher_counter@@YAXEPAEI@Z": {
+   "rva": "0xca90",
+   "evidence": "name inferred; called by 0xc9b0"
+  },
+  "?cipher_swap@@YAXHPADH@Z": {
+   "rva": "0xcad0",
+   "evidence": "name inferred; called by 0xc9b0"
+  },
+  "?cipher_key@@YAXHPBDPADPAH@Z": {
+   "rva": "0xcb80",
+   "evidence": "name inferred; called by 0xc0e0, 0xcc60"
+  },
+  "??0def_value_t@@QAE@XZ": {
+   "rva": "0xad00",
+   "evidence": "class name inferred; entity_t with one field per value kind; called by 0xacc0"
+  },
+  "??1def_value_t@@UAE@XZ": {
+   "rva": "0xacf0",
+   "evidence": "class name inferred; called by 0xace0, 0xad20"
+  },
+  "??_Gdef_value_t@@UAEPAXI@Z": {
+   "rva": "0xad20",
+   "evidence": "class name inferred; slot 2 of the table at 0x34718 stored by 0xad00"
+  }
+ }
+}

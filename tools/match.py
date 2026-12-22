@@ -248,10 +248,10 @@ def sole_user(f, tgt):
 
 @functools.lru_cache(None)
 def jumps(key):
-    """target -> starts of the census initialisers that are a single jmp or start with a call/jmp to it"""
+    """target -> starts of the census initialisers and atexit stubs that call or jump to it"""
     m = mod(key); d = defaultdict(list)
     for r, f in census()[key].items():
-        if f['kind'] == 'static_init':
+        if f['kind'] in ('static_init', 'static_init_body', 'atexit_stub'):
             b = m.read(r, f['size'])
             for i in range(0, f['size'] - 4):
                 if b[i] in (0xE8, 0xE9): d[(r + i + 5 + struct.unpack_from('<i', b, i + 1)[0]) & 0xffffffff].append(r)
