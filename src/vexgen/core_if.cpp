@@ -1,6 +1,7 @@
 // Interface table: pointers to functions of the host executable. File and function name: ours.
 // Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
 #include <windows.h>
+#include "p3/if_core.h"
 
 extern "C" { void (*core_create_context_window)(); }
 extern "C" { void (*core_create_context_gwindow)(); }

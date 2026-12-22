@@ -1,4 +1,8 @@
 // loaders.dll entry points.
+#include "plugins/basedefs.h"
+#include "p3/if_sys.h"
+#include "p3/if_process.h"
+#include "p3/if_rend.h"
 #include <windows.h>
 #include "plugins/loaders.h"
 #include "p3/p3_image.h"
@@ -10,9 +14,9 @@ public:
 	virtual void dll_finish();
 };
 
-static int loader_ids[24];
-static int loader_count;
-static loaders_proc_t *loaders_dlguard;
+static int loader_handle[16];
+static int loader_count = 0;
+static loaders_proc_t *loaders_dlguard = 0;
 
 void loaders_lock()
 {
@@ -33,7 +37,7 @@ void loaders_proc_t::dll_finish()
 {
 	ld_jpg_shutdown();
 	for (int k = 0; k < loader_count; k++)
-		mm_unregister_loader(loader_ids[k]);
+		mm_unregister_loader(loader_handle[k]);
 	loader_count = 0;
 }
 
@@ -62,7 +66,7 @@ void loaders_proc_t::system()
 	vprocess_t::system();
 }
 
-#define ADD_LOADER(func, last) loader_ids[loader_count++] = mm_register_loader(0, func, last)
+#define ADD_LOADER(func, last) loader_handle[loader_count++] = mm_register_loader(0, func, last)
 
 extern "C" __declspec(dllexport) dlguard_proc_t *DLL_register(dlguard_proc_t *host, void *handle)
 {
@@ -106,3 +110,13 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved)
 {
 	return TRUE;
 }
+
+// The interface tables are part of this file, as in pmd_dll.cpp (line records of pmd.dll).
+#include "vexgen/mem_if.cpp"
+#include "vexgen/vfs_if.cpp"
+#include "vexgen/r_if.cpp"
+#include "vexgen/sys_if.cpp"
+#include "vexgen/messages_if.cpp"
+#include "vexgen/cmd_if.cpp"
+#include "vexgen/vprocess_if.cpp"
+#include "vexgen/material_if.cpp"

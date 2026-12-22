@@ -1,10 +1,13 @@
 // skmod.dll: registration in the host. Helper names: ours.
+#include "plugins/basedefs.h"
+#include "p3/if_sys.h"
+#include "p3/if_message.h"
 #include "plugins/plugin.h"
 #include "plugins/skmod.h"
 #include "p3/if_message.h"
 #include "p3/p3_image.h"
 
-static vprocess_t *skmod_guard;
+static vprocess_t *skmod_guard = 0;
 
 void skmod_lock()
 {
@@ -52,3 +55,11 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved)
 {
 	return TRUE;
 }
+
+// The interface tables are part of this file, as in pmd_dll.cpp (line records of pmd.dll).
+#include "vexgen/messages_if.cpp"
+#include "vexgen/mem_if.cpp"
+#include "vexgen/vfs_if.cpp"
+#include "vexgen/r_if.cpp"
+#include "vexgen/sys_if.cpp"
+#include "vexgen/vprocess_if.cpp"

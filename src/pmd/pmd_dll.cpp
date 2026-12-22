@@ -1,10 +1,9 @@
+#include "plugins/basedefs.h"
 #include "pmd/pmd_model.h"
 #include "p3/p3_process.h"
 #include "p3/if_mm.h"
 #include "p3/if_process.h"
 
-// The original file ends with #include "../../vexgen/{mem,vfs,r,messages,vprocess}_if.cpp" (debug information).
-// Here the glue is linked from its own units, because r_if.cpp repeats the engine enums.
 void mem_if_init(void *handle);
 void vfs_if_init(void *handle);
 void r_if_init(void *handle);
@@ -69,3 +68,10 @@ BOOL APIENTRY DllMain(HANDLE hModule, DWORD ul_reason_for_call, LPVOID lpReserve
 {
 	return TRUE;
 }
+
+// The debug information of the original has these files as part of this one.
+#include "vexgen/mem_if.cpp"
+#include "vexgen/vfs_if.cpp"
+#include "vexgen/r_if.cpp"
+#include "vexgen/messages_if.cpp"
+#include "vexgen/vprocess_if.cpp"

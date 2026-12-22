@@ -10,10 +10,6 @@
 typedef void __fastcall matrix_inverse_fn(matrix_t *, const matrix_t &);
 
 // Name inferred: empty, called between the loader glue and the guard, where pmd.dll calls pmd_loader_init.
-void psm_loader_init()
-{
-}
-
 psm_info_t::psm_info_t()
 {
 	psm_dll_lock();
@@ -104,7 +100,7 @@ PSM_API int psm_bone_find(psm_info_t *info, int skeleton, const char *name)
 	psm_data_t *data = (psm_data_t *)ci_get_mem_nofail(info->model);
 	psm_skeleton_t *skel = &data->skeletons[skeleton];
 	for (unsigned int i = 0; i < skel->bone_count; i++) {
-		if (!_stricmp(name, skel->bones[i].name))
+		if (!stricmp(name, skel->bones[i].name))
 			return i;
 	}
 	return -1;
@@ -116,7 +112,7 @@ PSM_API int psm_bone_find_global(psm_info_t *info, const char *name)
 	for (unsigned int s = 0; s < data->skeleton_count; s++) {
 		psm_skeleton_t *skel = &data->skeletons[s];
 		for (unsigned int i = 0; i < skel->bone_count; i++) {
-			if (!_stricmp(name, skel->bones[i].name))
+			if (!stricmp(name, skel->bones[i].name))
 				return (s << 16) + i;
 		}
 	}

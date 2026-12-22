@@ -75,10 +75,10 @@ GRANNY_API GrannyUnlockNewTexture(granny_texture_t *texture, int user);
 
 GRANNY_API GrannyOpenModel(granny_context_t context, const char *name, granny_model_t *model);
 GRANNY_API GrannyCloseModel(granny_model_t model);
-GRANNY_API GrannyTransformModel(granny_model_t model, const vec3_t *origin, const float *axes);
+GRANNY_API GrannyTransformModel(granny_model_t model, const float *origin, const float *axes);
 GRANNY_API GrannyOpenAnimation(granny_context_t context, const char *name, granny_animation_t *anim);
 GRANNY_API GrannyCloseAnimation(granny_animation_t anim);
-GRANNY_API GrannyTransformAnimation(granny_animation_t anim, const vec3_t *origin, const float *axes);
+GRANNY_API GrannyTransformAnimation(granny_animation_t anim, const float *origin, const float *axes);
 
 GRANNY_API GrannyOpenSequence(granny_model_t model, granny_sequence_t *sequence);
 GRANNY_API GrannyCloseSequence(granny_sequence_t sequence);

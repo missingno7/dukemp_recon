@@ -8,23 +8,6 @@
 
 #define ALIGN4(n) (((n) + 3) & ~3)
 
-// type, flags (1: rebuilt every frame, 2: static), size, stride, channel
-static sdesc_t pmd_desc_tbl[] = {
-	{ 1, 1, 12, 0, 0 },
-	{ 2, 1, 12, 0, 0 },
-	{ 4, 2,  8, 0, 0 },
-	{ 1, 2, 12, 0, 0 },
-	{ 2, 2, 12, 0, 0 },
-	{ 0, 2,  2, 0, 0 },
-};
-
-static sdesc_t *pmd_mesh_vertex[] = { &pmd_desc_tbl[0] };
-static sdesc_t *pmd_mesh_normal[] = { &pmd_desc_tbl[1] };
-static sdesc_t *pmd_mesh_coord[] = { &pmd_desc_tbl[2] };
-static sdesc_t *pmd_mesh_vertex_st[] = { &pmd_desc_tbl[3] };
-static sdesc_t *pmd_mesh_normal_st[] = { &pmd_desc_tbl[4] };
-static sdesc_t *pmd_mesh_index[] = { &pmd_desc_tbl[5] };
-
 static const vec3_t *pmd_pd_vertex(const rpacket_t *pkt, const r_proto_t *p, unsigned int stream)
 {
 	model_inst_t *inst = (model_inst_t *)((c_item_t *)p->user[0])->get_mem_inval(true);
@@ -111,6 +94,23 @@ static r_packet_driver_t pmd_pd = {
 	pmd_pd_fetch,
 	pmd_pd_flush,
 };
+
+// type, flags (1: rebuilt every frame, 2: static), size, stride, channel
+static sdesc_t pmd_desc_tbl[] = {
+	{ 1, 1, 12, 0, 0 },
+	{ 2, 1, 12, 0, 0 },
+	{ 4, 2,  8, 0, 0 },
+	{ 1, 2, 12, 0, 0 },
+	{ 2, 2, 12, 0, 0 },
+	{ 0, 2,  2, 0, 0 },
+};
+
+static sdesc_t *pmd_mesh_vertex[] = { &pmd_desc_tbl[0] };
+static sdesc_t *pmd_mesh_normal[] = { &pmd_desc_tbl[1] };
+static sdesc_t *pmd_mesh_coord[] = { &pmd_desc_tbl[2] };
+static sdesc_t *pmd_mesh_vertex_st[] = { &pmd_desc_tbl[3] };
+static sdesc_t *pmd_mesh_normal_st[] = { &pmd_desc_tbl[4] };
+static sdesc_t *pmd_mesh_index[] = { &pmd_desc_tbl[5] };
 
 // { index, vertex, normal, -, texture coordinates }: animated and single frame models
 static const pdesc_t pmd_mesh_desc[2] = {

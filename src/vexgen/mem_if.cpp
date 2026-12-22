@@ -1,14 +1,12 @@
 // Interface table: pointers to functions of the host executable. File and function name: pmd.dll debug information.
 // Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
 #include <windows.h>
-
-struct c_item_ops;
-class c_item_t;
-class memory_manager;
+#include "p3/if_mm.h"
+#include "p3/if_ci.h"
 
 extern "C" { int (*mm_add_mem_pool)(void *, unsigned int); }
 extern "C" { void *(*mm_remove_mem_pool)(int); }
-extern "C" { int (*mm_register_loader)(void *, c_item_t *(*)(void *, memory_manager *, const char *), unsigned char); }
+extern "C" { int (*mm_register_loader)(void *, c_item_t *(*)(void *, memory_manager *, const char *), bool); }
 extern "C" { void (*mm_unregister_loader)(int); }
 extern "C" { int (*mm_register_hwtype)(const char *, int); }
 extern "C" { int (*mm_unregister_hwtype)(int); }
@@ -16,8 +14,8 @@ extern "C" { c_item_t *(*mm_get_resource)(const char *); }
 extern "C" { c_item_t *(*mm_precache)(const char *); }
 extern "C" { c_item_t *(*mm_get_resource_fld)(const char *, void *, c_item_t *(*)(void *, memory_manager *, const char *)); }
 extern "C" { c_item_t *(*mm_precache_fld)(const char *, void *, c_item_t *(*)(void *, memory_manager *, const char *)); }
-extern "C" { c_item_t *(*mm_get_new_item)(void); }
-extern "C" { c_item_t *(*mm_get_new_anitem)(void); }
+extern "C" { c_item_t *(*mm_get_new_item)(); }
+extern "C" { c_item_t *(*mm_get_new_anitem)(); }
 extern "C" { void (*mm_release_item)(c_item_t *); }
 extern "C" { void (*mm_hw_free_unreferenced)(int); }
 extern "C" { void (*mm_mem_free_unreferenced)(int); }
@@ -34,6 +32,7 @@ extern "C" { void (*mm_child_remove_ops)(c_item_ops *); }
 extern "C" { void (*mm_modify_flags_ops)(c_item_ops *, unsigned short, unsigned short); }
 extern "C" { int (*mm_hwlru_free_last)(int); }
 extern "C" { void *(*mm_alloc_mem)(unsigned int); }
+extern "C" { void *(*mm_alloc_mem_fix)(unsigned int); }  // never looked up (pmd.dll debug information)
 extern "C" { void (*mm_free_mem)(void *); }
 extern "C" { void (*ci_hwlru_add)(c_item_t *); }
 extern "C" { void (*ci_hwlru_remove)(c_item_t *); }
@@ -68,7 +67,7 @@ void mem_if_init(void *handle)
 {
 	mm_add_mem_pool = (int (*)(void *, unsigned int))GetProcAddress((HMODULE)handle, "mm_add_mem_pool");
 	mm_remove_mem_pool = (void *(*)(int))GetProcAddress((HMODULE)handle, "mm_remove_mem_pool");
-	mm_register_loader = (int (*)(void *, c_item_t *(*)(void *, memory_manager *, const char *), unsigned char))GetProcAddress((HMODULE)handle, "mm_register_loader");
+	mm_register_loader = (int (*)(void *, c_item_t *(*)(void *, memory_manager *, const char *), bool))GetProcAddress((HMODULE)handle, "mm_register_loader");
 	mm_unregister_loader = (void (*)(int))GetProcAddress((HMODULE)handle, "mm_unregister_loader");
 	mm_register_hwtype = (int (*)(const char *, int))GetProcAddress((HMODULE)handle, "mm_register_hwtype");
 	mm_unregister_hwtype = (int (*)(int))GetProcAddress((HMODULE)handle, "mm_unregister_hwtype");
@@ -76,8 +75,8 @@ void mem_if_init(void *handle)
 	mm_precache = (c_item_t *(*)(const char *))GetProcAddress((HMODULE)handle, "mm_precache");
 	mm_get_resource_fld = (c_item_t *(*)(const char *, void *, c_item_t *(*)(void *, memory_manager *, const char *)))GetProcAddress((HMODULE)handle, "mm_get_resource_fld");
 	mm_precache_fld = (c_item_t *(*)(const char *, void *, c_item_t *(*)(void *, memory_manager *, const char *)))GetProcAddress((HMODULE)handle, "mm_precache_fld");
-	mm_get_new_item = (c_item_t *(*)(void))GetProcAddress((HMODULE)handle, "mm_get_new_item");
-	mm_get_new_anitem = (c_item_t *(*)(void))GetProcAddress((HMODULE)handle, "mm_get_new_anitem");
+	mm_get_new_item = (c_item_t *(*)())GetProcAddress((HMODULE)handle, "mm_get_new_item");
+	mm_get_new_anitem = (c_item_t *(*)())GetProcAddress((HMODULE)handle, "mm_get_new_anitem");
 	mm_release_item = (void (*)(c_item_t *))GetProcAddress((HMODULE)handle, "mm_release_item");
 	mm_hw_free_unreferenced = (void (*)(int))GetProcAddress((HMODULE)handle, "mm_hw_free_unreferenced");
 	mm_mem_free_unreferenced = (void (*)(int))GetProcAddress((HMODULE)handle, "mm_mem_free_unreferenced");

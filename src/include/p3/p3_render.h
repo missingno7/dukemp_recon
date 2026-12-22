@@ -694,4 +694,5 @@ struct r_pool_ops {  // size 0x18, CV 0x1863
 };
 
 P3_API void r_ops_init();
+P3_IF(int, rend_get_light_set, (const vec3_t &, float, light_e ***, int, bool));  // also here: .bss order of client.dll
 #endif

@@ -6,7 +6,7 @@
 Numerator: config/accepted.json, which only a passing `tools/verify.py --accept` writes. Denominator: the first-party extents of db/functions.json
 (tools/census.py, without padding, library code and import thunks). One address counts once, at its census size.
 """
-import json, sys
+import json, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from match import extents
@@ -36,7 +36,7 @@ def section():
             e = extents(m, True); a = acc.get(m, {})
             assert set(a) <= set(e), f'{m}: accepted address outside the first-party census'
             t = [x + y for x, y in zip(t, (len(a), len(e), sum(e[r] for r in a), sum(e.values())))]
-            g = [r for r in a if a[r]['unit'].startswith(('src/duke_base/', 'src/vexgen/'))]; gen[0] += len(g); gen[1] += sum(e[r] for r in g)
+            g = [r for r in a if a[r]['unit'].startswith(('src/duke_base/', 'src/vexgen/')) or re.match(r'\?\w+_if_init@@', a[r]['name'])]; gen[0] += len(g); gen[1] += sum(e[r] for r in g)
         row(name, t); T = [x + y for x, y in zip(T, t)]
     row('**Total**', T); own = [v for a in acc.values() for v in a.values() if v.get('self')]; asm = [v for a in acc.values() for v in a.values() if v.get('asm', 'nasm') != 'nasm']; sep = [e[1] for m in FIRST_PARTY for e in [(r, extents(m, True)[r]) for r, v in acc.get(m, {}).items() if v.get('asm') == 'nasm']]
     return '\n'.join(out + ['', f'Of this, {gen[0]:,} functions ({gen[1]:,} bytes) come from source that our tools generate: the game classes and the functions that connect the modules. '

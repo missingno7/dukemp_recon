@@ -1,4 +1,7 @@
 // psm.dll entry points.
+#include "plugins/basedefs.h"
+#include "p3/if_sys.h"
+#include "p3/if_message.h"
 #include <windows.h>
 #include "plugins/plugin.h"
 #include "plugins/psm.h"
@@ -14,7 +17,7 @@ public:
 	virtual void dll_finish();
 };
 
-static psm_proc_t *psm_dlguard;
+static psm_proc_t *psm_dlguard = 0;
 static int psm_loader_handle;
 static int psm_anim_loader_handle;
 
@@ -69,6 +72,11 @@ extern "C" __declspec(dllexport) dlguard_proc_t *DLL_register(dlguard_proc_t *ho
 	return psm_dlguard;
 }
 
+// Empty, like skmod_init_vars() in skmod_dll.cpp. Stands here in the original.
+void psm_loader_init()
+{
+}
+
 extern "C" __declspec(dllexport) void DLL_shutdown()
 {
 	message("<psm> shutdown");
@@ -78,3 +86,11 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved)
 {
 	return TRUE;
 }
+
+// The interface tables are part of this file, as in pmd_dll.cpp (line records of pmd.dll).
+#include "vexgen/messages_if.cpp"
+#include "vexgen/mem_if.cpp"
+#include "vexgen/vfs_if.cpp"
+#include "vexgen/r_if.cpp"
+#include "vexgen/sys_if.cpp"
+#include "vexgen/vprocess_if.cpp"

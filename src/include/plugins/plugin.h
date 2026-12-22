@@ -1,13 +1,10 @@
 // Common part of the sys/*.dll plugins. File name: ours.
 #ifndef PLUGIN_H
 #define PLUGIN_H
+#include "plugins/basedefs.h"
 #include "p3/p3_process.h"
-#include "p3/if_mm.h"
 #include "p3/if_process.h"
-
-// Global operators of the engine heap (pmd.dll debug information names operator new).
-inline void *operator new(unsigned int size) { return mem_sys_alloc(size); }
-inline void operator delete(void *p) { mem_sys_free(p); }
+#include "p3/if_mm.h"
 
 // The loader glue in *_if.cpp; the argument is the module handle of the host.
 void bind_if_init(void *);

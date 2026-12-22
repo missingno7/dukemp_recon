@@ -1,6 +1,7 @@
 // Interface table: pointers to functions of the host executable. File and function name: ours.
 // Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
 #include <windows.h>
+#include "p3/if_material.h"
 
 extern "C" { void (*material_idx2name)(); }
 extern "C" { void (*material_name2idx)(); }

@@ -29,7 +29,8 @@ class CompileError(Exception): pass
 def build(src, flags, include=(ROOT / 'src', ROOT / 'src/include'), tree=TREE, name=None, asm=False):
     """src: Path or source text. Returns object bytes (and the listing text with asm=True)."""
     (ROOT / 'build/tmp').mkdir(parents=True, exist_ok=True)
-    d = Path(tempfile.mkdtemp(dir=ROOT / 'build/tmp'))
+    # CL with -YX stops with an internal error (msc1.cpp, line 1794) if its working directory has a name of more than about 50 characters
+    d = Path(tempfile.mkdtemp(dir=None if '-YX' in flags else ROOT / 'build/tmp'))
     try:
         if isinstance(src, Path): s = src.resolve(); include = (s.parent, *include)
         else: s = d / (name or 't.cpp'); s.write_text(src, encoding='latin1')

@@ -2,6 +2,7 @@
 // Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
 #include <windows.h>
 #include <sys/stat.h>
+#include "p3/if_inp.h"
 
 extern "C" { void (*inp_register)(); }
 extern "C" { void (*inp_set_active)(); }
@@ -31,7 +32,7 @@ extern "C" { void (*inp_impulse_value)(); }
 extern "C" { void (*inp_impulse_getaliased)(); }
 extern "C" { void (*inp_impulse_get)(); }
 extern "C" { void (*inp_impulse_set)(); }
-extern "C" { void (*inp_event)(); }
+extern "C" { void (*inp_event)(struct inp_event_t *); }
 
 void inp_if_init(void *handle)
 {
@@ -63,5 +64,5 @@ void inp_if_init(void *handle)
 	inp_impulse_getaliased = (void (*)())GetProcAddress((HMODULE)handle, "inp_impulse_getaliased");
 	inp_impulse_get = (void (*)())GetProcAddress((HMODULE)handle, "inp_impulse_get");
 	inp_impulse_set = (void (*)())GetProcAddress((HMODULE)handle, "inp_impulse_set");
-	inp_event = (void (*)())GetProcAddress((HMODULE)handle, "inp_event");
+	inp_event = (void (*)(struct inp_event_t *))GetProcAddress((HMODULE)handle, "inp_event");
 }

@@ -1,381 +1,1496 @@
 {
-"client": {
-"??_7client_proc_t@@6B@": {"rva": "0x3040", "evidence": "vtable stored by the constructor that sets the process name 'client'"},
-"??_Gclient_proc_t@@UAEPAXI@Z": {"rva": "0x10d0", "evidence": "slot 0 of vtable 0x3040"}
-},
-"skmod": {
-"__imp__GrannyCloseModel@8": {"rva": "0x6028", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyCloseAnimation@8": {"rva": "0x602c", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyClose@4": {"rva": "0x6030", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyGetCurrentTime@8": {"rva": "0x6034", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyUnlockNewTexture@8": {"rva": "0x6038", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyLockNextNewTexture@8": {"rva": "0x603c", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyGetNewTexturesLeft@8": {"rva": "0x6040", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyResetFilesystem@4": {"rva": "0x6044", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyAdvanceTime@12": {"rva": "0x6048", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyAllowTextureFormat@8": {"rva": "0x604c", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyOpenSequence@12": {"rva": "0x6050", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyCloseSequence@8": {"rva": "0x6054", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannySetSequenceEnabled@12": {"rva": "0x6058", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannySetSequencePosition@12": {"rva": "0x605c", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyGetNextIntersection@12": {"rva": "0x6060", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyUnlockIntersection@8": {"rva": "0x6064", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyGetIntersectionsLeft@12": {"rva": "0x6068", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyLockSequenceForRayIntersection@20": {"rva": "0x606c", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyTransformAnimation@16": {"rva": "0x6070", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyGetRenderingStatesLeft@12": {"rva": "0x6074", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannySetFilesytem@20": {"rva": "0x6078", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyOpenVersion@20": {"rva": "0x607c", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannySetAnimationParameter@24": {"rva": "0x6080", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyGetAnimationParameter@20": {"rva": "0x6084", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannySetControlPriority@16": {"rva": "0x6088", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyRemoveControlledAnimation@12": {"rva": "0x608c", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyHasControlExpired@16": {"rva": "0x6090", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyOpenPose@12": {"rva": "0x6094", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyClosePose@8": {"rva": "0x6098", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannySetPoseBoneName@16": {"rva": "0x609c", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannySetPoseRelative@12": {"rva": "0x60a0", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyLockNextRenderingState@12": {"rva": "0x60a4", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannySetPoseBonePosition@20": {"rva": "0x60a8", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannySetPoseBoneOrientationQ@20": {"rva": "0x60ac", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyAddControlledPose@28": {"rva": "0x60b0", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyGetBoneIndexFromName@16": {"rva": "0x60b4", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyGetBoneCount@12": {"rva": "0x60b8", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyGetBoneState@20": {"rva": "0x60bc", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyAttachSequence@32": {"rva": "0x60c0", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyDetachSequence@8": {"rva": "0x60c4", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyWearSequence@16": {"rva": "0x60c8", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyStopWearingSequence@8": {"rva": "0x60cc", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyOpenModel@12": {"rva": "0x60d0", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyTransformModel@16": {"rva": "0x60d4", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyUnlockRendering@8": {"rva": "0x60d8", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyLockSequenceForRendering@16": {"rva": "0x60dc", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyExplainErrorCode@8": {"rva": "0x60e0", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyUnlockRenderingState@4": {"rva": "0x60e4", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyReleaseControlledAnimation@12": {"rva": "0x60e8", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyOpenAnimation@12": {"rva": "0x60ec", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyAddControlledAnimation@20": {"rva": "0x60f0", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"__imp__GrannyCopyPoseBonesFromSequence@16": {"rva": "0x60f4", "evidence": "import table: granny.dll exports the decorated __stdcall name"},
-"?skmod_i_stream@@YAPBGPBVrpacket_t@@PBVr_proto_t@@@Z": {"rva": "0x1d50", "evidence": "STRONG: i slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"},
-"?skmod_v_stream@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@I@Z": {"rva": "0x1c70", "evidence": "STRONG: vertex slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"},
-"?skmod_n_stream@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@I@Z": {"rva": "0x1c90", "evidence": "STRONG: normal slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"},
-"?skmod_d_stream@@YAPBKPBVrpacket_t@@PBVr_proto_t@@I@Z": {"rva": "0x1d20", "evidence": "STRONG: diffuse slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"},
-"?skmod_tc_stream@@YAPBMPBVrpacket_t@@PBVr_proto_t@@I@Z": {"rva": "0x1cf0", "evidence": "STRONG: tc slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"},
-"?skmod_bound@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@PAM@Z": {"rva": "0x1cb0", "evidence": "STRONG: bound slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"},
-"?skmod_v_count@@YA?BIPBVrpacket_t@@@Z": {"rva": "0x1d70", "evidence": "STRONG: v_count slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"},
-"?skmod_i_count@@YA?BIPBVrpacket_t@@@Z": {"rva": "0x1da0", "evidence": "STRONG: i_count slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"},
-"?skmod_fetch@@YAXPBVrpacket_t@@PBVr_proto_t@@@Z": {"rva": "0x1dd0", "evidence": "STRONG: fetch slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"},
-"?skmod_flush@@YAXPBVrpacket_t@@PBVr_proto_t@@@Z": {"rva": "0x1ea0", "evidence": "STRONG: flush slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"},
-"?skmod_file_open@@YGHPAXPBDPAPAX@Z": {"rva": "0x1f30", "evidence": "STRONG: open callback passed to GrannySetFilesytem in 0x2050, calls the matching vfs function"},
-"?skmod_file_close@@YGHPAX0@Z": {"rva": "0x1f70", "evidence": "STRONG: close callback passed to GrannySetFilesytem in 0x2050, calls the matching vfs function"},
-"?skmod_file_seek@@YGHPAX0H@Z": {"rva": "0x1f90", "evidence": "STRONG: seek callback passed to GrannySetFilesytem in 0x2050, calls the matching vfs function"},
-"?skmod_file_read@@YGHPAX0I0@Z": {"rva": "0x1fb0", "evidence": "STRONG: read callback passed to GrannySetFilesytem in 0x2050, calls the matching vfs function"},
-"?skmod_hash@@YAEPBD@Z": {"rva": "0x1ee0", "evidence": "STRONG: only caller skmod_load_animation compares the result with the hash byte"},
-"?skmod_lock@@YAXXZ": {"rva": "0x1000", "evidence": "STRONG: virtual lock() of the guard; called when a model is allocated"},
-"?skmod_unlock@@YAXXZ": {"rva": "0x1010", "evidence": "STRONG: virtual unlock() of the guard; called when a model is freed"},
-"??3@YAXPAX@Z": {"rva": "0x1120", "evidence": "STRONG: forwards to mem_sys_free"},
-"src/skmod/skmod.cpp|_skmod_models": {"rva": "0x9bf8", "evidence": "STRONG: array of 256 lists filled in 0x2050, freed in 0x21a0, walked in skmod_flush_models"},
-"src/skmod/skmod.cpp|_pool_translucent": {"rva": "0xa10c", "evidence": "STRONG: receives rend_get_pool(\"translucent\"), read by skmod_draw"},
-"src/skmod/skmod.cpp|_pool_semitranslucent": {"rva": "0xa110", "evidence": "STRONG: receives rend_get_pool(\"semitranslucent\"), read by skmod_draw"},
-"?skmod_init@@YA_NXZ": {"rva": "0x2050", "evidence": "STRONG: only callee of DLL_register whose bool result selects the success message; opens Granny"},
-"?skmod_shutdown@@YAXXZ": {"rva": "0x21a0", "evidence": "STRONG: tail call of DLL_shutdown; closes Granny"},
-"src/skmod/skmod.cpp|_part_name": {"rva": "0x9ff8", "evidence": "STRONG: 256 byte buffer that skmod_get_part_name fills with v_stpncpy(\u2026, 255) and returns"}
-},
-"input": {
-"??_7dinput_device_t@@6B@": {"rva": "0x6188", "evidence": "STRONG: only vtable whose constructor calls inp_device_t::inp_device_t; stored in 0x1060/0x1150"},
-"??_7input_proc_t@@6B@": {"rva": "0x6170", "evidence": "STRONG: only vtable whose constructor calls dlguard_proc_t::dlguard_proc_t; stored in 0x1000"},
-"??_Gdinput_device_t@@UAEPAXI@Z": {"rva": "0x1130", "evidence": "STRONG: slot 0 of 0x6188"},
-"??_Ginput_proc_t@@UAEPAXI@Z": {"rva": "0x1020", "evidence": "STRONG: slot 0 of 0x6170"},
-"??0input_proc_t@@QAE@PAX@Z": {"rva": "0x1000", "evidence": "STRONG: constructor storing vtable 0x6170, called by DLL_register"},
-"?joy_enum@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z": {"rva": "0x2070", "evidence": "STRONG: callback argument of IDirectInput8::EnumDevices in 0x1ef0"},
-"?joy_enum_axis@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z": {"rva": "0x2b60", "evidence": "STRONG: callback argument of IDirectInputDevice8::EnumObjects in 0x1ef0"},
-"_GUID_SysMouse": {"rva": "0x61e8", "evidence": "PROVEN: 16 bytes equal GUID_SysMouse of dinput.h (DX8 SDK)"},
-"_GUID_SysKeyboard": {"rva": "0x61d8", "evidence": "PROVEN: 16 bytes equal GUID_SysKeyboard of dinput.h (DX8 SDK)"},
-"_GUID_ConstantForce": {"rva": "0x61c8", "evidence": "PROVEN: 16 bytes equal GUID_ConstantForce of dinput.h (DX8 SDK)"},
-"_IID_IDirectInput8A": {"rva": "0x6288", "evidence": "PROVEN: 16 bytes equal IID_IDirectInput8A of dinput.h (DX8 SDK)"},
-"_c_dfDIMouse": {"rva": "0x6484", "evidence": "STRONG: DIDATAFORMAT {24,16,DIDF_RELAXIS,16 bytes,7 objects}, object table in dinput8.lib:dilib1.obj"},
-"_c_dfDIKeyboard": {"rva": "0x668c", "evidence": "STRONG: DIDATAFORMAT {24,16,DIDF_RELAXIS,256 bytes,256 objects}, object table in dinput8.lib:dilib2.obj"},
-"_c_dfDIJoystick2": {"rva": "0x6894", "evidence": "STRONG: DIDATAFORMAT {24,16,DIDF_ABSAXIS,272 bytes,164 objects}, object table in dinput8.lib:dilib4.obj"},
-"?mouse_close@dinput_device_t@@QAEXXZ": {"rva": "0x1240", "evidence": "STRONG: unacquires and releases the device pointer 0x99ec created with GUID_SysMouse"},
-"?keyboard_close@dinput_device_t@@QAEXXZ": {"rva": "0x15b0", "evidence": "STRONG: unacquires and releases the device pointer 0x99f0 created with GUID_SysKeyboard"},
-"?joy_close@dinput_device_t@@QAEXXZ": {"rva": "0x2150", "evidence": "STRONG: releases effect and device of every joystick entry"},
-"?shutdown@dinput_device_t@@UAEXXZ": {"rva": "0x2730", "evidence": "STRONG: slot 3 of vtable 0x6188, hw_device_t slot order"},
-"?joy_process@dinput_device_t@@QAE_NXZ": {"rva": "0x2290", "evidence": "STRONG: third call of process_input (slot 8); polls the joystick table with GetDeviceData"}
-},
-"psm": {
-"??_7psm_proc_t@@6B@": {"rva": "0x90d8", "evidence": "STRONG: only vtable whose constructor calls dlguard_proc_t::dlguard_proc_t; stored in 0x1020"},
-"??_Gpsm_proc_t@@UAEPAXI@Z": {"rva": "0x1040", "evidence": "STRONG: slot 0 of 0x90d8"},
-"??0psm_proc_t@@QAE@PAX@Z": {"rva": "0x1020", "evidence": "STRONG: constructor storing vtable 0x90d8, called by DLL_register"},
-"?psm_ops@@3Uc_item_ops@@A": {"rva": "0xc1d0", "evidence": "STRONG: first ci_makeup_ops argument in DLL_register, freed first in the guard's system(); shutdown order model, instance"},
-"?psm_inst_ops@@3Uc_item_ops@@A": {"rva": "0xc1f0", "evidence": "STRONG: second ci_makeup_ops argument in DLL_register"},
-"?psm_anim_ops@@3Uc_item_ops@@A": {"rva": "0xc0bc", "evidence": "STRONG: third ci_makeup_ops argument in DLL_register"},
-"?psm_loader@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x8280", "evidence": "STRONG: callback of the first mm_register_loader"},
-"?psm_anim_loader@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x82f0", "evidence": "STRONG: callback of the second mm_register_loader"},
-"?psm_dll_lock@@YAXXZ": {"rva": "0x1000", "evidence": "STRONG: guard->lock() tail call, guard pointer set in DLL_register; called by the constructors"},
-"??0psm_info_t@@QAE@XZ": {"rva": "0x1d30", "evidence": "STRONG: locks the dll and sets refs = 1; called by psm_alloc_info on its allocation"}
-},
-"ds8": {
-"?parse_wav@ds8_device_t@@QAE_NPAXPAPAUtWAVEFORMATEX@@PAPAXPAH@Z": {"rva": "0x33f0", "evidence": "STRONG: called at 0x232f in 0x2220; member called on this"},
-"??_7ds8_proc_t@@6B@": {"rva": "0x713c", "evidence": "STRONG: only vtable whose constructor calls dlguard_proc_t::dlguard_proc_t; stored in 0x18e0"},
-"??_7ds8_device_t@@6B@": {"rva": "0x7150", "evidence": "STRONG: only vtable whose constructor calls snd_device_t::snd_device_t; stored in 0x1930"},
-"??_Gds8_proc_t@@UAEPAXI@Z": {"rva": "0x1900", "evidence": "STRONG: slot 0 of 0x713c"},
-"??_Gds8_device_t@@UAEPAXI@Z": {"rva": "0x1a60", "evidence": "STRONG: slot 0 of 0x7150"},
-"??0ds8_proc_t@@QAE@PAX@Z": {"rva": "0x18e0", "evidence": "STRONG: constructor storing vtable 0x713c, called by DLL_register"},
-"??0ds8_device_t@@QAE@XZ": {"rva": "0x1930", "evidence": "STRONG: constructor storing vtable 0x7150, called by DLL_register"},
-"?init@ds8_device_t@@UAE_NXZ": {"rva": "0x1b00", "evidence": "STRONG: slot 2 of 0x7150"},
-"?ci_mem_load@ds8_device_t@@UAEPAXPAVc_item_t@@@Z": {"rva": "0x2220", "evidence": "STRONG: slot 10 of 0x7150"},
-"?snd_listener@ds8_device_t@@UAEXABVvec3_t@@ABVmatrix_t@@0@Z": {"rva": "0x2b50", "evidence": "STRONG: slot 19 of 0x7150"},
-"?dll_finish@ds8_proc_t@@UAEXXZ": {"rva": "0x10d0", "evidence": "STRONG: slot 4 of 0x713c; folded with DLL_shutdown"},
-"_DirectSoundCreate8@12": {"rva": "0x4280", "evidence": "PROVEN: import thunk dsound.dll ordinal 11, DirectSoundCreate8 in the DX8 dsound.lib"},
-"?DXGetErrorString8A@@YGPBDJ@Z": {"rva": "0x4286", "evidence": "STRONG: library identification DX8.1 dxerr8.lib DXGetErrorString8"},
-"?check_distance@ds8_device_t@@QAEXPAUsnd_element_t@@@Z": {"rva": "0x2180", "evidence": "STRONG: compares the squared distance to the listener with +0x3c, called by handler (slot 6) and snd_distances (slot 30)"},
-"?start_sound@ds8_device_t@@QAEHPAUsnd_element_t@@@Z": {"rva": "0x27c0", "evidence": "STRONG: called by snd_add_sound (slot 15) and check_distance"},
-"?stop_sound@ds8_device_t@@QAEXPAUsnd_element_t@@@Z": {"rva": "0x2960", "evidence": "STRONG: called by snd_rem_sound (slot 16) and check_distance"},
-"?fill_stream@ds8_device_t@@QAEXPAUsnd_element_t@@H@Z": {"rva": "0x3c70", "evidence": "STRONG: called by snd_set_stream_position (slot 43) after the seek"},
-"?restore_sound@ds8_device_t@@QAE_NPAUsnd_element_t@@@Z": {"rva": "0x25e0", "evidence": "STRONG: called after IDirectSoundBuffer::Restore"},
-"?fill_buffer@ds8_device_t@@QAE_NPAXPAUsnd_element_t@@@Z": {"rva": "0x35e0", "evidence": "STRONG: locks the DirectSound buffer and copies the samples; called by 0x25e0 and 0x3490"},
-"?load_sound@ds8_device_t@@QAE_NPAUsnd_element_t@@@Z": {"rva": "0x26b0", "evidence": "STRONG: called by start_sound for sounds without the stream flag"},
-"?open_stream@ds8_device_t@@QAE_NPAUsnd_element_t@@@Z": {"rva": "0x3750", "evidence": "STRONG: called by start_sound for streams"},
-"?get_ds_volume@ds8_device_t@@QAEHPAUsnd_element_t@@@Z": {"rva": "0x2e90", "evidence": "STRONG: result is the argument of SetVolume in 0x2180 and 0x2ef0"},
-"?stream_read@@YAIPAXII0@Z": {"rva": "0x2560", "evidence": "STRONG: member 0 of the ov_callbacks table, calls vfs_read"},
-"?stream_seek@@YAHPAX_JH@Z": {"rva": "0x2590", "evidence": "STRONG: member 1 of the ov_callbacks table, calls vfs_seek"},
-"?stream_close@@YAHPAX@Z": {"rva": "0x25b0", "evidence": "STRONG: close member of the ov_callbacks table filled by 0x2220 (store at 0x23fd)"},
-"?stream_tell@@YAJPAX@Z": {"rva": "0x25c0", "evidence": "STRONG: member 3 of the ov_callbacks table"},
-"??1vptrlist_t@@QAE@XZ": {"rva": "0x2170", "evidence": "STRONG: called by the constructor's EH funclets 0x6e15 and 0x6e20 for the members at +0x44 and +0x58"},
-"?ds8_volume_table@@3PAHA": {"rva": "0xc938", "evidence": "STRONG: table of 256 DirectSound attenuations (first -10000) read in 0x2e90 with the index volume*255"}
-},
-"dx8": {
-"??_7dx8_vbuffer_t@@6B@": {"rva": "0x71f8", "evidence": "STRONG: vtable stored by the constructor that creates the buffer"},
-"??_Gdx8_vbuffer_t@@UAEPAXI@Z": {"rva": "0x2600", "evidence": "STRONG: slot 0 of 0x71f8"},
-"?get_free@dx8_vbuffer_t@@UAEHI@Z": {"rva": "0x26f0", "evidence": "STRONG: slot 1 of 0x71f8"},
-"?reset@dx8_vbuffer_t@@UAEXXZ": {"rva": "0x26d0", "evidence": "STRONG: slot 2 of 0x71f8"},
-"?lock@dx8_vbuffer_t@@UAEPAXII@Z": {"rva": "0x2710", "evidence": "STRONG: slot 3 of 0x71f8"},
-"?unlock@dx8_vbuffer_t@@UAEXXZ": {"rva": "0x2780", "evidence": "STRONG: slot 4 of 0x71f8"},
-"?hook@dx8_vbuffer_t@@UAEXPAX@Z": {"rva": "0x2690", "evidence": "STRONG: slot 5 of 0x71f8"},
-"?remove@dx8_vbuffer_t@@UAEXPAX@Z": {"rva": "0x26b0", "evidence": "STRONG: slot 6 of 0x71f8"},
-"??_7dx8_ibuffer_t@@6B@": {"rva": "0x7214", "evidence": "STRONG: vtable stored by the constructor that creates the buffer"},
-"??_Gdx8_ibuffer_t@@UAEPAXI@Z": {"rva": "0x2830", "evidence": "STRONG: slot 0 of 0x7214"},
-"?get_free@dx8_ibuffer_t@@UAEHI@Z": {"rva": "0x26f0", "evidence": "STRONG: slot 1 of 0x7214"},
-"?reset@dx8_ibuffer_t@@UAEXXZ": {"rva": "0x26d0", "evidence": "STRONG: slot 2 of 0x7214"},
-"?lock@dx8_ibuffer_t@@UAEPAXII@Z": {"rva": "0x28b0", "evidence": "STRONG: slot 3 of 0x7214"},
-"?unlock@dx8_ibuffer_t@@UAEXXZ": {"rva": "0x2780", "evidence": "STRONG: slot 4 of 0x7214"},
-"?hook@dx8_ibuffer_t@@UAEXPAX@Z": {"rva": "0x2690", "evidence": "STRONG: slot 5 of 0x7214"},
-"?remove@dx8_ibuffer_t@@UAEXPAX@Z": {"rva": "0x26b0", "evidence": "STRONG: slot 6 of 0x7214"},
-"??_Gdx8_device_t@@UAEPAXI@Z": {"rva": "0x2f30", "evidence": "STRONG: slot 0 of 0x7230"},
-"?detect@dx8_device_t@@UAE_NXZ": {"rva": "0x3140", "evidence": "STRONG: slot 1 of 0x7230"},
-"?init@dx8_device_t@@UAE_NXZ": {"rva": "0x2fe0", "evidence": "STRONG: slot 2 of 0x7230"},
-"?shutdown@dx8_device_t@@UAEXXZ": {"rva": "0x3120", "evidence": "STRONG: slot 3 of 0x7230"},
-"?suspend@dx8_device_t@@UAEXXZ": {"rva": "0x33e0", "evidence": "STRONG: slot 4 of 0x7230"},
-"?revive@dx8_device_t@@UAEXXZ": {"rva": "0x33f0", "evidence": "STRONG: slot 5 of 0x7230"},
-"?renderer_init@dx8_device_t@@UAE_NXZ": {"rva": "0x3460", "evidence": "STRONG: slot 10 of 0x7230"},
-"?renderer_shutdown@dx8_device_t@@UAEXXZ": {"rva": "0x3470", "evidence": "STRONG: slot 11 of 0x7230"},
-"?renderer_alloc@dx8_device_t@@UAEPAVr_renderer_t@@XZ": {"rva": "0x3400", "evidence": "STRONG: slot 14 of 0x7230"},
-"?mode_init@dx8_device_t@@UAE_N_N0@Z": {"rva": "0x3480", "evidence": "STRONG: slot 17 of 0x7230"},
-"?mode_shutdown@dx8_device_t@@UAEXXZ": {"rva": "0x3900", "evidence": "STRONG: slot 18 of 0x7230"},
-"?modelview_set@dx8_device_t@@UAEXPBVmatrix_t@@@Z": {"rva": "0x4350", "evidence": "STRONG: slot 24 of 0x7230"},
-"?modelview_get@dx8_device_t@@UAEXPAVmatrix_t@@@Z": {"rva": "0x6490", "evidence": "STRONG: slot 25 of 0x7230"},
-"?modelview_identity@dx8_device_t@@UAEXXZ": {"rva": "0x4390", "evidence": "STRONG: slot 26 of 0x7230"},
-"?viewport@dx8_device_t@@UAEXPAVrect_t@@@Z": {"rva": "0x42c0", "evidence": "STRONG: slot 28 of 0x7230"},
-"?clear@dx8_device_t@@UAEXKK@Z": {"rva": "0x40e0", "evidence": "STRONG: slot 29 of 0x7230"},
-"?swap_buffers@dx8_device_t@@UAEXXZ": {"rva": "0x4020", "evidence": "STRONG: slot 31 of 0x7230"},
-"?get_image@dx8_device_t@@UAEXPAXPAVrect_t@@@Z": {"rva": "0x54c0", "evidence": "STRONG: slot 36 of 0x7230"},
-"?line@dx8_device_t@@UAEXKABVvec3_t@@0@Z": {"rva": "0x4130", "evidence": "STRONG: slot 37 of 0x7230"},
-"?line_strip@dx8_device_t@@UAEXKPBVvec3_t@@H@Z": {"rva": "0x4180", "evidence": "STRONG: slot 38 of 0x7230"},
-"?frustum@dx8_device_t@@UAEXPAVrect_t@@MMM@Z": {"rva": "0x43e0", "evidence": "STRONG: slot 40 of 0x7230"},
-"?ortho@dx8_device_t@@UAEXPAVrect_t@@MMM@Z": {"rva": "0x4580", "evidence": "STRONG: slot 41 of 0x7230"},
-"?free_packet@dx8_device_t@@UAEXQAVrpacket_t@@@Z": {"rva": "0x2910", "evidence": "STRONG: slot 42 of 0x7230"},
-"?update_state@dx8_device_t@@UAEXPAUr_state_t@@I@Z": {"rva": "0x6aa0", "evidence": "STRONG: slot 43 of 0x7230"},
-"?prune_v@dx8_device_t@@UAEXXZ": {"rva": "0x5750", "evidence": "STRONG: slot 44 of 0x7230"},
-"?recache_v@dx8_device_t@@UAEXI@Z": {"rva": "0x5790", "evidence": "STRONG: slot 45 of 0x7230"},
-"?recache_i@dx8_device_t@@UAEXXZ": {"rva": "0x5c20", "evidence": "STRONG: slot 46 of 0x7230"},
-"?hw_pass_context@dx8_device_t@@UAEXI@Z": {"rva": "0x5650", "evidence": "STRONG: slot 49 of 0x7230"},
-"?hw_load@dx8_device_t@@UAEXPAVc_item_t@@@Z": {"rva": "0x4aa0", "evidence": "STRONG: slot 50 of 0x7230"},
-"?hw_free@dx8_device_t@@UAEXPAVc_item_t@@@Z": {"rva": "0x50a0", "evidence": "STRONG: slot 51 of 0x7230"},
-"?hw_shd_load@dx8_device_t@@UAEXPAVc_item_t@@@Z": {"rva": "0x55e0", "evidence": "STRONG: slot 52 of 0x7230"},
-"?hw_shd_free@dx8_device_t@@UAEXPAVc_item_t@@@Z": {"rva": "0x55f0", "evidence": "STRONG: slot 53 of 0x7230"},
-"?begin_frame@dx8_device_t@@UAEXXZ": {"rva": "0x3ea0", "evidence": "STRONG: slot 54 of 0x7230"},
-"?end_frame@dx8_device_t@@UAEXXZ": {"rva": "0x3ff0", "evidence": "STRONG: slot 55 of 0x7230"},
-"?hw_flush@dx8_device_t@@UAEXXZ": {"rva": "0x5100", "evidence": "STRONG: slot 56 of 0x7230"},
-"??_7dx8_proc_t@@6B@": {"rva": "0x71c8", "evidence": "STRONG: vtable stored by 0x1e00, the only caller of dlguard_proc_t::dlguard_proc_t"},
-"??_7dx8_device_t@@6B@": {"rva": "0x7230", "evidence": "STRONG: vtable stored by 0x2ce0, the only caller of r_device_t::r_device_t"},
-"??_7dx8_renderer_t@@6B@": {"rva": "0x7314", "evidence": "STRONG: vtable stored by renderer_alloc 0x3400"},
-"??_Gdx8_proc_t@@UAEPAXI@Z": {"rva": "0x1e20", "evidence": "STRONG: slot 0 of 0x71c8"},
-"?dll_finish@dx8_proc_t@@UAEXXZ": {"rva": "0x1e50", "evidence": "STRONG: slot 4 of 0x71c8"},
-"??0dx8_proc_t@@QAE@PAX@Z": {"rva": "0x1e00", "evidence": "STRONG: called by DLL_register 0x1000, stores vtable 0x71c8"},
-"??1dx8_proc_t@@UAE@XZ": {"rva": "0x1e40", "evidence": "STRONG: called by ??_G 0x1e20"},
-"??_Gdx8_renderer_t@@UAEPAXI@Z": {"rva": "0x3430", "evidence": "STRONG: slot 0 of 0x7314"},
-"??1dx8_renderer_t@@UAE@XZ": {"rva": "0x3450", "evidence": "STRONG: called by ??_G 0x3430"},
-"??0dx8_device_t@@QAE@XZ": {"rva": "0x2ce0", "evidence": "STRONG: called by DLL_register 0x1000, stores vtable 0x7230"},
-"??1dx8_device_t@@UAE@XZ": {"rva": "0x2f50", "evidence": "STRONG: called by ??_G 0x2f30"},
-"?dx8_set_wireframe@@YA_NPAUcvar_def_t@@PBD@Z": {"rva": "0x1e80", "evidence": "STRONG: callback field of the variable dx8_wireframe"},
-"?dx8_set_gamma@@YA_NPAUcvar_def_t@@PBD@Z": {"rva": "0x1eb0", "evidence": "STRONG: callback field of the variable dx8_gamma"},
-"??0dx8_vbuffer_t@@QAE@PAVdx8_device_t@@PAUIDirect3DDevice8@@@Z": {"rva": "0x2570", "evidence": "STRONG: called by 0x2980, calls CreateVertexBuffer"},
-"??1dx8_vbuffer_t@@UAE@XZ": {"rva": "0x2630", "evidence": "STRONG: called by ??_G 0x2600"},
-"??0dx8_ibuffer_t@@QAE@PAVdx8_device_t@@PAUIDirect3DDevice8@@@Z": {"rva": "0x27a0", "evidence": "STRONG: called by 0x2980, calls CreateIndexBuffer"},
-"??1dx8_ibuffer_t@@UAE@XZ": {"rva": "0x2850", "evidence": "STRONG: called by ??_G 0x2830"},
-"?create_buffers@dx8_device_t@@QAEXXZ": {"rva": "0x2980", "evidence": "STRONG: creates the four buffer lists, called by the mode start 0x39c0"},
-"?destroy_buffers@dx8_device_t@@QAEXXZ": {"rva": "0x2b80", "evidence": "STRONG: called by the mode release 0x3e60"},
-"?alloc_range@dx8_device_t@@QAEPAUdx8_range_t@@XZ": {"rva": "0x3d90", "evidence": "STRONG: appends to range_list, called by recache_v 0x5790"},
-"?free_range@dx8_device_t@@QAEXPAUdx8_range_t@@@Z": {"rva": "0x3db0", "evidence": "STRONG: called by free_packet 0x2910"},
-"?alloc_cache@dx8_device_t@@QAEPAUdx8_cache_t@@XZ": {"rva": "0x3e00", "evidence": "STRONG: appends to cache_list, called by recache_v 0x5790"},
-"?free_cache@dx8_device_t@@QAEXPAUdx8_cache_t@@@Z": {"rva": "0x3e40", "evidence": "STRONG: called by free_packet 0x2910"},
-"?release_mode@dx8_device_t@@QAEXXZ": {"rva": "0x3e60", "evidence": "STRONG: called by mode_shutdown 0x3900"},
-"?check_format@dx8_device_t@@QAE_NIW4_D3DFORMAT@@0@Z": {"rva": "0x4660", "evidence": "STRONG: only function that calls CheckDeviceFormat"},
-"?get_format_masks@dx8_device_t@@QAEXW4_D3DFORMAT@@PAI111PAH@Z": {"rva": "0x4940", "evidence": "STRONG: called by get_image 0x54c0"},
-"?set_mag_filter@dx8_device_t@@QAEXHW4p_st@@@Z": {"rva": "0x5450", "evidence": "STRONG: sets D3DTSS_MAGFILTER, called next to 0x5310"},
-"?alloc_decl@dx8_device_t@@QAEPAUdx8_decl_t@@HPBK@Z": {"rva": "0x5d20", "evidence": "STRONG: only caller of CreateVertexShader"},
-"?free_decl@dx8_device_t@@QAEXPAUdx8_decl_t@@@Z": {"rva": "0x5db0", "evidence": "STRONG: called by hw_shd_free 0x55f0, calls DeleteVertexShader"},
-"?update_render_state@dx8_device_t@@QAEXPAUr_state_t@@@Z": {"rva": "0x5e00", "evidence": "STRONG: called by update_state 0x6aa0 for bit 0"},
-"?update_lights@dx8_device_t@@QAEXPAUr_state_t@@@Z": {"rva": "0x64c0", "evidence": "STRONG: called by update_state 0x6aa0 for bit 3"},
-"?fill_v@@YAXPAKIPBVireg_t@@@Z": {"rva": "0x1f90", "evidence": "STRONG: entry 0 of the table 0xad4c used by recache_v"},
-"?fill_vt@@YAXPAKIPBVireg_t@@@Z": {"rva": "0x2120", "evidence": "STRONG: entry 1 of the table 0xad4c"},
-"?fill_vt2@@YAXPAKIPBVireg_t@@@Z": {"rva": "0x2310", "evidence": "STRONG: entry 2 of the table 0xad4c"},
-"?fill_vdt@@YAXPAKIPBVireg_t@@@Z": {"rva": "0x21f0", "evidence": "STRONG: entry 4 of the table 0xad4c"},
-"?fill_vdt2@@YAXPAKIPBVireg_t@@@Z": {"rva": "0x2410", "evidence": "STRONG: entry 5 of the table 0xad4c"},
-"?fill_vn@@YAXPAKIPBVireg_t@@@Z": {"rva": "0x1fd0", "evidence": "STRONG: entry 6 of the table 0xad4c"},
-"?fill_vnt@@YAXPAKIPBVireg_t@@@Z": {"rva": "0x2170", "evidence": "STRONG: entry 7 of the table 0xad4c"},
-"?fill_vnt2@@YAXPAKIPBVireg_t@@@Z": {"rva": "0x2380", "evidence": "STRONG: entry 8 of the table 0xad4c"},
-"?fill_vnd@@YAXPAKIPBVireg_t@@@Z": {"rva": "0x2090", "evidence": "STRONG: entry 9 of the table 0xad4c"},
-"?fill_vndt@@YAXPAKIPBVireg_t@@@Z": {"rva": "0x2270", "evidence": "STRONG: entry 10 of the table 0xad4c"},
-"?fill_vndt2@@YAXPAKIPBVireg_t@@@Z": {"rva": "0x24b0", "evidence": "STRONG: entry 11 of the table 0xad4c"},
-"_blend_modes": {"rva": "0xacd0", "evidence": "STRONG: D3DBLEND values of the p_st constants from P_ZERO (1), read as table - 4 at 0x671e and 0x6751"},
-"?start_mode@dx8_device_t@@QAEXXZ": {"rva": "0x39c0", "evidence": "STRONG: called by begin_frame 0x3ea0 after the reset, sets all render states"},
-"?update_s_state@dx8_device_t@@QAEXPAUr_state_t@@@Z": {"rva": "0x64a0", "evidence": "STRONG: called by update_state 0x6aa0 for bit 1"}
-},
-"gl": {
-"??_Ggl_device_t@@UAEPAXI@Z": {"rva": "0x2170", "evidence": "STRONG: slot 0 of 0x81f8"},
-"?detect@gl_device_t@@UAE_NXZ": {"rva": "0x2380", "evidence": "STRONG: slot 1 of 0x81f8"},
-"?init@gl_device_t@@UAE_NXZ": {"rva": "0x21a0", "evidence": "STRONG: slot 2 of 0x81f8"},
-"?shutdown@gl_device_t@@UAEXXZ": {"rva": "0x2350", "evidence": "STRONG: slot 3 of 0x81f8"},
-"?suspend@gl_device_t@@UAEXXZ": {"rva": "0x2450", "evidence": "STRONG: slot 4 of 0x81f8"},
-"?revive@gl_device_t@@UAEXXZ": {"rva": "0x2460", "evidence": "STRONG: slot 5 of 0x81f8"},
-"?renderer_init@gl_device_t@@UAE_NXZ": {"rva": "0x24d0", "evidence": "STRONG: slot 10 of 0x81f8"},
-"?renderer_shutdown@gl_device_t@@UAEXXZ": {"rva": "0x24e0", "evidence": "STRONG: slot 11 of 0x81f8"},
-"?renderer_alloc@gl_device_t@@UAEPAVr_renderer_t@@XZ": {"rva": "0x2470", "evidence": "STRONG: slot 14 of 0x81f8"},
-"?mode_init@gl_device_t@@UAE_N_N0@Z": {"rva": "0x2610", "evidence": "STRONG: slot 17 of 0x81f8"},
-"?mode_shutdown@gl_device_t@@UAEXXZ": {"rva": "0x24f0", "evidence": "STRONG: slot 18 of 0x81f8"},
-"?modelview_set@gl_device_t@@UAEXPBVmatrix_t@@@Z": {"rva": "0x3c80", "evidence": "STRONG: slot 24 of 0x81f8"},
-"?modelview_get@gl_device_t@@UAEXPAVmatrix_t@@@Z": {"rva": "0x3d00", "evidence": "STRONG: slot 25 of 0x81f8"},
-"?modelview_identity@gl_device_t@@UAEXXZ": {"rva": "0x3ce0", "evidence": "STRONG: slot 26 of 0x81f8"},
-"?viewport@gl_device_t@@UAEXPAVrect_t@@@Z": {"rva": "0x3d10", "evidence": "STRONG: slot 28 of 0x81f8"},
-"?clear@gl_device_t@@UAEXKK@Z": {"rva": "0x3040", "evidence": "STRONG: slot 29 of 0x81f8"},
-"?swap_buffers@gl_device_t@@UAEXXZ": {"rva": "0x2fd0", "evidence": "STRONG: slot 31 of 0x81f8"},
-"?get_image@gl_device_t@@UAEXPAXPAVrect_t@@@Z": {"rva": "0x32b0", "evidence": "STRONG: slot 36 of 0x81f8"},
-"?line@gl_device_t@@UAEXKABVvec3_t@@0@Z": {"rva": "0x3d60", "evidence": "STRONG: slot 37 of 0x81f8"},
-"?line_strip@gl_device_t@@UAEXKPBVvec3_t@@H@Z": {"rva": "0x3db0", "evidence": "STRONG: slot 38 of 0x81f8"},
-"?frustum@gl_device_t@@UAEXPAVrect_t@@MMM@Z": {"rva": "0x3120", "evidence": "STRONG: slot 40 of 0x81f8"},
-"?ortho@gl_device_t@@UAEXPAVrect_t@@MMM@Z": {"rva": "0x3240", "evidence": "STRONG: slot 41 of 0x81f8"},
-"?update_state@gl_device_t@@UAEXPAUr_state_t@@I@Z": {"rva": "0x50d0", "evidence": "STRONG: slot 43 of 0x81f8"},
-"?prune_v@gl_device_t@@UAEXXZ": {"rva": "0x4010", "evidence": "STRONG: slot 44 of 0x81f8"},
-"?recache_v@gl_device_t@@UAEXI@Z": {"rva": "0x3e30", "evidence": "STRONG: slot 45 of 0x81f8"},
-"?recache_i@gl_device_t@@UAEXXZ": {"rva": "0x4010", "evidence": "STRONG: slot 46 of 0x81f8"},
-"?hw_pass_context@gl_device_t@@UAEXI@Z": {"rva": "0x3d00", "evidence": "STRONG: slot 49 of 0x81f8"},
-"?hw_load@gl_device_t@@UAEXPAVc_item_t@@@Z": {"rva": "0x3320", "evidence": "STRONG: slot 50 of 0x81f8"},
-"?hw_free@gl_device_t@@UAEXPAVc_item_t@@@Z": {"rva": "0x3ab0", "evidence": "STRONG: slot 51 of 0x81f8"},
-"?begin_frame@gl_device_t@@UAEXXZ": {"rva": "0x4010", "evidence": "STRONG: slot 54 of 0x81f8"},
-"?end_frame@gl_device_t@@UAEXXZ": {"rva": "0x4010", "evidence": "STRONG: slot 55 of 0x81f8"},
-"?hw_flush@gl_device_t@@UAEXXZ": {"rva": "0x3b40", "evidence": "STRONG: slot 56 of 0x81f8"},
-"?unk_57@gl_device_t@@UAEXHHHH@Z": {"rva": "0x5110", "evidence": "STRONG: slot 57 of 0x81f8"},
-"?unk_58@gl_device_t@@UAEXH@Z": {"rva": "0x5130", "evidence": "STRONG: slot 58 of 0x81f8"},
-"?unk_59@gl_device_t@@UAEXH@Z": {"rva": "0x5130", "evidence": "STRONG: slot 59 of 0x81f8"},
-"?unk_60@gl_device_t@@UAEXHH@Z": {"rva": "0x5120", "evidence": "STRONG: slot 60 of 0x81f8"},
-"?unk_61@gl_device_t@@UAEXH@Z": {"rva": "0x5130", "evidence": "STRONG: slot 61 of 0x81f8"},
-"?unk_62@gl_device_t@@UAEXH@Z": {"rva": "0x5130", "evidence": "STRONG: slot 62 of 0x81f8"},
-"?unk_63@gl_device_t@@UAEXH@Z": {"rva": "0x5130", "evidence": "STRONG: slot 63 of 0x81f8"},
-"??_7gl_proc_t@@6B@": {"rva": "0x81c8", "evidence": "STRONG: vtable stored by 0x1df0, the only caller of dlguard_proc_t::dlguard_proc_t"},
-"??_7gl_device_t@@6B@": {"rva": "0x81f8", "evidence": "STRONG: vtable stored by 0x1fd0, the only caller of r_device_t::r_device_t"},
-"??_7gl_renderer_t@@6B@": {"rva": "0x8310", "evidence": "STRONG: vtable stored by renderer_alloc 0x2470"},
-"??_Ggl_proc_t@@UAEPAXI@Z": {"rva": "0x1e10", "evidence": "STRONG: slot 0 of 0x81c8"},
-"?dll_finish@gl_proc_t@@UAEXXZ": {"rva": "0x1e40", "evidence": "STRONG: slot 4 of 0x81c8"},
-"??0gl_proc_t@@QAE@PAX@Z": {"rva": "0x1df0", "evidence": "STRONG: called by DLL_register 0x1000, stores vtable 0x81c8"},
-"??1gl_proc_t@@UAE@XZ": {"rva": "0x1e30", "evidence": "STRONG: called by ??_G 0x1e10"},
-"??_Ggl_renderer_t@@UAEPAXI@Z": {"rva": "0x24a0", "evidence": "STRONG: slot 0 of 0x8310"},
-"??1gl_renderer_t@@UAE@XZ": {"rva": "0x24c0", "evidence": "STRONG: called by ??_G 0x24a0"},
-"??0gl_device_t@@QAE@XZ": {"rva": "0x1fd0", "evidence": "STRONG: called by DLL_register 0x1000, stores vtable 0x81f8"},
-"??1gl_device_t@@UAE@XZ": {"rva": "0x2190", "evidence": "STRONG: called by ??_G 0x2170"},
-"?gl_set_wireframe@@YA_NPAUcvar_def_t@@PBD@Z": {"rva": "0x1e70", "evidence": "STRONG: callback field of the variable gl_wireframe"},
-"?gl_set_gamma@@YA_NPAUcvar_def_t@@PBD@Z": {"rva": "0x1ea0", "evidence": "STRONG: callback field of the variable gl_gamma"},
-"?gl_set_sync@@YA_NPAUcvar_def_t@@PBD@Z": {"rva": "0x1fa0", "evidence": "STRONG: callback field of the variable gl_sync"},
-"?get_value@cvar_def_t@@QAEPBDXZ": {"rva": "0x5140", "evidence": "STRONG: called by swap_buffers 0x2fd0 with the alias of gl_sync"},
-"?gl_free@@YA_NXZ": {"rva": "0x6eb0", "evidence": "STRONG: called by DLL_shutdown 0x10e0, frees the library of gl_read"},
-"?set_client_unit@gl_device_t@@QAEXI@Z": {"rva": "0x4020", "evidence": "STRONG: writes current.s_state.client_unit, called by 0x49a0"},
-"?set_unit@gl_device_t@@QAEXI@Z": {"rva": "0x4050", "evidence": "STRONG: writes current.s_state.unit, called by hw_free 0x3ab0"},
-"?lock_arrays@gl_device_t@@QAEXH@Z": {"rva": "0x4080", "evidence": "STRONG: called by hw_flush 0x3b40, calls glLockArraysEXT"},
-"?unlock_arrays@gl_device_t@@QAEXXZ": {"rva": "0x40d0", "evidence": "STRONG: called by mode_shutdown 0x24f0, calls glUnlockArraysEXT"},
-"?update_client_state@gl_device_t@@QAEXPAUr_state_t@@@Z": {"rva": "0x49a0", "evidence": "STRONG: called by update_state 0x50d0 for bit 1"},
-"?update_render_state@gl_device_t@@QAEXPAUr_state_t@@@Z": {"rva": "0x40f0", "evidence": "STRONG: called by update_state 0x50d0 for bit 0"},
-"?update_lights@gl_device_t@@QAEXPAUr_state_t@@@Z": {"rva": "0x4c30", "evidence": "STRONG: called by update_state 0x50d0 for bit 3"},
-"?unk_64@gl_device_t@@UAEXHH@Z": {"rva": "0x5120", "evidence": "STRONG: slot 64 of 0x81f8"},
-"?unk_65@gl_device_t@@UAEXHHHH@Z": {"rva": "0x5110", "evidence": "STRONG: slot 65 of 0x81f8"},
-"?unk_66@gl_device_t@@UAEXH@Z": {"rva": "0x5130", "evidence": "STRONG: slot 66 of 0x81f8"},
-"?unk_67@gl_device_t@@UAEXHH@Z": {"rva": "0x5120", "evidence": "STRONG: slot 67 of 0x81f8"},
-"?unk_68@gl_device_t@@UAEXH@Z": {"rva": "0x5130", "evidence": "STRONG: slot 68 of 0x81f8"},
-"?unk_69@gl_device_t@@UAEXHH@Z": {"rva": "0x5120", "evidence": "STRONG: slot 69 of 0x81f8"}
-},
-"loaders": {
-"?ld_bmp_ops@@3Uc_item_ops@@A": {"rva": "0x9010", "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x1590"},
-"?ld_bmp_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x1000", "evidence": "STRONG: load field of the table 0x9010"},
-"?ld_bmp_init@@YAXXZ": {"rva": "0x1590", "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x9010"},
-"?ld_bmp_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x15c0", "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"},
-"?ld_def_ops@@3Uc_item_ops@@A": {"rva": "0x908c", "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x1720"},
-"?ld_def_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x1640", "evidence": "STRONG: load field of the table 0x908c"},
-"?ld_def_free@@YAXPAVc_item_t@@@Z": {"rva": "0x16e0", "evidence": "STRONG: free field of the table 0x908c"},
-"?ld_def_init@@YAXXZ": {"rva": "0x1720", "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x908c"},
-"?ld_def_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x1730", "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"},
-"?ld_font_ops@@3Uc_item_ops@@A": {"rva": "0x90d8", "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x1ec0"},
-"?ld_font_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x17b0", "evidence": "STRONG: load field of the table 0x90d8"},
-"?ld_font_free@@YAXPAVc_item_t@@@Z": {"rva": "0x1e60", "evidence": "STRONG: free field of the table 0x90d8"},
-"?ld_font_init@@YAXXZ": {"rva": "0x1ec0", "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x90d8"},
-"?ld_font_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x1ed0", "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"},
-"?ld_jpg_ops@@3Uc_item_ops@@A": {"rva": "0x9194", "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x21a0"},
-"?ld_jpg_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x1f50", "evidence": "STRONG: load field of the table 0x9194"},
-"?ld_jpg_init@@YAXXZ": {"rva": "0x21a0", "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x9194"},
-"?ld_jpg_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x21e0", "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"},
-"?ld_pcx_ops@@3Uc_item_ops@@A": {"rva": "0x9260", "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x2530"},
-"?ld_pcx_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x2260", "evidence": "STRONG: load field of the table 0x9260"},
-"?ld_pcx_init@@YAXXZ": {"rva": "0x2530", "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x9260"},
-"?ld_pcx_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x2560", "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"},
-"?ld_png_ops@@3Uc_item_ops@@A": {"rva": "0x92a0", "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x2810"},
-"?ld_png_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x25e0", "evidence": "STRONG: load field of the table 0x92a0"},
-"?ld_png_init@@YAXXZ": {"rva": "0x2810", "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x92a0"},
-"?ld_png_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x2840", "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"},
-"?ld_script_ops@@3Uc_item_ops@@A": {"rva": "0x932c", "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x2ae0"},
-"?ld_script_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x28c0", "evidence": "STRONG: load field of the table 0x932c"},
-"?ld_script_init@@YAXXZ": {"rva": "0x2ae0", "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x932c"},
-"?ld_script_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x2af0", "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"},
-"?ld_shd_ops@@3Uc_item_ops@@A": {"rva": "0x93cc", "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x2da0"},
-"?ld_shd_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x2b80", "evidence": "STRONG: load field of the table 0x93cc"},
-"?ld_shd_free@@YAXPAVc_item_t@@@Z": {"rva": "0x2c70", "evidence": "STRONG: free field of the table 0x93cc"},
-"?ld_shd_move@@YAXPAVc_item_t@@PAX@Z": {"rva": "0x2cf0", "evidence": "STRONG: move field of the table 0x93cc"},
-"?ld_shd_init@@YAXXZ": {"rva": "0x2da0", "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x93cc"},
-"?ld_shd_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x2dd0", "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"},
-"?ld_tga_ops@@3Uc_item_ops@@A": {"rva": "0x942c", "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x3030"},
-"?ld_tga_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x2e50", "evidence": "STRONG: load field of the table 0x942c"},
-"?ld_tga_init@@YAXXZ": {"rva": "0x3030", "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x942c"},
-"?ld_tga_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x3060", "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"},
-"?ld_vtx_ops@@3Uc_item_ops@@A": {"rva": "0x9498", "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x3340"},
-"?ld_vtx_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x30e0", "evidence": "STRONG: load field of the table 0x9498"},
-"?ld_vtx_init@@YAXXZ": {"rva": "0x3340", "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x9498"},
-"?ld_vtx_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x3370", "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"},
-"?ld_plain_ops@@3Uc_item_ops@@A": {"rva": "0xa50c", "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x46f0"},
-"?ld_plain_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x4520", "evidence": "STRONG: load field of the table 0xa50c"},
-"?ld_plain_init@@YAXXZ": {"rva": "0x46f0", "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0xa50c"},
-"?ld_plain_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x46c0", "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"},
-"?ld_destroy@@YAXPAVc_item_t@@@Z": {"rva": "0x3410", "evidence": "STRONG: destroy field of the table 0x9010 and the ten others"},
-"?loaders_lock@@YAXXZ": {"rva": "0x33f0", "evidence": "STRONG: called by 0x15c0 after creating an item, calls vprocess_t::lock"},
-"?loaders_unlock@@YAXXZ": {"rva": "0x3400", "evidence": "STRONG: called by 0x3410, calls vprocess_t::unlock"},
-"?ld_jpg_shutdown@@YAXXZ": {"rva": "0x21d0", "evidence": "STRONG: called by 0x3420, jumps to jpeg_free"},
-"??_7loaders_proc_t@@6B@": {"rva": "0x8110", "evidence": "STRONG: vtable stored by DLL_register 0x35f0 after dlguard_proc_t::dlguard_proc_t"},
-"??_Gloaders_proc_t@@UAEPAXI@Z": {"rva": "0x3870", "evidence": "STRONG: slot 0 of 0x8110"},
-"?system@loaders_proc_t@@UAEXXZ": {"rva": "0x3460", "evidence": "STRONG: slot 2 of 0x8110"},
-"?dll_finish@loaders_proc_t@@UAEXXZ": {"rva": "0x3420", "evidence": "STRONG: slot 4 of 0x8110"},
-"?ld_font_char_code@@YAHPBD@Z": {"rva": "0x1ba0", "evidence": "STRONG: called by 0x17b0 and 0x1c00"},
-"?ld_font_read_kern@@YAXPBDPAUfont_t@@@Z": {"rva": "0x1c00", "evidence": "STRONG: called by 0x17b0 for \"kern\""},
-"?ld_font_read_glyph@@YAXPBDPAUglyph_t@@@Z": {"rva": "0x1d30", "evidence": "STRONG: called by 0x17b0 for other lines"},
-"?ld_font_auto_index@@YAXHHPAUglyph_t@@@Z": {"rva": "0x1dd0", "evidence": "STRONG: called by 0x17b0 for \"autoindex\""},
-"?ld_bmp_unpack_rle@@YAXPAEIIPBE@Z": {"rva": "0x1470", "evidence": "STRONG: called by 0x1000 for compression 1"},
-"?ld_bmp_unpack@@YAXPAEIIPBE@Z": {"rva": "0x1540", "evidence": "STRONG: called by 0x1000 for compression 0"},
-"?shd_parse@@YA_NPAVc_item_t@@PBDHPBD1@Z": {"rva": "0x6cb0", "evidence": "STRONG: called by 0x2b80"},
-"?shd_parse@@YA_NPAVc_item_t@@PBDH1@Z": {"rva": "0x6cb0", "evidence": "STRONG: called by 0x2b80"}
-}
+ "client": {
+  "??_7client_proc_t@@6B@": {
+   "rva": "0x3040",
+   "evidence": "vtable stored by the constructor that sets the process name 'client'"
+  },
+  "??_Gclient_proc_t@@UAEPAXI@Z": {
+   "rva": "0x10d0",
+   "evidence": "slot 0 of vtable 0x3040"
+  }
+ },
+ "skmod": {
+  "__imp__GrannyCloseModel@8": {
+   "rva": "0x6028",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyCloseAnimation@8": {
+   "rva": "0x602c",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyClose@4": {
+   "rva": "0x6030",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyGetCurrentTime@8": {
+   "rva": "0x6034",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyUnlockNewTexture@8": {
+   "rva": "0x6038",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyLockNextNewTexture@8": {
+   "rva": "0x603c",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyGetNewTexturesLeft@8": {
+   "rva": "0x6040",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyResetFilesystem@4": {
+   "rva": "0x6044",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyAdvanceTime@12": {
+   "rva": "0x6048",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyAllowTextureFormat@8": {
+   "rva": "0x604c",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyOpenSequence@12": {
+   "rva": "0x6050",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyCloseSequence@8": {
+   "rva": "0x6054",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannySetSequenceEnabled@12": {
+   "rva": "0x6058",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannySetSequencePosition@12": {
+   "rva": "0x605c",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyGetNextIntersection@12": {
+   "rva": "0x6060",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyUnlockIntersection@8": {
+   "rva": "0x6064",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyGetIntersectionsLeft@12": {
+   "rva": "0x6068",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyLockSequenceForRayIntersection@20": {
+   "rva": "0x606c",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyTransformAnimation@16": {
+   "rva": "0x6070",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyGetRenderingStatesLeft@12": {
+   "rva": "0x6074",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannySetFilesytem@20": {
+   "rva": "0x6078",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyOpenVersion@20": {
+   "rva": "0x607c",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannySetAnimationParameter@24": {
+   "rva": "0x6080",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyGetAnimationParameter@20": {
+   "rva": "0x6084",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannySetControlPriority@16": {
+   "rva": "0x6088",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyRemoveControlledAnimation@12": {
+   "rva": "0x608c",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyHasControlExpired@16": {
+   "rva": "0x6090",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyOpenPose@12": {
+   "rva": "0x6094",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyClosePose@8": {
+   "rva": "0x6098",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannySetPoseBoneName@16": {
+   "rva": "0x609c",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannySetPoseRelative@12": {
+   "rva": "0x60a0",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyLockNextRenderingState@12": {
+   "rva": "0x60a4",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannySetPoseBonePosition@20": {
+   "rva": "0x60a8",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannySetPoseBoneOrientationQ@20": {
+   "rva": "0x60ac",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyAddControlledPose@28": {
+   "rva": "0x60b0",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyGetBoneIndexFromName@16": {
+   "rva": "0x60b4",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyGetBoneCount@12": {
+   "rva": "0x60b8",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyGetBoneState@20": {
+   "rva": "0x60bc",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyAttachSequence@32": {
+   "rva": "0x60c0",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyDetachSequence@8": {
+   "rva": "0x60c4",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyWearSequence@16": {
+   "rva": "0x60c8",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyStopWearingSequence@8": {
+   "rva": "0x60cc",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyOpenModel@12": {
+   "rva": "0x60d0",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyTransformModel@16": {
+   "rva": "0x60d4",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyUnlockRendering@8": {
+   "rva": "0x60d8",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyLockSequenceForRendering@16": {
+   "rva": "0x60dc",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyExplainErrorCode@8": {
+   "rva": "0x60e0",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyUnlockRenderingState@4": {
+   "rva": "0x60e4",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyReleaseControlledAnimation@12": {
+   "rva": "0x60e8",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyOpenAnimation@12": {
+   "rva": "0x60ec",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyAddControlledAnimation@20": {
+   "rva": "0x60f0",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "__imp__GrannyCopyPoseBonesFromSequence@16": {
+   "rva": "0x60f4",
+   "evidence": "import table: granny.dll exports the decorated __stdcall name"
+  },
+  "?skmod_i_stream@@YAPBGPBVrpacket_t@@PBVr_proto_t@@@Z": {
+   "rva": "0x1d50",
+   "evidence": "STRONG: i slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"
+  },
+  "?skmod_v_stream@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@I@Z": {
+   "rva": "0x1c70",
+   "evidence": "STRONG: vertex slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"
+  },
+  "?skmod_n_stream@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@I@Z": {
+   "rva": "0x1c90",
+   "evidence": "STRONG: normal slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"
+  },
+  "?skmod_d_stream@@YAPBKPBVrpacket_t@@PBVr_proto_t@@I@Z": {
+   "rva": "0x1d20",
+   "evidence": "STRONG: diffuse slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"
+  },
+  "?skmod_tc_stream@@YAPBMPBVrpacket_t@@PBVr_proto_t@@I@Z": {
+   "rva": "0x1cf0",
+   "evidence": "STRONG: tc slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"
+  },
+  "?skmod_bound@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@PAM@Z": {
+   "rva": "0x1cb0",
+   "evidence": "STRONG: bound slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"
+  },
+  "?skmod_v_count@@YA?BIPBVrpacket_t@@@Z": {
+   "rva": "0x1d70",
+   "evidence": "STRONG: v_count slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"
+  },
+  "?skmod_i_count@@YA?BIPBVrpacket_t@@@Z": {
+   "rva": "0x1da0",
+   "evidence": "STRONG: i_count slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"
+  },
+  "?skmod_fetch@@YAXPBVrpacket_t@@PBVr_proto_t@@@Z": {
+   "rva": "0x1dd0",
+   "evidence": "STRONG: fetch slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"
+  },
+  "?skmod_flush@@YAXPBVrpacket_t@@PBVr_proto_t@@@Z": {
+   "rva": "0x1ea0",
+   "evidence": "STRONG: flush slot of the r_packet_driver_t \"granny\" at 0x8f50 (slot order from the CodeView type)"
+  },
+  "?skmod_file_open@@YGHPAXPBDPAPAX@Z": {
+   "rva": "0x1f30",
+   "evidence": "STRONG: open callback passed to GrannySetFilesytem in 0x2050, calls the matching vfs function"
+  },
+  "?skmod_file_close@@YGHPAX0@Z": {
+   "rva": "0x1f70",
+   "evidence": "STRONG: close callback passed to GrannySetFilesytem in 0x2050, calls the matching vfs function"
+  },
+  "?skmod_file_seek@@YGHPAX0H@Z": {
+   "rva": "0x1f90",
+   "evidence": "STRONG: seek callback passed to GrannySetFilesytem in 0x2050, calls the matching vfs function"
+  },
+  "?skmod_file_read@@YGHPAX0I0@Z": {
+   "rva": "0x1fb0",
+   "evidence": "STRONG: read callback passed to GrannySetFilesytem in 0x2050, calls the matching vfs function"
+  },
+  "?skmod_hash@@YAEPBD@Z": {
+   "rva": "0x1ee0",
+   "evidence": "STRONG: only caller skmod_load_animation compares the result with the hash byte"
+  },
+  "?skmod_lock@@YAXXZ": {
+   "rva": "0x1000",
+   "evidence": "STRONG: virtual lock() of the guard; called when a model is allocated"
+  },
+  "?skmod_unlock@@YAXXZ": {
+   "rva": "0x1010",
+   "evidence": "STRONG: virtual unlock() of the guard; called when a model is freed"
+  },
+  "??3@YAXPAX@Z": {
+   "rva": "0x1120",
+   "evidence": "STRONG: forwards to mem_sys_free"
+  },
+  "src/skmod/skmod.cpp|_skmod_models": {
+   "rva": "0x9bf8",
+   "evidence": "STRONG: array of 256 lists filled in 0x2050, freed in 0x21a0, walked in skmod_flush_models"
+  },
+  "src/skmod/skmod.cpp|_pool_translucent": {
+   "rva": "0xa10c",
+   "evidence": "STRONG: receives rend_get_pool(\"translucent\"), read by skmod_draw"
+  },
+  "src/skmod/skmod.cpp|_pool_semitranslucent": {
+   "rva": "0xa110",
+   "evidence": "STRONG: receives rend_get_pool(\"semitranslucent\"), read by skmod_draw"
+  },
+  "?skmod_init@@YA_NXZ": {
+   "rva": "0x2050",
+   "evidence": "STRONG: only callee of DLL_register whose bool result selects the success message; opens Granny"
+  },
+  "?skmod_shutdown@@YAXXZ": {
+   "rva": "0x21a0",
+   "evidence": "STRONG: tail call of DLL_shutdown; closes Granny"
+  },
+  "src/skmod/skmod.cpp|_part_name": {
+   "rva": "0x9ff8",
+   "evidence": "STRONG: 256 byte buffer that skmod_get_part_name fills with v_stpncpy(…, 255) and returns"
+  },
+  "__imp__strlwr": {
+   "rva": "0x6018",
+   "evidence": "import table: MSVCRT.dll _strlwr"
+  },
+  "__imp__stricmp": {
+   "rva": "0x601c",
+   "evidence": "import table: MSVCRT.dll _stricmp"
+  }
+ },
+ "input": {
+  "??_7dinput_device_t@@6B@": {
+   "rva": "0x6188",
+   "evidence": "STRONG: only vtable whose constructor calls inp_device_t::inp_device_t; stored in 0x1060/0x1150"
+  },
+  "??_7input_proc_t@@6B@": {
+   "rva": "0x6170",
+   "evidence": "STRONG: only vtable whose constructor calls dlguard_proc_t::dlguard_proc_t; stored in 0x1000"
+  },
+  "??_Gdinput_device_t@@UAEPAXI@Z": {
+   "rva": "0x1130",
+   "evidence": "STRONG: slot 0 of 0x6188"
+  },
+  "??_Ginput_proc_t@@UAEPAXI@Z": {
+   "rva": "0x1020",
+   "evidence": "STRONG: slot 0 of 0x6170"
+  },
+  "??0input_proc_t@@QAE@PAX@Z": {
+   "rva": "0x1000",
+   "evidence": "STRONG: constructor storing vtable 0x6170, called by DLL_register"
+  },
+  "?joy_enum@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z": {
+   "rva": "0x2070",
+   "evidence": "STRONG: callback argument of IDirectInput8::EnumDevices in 0x1ef0"
+  },
+  "?joy_enum_axis@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z": {
+   "rva": "0x2b60",
+   "evidence": "STRONG: callback argument of IDirectInputDevice8::EnumObjects in 0x1ef0"
+  },
+  "_GUID_SysMouse": {
+   "rva": "0x61e8",
+   "evidence": "PROVEN: 16 bytes equal GUID_SysMouse of dinput.h (DX8 SDK)"
+  },
+  "_GUID_SysKeyboard": {
+   "rva": "0x61d8",
+   "evidence": "PROVEN: 16 bytes equal GUID_SysKeyboard of dinput.h (DX8 SDK)"
+  },
+  "_GUID_ConstantForce": {
+   "rva": "0x61c8",
+   "evidence": "PROVEN: 16 bytes equal GUID_ConstantForce of dinput.h (DX8 SDK)"
+  },
+  "_IID_IDirectInput8A": {
+   "rva": "0x6288",
+   "evidence": "PROVEN: 16 bytes equal IID_IDirectInput8A of dinput.h (DX8 SDK)"
+  },
+  "_c_dfDIMouse": {
+   "rva": "0x6484",
+   "evidence": "STRONG: DIDATAFORMAT {24,16,DIDF_RELAXIS,16 bytes,7 objects}, object table in dinput8.lib:dilib1.obj"
+  },
+  "_c_dfDIKeyboard": {
+   "rva": "0x668c",
+   "evidence": "STRONG: DIDATAFORMAT {24,16,DIDF_RELAXIS,256 bytes,256 objects}, object table in dinput8.lib:dilib2.obj"
+  },
+  "_c_dfDIJoystick2": {
+   "rva": "0x6894",
+   "evidence": "STRONG: DIDATAFORMAT {24,16,DIDF_ABSAXIS,272 bytes,164 objects}, object table in dinput8.lib:dilib4.obj"
+  },
+  "?mouse_close@dinput_device_t@@QAEXXZ": {
+   "rva": "0x1240",
+   "evidence": "STRONG: unacquires and releases the device pointer 0x99ec created with GUID_SysMouse"
+  },
+  "?keyboard_close@dinput_device_t@@QAEXXZ": {
+   "rva": "0x15b0",
+   "evidence": "STRONG: unacquires and releases the device pointer 0x99f0 created with GUID_SysKeyboard"
+  },
+  "?joy_close@dinput_device_t@@QAEXXZ": {
+   "rva": "0x2150",
+   "evidence": "STRONG: releases effect and device of every joystick entry"
+  },
+  "?shutdown@dinput_device_t@@UAEXXZ": {
+   "rva": "0x2730",
+   "evidence": "STRONG: slot 3 of vtable 0x6188, hw_device_t slot order"
+  },
+  "?joy_process@dinput_device_t@@QAE_NXZ": {
+   "rva": "0x2290",
+   "evidence": "STRONG: third call of process_input (slot 8); polls the joystick table with GetDeviceData"
+  }
+ },
+ "psm": {
+  "??_7psm_proc_t@@6B@": {
+   "rva": "0x90d8",
+   "evidence": "STRONG: only vtable whose constructor calls dlguard_proc_t::dlguard_proc_t; stored in 0x1020"
+  },
+  "??_Gpsm_proc_t@@UAEPAXI@Z": {
+   "rva": "0x1040",
+   "evidence": "STRONG: slot 0 of 0x90d8"
+  },
+  "??0psm_proc_t@@QAE@PAX@Z": {
+   "rva": "0x1020",
+   "evidence": "STRONG: constructor storing vtable 0x90d8, called by DLL_register"
+  },
+  "?psm_ops@@3Uc_item_ops@@A": {
+   "rva": "0xc1d0",
+   "evidence": "STRONG: first ci_makeup_ops argument in DLL_register, freed first in the guard's system(); shutdown order model, instance"
+  },
+  "?psm_inst_ops@@3Uc_item_ops@@A": {
+   "rva": "0xc1f0",
+   "evidence": "STRONG: second ci_makeup_ops argument in DLL_register"
+  },
+  "?psm_anim_ops@@3Uc_item_ops@@A": {
+   "rva": "0xc0bc",
+   "evidence": "STRONG: third ci_makeup_ops argument in DLL_register"
+  },
+  "?psm_loader@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x8280",
+   "evidence": "STRONG: callback of the first mm_register_loader"
+  },
+  "?psm_anim_loader@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x82f0",
+   "evidence": "STRONG: callback of the second mm_register_loader"
+  },
+  "?psm_dll_lock@@YAXXZ": {
+   "rva": "0x1000",
+   "evidence": "STRONG: guard->lock() tail call, guard pointer set in DLL_register; called by the constructors"
+  },
+  "??0psm_info_t@@QAE@XZ": {
+   "rva": "0x1d30",
+   "evidence": "STRONG: locks the dll and sets refs = 1; called by psm_alloc_info on its allocation"
+  },
+  "__imp__stricmp": {
+   "rva": "0x9008",
+   "evidence": "import table: MSVCRT.dll _stricmp"
+  }
+ },
+ "ds8": {
+  "?parse_wav@ds8_device_t@@QAE_NPAXPAPAUtWAVEFORMATEX@@PAPAXPAH@Z": {
+   "rva": "0x33f0",
+   "evidence": "STRONG: called at 0x232f in 0x2220; member called on this"
+  },
+  "??_7ds8_proc_t@@6B@": {
+   "rva": "0x713c",
+   "evidence": "STRONG: only vtable whose constructor calls dlguard_proc_t::dlguard_proc_t; stored in 0x18e0"
+  },
+  "??_7ds8_device_t@@6B@": {
+   "rva": "0x7150",
+   "evidence": "STRONG: only vtable whose constructor calls snd_device_t::snd_device_t; stored in 0x1930"
+  },
+  "??_Gds8_proc_t@@UAEPAXI@Z": {
+   "rva": "0x1900",
+   "evidence": "STRONG: slot 0 of 0x713c"
+  },
+  "??_Gds8_device_t@@UAEPAXI@Z": {
+   "rva": "0x1a60",
+   "evidence": "STRONG: slot 0 of 0x7150"
+  },
+  "??0ds8_proc_t@@QAE@PAX@Z": {
+   "rva": "0x18e0",
+   "evidence": "STRONG: constructor storing vtable 0x713c, called by DLL_register"
+  },
+  "??0ds8_device_t@@QAE@XZ": {
+   "rva": "0x1930",
+   "evidence": "STRONG: constructor storing vtable 0x7150, called by DLL_register"
+  },
+  "?init@ds8_device_t@@UAE_NXZ": {
+   "rva": "0x1b00",
+   "evidence": "STRONG: slot 2 of 0x7150"
+  },
+  "?ci_mem_load@ds8_device_t@@UAEPAXPAVc_item_t@@@Z": {
+   "rva": "0x2220",
+   "evidence": "STRONG: slot 10 of 0x7150"
+  },
+  "?snd_listener@ds8_device_t@@UAEXABVvec3_t@@ABVmatrix_t@@0@Z": {
+   "rva": "0x2b50",
+   "evidence": "STRONG: slot 19 of 0x7150"
+  },
+  "?dll_finish@ds8_proc_t@@UAEXXZ": {
+   "rva": "0x10d0",
+   "evidence": "STRONG: slot 4 of 0x713c; folded with DLL_shutdown"
+  },
+  "_DirectSoundCreate8@12": {
+   "rva": "0x4280",
+   "evidence": "PROVEN: import thunk dsound.dll ordinal 11, DirectSoundCreate8 in the DX8 dsound.lib"
+  },
+  "?DXGetErrorString8A@@YGPBDJ@Z": {
+   "rva": "0x4286",
+   "evidence": "STRONG: library identification DX8.1 dxerr8.lib DXGetErrorString8"
+  },
+  "?check_distance@ds8_device_t@@QAEXPAUsnd_element_t@@@Z": {
+   "rva": "0x2180",
+   "evidence": "STRONG: compares the squared distance to the listener with +0x3c, called by handler (slot 6) and snd_distances (slot 30)"
+  },
+  "?start_sound@ds8_device_t@@QAEHPAUsnd_element_t@@@Z": {
+   "rva": "0x27c0",
+   "evidence": "STRONG: called by snd_add_sound (slot 15) and check_distance"
+  },
+  "?stop_sound@ds8_device_t@@QAEXPAUsnd_element_t@@@Z": {
+   "rva": "0x2960",
+   "evidence": "STRONG: called by snd_rem_sound (slot 16) and check_distance"
+  },
+  "?fill_stream@ds8_device_t@@QAEXPAUsnd_element_t@@H@Z": {
+   "rva": "0x3c70",
+   "evidence": "STRONG: called by snd_set_stream_position (slot 43) after the seek"
+  },
+  "?restore_sound@ds8_device_t@@QAE_NPAUsnd_element_t@@@Z": {
+   "rva": "0x25e0",
+   "evidence": "STRONG: called after IDirectSoundBuffer::Restore"
+  },
+  "?fill_buffer@ds8_device_t@@QAE_NPAXPAUsnd_element_t@@@Z": {
+   "rva": "0x35e0",
+   "evidence": "STRONG: locks the DirectSound buffer and copies the samples; called by 0x25e0 and 0x3490"
+  },
+  "?load_sound@ds8_device_t@@QAE_NPAUsnd_element_t@@@Z": {
+   "rva": "0x26b0",
+   "evidence": "STRONG: called by start_sound for sounds without the stream flag"
+  },
+  "?open_stream@ds8_device_t@@QAE_NPAUsnd_element_t@@@Z": {
+   "rva": "0x3750",
+   "evidence": "STRONG: called by start_sound for streams"
+  },
+  "?get_ds_volume@ds8_device_t@@QAEHPAUsnd_element_t@@@Z": {
+   "rva": "0x2e90",
+   "evidence": "STRONG: result is the argument of SetVolume in 0x2180 and 0x2ef0"
+  },
+  "?stream_read@@YAIPAXII0@Z": {
+   "rva": "0x2560",
+   "evidence": "STRONG: member 0 of the ov_callbacks table, calls vfs_read"
+  },
+  "?stream_seek@@YAHPAX_JH@Z": {
+   "rva": "0x2590",
+   "evidence": "STRONG: member 1 of the ov_callbacks table, calls vfs_seek"
+  },
+  "?stream_close@@YAHPAX@Z": {
+   "rva": "0x25b0",
+   "evidence": "STRONG: close member of the ov_callbacks table filled by 0x2220 (store at 0x23fd)"
+  },
+  "?stream_tell@@YAJPAX@Z": {
+   "rva": "0x25c0",
+   "evidence": "STRONG: member 3 of the ov_callbacks table"
+  },
+  "??1vptrlist_t@@QAE@XZ": {
+   "rva": "0x2170",
+   "evidence": "STRONG: called by the constructor's EH funclets 0x6e15 and 0x6e20 for the members at +0x44 and +0x58"
+  },
+  "?ds8_volume_table@@3PAHA": {
+   "rva": "0xc938",
+   "evidence": "STRONG: table of 256 DirectSound attenuations (first -10000) read in 0x2e90 with the index volume*255"
+  }
+ },
+ "dx8": {
+  "??_7dx8_vbuffer_t@@6B@": {
+   "rva": "0x71f8",
+   "evidence": "STRONG: vtable stored by the constructor that creates the buffer"
+  },
+  "??_Gdx8_vbuffer_t@@UAEPAXI@Z": {
+   "rva": "0x2600",
+   "evidence": "STRONG: slot 0 of 0x71f8"
+  },
+  "?get_free@dx8_vbuffer_t@@UAEHI@Z": {
+   "rva": "0x26f0",
+   "evidence": "STRONG: slot 1 of 0x71f8"
+  },
+  "?reset@dx8_vbuffer_t@@UAEXXZ": {
+   "rva": "0x26d0",
+   "evidence": "STRONG: slot 2 of 0x71f8"
+  },
+  "?lock@dx8_vbuffer_t@@UAEPAXII@Z": {
+   "rva": "0x2710",
+   "evidence": "STRONG: slot 3 of 0x71f8"
+  },
+  "?unlock@dx8_vbuffer_t@@UAEXXZ": {
+   "rva": "0x2780",
+   "evidence": "STRONG: slot 4 of 0x71f8"
+  },
+  "?hook@dx8_vbuffer_t@@UAEXPAX@Z": {
+   "rva": "0x2690",
+   "evidence": "STRONG: slot 5 of 0x71f8"
+  },
+  "?remove@dx8_vbuffer_t@@UAEXPAX@Z": {
+   "rva": "0x26b0",
+   "evidence": "STRONG: slot 6 of 0x71f8"
+  },
+  "??_7dx8_ibuffer_t@@6B@": {
+   "rva": "0x7214",
+   "evidence": "STRONG: vtable stored by the constructor that creates the buffer"
+  },
+  "??_Gdx8_ibuffer_t@@UAEPAXI@Z": {
+   "rva": "0x2830",
+   "evidence": "STRONG: slot 0 of 0x7214"
+  },
+  "?get_free@dx8_ibuffer_t@@UAEHI@Z": {
+   "rva": "0x26f0",
+   "evidence": "STRONG: slot 1 of 0x7214"
+  },
+  "?reset@dx8_ibuffer_t@@UAEXXZ": {
+   "rva": "0x26d0",
+   "evidence": "STRONG: slot 2 of 0x7214"
+  },
+  "?lock@dx8_ibuffer_t@@UAEPAXII@Z": {
+   "rva": "0x28b0",
+   "evidence": "STRONG: slot 3 of 0x7214"
+  },
+  "?unlock@dx8_ibuffer_t@@UAEXXZ": {
+   "rva": "0x2780",
+   "evidence": "STRONG: slot 4 of 0x7214"
+  },
+  "?hook@dx8_ibuffer_t@@UAEXPAX@Z": {
+   "rva": "0x2690",
+   "evidence": "STRONG: slot 5 of 0x7214"
+  },
+  "?remove@dx8_ibuffer_t@@UAEXPAX@Z": {
+   "rva": "0x26b0",
+   "evidence": "STRONG: slot 6 of 0x7214"
+  },
+  "??_Gdx8_device_t@@UAEPAXI@Z": {
+   "rva": "0x2f30",
+   "evidence": "STRONG: slot 0 of 0x7230"
+  },
+  "?detect@dx8_device_t@@UAE_NXZ": {
+   "rva": "0x3140",
+   "evidence": "STRONG: slot 1 of 0x7230"
+  },
+  "?init@dx8_device_t@@UAE_NXZ": {
+   "rva": "0x2fe0",
+   "evidence": "STRONG: slot 2 of 0x7230"
+  },
+  "?shutdown@dx8_device_t@@UAEXXZ": {
+   "rva": "0x3120",
+   "evidence": "STRONG: slot 3 of 0x7230"
+  },
+  "?suspend@dx8_device_t@@UAEXXZ": {
+   "rva": "0x33e0",
+   "evidence": "STRONG: slot 4 of 0x7230"
+  },
+  "?revive@dx8_device_t@@UAEXXZ": {
+   "rva": "0x33f0",
+   "evidence": "STRONG: slot 5 of 0x7230"
+  },
+  "?renderer_init@dx8_device_t@@UAE_NXZ": {
+   "rva": "0x3460",
+   "evidence": "STRONG: slot 10 of 0x7230"
+  },
+  "?renderer_shutdown@dx8_device_t@@UAEXXZ": {
+   "rva": "0x3470",
+   "evidence": "STRONG: slot 11 of 0x7230"
+  },
+  "?renderer_alloc@dx8_device_t@@UAEPAVr_renderer_t@@XZ": {
+   "rva": "0x3400",
+   "evidence": "STRONG: slot 14 of 0x7230"
+  },
+  "?mode_init@dx8_device_t@@UAE_N_N0@Z": {
+   "rva": "0x3480",
+   "evidence": "STRONG: slot 17 of 0x7230"
+  },
+  "?mode_shutdown@dx8_device_t@@UAEXXZ": {
+   "rva": "0x3900",
+   "evidence": "STRONG: slot 18 of 0x7230"
+  },
+  "?modelview_set@dx8_device_t@@UAEXPBVmatrix_t@@@Z": {
+   "rva": "0x4350",
+   "evidence": "STRONG: slot 24 of 0x7230"
+  },
+  "?modelview_get@dx8_device_t@@UAEXPAVmatrix_t@@@Z": {
+   "rva": "0x6490",
+   "evidence": "STRONG: slot 25 of 0x7230"
+  },
+  "?modelview_identity@dx8_device_t@@UAEXXZ": {
+   "rva": "0x4390",
+   "evidence": "STRONG: slot 26 of 0x7230"
+  },
+  "?viewport@dx8_device_t@@UAEXPAVrect_t@@@Z": {
+   "rva": "0x42c0",
+   "evidence": "STRONG: slot 28 of 0x7230"
+  },
+  "?clear@dx8_device_t@@UAEXKK@Z": {
+   "rva": "0x40e0",
+   "evidence": "STRONG: slot 29 of 0x7230"
+  },
+  "?swap_buffers@dx8_device_t@@UAEXXZ": {
+   "rva": "0x4020",
+   "evidence": "STRONG: slot 31 of 0x7230"
+  },
+  "?get_image@dx8_device_t@@UAEXPAXPAVrect_t@@@Z": {
+   "rva": "0x54c0",
+   "evidence": "STRONG: slot 36 of 0x7230"
+  },
+  "?line@dx8_device_t@@UAEXKABVvec3_t@@0@Z": {
+   "rva": "0x4130",
+   "evidence": "STRONG: slot 37 of 0x7230"
+  },
+  "?line_strip@dx8_device_t@@UAEXKPBVvec3_t@@H@Z": {
+   "rva": "0x4180",
+   "evidence": "STRONG: slot 38 of 0x7230"
+  },
+  "?frustum@dx8_device_t@@UAEXPAVrect_t@@MMM@Z": {
+   "rva": "0x43e0",
+   "evidence": "STRONG: slot 40 of 0x7230"
+  },
+  "?ortho@dx8_device_t@@UAEXPAVrect_t@@MMM@Z": {
+   "rva": "0x4580",
+   "evidence": "STRONG: slot 41 of 0x7230"
+  },
+  "?free_packet@dx8_device_t@@UAEXQAVrpacket_t@@@Z": {
+   "rva": "0x2910",
+   "evidence": "STRONG: slot 42 of 0x7230"
+  },
+  "?update_state@dx8_device_t@@UAEXPAUr_state_t@@I@Z": {
+   "rva": "0x6aa0",
+   "evidence": "STRONG: slot 43 of 0x7230"
+  },
+  "?prune_v@dx8_device_t@@UAEXXZ": {
+   "rva": "0x5750",
+   "evidence": "STRONG: slot 44 of 0x7230"
+  },
+  "?recache_v@dx8_device_t@@UAEXI@Z": {
+   "rva": "0x5790",
+   "evidence": "STRONG: slot 45 of 0x7230"
+  },
+  "?recache_i@dx8_device_t@@UAEXXZ": {
+   "rva": "0x5c20",
+   "evidence": "STRONG: slot 46 of 0x7230"
+  },
+  "?hw_pass_context@dx8_device_t@@UAEXI@Z": {
+   "rva": "0x5650",
+   "evidence": "STRONG: slot 49 of 0x7230"
+  },
+  "?hw_load@dx8_device_t@@UAEXPAVc_item_t@@@Z": {
+   "rva": "0x4aa0",
+   "evidence": "STRONG: slot 50 of 0x7230"
+  },
+  "?hw_free@dx8_device_t@@UAEXPAVc_item_t@@@Z": {
+   "rva": "0x50a0",
+   "evidence": "STRONG: slot 51 of 0x7230"
+  },
+  "?hw_shd_load@dx8_device_t@@UAEXPAVc_item_t@@@Z": {
+   "rva": "0x55e0",
+   "evidence": "STRONG: slot 52 of 0x7230"
+  },
+  "?hw_shd_free@dx8_device_t@@UAEXPAVc_item_t@@@Z": {
+   "rva": "0x55f0",
+   "evidence": "STRONG: slot 53 of 0x7230"
+  },
+  "?begin_frame@dx8_device_t@@UAEXXZ": {
+   "rva": "0x3ea0",
+   "evidence": "STRONG: slot 54 of 0x7230"
+  },
+  "?end_frame@dx8_device_t@@UAEXXZ": {
+   "rva": "0x3ff0",
+   "evidence": "STRONG: slot 55 of 0x7230"
+  },
+  "?hw_flush@dx8_device_t@@UAEXXZ": {
+   "rva": "0x5100",
+   "evidence": "STRONG: slot 56 of 0x7230"
+  },
+  "??_7dx8_proc_t@@6B@": {
+   "rva": "0x71c8",
+   "evidence": "STRONG: vtable stored by 0x1e00, the only caller of dlguard_proc_t::dlguard_proc_t"
+  },
+  "??_7dx8_device_t@@6B@": {
+   "rva": "0x7230",
+   "evidence": "STRONG: vtable stored by 0x2ce0, the only caller of r_device_t::r_device_t"
+  },
+  "??_7dx8_renderer_t@@6B@": {
+   "rva": "0x7314",
+   "evidence": "STRONG: vtable stored by renderer_alloc 0x3400"
+  },
+  "??_Gdx8_proc_t@@UAEPAXI@Z": {
+   "rva": "0x1e20",
+   "evidence": "STRONG: slot 0 of 0x71c8"
+  },
+  "?dll_finish@dx8_proc_t@@UAEXXZ": {
+   "rva": "0x1e50",
+   "evidence": "STRONG: slot 4 of 0x71c8"
+  },
+  "??0dx8_proc_t@@QAE@PAX@Z": {
+   "rva": "0x1e00",
+   "evidence": "STRONG: called by DLL_register 0x1000, stores vtable 0x71c8"
+  },
+  "??1dx8_proc_t@@UAE@XZ": {
+   "rva": "0x1e40",
+   "evidence": "STRONG: called by ??_G 0x1e20"
+  },
+  "??_Gdx8_renderer_t@@UAEPAXI@Z": {
+   "rva": "0x3430",
+   "evidence": "STRONG: slot 0 of 0x7314"
+  },
+  "??1dx8_renderer_t@@UAE@XZ": {
+   "rva": "0x3450",
+   "evidence": "STRONG: called by ??_G 0x3430"
+  },
+  "??0dx8_device_t@@QAE@XZ": {
+   "rva": "0x2ce0",
+   "evidence": "STRONG: called by DLL_register 0x1000, stores vtable 0x7230"
+  },
+  "??1dx8_device_t@@UAE@XZ": {
+   "rva": "0x2f50",
+   "evidence": "STRONG: called by ??_G 0x2f30"
+  },
+  "?dx8_set_wireframe@@YA_NPAUcvar_def_t@@PBD@Z": {
+   "rva": "0x1e80",
+   "evidence": "STRONG: callback field of the variable dx8_wireframe"
+  },
+  "?dx8_set_gamma@@YA_NPAUcvar_def_t@@PBD@Z": {
+   "rva": "0x1eb0",
+   "evidence": "STRONG: callback field of the variable dx8_gamma"
+  },
+  "??0dx8_vbuffer_t@@QAE@PAVdx8_device_t@@PAUIDirect3DDevice8@@@Z": {
+   "rva": "0x2570",
+   "evidence": "STRONG: called by 0x2980, calls CreateVertexBuffer"
+  },
+  "??1dx8_vbuffer_t@@UAE@XZ": {
+   "rva": "0x2630",
+   "evidence": "STRONG: called by ??_G 0x2600"
+  },
+  "??0dx8_ibuffer_t@@QAE@PAVdx8_device_t@@PAUIDirect3DDevice8@@@Z": {
+   "rva": "0x27a0",
+   "evidence": "STRONG: called by 0x2980, calls CreateIndexBuffer"
+  },
+  "??1dx8_ibuffer_t@@UAE@XZ": {
+   "rva": "0x2850",
+   "evidence": "STRONG: called by ??_G 0x2830"
+  },
+  "?create_buffers@dx8_device_t@@QAEXXZ": {
+   "rva": "0x2980",
+   "evidence": "STRONG: creates the four buffer lists, called by the mode start 0x39c0"
+  },
+  "?destroy_buffers@dx8_device_t@@QAEXXZ": {
+   "rva": "0x2b80",
+   "evidence": "STRONG: called by the mode release 0x3e60"
+  },
+  "?alloc_range@dx8_device_t@@QAEPAUdx8_range_t@@XZ": {
+   "rva": "0x3d90",
+   "evidence": "STRONG: appends to range_list, called by recache_v 0x5790"
+  },
+  "?free_range@dx8_device_t@@QAEXPAUdx8_range_t@@@Z": {
+   "rva": "0x3db0",
+   "evidence": "STRONG: called by free_packet 0x2910"
+  },
+  "?alloc_cache@dx8_device_t@@QAEPAUdx8_cache_t@@XZ": {
+   "rva": "0x3e00",
+   "evidence": "STRONG: appends to cache_list, called by recache_v 0x5790"
+  },
+  "?free_cache@dx8_device_t@@QAEXPAUdx8_cache_t@@@Z": {
+   "rva": "0x3e40",
+   "evidence": "STRONG: called by free_packet 0x2910"
+  },
+  "?release_mode@dx8_device_t@@QAEXXZ": {
+   "rva": "0x3e60",
+   "evidence": "STRONG: called by mode_shutdown 0x3900"
+  },
+  "?check_format@dx8_device_t@@QAE_NIW4_D3DFORMAT@@0@Z": {
+   "rva": "0x4660",
+   "evidence": "STRONG: only function that calls CheckDeviceFormat"
+  },
+  "?get_format_masks@dx8_device_t@@QAEXW4_D3DFORMAT@@PAI111PAH@Z": {
+   "rva": "0x4940",
+   "evidence": "STRONG: called by get_image 0x54c0"
+  },
+  "?set_mag_filter@dx8_device_t@@QAEXHW4p_st@@@Z": {
+   "rva": "0x5450",
+   "evidence": "STRONG: sets D3DTSS_MAGFILTER, called next to 0x5310"
+  },
+  "?alloc_decl@dx8_device_t@@QAEPAUdx8_decl_t@@HPBK@Z": {
+   "rva": "0x5d20",
+   "evidence": "STRONG: only caller of CreateVertexShader"
+  },
+  "?free_decl@dx8_device_t@@QAEXPAUdx8_decl_t@@@Z": {
+   "rva": "0x5db0",
+   "evidence": "STRONG: called by hw_shd_free 0x55f0, calls DeleteVertexShader"
+  },
+  "?update_render_state@dx8_device_t@@QAEXPAUr_state_t@@@Z": {
+   "rva": "0x5e00",
+   "evidence": "STRONG: called by update_state 0x6aa0 for bit 0"
+  },
+  "?update_lights@dx8_device_t@@QAEXPAUr_state_t@@@Z": {
+   "rva": "0x64c0",
+   "evidence": "STRONG: called by update_state 0x6aa0 for bit 3"
+  },
+  "?fill_v@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x1f90",
+   "evidence": "STRONG: entry 0 of the table 0xad4c used by recache_v"
+  },
+  "?fill_vt@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x2120",
+   "evidence": "STRONG: entry 1 of the table 0xad4c"
+  },
+  "?fill_vt2@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x2310",
+   "evidence": "STRONG: entry 2 of the table 0xad4c"
+  },
+  "?fill_vdt@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x21f0",
+   "evidence": "STRONG: entry 4 of the table 0xad4c"
+  },
+  "?fill_vdt2@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x2410",
+   "evidence": "STRONG: entry 5 of the table 0xad4c"
+  },
+  "?fill_vn@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x1fd0",
+   "evidence": "STRONG: entry 6 of the table 0xad4c"
+  },
+  "?fill_vnt@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x2170",
+   "evidence": "STRONG: entry 7 of the table 0xad4c"
+  },
+  "?fill_vnt2@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x2380",
+   "evidence": "STRONG: entry 8 of the table 0xad4c"
+  },
+  "?fill_vnd@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x2090",
+   "evidence": "STRONG: entry 9 of the table 0xad4c"
+  },
+  "?fill_vndt@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x2270",
+   "evidence": "STRONG: entry 10 of the table 0xad4c"
+  },
+  "?fill_vndt2@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x24b0",
+   "evidence": "STRONG: entry 11 of the table 0xad4c"
+  },
+  "_blend_modes": {
+   "rva": "0xacd0",
+   "evidence": "STRONG: D3DBLEND values of the p_st constants from P_ZERO (1), read as table - 4 at 0x671e and 0x6751"
+  },
+  "?start_mode@dx8_device_t@@QAEXXZ": {
+   "rva": "0x39c0",
+   "evidence": "STRONG: called by begin_frame 0x3ea0 after the reset, sets all render states"
+  },
+  "?update_s_state@dx8_device_t@@QAEXPAUr_state_t@@@Z": {
+   "rva": "0x64a0",
+   "evidence": "STRONG: called by update_state 0x6aa0 for bit 1"
+  }
+ },
+ "gl": {
+  "??_Ggl_device_t@@UAEPAXI@Z": {
+   "rva": "0x2170",
+   "evidence": "STRONG: slot 0 of 0x81f8"
+  },
+  "?detect@gl_device_t@@UAE_NXZ": {
+   "rva": "0x2380",
+   "evidence": "STRONG: slot 1 of 0x81f8"
+  },
+  "?init@gl_device_t@@UAE_NXZ": {
+   "rva": "0x21a0",
+   "evidence": "STRONG: slot 2 of 0x81f8"
+  },
+  "?shutdown@gl_device_t@@UAEXXZ": {
+   "rva": "0x2350",
+   "evidence": "STRONG: slot 3 of 0x81f8"
+  },
+  "?suspend@gl_device_t@@UAEXXZ": {
+   "rva": "0x2450",
+   "evidence": "STRONG: slot 4 of 0x81f8"
+  },
+  "?revive@gl_device_t@@UAEXXZ": {
+   "rva": "0x2460",
+   "evidence": "STRONG: slot 5 of 0x81f8"
+  },
+  "?renderer_init@gl_device_t@@UAE_NXZ": {
+   "rva": "0x24d0",
+   "evidence": "STRONG: slot 10 of 0x81f8"
+  },
+  "?renderer_shutdown@gl_device_t@@UAEXXZ": {
+   "rva": "0x24e0",
+   "evidence": "STRONG: slot 11 of 0x81f8"
+  },
+  "?renderer_alloc@gl_device_t@@UAEPAVr_renderer_t@@XZ": {
+   "rva": "0x2470",
+   "evidence": "STRONG: slot 14 of 0x81f8"
+  },
+  "?mode_init@gl_device_t@@UAE_N_N0@Z": {
+   "rva": "0x2610",
+   "evidence": "STRONG: slot 17 of 0x81f8"
+  },
+  "?mode_shutdown@gl_device_t@@UAEXXZ": {
+   "rva": "0x24f0",
+   "evidence": "STRONG: slot 18 of 0x81f8"
+  },
+  "?modelview_set@gl_device_t@@UAEXPBVmatrix_t@@@Z": {
+   "rva": "0x3c80",
+   "evidence": "STRONG: slot 24 of 0x81f8"
+  },
+  "?modelview_get@gl_device_t@@UAEXPAVmatrix_t@@@Z": {
+   "rva": "0x3d00",
+   "evidence": "STRONG: slot 25 of 0x81f8"
+  },
+  "?modelview_identity@gl_device_t@@UAEXXZ": {
+   "rva": "0x3ce0",
+   "evidence": "STRONG: slot 26 of 0x81f8"
+  },
+  "?viewport@gl_device_t@@UAEXPAVrect_t@@@Z": {
+   "rva": "0x3d10",
+   "evidence": "STRONG: slot 28 of 0x81f8"
+  },
+  "?clear@gl_device_t@@UAEXKK@Z": {
+   "rva": "0x3040",
+   "evidence": "STRONG: slot 29 of 0x81f8"
+  },
+  "?swap_buffers@gl_device_t@@UAEXXZ": {
+   "rva": "0x2fd0",
+   "evidence": "STRONG: slot 31 of 0x81f8"
+  },
+  "?get_image@gl_device_t@@UAEXPAXPAVrect_t@@@Z": {
+   "rva": "0x32b0",
+   "evidence": "STRONG: slot 36 of 0x81f8"
+  },
+  "?line@gl_device_t@@UAEXKABVvec3_t@@0@Z": {
+   "rva": "0x3d60",
+   "evidence": "STRONG: slot 37 of 0x81f8"
+  },
+  "?line_strip@gl_device_t@@UAEXKPBVvec3_t@@H@Z": {
+   "rva": "0x3db0",
+   "evidence": "STRONG: slot 38 of 0x81f8"
+  },
+  "?frustum@gl_device_t@@UAEXPAVrect_t@@MMM@Z": {
+   "rva": "0x3120",
+   "evidence": "STRONG: slot 40 of 0x81f8"
+  },
+  "?ortho@gl_device_t@@UAEXPAVrect_t@@MMM@Z": {
+   "rva": "0x3240",
+   "evidence": "STRONG: slot 41 of 0x81f8"
+  },
+  "?update_state@gl_device_t@@UAEXPAUr_state_t@@I@Z": {
+   "rva": "0x50d0",
+   "evidence": "STRONG: slot 43 of 0x81f8"
+  },
+  "?prune_v@gl_device_t@@UAEXXZ": {
+   "rva": "0x4010",
+   "evidence": "STRONG: slot 44 of 0x81f8"
+  },
+  "?recache_v@gl_device_t@@UAEXI@Z": {
+   "rva": "0x3e30",
+   "evidence": "STRONG: slot 45 of 0x81f8"
+  },
+  "?recache_i@gl_device_t@@UAEXXZ": {
+   "rva": "0x4010",
+   "evidence": "STRONG: slot 46 of 0x81f8"
+  },
+  "?hw_pass_context@gl_device_t@@UAEXI@Z": {
+   "rva": "0x3d00",
+   "evidence": "STRONG: slot 49 of 0x81f8"
+  },
+  "?hw_load@gl_device_t@@UAEXPAVc_item_t@@@Z": {
+   "rva": "0x3320",
+   "evidence": "STRONG: slot 50 of 0x81f8"
+  },
+  "?hw_free@gl_device_t@@UAEXPAVc_item_t@@@Z": {
+   "rva": "0x3ab0",
+   "evidence": "STRONG: slot 51 of 0x81f8"
+  },
+  "?begin_frame@gl_device_t@@UAEXXZ": {
+   "rva": "0x4010",
+   "evidence": "STRONG: slot 54 of 0x81f8"
+  },
+  "?end_frame@gl_device_t@@UAEXXZ": {
+   "rva": "0x4010",
+   "evidence": "STRONG: slot 55 of 0x81f8"
+  },
+  "?hw_flush@gl_device_t@@UAEXXZ": {
+   "rva": "0x3b40",
+   "evidence": "STRONG: slot 56 of 0x81f8"
+  },
+  "?unk_57@gl_device_t@@UAEXHHHH@Z": {
+   "rva": "0x5110",
+   "evidence": "STRONG: slot 57 of 0x81f8"
+  },
+  "?unk_58@gl_device_t@@UAEXH@Z": {
+   "rva": "0x5130",
+   "evidence": "STRONG: slot 58 of 0x81f8"
+  },
+  "?unk_59@gl_device_t@@UAEXH@Z": {
+   "rva": "0x5130",
+   "evidence": "STRONG: slot 59 of 0x81f8"
+  },
+  "?unk_60@gl_device_t@@UAEXHH@Z": {
+   "rva": "0x5120",
+   "evidence": "STRONG: slot 60 of 0x81f8"
+  },
+  "?unk_61@gl_device_t@@UAEXH@Z": {
+   "rva": "0x5130",
+   "evidence": "STRONG: slot 61 of 0x81f8"
+  },
+  "?unk_62@gl_device_t@@UAEXH@Z": {
+   "rva": "0x5130",
+   "evidence": "STRONG: slot 62 of 0x81f8"
+  },
+  "?unk_63@gl_device_t@@UAEXH@Z": {
+   "rva": "0x5130",
+   "evidence": "STRONG: slot 63 of 0x81f8"
+  },
+  "??_7gl_proc_t@@6B@": {
+   "rva": "0x81c8",
+   "evidence": "STRONG: vtable stored by 0x1df0, the only caller of dlguard_proc_t::dlguard_proc_t"
+  },
+  "??_7gl_device_t@@6B@": {
+   "rva": "0x81f8",
+   "evidence": "STRONG: vtable stored by 0x1fd0, the only caller of r_device_t::r_device_t"
+  },
+  "??_7gl_renderer_t@@6B@": {
+   "rva": "0x8310",
+   "evidence": "STRONG: vtable stored by renderer_alloc 0x2470"
+  },
+  "??_Ggl_proc_t@@UAEPAXI@Z": {
+   "rva": "0x1e10",
+   "evidence": "STRONG: slot 0 of 0x81c8"
+  },
+  "?dll_finish@gl_proc_t@@UAEXXZ": {
+   "rva": "0x1e40",
+   "evidence": "STRONG: slot 4 of 0x81c8"
+  },
+  "??0gl_proc_t@@QAE@PAX@Z": {
+   "rva": "0x1df0",
+   "evidence": "STRONG: called by DLL_register 0x1000, stores vtable 0x81c8"
+  },
+  "??1gl_proc_t@@UAE@XZ": {
+   "rva": "0x1e30",
+   "evidence": "STRONG: called by ??_G 0x1e10"
+  },
+  "??_Ggl_renderer_t@@UAEPAXI@Z": {
+   "rva": "0x24a0",
+   "evidence": "STRONG: slot 0 of 0x8310"
+  },
+  "??1gl_renderer_t@@UAE@XZ": {
+   "rva": "0x24c0",
+   "evidence": "STRONG: called by ??_G 0x24a0"
+  },
+  "??0gl_device_t@@QAE@XZ": {
+   "rva": "0x1fd0",
+   "evidence": "STRONG: called by DLL_register 0x1000, stores vtable 0x81f8"
+  },
+  "??1gl_device_t@@UAE@XZ": {
+   "rva": "0x2190",
+   "evidence": "STRONG: called by ??_G 0x2170"
+  },
+  "?gl_set_wireframe@@YA_NPAUcvar_def_t@@PBD@Z": {
+   "rva": "0x1e70",
+   "evidence": "STRONG: callback field of the variable gl_wireframe"
+  },
+  "?gl_set_gamma@@YA_NPAUcvar_def_t@@PBD@Z": {
+   "rva": "0x1ea0",
+   "evidence": "STRONG: callback field of the variable gl_gamma"
+  },
+  "?gl_set_sync@@YA_NPAUcvar_def_t@@PBD@Z": {
+   "rva": "0x1fa0",
+   "evidence": "STRONG: callback field of the variable gl_sync"
+  },
+  "?get_value@cvar_def_t@@QAEPBDXZ": {
+   "rva": "0x5140",
+   "evidence": "STRONG: called by swap_buffers 0x2fd0 with the alias of gl_sync"
+  },
+  "?gl_free@@YA_NXZ": {
+   "rva": "0x6eb0",
+   "evidence": "STRONG: called by DLL_shutdown 0x10e0, frees the library of gl_read"
+  },
+  "?set_client_unit@gl_device_t@@QAEXI@Z": {
+   "rva": "0x4020",
+   "evidence": "STRONG: writes current.s_state.client_unit, called by 0x49a0"
+  },
+  "?set_unit@gl_device_t@@QAEXI@Z": {
+   "rva": "0x4050",
+   "evidence": "STRONG: writes current.s_state.unit, called by hw_free 0x3ab0"
+  },
+  "?lock_arrays@gl_device_t@@QAEXH@Z": {
+   "rva": "0x4080",
+   "evidence": "STRONG: called by hw_flush 0x3b40, calls glLockArraysEXT"
+  },
+  "?unlock_arrays@gl_device_t@@QAEXXZ": {
+   "rva": "0x40d0",
+   "evidence": "STRONG: called by mode_shutdown 0x24f0, calls glUnlockArraysEXT"
+  },
+  "?update_client_state@gl_device_t@@QAEXPAUr_state_t@@@Z": {
+   "rva": "0x49a0",
+   "evidence": "STRONG: called by update_state 0x50d0 for bit 1"
+  },
+  "?update_render_state@gl_device_t@@QAEXPAUr_state_t@@@Z": {
+   "rva": "0x40f0",
+   "evidence": "STRONG: called by update_state 0x50d0 for bit 0"
+  },
+  "?update_lights@gl_device_t@@QAEXPAUr_state_t@@@Z": {
+   "rva": "0x4c30",
+   "evidence": "STRONG: called by update_state 0x50d0 for bit 3"
+  },
+  "?unk_64@gl_device_t@@UAEXHH@Z": {
+   "rva": "0x5120",
+   "evidence": "STRONG: slot 64 of 0x81f8"
+  },
+  "?unk_65@gl_device_t@@UAEXHHHH@Z": {
+   "rva": "0x5110",
+   "evidence": "STRONG: slot 65 of 0x81f8"
+  },
+  "?unk_66@gl_device_t@@UAEXH@Z": {
+   "rva": "0x5130",
+   "evidence": "STRONG: slot 66 of 0x81f8"
+  },
+  "?unk_67@gl_device_t@@UAEXHH@Z": {
+   "rva": "0x5120",
+   "evidence": "STRONG: slot 67 of 0x81f8"
+  },
+  "?unk_68@gl_device_t@@UAEXH@Z": {
+   "rva": "0x5130",
+   "evidence": "STRONG: slot 68 of 0x81f8"
+  },
+  "?unk_69@gl_device_t@@UAEXHH@Z": {
+   "rva": "0x5120",
+   "evidence": "STRONG: slot 69 of 0x81f8"
+  }
+ },
+ "loaders": {
+  "?ld_bmp_ops@@3Uc_item_ops@@A": {
+   "rva": "0x9010",
+   "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x1590"
+  },
+  "?ld_bmp_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x1000",
+   "evidence": "STRONG: load field of the table 0x9010"
+  },
+  "?ld_bmp_init@@YAXXZ": {
+   "rva": "0x1590",
+   "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x9010"
+  },
+  "?ld_bmp_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x15c0",
+   "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"
+  },
+  "?ld_def_ops@@3Uc_item_ops@@A": {
+   "rva": "0x908c",
+   "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x1720"
+  },
+  "?ld_def_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x1640",
+   "evidence": "STRONG: load field of the table 0x908c"
+  },
+  "?ld_def_free@@YAXPAVc_item_t@@@Z": {
+   "rva": "0x16e0",
+   "evidence": "STRONG: free field of the table 0x908c"
+  },
+  "?ld_def_init@@YAXXZ": {
+   "rva": "0x1720",
+   "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x908c"
+  },
+  "?ld_def_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x1730",
+   "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"
+  },
+  "?ld_font_ops@@3Uc_item_ops@@A": {
+   "rva": "0x90d8",
+   "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x1ec0"
+  },
+  "?ld_font_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x17b0",
+   "evidence": "STRONG: load field of the table 0x90d8"
+  },
+  "?ld_font_free@@YAXPAVc_item_t@@@Z": {
+   "rva": "0x1e60",
+   "evidence": "STRONG: free field of the table 0x90d8"
+  },
+  "?ld_font_init@@YAXXZ": {
+   "rva": "0x1ec0",
+   "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x90d8"
+  },
+  "?ld_font_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x1ed0",
+   "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"
+  },
+  "?ld_jpg_ops@@3Uc_item_ops@@A": {
+   "rva": "0x9194",
+   "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x21a0"
+  },
+  "?ld_jpg_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x1f50",
+   "evidence": "STRONG: load field of the table 0x9194"
+  },
+  "?ld_jpg_init@@YAXXZ": {
+   "rva": "0x21a0",
+   "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x9194"
+  },
+  "?ld_jpg_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x21e0",
+   "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"
+  },
+  "?ld_pcx_ops@@3Uc_item_ops@@A": {
+   "rva": "0x9260",
+   "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x2530"
+  },
+  "?ld_pcx_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x2260",
+   "evidence": "STRONG: load field of the table 0x9260"
+  },
+  "?ld_pcx_init@@YAXXZ": {
+   "rva": "0x2530",
+   "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x9260"
+  },
+  "?ld_pcx_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x2560",
+   "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"
+  },
+  "?ld_png_ops@@3Uc_item_ops@@A": {
+   "rva": "0x92a0",
+   "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x2810"
+  },
+  "?ld_png_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x25e0",
+   "evidence": "STRONG: load field of the table 0x92a0"
+  },
+  "?ld_png_init@@YAXXZ": {
+   "rva": "0x2810",
+   "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x92a0"
+  },
+  "?ld_png_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x2840",
+   "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"
+  },
+  "?ld_script_ops@@3Uc_item_ops@@A": {
+   "rva": "0x932c",
+   "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x2ae0"
+  },
+  "?ld_script_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x28c0",
+   "evidence": "STRONG: load field of the table 0x932c"
+  },
+  "?ld_script_init@@YAXXZ": {
+   "rva": "0x2ae0",
+   "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x932c"
+  },
+  "?ld_script_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x2af0",
+   "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"
+  },
+  "?ld_shd_ops@@3Uc_item_ops@@A": {
+   "rva": "0x93cc",
+   "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x2da0"
+  },
+  "?ld_shd_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x2b80",
+   "evidence": "STRONG: load field of the table 0x93cc"
+  },
+  "?ld_shd_free@@YAXPAVc_item_t@@@Z": {
+   "rva": "0x2c70",
+   "evidence": "STRONG: free field of the table 0x93cc"
+  },
+  "?ld_shd_move@@YAXPAVc_item_t@@PAX@Z": {
+   "rva": "0x2cf0",
+   "evidence": "STRONG: move field of the table 0x93cc"
+  },
+  "?ld_shd_init@@YAXXZ": {
+   "rva": "0x2da0",
+   "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x93cc"
+  },
+  "?ld_shd_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x2dd0",
+   "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"
+  },
+  "?ld_tga_ops@@3Uc_item_ops@@A": {
+   "rva": "0x942c",
+   "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x3030"
+  },
+  "?ld_tga_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x2e50",
+   "evidence": "STRONG: load field of the table 0x942c"
+  },
+  "?ld_tga_init@@YAXXZ": {
+   "rva": "0x3030",
+   "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x942c"
+  },
+  "?ld_tga_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x3060",
+   "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"
+  },
+  "?ld_vtx_ops@@3Uc_item_ops@@A": {
+   "rva": "0x9498",
+   "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x3340"
+  },
+  "?ld_vtx_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x30e0",
+   "evidence": "STRONG: load field of the table 0x9498"
+  },
+  "?ld_vtx_init@@YAXXZ": {
+   "rva": "0x3340",
+   "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0x9498"
+  },
+  "?ld_vtx_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x3370",
+   "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"
+  },
+  "?ld_plain_ops@@3Uc_item_ops@@A": {
+   "rva": "0xa50c",
+   "evidence": "STRONG: operation table passed to ci_makeup_ops in 0x46f0"
+  },
+  "?ld_plain_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x4520",
+   "evidence": "STRONG: load field of the table 0xa50c"
+  },
+  "?ld_plain_init@@YAXXZ": {
+   "rva": "0x46f0",
+   "evidence": "STRONG: called by DLL_register 0x35f0 with the table 0xa50c"
+  },
+  "?ld_plain_register@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
+   "rva": "0x46c0",
+   "evidence": "STRONG: passed to mm_register_loader in DLL_register 0x35f0"
+  },
+  "?ld_destroy@@YAXPAVc_item_t@@@Z": {
+   "rva": "0x3410",
+   "evidence": "STRONG: destroy field of the table 0x9010 and the ten others"
+  },
+  "?loaders_lock@@YAXXZ": {
+   "rva": "0x33f0",
+   "evidence": "STRONG: called by 0x15c0 after creating an item, calls vprocess_t::lock"
+  },
+  "?loaders_unlock@@YAXXZ": {
+   "rva": "0x3400",
+   "evidence": "STRONG: called by 0x3410, calls vprocess_t::unlock"
+  },
+  "?ld_jpg_shutdown@@YAXXZ": {
+   "rva": "0x21d0",
+   "evidence": "STRONG: called by 0x3420, jumps to jpeg_free"
+  },
+  "??_7loaders_proc_t@@6B@": {
+   "rva": "0x8110",
+   "evidence": "STRONG: vtable stored by DLL_register 0x35f0 after dlguard_proc_t::dlguard_proc_t"
+  },
+  "??_Gloaders_proc_t@@UAEPAXI@Z": {
+   "rva": "0x3870",
+   "evidence": "STRONG: slot 0 of 0x8110"
+  },
+  "?system@loaders_proc_t@@UAEXXZ": {
+   "rva": "0x3460",
+   "evidence": "STRONG: slot 2 of 0x8110"
+  },
+  "?dll_finish@loaders_proc_t@@UAEXXZ": {
+   "rva": "0x3420",
+   "evidence": "STRONG: slot 4 of 0x8110"
+  },
+  "?ld_font_char_code@@YAHPBD@Z": {
+   "rva": "0x1ba0",
+   "evidence": "STRONG: called by 0x17b0 and 0x1c00"
+  },
+  "?ld_font_read_kern@@YAXPBDPAUfont_t@@@Z": {
+   "rva": "0x1c00",
+   "evidence": "STRONG: called by 0x17b0 for \"kern\""
+  },
+  "?ld_font_read_glyph@@YAXPBDPAUglyph_t@@@Z": {
+   "rva": "0x1d30",
+   "evidence": "STRONG: called by 0x17b0 for other lines"
+  },
+  "?ld_font_auto_index@@YAXHHPAUglyph_t@@@Z": {
+   "rva": "0x1dd0",
+   "evidence": "STRONG: called by 0x17b0 for \"autoindex\""
+  },
+  "?ld_bmp_unpack_rle@@YAXPAEIIPBE@Z": {
+   "rva": "0x1470",
+   "evidence": "STRONG: called by 0x1000 for compression 1"
+  },
+  "?ld_bmp_unpack@@YAXPAEIIPBE@Z": {
+   "rva": "0x1540",
+   "evidence": "STRONG: called by 0x1000 for compression 0"
+  },
+  "?shd_parse@@YA_NPAVc_item_t@@PBDHPBD1@Z": {
+   "rva": "0x6cb0",
+   "evidence": "STRONG: called by 0x2b80"
+  },
+  "?shd_parse@@YA_NPAVc_item_t@@PBDH1@Z": {
+   "rva": "0x6cb0",
+   "evidence": "STRONG: called by 0x2b80"
+  },
+  "__imp__stricmp": {
+   "rva": "0x8008",
+   "evidence": "import table: MSVCRT.dll _stricmp"
+  },
+  "__imp__strnicmp": {
+   "rva": "0x800c",
+   "evidence": "import table: MSVCRT.dll _strnicmp"
+  }
+ },
+ "pmd": {
+  "__imp__stricmp": {
+   "rva": "0x6008",
+   "evidence": "import table: MSVCRT.dll _stricmp"
+  }
+ }
 }

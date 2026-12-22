@@ -132,17 +132,17 @@ void *ld_font_load(c_item_t *item)
 		arg.separate(line, ':', -1, true, false);
 		if (arg.argc <= 1)
 			continue;
-		if (!_strnicmp(arg.argv[0], "image", 5))
+		if (!strnicmp(arg.argv[0], "image", 5))
 			font->shaders[font->shader_count++] = mm_precache(arg.argv[1]);
-		if (!_strnicmp(arg.argv[0], "width", 5))
+		if (!strnicmp(arg.argv[0], "width", 5))
 			font->width = v_atof(arg.argv[1]);
-		if (!_strnicmp(arg.argv[0], "height", 6))
+		if (!strnicmp(arg.argv[0], "height", 6))
 			font->height = v_atof(arg.argv[1]);
-		if (!_strnicmp(arg.argv[0], "defkern", 7))
+		if (!strnicmp(arg.argv[0], "defkern", 7))
 			font->default_kern = v_atoi(arg.argv[1]);
-		if (!_strnicmp(arg.argv[0], "kern", 4))
+		if (!strnicmp(arg.argv[0], "kern", 4))
 			ld_font_read_kern(line, font);
-		else if (!_strnicmp(arg.argv[0], "autoindex", 9)) {
+		else if (!strnicmp(arg.argv[0], "autoindex", 9)) {
 			arg.separate(arg.argv[1], ',', -1, true, false);
 			int size[2];
 			size[0] = v_atoi(arg.argv[0]);

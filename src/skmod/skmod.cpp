@@ -72,7 +72,7 @@ static float base_axes[9] = {
 static vptrlist_t *skmod_models[256];
 static char part_name[256];
 static granny_context_t granny;
-static vec3_t base_origin;
+static float base_origin[3];  // no vec3_t: skmod.dll has no dynamic initialisation
 static void *pool_solid;
 static void *pool_translucent;
 static void *pool_semitranslucent;
@@ -172,7 +172,7 @@ static r_packet_driver_t skmod_driver = {
 	skmod_bound, 0, 0, 0, 0, 0, skmod_v_count, skmod_i_count, skmod_fetch, skmod_flush
 };
 
-static unsigned char skmod_hash(const char *name)
+unsigned char skmod_hash(const char *name)
 {
 	unsigned char hash = 0;
 	for (const char *p = name; *p; p++) {
@@ -184,7 +184,7 @@ static unsigned char skmod_hash(const char *name)
 	return hash;
 }
 
-static int __stdcall skmod_file_open(void *user, const char *name, void **file)
+int __stdcall skmod_file_open(void *user, const char *name, void **file)
 {
 	if (file == 0)
 		return 5;
@@ -192,19 +192,19 @@ static int __stdcall skmod_file_open(void *user, const char *name, void **file)
 	return *file ? 0 : 9;
 }
 
-static int __stdcall skmod_file_close(void *user, void *file)
+int __stdcall skmod_file_close(void *user, void *file)
 {
 	vfs_close(file);
 	return 0;
 }
 
-static int __stdcall skmod_file_seek(void *user, void *file, int position)
+int __stdcall skmod_file_seek(void *user, void *file, int position)
 {
 	vfs_seek(file, position, 0);
 	return 0;
 }
 
-static int __stdcall skmod_file_read(void *user, void *file, unsigned int size, void *buffer)
+int __stdcall skmod_file_read(void *user, void *file, unsigned int size, void *buffer)
 {
 	vfs_read(file, buffer, size);
 	return 0;
@@ -219,7 +219,7 @@ static bool skmod_open_model(granny_context_t context, const char *name, skmod_m
 		*missing = true;
 	}
 	open_level = 0;
-	GrannyTransformModel(model->model, &base_origin, base_axes);
+	GrannyTransformModel(model->model, base_origin, base_axes);
 	return true;
 }
 
@@ -310,7 +310,7 @@ SKMOD_API bool skmod_base_transform(const matrix_t *m)
 	vec3_t origin;
 	origin.set(0.0f, 0.0f, 0.0f);
 	mult_point_matrix(&origin, &origin, m, 1, sizeof(vec3_t), sizeof(vec3_t));
-	base_origin = origin;
+	*(vec3_t *)base_origin = origin;
 	base_axes[0] = m->data[0];
 	base_axes[1] = m->data[1];
 	base_axes[2] = m->data[2];
@@ -612,7 +612,7 @@ SKMOD_API skmod_anim_t *skmod_load_animation(const char *name)
 	unsigned char hash = skmod_hash(name);
 	for (node = skmod_anims->get_first(); node; node = skmod_anims->get_next(node)) {
 		anim = (skmod_anim_t *)vptrlist_t::get_ptr(node);
-		if (anim && anim->hash == hash && _stricmp(anim->name, name) == 0)
+		if (anim && anim->hash == hash && stricmp(anim->name, name) == 0)
 			goto found;
 	}
 	if (name && *name) {
@@ -629,7 +629,7 @@ SKMOD_API skmod_anim_t *skmod_load_animation(const char *name)
 				error("<skmod> granny error - %s, file %s", text, name);
 				return 0;
 			}
-			GrannyTransformAnimation(anim->anim, &base_origin, base_axes);
+			GrannyTransformAnimation(anim->anim, base_origin, base_axes);
 found:
 			result = anim;
 			result->refs++;
@@ -1137,7 +1137,7 @@ SKMOD_API int skmod_get_part_index(c_item_t *item, const char *name)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	for (int i = 0; i < inst->part_count; i++) {
-		if (_stricmp(inst->part_names[i], name) == 0) {
+		if (stricmp(inst->part_names[i], name) == 0) {
 			ci_unfix(item);
 			return i;
 		}
@@ -1163,7 +1163,7 @@ SKMOD_API void skmod_set_part_visible_by_name(c_item_t *item, const char *name, 
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	for (int i = 0; i < inst->part_count; i++) {
-		if (_stricmp(inst->part_names[i], name) == 0) {
+		if (stricmp(inst->part_names[i], name) == 0) {
 			if (inst->visible[i] != visible) {
 				inst->visible[i] = visible;
 				if (visible)
@@ -1180,7 +1180,7 @@ SKMOD_API bool skmod_get_part_visible_by_name(c_item_t *item, const char *name)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	for (int i = 0; i < inst->part_count; i++) {
-		if (_stricmp(inst->part_names[i], name) == 0) {
+		if (stricmp(inst->part_names[i], name) == 0) {
 			ci_unfix(item);
 			return inst->visible[i];
 		}
@@ -1193,7 +1193,7 @@ SKMOD_API void skmod_set_shader_by_part_name(c_item_t *item, const char *shader,
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	for (int i = 0; i < inst->part_count; i++) {
-		if (_stricmp(inst->part_names[i], name) == 0)
+		if (stricmp(inst->part_names[i], name) == 0)
 			skmod_set_shader_by_name(item, shader, i);
 	}
 	ci_unfix(item);

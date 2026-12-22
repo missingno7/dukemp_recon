@@ -1,8 +1,9 @@
 // Interface table: pointers to functions of the host executable. File and function name: pmd.dll debug information.
 // Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
 #include <windows.h>
+#include "p3/if_message.h"
 
-extern "C" { int (*message_history_count)(void); }
+extern "C" { int (*message_history_count)(); }
 extern "C" { char *(*message_history)(int); }
 extern "C" { void (*verbose)(const char *, ...); }
 extern "C" { void (*message)(const char *, ...); }
@@ -15,11 +16,11 @@ extern "C" { void (*error_proc)(const char *); }
 extern "C" { void (*v_assert_fail)(const char *, const char *, unsigned int, const char *); }
 extern "C" { void (*strace)(const char *, ...); }
 extern "C" { const char *(*v_strerror)(int); }
-extern "C" { int *(*v_errno_addr)(void); }
+extern "C" { int *(*v_errno_addr)(); }
 
 void messages_if_init(void *handle)
 {
-	message_history_count = (int (*)(void))GetProcAddress((HMODULE)handle, "message_history_count");
+	message_history_count = (int (*)())GetProcAddress((HMODULE)handle, "message_history_count");
 	message_history = (char *(*)(int))GetProcAddress((HMODULE)handle, "message_history");
 	verbose = (void (*)(const char *, ...))GetProcAddress((HMODULE)handle, "verbose");
 	message = (void (*)(const char *, ...))GetProcAddress((HMODULE)handle, "message");
@@ -32,5 +33,5 @@ void messages_if_init(void *handle)
 	v_assert_fail = (void (*)(const char *, const char *, unsigned int, const char *))GetProcAddress((HMODULE)handle, "v_assert_fail");
 	strace = (void (*)(const char *, ...))GetProcAddress((HMODULE)handle, "strace");
 	v_strerror = (const char *(*)(int))GetProcAddress((HMODULE)handle, "v_strerror");
-	v_errno_addr = (int *(*)(void))GetProcAddress((HMODULE)handle, "v_errno_addr");
+	v_errno_addr = (int *(*)())GetProcAddress((HMODULE)handle, "v_errno_addr");
 }

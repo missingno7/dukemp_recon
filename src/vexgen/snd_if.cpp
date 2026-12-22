@@ -1,6 +1,7 @@
 // Interface table: pointers to functions of the host executable. File and function name: ours.
 // Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
 #include <windows.h>
+#include "p3/if_snd.h"
 
 extern "C" { void (*snd_new)(); }
 extern "C" { void (*snd_new_i)(); }
@@ -22,7 +23,7 @@ extern "C" { void (*snd_eplaying)(); }
 extern "C" { void (*snd_dplaying)(); }
 extern "C" { void (*snd_rate)(); }
 extern "C" { void (*snd_occlusion)(); }
-extern "C" { void (*snd_obstruction)(); }
+extern "C" { void (*snd_obstruction)(void *, float); }
 extern "C" { void (*snd_room_type)(); }
 extern "C" { void (*snd_get_msnd_mgr)(); }
 extern "C" { void (*snd_listener)(); }
@@ -72,7 +73,7 @@ void snd_if_init(void *handle)
 	snd_dplaying = (void (*)())GetProcAddress((HMODULE)handle, "snd_dplaying");
 	snd_rate = (void (*)())GetProcAddress((HMODULE)handle, "snd_rate");
 	snd_occlusion = (void (*)())GetProcAddress((HMODULE)handle, "snd_occlusion");
-	snd_obstruction = (void (*)())GetProcAddress((HMODULE)handle, "snd_obstruction");
+	snd_obstruction = (void (*)(void *, float))GetProcAddress((HMODULE)handle, "snd_obstruction");
 	snd_room_type = (void (*)())GetProcAddress((HMODULE)handle, "snd_room_type");
 	snd_get_msnd_mgr = (void (*)())GetProcAddress((HMODULE)handle, "snd_get_msnd_mgr");
 	snd_listener = (void (*)())GetProcAddress((HMODULE)handle, "snd_listener");

@@ -1,13 +1,10 @@
+#include "plugins/basedefs.h"
 #include "pmd/pmd_model.h"
 #include "p3/p3_system.h"
 #include "p3/if_mm.h"
 #include "p3/p3_asm.h"
 #include <math.h>
 #include <string.h>
-
-// global operators of the engine heap: basedefs.h of the original
-inline void *operator new(unsigned int size) { return mem_sys_alloc(size); }
-inline void operator delete(void *addr) { mem_sys_free(addr); }
 
 model_inst_t::model_inst_t(void)
 {
@@ -491,7 +488,7 @@ const char *model_inst_t::pmd_get_user_tag(const char *tag_name)
 	const char *ptr = model_data->user_tags;
 
 	while (len > 0) {
-		if (!_stricmp(tag_name, ptr))
+		if (!stricmp(tag_name, ptr))
 			return ptr + strlen(ptr) + 1;
 		int n = strlen(ptr) + 1;
 		ptr += n;

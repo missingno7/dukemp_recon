@@ -3,6 +3,7 @@
 #include "p3/p3_process.h"
 #include "heap.h"
 #include "p3/if_sys.h"
+#include "p3/if_tmr.h"
 
 typedef unsigned __int64 (__cdecl *tmr_read_t)();
 
