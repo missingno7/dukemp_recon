@@ -39,7 +39,7 @@ PROVEN: the spelling matched strictly and the listed alternative, compiled at th
 
 ## When a small inline function is called instead of expanded (lane VECTOR)
 
-PROVEN: read in C2.DLL 13.00.9044, traced in the running compiler, then used to predict matches (0xc2c40, 0xfc6a0). `build/workers/VECTOR/inl.py FILE.cpp -f NAME` prints the decisions.
+PROVEN: read in C2.DLL 13.00.9044, traced in the running compiler, then used to predict matches (0xc2c40, 0xfc6a0). `python -I tools/inl.py FILE.cpp -f NAME` prints the decisions.
 
 - The front end gives every function a size S. A function starts with the budget `max(1000, 2 * S)`. Its inline call sites are visited in source order; `n` is the number of sites left, the current one included.
 - `__forceinline`: expanded. `S(callee) <= remaining budget`: expanded. Otherwise `S(callee) <= 40`: expanded. Otherwise: called. Sites deeper than 8 levels, or a total above 35000, are called too.
@@ -51,7 +51,7 @@ Sizes: `vec3_t()` 20, `dp` 22, `[]` 31, `normalize()` 28, `cross_product` 37, `m
 
 ## Stack slots (lane VECTOR)
 
-PROVEN in C2.DLL for the order, STRONG for the use counts. `build/workers/VECTOR/slots.py FILE.cpp -f NAME` prints the table.
+PROVEN in C2.DLL for the order, STRONG for the use counts. `python -I tools/slots.py FILE.cpp -f NAME` prints the table.
 
 - Slots are made in the order size ascending, then uses descending, then first use; a variable joins the newest slot it does not overlap. Slot 0 is nearest to esp.
 - If the locals take more than 128 bytes, the slots are sorted again by `1000 * uses / size`, descending. The sort is not stable.

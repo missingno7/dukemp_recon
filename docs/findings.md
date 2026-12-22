@@ -33,14 +33,18 @@ library and not a target.
 |---|---|---|---|
 | Set aside before the pilot, 26-579 bytes, only machine code allowed | 35 | 16 same code | 32 same code |
 | The same functions with all project knowledge | 35 | 24 same code | 34 strict |
-| Random sample of unmatched functions, 314-2,061 bytes, all project knowledge | 16 | 1 same code | 12 strict, 77 % of the bytes |
+| Random sample of unmatched functions, 314-2,061 bytes, all project knowledge | 16 | 1 same code | 12 strict, 77 % of the bytes; 13 after the compiler rules were known |
+| Random sample of vector-heavy functions, 152-534 bytes, with the compiler rules | 11 | 0 | 9 with equal bytes; 8 accepted |
 
 "Same code" means equal bytes apart from relocated addresses. Limits of these tests:
 - The two arms were run by separate workers of the same kind, once each. The difference between 32 and 34 is within chance; the difference in first attempts (16 to 24) is the useful signal.
 - 16 functions give a wide range for the large ones: about 50-90 % (95 %).
 - The sample is almost all duke_base. No function over 2,100 bytes was tried. 13 functions of more than 3,000 bytes (61.8 KB) remain, the largest with 6,936 bytes.
 
-**What fails.** Vector mathematics: the order of float operations, which small helper is expanded and which is called (the compiler's inline budget), and stack slots. Straight-line code of 1,500 to 2,000 bytes
+**The compiler rules.** When the compiler expands or calls an inline function, and how it orders stack slots, is known exactly now ([idioms.md](idioms.md)). `tools/inl.py` and `tools/slots.py` show its decisions.
+144 game functions contain calls that this rule explains. One of the eleven needed a statement without visible effect whose content is a guess, so it is not accepted.
+
+**What fails.** Vector mathematics, mainly the order of float operations; the rules for it are only partly known. Straight-line code of 1,500 to 2,000 bytes
 matched in 4 to 13 compiles, so size alone is not the obstacle. **What helps most:** correct member types and structure layouts, then finished sibling functions, then `p3builder.exe` for the engine.
 
 ## Is a near-complete match realistic?
@@ -63,11 +67,12 @@ It runs translated original machine code of the European **CD** version, not of 
 - Useful: to find out what a function does (record inputs and outputs while the game runs), to test names and meanings, and to compare our C++ with the original on many inputs where code does not match yet.
 - Not useful as proof of a match. A strict match already implies equal behaviour of the function; agreement in tests does not imply a match.
 - Function addresses differ between the versions. `db/correspond_*__cd_p101.json` maps them.
-- Replacing a single original DLL by a rebuilt one in a separate installation is feasible once a module links completely. `client.dll` is the first candidate. Not tried.
+- Replacing a single original DLL by a rebuilt one in a separate installation is feasible once a module links completely. `client.dll` is the first candidate: all its functions match, and the linked file differs only in addresses and header fields. Not tried.
 
 ## Open
 
 - Private names of the game code (above).
 - A preview, beta or press build of the PC game would help most. None is known to be freely available. ModDB refused automated access and was not inspected.
-- The place of `operator delete` in each object and the missing fourth file of `client.dll`: [linking.md](linking.md).
-- 0xc81c0 and four functions of the large sample are near misses.
+- The two source files of `client.dll` that leave almost no trace: [linking.md](linking.md). The place of `operator delete` is explained (automatic precompiled headers).
+- dx8, input and ds8 were linked with libraries of the DirectX 8.1 SDK. We have those of 8.0.
+- Near misses: 0xc81c0, 0x35120, 0x7b730, 0x8cca0 (10 bytes differ), 0x96070, 0xb8700, 0x3f190.

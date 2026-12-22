@@ -6,11 +6,11 @@ Remaining after the pilot: about 4,140 functions with 1.18 MB of code, plus abou
 
 1. **Types first (2-3 lanes).** Correct layouts and member types of the classes with the most unfinished code: `class_12b838` (base of all monsters), `class_12bbc0`, `actor_player_e`, `game_module_t`,
    `actor_model_e`, particle and sound helpers. In the test, wrong member types cost more attempts than anything else. Give members real names here, when their use is clear.
-2. **Vector rules (1 lane).** Find what decides inlining and float order, on the near misses `0x35120`, `0xc2c40`, `0x7b730`, `0x8cca0`, `lerp_vertices`, `pmd_alloc`. Every rule found applies to hundreds of functions. Result: `idioms.md` and better inline helpers.
+2. **Float order (1 lane).** The rules for inlining and stack slots are found. What decides the order of float operations is not, on the near misses `0x35120`, `0xb8700`, `0x8cca0`, `lerp_vertices`, `pmd_alloc`. About 1,000 unmatched functions contain several float operations.
 3. **Game code by class family (6-8 lanes).** One lane owns a family completely, header included: monsters, player, weapons and projectiles, effects and particles, movers and triggers, camera and tracks, user interface, bosses.
    Order inside a family: base class, then the classes that share most code.
 4. **Engine (2-3 lanes).** prism3d (memory, processes, spawn, renderer front end, console), then the rest of p3shared, with `p3builder.exe` and the 18 Wheels of Steel build as witnesses. Drivers and loaders alongside.
-5. **Whole modules.** As soon as all functions of a module are there: link it, compare the file, settle file structure and unused data. Small modules first.
+5. **Whole modules.** Get the DirectX 8.1 libraries first (dx8, input and ds8 need them). As soon as all functions of a module are there: link it, compare the file, settle file structure and unused data. Small modules first.
 6. **Names and reading.** Replace placeholders with names whose evidence is written down. Independent review of a sample of every lane's source.
 
 ## Rules that proved themselves
