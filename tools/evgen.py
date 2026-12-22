@@ -185,5 +185,5 @@ def main(a):
 
 
 if __name__ == '__main__':
-    if any(x.startswith('-') for x in sys.argv[1:]): raise SystemExit(__doc__)
+    if any(x.startswith('-') and x != '--stats' for x in sys.argv[1:]): raise SystemExit(__doc__)
     main(sys.argv[1:])
