@@ -180,7 +180,7 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
                 if names[n_][0] != tgt: bad.append(f'+{off:#x} {y.name}: target {tgt:#x} != {names[n_][0]:#x}'); continue
                 if 0 < add < 0x80000000:                                            # name + offset must stay inside the named object (its end address is allowed)
                     k = bisect.bisect_right(named(f.module), tgt); k = named(f.module)[k] if k < len(named(f.module)) else 1 << 32
-                    if k < tgt + add or k == tgt + add and code and memory(f, off): bad.append(f'+{off:#x} {y.name}+{add:#x}: reaches the known symbol at {k:#x}'); continue
+                    if k < tgt + add and not (code and tgt + add - k < 16 and compared(f, off)) or k == tgt + add and code and memory(f, off): bad.append(f'+{off:#x} {y.name}+{add:#x}: reaches the known symbol at {k:#x}'); continue
             elif into.setdefault(n_, tgt) != tgt: bad.append(f'+{off:#x} {y.name}: two addresses'); continue
             q = o_.sections[y.section - 1] if y.section > 0 else None
             if q is None and y.section == 0 and y.value and any(m.read(tgt, y.value)): bad.append(f'+{off:#x} {y.name}: the original has contents at {tgt:#x}')
@@ -224,6 +224,11 @@ def literals(data):
 def memory(f, off):
     """does the field at off belong to a memory operand (an access) and not to an immediate (an address)?"""
     return any(i.address + e.disp_offset == off and e.disp_size == 4 for i, e in operands(bytes(f.data)) if i.address <= off < i.address + i.size)
+
+
+def compared(f, off):
+    """is the field at off the immediate of a cmp? (end bound of a loop whose pointer is biased by a member offset: never dereferenced)"""
+    return any(i.mnemonic == 'cmp' and i.address + e.imm_offset == off and e.imm_size == 4 for i, e in operands(bytes(f.data)) if i.address <= off < i.address + i.size)
 
 
 def compare(f, names):

@@ -1,0 +1,7 @@
+{"units": [
+{"module": "pmd", "src": "src/pmd/model_inst.cpp", "flags": ["-GX"]},
+{"module": "pmd", "src": "src/pmd/normgen.cpp", "flags": ["-GX"]},
+{"module": "pmd", "src": "src/pmd/pmd_dll.cpp", "flags": ["-GX"]},
+{"module": "pmd", "src": "src/pmd/pmd_drv.cpp", "flags": ["-GX"]},
+{"module": "pmd", "src": "src/pmd/pmd_loader.cpp", "flags": ["-GX"]}
+]}

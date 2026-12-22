@@ -72,3 +72,13 @@ titles); GitLab project search (no hits); SourceForge `prismsdk` (PMDTools1.5.zi
 tool, not downloaded; wiki covers later SII editing); duke4.net thread 3503 (no SDK was released; GRN tools, launcher,
 SCS editor tutorial); web search. Not reached: ModDB downloads (HTTP 403), Codeberg search (refused), TCRF
 development page (served decoy text containing instructions; ignored).
+
+## iPhone version (checked 2026-12-22, headers only)
+
+| Build | State | Finding |
+|---|---|---|
+| iOS 1.0.14, arm64, package SHA-256 `840c7278...6d811c`, supplied by the user | analyzed and absent (headers only) | Symbol table has 476 entries: 1 defined external, 396 imports from system libraries, the rest are not functions of the game with names. No debug segment. The hypothesis that the iOS program keeps C++ names is **NEGATIVE for this build**. |
+| iOS 1.0.11, ARMv7 | not obtained | Still open, now less likely |
+
+The 1.0.14 package is a cracked copy (a cracker's tag in the package, App Store encryption removed), so by the rule in `AGENTS.md` its code and strings were not analyzed.
+It was built by a different compiler for another processor, so it could never have been a matching reference.
