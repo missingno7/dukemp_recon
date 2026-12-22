@@ -3,6 +3,7 @@
 #define GAME_UI_HDL_OPTIONS_CONTROLS_E_H
 #include "game/gen/ui_handler_default_e.h"
 
+class ui_view_e;
 class ui_hdl_options_controls_e : public ui_handler_default_e {	// size 0x6290
 public:
 	char unk_1d4[24736];
@@ -16,8 +17,8 @@ public:
 	ui_hdl_options_controls_e();
 	virtual ~ui_hdl_options_controls_e();
 	virtual void handler();
-	virtual bool vf_64(int a1, int a2, int a3, int a4);
-	virtual bool vf_65(int a1, int a2, int a3, int a4);
+	virtual bool vf_64(int id, int message, void *a3, void *a4);
+	virtual bool vf_65(ui_view_e *view, int message, void *a3, void *a4);
 	virtual void vf_70();
 	void sub_a62f0();
 	void sub_a6890(int a1);

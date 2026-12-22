@@ -3,16 +3,17 @@
 #define GAME_UI_HANDLER_E_H
 #include "game/game.h"
 
+class ui_view_e;
 class ui_handler_e : public entity_t {	// size 0xe8
 public:
-	int field_e4;	// 0xe4
+	ui_window_e *window;	// 0xe4: name ours
 	ui_handler_e();
 	virtual const char *get_classname() { return "ui_handler"; }
 	virtual void handler();
 	virtual void sig_system();
 	virtual void init();
-	virtual bool vf_64(int a1, int a2, int a3, int a4);	// slot 64
-	virtual bool vf_65(int a1, int a2, int a3, int a4);	// slot 65
+	virtual bool vf_64(int id, int message, void *a3, void *a4);	// slot 64
+	virtual bool vf_65(ui_view_e *view, int message, void *a3, void *a4);	// slot 65
 	virtual int vf_66(int a1);	// slot 66
 	virtual int vf_67(int a1);	// slot 67
 	virtual void vf_68();	// slot 68

@@ -30,10 +30,10 @@ bool ui_button_e::vf_84()
 	return field_254;
 }
 
-bool ui_button_e::vf_80(int a1, int a2, int a3, int a4)
+bool ui_button_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
 {
-	if (a2 == 1 && !field_258) {
+	if (message == 1 && !field_258) {
 		vf_85(0);
 	}
-	return ui_view_e::vf_80(a1, a2, a3, a4);
+	return ui_view_e::vf_80(view, message, a3, a4);
 }

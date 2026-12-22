@@ -82,7 +82,7 @@ bool area_ladder_e::sub_9a360(actor_player_e *player, bool *below_top)
 bool area_ladder_e::sub_9a460(actor_player_e *player, int)
 {
 	bool below_top = false;
-	if ((float)player->server->loc_time - field_afc > 0.3f) {
+	if ((float)player->server->loc_time - field_afc > (double)0.3f) {
 		bool above = sub_9a360(player, &below_top);
 		vec3_t pos;
 		pos = player->get_world_pos() + vec3_t(0.0f, player->mass.dimensions[1], 0.0f);

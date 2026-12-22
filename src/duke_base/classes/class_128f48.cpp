@@ -333,32 +333,6 @@ bool class_128f48::vf_158(const vec3_t &a1)
 	return true;
 }
 
-void class_128f48::vf_186()
-{
-	for (int angle = 30; angle > -15; angle -= 15) {
-		vec3_t direction;
-		ypr_2_cartes(&direction, mass.c_rotation);
-		direction = direction.rotate_delta(vec3_t((float)angle, 0.0f, 0.0f));
-		actor_proj_glopp_e *glopp = (actor_proj_glopp_e *)srv_spawn_entity(server, classname_actor_proj_glopp, 0);
-		if (glopp) {
-			glopp->mass.r_position = get_world_pos();
-			cartes_2_ypr(&glopp->mass.c_rotation, direction);
-			glopp->field_c38 = 500.0f;
-			glopp->field_c3c = 500.0f;
-			glopp->field_c34 = 0.0f;
-			glopp->init();
-			glopp->damage = damage_ranged;
-			if (charged)
-				glopp->damage *= 2.0f;
-			glopp->sub_39000(this, 10.0f, true, false);
-		}
-	}
-	if (attack_sound) {
-		snd_position(attack_sound, mass.r_position);
-		snd_play(attack_sound);
-	}
-}
-
 void class_128f48::vf_192(bool a1, bool a2, int a3, int a4)
 {
 	charge = 0.0f;
@@ -384,22 +358,6 @@ void class_128f48::vf_199(int a1)
 	class_12b838::vf_199(a1);
 	if (charged) {
 		anim_speed += anim_speed;
-	}
-}
-
-void class_128f48::vf_201(int a1)
-{
-	if (a1 != 8) {
-		class_12b838::vf_201(a1);
-		if (a1 == 27)
-			state = 3;
-	} else {
-		visited = false;
-		visiting = false;
-		if (charge == 0.0f)
-			sub_20630();
-		charge += 100.0f;
-		charged = true;
 	}
 }
 

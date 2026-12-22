@@ -66,6 +66,14 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/collision_history.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/crc.cpp",
    "profile": "dll",
    "flags": [
@@ -234,6 +242,14 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/font.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/force_e.cpp",
    "profile": "dll",
    "flags": [
@@ -290,6 +306,14 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/light.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/logic_e.cpp",
    "profile": "dll",
    "flags": [
@@ -315,6 +339,14 @@
   {
    "module": "p3shared",
    "src": "src/p3shared/mbio.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/object_force.cpp",
    "profile": "dll",
    "flags": [
     "-GX"

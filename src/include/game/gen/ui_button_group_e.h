@@ -3,6 +3,7 @@
 #define GAME_UI_BUTTON_GROUP_E_H
 #include "game/gen/ui_group_e.h"
 
+class ui_view_e;
 class ui_button_group_e : public ui_group_e {	// size 0x214
 public:
 	dstring_t text;	// 0x1e8
@@ -16,7 +17,7 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void vf_70();
-	virtual bool vf_80(int a1, int a2, int a3, int a4);
+	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);
 	virtual void vf_83(bool a1);
 	entity_base_t *sub_114230(int a1);
 	entity_base_t *sub_114270();

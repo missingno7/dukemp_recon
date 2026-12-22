@@ -375,6 +375,14 @@
   "?update@r_device_t@@IAEXXZ": {
    "rva": "0x1f3b0",
    "evidence": "codeview name; the only other private function without parameters, called by render_bucket at 0x1f0e5 when the packet changes"
+  },
+  "?alloc_buffers@font_data_t@@QAEXXZ": {
+   "rva": "0x100d0",
+   "evidence": "name ours; called by the exported constructor ??0font_data_t at 0x1007c, allocates the quad buffers"
+  },
+  "?free_buffers@font_data_t@@QAEXXZ": {
+   "rva": "0x10110",
+   "evidence": "name ours; called by the exported destructor ??1font_data_t at 0x10094, frees the quad buffers"
   }
  }
 }

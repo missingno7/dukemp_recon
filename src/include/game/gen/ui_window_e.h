@@ -33,7 +33,7 @@ public:
 	virtual void vf_73(float a1, float a2, bool a3);
 	virtual bool vf_77(int a1);
 	virtual void vf_78(int a1);
-	virtual bool vf_80(int a1, int a2, int a3, int a4);
+	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);
 	virtual int vf_81(int a1);
 	virtual int vf_82(int a1);
 	virtual void vf_88(float a1, float a2);	// slot 88
@@ -44,6 +44,7 @@ public:
 	void sub_115c10(ui_window_e *a1);
 	void sub_1160b0(int a1);
 	void sub_1161e0(int a1);
+	void set_focus(ui_view_e *view);	// 0x1163b0, name ours
 	static evalue_def_t evd_wclass;
 	static evalue_def_t *last_evalue_def() { return &evd_wclass; }
 };

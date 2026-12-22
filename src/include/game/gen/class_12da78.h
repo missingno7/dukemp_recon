@@ -28,6 +28,7 @@ public:
 	void sub_398b0(int a1, int a2);
 	int sub_39920();
 	void sub_39000(entity_t *entity, float time, bool a3, bool a4);
+	void sub_39980(entity_t *a1);
 	void sub_39bd0(class_12a088 *a1);
 	void sub_44420();
 };

@@ -10,7 +10,7 @@ public:
 	virtual ~ui_hdl_credits_e();
 	virtual const char *get_classname() { return "ui_hdl_credits"; }
 	virtual void handler();
-	virtual bool vf_64(int a1, int a2, int a3, int a4);
+	virtual bool vf_64(int id, int message, void *a3, void *a4);
 	virtual void vf_68();
 	virtual void vf_69();
 	virtual void vf_70();

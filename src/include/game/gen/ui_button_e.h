@@ -3,6 +3,7 @@
 #define GAME_UI_BUTTON_E_H
 #include "game/gen/ui_view_e.h"
 
+class ui_view_e;
 class ui_button_e : public ui_view_e {	// size 0x308
 public:
 	dstring_t n_pml;	// 0x1e4
@@ -34,7 +35,7 @@ public:
 	virtual void vf_70();
 	virtual bool vf_72(const char *a1);
 	virtual void vf_78(int a1);
-	virtual bool vf_80(int a1, int a2, int a3, int a4);
+	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);
 	virtual void vf_83(bool a1);
 	virtual bool vf_84();	// slot 84
 	virtual void vf_85(int a1);	// slot 85

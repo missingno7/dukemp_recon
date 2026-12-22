@@ -3,6 +3,7 @@
 #define GAME_UI_HDL_PART_END_E_H
 #include "game/gen/ui_handler_default_e.h"
 
+class ui_view_e;
 class ui_hdl_part_end_e : public ui_handler_default_e {	// size 0x3b0
 public:
 	int field_1d4;	// 0x1d4
@@ -18,7 +19,7 @@ public:
 	ui_hdl_part_end_e();
 	virtual ~ui_hdl_part_end_e();
 	virtual void handler();
-	virtual bool vf_65(int a1, int a2, int a3, int a4);
+	virtual bool vf_65(ui_view_e *view, int message, void *a3, void *a4);
 	virtual void vf_68();
 	virtual void vf_69();
 	virtual void vf_70();

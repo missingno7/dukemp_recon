@@ -7,12 +7,15 @@ class ui_group_e : public ui_view_e {	// size 0x1e8
 public:
 	bool clip;	// 0x1e4
 	ui_group_e();
+	ui_view_e *get_prev_child(ui_view_e *child);	// 0x114210, name ours
+	ui_view_e *get_next_child(ui_view_e *child);	// 0x114230, name ours
+	ui_view_e *get_last_child();	// 0x114250, name ours
 	virtual evalue_def_t *get_evalue_root() { return &evd_clip; }
 	virtual const char *get_classname() { return "ui_group"; }
 	virtual void handler();
 	virtual void vf_70();
 	virtual bool vf_72(const char *a1);
-	virtual int vf_74(int a1);
+	virtual ui_view_e *vf_74(int a1);
 	virtual void vf_75(int a1);
 	virtual void vf_78(int a1);
 	virtual void vf_83(bool a1);

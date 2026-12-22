@@ -3,6 +3,7 @@
 #define GAME_UI_VIEW_E_H
 #include "game/game.h"
 
+class ui_window_e;
 class ui_view_e : public entity_t {	// size 0x1e4
 public:
 	rect_t csystem;	// 0xe4
@@ -15,7 +16,7 @@ public:
 	unsigned char coords_flags;	// 0x19a
 	unsigned char area_flags;	// 0x19b
 	unsigned char tab_flags;	// 0x19c
-	int field_1a0;	// 0x1a0
+	ui_window_e *window;	// 0x1a0: name ours
 	int id;	// 0x1a4
 	int field_1a8;	// 0x1a8
 	bool field_1ac;	// 0x1ac
@@ -53,18 +54,20 @@ public:
 	virtual void vf_71();	// slot 71
 	virtual bool vf_72(const char *a1);	// slot 72
 	virtual void vf_73(float a1, float a2, bool a3);	// slot 73
-	virtual int vf_74(int a1);	// slot 74
+	virtual ui_view_e *vf_74(int a1);	// slot 74: the child with this id
 	virtual void vf_75(int a1);	// slot 75
 	virtual void vf_76();	// slot 76
 	virtual bool vf_77(int a1);	// slot 77
 	virtual void vf_78(int a1);	// slot 78
 	virtual void vf_79(int a1);	// slot 79
-	virtual bool vf_80(int a1, int a2, int a3, int a4);	// slot 80
+	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);	// slot 80
 	virtual int vf_81(int a1);	// slot 81
 	virtual int vf_82(int a1);	// slot 82
 	virtual void vf_83(bool a1);	// slot 83
+	bool is_visible() const { return field_1e2; }	// 0x114ea0, name ours
 	bool sub_114eb0();
 	int sub_115170();
+	int set_id(int new_id);	// 0x115180, returns the old one, name ours
 	void sub_1151a0();
 	bool sub_115670(int a1);
 	bool sub_1156e0(int a1);

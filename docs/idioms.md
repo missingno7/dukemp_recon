@@ -135,3 +135,12 @@ The compiler is not deterministic: the same source and flags gave two results fo
 | `dec` counter against pointer compare | `for (i = 0, p = t; i < N; i++, p++)` against indexing |
 | usage message first or last | `if (argc < 2) { ...; return; }` against `if (argc >= 2) ... else` |
 | destructor called from `??_G` | defined out of line in the .cpp; an implicit one is expanded there |
+| `movzx eax, al` / `xor eax, eax` on the ways out of a bool function | `return cond() ? f() : 0;`; with `: false` only `al` is set (r_device.cpp) |
+| `test ah, 1; je` against `test ah, 5; jp` | `!(q >= c)` against `q < c` |
+| two equal `x / y; ret` blocks not merged | `return (float)(x / y);` keeps the block separate from an equal one (light.cpp 0x14320) |
+| several cases jump into the argument copies of the last one | the merge happens only with an explicit label (`goto copy_arg;`), 0x1f860; it is not made from equal text |
+| `min` without `jb` over a second register | `unsigned int i = round_int(a); unsigned int ia = __min(i, 255);` (0x1f860) |
+| address of a static object stored as an immediate, then loaded again for `rep movsd` | the object is a member of a static struct, not a variable of its own (0x1f3b0, bitmap and its pixel buffer) |
+| `vec3_t(x, y, z)` called out of line | last constructor beyond the inline budget; folded with `vec3_t::set` at 0x15490 |
+| `sub eax, 2; jne` for one value | `switch` with one case; `if` gives `cmp` |
+| `lea` of a member before or after the computation | pointer local first gives the early `lea`; the member written directly the late one (r_ops.cpp) |

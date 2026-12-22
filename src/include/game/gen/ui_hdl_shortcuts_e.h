@@ -7,7 +7,7 @@ class ui_hdl_shortcuts_e : public ui_handler_default_e {	// size 0x1d4
 public:
 	ui_hdl_shortcuts_e();
 	virtual ~ui_hdl_shortcuts_e();
-	virtual bool vf_64(int a1, int a2, int a3, int a4);
+	virtual bool vf_64(int id, int message, void *a3, void *a4);
 	virtual void vf_68();
 };
 

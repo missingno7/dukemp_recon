@@ -154,7 +154,7 @@ def closure(top, read, direct):
 def cached_build(units):
     import cc, match; from coff import Obj; C, D, H = {}, {}, {}; top = str(ROOT.resolve()); store = LANES / '_cache'; store.mkdir(parents=True, exist_ok=True); pin = text(ROOT / 'config/toolchain.json') + text(ROOT / 'tools/cc.py')
     def read(p):
-        if p not in C: C[p] = Path(p).read_bytes(); H[p] = os.path.relpath(p, top).encode() + b'\0' + hashlib.sha256(C[p]).digest()
+        if p not in C: b = Path(p).read_bytes(); H[p] = os.path.relpath(p, top).encode() + b'\0' + hashlib.sha256(b).digest(); C[p] = b   # C last: other threads test it
         return C[p]
     def one(u):
         s = (ROOT / u['src']).resolve(); fl = match.PROFILES[u.get('profile', 'dll')] + u.get('flags', []); h = hashlib.sha256(pin + repr(fl).encode() + u['src'].encode())

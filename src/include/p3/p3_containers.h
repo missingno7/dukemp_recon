@@ -252,8 +252,48 @@ public:
     P3_API void set(const char *, unsigned int);
 };
 
-class font_data_t {  // layout unknown; class key unknown
+class font_data_t {  // size 0x2874; layout and names from the exported methods (ours)
 public:
+    enum { FONT_QUADS = 650, FONT_VERTS = FONT_QUADS * 6 };
+    struct kern_t {
+        char c;
+        signed char kern;
+    };
+    struct glyph_t {  // size 0x20
+        rect_t uv;  // 0x0
+        int width;  // 0x10
+        int height;  // 0x14
+        kern_t *kern_first;  // 0x18
+        kern_t *kern_last;  // 0x1c
+        glyph_t()
+        {
+            uv.l = 0.0f;
+            uv.r = 0.0f;
+            uv.t = 0.0f;
+            uv.b = 0.0f;
+            width = 0;
+            height = 0;
+            kern_first = NULL;
+            kern_last = NULL;
+        }
+    };
+    float texel_x;  // 0x0
+    float texel_y;  // 0x4
+    void *buffer;  // 0x8
+    vec3_t *xyz;  // 0xc
+    unsigned long *color;  // 0x10
+    vec2_t *st;  // 0x14
+    c_item_t *shader[16];  // 0x18
+    glyph_t glyph[256];  // 0x58
+    int unk_2058[512];  // 0x2058
+    int quad_max;  // 0x2858
+    int quad_count;  // 0x285c
+    int shader_count;  // 0x2860
+    c_item_t *current;  // 0x2864
+    int unk_2868[2];
+    char default_kern;  // 0x2870
+    void alloc_buffers();
+    void free_buffers();
     P3_API font_data_t();
     P3_API ~font_data_t();
     P3_API void char_info(char, rect_t *, float *, float *);

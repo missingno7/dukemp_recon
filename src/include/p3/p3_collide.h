@@ -264,13 +264,15 @@ public:
     vec3_t field_38;  // 0x38
     vec3_t field_44;  // 0x44
     int field_50;  // 0x50
-    char unk_54[4];
+    bool field_54;  // 0x54, cleared by collision_history_t::add
     float time;  // 0x58, the history is sorted by it
     P3_API colldesc_t();
 };
 
-class collision_history_t {  // layout unknown; class key unknown
+class collision_history_t {  // layout from the constructor (p3shared 0x90a0); names ours
 public:
+    vdatalist_t list;  // 0x0
+    bmem_manager mem;  // 0x10
     P3_API collision_history_t();
     P3_API ~collision_history_t();
     P3_API void add(colldesc_t *, bool);

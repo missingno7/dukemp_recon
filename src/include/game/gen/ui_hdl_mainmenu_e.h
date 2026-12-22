@@ -8,7 +8,7 @@ public:
 	ui_hdl_mainmenu_e();
 	virtual ~ui_hdl_mainmenu_e();
 	virtual void handler();
-	virtual bool vf_64(int a1, int a2, int a3, int a4);
+	virtual bool vf_64(int id, int message, void *a3, void *a4);
 	virtual void vf_68();
 	virtual void vf_69();
 	virtual void vf_70();

@@ -2,7 +2,7 @@
 
 An entry names one function in one source file and cites sites in the original: module:address and the size of the core, the part of the
 assembly that does not depend on the surrounding code. The checks:
-  1. every assembly block of src/ lies inside a listed function; _emit, naked, db and byte data are never allowed
+  1. every assembly block of src/ lies inside a listed function; _emit, naked, db and byte data are never allowed, nor is dead code (if (0)) that only steers the compiler
   2. all cited sites hold the same original bytes, whole instructions, at least 5 bytes, and the listed function contains the same instructions
   3. outside the core the listed function only moves operands (mov, fld, fst, fstp, push, pop)
   4. the compiler never produces the core: no function of a unit that does not include the listed file contains it
@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pelib import mod, ROOT
 
 LIST = ROOT / 'config/assembly.json'
+DEAD = re.compile(r'^(?!\s*#\s*define)[^\n]*\bif\s*\(\s*(?:0|false)\s*\)', re.M)      # a disabled check in a macro (LIST_CHECK in p3_containers.h) is not meant
 NEVER = r'\b_{0,2}emit\b|\bnaked\b|#\s*pragma\s+(?:code_seg|comment)|\b[dD][bBwWdD]\s+\w'
 BLOCK = re.compile(r'\b_{0,2}asm\b\s*(\{[^{}]*\}|[^\n{]*)')
 MOVES = {'mov', 'fld', 'fst', 'fstp', 'push', 'pop'}
@@ -55,6 +56,7 @@ def scan(files=None, entries=None):
         t = strip(t)
         if x := re.search(NEVER, t if p[-4:] != '.asm' else ''):
             if not re.match(r'[dD]', x[0]) or any(x.start() >= b.start() and x.end() <= b.end() for b in BLOCK.finditer(t)): out.append((p, x[0]))
+        if DEAD.search(t): out.append((p, 'dead code: if (0)'))
         for e in (e for e in entries if e['file'] == p):
             z = body(t, e['function']); c = core(e); n = f"{p}:{e['function']}"
             if z is None: out.append((n, 'not defined exactly once')); continue
