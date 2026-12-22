@@ -1,0 +1,126 @@
+{
+ "census_a": {
+  "exact": {
+   "n": 48,
+   "bytes": 8667
+  },
+  "other_start": {
+   "n": 30,
+   "bytes": 371
+  }
+ },
+ "a": "assets/duke/sys/vorbisfile.dll",
+ "sha_a": "e5fd294664e08b7220cc4a620295594082861220ad6a805b92096e98c3a3905e",
+ "b": "build/workers/BUILDS/x/patch/files/vorbisfile.dll",
+ "sha_b": "e5fd294664e08b7220cc4a620295594082861220ad6a805b92096e98c3a3905e",
+ "totals": {
+  "funcs_a": 48,
+  "bytes_a": 9038,
+  "funcs_b": 48,
+  "bytes_b": 9038
+ },
+ "summary": {
+  "ambiguous_tiny": {
+   "n": 3,
+   "bytes_a": 22
+  },
+  "exact": {
+   "n": 48,
+   "bytes_a": 9038,
+   "bytes_b": 9038
+  },
+  "masked": {
+   "n": 0,
+   "bytes_a": 0,
+   "bytes_b": 0
+  },
+  "masked_conflict": {
+   "n": 0,
+   "bytes_a": 0,
+   "bytes_b": 0
+  },
+  "structural": {
+   "n": 0,
+   "bytes_a": 0,
+   "bytes_b": 0
+  },
+  "only_a": {
+   "n": 0,
+   "bytes_a": 0
+  },
+  "only_b": {
+   "n": 0,
+   "bytes_b": 0
+  }
+ },
+ "export_name_check": {
+  "common_export_names": 25,
+  "paired_blind": 25,
+  "agree": 25,
+  "disagree": 0
+ },
+ "diff": {
+  "identical_file": true,
+  "identical_text": true,
+  "exports_added": [],
+  "exports_removed": [],
+  "imports_added": [],
+  "imports_removed": []
+ },
+ "pairs": [
+  {"a": "0x1000", "b": "0x1000", "size_a": 242, "size_b": 242, "cls": "exact", "how": "unique", "name": "ov_clear"},
+  {"a": "0x1100", "b": "0x1100", "size_a": 76, "size_b": 76, "cls": "exact", "how": "unique", "name": "ov_open_callbacks"},
+  {"a": "0x1150", "b": "0x1150", "size_a": 259, "size_b": 259, "cls": "exact", "how": "unique"},
+  {"a": "0x1260", "b": "0x1260", "size_a": 319, "size_b": 319, "cls": "exact", "how": "unique"},
+  {"a": "0x13a0", "b": "0x13a0", "size_a": 154, "size_b": 154, "cls": "exact", "how": "unique"},
+  {"a": "0x1440", "b": "0x1440", "size_a": 104, "size_b": 104, "cls": "exact", "how": "unique"},
+  {"a": "0x14b0", "b": "0x14b0", "size_a": 65, "size_b": 65, "cls": "exact", "how": "unique"},
+  {"a": "0x1500", "b": "0x1500", "size_a": 228, "size_b": 228, "cls": "exact", "how": "unique"},
+  {"a": "0x15f0", "b": "0x15f0", "size_a": 196, "size_b": 196, "cls": "exact", "how": "unique"},
+  {"a": "0x16c0", "b": "0x16c0", "size_a": 55, "size_b": 55, "cls": "exact", "how": "unique"},
+  {"a": "0x1700", "b": "0x1700", "size_a": 332, "size_b": 332, "cls": "exact", "how": "unique"},
+  {"a": "0x1850", "b": "0x1850", "size_a": 396, "size_b": 396, "cls": "exact", "how": "unique"},
+  {"a": "0x19e0", "b": "0x19e0", "size_a": 71, "size_b": 71, "cls": "exact", "how": "order", "name": "ov_open"},
+  {"a": "0x1a30", "b": "0x1a30", "size_a": 33, "size_b": 33, "cls": "exact", "how": "unique"},
+  {"a": "0x1a60", "b": "0x1a60", "size_a": 61, "size_b": 61, "cls": "exact", "how": "unique", "name": "ov_test_callbacks"},
+  {"a": "0x1aa0", "b": "0x1aa0", "size_a": 71, "size_b": 71, "cls": "exact", "how": "order", "name": "ov_test"},
+  {"a": "0x1af0", "b": "0x1af0", "size_a": 26, "size_b": 26, "cls": "exact", "how": "unique", "name": "ov_test_open"},
+  {"a": "0x1b10", "b": "0x1b10", "size_a": 8, "size_b": 8, "cls": "exact", "how": "order", "name": "ov_streams", "ambiguous": true},
+  {"a": "0x1b20", "b": "0x1b20", "size_a": 8, "size_b": 8, "cls": "exact", "how": "order", "name": "ov_seekable", "ambiguous": true},
+  {"a": "0x1b30", "b": "0x1b30", "size_a": 332, "size_b": 332, "cls": "exact", "how": "unique", "name": "ov_bitrate"},
+  {"a": "0x1c80", "b": "0x1c80", "size_a": 100, "size_b": 100, "cls": "exact", "how": "unique", "name": "ov_bitrate_instant"},
+  {"a": "0x1cf0", "b": "0x1cf0", "size_a": 51, "size_b": 51, "cls": "exact", "how": "unique", "name": "ov_serialnumber"},
+  {"a": "0x1d30", "b": "0x1d30", "size_a": 108, "size_b": 108, "cls": "exact", "how": "unique", "name": "ov_raw_total"},
+  {"a": "0x1da0", "b": "0x1da0", "size_a": 99, "size_b": 99, "cls": "exact", "how": "unique", "name": "ov_pcm_total"},
+  {"a": "0x1e10", "b": "0x1e10", "size_a": 133, "size_b": 133, "cls": "exact", "how": "unique", "name": "ov_time_total"},
+  {"a": "0x1ea0", "b": "0x1ea0", "size_a": 683, "size_b": 683, "cls": "exact", "how": "unique", "name": "ov_raw_seek"},
+  {"a": "0x2150", "b": "0x2150", "size_a": 64, "size_b": 64, "cls": "exact", "how": "unique"},
+  {"a": "0x2190", "b": "0x2190", "size_a": 984, "size_b": 984, "cls": "exact", "how": "unique", "name": "ov_pcm_seek_page"},
+  {"a": "0x2570", "b": "0x2570", "size_a": 598, "size_b": 598, "cls": "exact", "how": "unique", "name": "ov_pcm_seek"},
+  {"a": "0x27d0", "b": "0x27d0", "size_a": 78, "size_b": 78, "cls": "exact", "how": "unique"},
+  {"a": "0x2820", "b": "0x2820", "size_a": 626, "size_b": 626, "cls": "exact", "how": "unique"},
+  {"a": "0x2aa0", "b": "0x2aa0", "size_a": 240, "size_b": 240, "cls": "exact", "how": "order", "name": "ov_time_seek"},
+  {"a": "0x2b90", "b": "0x2b90", "size_a": 240, "size_b": 240, "cls": "exact", "how": "order", "name": "ov_time_seek_page"},
+  {"a": "0x2c80", "b": "0x2c80", "size_a": 26, "size_b": 26, "cls": "exact", "how": "unique", "name": "ov_raw_tell"},
+  {"a": "0x2ca0", "b": "0x2ca0", "size_a": 26, "size_b": 26, "cls": "exact", "how": "unique", "name": "ov_pcm_tell"},
+  {"a": "0x2cc0", "b": "0x2cc0", "size_a": 203, "size_b": 203, "cls": "exact", "how": "unique", "name": "ov_time_tell"},
+  {"a": "0x2d90", "b": "0x2d90", "size_a": 58, "size_b": 58, "cls": "exact", "how": "unique", "name": "ov_info"},
+  {"a": "0x2dd0", "b": "0x2dd0", "size_a": 58, "size_b": 58, "cls": "exact", "how": "unique", "name": "ov_comment"},
+  {"a": "0x2e10", "b": "0x2e10", "size_a": 844, "size_b": 844, "cls": "exact", "how": "unique", "name": "ov_read"},
+  {"a": "0x3160", "b": "0x3160", "size_a": 3, "size_b": 3, "cls": "exact", "how": "callee"},
+  {"a": "0x3170", "b": "0x3170", "size_a": 48, "size_b": 48, "cls": "exact", "how": "unique"},
+  {"a": "0x31a0", "b": "0x31a0", "size_a": 48, "size_b": 48, "cls": "exact", "how": "unique"},
+  {"a": "0x31d0", "b": "0x31d0", "size_a": 48, "size_b": 48, "cls": "exact", "how": "unique"},
+  {"a": "0x3200", "b": "0x3200", "size_a": 42, "size_b": 42, "cls": "exact", "how": "unique"},
+  {"a": "0x3230", "b": "0x3230", "size_a": 6, "size_b": 6, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x3240", "b": "0x3240", "size_a": 52, "size_b": 52, "cls": "exact", "how": "unique"},
+  {"a": "0x3280", "b": "0x3280", "size_a": 341, "size_b": 341, "cls": "exact", "how": "unique"},
+  {"a": "0x33d5", "b": "0x33d5", "size_a": 195, "size_b": 195, "cls": "exact", "how": "unique"}
+ ],
+ "only_a": [
+
+ ],
+ "only_b": [
+
+ ]
+}

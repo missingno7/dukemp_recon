@@ -1,0 +1,166 @@
+{
+ "census_a": {
+  "masked": {
+   "n": 52,
+   "bytes": 18591
+  },
+  "exact": {
+   "n": 19,
+   "bytes": 2638
+  },
+  "structural": {
+   "n": 3,
+   "bytes": 2795
+  },
+  "unpaired": {
+   "n": 1,
+   "bytes": 412
+  },
+  "other_start": {
+   "n": 27,
+   "bytes": 166
+  }
+ },
+ "a": "assets/duke/sys/gl.dll",
+ "sha_a": "0ce40cfe4524c24fc18348d80cd68be1ab5b98e6e2ccf7ca667549b9a36e09bf",
+ "b": "build/workers/BUILDS/x/demo/files/sys/gl.dll",
+ "sha_b": "445094a2459b0ca9fef455f762c72aaa40d9265ab840b3c8abdf72d6ca6f8a5f",
+ "totals": {
+  "funcs_a": 75,
+  "bytes_a": 24608,
+  "funcs_b": 75,
+  "bytes_b": 24358
+ },
+ "summary": {
+  "ambiguous_tiny": {
+   "n": 13,
+   "bytes_a": 60
+  },
+  "exact": {
+   "n": 19,
+   "bytes_a": 2638,
+   "bytes_b": 2638
+  },
+  "masked": {
+   "n": 52,
+   "bytes_a": 18763,
+   "bytes_b": 18763
+  },
+  "masked_conflict": {
+   "n": 0,
+   "bytes_a": 0,
+   "bytes_b": 0
+  },
+  "structural": {
+   "n": 3,
+   "bytes_a": 2795,
+   "bytes_b": 2753
+  },
+  "only_a": {
+   "n": 1,
+   "bytes_a": 412
+  },
+  "only_b": {
+   "n": 1,
+   "bytes_b": 204
+  }
+ },
+ "export_name_check": {
+  "common_export_names": 3,
+  "paired_blind": 3,
+  "agree": 3,
+  "disagree": 0
+ },
+ "diff": {
+  "identical_file": false,
+  "identical_text": false,
+  "exports_added": [],
+  "exports_removed": [],
+  "imports_added": [
+   "user32.dll!EnumDisplaySettingsA"
+  ],
+  "imports_removed": []
+ },
+ "pairs": [
+  {"a": "0x1000", "b": "0x1000", "size_a": 216, "size_b": 216, "cls": "masked", "how": "unique", "name": "DLL_register"},
+  {"a": "0x10e0", "b": "0x10e0", "size_a": 5, "size_b": 5, "cls": "masked", "how": "order", "name": "DLL_shutdown", "ambiguous": true},
+  {"a": "0x10f0", "b": "0x10f0", "size_a": 8, "size_b": 8, "cls": "exact", "how": "callee"},
+  {"a": "0x1100", "b": "0x1100", "size_a": 158, "size_b": 158, "cls": "masked", "how": "unique"},
+  {"a": "0x11a0", "b": "0x11a0", "size_a": 756, "size_b": 756, "cls": "masked", "how": "unique"},
+  {"a": "0x14a0", "b": "0x14a0", "size_a": 1315, "size_b": 1315, "cls": "masked", "how": "unique"},
+  {"a": "0x19d0", "b": "0x19d0", "size_a": 314, "size_b": 314, "cls": "masked", "how": "unique"},
+  {"a": "0x1b10", "b": "0x1b10", "size_a": 197, "size_b": 197, "cls": "masked", "how": "unique"},
+  {"a": "0x1be0", "b": "0x1be0", "size_a": 158, "size_b": 158, "cls": "masked", "how": "unique"},
+  {"a": "0x1c80", "b": "0x1c80", "size_a": 197, "size_b": 197, "cls": "masked", "how": "unique"},
+  {"a": "0x1d50", "b": "0x1d50", "size_a": 93, "size_b": 93, "cls": "masked", "how": "unique"},
+  {"a": "0x1db0", "b": "0x1db0", "size_a": 54, "size_b": 54, "cls": "masked", "how": "unique"},
+  {"a": "0x1df0", "b": "0x1df0", "size_a": 26, "size_b": 26, "cls": "masked", "how": "unique"},
+  {"a": "0x1e10", "b": "0x1e10", "size_a": 31, "size_b": 31, "cls": "masked", "how": "unique"},
+  {"a": "0x1e30", "b": "0x1e30", "size_a": 6, "size_b": 6, "cls": "masked", "how": "order", "ambiguous": true},
+  {"a": "0x1e40", "b": "0x1e40", "size_a": 46, "size_b": 46, "cls": "masked", "how": "unique"},
+  {"a": "0x1e70", "b": "0x1e70", "size_a": 48, "size_b": 48, "cls": "masked", "how": "unique"},
+  {"a": "0x1ea0", "b": "0x1ea0", "size_a": 245, "size_b": 245, "cls": "masked", "how": "unique"},
+  {"a": "0x1fa0", "b": "0x1fa0", "size_a": 47, "size_b": 47, "cls": "exact", "how": "unique"},
+  {"a": "0x1fd0", "b": "0x1fd0", "size_a": 415, "size_b": 402, "cls": "structural", "how": "0.98:string+import+caller+order", "similarity": 0.984},
+  {"a": "0x2170", "b": "0x2170", "size_a": 31, "size_b": 31, "cls": "masked", "how": "unique"},
+  {"a": "0x2190", "b": "0x2190", "size_a": 12, "size_b": 12, "cls": "masked", "how": "callee"},
+  {"a": "0x21a0", "b": "0x21a0", "size_a": 456, "size_b": 427, "cls": "structural", "how": "0.97:string+import+order", "similarity": 0.967},
+  {"a": "0x2370", "b": "0x2350", "size_a": 39, "size_b": 39, "cls": "masked", "how": "unique"},
+  {"a": "0x2540", "b": "0x2450", "size_a": 6, "size_b": 6, "cls": "masked", "how": "order", "ambiguous": true},
+  {"a": "0x2550", "b": "0x2460", "size_a": 6, "size_b": 6, "cls": "masked", "how": "order", "ambiguous": true},
+  {"a": "0x2560", "b": "0x2470", "size_a": 42, "size_b": 42, "cls": "masked", "how": "unique"},
+  {"a": "0x2590", "b": "0x24a0", "size_a": 31, "size_b": 31, "cls": "masked", "how": "unique"},
+  {"a": "0x25b0", "b": "0x24c0", "size_a": 6, "size_b": 6, "cls": "masked", "how": "order", "ambiguous": true},
+  {"a": "0x25c0", "b": "0x24d0", "size_a": 6, "size_b": 6, "cls": "masked", "how": "order", "ambiguous": true},
+  {"a": "0x25d0", "b": "0x24e0", "size_a": 6, "size_b": 6, "cls": "masked", "how": "order", "ambiguous": true},
+  {"a": "0x25e0", "b": "0x24f0", "size_a": 277, "size_b": 277, "cls": "masked", "how": "unique"},
+  {"a": "0x2700", "b": "0x2610", "size_a": 1424, "size_b": 1424, "cls": "masked", "how": "unique"},
+  {"a": "0x2c90", "b": "0x2ba0", "size_a": 1057, "size_b": 1057, "cls": "masked", "how": "unique"},
+  {"a": "0x30c0", "b": "0x2fd0", "size_a": 100, "size_b": 100, "cls": "masked", "how": "unique"},
+  {"a": "0x3130", "b": "0x3040", "size_a": 224, "size_b": 224, "cls": "masked", "how": "unique"},
+  {"a": "0x3210", "b": "0x3120", "size_a": 288, "size_b": 288, "cls": "exact", "how": "unique"},
+  {"a": "0x3330", "b": "0x3240", "size_a": 103, "size_b": 103, "cls": "exact", "how": "unique"},
+  {"a": "0x33a0", "b": "0x32b0", "size_a": 100, "size_b": 100, "cls": "masked", "how": "unique"},
+  {"a": "0x3410", "b": "0x3320", "size_a": 1924, "size_b": 1924, "cls": "structural", "how": "0.92:string+import+const+callee+order", "similarity": 0.92},
+  {"a": "0x3ba0", "b": "0x3ab0", "size_a": 132, "size_b": 132, "cls": "masked", "how": "unique"},
+  {"a": "0x3c30", "b": "0x3b40", "size_a": 313, "size_b": 313, "cls": "masked", "how": "unique"},
+  {"a": "0x3d70", "b": "0x3c80", "size_a": 89, "size_b": 89, "cls": "masked", "how": "unique"},
+  {"a": "0x3dd0", "b": "0x3ce0", "size_a": 27, "size_b": 27, "cls": "exact", "how": "unique"},
+  {"a": "0x3df0", "b": "0x3d00", "size_a": 3, "size_b": 3, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x3e00", "b": "0x3d10", "size_a": 66, "size_b": 66, "cls": "masked", "how": "unique"},
+  {"a": "0x3e50", "b": "0x3d60", "size_a": 77, "size_b": 77, "cls": "exact", "how": "unique"},
+  {"a": "0x3ea0", "b": "0x3db0", "size_a": 125, "size_b": 125, "cls": "masked", "how": "unique"},
+  {"a": "0x3f20", "b": "0x3e30", "size_a": 465, "size_b": 465, "cls": "masked", "how": "unique"},
+  {"a": "0x4100", "b": "0x4010", "size_a": 1, "size_b": 1, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x4110", "b": "0x4020", "size_a": 42, "size_b": 42, "cls": "exact", "how": "unique"},
+  {"a": "0x4140", "b": "0x4050", "size_a": 42, "size_b": 42, "cls": "exact", "how": "unique"},
+  {"a": "0x4170", "b": "0x4080", "size_a": 78, "size_b": 78, "cls": "masked", "how": "unique"},
+  {"a": "0x41c0", "b": "0x40d0", "size_a": 28, "size_b": 28, "cls": "exact", "how": "unique"},
+  {"a": "0x41e0", "b": "0x40f0", "size_a": 2216, "size_b": 2216, "cls": "masked", "how": "unique"},
+  {"a": "0x4a90", "b": "0x49a0", "size_a": 641, "size_b": 641, "cls": "exact", "how": "unique"},
+  {"a": "0x4d20", "b": "0x4c30", "size_a": 1181, "size_b": 1181, "cls": "exact", "how": "unique"},
+  {"a": "0x51c0", "b": "0x50d0", "size_a": 56, "size_b": 56, "cls": "exact", "how": "unique"},
+  {"a": "0x5200", "b": "0x5110", "size_a": 3, "size_b": 3, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x5210", "b": "0x5120", "size_a": 3, "size_b": 3, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x5220", "b": "0x5130", "size_a": 3, "size_b": 3, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x5230", "b": "0x5140", "size_a": 38, "size_b": 38, "cls": "exact", "how": "unique"},
+  {"a": "0x5260", "b": "0x5170", "size_a": 7473, "size_b": 7473, "cls": "masked", "how": "unique", "name": "gl_read"},
+  {"a": "0x6fa0", "b": "0x6eb0", "size_a": 29, "size_b": 29, "cls": "masked", "how": "unique"},
+  {"a": "0x6fc0", "b": "0x6ed0", "size_a": 48, "size_b": 48, "cls": "masked", "how": "unique"},
+  {"a": "0x6ff0", "b": "0x6f00", "size_a": 48, "size_b": 48, "cls": "masked", "how": "unique"},
+  {"a": "0x7020", "b": "0x6f30", "size_a": 48, "size_b": 48, "cls": "masked", "how": "unique"},
+  {"a": "0x7050", "b": "0x6f60", "size_a": 30, "size_b": 30, "cls": "masked", "how": "unique"},
+  {"a": "0x7070", "b": "0x6f80", "size_a": 18, "size_b": 18, "cls": "masked", "how": "unique"},
+  {"a": "0x7090", "b": "0x6fa0", "size_a": 47, "size_b": 47, "cls": "exact", "how": "unique"},
+  {"a": "0x70bf", "b": "0x6fcf", "size_a": 171, "size_b": 171, "cls": "masked", "how": "unique"},
+  {"a": "0x716a", "b": "0x707a", "size_a": 157, "size_b": 157, "cls": "masked", "how": "unique"},
+  {"a": "0x7208", "b": "0x7118", "size_a": 6, "size_b": 6, "cls": "masked", "how": "order", "ambiguous": true},
+  {"a": "0x7210", "b": "0x7120", "size_a": 19, "size_b": 19, "cls": "masked", "how": "unique"}
+ ],
+ "only_a": [
+  {"a": "0x23a0", "size": 412}
+ ],
+ "only_b": [
+  {"b": "0x2380", "size": 204}
+ ]
+}

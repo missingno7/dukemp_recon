@@ -102,7 +102,7 @@ python -I tools/readme.py             # update the progress table above
 | [`tools`](tools) | Comparison, analysis and generators |
 | [`config`](config) | Compiler and game file hashes, list of source files, accepted functions |
 | [`db`](db) | Generated lists of functions and names |
-| [`docs`](docs) | [Toolchain](docs/toolchain.md), [matching rules](docs/matching.md), [source patterns](docs/idioms.md), [external sources](docs/external.md), [public source used](docs/sources.md) |
+| [`docs`](docs) | [Findings](docs/findings.md), [plan](docs/campaign.md), [Toolchain](docs/toolchain.md), [matching rules](docs/matching.md), [linking](docs/linking.md), [source patterns](docs/idioms.md), [external sources](docs/external.md), [public source used](docs/sources.md) |
 
 [AGENTS.md](AGENTS.md) has the working rules for contributors.
 

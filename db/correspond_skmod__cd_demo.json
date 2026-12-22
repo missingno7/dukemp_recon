@@ -1,0 +1,180 @@
+{
+ "census_a": {
+  "masked": {
+   "n": 76,
+   "bytes": 16570
+  },
+  "exact": {
+   "n": 17,
+   "bytes": 623
+  },
+  "structural": {
+   "n": 1,
+   "bytes": 1896
+  },
+  "other_start": {
+   "n": 1,
+   "bytes": 10
+  }
+ },
+ "a": "assets/duke/sys/skmod.dll",
+ "sha_a": "1043207b42ef6450584114059a9cd7ebf0f3bec000202c851957faf8820416ca",
+ "b": "build/workers/BUILDS/x/demo/files/sys/skmod.dll",
+ "sha_b": "b1fee91e6c3db0e9aee255fdd475bf91c00bcc90ec51d7c4f7a269484eee159b",
+ "totals": {
+  "funcs_a": 94,
+  "bytes_a": 19099,
+  "funcs_b": 94,
+  "bytes_b": 19115
+ },
+ "summary": {
+  "ambiguous_tiny": {
+   "n": 3,
+   "bytes_a": 24
+  },
+  "exact": {
+   "n": 17,
+   "bytes_a": 623,
+   "bytes_b": 623
+  },
+  "masked": {
+   "n": 76,
+   "bytes_a": 16580,
+   "bytes_b": 16580
+  },
+  "masked_conflict": {
+   "n": 0,
+   "bytes_a": 0,
+   "bytes_b": 0
+  },
+  "structural": {
+   "n": 1,
+   "bytes_a": 1896,
+   "bytes_b": 1912
+  },
+  "only_a": {
+   "n": 0,
+   "bytes_a": 0
+  },
+  "only_b": {
+   "n": 0,
+   "bytes_b": 0
+  }
+ },
+ "export_name_check": {
+  "common_export_names": 56,
+  "paired_blind": 56,
+  "agree": 56,
+  "disagree": 0
+ },
+ "diff": {
+  "identical_file": false,
+  "identical_text": false,
+  "exports_added": [],
+  "exports_removed": [],
+  "imports_added": [],
+  "imports_removed": []
+ },
+ "pairs": [
+  {"a": "0x1000", "b": "0x1000", "size_a": 12, "size_b": 12, "cls": "masked", "how": "order", "ambiguous": true},
+  {"a": "0x1010", "b": "0x1010", "size_a": 12, "size_b": 12, "cls": "masked", "how": "callee"},
+  {"a": "0x1020", "b": "0x1020", "size_a": 191, "size_b": 191, "cls": "masked", "how": "unique", "name": "DLL_register"},
+  {"a": "0x10e0", "b": "0x10e0", "size_a": 1, "size_b": 1, "cls": "exact", "how": "callee"},
+  {"a": "0x10f0", "b": "0x10f0", "size_a": 19, "size_b": 19, "cls": "masked", "how": "unique", "name": "DLL_shutdown"},
+  {"a": "0x1110", "b": "0x1110", "size_a": 8, "size_b": 8, "cls": "exact", "how": "callee"},
+  {"a": "0x1120", "b": "0x1120", "size_a": 6, "size_b": 6, "cls": "masked", "how": "callee"},
+  {"a": "0x1130", "b": "0x1130", "size_a": 197, "size_b": 197, "cls": "masked", "how": "unique"},
+  {"a": "0x1200", "b": "0x1200", "size_a": 756, "size_b": 756, "cls": "masked", "how": "unique"},
+  {"a": "0x1500", "b": "0x1500", "size_a": 158, "size_b": 158, "cls": "masked", "how": "unique"},
+  {"a": "0x15a0", "b": "0x15a0", "size_a": 1315, "size_b": 1315, "cls": "masked", "how": "unique"},
+  {"a": "0x1ad0", "b": "0x1ad0", "size_a": 314, "size_b": 314, "cls": "masked", "how": "unique"},
+  {"a": "0x1c10", "b": "0x1c10", "size_a": 93, "size_b": 93, "cls": "masked", "how": "unique"},
+  {"a": "0x1c70", "b": "0x1c70", "size_a": 25, "size_b": 25, "cls": "exact", "how": "unique"},
+  {"a": "0x1c90", "b": "0x1c90", "size_a": 31, "size_b": 31, "cls": "exact", "how": "unique"},
+  {"a": "0x1cb0", "b": "0x1cb0", "size_a": 53, "size_b": 53, "cls": "exact", "how": "unique"},
+  {"a": "0x1cf0", "b": "0x1cf0", "size_a": 43, "size_b": 43, "cls": "exact", "how": "unique"},
+  {"a": "0x1d20", "b": "0x1d20", "size_a": 43, "size_b": 43, "cls": "exact", "how": "unique"},
+  {"a": "0x1d50", "b": "0x1d50", "size_a": 31, "size_b": 31, "cls": "exact", "how": "unique"},
+  {"a": "0x1d70", "b": "0x1d70", "size_a": 43, "size_b": 43, "cls": "exact", "how": "unique"},
+  {"a": "0x1da0", "b": "0x1da0", "size_a": 43, "size_b": 43, "cls": "exact", "how": "unique"},
+  {"a": "0x1dd0", "b": "0x1dd0", "size_a": 204, "size_b": 204, "cls": "masked", "how": "unique"},
+  {"a": "0x1ea0", "b": "0x1ea0", "size_a": 63, "size_b": 63, "cls": "exact", "how": "unique"},
+  {"a": "0x1ee0", "b": "0x1ee0", "size_a": 76, "size_b": 76, "cls": "exact", "how": "unique"},
+  {"a": "0x1f30", "b": "0x1f30", "size_a": 58, "size_b": 58, "cls": "masked", "how": "unique"},
+  {"a": "0x1f70", "b": "0x1f70", "size_a": 19, "size_b": 19, "cls": "masked", "how": "unique"},
+  {"a": "0x1f90", "b": "0x1f90", "size_a": 26, "size_b": 26, "cls": "masked", "how": "unique"},
+  {"a": "0x1fb0", "b": "0x1fb0", "size_a": 29, "size_b": 29, "cls": "masked", "how": "unique"},
+  {"a": "0x1fd0", "b": "0x1fd0", "size_a": 119, "size_b": 119, "cls": "masked", "how": "unique"},
+  {"a": "0x2050", "b": "0x2050", "size_a": 321, "size_b": 321, "cls": "masked", "how": "unique"},
+  {"a": "0x21a0", "b": "0x21a0", "size_a": 299, "size_b": 299, "cls": "masked", "how": "unique"},
+  {"a": "0x22d0", "b": "0x22d0", "size_a": 241, "size_b": 241, "cls": "masked", "how": "unique", "name": "skmod_flush_models"},
+  {"a": "0x23d0", "b": "0x23d0", "size_a": 192, "size_b": 192, "cls": "masked", "how": "unique", "name": "skmod_base_transform"},
+  {"a": "0x2490", "b": "0x2490", "size_a": 24, "size_b": 24, "cls": "masked", "how": "unique", "name": "skmod_update_time"},
+  {"a": "0x24b0", "b": "0x24b0", "size_a": 29, "size_b": 29, "cls": "masked", "how": "unique", "name": "skmod_get_time"},
+  {"a": "0x24d0", "b": "0x24d0", "size_a": 1896, "size_b": 1912, "cls": "structural", "how": "name", "name": "skmod_alloc", "similarity": 0.996, "new_strings": ["model not found [%s]"]},
+  {"a": "0x2c40", "b": "0x2c50", "size_a": 340, "size_b": 340, "cls": "masked", "how": "unique", "name": "skmod_free"},
+  {"a": "0x2da0", "b": "0x2db0", "size_a": 172, "size_b": 172, "cls": "masked", "how": "unique", "name": "skmod_set_model_enabled"},
+  {"a": "0x2e50", "b": "0x2e60", "size_a": 123, "size_b": 123, "cls": "masked", "how": "unique", "name": "skmod_set_light_limit"},
+  {"a": "0x2ed0", "b": "0x2ee0", "size_a": 171, "size_b": 171, "cls": "masked", "how": "unique", "name": "skmod_set_model_position"},
+  {"a": "0x2f80", "b": "0x2f90", "size_a": 616, "size_b": 616, "cls": "masked", "how": "unique", "name": "skmod_copy_mesh"},
+  {"a": "0x31f0", "b": "0x3200", "size_a": 662, "size_b": 662, "cls": "masked", "how": "unique", "name": "skmod_ray_collide"},
+  {"a": "0x3490", "b": "0x34a0", "size_a": 25, "size_b": 25, "cls": "exact", "how": "unique"},
+  {"a": "0x34b0", "b": "0x34c0", "size_a": 79, "size_b": 79, "cls": "exact", "how": "unique"},
+  {"a": "0x3500", "b": "0x3510", "size_a": 137, "size_b": 137, "cls": "masked", "how": "unique", "name": "skmod_set_color"},
+  {"a": "0x3590", "b": "0x35a0", "size_a": 205, "size_b": 205, "cls": "masked", "how": "unique", "name": "skmod_set_model_bucket"},
+  {"a": "0x3660", "b": "0x3670", "size_a": 137, "size_b": 137, "cls": "masked", "how": "unique", "name": "skmod_set_model_draw_time"},
+  {"a": "0x36f0", "b": "0x3700", "size_a": 136, "size_b": 136, "cls": "masked", "how": "unique", "name": "skmod_get_color"},
+  {"a": "0x3780", "b": "0x3790", "size_a": 557, "size_b": 557, "cls": "masked", "how": "unique", "name": "skmod_draw"},
+  {"a": "0x39b0", "b": "0x39c0", "size_a": 541, "size_b": 541, "cls": "masked", "how": "unique", "name": "skmod_calc_dimensions"},
+  {"a": "0x3bd0", "b": "0x3be0", "size_a": 265, "size_b": 265, "cls": "masked", "how": "unique", "name": "skmod_load_animation"},
+  {"a": "0x3ce0", "b": "0x3cf0", "size_a": 66, "size_b": 66, "cls": "masked", "how": "unique", "name": "skmod_unload_animation"},
+  {"a": "0x3d30", "b": "0x3d40", "size_a": 603, "size_b": 603, "cls": "masked", "how": "unique", "name": "skmod_play_animation"},
+  {"a": "0x3f90", "b": "0x3fa0", "size_a": 216, "size_b": 216, "cls": "masked", "how": "unique", "name": "skmod_add_animation"},
+  {"a": "0x4070", "b": "0x4080", "size_a": 200, "size_b": 200, "cls": "masked", "how": "unique", "name": "skmod_release_anim"},
+  {"a": "0x4140", "b": "0x4150", "size_a": 209, "size_b": 209, "cls": "masked", "how": "unique", "name": "skmod_set_anim_parm"},
+  {"a": "0x4220", "b": "0x4230", "size_a": 230, "size_b": 230, "cls": "masked", "how": "unique", "name": "skmod_get_anim_parm"},
+  {"a": "0x4310", "b": "0x4320", "size_a": 207, "size_b": 207, "cls": "masked", "how": "unique", "name": "skmod_anim_priority"},
+  {"a": "0x43e0", "b": "0x43f0", "size_a": 194, "size_b": 194, "cls": "masked", "how": "unique", "name": "skmod_remove_anim"},
+  {"a": "0x44b0", "b": "0x44c0", "size_a": 173, "size_b": 173, "cls": "masked", "how": "unique", "name": "skmod_anim_finished"},
+  {"a": "0x4560", "b": "0x4570", "size_a": 69, "size_b": 69, "cls": "masked", "how": "unique", "name": "skmod_open_pose"},
+  {"a": "0x45b0", "b": "0x45c0", "size_a": 53, "size_b": 53, "cls": "masked", "how": "unique", "name": "skmod_close_pose"},
+  {"a": "0x45f0", "b": "0x4600", "size_a": 63, "size_b": 63, "cls": "masked", "how": "unique", "name": "skmod_set_pose_bone_name"},
+  {"a": "0x4630", "b": "0x4640", "size_a": 59, "size_b": 59, "cls": "masked", "how": "unique", "name": "skmod_set_pose_relative"},
+  {"a": "0x4670", "b": "0x4680", "size_a": 176, "size_b": 176, "cls": "masked", "how": "unique", "name": "skmod_copy_pose_bones"},
+  {"a": "0x4720", "b": "0x4730", "size_a": 101, "size_b": 101, "cls": "masked", "how": "unique", "name": "skmod_set_pose_position"},
+  {"a": "0x4790", "b": "0x47a0", "size_a": 126, "size_b": 126, "cls": "masked", "how": "unique", "name": "skmod_set_pose_rotation"},
+  {"a": "0x4810", "b": "0x4820", "size_a": 225, "size_b": 225, "cls": "masked", "how": "unique", "name": "skmod_add_pose_animation"},
+  {"a": "0x4900", "b": "0x4910", "size_a": 183, "size_b": 183, "cls": "masked", "how": "unique", "name": "skmod_rmv_pose_animation"},
+  {"a": "0x49c0", "b": "0x49d0", "size_a": 253, "size_b": 253, "cls": "masked", "how": "unique", "name": "skmod_get_bone_index"},
+  {"a": "0x4ac0", "b": "0x4ad0", "size_a": 244, "size_b": 244, "cls": "masked", "how": "unique", "name": "skmod_get_bone_count"},
+  {"a": "0x4bc0", "b": "0x4bd0", "size_a": 480, "size_b": 480, "cls": "masked", "how": "unique", "name": "skmod_get_bone_transform"},
+  {"a": "0x4da0", "b": "0x4db0", "size_a": 318, "size_b": 318, "cls": "masked", "how": "unique", "name": "skmod_get_bone_name"},
+  {"a": "0x4ee0", "b": "0x4ef0", "size_a": 543, "size_b": 543, "cls": "masked", "how": "unique", "name": "skmod_attach_model"},
+  {"a": "0x5100", "b": "0x5110", "size_a": 136, "size_b": 136, "cls": "masked", "how": "unique", "name": "skmod_detach_model"},
+  {"a": "0x5190", "b": "0x51a0", "size_a": 309, "size_b": 309, "cls": "masked", "how": "unique", "name": "skmod_overlay_model"},
+  {"a": "0x52d0", "b": "0x52e0", "size_a": 136, "size_b": 136, "cls": "masked", "how": "unique", "name": "skmod_unoverlay_model"},
+  {"a": "0x5360", "b": "0x5370", "size_a": 196, "size_b": 196, "cls": "masked", "how": "unique", "name": "skmod_set_shader_by_name"},
+  {"a": "0x5430", "b": "0x5440", "size_a": 218, "size_b": 218, "cls": "masked", "how": "unique", "name": "skmod_set_shader"},
+  {"a": "0x5510", "b": "0x5520", "size_a": 129, "size_b": 129, "cls": "masked", "how": "unique", "name": "skmod_get_part_count"},
+  {"a": "0x55a0", "b": "0x55b0", "size_a": 222, "size_b": 222, "cls": "masked", "how": "unique", "name": "skmod_get_part_index"},
+  {"a": "0x5680", "b": "0x5690", "size_a": 208, "size_b": 208, "cls": "masked", "how": "unique", "name": "skmod_get_part_name"},
+  {"a": "0x5750", "b": "0x5760", "size_a": 217, "size_b": 217, "cls": "masked", "how": "unique", "name": "skmod_set_part_visible_by_name"},
+  {"a": "0x5830", "b": "0x5840", "size_a": 228, "size_b": 228, "cls": "masked", "how": "unique", "name": "skmod_get_part_visible_by_name"},
+  {"a": "0x5920", "b": "0x5930", "size_a": 189, "size_b": 189, "cls": "masked", "how": "unique", "name": "skmod_set_shader_by_part_name"},
+  {"a": "0x59e0", "b": "0x59f0", "size_a": 167, "size_b": 167, "cls": "masked", "how": "unique", "name": "skmod_set_part_visible"},
+  {"a": "0x5a90", "b": "0x5aa0", "size_a": 146, "size_b": 146, "cls": "masked", "how": "unique", "name": "skmod_get_part_visible"},
+  {"a": "0x5b30", "b": "0x5b40", "size_a": 43, "size_b": 43, "cls": "masked", "how": "unique"},
+  {"a": "0x5b60", "b": "0x5b70", "size_a": 6, "size_b": 6, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x5b70", "b": "0x5b80", "size_a": 47, "size_b": 47, "cls": "exact", "how": "unique"},
+  {"a": "0x5b9f", "b": "0x5baf", "size_a": 171, "size_b": 171, "cls": "masked", "how": "unique"},
+  {"a": "0x5c4a", "b": "0x5c5a", "size_a": 157, "size_b": 157, "cls": "masked", "how": "unique"},
+  {"a": "0x5ce8", "b": "0x5cf8", "size_a": 6, "size_b": 6, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x5cf0", "b": "0x5d00", "size_a": 21, "size_b": 21, "cls": "masked", "how": "unique"}
+ ],
+ "only_a": [
+
+ ],
+ "only_b": [
+
+ ]
+}

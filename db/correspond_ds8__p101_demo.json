@@ -1,0 +1,144 @@
+{
+ "a": "build/workers/BUILDS/x/patch/files/sys/ds8.dll",
+ "sha_a": "3327ec014de30623ed704910dda146d0139dcee0c41d4045e0fb1e0284613aa0",
+ "b": "build/workers/BUILDS/x/demo/files/sys/ds8.dll",
+ "sha_b": "a8682a8664157a9cadb6232cda982da4ec969e3d59215d9902f8f5cc48701c9c",
+ "totals": {
+  "funcs_a": 76,
+  "bytes_a": 23610,
+  "funcs_b": 76,
+  "bytes_b": 23610
+ },
+ "summary": {
+  "ambiguous_tiny": {
+   "n": 7,
+   "bytes_a": 42
+  },
+  "exact": {
+   "n": 76,
+   "bytes_a": 23610,
+   "bytes_b": 23610
+  },
+  "masked": {
+   "n": 0,
+   "bytes_a": 0,
+   "bytes_b": 0
+  },
+  "masked_conflict": {
+   "n": 0,
+   "bytes_a": 0,
+   "bytes_b": 0
+  },
+  "structural": {
+   "n": 0,
+   "bytes_a": 0,
+   "bytes_b": 0
+  },
+  "only_a": {
+   "n": 0,
+   "bytes_a": 0
+  },
+  "only_b": {
+   "n": 0,
+   "bytes_b": 0
+  }
+ },
+ "export_name_check": {
+  "common_export_names": 2,
+  "paired_blind": 2,
+  "agree": 2,
+  "disagree": 0
+ },
+ "diff": {
+  "identical_file": false,
+  "identical_text": true,
+  "exports_added": [],
+  "exports_removed": [],
+  "imports_added": [],
+  "imports_removed": []
+ },
+ "pairs": [
+  {"a": "0x1000", "b": "0x1000", "size_a": 203, "size_b": 203, "cls": "exact", "how": "unique", "name": "DLL_register"},
+  {"a": "0x10d0", "b": "0x10d0", "size_a": 46, "size_b": 46, "cls": "exact", "how": "unique", "name": "DLL_shutdown"},
+  {"a": "0x1100", "b": "0x1100", "size_a": 8, "size_b": 8, "cls": "exact", "how": "callee"},
+  {"a": "0x1110", "b": "0x1110", "size_a": 756, "size_b": 756, "cls": "exact", "how": "unique"},
+  {"a": "0x1410", "b": "0x1410", "size_a": 314, "size_b": 314, "cls": "exact", "how": "unique"},
+  {"a": "0x1550", "b": "0x1550", "size_a": 197, "size_b": 197, "cls": "exact", "how": "unique"},
+  {"a": "0x1620", "b": "0x1620", "size_a": 158, "size_b": 158, "cls": "exact", "how": "unique"},
+  {"a": "0x16c0", "b": "0x16c0", "size_a": 197, "size_b": 197, "cls": "exact", "how": "unique"},
+  {"a": "0x1790", "b": "0x1790", "size_a": 93, "size_b": 93, "cls": "exact", "how": "unique"},
+  {"a": "0x17f0", "b": "0x17f0", "size_a": 80, "size_b": 80, "cls": "exact", "how": "unique"},
+  {"a": "0x1840", "b": "0x1840", "size_a": 158, "size_b": 158, "cls": "exact", "how": "unique"},
+  {"a": "0x18e0", "b": "0x18e0", "size_a": 26, "size_b": 26, "cls": "exact", "how": "unique"},
+  {"a": "0x1900", "b": "0x1900", "size_a": 31, "size_b": 31, "cls": "exact", "how": "unique"},
+  {"a": "0x1920", "b": "0x1920", "size_a": 6, "size_b": 6, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x1930", "b": "0x1930", "size_a": 291, "size_b": 291, "cls": "exact", "how": "unique"},
+  {"a": "0x1a60", "b": "0x1a60", "size_a": 30, "size_b": 30, "cls": "exact", "how": "unique"},
+  {"a": "0x1a80", "b": "0x1a80", "size_a": 84, "size_b": 84, "cls": "exact", "how": "unique"},
+  {"a": "0x1ae0", "b": "0x1ae0", "size_a": 6, "size_b": 6, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x1af0", "b": "0x1af0", "size_a": 6, "size_b": 6, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x1b00", "b": "0x1b00", "size_a": 1316, "size_b": 1316, "cls": "exact", "how": "unique"},
+  {"a": "0x2030", "b": "0x2030", "size_a": 175, "size_b": 175, "cls": "exact", "how": "unique"},
+  {"a": "0x20e0", "b": "0x20e0", "size_a": 61, "size_b": 61, "cls": "exact", "how": "unique"},
+  {"a": "0x2120", "b": "0x2120", "size_a": 68, "size_b": 68, "cls": "exact", "how": "unique"},
+  {"a": "0x2170", "b": "0x2170", "size_a": 1, "size_b": 1, "cls": "exact", "how": "callee"},
+  {"a": "0x2180", "b": "0x2180", "size_a": 154, "size_b": 154, "cls": "exact", "how": "unique"},
+  {"a": "0x2220", "b": "0x2220", "size_a": 827, "size_b": 827, "cls": "exact", "how": "unique"},
+  {"a": "0x2560", "b": "0x2560", "size_a": 38, "size_b": 38, "cls": "exact", "how": "unique"},
+  {"a": "0x2590", "b": "0x2590", "size_a": 25, "size_b": 25, "cls": "exact", "how": "unique"},
+  {"a": "0x25b0", "b": "0x25b0", "size_a": 3, "size_b": 3, "cls": "exact", "how": "callee"},
+  {"a": "0x25c0", "b": "0x25c0", "size_a": 19, "size_b": 19, "cls": "exact", "how": "unique"},
+  {"a": "0x25e0", "b": "0x25e0", "size_a": 197, "size_b": 197, "cls": "exact", "how": "unique"},
+  {"a": "0x26b0", "b": "0x26b0", "size_a": 261, "size_b": 261, "cls": "exact", "how": "unique"},
+  {"a": "0x27c0", "b": "0x27c0", "size_a": 334, "size_b": 334, "cls": "exact", "how": "unique"},
+  {"a": "0x2910", "b": "0x2910", "size_a": 68, "size_b": 68, "cls": "exact", "how": "unique"},
+  {"a": "0x2960", "b": "0x2960", "size_a": 336, "size_b": 336, "cls": "exact", "how": "unique"},
+  {"a": "0x2ab0", "b": "0x2ab0", "size_a": 72, "size_b": 72, "cls": "exact", "how": "unique"},
+  {"a": "0x2b00", "b": "0x2b00", "size_a": 65, "size_b": 65, "cls": "exact", "how": "unique"},
+  {"a": "0x2b50", "b": "0x2b50", "size_a": 312, "size_b": 312, "cls": "exact", "how": "unique"},
+  {"a": "0x2c90", "b": "0x2c90", "size_a": 3, "size_b": 3, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x2ca0", "b": "0x2ca0", "size_a": 36, "size_b": 36, "cls": "exact", "how": "unique"},
+  {"a": "0x2cd0", "b": "0x2cd0", "size_a": 26, "size_b": 26, "cls": "exact", "how": "unique"},
+  {"a": "0x2cf0", "b": "0x2cf0", "size_a": 194, "size_b": 194, "cls": "exact", "how": "unique"},
+  {"a": "0x2dc0", "b": "0x2dc0", "size_a": 102, "size_b": 102, "cls": "exact", "how": "unique"},
+  {"a": "0x2e30", "b": "0x2e30", "size_a": 69, "size_b": 69, "cls": "exact", "how": "unique"},
+  {"a": "0x2e80", "b": "0x2e80", "size_a": 3, "size_b": 3, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x2e90", "b": "0x2e90", "size_a": 87, "size_b": 87, "cls": "exact", "how": "unique"},
+  {"a": "0x2ef0", "b": "0x2ef0", "size_a": 47, "size_b": 47, "cls": "exact", "how": "unique"},
+  {"a": "0x2f20", "b": "0x2f20", "size_a": 78, "size_b": 78, "cls": "exact", "how": "unique"},
+  {"a": "0x2f70", "b": "0x2f70", "size_a": 70, "size_b": 70, "cls": "exact", "how": "unique"},
+  {"a": "0x2fc0", "b": "0x2fc0", "size_a": 51, "size_b": 51, "cls": "exact", "how": "unique"},
+  {"a": "0x3000", "b": "0x3000", "size_a": 58, "size_b": 58, "cls": "exact", "how": "unique"},
+  {"a": "0x3040", "b": "0x3040", "size_a": 103, "size_b": 103, "cls": "exact", "how": "unique"},
+  {"a": "0x30b0", "b": "0x30b0", "size_a": 117, "size_b": 117, "cls": "exact", "how": "unique"},
+  {"a": "0x3130", "b": "0x3130", "size_a": 191, "size_b": 191, "cls": "exact", "how": "unique"},
+  {"a": "0x31f0", "b": "0x31f0", "size_a": 506, "size_b": 506, "cls": "exact", "how": "unique"},
+  {"a": "0x33f0", "b": "0x33f0", "size_a": 147, "size_b": 147, "cls": "exact", "how": "unique"},
+  {"a": "0x3490", "b": "0x3490", "size_a": 323, "size_b": 323, "cls": "exact", "how": "unique"},
+  {"a": "0x35e0", "b": "0x35e0", "size_a": 258, "size_b": 258, "cls": "exact", "how": "unique"},
+  {"a": "0x36f0", "b": "0x36f0", "size_a": 96, "size_b": 96, "cls": "exact", "how": "unique"},
+  {"a": "0x3750", "b": "0x3750", "size_a": 1287, "size_b": 1287, "cls": "exact", "how": "unique"},
+  {"a": "0x3c60", "b": "0x3c60", "size_a": 6, "size_b": 6, "cls": "exact", "how": "callee"},
+  {"a": "0x3c70", "b": "0x3c70", "size_a": 592, "size_b": 592, "cls": "exact", "how": "unique"},
+  {"a": "0x3ec0", "b": "0x3ec0", "size_a": 655, "size_b": 655, "cls": "exact", "how": "unique"},
+  {"a": "0x4150", "b": "0x4150", "size_a": 206, "size_b": 206, "cls": "exact", "how": "unique"},
+  {"a": "0x4220", "b": "0x4220", "size_a": 48, "size_b": 48, "cls": "exact", "how": "unique"},
+  {"a": "0x4250", "b": "0x4250", "size_a": 48, "size_b": 48, "cls": "exact", "how": "unique"},
+  {"a": "0x4280", "b": "0x4280", "size_a": 10656, "size_b": 10656, "cls": "exact", "how": "unique"},
+  {"a": "0x6c20", "b": "0x6c20", "size_a": 48, "size_b": 48, "cls": "exact", "how": "unique"},
+  {"a": "0x6c50", "b": "0x6c50", "size_a": 12, "size_b": 12, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x6c60", "b": "0x6c60", "size_a": 183, "size_b": 183, "cls": "exact", "how": "unique"},
+  {"a": "0x6d17", "b": "0x6d17", "size_a": 157, "size_b": 157, "cls": "exact", "how": "unique"},
+  {"a": "0x6dc0", "b": "0x6dc0", "size_a": 47, "size_b": 47, "cls": "exact", "how": "unique"},
+  {"a": "0x6df0", "b": "0x6df0", "size_a": 6, "size_b": 6, "cls": "exact", "how": "order", "ambiguous": true},
+  {"a": "0x6e00", "b": "0x6e00", "size_a": 32, "size_b": 32, "cls": "exact", "how": "unique"},
+  {"a": "0x6e20", "b": "0x6e20", "size_a": 21, "size_b": 21, "cls": "exact", "how": "unique"},
+  {"a": "0x6e40", "b": "0x6e40", "size_a": 19, "size_b": 19, "cls": "exact", "how": "unique"}
+ ],
+ "only_a": [
+
+ ],
+ "only_b": [
+
+ ]
+}
