@@ -1,6 +1,7 @@
 #ifndef P3_PROCESS_H
 #define P3_PROCESS_H
 #include "p3_types.h"
+#include "p3_containers.h"
 
 class vprocess_t {  // size 0xc8, CV 0x1839
     // vfptr introduced here
@@ -67,8 +68,15 @@ public:
     P3_API game_proc_t();
 };
 
-class vtimer_t {  // layout unknown
+// Layout: member code; names inferred. Times are processor clocks.
+class vtimer_t {
 public:
+    unsigned __int64 last;  // 0x0
+    bool running;  // 0x8
+    vdatalist_t::node_t *node;  // 0xc
+    unsigned __int64 total;  // 0x10
+    unsigned __int64 delta;  // 0x18
+    vtimer_t();
     P3_API void start();
     P3_API void stop();
     P3_API void update();

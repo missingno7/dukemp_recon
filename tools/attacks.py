@@ -61,6 +61,11 @@ def a6():
     t = 'class vtimer_t { public: unsigned lo, hi; bool run; void start(); };\nvoid vtimer_t::start() { unsigned __int64 t = (*(unsigned __int64 (**)())0x1004bf30)(); lo = (unsigned)t; hi = (unsigned)(t >> 32); run = true; }'
     return res(settle('p3shared', (t, DLL)), '?start@vtimer_t')
 
+@attack('address of a variable instead of a number', 'tmr_read multiplies by (unsigned)&thousand; prism3d.exe has no .reloc, so only the value 1000 shows that it is no address')
+def a5b():
+    f = get(settle('prism3d', ('extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime();\nextern "C" char thousand[];\nextern "C" unsigned __int64 tmr_read() { return (unsigned __int64)timeGetTime() * (unsigned)thousand; }', EXE)), '_tmr_read')
+    return [st(f) if 'outside the program' in f.why else ('STRICT', f.name, 'not rejected for the right reason: ' + f.why)]
+
 @attack('two users agree on nonsense', 'ui_get/ui_set_ctrlcallback use inventory_slots[5]: the base is 20 bytes before the object, the name is invented')
 def a7(): return res(settle('prism3d', ('extern void *inventory_slots[];\nextern "C" void ui_set_ctrlcallback(void *p) { inventory_slots[5] = p; }\nextern "C" void *ui_get_ctrlcallback() { return inventory_slots[5]; }', EXE)), '_ui_set_ctrlcallback', '_ui_get_ctrlcallback')
 

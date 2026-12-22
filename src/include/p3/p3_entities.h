@@ -2,6 +2,7 @@
 #define P3_ENTITIES_H
 #include "p3_types.h"
 #include "p3_entity.h"
+#include "p3_evalue.h"
 
 class light_e : public object_e {  // size 0xa80, CV 0x15be
 protected:
@@ -56,17 +57,28 @@ public:
     // compiler generated: operator=, ~light_e, __local_vftable_ctor_closure, __vecDelDtor (vslot 2)
 };
 
-class world_e : public object_e {  // layout unknown; base: ctor_call
+class world_e : public object_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
+    int unk_a14;  // 0xa14
+    int unk_a18;  // 0xa18
+    int unk_a1c;  // 0xa1c
+    int unk_a20;  // 0xa20
+    int unk_a24;  // 0xa24
+    int unk_a28;  // 0xa28
+    int unk_a2c;  // 0xa2c
+    int unk_a30;  // 0xa30
+    int unk_a34;  // 0xa34
+    char path[64];  // 0xa38
+    bool unk_a78;  // 0xa78
     P3_API virtual bool is_point();  // vslot 94
-    P3_API virtual void dispose_visible();  // vslot 95 (order within an identical-code group unknown)
+    P3_API virtual void stencil_portals();  // vslot 95 (order within an identical-code group unknown)
     P3_API virtual void build_visible(const vec3_t &);  // vslot 96 (order within an identical-code group unknown)
-    P3_API virtual void stencil_portals();  // vslot 97 (order within an identical-code group unknown)
+    P3_API virtual void dispose_visible();  // vslot 97 (order within an identical-code group unknown)
     P3_API virtual void vis_insert(object_e *);  // vslot 98 (order within an identical-code group unknown)
     P3_API virtual void vis_remove(object_e *);  // vslot 99 (order within an identical-code group unknown)
     P3_API virtual void vis_draw(const vec3_t &);  // vslot 100
-    P3_API virtual bool visible(const vec3_t &, unsigned int, const vec3_t *const );  // vslot 101 (order within an identical-code group unknown)
     P3_API virtual bool visible(void *, unsigned int, const vec3_t *const );  // vslot 102 (order within an identical-code group unknown)
+    P3_API virtual bool visible(const vec3_t &, unsigned int, const vec3_t *const );  // vslot 101 (order within an identical-code group unknown)
     P3_API world_e();
     P3_API virtual ~world_e();
     P3_API virtual void compute_bbox();
@@ -76,10 +88,14 @@ public:
     P3_API virtual void handler();
     P3_API c_item_t *load_item(const char *);
     P3_API static evalue_def_t evd_path;
+    static evalue_def_t *last_evalue_def(void) { return &evd_path; }  // inferred: records of derived classes are initialised at run time
 };
 
-class area_e : public world_e {  // layout unknown; class key unknown; base: ctor_call
+class area_e : public world_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
+    c_item_t *bsp_item;  // 0xa7c
+    int resource;  // 0xa80
+    int unk_a84;  // 0xa84
     P3_API virtual float inside_dist(const vec3_t &, const vec3_t &);  // vslot 103 (order within an identical-code group unknown)
     P3_API virtual float inside_intensity(float);  // vslot 104
     P3_API virtual unsigned long inside_color(float);  // vslot 105
@@ -100,8 +116,9 @@ public:
     P3_API static evalue_def_t evd_resource;
 };
 
-class camera_e : public object_e {  // layout unknown; class key unknown; base: ctor_call
+class camera_e : public object_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
+    object_e *target;  // 0xa14
     P3_API virtual void attach(object_e *);  // vslot 94
     P3_API virtual void detach();  // vslot 95
     P3_API camera_e();
@@ -111,8 +128,11 @@ public:
     P3_API virtual void update_local_transforms();
 };
 
-class decal_e : public object_e {  // layout unknown; class key unknown; base: ctor_call
+class decal_e : public object_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
+    unsigned int type_class;  // 0xa14
+    float die_time;  // 0xa18, negative: lives on
+    char script[64];  // 0xa1c
     P3_API virtual void new_at(const colldesc_t *, void *, bool);  // vslot 94 (order within an identical-code group unknown)
     P3_API virtual void new_at_exact(const colldesc_t *, void *, bool);  // vslot 95 (order within an identical-code group unknown)
     P3_API virtual bool remove(int);  // vslot 96
@@ -130,8 +150,9 @@ public:
     P3_API static evalue_def_t evd_type_class;
 };
 
-class entry_point_e : public world_e {  // layout unknown; class key unknown; base: ctor_call
+class entry_point_e : public world_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
+    axial_t dest_axial;  // 0xa80
     P3_API virtual void retransform(axial_t *);  // vslot 103
     P3_API virtual void retransform_dest(axial_t *, object_e *);  // vslot 104
     P3_API entry_point_e();
@@ -143,8 +164,13 @@ public:
     P3_API force_e();
 };
 
-class inventory_e : public object_e {  // layout unknown; class key unknown; base: ctor_call
+class inventory_e : public object_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
+    int unk_a14;  // 0xa14
+    int unk_a18;  // 0xa18
+    int unk_a1c;  // 0xa1c
+    int unk_a20;  // 0xa20
+    int unk_a24;  // 0xa24
     P3_API virtual void desktop_draw();  // vslot 94
     P3_API virtual void use(unsigned long);  // vslot 95
     P3_API inventory_e();
@@ -152,8 +178,18 @@ public:
     P3_API virtual const char *get_classname();
 };
 
-class particle_e : public object_e {  // layout unknown; class key unknown; base: ctor_call
+class particle_e : public object_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
+    char bitmap[64];  // 0xa14
+    float x_scale;  // 0xa54
+    float y_scale;  // 0xa58
+    int max_particles;  // 0xa5c
+    c_item_t *item;  // 0xa60
+    int count;  // 0xa64
+    particle_t *particles;  // 0xa68, max_particles nodes followed by as many sprites
+    particle_t *used;  // 0xa6c
+    particle_t *free;  // 0xa70
+    sprite_t *sprites;  // 0xa74
     P3_API virtual void react();  // vslot 94
     P3_API particle_e();
     P3_API virtual ~particle_e();
@@ -172,8 +208,21 @@ public:
     P3_API static evalue_def_t evd_y_scale;
 };
 
-class sound_e : public object_e {  // layout unknown; class key unknown; base: ctor_call
+class sound_e : public object_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
+    char file[64];  // 0xa14
+    int volume;  // 0xa54, percent
+    bool ambient;  // 0xa58
+    bool looped;  // 0xa59
+    bool streamed;  // 0xa5a
+    bool start_running;  // 0xa5b
+    bool multi_play;  // 0xa5c
+    float min_dist;  // 0xa60
+    float max_dist;  // 0xa64
+    float rate;  // 0xa68
+    unsigned int flags;  // 0xa6c, for snd_new
+    vptrlist_t sounds;  // 0xa70
+    pin_acc_t active;  // 0xa84
     P3_API virtual void play();  // vslot 94
     P3_API virtual void stop();  // vslot 95
     P3_API sound_e();
@@ -209,10 +258,13 @@ public:
     P3_API virtual const char *get_default_name() { return "spawn_point"; }
     P3_API virtual evalue_def_t *get_evalue_root();
     P3_API static evalue_def_t evd_rotation;
+    static evalue_def_t *last_evalue_def(void) { return &evd_rotation; }  // inferred: records of derived classes are initialised at run time
 };
 
-class startpos_e : public spawnpoint_e {  // layout unknown; class key unknown; base: ctor_call
+class startpos_e : public spawnpoint_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
+    bool deathmatch;  // 0xa14
+    bool cooperative;  // 0xa15
     P3_API startpos_e();
     P3_API virtual ~startpos_e();
     P3_API virtual const char *get_default_name() { return "start_pos"; }

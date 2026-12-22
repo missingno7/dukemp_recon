@@ -21,7 +21,7 @@ from pelib import compiled, mod, ROOT
 from coff import Obj
 import cc
 
-PROFILES = {'dll': ['-O2', '-G6', '-MD', '-W3'], 'exe': ['-O2', '-G6', '-MT', '-W3']}
+PROFILES = {'dll': ['-O2', '-G6', '-MD', '-W3'], 'exe': ['-O2', '-G6', '-Op', '-MT', '-W3']}
 DIR32, DIR32NB, REL32 = 6, 7, 0x14
 PRIVATE = re.compile(r'^(\?\?_C@|__real@|\$SG|_?\$T|\$L)')                              # compiler-private symbols: no name to bind, so compare contents
 
@@ -149,6 +149,7 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
         elif t == REL32: tgt = got + rva + off + 4 - add
         else: bad.append(f'reloc type {t}'); continue
         tgt &= 0xffffffff
+        if t == DIR32 and not m.section_of(tgt): bad.append(f'+{off:#x} {y.name}: {tgt:#x} is outside the program (a plain number in the original?)')
         a[off:off + 4] = b[off:off + 4] = b'\0' * 4
         if y.section == f.sec and y.type != 0x20:                                  # label / jump table in this function
             if tgt != f.rva + y.value - f.start: bad.append(f'+{off:#x} {y.name}: local target {tgt:#x}')
@@ -204,7 +205,7 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
     if m.relocs and sites != set(m.relocs_in(rva, rva + len(a))): bad.append(f'relocation sites differ at {rva:#x}')
     if not m.relocs and (code or s.name.startswith('.text')):                          # the EXE has no .reloc: no literal address may stand for an object
         for off, v in literals(bytes(data)):
-            if rva + off not in sites and m.section_of(v - m.base) and v & 0xffff: bad.append(f'+{off:#x}: literal address {v:#x}')
+            if rva + off not in sites and m.section_of(v - m.base) and (v & 0xffff or v - m.base in starts(f.module)): bad.append(f'+{off:#x}: literal address {v:#x}')
     if a != b: bad.append(f'{sum(x != y for x, y in zip(a, b))} of {len(a)} bytes differ')
     if code: f.diff = (bytes(a), bytes(b))
 
@@ -326,13 +327,13 @@ def close(key, fs, names):
             for n, r in {**f.hints, **f.implied}.items(): users[n, r].add(f.rva)
         def proof(f, n, r):
             if m.section_of(r) == '.text': return 'callee' if r in own[n] and not binary.get(r) else None    # an address the original names is not some other function
-            if rev[r] != {n}: return None
+            if not m.section_of(r) or rev[r] != {n}: return None
             if initialised(key, r): return 'contents' if (n, r) in full else None
             return 'users' if len(users[n, r]) > 1 else 'sole user' if sole_user(f, r) or '|' in n and (n, r) in full else None
         drop = []
         for f in alive.values():
             p = {n: proof(f, n, r) for n, r in {**f.hints, **f.implied}.items()}; open_ = [n for n in p if not p[n]]
-            f.self = sorted(n for n in p if p[n] in ('callee', 'users', 'sole user') and '|_$E' not in n) + sorted(f.tails)
+            f.self = sorted(n for n in p if p[n] in ('callee', 'users', 'sole user') and '|_$E' not in n) + sorted(f.tails) + sorted({z for _, y, _ in f.relocs if (z := f.scoped(y)) in names and 'inferred' in names[z][1]})
             if open_: drop.append(f); f.state = 'RELOC_NORMALIZED'; f.why = 'unproven: ' + ', '.join(f'{n}@{ {**f.hints, **f.implied}[n]:#x}' for n in open_)
         for f in drop: del alive[id(f)]
         if not drop: break

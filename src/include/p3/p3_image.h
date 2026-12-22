@@ -94,13 +94,13 @@ P3_API unsigned int tga_y_size(void *);
 extern "C" P3_API void (__cdecl *map_add_map_scaled_patch)(unsigned char *, const unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);  // mangled_target
 extern "C" P3_API void (__cdecl *map_add_patch)(unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);  // mangled_target
 extern "C" P3_API void (__cdecl *map_add_scaled_patch)(unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned char);  // mangled_target
-P3_UNPROVEN(rgb_add_table);  // data, type unknown
-P3_UNPROVEN(rgb_mul_table);  // data, type unknown
+extern "C" P3_API unsigned char rgb_add_table[0x10000];  // [a << 8 | b]: sum, saturated
+extern "C" P3_API unsigned char rgb_mul_table[0x10000];
 extern "C" P3_API void (__fastcall *rgb_stream_add)(unsigned long *, const unsigned long *, const unsigned long *, unsigned int);  // mangled_target
 extern "C" P3_API void (__fastcall *rgb_stream_add_noalpha)(unsigned long *, const unsigned long *, const unsigned long *, unsigned int);  // mangled_target
 extern "C" P3_API void (__fastcall *rgb_stream_scale)(unsigned long *, const unsigned long *, const unsigned long *, unsigned int);  // mangled_target
 extern "C" P3_API void (__fastcall *rgb_stream_scale_const)(unsigned long *, const unsigned long *, unsigned long, unsigned int);  // mangled_target
 extern "C" P3_API void (__fastcall *rgb_stream_scaled_add)(unsigned long *, const unsigned long *, const unsigned long *, unsigned int, unsigned int);  // mangled_target
 extern "C" P3_API void (__fastcall *rgb_stream_scaled_add_noalpha)(unsigned long *, const unsigned long *, const unsigned long *, unsigned int, unsigned int);  // mangled_target
-P3_UNPROVEN(rgb_sub_table);  // data, type unknown
+extern "C" P3_API unsigned char rgb_sub_table[0x10000];
 #endif

@@ -1,7 +1,17 @@
 #ifndef P3_CONTAINERS_H
 #define P3_CONTAINERS_H
 #include "p3_types.h"
+#include <stdlib.h>
 #include "p3_math.h"
+
+// Disabled consistency check. The unoptimized p3builder.exe shows an empty `do { } while (0)` at every use. The DLL build kept a dead
+// statement in it: an inline destructor holding only this check is not treated as empty, so callers keep their unwind states.
+// The checked condition itself is lost.
+#ifdef P3_STATIC
+#define LIST_CHECK() do { } while (0)
+#else
+#define LIST_CHECK() do { if (0) abort(); } while (0)
+#endif
 
 class bmem_manager {  // size 0x14, CV 0x1074
     // vfptr introduced here
@@ -36,26 +46,26 @@ protected:
     bmem_manager *imem;  // 0xc
     unsigned int count;  // 0x10
 public:
-    vptrlist_t(void);
+    vptrlist_t(void) { header.prev = NULL; header.next = NULL; count = 0; }
     vptrlist_t(bmem_manager *);
-    ~vptrlist_t(void);
-    static unsigned int get_node_size(void);
+    ~vptrlist_t(void) { LIST_CHECK(); }
+    static unsigned int get_node_size(void) { return sizeof(node_t); }
     P3_API void init_mm(unsigned int, bmem_manager *);
-    P3_API void init_mm(bmem_manager *);
-    static void init_mm_only(unsigned int, bmem_manager *);
+    P3_API void init_mm(bmem_manager *mm) { imem = mm; }
+    static void init_mm_only(unsigned int n, bmem_manager *mm) { mm->set_pars(get_node_size(), n); }
     bmem_manager *get_mm(void);
-    unsigned int get_count(void) const;
+    unsigned int get_count(void) const { return count; }
     P3_API void sort(int (__cdecl *)(const void *, const void *));
-    node_t *get_first(void);
-    const node_t *get_first(void) const;
-    node_t *get_last(void);
-    const node_t *get_last(void) const;
-    node_t *get_next(node_t *);
-    const node_t *get_next(const node_t *) const;
-    node_t *get_prev(node_t *);
-    const node_t *get_prev(const node_t *) const;
-    static void *get_ptr(node_t *);
-    static void *get_ptr(const node_t *);
+    node_t *get_first(void) { return header.next; }
+    const node_t *get_first(void) const { return header.next; }
+    node_t *get_last(void) { return header.prev; }
+    const node_t *get_last(void) const { return header.prev; }
+    node_t *get_next(node_t *n) { return n->next; }
+    const node_t *get_next(const node_t *n) const { return n->next; }
+    node_t *get_prev(node_t *n) { return n->prev; }
+    const node_t *get_prev(const node_t *n) const { return n->prev; }
+    static void *get_ptr(node_t *n) { return n->ptr; }
+    static void *get_ptr(const node_t *n) { return n->ptr; }
     static void set_ptr(node_t *, void *);
     P3_API void *remove_first();
     P3_API void *remove_last();
@@ -67,7 +77,7 @@ public:
     P3_API void move_to_end(node_t *);
     P3_API void *remove_pos(node_t *);
     void remove_ptr(void *);
-    unsigned char remove_ptr_try(void *); // bool?
+    bool remove_ptr_try(void *);
     P3_API void remove_all();
     P3_API node_t *find_ptr(const void *, node_t *);
     P3_API node_t *find_ptr_try(const void *, node_t *);
@@ -87,25 +97,25 @@ protected:
     bmem_manager *imem;  // 0x8
     unsigned int count;  // 0xc
 public:
-    vdatalist_t(void);
+    vdatalist_t(void) { header.next = NULL; header.prev = NULL; count = 0; }
     vdatalist_t(bmem_manager *);
-    ~vdatalist_t(void);
-    static unsigned int get_node_size(unsigned int);
+    ~vdatalist_t(void) { LIST_CHECK(); }
+    static unsigned int get_node_size(unsigned int size) { return (sizeof(node_t) + size + 3) & ~3; }
     P3_API void init_mm(unsigned int, unsigned int, bmem_manager *);
-    P3_API void init_mm(bmem_manager *);
-    static void init_mm_only(unsigned int, unsigned int, bmem_manager *);
-    unsigned int get_count(void) const;
+    P3_API void init_mm(bmem_manager *mm) { imem = mm; }
+    static void init_mm_only(unsigned int size, unsigned int n, bmem_manager *mm) { mm->set_pars(get_node_size(size), n); }
+    unsigned int get_count(void) const { return count; }
     P3_API void sort(int (__cdecl *)(const void *, const void *));
-    node_t *get_first(void);
-    const node_t *get_first(void) const;
-    node_t *get_last(void);
-    const node_t *get_last(void) const;
-    node_t *get_next(node_t *);
-    const node_t *get_next(const node_t *) const;
-    node_t *get_prev(node_t *);
-    const node_t *get_prev(const node_t *) const;
-    static void *get_data(node_t *);
-    static void *get_data(const node_t *);
+    node_t *get_first(void) { return header.next; }
+    const node_t *get_first(void) const { return header.next; }
+    node_t *get_last(void) { return header.prev; }
+    const node_t *get_last(void) const { return header.prev; }
+    node_t *get_next(node_t *n) { return n->next; }
+    const node_t *get_next(const node_t *n) const { return n->next; }
+    node_t *get_prev(node_t *n) { return n->prev; }
+    const node_t *get_prev(const node_t *n) const { return n->prev; }
+    static void *get_data(node_t *n) { return n + 1; }
+    static void *get_data(const node_t *n) { return (void *)(n + 1); }
     P3_API void remove_first();
     P3_API void remove_last();
     P3_API void remove_all();
@@ -118,10 +128,10 @@ public:
     P3_API node_t *find_data(const void *);
     P3_API node_t *find_data_try(const void *);
     void remove_data(void *);
-    unsigned char remove_data_try(void *); // bool?
+    bool remove_data_try(void *);
     P3_API void remove_pos(node_t *);
-    P3_API void minsert(vdatalist_t *, node_t *);
-    P3_API void mappend(vdatalist_t *, node_t *);
+    P3_API void minsert(vdatalist_t *l, node_t *n) { l->tremove_pos(n); tinsert(n); }
+    P3_API void mappend(vdatalist_t *l, node_t *n) { l->tremove_pos(n); tappend(n); }
     P3_API void tremove_pos(node_t *);
     P3_API node_t *tremove_first();
     P3_API node_t *tremove_last();
@@ -137,8 +147,8 @@ public:
     vec3_t movement_delta;  // 0x0
     vec3_t rotation;  // 0xc
     unsigned long action;  // 0x18
-    unsigned char finished;  // 0x1c
-    unsigned char sent;  // 0x1d
+    bool finished;  // 0x1c
+    bool sent;  // 0x1d
     float duration;  // 0x20
     unsigned long id;  // 0x24
     // compiler generated: accel_t, operator=
@@ -154,7 +164,7 @@ public:
     P3_API void set(accel_t *);
     P3_API void truncate(unsigned long);
     P3_API void eval(vec3_t *, vec3_t *);
-    P3_API void flush();
+    P3_API void flush() { accel_table.remove_all(); }
     vdatalist_t accel_table;  // 0x8
     // compiler generated: __vecDelDtor
 };
@@ -186,18 +196,40 @@ public:
 protected:
     vdatalist_t list;  // 0x0
     vdatalist_t ptrs;  // 0x10
-    unsigned char unmatched_rc;  // 0x20
-    void add_rule(unsigned int, unsigned int, unsigned char, int, unsigned char); // bool?
+    bool unmatched_rc;  // 0x20
+    void add_rule(unsigned int, unsigned int, bool, int, bool);
     // compiler generated: __vecDelDtor
 };
 
-class arg_t {  // layout unknown; class key unknown
+// Command line split into words. Layout: separate(); names inferred.
+class arg_t {  // class key unknown
 public:
+    enum { BUF_SIZE = 0x800, MAX_ARGS = 0x80 };
+    char buf[BUF_SIZE];  // 0x0
+    char *argv[MAX_ARGS];  // 0x800
+    int argc;  // 0xa00
     P3_API bool separate(const char *, char, int, bool, bool);
 };
 
-class dstring_t {  // layout unknown; class key unknown
+// Growing string: one pointer to the text, whose length and capacity stand in front of it. Private names are inferred.
+class dstring_t {  // class key unknown
+    struct buf_t {
+        unsigned int length;  // without the terminator
+        unsigned int size;    // 0: the shared empty string
+    };
+    char *text;  // 0x0
+    static buf_t empty_buf;
+    static buf_t *text_buf(const char *t) { return (buf_t *)t - 1; }
+    static unsigned int buf_size(unsigned int length) { return sizeof(buf_t) + length + 1; }
+    static buf_t *get_empty() { return &empty_buf; }
+    static bool is_empty_buf(const buf_t *b) { return b->size == 0; }
+    static buf_t *alloc_buf(unsigned int length);
+    static void free_buf(buf_t *b);
+    static buf_t *new_buf(const char *s, unsigned int length);
 public:
+    unsigned int get_length() const { return text_buf(text)->length; }
+    const char *get_text() const { return text; }
+    dstring_t &operator=(const char *s) { set(s); return *this; }
     P3_API dstring_t(const char *);
     P3_API dstring_t(const char *, unsigned int);
     P3_API dstring_t();
@@ -232,7 +264,11 @@ public:
     P3_API void set_fifo(bool);
 };
 
-class mbio_t {  // layout unknown; class key unknown
+// Reader and writer over a memory block.
+class mbio_t {  // layout: member code; field names inferred; class key unknown
+    char *base;  // 0x0
+    char *ptr;  // 0x4
+    unsigned int size;  // 0x8
 public:
     P3_API void align(unsigned int);
     P3_API int open(void *, unsigned int);
@@ -257,8 +293,28 @@ public:
     P3_API bool update(void *, vec3_t, vec3_t);
 };
 
-class vdatahash_t {  // layout unknown; class key unknown
+// Hash tables over byte strings of at most 64 characters. The keys form one list in which equal hash values are neighbours; the table
+// grows with the longest chain. Layout: member code; private names inferred.
+struct hash_key_t {
+    char key[64];  // 0x0
+    unsigned char length;  // 0x40
+    unsigned int hash;  // 0x44
+    union {
+        vptrlist_t::node_t *ptr_node;
+        vdatalist_t::node_t *data_node;
+    };  // 0x48
+};
+
+class vdatahash_t {  // class key unknown
+    vdatalist_t keys;  // 0x0
+    vdatalist_t data;  // 0x10
+    vdatalist_t::node_t **table;  // 0x20
+    int level;  // 0x24
+    void grow();
+    vdatalist_t::node_t *find_key(const void *key, unsigned int length);
+    void remove_node(vdatalist_t::node_t *n);
 public:
+    static void init_mm_only(int, int, bmem_manager *);
     P3_API vdatahash_t();
     P3_API ~vdatahash_t();
     P3_API void clear();
@@ -270,7 +326,14 @@ public:
     P3_API bool remove_key(const void *, unsigned int);
 };
 
-class vptrhash_t {  // layout unknown; class key unknown
+class vptrhash_t {  // class key unknown
+    vdatalist_t keys;  // 0x0
+    vptrlist_t ptrs;  // 0x10
+    vdatalist_t::node_t **table;  // 0x24
+    int level;  // 0x28
+    void grow();
+    vdatalist_t::node_t *find_key(const void *key, unsigned int length);
+    void remove_node(vdatalist_t::node_t *n);
 public:
     P3_API vptrhash_t();
     P3_API ~vptrhash_t();

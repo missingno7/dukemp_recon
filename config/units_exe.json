@@ -1,0 +1,22 @@
+{"units": [
+{"module": "prism3d", "src": "src/prism3d/messages.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/vfs.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/bind.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/cvar.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/memory.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/cmd.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/mem_if.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/mem_sys.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/hw.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/rend_if.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/rend_projection.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/rend_matrix.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/rend_viewport.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/srv_if.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/spawn_if.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/script.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/ui_if.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/snd.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/wm.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/core_window.cpp", "profile": "exe"}
+]}

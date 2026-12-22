@@ -2,8 +2,27 @@
 #define P3_DEFS_H
 #include "p3_types.h"
 
-class cvar_t {  // layout unknown
+// Console variable. Layout: member code; field names inferred. A linked variable forwards to another one.
+class cvar_t {
 public:
+    char name[32];  // 0x0
+    char def_text[68];  // 0x20
+    bool (*callback)(cvar_t *, const char *);  // 0x64: checks a new value
+    bool unk_68;
+    bool read_only;  // 0x69: value points to memory of the program
+    bool unk_6a;
+    int unk_6c;
+    bool changed;  // 0x70
+    bool unk_71;
+    char text[66];  // 0x72
+    const char *value;  // 0xb4
+    const char *def_value;  // 0xb8
+    cvar_t *target;  // 0xbc
+    cvar_t *source;  // 0xc0
+    int unk_c4;
+    int unk_c8;
+    const char *get_value();
+    const char *get_default();
     P3_API bool is_read_only();
     P3_API void link(cvar_t *);
     P3_API void print();
@@ -74,7 +93,15 @@ public:
     P3_API void write_to(void *);
 };
 
-class text_parser_t {  // layout unknown
+// Reads tokens from a text block; `#` starts a comment. Layout: member code; field names inferred.
+class text_parser_t {
+    unsigned long size;  // 0x0
+    const char *start;  // 0x4
+    const char *ptr;  // 0x8
+    const char *end;  // 0xc
+    int line;  // 0x10
+    const char *last_ptr;  // 0x14: state before the last read
+    int last_line;  // 0x18
 public:
     P3_API text_parser_t();
     P3_API ~text_parser_t();

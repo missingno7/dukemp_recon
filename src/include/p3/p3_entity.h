@@ -73,7 +73,7 @@ public:
     P3_API void unregp(pin_t *);
     P3_API virtual bool copy_from(entity_base_t *);  // vslot 21
     P3_API static evalue_def_t evd_name;
-    static evalue_def_t *last_evalue_def(void);
+    static evalue_def_t *last_evalue_def(void) { return &evd_name; }
     // compiler generated: operator=, __local_vftable_ctor_closure, __vecDelDtor (vslot 2)
 };
 
@@ -183,7 +183,7 @@ public:
     P3_API void verror(const char *, char *);
     P3_API void vverbose(const char *, char *);
     P3_API static evalue_def_t evd_run_visible;
-    static evalue_def_t *last_evalue_def(void);
+    static evalue_def_t *last_evalue_def(void) { return &evd_run_visible; }
     // compiler generated: operator=, __local_vftable_ctor_closure, __vecDelDtor (vslot 2)
 };
 
@@ -347,7 +347,7 @@ public:
     P3_API static evalue_def_t evd_position;
     P3_API static evalue_def_t evd_rotation;
     P3_API static evalue_def_t evd_useable;
-    static evalue_def_t *last_evalue_def(void);
+    static evalue_def_t *last_evalue_def(void) { return &evd_useable; }
     // compiler generated: operator=, __local_vftable_ctor_closure, __vecDelDtor (vslot 2)
 };
 

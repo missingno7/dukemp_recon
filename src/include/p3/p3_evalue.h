@@ -18,7 +18,7 @@ public:
     pin_assign_t assignment;  // 0x4
     pin_type_t type;  // 0x8
     pin_t *next;  // 0xc
-    unsigned char accessible;  // 0x10
+    bool accessible;  // 0x10
     char name[64];  // 0x11
     unsigned long changed;  // 0x54
     unsigned long value;  // 0x58
@@ -54,11 +54,11 @@ struct evalue_def_t {  // size 0x5c, CV 0x13f7
     long offs_table_size;  // 0x28
     evalue_def_t *overrides;  // 0x2c
     unsigned int (*get)(const void *, evalue_def_t *, unsigned int, char *, unsigned int);  // 0x30
-    unsigned char (*set)(void *, evalue_def_t *, unsigned int, const char *);  // 0x34
+    bool (*set)(void *, evalue_def_t *, unsigned int, const char *);  // 0x34
     void (*remove)(void *, evalue_def_t *, unsigned int, unsigned int);  // 0x38
-    unsigned char (*insert)(void *, evalue_def_t *, unsigned int, unsigned int);  // 0x3c
+    bool (*insert)(void *, evalue_def_t *, unsigned int, unsigned int);  // 0x3c
     void (*realloc)(void *, evalue_def_t *, unsigned int);  // 0x40
-    unsigned char (*diff_orig)(const void *, evalue_def_t *, unsigned int);  // 0x44
+    bool (*diff_orig)(const void *, evalue_def_t *, unsigned int);  // 0x44
     void (*constr)(void *, evalue_def_t *, unsigned int, unsigned int);  // 0x48
     void (*destr)(void *, evalue_def_t *, unsigned int, unsigned int);  // 0x4c
     void (*bstore)(void *, evalue_def_t *, unsigned int, void *, long (*)(void *, const void *, unsigned int));  // 0x50
@@ -66,7 +66,7 @@ struct evalue_def_t {  // size 0x5c, CV 0x13f7
     void *extra;  // 0x58
 };
 
-class pin_acc_t {  // layout unknown; class key unknown
+class pin_acc_t : public pin_t {  // class key unknown; base: use of the pin_t fields
 public:
     P3_API virtual void receive(unsigned long, unsigned long, unsigned long);
 };

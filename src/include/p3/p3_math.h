@@ -22,6 +22,8 @@
 
 class vec3_t;
 class matrix_t;
+static __inline float vec3_dot(const vec3_t &a, const vec3_t &b);
+
 // CPU dispatch pointers; signatures from their call sites in p3builder.exe.
 extern "C" {
 P3_API extern float (*sqrt_acc)(float);
@@ -43,9 +45,26 @@ P3_API extern void (__fastcall *mult_point_matrix)(vec3_t *, const vec3_t *, con
 P3_API extern void (__fastcall *mult_point_matrixf)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
 P3_API extern void (__fastcall *mult_vector_matrix)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
 P3_API extern void (__fastcall *mult_vector_matrixf)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+// Signatures from their default targets in p3shared (p3d_init_cpu_trampoline).
+P3_API extern float (*t_sin_r)(float);
+P3_API extern float (*t_cos_r)(float);
+P3_API extern void (*t_sincos_d)(float, float *, float *);
+P3_API extern void (*t_sincos_r)(float, float *, float *);
+P3_API extern float (*div_acc)(float, float);
+P3_API extern float (*div_rgh)(float, float);
+P3_API extern float (*recip_acc)(float);
+P3_API extern float (*recip_rgh)(float);
+P3_API extern void (__fastcall *vec3_mag_rgh)(float *, const vec3_t &);
+P3_API extern int (__fastcall *vec3_cmp_mag)(const vec3_t &, const vec3_t &);
+P3_API extern int (__fastcall *vec3_cmp)(const vec3_t &, const vec3_t &);
+P3_API extern void (__fastcall *vec3_normalize_fast)(vec3_t *, const vec3_t &);
+P3_API extern void (__fastcall *mult_sparse_matrix_matrix_no)(matrix_t *, const matrix_t &, const matrix_t &);
+P3_API extern void (__fastcall *mult_point_matrix_z)(float *, const vec3_t *, const matrix_t *, int, int, int);
+P3_API extern bool (__fastcall *matrix_get_inverse)(matrix_t *, const matrix_t &);
 }
 
 class vec3_t {  // size 0xc, CV 0x10d2
+    friend float vec3_dot(const vec3_t &, const vec3_t &);
 protected:
     float x;  // 0x0
     float y;  // 0x4
@@ -109,7 +128,7 @@ public:
         return *this;
     }
     float dist(const vec3_t &v) const { return (float)sqrt(V3_DIST2(dp(), v.dp())); }
-    float dist_squared(const vec3_t &v) const { return V3_DIST2(dp(), v.dp()); }
+    float dist_squared(const vec3_t &v) const { return (x - v.x) * (x - v.x) + (y - v.y) * (y - v.y) + (z - v.z) * (z - v.z); }
     vec3_t &lerp(const vec3_t &, const vec3_t &, float);
     void round(int);
     float length(void) const { return (float)sqrt(V3_DOT(dp(), dp())); }
@@ -135,7 +154,7 @@ public:
 };
 
 // Free helpers of the header. p3builder.exe has one copy per translation unit, so they are static; their names are ours.
-static __inline float vec3_dot(const vec3_t &a, const vec3_t &b) { return V3_DOT(a.dp(), b.dp()); }
+static __inline float vec3_dot(const vec3_t &a, const vec3_t &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 static __inline float vec3_length_squared(const vec3_t &v) { return vec3_dot(v, v); }
 static __inline void vec3_sub(vec3_t *r, const vec3_t &a, const vec3_t &b)
 {
@@ -536,19 +555,4 @@ P3_API float vec3_cos_rgh(const vec3_t &, const vec3_t &);
 P3_API float vec4_angle(const vec3_t &, const vec3_t &);
 P3_API void vector_positive(vec3_t *);
 P3_API void ypr_2_cartes(vec3_t *, const vec3_t &);
-P3_UNPROVEN(div_acc);  // function pointer, signature unknown
-P3_UNPROVEN(div_rgh);  // function pointer, signature unknown
-P3_UNPROVEN(matrix_get_inverse);  // function pointer, signature unknown
-P3_UNPROVEN(mult_point_matrix_z);  // function pointer, signature unknown
-P3_UNPROVEN(mult_sparse_matrix_matrix_no);  // function pointer, signature unknown
-P3_UNPROVEN(recip_acc);  // function pointer, signature unknown
-P3_UNPROVEN(recip_rgh);  // function pointer, signature unknown
-P3_UNPROVEN(t_cos_r);  // function pointer, signature unknown
-P3_UNPROVEN(t_sin_r);  // function pointer, signature unknown
-P3_UNPROVEN(t_sincos_d);  // function pointer, signature unknown
-P3_UNPROVEN(t_sincos_r);  // function pointer, signature unknown
-P3_UNPROVEN(vec3_cmp);  // function pointer, signature unknown
-P3_UNPROVEN(vec3_cmp_mag);  // function pointer, signature unknown
-P3_UNPROVEN(vec3_mag_rgh);  // function pointer, signature unknown
-P3_UNPROVEN(vec3_normalize_fast);  // function pointer, signature unknown
 #endif

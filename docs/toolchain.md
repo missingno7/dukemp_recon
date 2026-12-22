@@ -24,3 +24,15 @@ The CD's `goodies/editor` directory has `p3builder.exe` (linked 2002-05-01), an 
 (54,937 bytes of the target's p3shared) and 41 prism3d names (2,961 bytes). Inline helpers are called there instead of being expanded, locals keep their declaration order.
 `python -I tools/second.py FILE.cpp` compiles the same source with `/Od` and compares. Agreement in both builds is the best evidence of authentic source;
 it is reported separately and never replaces STRICT. It does not cover duke_base.
+
+## prism3d.exe: `-O2 -G6 -Op -MT`
+
+Measured on 467 functions, one option changed at a time; 459 are equal with these options.
+
+| Option | Level | Observation |
+|---|---|---|
+| `-Op` | STRONG | Without it 13 float functions are lost and none gained: `sqrt` and `fabs` are called, not inlined |
+| `-G6` | STRONG | `-G5` and `-GB` keep only 212 |
+| `-MT` | STRONG | `-MD` loses 37 functions with C runtime calls |
+| no `-GX` | STRONG, by a probe | `0x21d90` creates an object with a constructor and has no exception frame. No matched function decides it yet |
+| `-O1`, `-Oy-` | NEGATIVE | 86 and 97 equal |

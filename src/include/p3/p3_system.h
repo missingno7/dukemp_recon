@@ -1,6 +1,7 @@
 #ifndef P3_SYSTEM_H
 #define P3_SYSTEM_H
 #include "p3_types.h"
+#include <string.h>
 
 P3_API int bit_count(unsigned int);
 P3_API int bit_size(unsigned int);
@@ -50,6 +51,23 @@ P3_API unsigned int v_strhash(const char *);
 P3_API void v_strncpy(char *, const char *, unsigned int);
 P3_API void v_unix2dos_path(char *);
 P3_API int v_vsnprintf(char *, unsigned int, const char *, char *);
+
+// Inline helpers seen in the unoptimized p3builder.exe; names are ours.
+inline void *v_mempcpy(void *d, const void *s, unsigned int n) { memcpy(d, s, n); return (char *)d + n; }
+inline char *v_strncpy0(char *d, const char *s, unsigned int size) { d = v_stpncpy(d, s, size - 1); *d = '\0'; return d; }
+inline int v_vsnprintf0(char *buf, unsigned int size, const char *format, char *args)
+{
+    int n = v_vsnprintf(buf, size, format, args);
+    if ((unsigned int)n >= size)
+        buf[size - 1] = '\0';
+    return n;
+}
+template<class T> inline T v_max(T a, T b) { return a > b ? a : b; }
+template<class T> inline T v_clamp(T v, T min, T max) { return v < min ? min : v > max ? max : v; }
+template<class T> inline void v_swap(T &a, T &b) { T t = b; b = a; a = t; }
+inline unsigned short v_le16(unsigned short x) { return x; }  // byte order of stored data
+inline unsigned long v_le32(unsigned long x) { return x; }
+
 P3_UNPROVEN_FN(get_cpuflag_caps);
 P3_UNPROVEN(memcpy32b);  // function pointer, signature unknown
 P3_UNPROVEN(memset32b);  // function pointer, signature unknown

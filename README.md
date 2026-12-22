@@ -89,6 +89,7 @@ python -I tools/readme.py             # update the progress table above
 |---|---|
 | [`src/duke_base`](src/duke_base) | Game code |
 | [`src/p3shared`](src/p3shared) | Shared engine library |
+| [`src/prism3d`](src/prism3d) | Engine and main program |
 | [`src/pmd`](src/pmd) | Character model driver (pmd.dll) |
 | [`src/vexgen`](src/vexgen) | Functions that connect the modules, shared by several programs |
 | [`src/include`](src/include) | Headers |
