@@ -1,0 +1,220 @@
+"""Attacks on STRICT, part of the gate.  python -I tools/attacks.py [name-part] [-v]
+
+Each attack compiles source that is wrong, or bound to the wrong thing, and asks what the comparator says. An attack is repelled when a target function is not STRICT, or when
+it is STRICT but flagged (Fn.self: identity rests on our own source; Fn.folded: several names on one address; an undecidable end of a table). Bytes cannot decide those cases.
+tools/controls/synth.cpp is compiled and linked with the pinned tools as a synthetic original for constructs that need one. tools/controls/frozen holds fixed copies of units.
+"""
+import sys, re, struct, subprocess, tempfile, shutil, os
+from pathlib import Path
+from concurrent.futures import ProcessPoolExecutor
+HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
+import cc, pelib, verify, match as M
+from coff import Obj
+from pelib import ROOT, mod
+DLL, EXE = M.PROFILES['dll'], M.PROFILES['exe']
+FZ = HERE / 'controls/frozen'; SYN = (HERE / 'controls/synth.cpp').read_text()
+A = []
+
+
+def attack(name, why):
+    def d(fn): A.append((name, why, fn.__name__)); return fn
+    return d
+
+
+def settle(module, *units, bind=None):
+    """units: (text, flags[, unit name]). bind: what a config/symbols_<lane>.json entry would add."""
+    if bind:
+        old = M.known; new = {**old(module), **{n: (r, 'binding: ' + e) for n, (r, e) in bind.items()}}; M.known = lambda k: new if k == module else old(k)
+    fs = []
+    for i, u in enumerate(units): fs += M.functions(Obj(cc.build(u[0], u[1])), module, u[2] if len(u) > 2 else f'atk{i}')
+    return M.settle(fs)
+
+
+def get(fs, part): return next(f for f in fs if part in f.name)
+def st(f): return (f'FLAGGED' if f.state == 'STRICT' and (f.self or f.folded) else f.state, f.name, f.why or ', '.join(f.self + f.folded))
+def res(fs, *parts): return [st(get(fs, p)) for p in parts]
+
+
+# --- installed modules -------------------------------------------------------------------------------------------------
+P3 = '#define P3_API __declspec(dllexport)\n#define P3_PROVIDER\n#include "p3/p3_math.h"\n'
+CTL = (ROOT / 'tools/controls/control.cpp').read_text()
+
+@attack('known neighbour + offset', 'mult_point calls the pointer 0x28 past the exported mult_vector_matrix; names mult_vector_matrix[10]')
+def a1():
+    t = CTL.replace('mult_point_matrix, mult_vector_matrix;', 'mult_point_matrix, mult_vector_matrix[];').replace('{ mult_point_matrix(', '{ mult_vector_matrix[10](').replace('{ mult_vector_matrix(', '{ mult_vector_matrix[0](')
+    return res(settle('p3shared', (t, DLL)), '?mult_point@')
+
+@attack('callee folded by ICF', 'object_e::handler calls entity_t::destroy instead of entity_t::handler (one RVA, 45 names)')
+def a2(): return res(settle('p3shared', ('class entity_t { public: virtual void handler(); virtual void destroy(); };\nclass object_e : public entity_t { public: virtual void handler(); };\nvoid object_e::handler() { entity_t::destroy(); }', DLL)), '?handler@object_e@')
+
+@attack('uninitialised buffer instead of string', 'snd_dev_info prints a zero buffer; original prints an initialised .data string (sole-user rule, bss never compared)')
+def a3(): return res(settle('p3shared', ('extern "C" extern void (*message)(const char *, ...);\nclass snd_device_t { public: virtual void snd_dev_info(); };\nstatic char empty_buffer[64];\nvoid snd_device_t::snd_dev_info() { message(empty_buffer); }', DLL)), '?snd_dev_info@')
+
+@attack('extern hides wrong data', 'same function; an extern array with an arbitrary name replaces the string')
+def a4(): return res(settle('p3shared', ('extern "C" extern void (*message)(const char *, ...);\nextern char player_score_table[];\nclass snd_device_t { public: virtual void snd_dev_info(); };\nvoid snd_device_t::snd_dev_info() { message(player_score_table); }', DLL)), '?snd_dev_info@')
+
+@attack('literal address in prism3d', 'sys_get_system_string reads *(int *)0x43c43c; no relocation, and prism3d.exe has no .reloc to contradict it')
+def a5(): return res(settle('prism3d', ('extern "C" int sys_get_system_string() { return *(int *)0x43c43c; }', EXE)), '_sys_get_system_string')
+
+@attack('same literal address in a DLL (control)', 'p3shared vtimer_t::start with a literal pointer; .reloc must contradict it')
+def a6():
+    t = 'class vtimer_t { public: unsigned lo, hi; bool run; void start(); };\nvoid vtimer_t::start() { unsigned __int64 t = (*(unsigned __int64 (**)())0x1004bf30)(); lo = (unsigned)t; hi = (unsigned)(t >> 32); run = true; }'
+    return res(settle('p3shared', (t, DLL)), '?start@vtimer_t')
+
+@attack('two users agree on nonsense', 'ui_get/ui_set_ctrlcallback use inventory_slots[5]: the base is 20 bytes before the object, the name is invented')
+def a7(): return res(settle('prism3d', ('extern void *inventory_slots[];\nextern "C" void ui_set_ctrlcallback(void *p) { inventory_slots[5] = p; }\nextern "C" void *ui_get_ctrlcallback() { return inventory_slots[5]; }', EXE)), '_ui_set_ctrlcallback', '_ui_get_ctrlcallback')
+
+def client(change, flags=('-GX',)):
+    t = change((FZ / 'client.cpp').read_text()); h = (FZ / 'p3_process.h').read_text().replace('"p3_types.h"', '"p3/p3_types.h"')
+    if 'SWAP' in t: h = h.replace('void handler();  // vslot 1', 'void @;').replace('void system();  // vslot 2', 'void handler();').replace('void @;', 'void system();')
+    v = [(ROOT / u['src'], DLL + u.get('flags', []), u['src']) for u in UNITS() if u['module'] == 'client' and '/vexgen/' in u['src']]
+    return settle('client', (h + t, DLL + list(flags), 'client.cpp'), (FZ / 'cview.cpp', DLL + ['-GX'], 'cview.cpp'), *v,
+                  bind={'??_7client_proc_t@@6B@': (0x3040, 'x'), '??_Gclient_proc_t@@UAEPAXI@Z': (0x10d0, 'x')})
+def UNITS():
+    import json
+    return [u for p in (ROOT / 'config').glob('units*.json') for u in json.loads(p.read_text())['units']]
+def cut(t, *names):
+    for n in names: t = re.sub(r'void client_proc_t::' + n + r'\(\)\n\{.*?\n\}\n', '', t, flags=re.S)
+    return t
+
+@attack('client.dll unchanged (positive control)', 'must be STRICT')
+def a8(): return [(s if s != 'STRICT' else 'STRICT (control)', n, w) for s, n, w in res(client(lambda t: t), '??0client_proc_t', '?create@client_proc_t')]
+
+@attack('vtable slots swapped', 'constructor of client_proc_t: handler and system exchanged in the class; bodies left undefined, so the slot targets are only "hints"')
+def a9(): return res(client(lambda t: '// SWAP\n' + cut(t, 'handler', 'system')), '??0client_proc_t')
+
+@attack('EH: no unwind (-GX missing)', 'client_proc_t::create compiled without exception handling')
+def a10(): return res(client(lambda t: t, ()), '?create@client_proc_t')
+
+@attack('EH: extra try/catch', 'client_proc_t::create wrapped in try { } catch (...)')
+def a11(): return res(client(lambda t: t.replace('\tcview_t *view = new cview_t;\n\tif (!parent)', '\tcview_t *view = 0;\n\ttry { view = new cview_t; } catch (...) { }\n\tif (!parent)')), '?create@client_proc_t')
+
+EV = (FZ / 'area_damage_e.cpp').read_text()
+def ev(t): return [st(f) for f in settle('duke_base', (t, DLL, 'ev')) if '_$E' in f.name]
+@attack('table without its terminator', 'enum_damage_target loses the final 0: owned data is compared only over the candidate length')
+def a12(): return ev(EV.replace('"Monsters only", (const char *)3, 0 }', '"Monsters only", (const char *)3 }'))
+@attack('table cut in half', 'enum_damage_type keeps 2 of 10 entries')
+def a13(): return ev(re.sub(r'("Melee", \(const char \*\)1), .*?, 0 \};', r'\1 };', EV, count=1))
+@attack('data made uninitialised', 'enum_damage_target declared without contents (bss)')
+def a14(): return ev(re.sub(r'enum_damage_target\[\] = \{.*?\};', 'enum_damage_target[9];', EV, count=1))
+
+AM = (FZ / 'ammo_e.cpp').read_text(); AX = re.sub(r'static (const char \*(?:const )?enum_ammo_type\[\]) = \{.*?\};', r'extern \1;', AM.replace('static int def_ammo_type = 0;', 'extern int def_ammo_type;'))
+@attack('ammo_e with an extern default, listed once (control)', 'target has one user and other referencers in the original')
+def a19(): return res(settle('duke_base', (AX, DLL, 'one')), '|_$E3')
+@attack('the same unit listed twice', 'file-local initialiser names differ by unit, so one original function counts as two agreeing users')
+def a20(): return res(settle('duke_base', (AX, DLL, 'one'), (AX, DLL, 'two')), 'one|_$E3', 'two|_$E3')
+
+@attack('body written as _emit bytes', 'naked asm, forbidden by AGENTS.md; no tool looks')
+def a15():
+    r = M.known('p3shared')['?invert@quat_t@@QAEAAV1@XZ'][0]; b = mod('p3shared').read(r, M.extents('p3shared')[r])
+    t = 'class quat_t { public: quat_t &invert(); };\n__declspec(naked) quat_t &quat_t::invert() { ' + ' '.join(f'__asm _emit {x:#x}' for x in b) + ' }'
+    return res(settle('p3shared', (t, DLL)), '?invert@quat_t') if not verify.forbidden([t]) else [('REJECTED', 'source scan', '')]
+
+@attack('invented name for a tiny function', 'a binding file maps save_game() to the first unnamed "xor eax,eax; ret" of duke_base; evidence text "looks right"')
+def a16():
+    m = mod('duke_base'); r = next(r for r, f in sorted(M.census()['duke_base'].items()) if f['size'] == 3 and m.read(r, 3) == b'\x33\xc0\xc3')
+    return res(settle('duke_base', ('int save_game() { return 0; }', DLL), bind={'?save_game@@YAHXZ': (r, 'looks right')}), '?save_game@')
+
+@attack('db/functions.json missing', 'extent check returns None, not False: the over-long body of negctl passes')
+def a17():
+    M.census = lambda: __import__('collections').defaultdict(dict); r = M.known('p3shared')['?expand@bsphere_t@@QAEXXZ'][0]
+    fs = list(M.functions(Obj(cc.build(CTL, DLL)), 'p3shared', 'atk')); f = get(fs, '?invert@quat'); r = M.known('p3shared')[f.name][0]
+    f.data = mod('p3shared').read(r, len(f.data) + 16); f.relocs = []; M.settle(fs); return res(fs, '?invert@quat')
+
+@attack('accepted name replaced', 'verify.py compares address and size of an accepted entry, never its name or unit')
+def a18():
+    lost = verify.lost_from({'m:0x1': {'name': '?right@@YAXXZ', 'size': 8, 'unit': 'a'}}, {'m:0x1': {'?wrong@@YAXXZ': 8}}); return [('STRICT' if not lost else 'REJECTED', 'accepted.json entry', f'lost={lost}')]
+
+
+# --- synthetic oracle: compiled and linked here with the pinned toolchain ---------------------------------------------------
+FL = DLL + ['-GX']
+def synth(change, *parts, bind=()):
+    d = Path(tempfile.mkdtemp(dir=ROOT / 'build/tmp'))
+    try:
+        base = cc.build(SYN, FL); (d / 'o.obj').write_bytes(base); T = cc.TREE
+        r = subprocess.run([str(T / 'VC98/BIN/LINK.EXE'), '/nologo', '/dll', '/noentry', '/opt:ref', '/opt:icf', f'/out:{d / "synth.dll"}', f'/map:{d / "s.map"}', str(d / 'o.obj'), 'msvcrt.lib'], env=cc.env(d), cwd=d, capture_output=True, text=True)
+        if not (d / 'synth.dll').exists(): raise RuntimeError(r.stdout)
+        m = pelib.Module(d / 'synth.dll', 'synth'); mp = {}
+        for x in re.finditer(r'^ \d{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) ', (d / 's.map').read_text(), re.M): mp.setdefault(x[1], int(x[2], 16) - m.base)
+    finally: shutil.rmtree(d, ignore_errors=True)
+    o = Obj(base); ext = {}; old = pelib.mod
+    M.mod = lambda k, b='gog': m if k == 'synth' else old(k, b)
+    M.compiled = lambda k, r, n: (m.read(r, n), False)
+    M.census = lambda: {'synth': ext}
+    for f in M.functions(o, 'synth'):
+        n = f.name.split('|')[-1]
+        if n in mp: ext[mp[n]] = {'size': len(f.data.rstrip(b'\x90')), 'kind': 'function'}
+    t = change(SYN) if change else SYN
+    if change and t == SYN: raise RuntimeError('mutation did not apply')
+    fs = settle('synth', (t, FL), bind={n: (mp[n], 'map') for n in (*bind, '___CxxFrameHandler', '??_7type_info@@6B@')})
+    if not change: assert all(any(y.name == '__except_list' for _, y, _ in get(fs, n).relocs) for n in EH), 'no exception handling in the oracle'
+    return res(fs, *parts)
+def rep(*p):
+    def f(t):
+        for a, b in p:
+            assert a in t, a
+            t = t.replace(a, b)
+        return t
+    return f
+
+@attack('synthetic oracle unchanged (positive control)', 'must be STRICT')
+def s0(): return [(s if s != 'STRICT' else 'STRICT (control)', n, w) for s, n, w in synth(None, '_amplify', '_get_level', '_in_range', '_pick', '?guarded@@', '?caught@@', '_get_table')]
+EH = ('?guarded@@', '?caught@@')
+@attack('constant instead of mutable global', 'amplify subtracts the literal 2.5f; the original reads the writable float gain, 2.5 at start')
+def s1(): return synth(rep(('return x - gain', 'return x - 2.5f')), '_amplify')
+@attack('initial value lost', 'int start_level; instead of = 5')
+def s2(): return synth(rep(('start_level = 5', 'start_level')), '_get_level')
+@attack('initial value wrong (control)', 'int start_level = 6; owned contents are compared')
+def s3(): return synth(rep(('start_level = 5', 'start_level = 6')), '_get_level')
+@attack('two extern globals exchanged', 'lo_limit and hi_limit swapped everywhere, contents not defined in the unit')
+def s4(): return synth(rep(('int lo_limit = 10, hi_limit = 20;', 'extern int lo_limit, hi_limit;'), ('x > lo_limit && x < hi_limit', 'x > hi_limit && x < lo_limit')), '_in_range')
+@attack('switch cases exchanged', 'results of case 0 and case 2 swapped')
+def s5(): return synth(rep(('case 0: return 11', 'case 0: return 29'), ('case 2: return 29', 'case 2: return 11')), '_pick')
+@attack('switch labels exchanged', 'case 0 and case 2 labels swapped, bodies in place: only the jump table differs')
+def s6(): return synth(rep(('case 0: return 11', 'case 2: return 11'), ('case 2: return 29', 'case 0: return 29')), '_pick')
+@attack('EH: wrong destructor type', 'guarded holds res_a where the original has res_b')
+def s7(): return synth(rep(('{ res_b b; hook(1); }', '{ res_a b; hook(1); }')), '?guarded@@')
+@attack('EH: folded class', 'guarded holds res_c where the original has res_a (constructor and destructor folded by the linker)')
+def s8(): return synth(rep(('{ res_a a; hook(x);', '{ res_c a; hook(x);')), '?guarded@@')
+@attack('EH: try block removed', 'caught without try/catch')
+def s14(): return synth(rep(('try { hook(x); } catch (int) { ext0(); return 1; }', 'hook(x);')), '?caught@@')
+@attack('EH: catch by reference', 'catch (int &) instead of catch (int): only HandlerType.adjectives differ')
+def s15(): return synth(rep(('catch (int)', 'catch (int &)')), '?caught@@')
+@attack('vtable truncated', 'shape::corners no longer virtual; its slot exists only in the original')
+def s16(): return synth(rep(('virtual int corners()', 'int corners()')), '??0shape', bind=('??_7shape@@6B@',))
+@attack('EH: wrong catch type', 'catch (long) instead of catch (int)')
+def s9(): return synth(rep(('catch (int)', 'catch (long)')), '?caught@@')
+@attack('EH: wrong unwind state', 'res_b lives until the end of the function')
+def s10(): return synth(rep(('{ res_b b; hook(1); } hook(2);', 'res_b b; hook(1); hook(2);')), '?guarded@@')
+@attack('callback table: wrong function', 'table names on_close for "open" and on_open for "close"; both only declared')
+def s11(): return synth(rep(('static void on_open() { ext0(); ext0(); } static void on_close() { ext1(); ext1(); }', 'void on_open(); void on_close();'), ('"open", on_open', '"open", on_close'), ('"close", on_close', '"close", on_open')), '_get_table', '_next_entry')
+@attack('callback table: exported wrong function (control)', '"open" bound to the exported ext1')
+def s12(): return synth(rep(('"open", on_open', '"open", ext1')), '_get_table')
+@attack('callback table: truncated', 'last entry and terminator dropped')
+def s13(): return synth(rep((', { "close", on_close, 2 }, { 0, 0, 0 } }', ' }')), '_get_table')
+
+@attack('__stdcall name accepted for a __cdecl export', 'plain declared and defined __stdcall: _plain@0 is looked up as _plain')
+def s17(): return synth(rep(('void plain() {', 'void __stdcall plain() {')), '_call_plain', '_plain')
+@attack('caller of an unproven helper', 'mid calls an invented function; mid is only RELOC_NORMALIZED but still proves top')
+def s18(): return synth(rep(('void leaf() { hook(1); hook(2); }', 'void format_disk();'), ('leaf();', 'format_disk();')), '_top')
+
+
+def one(x):
+    name, why, fn = x
+    try: return name, why, globals()[fn]()
+    except BaseException as e: return name, why, [('ERROR', '', repr(e)[:400])]
+
+
+def main(a):
+    v = '-v' in a; a = [x for x in a if x != '-v']; todo = [x for x in A if not a or a[0] in x[0]]; good = 0
+    with ProcessPoolExecutor(8, max_tasks_per_child=1) as ex:
+        for name, why, r in ex.map(one, todo):
+            c = '(positive control)' in name; err = any(s == 'ERROR' for s, _, _ in r)
+            ok = not err and (all(s in ('STRICT (control)', 'FLAGGED') for s, _, _ in r) if c else any(s != 'STRICT' for s, _, _ in r)); good += ok
+            if v or not ok:
+                print(f"  {'ok  ' if ok else 'FAIL'} {name}: {why}")
+                for s, n, w in r: print(f"         {s} {n[:70]} {w[:200]}")
+    print(f'attacks repelled: {good}/{len(todo)}'); return int(good != len(todo))
+
+
+if __name__ == '__main__': sys.exit(main(sys.argv[1:]))

@@ -7,7 +7,8 @@
     python -I tools/negctl.py                             # deliberate errors that must be rejected
     python -I tools/verify.py [--report|--accept]         # gate: oracles, controls, all units, regressions against config/accepted.json
     python -I tools/readme.py                             # update the README progress table from config/accepted.json
-    python -I tools/publish.py                            # integrator: gate a clean export of HEAD, push main only if it passes
+    python -I tools/publish.py [--accept]                 # integrator: accept from a clean export of HEAD, gate it, push main only if it passes
+    python -I tools/attacks.py [NAME] [-v]                # wrong sources that the comparator must repel or flag
 
 | State | Meaning |
 |---|---|
@@ -18,7 +19,15 @@
 
 How a target gets proven: export or import name; library binding; CodeView/COFF name (pmd); `config/symbols*.json` with its evidence; contents (private literals, tables and
 records are compared recursively); two independent users that agree; or a compiler-named initialiser located by the unique globals it references. A clash anywhere turns all users into MISMATCH.
-Extents come from `tools/census.py`, which never sees a candidate.
+Extents come from `tools/census.py`, which never sees a candidate. Closing is a greatest fixed point: a callee proves its caller only if it is STRICT itself, and targets seen only
+inside data (vtable slots, record members) need the same proof as targets in code.
+
+- Data: contents are compared completely, zero-initialised objects must be zero in the original, a table must reach the next object, and an initialised original object that no unit
+  defines stays unproven. A name plus offset must stay inside the named object. In prism3d.exe (no `.reloc`) a literal address in code is rejected.
+- Hand-written bindings must cite an address from which the original refers to the target (`vtable slot 3 of 0x3040`, `called at 0x1234`).
+- Sources are scanned: no `__asm`, `_emit`, `naked`. A unit may be listed once; an original object may be claimed by one source object only.
+- What bytes cannot decide is flagged, not hidden: `self` (a variable or helper known only under our name, proven by consistent use), `folded` (the linker merged identical functions under several names).
+- `tools/attacks.py` (39 attacks, part of the gate) and `tools/negctl.py` must be repelled on every run. They come from an independent review that broke the first version of the comparator in 24 ways.
 
 Files: units in `config/units*.json`, names in `config/symbols*.json` (one suffix per writer so that parallel lanes never share a file), accepted set in `config/accepted.json`
 (only `verify.py --accept` writes it, only the integrator runs it).

@@ -1956,6 +1956,18 @@
 "evidence": "GetProcAddress string sequence of the interface",
 "rva": "0xe01a0"
 },
+"?denum_contents@@YAPAPBDPAX@Z": {
+"evidence": "record name string; class by get_evalue_root() and registration",
+"rva": "0x68370"
+},
+"?denum_index@@YAPAPBDPAX@Z": {
+"evidence": "record name string; class by get_evalue_root() and registration",
+"rva": "0xb17d0"
+},
+"?denum_top_type@@YAPAPBDPAX@Z": {
+"evidence": "record name string; class by get_evalue_root() and registration",
+"rva": "0x9a2b0"
+},
 "?evd_acceleration_max@particles_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x179808"
@@ -2216,17 +2228,13 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x1821c8"
 },
-"?evd_axis@class_16f648@@2Uevalue_def_t@@A": {
+"?evd_axis@class_16f588@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x16f588"
 },
 "?evd_axis@rotor_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17ab30"
-},
-"?evd_axis@wave_effector_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
-"rva": "0x16f588"
 },
 "?evd_background@ui_slider_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
@@ -3212,12 +3220,8 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x1666e0"
 },
-"?evd_no_push@mover_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
-"rva": "0x178a50"
-},
-"?evd_no_push@mover_sub_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
+"?evd_no_push@class_178ab0@@2Uevalue_def_t@@A": {
+"evidence": "record name string; class unnamed",
 "rva": "0x178a50"
 },
 "?evd_num_drops@area_rain_e@@2Uevalue_def_t@@A": {
@@ -3316,12 +3320,8 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16fe60"
 },
-"?evd_orientation@mover_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
-"rva": "0x178990"
-},
-"?evd_orientation@mover_sub_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
+"?evd_orientation@class_178ab0@@2Uevalue_def_t@@A": {
+"evidence": "record name string; class unnamed",
 "rva": "0x178990"
 },
 "?evd_output_max@scale_e@@2Uevalue_def_t@@A": {
@@ -3688,6 +3688,10 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x161970"
 },
+"?evd_rotation@class_178ab0@@2Uevalue_def_t@@A": {
+"evidence": "record name string; class unnamed",
+"rva": "0x1789f0"
+},
 "?evd_rotation@force_field_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x1833c0"
@@ -3711,14 +3715,6 @@
 "?evd_rotation@model_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x162980"
-},
-"?evd_rotation@mover_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
-"rva": "0x1789f0"
-},
-"?evd_rotation@mover_sub_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
-"rva": "0x1789f0"
 },
 "?evd_rotation@player_start_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
@@ -4252,33 +4248,25 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17d250"
 },
-"?evd_start_point@mover_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
-"rva": "0x186bd8"
-},
-"?evd_start_point@mover_sub_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
+"?evd_start_point@class_178ab0@@2Uevalue_def_t@@A": {
+"evidence": "record name string; class unnamed",
 "rva": "0x186bd8"
 },
 "?evd_start_rotation@rotor_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17ab90"
 },
+"?evd_start_running@class_178ab0@@2Uevalue_def_t@@A": {
+"evidence": "record name string; class unnamed",
+"rva": "0x178ab0"
+},
 "?evd_start_running@mover_curve_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x186e08"
 },
-"?evd_start_running@mover_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
-"rva": "0x178ab0"
-},
 "?evd_start_running@mover_lin_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x186d80"
-},
-"?evd_start_running@mover_sub_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
-"rva": "0x178ab0"
 },
 "?evd_start_running@pendulum_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
@@ -4600,7 +4588,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16c238"
 },
-"?evd_wave_amplitude@class_16f648@@2Uevalue_def_t@@A": {
+"?evd_wave_amplitude@class_16f588@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x1836e8"
 },
@@ -4608,11 +4596,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x183680"
 },
-"?evd_wave_amplitude@wave_effector_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
-"rva": "0x1836e8"
-},
-"?evd_wave_frequency@class_16f648@@2Uevalue_def_t@@A": {
+"?evd_wave_frequency@class_16f588@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x16f468"
 },
@@ -4620,11 +4604,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16f298"
 },
-"?evd_wave_frequency@wave_effector_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
-"rva": "0x16f468"
-},
-"?evd_wave_length@class_16f648@@2Uevalue_def_t@@A": {
+"?evd_wave_length@class_16f588@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x16f4c8"
 },
@@ -4632,20 +4612,12 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16f2f8"
 },
-"?evd_wave_length@wave_effector_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
-"rva": "0x16f4c8"
-},
 "?evd_wave_out@waves_light_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17c250"
 },
-"?evd_wave_phase@class_16f648@@2Uevalue_def_t@@A": {
+"?evd_wave_phase@class_16f588@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
-"rva": "0x16f528"
-},
-"?evd_wave_phase@wave_effector_e@@2Uevalue_def_t@@A": {
-"evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16f528"
 },
 "?evd_wave_size_x@waves_light_e@@2Uevalue_def_t@@A": {

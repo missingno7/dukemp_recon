@@ -96,11 +96,18 @@ def chains(rec):
             if rec[b]['dyn'] == 0 or nxt[b] not in rec: break
             b = nxt[b]
         out.append((last, c[::-1], nxt[b], sorted(own.get(last, []))))
-    return out, set(rec) - done
+    use = Counter(b for _, c, _, _ in out for b in c); res, base = [], {}                 # a prefix shared by several chains is the property list of a common base class
+    for last, c, p, n in out:
+        k = sum(use[b] > 1 for b in c)
+        if k and k < len(c):
+            assert all(use[b] > 1 for b in c[:k]); base[c[k - 1]] = (c[k - 1], c[:k], p, sorted(own.get(c[k - 1], []))); c, p = c[k:], c[k - 1]
+        res.append((last, c, p, n))
+    res += base.values(); assert max(Counter(b for _, c, _, _ in res for b in c).values()) == 1
+    return sorted(res, key=lambda x: x[0]), set(rec) - done
 
 
 def emit(last, chain, parent, names, rec, vals, cls_of):
-    cls = cls_of[last]; D, sym = {}, {}
+    cls = cls_of[last]; D, sym, E = {}, {}, {}
     if isinstance(parent, tuple):
         n = parent[1]; pf, pc = n[1:].split('@')[:2]; pdecl = f'class {pc} {{ public: P3SHARED static evalue_def_t {pf}; static evalue_def_t *last_evalue_def() {{ return &{pf}; }} }};'
     elif parent in rec:
@@ -112,6 +119,7 @@ def emit(last, chain, parent, names, rec, vals, cls_of):
         w = rec[b]['w']; t = w[4]; ops = 'ME_GROUP' if t == 0 else OPS[w[12][1][4:].split('_get')[0]]; p = name(rec[b])
         if rec[b]['dyn'] == 0: nx = f'{pc}::last_evalue_def()'
         elif w[0] == 0: nx = '0'
+        elif w[0] - M.base == parent: nx = f'&{pc}::{ev(parent)}'
         else: nx = f'&{cls}::{ev(w[0] - M.base)}'
         d = w[3]
         if d == 0: df = '0'
@@ -143,7 +151,7 @@ def emit(last, chain, parent, names, rec, vals, cls_of):
                     sym[a] = e; con = ' const' if M.section_of(a) == '.rdata' else ''
                     D[a] = f'static const char *{con.strip()}{" " if con else ""}{e}[] = {{ {", ".join(items)}, 0 }};'
                 ex = f'(void *){sym[a]}'
-            elif t == 23: D[a] = f'extern const char **denum_{p}(void *);'; ex = f'(void *)denum_{p}'
+            elif t == 23: D[a] = f'extern const char **denum_{p}(void *);'; ex = f'(void *)denum_{p}'; E[f'?denum_{p}@@YAPAPBDPAX@Z'] = a
             else: ex = '(void *)' + cstring(M.cstr(a))
         s = lambda v: str(struct.unpack('<i', struct.pack('<I', v))[0])
         size = {4: 'sizeof(int)', 12: 'sizeof(vec3_t)'}.get(w[6], str(w[6])) if t in (3, 15, 7, 8) else str(w[6])
@@ -152,7 +160,7 @@ def emit(last, chain, parent, names, rec, vals, cls_of):
          '#include "entity/evalue.h"', '#include "p3math.h"' if any('vec3_t' in x or 'vec4_t' in x or 'rect_t' in x for x in D.values()) or 'sizeof(vec3_t)' in ''.join(body) else '', '']
     if pdecl: H.append(pdecl)
     H.append(f'class {cls}{" : public " + pc if pc else ""} {{ public: static evalue_def_t {", ".join(ev(b) for b in chain)}; }};')
-    return cls, '\n'.join([x for x in H if x != ''] + [''] + [D[k] for k in sorted(D)] + [''] + body) + '\n', {f'?{ev(b)}@{cls}@@2Uevalue_def_t@@A': b for b in chain}
+    return cls, '\n'.join([x for x in H if x != ''] + [''] + [D[k] for k in sorted(D)] + [''] + body) + '\n', {**{f'?{ev(b)}@{cls}@@2Uevalue_def_t@@A': b for b in chain}, **E}
 
 
 def name(d): return M.cstr(d['w'][1] - M.base)

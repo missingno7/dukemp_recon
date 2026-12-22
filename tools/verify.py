@@ -4,7 +4,7 @@
   python -I tools/verify.py --accept   additionally record new STRICT functions (integrator only)
   python -I tools/verify.py --report   coverage table
 """
-import json, sys
+import json, re, subprocess, sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -41,6 +41,23 @@ def rows(fns):
     return best
 
 
+def plain(name): return re.sub(r'^.*\|_\$E\d+$', '|_$E', name)                          # initialisers have no original name: their number and unit are ours and may change
+
+
+def lost_from(acc, names):
+    """accepted entries that are no longer STRICT with the same size, the same name and (for unit-private names) the same unit"""
+    return [k for k in acc if (len_ := names.get(k, {}).get(plain(acc[k]['name']))) is None or len_ != acc[k]['size']]
+
+
+def forbidden(files=None):
+    """No machine code in source: every tracked source and header, comments removed."""
+    out = []
+    for p in files or [p for p in (ROOT / 'src').rglob('*') if p.suffix in ('.cpp', '.c', '.h', '.inl')]:
+        t = re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"', ' ', p if isinstance(p, str) else p.read_text(encoding='latin1'), flags=re.S)
+        if x := re.search(r'\b_{0,2}(asm|emit)\b|\bnaked\b|#\s*pragma\s+(code_seg|comment)', t): out.append((str(p)[-60:], x[0]))
+    return out
+
+
 def overlaps(best):
     out = []; by = defaultdict(list)
     for (k, r), f in best.items(): by[k].append((r, r + len(f.data), f.name))
@@ -51,16 +68,24 @@ def overlaps(best):
 
 def main(a):
     print('oracles verified:', verify_oracles()); cc.check_pins()
+    atk = subprocess.Popen([sys.executable, '-I', str(ROOT / 'tools/attacks.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)   # in parallel with the build
     ok = negctl.run(); units, objs, fns = run(); best = rows(fns)
+    print(atk.communicate()[0].rstrip()); ok &= atk.returncode == 0
     if overlaps(best): print('OVERLAP', overlaps(best)); ok = False
     acc = json.loads(ACC.read_text()) if ACC.exists() else {}
     have = {f'{k}:{r:#x}': f for (k, r), f in best.items() if f.state == 'STRICT'}
-    lost = [k for k in acc if k not in have or len(have[k].data) != acc[k]['size']]
+    names = defaultdict(dict)
+    for f in fns:
+        if f.state == 'STRICT': names[f'{f.module}:{f.rva:#x}'][plain(f.name)] = len(f.data)
+    lost = lost_from(acc, names)
+    if len({(u['module'], u['src']) for u in units}) != len(units): print('UNIT LISTED TWICE'); ok = False
+    for x in forbidden(): print('FORBIDDEN', *x); ok = False
     for k in lost: print('LOST', k, acc[k]['name'])
     c = Counter((f.module, f.state) for f in best.values()); bad = [f for f in fns if f.state == 'MISMATCH']
     print('strict', len(have), 'of which new', len(set(have) - set(acc)), '| reloc-normalized', sum(v for (m, s), v in c.items() if s != 'STRICT'), '| mismatch', len(bad))
+    self_ = [f for f in have.values() if f.self]; amb = [f for f in have.values() if f.folded]
+    print(f'  of the strict functions {len(self_)} ({sum(len(f.data) for f in self_)} bytes) have a target whose identity rests on our own source being consistent; {len(amb)} refer to code the linker folded under several names')
     if '--report' in a:
-        lib = {}
         for k in FIRST_PARTY:
             fs = [f for (m, r), f in best.items() if m == k and f.state == 'STRICT']; e = extents(k, True)
             print(f"  {k:<10} {len(fs):5} / {len(e) or '?':>5} functions   {sum(e.get(f.rva, len(f.data)) for f in fs):7} / {sum(e.values()) or '?':>7} bytes")
@@ -70,7 +95,7 @@ def main(a):
     for f in best.values():
         if f.edited: print('  EDITED BY GOG (compared with unedited 1.0.1)', f.module, hex(f.rva), f.name, f.state)
     if '--accept' in a and ok and not lost:
-        acc.update({k: {'name': f.name, 'size': len(f.data), 'unit': f.unit} for k, f in have.items()})
+        acc.update({k: {'name': f.name, 'size': len(f.data), 'unit': f.unit, **({'self': 1} if f.self else {}), **({'folded': 1} if f.folded else {})} for k, f in have.items()})
         ACC.write_text('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(acc[k])}' for k in sorted(acc)) + '\n}\n'); print('accepted', len(acc))
     print('GATE', 'PASS' if ok and not lost else 'FAIL'); return 0 if ok and not lost else 1
 

@@ -6,11 +6,13 @@ A function is identified by its decorated name: export, pmd debug symbol, or con
   STRICT            every byte of the COMDAT (own padding included) equal, relocation sites equal, every target proven
   RELOC_NORMALIZED  bytes equal, but the listed targets have no independent proof yet
   MISMATCH / UNPLACED
-Proven target: import slot or export of that exact name; debug symbol; registered binding (config/symbols.json with evidence);
-literal or float constant whose content equals the oracle; a function that itself matches at that address (fixed point over
-the build); a data symbol to which two or more different functions assign the same address, one address per symbol and one symbol per address.
+Proven target: import slot or export of that exact name; debug symbol; registered binding (config/symbols*.json with evidence);
+literal or float constant whose content equals the oracle; a function that is itself STRICT at that address (greatest fixed point over the build);
+a data symbol whose complete contents are defined by the build and equal; an all-zero data symbol that two different original functions, or its only user, give
+one address. One address per symbol and one symbol per address. Targets seen only inside data (vtable slots, record members) need the same proof.
+Fn.self lists targets whose identity rests only on our own source being consistent; verify.py reports those functions separately.
 """
-import functools, json, re, struct, sys
+import bisect, functools, json, re, struct, sys
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -49,17 +51,63 @@ def known(key):
     return d
 
 
+@functools.lru_cache(None)
+def starts(key):
+    """sorted addresses at which something begins in the original: every referenced address, every binary or registered name"""
+    c = {r for r, _ in known(key).values()} | set(referers(key))
+    for f in census()[key].values(): c.update(int(x, 16) for k in ('globals', 'strings') for x in f.get(k, []))   # the EXE has no .reloc
+    return sorted(c)
+
+
+def following(key, r):
+    """distance from r to the next address at which something begins"""
+    a = starts(key); i = bisect.bisect_right(a, r); return (a[i] if i < len(a) else mod(key).size) - r
+
+
+@functools.lru_cache(None)
+def named(key):
+    """addresses of binary names and registered bindings, sorted"""
+    return sorted({r for r, _ in known(key).values()})
+
+
+def located(key, r, evidence):
+    """A hand-written binding must cite an address from which the original really refers to r (in the cited function, table or at the cited site)."""
+    if evidence.startswith('binding: ') is False or evidence[9:].startswith(('GetProcAddress', 'record name string', 'import table')): return True
+    sites = referers(key).get(r, []); calls = callers(key).get(r, ())
+    for x in re.findall(r'0x([0-9a-f]+)', evidence):
+        x = int(x, 16); n = extents(key).get(x, 0x200)
+        if x in calls or any(x <= z < x + n for z in sites): return True
+    return False
+
+
+@functools.lru_cache(None)
+def callers(key):
+    d = defaultdict(set)
+    for r, f in census()[key].items():
+        for c in f.get('callees', []): d[int(c, 16)].add(r)
+    return d
+
+
+@functools.lru_cache(None)
+def bodies(key):
+    c = defaultdict(int)
+    for f in census()[key].values(): c[f.get('fh')] += 1
+    return c
+
+
 @dataclass
 class Fn:
     module: str; name: str; data: bytes; relocs: list; unit: str = ''
     rva: int = None; state: str = 'UNPLACED'; why: str = ''; implied: dict = field(default_factory=dict)  # symbol -> rva
     edited: bool = False   # overlaps a post-link edit: compared with the bytes the linker wrote
-    hints: dict = field(default_factory=dict); extra: dict = field(default_factory=dict); owned: dict = field(default_factory=dict)  # targets seen only in data; funclets and data verified (rva -> size)
+    hints: dict = field(default_factory=dict); extra: dict = field(default_factory=dict); owned: dict = field(default_factory=dict); defined: set = field(default_factory=set); self: list = field(default_factory=list); tails: set = field(default_factory=set); folded: list = field(default_factory=list)  # targets seen only in data; funclets and data verified (rva -> size)
 
     def scoped(self, y):
         """File-static symbols are private to their unit; the same name elsewhere is another object."""
+        if y.cls == 105 and y.section == 0 and len(y.aux) >= 4 and y.name not in known(self.module):   # weak external (??_E, the vector deleting destructor): the linker takes its default, ??_G
+            y = self.obj.symbols[struct.unpack_from('<I', y.aux)[0]]
         z = re.fullmatch(r'(_\w+)@\d+', y.name)                                      # __stdcall import: the import table has no @n
-        if z and z[1] in known(self.module): return z[1]
+        if z and z[1] in known(self.module) and known(self.module)[z[1]][1] in ('import', 'import thunk'): return z[1]
         return f'{self.unit}|{y.name}' if y.cls == 3 and y.section > 0 and y.name not in known(self.module) else y.name
 
 
@@ -104,6 +152,7 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
         a[off:off + 4] = b[off:off + 4] = b'\0' * 4
         if y.section == f.sec and y.type != 0x20:                                  # label / jump table in this function
             if tgt != f.rva + y.value - f.start: bad.append(f'+{off:#x} {y.name}: local target {tgt:#x}')
+        elif y.name.startswith('__real@') and m.section_of(tgt) != '.rdata': bad.append(f'+{off:#x} {y.name}: constant in {m.section_of(tgt)}')
         elif f.scoped(y) == f.name:
             if tgt != f.rva: bad.append(f'+{off:#x} self reference {tgt:#x}')
         elif PRIVATE.match(y.name) and y.section > 0:                               # funclets, FuncInfo, unwind maps, literals: verify the contents
@@ -115,7 +164,12 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
                 if seen[z] != base: bad.append(f'+{off:#x} {y.name}: two addresses')
                 continue
             seen[z] = base
-            if q.chars & 0x80: into.setdefault(y.name, tgt); continue
+            if q.chars & 0x80:
+                n_ = y.name if y.name.startswith('??_C@') else f'{f.unit}|{y.name}'
+                if any(m.read(tgt, end - y.value)): bad.append(f'+{off:#x} {y.name}: the original has contents at {tgt:#x}')
+                elif into.setdefault(n_, tgt) != tgt: bad.append(f'+{off:#x} {y.name}: two addresses')
+                else: f.defined.add(n_)
+                continue
             if m.section_of(base) not in (('.text',) if q.name.startswith('.text') else ('.rdata', '.data')): bad.append(f'+{off:#x} {y.name}: {base:#x} in {m.section_of(base)}'); continue
             n = len(bad); check(f, names, m, y.section, z[1], end, base, bad, seen, False)
             if len(bad) > n: bad.insert(n, f'+{off:#x} {y.name}: content differs at {base:#x}')
@@ -124,25 +178,59 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
             n_ = f.scoped(y)
             if n_ in names:
                 if names[n_][0] != tgt: bad.append(f'+{off:#x} {y.name}: target {tgt:#x} != {names[n_][0]:#x}'); continue
+                if 0 < add < 0x80000000:                                            # name + offset must stay inside the named object (its end address is allowed)
+                    k = bisect.bisect_right(named(f.module), tgt); k = named(f.module)[k] if k < len(named(f.module)) else 1 << 32
+                    if k < tgt + add or k == tgt + add and code and memory(f, off): bad.append(f'+{off:#x} {y.name}+{add:#x}: reaches the known symbol at {k:#x}'); continue
             elif into.setdefault(n_, tgt) != tgt: bad.append(f'+{off:#x} {y.name}: two addresses'); continue
             q = o_.sections[y.section - 1] if y.section > 0 else None
+            if q is None and y.section == 0 and y.value and any(m.read(tgt, y.value)): bad.append(f'+{off:#x} {y.name}: the original has contents at {tgt:#x}')
+            if q is not None and q.chars & 0x80 and y.type != 0x20:                     # zero-initialised by the unit: the original must be zero over the whole object
+                end = min([v.value for v in o_.symbols.values() if v.section == y.section and v.value > y.value] + [q.size if hasattr(q, 'size') else len(q.data)])
+                if any(m.read(tgt, end - y.value)): bad.append(f'+{off:#x} {y.name}: the original has contents at {tgt:#x}')
+                else: f.defined.add(n_)
             if q is None or y.type == 0x20 or q.chars & 0x80 or (y.section, y.value) in seen: continue
             seen[(y.section, y.value)] = tgt                                        # data defined by the unit (vtables, tables, records): contents must agree
             end = min([v.value for v in o_.symbols.values() if v.section == y.section and v.value > y.value] + [len(q.data)])
             if m.section_of(tgt) not in ('.rdata', '.data'): bad.append(f'+{off:#x} {y.name}: data in {m.section_of(tgt)}'); continue
+            nx = following(f.module, tgt); cut = y.value + nx                          # our own filler before an 8-aligned neighbour is not part of the object
+            if cut < end < cut + 8 and end % 8 == 0 and not any(q.data[cut:end]) and not any(cut <= z.off < end for z in q.relocs): end = cut
             k = len(bad); check(f, names, m, y.section, y.value, end, tgt, bad, seen, False)
             if len(bad) > k: bad.insert(k, f'+{off:#x} {y.name}: content differs at {tgt:#x}')
-            else: f.owned[tgt] = end - y.value
+            else:
+                f.owned[tgt] = n = end - y.value; f.defined.add(n_); gap = following(f.module, tgt + n - 1) - 1
+                if gap >= 4 and gap < 8 and (tgt + n + gap) % 8 == 0 and not any(m.read(tgt + n, gap)): f.tails.add(n_)   # filler before an 8-aligned object, or a lost zero: undecidable, reported
+                elif n <= 4 and gap % 4 == 0 and tgt % 4 == 0: f.tails.add(n_)   # a single word before data that nothing refers to: undecidable, reported
+                elif gap >= 4 or any(m.read(tgt + n, gap)): bad.append(f'+{off:#x} {y.name}: ends {gap} bytes before the next object at {tgt + n + gap:#x}')
     if m.relocs and sites != set(m.relocs_in(rva, rva + len(a))): bad.append(f'relocation sites differ at {rva:#x}')
+    if not m.relocs and (code or s.name.startswith('.text')):                          # the EXE has no .reloc: no literal address may stand for an object
+        for off, v in literals(bytes(data)):
+            if rva + off not in sites and m.section_of(v - m.base) and v & 0xffff: bad.append(f'+{off:#x}: literal address {v:#x}')
     if a != b: bad.append(f'{sum(x != y for x, y in zip(a, b))} of {len(a)} bytes differ')
     if code: f.diff = (bytes(a), bytes(b))
 
 
+def operands(data):
+    from odis import MD
+    for i in MD.disasm(data, 0): yield i, i.encoding
+
+
+def literals(data):
+    """(offset, value) of every 32-bit displacement and immediate"""
+    for i, e in operands(data):
+        for o, n in ((e.disp_offset, e.disp_size), (e.imm_offset, e.imm_size)):
+            if o and n == 4 and i.mnemonic[0] != 'j' and i.mnemonic != 'call': yield i.address + o, struct.unpack_from('<I', data, i.address + o)[0]
+
+
+def memory(f, off):
+    """does the field at off belong to a memory operand (an access) and not to an immediate (an address)?"""
+    return any(i.address + e.disp_offset == off and e.disp_size == 4 for i, e in operands(bytes(f.data)) if i.address <= off < i.address + i.size)
+
+
 def compare(f, names):
     if f.rva is None: f.state = 'UNPLACED'; return f
-    f.implied, f.hints, f.extra, f.owned, f.edited, bad = {}, {}, {}, {}, False, []
+    f.implied, f.hints, f.extra, f.owned, f.edited, f.defined, f.tails, bad = {}, {}, {}, {}, False, set(), set(), []
     check(f, names, mod(f.module), f.sec, 0, 0, f.rva, bad, {}, True)
-    f.state = 'MISMATCH' if bad else ('RELOC_NORMALIZED' if f.implied else 'STRICT')
+    f.state = 'MISMATCH' if bad else ('RELOC_NORMALIZED' if f.implied or f.hints else 'STRICT')
     f.why = '; '.join(bad[-1:] + bad[:3]); return f
 
 
@@ -186,7 +274,7 @@ def place_init(f, names, guess):
 def extent_ok(f):
     """The oracle's own function boundary (census) must equal the candidate's, so a prefix or an over-long extent cannot pass."""
     e = extents(f.module).get(f.rva)
-    if e is None: return False if extents(f.module) else None
+    if e is None: return False                                                          # also when db/functions.json is missing: no extent, no proof
     pad = len(f.data) - e
     return 0 <= pad < 16 and set(f.data[e:]) <= {0x90, 0xCC}
 
@@ -202,6 +290,47 @@ def census():
 def extents(key, first_party=False):
     """rva -> size without filler (tools/census.py, which never sees a candidate)."""
     return {r: f['size'] for r, f in census()[key].items() if not (first_party and f.get('lib'))}
+
+
+def initialised(key, r):
+    """has the original object at r contents (anything but zeros before the next object)?"""
+    return any(mod(key).read(r, min(following(key, r), 0x1000)))
+
+
+def close(key, fs, names):
+    """Greatest fixed point: start from every byte-equal function, drop those with an unproven target until nothing changes."""
+    fs = [f for f in fs if f.state != 'UNPLACED']; m = mod(key)
+    use = defaultdict(lambda: defaultdict(set)); alive = {id(f): f for f in fs if f.state in ('STRICT', 'RELOC_NORMALIZED')}
+    for f in alive.values():
+        for n, r in {**f.hints, **f.implied}.items(): use[n][r].add(f.rva)
+    for f in fs:
+        clash = [n for n in {**f.hints, **f.implied} if f.state != 'MISMATCH' and len(use[n]) > 1]
+        if clash: f.state, f.why = 'MISMATCH', f'{clash[0]}: other functions use another address'; alive.pop(id(f), None)
+    rev = defaultdict(set)
+    for n, d in use.items():
+        for r in d: rev[r].add(n)
+    for n, v in names.items(): rev[v[0]].add(n)
+    binary = defaultdict(set)
+    for n, v in names.items(): v[1].startswith('binding') or binary[v[0]].add(n)
+    for f in alive.values(): f.folded = sorted({f.scoped(y) for _, y, _ in f.relocs if f.scoped(y) in names and len(binary[names[f.scoped(y)][0]]) > 1})   # identical code under several names: the bytes cannot tell which
+    while True:
+        own, users, full = defaultdict(set), defaultdict(set), set()
+        for f in alive.values():
+            own[f.name].add(f.rva); full |= {(n, {**f.hints, **f.implied}.get(n)) for n in f.defined}
+            for n, r in {**f.hints, **f.implied}.items(): users[n, r].add(f.rva)
+        def proof(f, n, r):
+            if m.section_of(r) == '.text': return 'callee' if r in own[n] and not binary.get(r) else None    # an address the original names is not some other function
+            if rev[r] != {n}: return None
+            if initialised(key, r): return 'contents' if (n, r) in full else None
+            return 'users' if len(users[n, r]) > 1 else 'sole user' if sole_user(f, r) or '|' in n and (n, r) in full else None
+        drop = []
+        for f in alive.values():
+            p = {n: proof(f, n, r) for n, r in {**f.hints, **f.implied}.items()}; open_ = [n for n in p if not p[n]]
+            f.self = sorted(n for n in p if p[n] in ('callee', 'users', 'sole user') and '|_$E' not in n) + sorted(f.tails)
+            if open_: drop.append(f); f.state = 'RELOC_NORMALIZED'; f.why = 'unproven: ' + ', '.join(f'{n}@{ {**f.hints, **f.implied}[n]:#x}' for n in open_)
+        for f in drop: del alive[id(f)]
+        if not drop: break
+    for f in alive.values(): f.state = 'STRICT'
 
 
 def settle(fns, exclude=()):
@@ -224,28 +353,10 @@ def settle(fns, exclude=()):
             if not new and not any(f.rva is not None and not f.__dict__.get('seen_') and not f.__dict__.__setitem__('seen_', 1) for f in pending): break
         for f in fs:
             if f.state in ('STRICT', 'RELOC_NORMALIZED') and extent_ok(f) is False: f.state, f.why = 'MISMATCH', 'extent differs from the census'
-        use = defaultdict(lambda: defaultdict(set)); own = {}
         for f in fs:
-            if f.state in ('STRICT', 'RELOC_NORMALIZED'):
-                own[f.name] = f.rva
-                for n, r in {**f.hints, **f.implied}.items(): use[n][r].add(f.name)
-        rev = defaultdict(set)
-        for n, d in use.items():
-            for r in d: rev[r].add(n)
-        for n, v in names.items(): rev[v[0]].add(n)
-        ok = set()
-        for n, d in use.items():
-            r = next(iter(d))
-            data = mod(key).section_of(r) != '.text'
-            if len(d) == 1 and (own.get(n) == r or data and len(d[r]) >= 2 and rev[r] == {n}): ok.add(n)
-        alive = {f.name for f in fs if f.state in ('STRICT', 'RELOC_NORMALIZED')}
-        for f in fs:
-            clash = [n for n in {**f.hints, **f.implied} if f.state != 'MISMATCH' and len(use[n]) > 1]
-            if clash: f.state, f.why = 'MISMATCH', f'{clash[0]}: other functions use another address'
-            elif f.state == 'RELOC_NORMALIZED':
-                open_ = [n for n, r in f.implied.items() if n not in ok and not (rev[r] == {n} and (sole_user(f, r) or '|' in n and r in f.owned))]   # file-private data: contents verified and nobody else claims the address
-                if open_: f.why = 'unproven: ' + ', '.join(f'{n}@{f.implied[n]:#x}' for n in open_)
-                else: f.state = 'STRICT'
+            if f.state in ('STRICT', 'RELOC_NORMALIZED') and len(f.data) <= 16 and not f.relocs and not located(key, f.rva, names.get(f.name, (0, ''))[1]):
+                f.state, f.why = 'MISMATCH', 'a tiny body without references does not identify a function, and the binding cites no reference to it'
+        close(key, fs, names)
     return fns
 
 

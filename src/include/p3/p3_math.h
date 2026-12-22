@@ -9,8 +9,41 @@
 #define V3_SUB(d, a, b)   do { (d)[0] = (a)[0] - (b)[0]; (d)[1] = (a)[1] - (b)[1]; (d)[2] = (a)[2] - (b)[2]; } while (0)
 #define V3_SCALE(d, a, f) do { (d)[0] = (a)[0] * (f); (d)[1] = (a)[1] * (f); (d)[2] = (a)[2] * (f); } while (0)
 #define V3_MUL(d, f)      do { (d)[0] *= (f); (d)[1] *= (f); (d)[2] *= (f); } while (0)
+#define V3_INC(d, s)      do { (d)[0] += (s)[0]; (d)[1] += (s)[1]; (d)[2] += (s)[2]; } while (0)
+#define V3_DEC(d, s)      do { (d)[0] -= (s)[0]; (d)[1] -= (s)[1]; (d)[2] -= (s)[2]; } while (0)
+#define V3_DOT(a, b)      ((a)[0] * (b)[0] + (a)[1] * (b)[1] + (a)[2] * (b)[2])
+#define V3_DIST2(a, b)    (((a)[0] - (b)[0]) * ((a)[0] - (b)[0]) + ((a)[1] - (b)[1]) * ((a)[1] - (b)[1]) + ((a)[2] - (b)[2]) * ((a)[2] - (b)[2]))
+
+#define V_MIN(a, b)      ((float)(a) < (float)(b) ? (float)(a) : (float)(b))
+#define V_MAX(a, b)      ((float)(a) > (float)(b) ? (float)(a) : (float)(b))
 
 #define DEG2RAD(a) ((a) * 0.01745329251994f)
+#define RAD2DEG(a) ((a) * 57.295777918682049)
+
+class vec3_t;
+class matrix_t;
+// CPU dispatch pointers; signatures from their call sites in p3builder.exe.
+extern "C" {
+P3_API extern float (*sqrt_acc)(float);
+P3_API extern float (*sqrt_rgh)(float);
+P3_API extern float (*t_sin_d)(float);
+P3_API extern float (*t_cos_d)(float);
+P3_API extern void (__fastcall *vec3_cross)(vec3_t *, const vec3_t &, const vec3_t &);  // codeview
+P3_API extern void (__fastcall *vec3_mag)(float *, const vec3_t &);  // codeview
+P3_API extern void (__fastcall *vec3_rotate)(vec3_t *, const vec3_t &, const vec3_t &);
+P3_API extern void (__fastcall *unit_matrix)(matrix_t *);
+P3_API extern void (__fastcall *transpose_matrix)(matrix_t *);
+P3_API extern void (__fastcall *rotate_matrix)(matrix_t *, const vec3_t &);
+P3_API extern void (__fastcall *translate_matrix)(matrix_t *, const vec3_t &);
+P3_API extern void (__fastcall *scale_matrix)(matrix_t *, const vec3_t &);
+P3_API extern void (__fastcall *mult_matrix_matrix_no)(matrix_t *, const matrix_t &, const matrix_t &);
+P3_API extern void (__fastcall *mult_matrix_matrix_lo)(matrix_t *, const matrix_t &, const matrix_t &);
+P3_API extern void (__fastcall *mult_matrix_matrix_ro)(matrix_t *, const matrix_t &, const matrix_t &);
+P3_API extern void (__fastcall *mult_point_matrix)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+P3_API extern void (__fastcall *mult_point_matrixf)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+P3_API extern void (__fastcall *mult_vector_matrix)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+P3_API extern void (__fastcall *mult_vector_matrixf)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+}
 
 class vec3_t {  // size 0xc, CV 0x10d2
 protected:
@@ -25,50 +58,62 @@ public:
     const float &operator[](int i) const { return dp()[i]; }
     float &operator[](int i) { return dp()[i]; }
     vec3_t &operator=(const vec3_t &v) { V3_COPY(dp(), v.dp()); return *this; }
-    vec3_t operator-(void) const;
+    vec3_t operator-(void) const { return vec3_t(-dp()[0], -dp()[1], -dp()[2]); }
     vec3_t operator-(const vec3_t &v) const { vec3_t r; V3_SUB(r.dp(), dp(), v.dp()); return r; }
     vec3_t operator*(float f) const { vec3_t r; V3_SCALE(r.dp(), dp(), f); return r; }
     vec3_t operator*(const vec3_t &) const;
-    vec3_t operator/(float) const;
+    vec3_t operator/(float f) const { vec3_t r; V3_SCALE(r.dp(), dp(), 1.0f / f); return r; }  // body by analogy with operator/=
     vec3_t operator+(const vec3_t &v) const { vec3_t r; V3_ADD(r.dp(), dp(), v.dp()); return r; }
-    float operator^(const vec3_t &) const;
+    float operator^(const vec3_t &v) const { return V3_DOT(dp(), v.dp()); }  // body inferred
     unsigned char equal(const vec3_t &) const; // bool?
     unsigned char nequal(const vec3_t &) const; // bool?
     unsigned char operator==(const vec3_t &) const; // bool?
     unsigned char operator!=(const vec3_t &) const; // bool?
-    vec3_t &operator+=(const vec3_t &);
-    vec3_t &operator-=(const vec3_t &);
-    vec3_t &operator*=(const vec3_t &);
+    vec3_t &operator+=(const vec3_t &v) { V3_INC(dp(), v.dp()); return *this; }
+    vec3_t &operator-=(const vec3_t &v) { V3_DEC(dp(), v.dp()); return *this; }
+    vec3_t &operator*=(const vec3_t &v) { do { dp()[0] *= v.dp()[0]; dp()[1] *= v.dp()[1]; dp()[2] *= v.dp()[2]; } while (0); return *this; }
     vec3_t &operator*=(float f) { V3_MUL(dp(), f); return *this; }
-    vec3_t &operator/=(float);
+    vec3_t &operator/=(float f) { V3_MUL(dp(), 1.0f / f); return *this; }
     vec3_t &set(float _x, float _y, float _z) { dp()[0] = _x; dp()[1] = _y; dp()[2] = _z; return *this; }
-    vec3_t &reset() { return set(0.0f, 0.0f, 0.0f); }
-    vec3_t &add(const vec3_t &);
-    vec3_t &sub(const vec3_t &);
-    vec3_t &mul(const float);
+    vec3_t &reset() { set(0.0f, 0.0f, 0.0f); return *this; }
+    vec3_t &add(const vec3_t &v) { V3_INC(dp(), v.dp()); return *this; }
+    vec3_t &sub(const vec3_t &v) { V3_DEC(dp(), v.dp()); return *this; }
+    vec3_t &mul(const float f) { V3_MUL(dp(), f); return *this; }
     vec3_t &mul(const vec3_t &);
-    vec3_t &div(const float);
-    vec3_t &addm(const vec3_t &, const vec3_t &);
-    vec3_t &subm(const vec3_t &, const vec3_t &);
-    vec3_t &mulm(const vec3_t &, float);
-    vec3_t &mulm(const vec3_t &, const vec3_t &);
+    vec3_t &div(const float f) { V3_MUL(dp(), 1.0f / f); return *this; }
+    vec3_t &addm(const vec3_t &a, const vec3_t &b) { V3_ADD(dp(), a.dp(), b.dp()); return *this; }
+    vec3_t &subm(const vec3_t &a, const vec3_t &b) { V3_SUB(dp(), a.dp(), b.dp()); return *this; }
+    vec3_t &mulm(const vec3_t &v, float f) { V3_SCALE(dp(), v.dp(), f); return *this; }  // body inferred
+    vec3_t &mulm(const vec3_t &a, const vec3_t &b) { do { dp()[0] = a.dp()[0] * b.dp()[0]; dp()[1] = a.dp()[1] * b.dp()[1]; dp()[2] = a.dp()[2] * b.dp()[2]; } while (0); return *this; }
     vec3_t &divm(const vec3_t &, float);
-    vec3_t &negate(void);
-    vec3_t &scaled_add(const vec3_t &, float);
-    vec3_t &scaled_addm(const vec3_t &, const vec3_t &, float);
+    vec3_t &negate(void) { dp()[0] = -dp()[0]; dp()[1] = -dp()[1]; dp()[2] = -dp()[2]; return *this; }
+    vec3_t &scaled_add(const vec3_t &v, float f) { do { dp()[0] += v.dp()[0] * f; dp()[1] += v.dp()[1] * f; dp()[2] += v.dp()[2] * f; } while (0); return *this; }
+    vec3_t &scaled_addm(const vec3_t &a, const vec3_t &b, float f) { do { dp()[0] = a.dp()[0] + b.dp()[0] * f; dp()[1] = a.dp()[1] + b.dp()[1] * f; dp()[2] = a.dp()[2] + b.dp()[2] * f; } while (0); return *this; }
     vec3_t &scaled_sub(const vec3_t &, float);
     vec3_t &scaled_subm(const vec3_t &, const vec3_t &, float);
-    vec3_t &cross_product(const vec3_t &, const vec3_t &);
+    vec3_t &cross_product(const vec3_t &a, const vec3_t &b) { vec3_cross(this, a, b); return *this; }
     vec3_t &normalize(void);
     vec3_t &normalize_fast(void);
-    vec3_t &minimum(const vec3_t &);
-    vec3_t &maximum(const vec3_t &);
-    float dist(const vec3_t &) const;
-    float dist_squared(const vec3_t &) const;
+    vec3_t &minimum(const vec3_t &v)
+    {
+        dp()[0] = V_MIN(dp()[0], v.dp()[0]);
+        dp()[1] = V_MIN(dp()[1], v.dp()[1]);
+        dp()[2] = V_MIN(dp()[2], v.dp()[2]);
+        return *this;
+    }
+    vec3_t &maximum(const vec3_t &v)
+    {
+        dp()[0] = V_MAX(dp()[0], v.dp()[0]);
+        dp()[1] = V_MAX(dp()[1], v.dp()[1]);
+        dp()[2] = V_MAX(dp()[2], v.dp()[2]);
+        return *this;
+    }
+    float dist(const vec3_t &v) const { return (float)sqrt(V3_DIST2(dp(), v.dp())); }
+    float dist_squared(const vec3_t &v) const { return V3_DIST2(dp(), v.dp()); }
     vec3_t &lerp(const vec3_t &, const vec3_t &, float);
     void round(int);
-    float length(void) const;
-    float length_squared(void) const;
+    float length(void) const { return (float)sqrt(V3_DOT(dp(), dp())); }
+    float length_squared(void) const { return V3_DOT(dp(), dp()); }
     float axis_length(void) const;
     float saxis_length(void) const;
     float axis_dist(const vec3_t &) const;
@@ -89,14 +134,46 @@ public:
     P3_API vec3_t &rotate_delta(const vec3_t &);
 };
 
+// Free helpers of the header. p3builder.exe has one copy per translation unit, so they are static; their names are ours.
+static __inline float vec3_dot(const vec3_t &a, const vec3_t &b) { return V3_DOT(a.dp(), b.dp()); }
+static __inline float vec3_length_squared(const vec3_t &v) { return vec3_dot(v, v); }
+static __inline void vec3_sub(vec3_t *r, const vec3_t &a, const vec3_t &b)
+{
+    r->dp()[0] = a.dp()[0] - b.dp()[0];
+    r->dp()[1] = a.dp()[1] - b.dp()[1];
+    r->dp()[2] = a.dp()[2] - b.dp()[2];
+}
+static __inline float vec3_dist_squared(const vec3_t &a, const vec3_t &b)
+{
+    vec3_t d;
+    vec3_sub(&d, a, b);
+    return vec3_dot(d, d);
+}
+static __inline float vec3_dist(const vec3_t &a, const vec3_t &b)
+{
+    vec3_t d;
+    float l;
+    vec3_sub(&d, a, b);
+    vec3_mag(&l, d);
+    return l;
+}
+static __inline void vec3_normalize(vec3_t *v)
+{
+    float l = vec3_dot(*v, *v);
+    if (l != 0.0f)
+        v->mul(1.0f / (float)sqrt(l));
+}
+
+inline vec3_t &vec3_t::normalize(void) { vec3_normalize(this); return *this; }
+
 class matrix_t {  // size 0x40, CV 0x1108
 public:
     float data[16];  // 0x0
-    float &operator[](const int);
+    float &operator[](const int i) { return data[i]; }
     P3_API matrix_t &operator*=(const matrix_t &);
     P3_API matrix_t operator*(const matrix_t &);
-    const float &operator()(const int, const int) const;
-    float &operator()(const int, const int);
+    const float &operator()(const int i, const int j) const { return data[i * 4 + j]; }
+    float &operator()(const int i, const int j) { return data[i * 4 + j]; }
     P3_API void unify();
     P3_API void transpose();
     void create_inverse(const matrix_t &);
@@ -111,33 +188,33 @@ public:
     P3_API void inv_rotate(const vec3_t &);
     P3_API void inv_translate(const vec3_t &);
     P3_API void inv_scale(const vec3_t &);
-    P3_API void mult_point(vec3_t *) const;
-    P3_API void mult_point(vec3_t *, const vec3_t &) const;
-    P3_API void mult_vector(vec3_t *) const;
-    P3_API void mult_vector(vec3_t *, const vec3_t &) const;
-    void mult_left(const matrix_t &);
+    P3_API void mult_point(vec3_t *p) const { mult_point_matrix(p, p, this, 1, sizeof(vec3_t), sizeof(vec3_t)); }
+    P3_API void mult_point(vec3_t *r, const vec3_t &p) const { mult_point_matrix(r, &p, this, 1, sizeof(vec3_t), sizeof(vec3_t)); }
+    P3_API void mult_vector(vec3_t *v) const { mult_vector_matrix(v, v, this, 1, sizeof(vec3_t), sizeof(vec3_t)); }
+    P3_API void mult_vector(vec3_t *r, const vec3_t &v) const { mult_vector_matrix(r, &v, this, 1, sizeof(vec3_t), sizeof(vec3_t)); }
+    void mult_left(const matrix_t &m) { mult_matrix_matrix_ro(this, m, *this); }
 };
 
 class vec4_t : public vec3_t {  // size 0x10, CV 0x1124
 protected:
     float w;  // 0xc
 public:
-    float *dp(void);
-    const float *dp(void) const;
-    vec4_t(void);
+    float *dp(void) { return &x; }
+    const float *dp(void) const { return &x; }
+    vec4_t(void) {}
     vec4_t(float, float, float);
-    vec4_t(float, float, float, float);
-    const float &operator[](int) const;
-    float &operator[](int);
+    vec4_t(float _x, float _y, float _z, float _w) { set(_x, _y, _z, _w); }  // body inferred
+    const float &operator[](int i) const { return dp()[i]; }
+    float &operator[](int i) { return dp()[i]; }
     unsigned char operator==(const vec4_t &) const; // bool?
     unsigned char operator!=(const vec4_t &) const; // bool?
-    vec4_t &operator=(const vec4_t &);
-    vec4_t &operator=(const vec3_t &);
+    vec4_t &operator=(const vec4_t &v) { vec3_t::operator=(v); dp()[3] = v.dp()[3]; return *this; }
+    vec4_t &operator=(const vec3_t &v) { vec3_t::operator=(v); return *this; }
     unsigned char equal4(const vec4_t &) const; // bool?
     unsigned char nequal4(const vec4_t &) const; // bool?
     float dot_wsub(const vec4_t &, const vec4_t &);
-    vec4_t &set(float, float, float);
-    vec4_t &set(float, float, float, float);
+    vec4_t &set(float _x, float _y, float _z) { vec3_t::set(_x, _y, _z); return *this; }  // body inferred
+    vec4_t &set(float _x, float _y, float _z, float _w) { vec3_t::set(_x, _y, _z); dp()[3] = _w; return *this; }
     void invert(void);
     void project(void);
     void form_plane(const vec4_t &);
@@ -153,6 +230,23 @@ public:
     void rotation_matrix(matrix_t *);
     unsigned char limited_intersection(vec4_t &, vec4_t &, vec4_t &); // bool?
 };
+
+static __inline float vec3_dot(const vec4_t &a, const vec4_t &b) { return V3_DOT(a.dp(), b.dp()); }  // plane normals only
+static __inline float vec3_dot_abs(const vec3_t &a, const vec3_t &b)
+{
+    return (float)(fabs(a.dp()[0] * b.dp()[0]) + fabs(a.dp()[1] * b.dp()[1]) + fabs(a.dp()[2] * b.dp()[2]));
+}
+static __inline float vec3_dot_abs(const vec3_t &v, float f)
+{
+    return (float)(fabs(v.dp()[0] * f) + fabs(v.dp()[1] * f) + fabs(v.dp()[2] * f));
+}
+static __inline void vec4_negate(vec4_t *v)
+{
+    v->dp()[0] = -v->dp()[0];
+    v->dp()[1] = -v->dp()[1];
+    v->dp()[2] = -v->dp()[2];
+    v->dp()[3] = -v->dp()[3];
+}
 
 class bsphere_t {  // size 0x20, CV 0x12c6
 public:
@@ -180,8 +274,8 @@ protected:
     P3_API quat_t &operator-=(const quat_t &);
 public:
     quat_t() {}
-    quat_t(float, float, float, float);
-    quat_t(const vec3_t &, float);
+    quat_t(float _x, float _y, float _z, float _w) { set(_x, _y, _z, _w); }
+    quat_t(const vec3_t &axis, float angle) { set(axis, angle); }  // body inferred
     const float operator[](int i) const { return data[i]; }
     float &operator[](int i) { return data[i]; }
     quat_t &operator=(const quat_t &q) { data[0] = q[0]; data[1] = q[1]; data[2] = q[2]; data[3] = q[3]; return *this; }
@@ -194,7 +288,7 @@ public:
     P3_API quat_t operator+(const quat_t &) const;
     P3_API quat_t operator-(const quat_t &) const;
     unsigned char is_zero(void) const; // bool?
-    quat_t &set(float, float, float, float);
+    quat_t &set(float _x, float _y, float _z, float _w) { data[0] = _x; data[1] = _y; data[2] = _z; data[3] = _w; return *this; }
     P3_API quat_t &set(const vec3_t &, float);
     P3_API quat_t &set_ypr(const vec3_t &);
     P3_API quat_t &set_cartes(const vec3_t &);
@@ -244,7 +338,7 @@ public:
     float r;  // 0x4
     float t;  // 0x8
     float b;  // 0xc
-    rect_t(void);
+    rect_t(void) {}
     rect_t(float, float, float, float);
     void unite(rect_t *);
     float width(void) const;
@@ -298,20 +392,20 @@ protected:
     float x;  // 0x0
     float y;  // 0x4
 public:
-    float *dp(void);
-    const float *dp(void) const;
-    vec2_t(void);
-    vec2_t(float, float);
-    const float &operator[](int) const;
-    float &operator[](int);
-    vec2_t &operator=(const vec2_t &);
+    float *dp(void) { return &x; }
+    const float *dp(void) const { return &x; }
+    vec2_t(void) {}
+    vec2_t(float _x, float _y) { dp()[0] = _x; dp()[1] = _y; }
+    const float &operator[](int i) const { return dp()[i]; }
+    float &operator[](int i) { return dp()[i]; }
+    vec2_t &operator=(const vec2_t &v) { dp()[0] = v.dp()[0]; dp()[1] = v.dp()[1]; return *this; }
     vec2_t operator*(const float);
     vec2_t operator+(const vec2_t &);
     vec2_t operator-(const vec2_t &);
     vec2_t &minimum(const vec2_t &);
     vec2_t &maximum(const vec2_t &);
-    vec2_t &set(float, float);
-    vec2_t &lerp(const vec2_t &, const vec2_t &, float);
+    vec2_t &set(float _x, float _y) { dp()[0] = _x; dp()[1] = _y; return *this; }  // body inferred
+    vec2_t &lerp(const vec2_t &a, const vec2_t &b, float f) { dp()[0] = a.dp()[0] + (b.dp()[0] - a.dp()[0]) * f; dp()[1] = a.dp()[1] + (b.dp()[1] - a.dp()[1]) * f; return *this; }
 };
 
 class region_t {  // size 0x14, CV 0x17b2
@@ -445,35 +539,16 @@ P3_API void ypr_2_cartes(vec3_t *, const vec3_t &);
 P3_UNPROVEN(div_acc);  // function pointer, signature unknown
 P3_UNPROVEN(div_rgh);  // function pointer, signature unknown
 P3_UNPROVEN(matrix_get_inverse);  // function pointer, signature unknown
-P3_UNPROVEN(mult_matrix_matrix_lo);  // function pointer, signature unknown
-P3_UNPROVEN(mult_matrix_matrix_no);  // function pointer, signature unknown
-P3_UNPROVEN(mult_matrix_matrix_ro);  // function pointer, signature unknown
-extern "C" P3_API void (__fastcall *mult_point_matrix)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);  // signature from its call sites
 P3_UNPROVEN(mult_point_matrix_z);  // function pointer, signature unknown
-P3_UNPROVEN(mult_point_matrixf);  // function pointer, signature unknown
 P3_UNPROVEN(mult_sparse_matrix_matrix_no);  // function pointer, signature unknown
-P3_UNPROVEN(mult_vector_matrix);  // function pointer, signature unknown
-P3_UNPROVEN(mult_vector_matrixf);  // function pointer, signature unknown
 P3_UNPROVEN(recip_acc);  // function pointer, signature unknown
 P3_UNPROVEN(recip_rgh);  // function pointer, signature unknown
-P3_UNPROVEN(rotate_matrix);  // function pointer, signature unknown
-P3_UNPROVEN(scale_matrix);  // function pointer, signature unknown
-P3_UNPROVEN(sqrt_acc);  // function pointer, signature unknown
-P3_UNPROVEN(sqrt_rgh);  // function pointer, signature unknown
-P3_UNPROVEN(t_cos_d);  // function pointer, signature unknown
 P3_UNPROVEN(t_cos_r);  // function pointer, signature unknown
-P3_UNPROVEN(t_sin_d);  // function pointer, signature unknown
 P3_UNPROVEN(t_sin_r);  // function pointer, signature unknown
 P3_UNPROVEN(t_sincos_d);  // function pointer, signature unknown
 P3_UNPROVEN(t_sincos_r);  // function pointer, signature unknown
-P3_UNPROVEN(translate_matrix);  // function pointer, signature unknown
-P3_UNPROVEN(transpose_matrix);  // function pointer, signature unknown
-P3_UNPROVEN(unit_matrix);  // function pointer, signature unknown
 P3_UNPROVEN(vec3_cmp);  // function pointer, signature unknown
 P3_UNPROVEN(vec3_cmp_mag);  // function pointer, signature unknown
-extern "C" P3_API void (__fastcall *vec3_cross)(vec3_t *, const vec3_t &, const vec3_t &);  // codeview
-extern "C" P3_API void (__fastcall *vec3_mag)(float *, const vec3_t &);  // codeview
 P3_UNPROVEN(vec3_mag_rgh);  // function pointer, signature unknown
 P3_UNPROVEN(vec3_normalize_fast);  // function pointer, signature unknown
-P3_UNPROVEN(vec3_rotate);  // function pointer, signature unknown
 #endif

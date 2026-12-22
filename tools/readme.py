@@ -38,9 +38,11 @@ def section():
             t = [x + y for x, y in zip(t, (len(a), len(e), sum(e[r] for r in a), sum(e.values())))]
             g = [r for r in a if a[r]['unit'].startswith(('src/duke_base/evalues/', 'src/vexgen/'))]; gen[0] += len(g); gen[1] += sum(e[r] for r in g)
         row(name, t); T = [x + y for x, y in zip(T, t)]
-    row('**Total**', T)
+    row('**Total**', T); own = [v for a in acc.values() for v in a.values() if v.get('self')]
     return '\n'.join(out + ['', f'Of this, {gen[0]:,} functions ({gen[1]:,} bytes) come from source that our tools generate: the property tables of the game classes and the '
-                                'functions that connect the modules. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.'])
+                                'functions that connect the modules. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.', '',
+                               f'{len(own):,} of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the '
+                                'checker proves that our source always means the same thing by our name for it.'])
 
 
 def main(a):
