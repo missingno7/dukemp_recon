@@ -91,6 +91,10 @@ python -I tools/readme.py             # update the progress table above
 | [`src/p3shared`](src/p3shared) | Shared engine library |
 | [`src/prism3d`](src/prism3d) | Engine and main program |
 | [`src/pmd`](src/pmd) | Character model driver (pmd.dll) |
+| [`src/gl`](src/gl), [`src/dx8`](src/dx8) | OpenGL and Direct3D 8 renderers |
+| [`src/psm`](src/psm), [`src/skmod`](src/skmod) | Static and skeletal model drivers |
+| [`src/loaders`](src/loaders) | Image, font and shader loaders |
+| [`src/ds8`](src/ds8), [`src/input`](src/input), [`src/client`](src/client) | Sound, input and client |
 | [`src/vexgen`](src/vexgen) | Functions that connect the modules, shared by several programs |
 | [`src/include`](src/include) | Headers |
 | [`tools`](tools) | Comparison, analysis and generators |

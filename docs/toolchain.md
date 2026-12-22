@@ -36,3 +36,25 @@ Measured on 467 functions, one option changed at a time; 459 are equal with thes
 | `-MT` | STRONG | `-MD` loses 37 functions with C runtime calls |
 | no `-GX` | STRONG, by a probe | `0x21d90` creates an object with a constructor and has no exception frame. No matched function decides it yet |
 | `-O1`, `-Oy-` | NEGATIVE | 86 and 97 equal |
+
+## Driver modules
+
+Base `-O2 -G6 -MD`. Strict functions when one option is toggled for a whole module:
+
+| Module | Extra options | Strict | `-G5` | `-Op` toggled | `-GX` toggled |
+|---|---|---|---|---|---|
+| client | `-GX` | 29 | 18 | 23 | 12 |
+| skmod | `-GX` (skmod.cpp only) | 71 | 22 | 68 | 70 |
+| input | `-Op` | 40 | 6 | 33 | 39 |
+| psm | `-GX` | 55 | 23 | 50 | 53 |
+| ds8 | `-GX` | 46 | 20 | 37 | 13 |
+| dx8 | `-GX` | 86 | 25 | 82 | 72 |
+| gl | `-GX` | 60 | 48 | 57 | 55 |
+| loaders | `-Op` | 42 | 21 | 42 | 39 |
+
+`-G6` is PROVEN for all eight and `-Op` for input. `-Op` for loaders is STRONG: no matched function decides it, but one unfinished 1,008-byte function has the right size only with it.
+
+## Inline assembler in the original
+
+STRONG for three helpers: a red/blue swap with `rol` and `bswap` (dx8, six functions), rounding with `fistp` and `pop eax` (dx8 and gl gamma), and `vec3_t::lerp` (x87, also present in the
+unoptimized `p3builder.exe`). The source has plain C++ in their place, so the functions that use them do not match.
