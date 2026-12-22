@@ -1,0 +1,98 @@
+# Duke Nukem: Manhattan Project, reconstructed source
+
+The source code of Duke Nukem: Manhattan Project (Sunstorm Interactive, 2002) and its Prism3D engine (SCS Software), in a form that
+compiles back into the original machine code.
+
+As far as we know, neither the game nor this version of the engine was ever released as source. This project reconstructs them function by
+function. A function counts as done only when the original compiler produces the same bytes as the original program, and every address in it
+points to the right place.
+
+**This is an early stage.** The tools, the compiler settings and the first part of the code are in place. The game cannot be built or
+played from this source yet.
+
+## Status
+
+<!-- progress:begin -->
+
+| Part | Byte-identical (STRICT) | Functions | Bytes |
+|---|---|---:|---:|
+| Game code (duke_base.dll) | `██░░░░░░░░░░░░░░░░░░░░░░░░░░░░` 9.2% | 1,455 / 8,697 | 106,006 / 1,141,844 |
+| Shared engine library (p3shared.dll) | `█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` 3.6% | 37 / 1,605 | 7,108 / 194,346 |
+| Engine and main program (prism3d.exe) | `░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` 0.0% | 1 / 1,279 | 80 / 145,774 |
+| OpenGL renderer (gl.dll) | `████░░░░░░░░░░░░░░░░░░░░░░░░░░` 13.6% | 9 / 67 | 3,242 / 23,785 |
+| Direct3D 8 renderer (dx8.dll) | `████░░░░░░░░░░░░░░░░░░░░░░░░░░` 14.1% | 9 / 135 | 3,242 / 22,888 |
+| Model code (pmd.dll, psm.dll, skmod.dll) | `███░░░░░░░░░░░░░░░░░░░░░░░░░░░` 12.7% | 17 / 314 | 8,185 / 64,006 |
+| Image, sound and other loaders (loaders.dll) | `███░░░░░░░░░░░░░░░░░░░░░░░░░░░` 12.9% | 8 / 74 | 3,136 / 24,131 |
+| Sound, input and client (ds8.dll, input.dll, client.dll) | `█████████░░░░░░░░░░░░░░░░░░░░░` 30.8% | 25 / 166 | 8,461 / 27,412 |
+| **Total** | `██░░░░░░░░░░░░░░░░░░░░░░░░░░░░` 8.4% | 1,561 / 12,337 | 139,460 / 1,644,186 |
+
+Of this, 1,538 functions (137,671 bytes) come from source that our tools generate: the property tables of the game classes and the functions that connect the modules. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.
+
+<!-- progress:end -->
+
+The target is the **GOG version (1.0.1)**. Two functions in its `duke_base.dll` were edited by GOG after the game was built. They are
+compared with the unedited official 1.0.1 patch and reported separately.
+
+**What counts.** Only exact matches. "Nearly the same" is not counted, and neither is a function where some address is still unproven.
+Third-party code is left out of the totals: the Microsoft C runtime, Granny, Ogg and Vorbis, and the launcher `dukenukemmp.exe`.
+
+**What it does not show yet.** The comparison is made function by function. Whole programs are not linked and compared at this stage.
+
+## How it works
+
+**The original program is the judge.** The game was built with Visual C++ 6.0 (Service Pack 5 with the Processor Pack). We use the same
+compiler. It is sensitive to how code is written, so an exact match also rules out many wrong guesses about the source.
+
+**Other sources fill in what the bytes cannot say:**
+
+| Source | What it gives us |
+|---|---|
+| `pmd.dll` from the game itself | Left-over debug information: original names, types and class layouts for the core of the engine |
+| Names exported by `p3shared.dll` and `prism3d.exe` | Original C++ function names, for `p3shared.dll` mostly with their parameter types |
+| Property tables in `duke_base.dll` | Class and property names of the game objects, with their position in memory |
+| `p3builder.exe` from the level editor on the CD | A build of part of the engine without optimization, which shows the original order of statements and small helper functions |
+| The CD version, the 1.0.1 patch and the demo | Other builds of the same code |
+
+These are only clues. The target program decides whether they fit.
+
+A few rules keep the result honest:
+
+- No tricks: no original machine code pasted into the source, and no assembly standing in for compiled code.
+- A name we had to invent is never presented as original.
+- The checker is tested with deliberate mistakes that it has to reject.
+- Results that were accepted once are checked again on every run.
+
+## What you need
+
+This repository holds source code, tools and documentation. It does not contain game data, original programs or compilers.
+
+| To do this | You need |
+|---|---|
+| Read or study the source | Nothing else |
+| Compile it and compare it with the original | Windows, Python 3.11 or later with `capstone` and `pefile`, Visual C++ 6.0 SP5 with the Processor Pack in `C:\tools\msvc6_sp5_pp` ([details](docs/toolchain.md)), your own GOG copy of the game in `assets/gog`, and the official 1.0.1 patch files in `research/ref/patch` |
+
+```powershell
+python -I tools/pelib.py              # check that the game files are the expected version
+python -I tools/verify.py --report    # compile everything and compare it with the original
+python -I tools/readme.py             # update the progress table above
+```
+
+## Source tree
+
+| Directory | Contents |
+|---|---|
+| [`src/duke_base`](src/duke_base) | Game code |
+| [`src/p3shared`](src/p3shared) | Shared engine library |
+| [`src/vexgen`](src/vexgen) | Functions that connect the modules, shared by several programs |
+| [`src/include`](src/include) | Headers |
+| [`tools`](tools) | Comparison, analysis and generators |
+| [`config`](config) | Compiler and game file hashes, list of source files, accepted functions |
+| [`db`](db) | Generated lists of functions and names |
+| [`docs`](docs) | [Toolchain](docs/toolchain.md), [matching rules](docs/matching.md), [source patterns](docs/idioms.md), [external sources](docs/external.md) |
+
+[AGENTS.md](AGENTS.md) has the working rules for contributors.
+
+## Legal
+
+This is an unofficial project for study and preservation. It is not affiliated with the owners of Duke Nukem, Sunstorm Interactive or SCS
+Software. You need your own legally obtained copy of the game.

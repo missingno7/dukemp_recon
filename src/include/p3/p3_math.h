@@ -448,7 +448,7 @@ P3_UNPROVEN(matrix_get_inverse);  // function pointer, signature unknown
 P3_UNPROVEN(mult_matrix_matrix_lo);  // function pointer, signature unknown
 P3_UNPROVEN(mult_matrix_matrix_no);  // function pointer, signature unknown
 P3_UNPROVEN(mult_matrix_matrix_ro);  // function pointer, signature unknown
-P3_UNPROVEN(mult_point_matrix);  // function pointer, signature unknown
+extern "C" P3_API void (__fastcall *mult_point_matrix)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);  // signature from its call sites
 P3_UNPROVEN(mult_point_matrix_z);  // function pointer, signature unknown
 P3_UNPROVEN(mult_point_matrixf);  // function pointer, signature unknown
 P3_UNPROVEN(mult_sparse_matrix_matrix_no);  // function pointer, signature unknown

@@ -151,7 +151,7 @@ void quat_t::get_cartes(vec3_t *dir)
 	static vec3_t axis(0.0f, 0.0f, 1.0f);
 	matrix_t m;
 	get_matrix(&m);
-	m.mult_point(dir, axis);
+	mult_point_matrix(dir, &axis, &m, 1, sizeof(vec3_t), sizeof(vec3_t));
 }
 
 vec3_t quat_t::get_ypr()
