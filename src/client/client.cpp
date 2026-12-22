@@ -3,10 +3,14 @@
 #include "plugins/cview.h"
 #include "p3/if_rend.h"
 #include "p3/p3_image.h"
+#include "p3/p3_defs.h"
 
 #define CLIENT_API extern "C" __declspec(dllexport)
 
 extern "C" void (*wm_draw)();
+
+// Not used by any code; the original has it in its data (0x4010).
+cvar_t r_screen_size = { "r_screen_size", "1.0", 1, 0, true };
 
 class client_proc_t : public dlguard_proc_t {  // size 0xd8
 public:
