@@ -13,3 +13,9 @@
 
 `.bss` order inside a TU depends on the global's name, which can confirm or refute a guessed name (`tools/codeview.py --bss`).
 Functions follow source order inside an object; objects are linked in alphabetical order (pmd: PROVEN).
+
+## Parentheses around float sums (PROVEN, p3shared)
+
+An inline function that returns a fully parenthesized sum keeps the source order: `return (a[0]*b[0] + a[1]*b[1] + a[2]*b[2]);`. Without the outer parentheses the compiler reorders the
+terms at each use. Check this first when only the order of float products differs. Removing the outer pair in `vec3_dot` and `dist_squared` fixed eight functions and broke none.
+When several spellings match, `tools/second.py` can decide: the unoptimized `p3builder.exe` keeps the original one.

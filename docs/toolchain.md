@@ -58,3 +58,10 @@ Base `-O2 -G6 -MD`. Strict functions when one option is toggled for a whole modu
 
 STRONG for three helpers: a red/blue swap with `rol` and `bswap` (dx8, six functions), rounding with `fistp` and `pop eax` (dx8 and gl gamma), and `vec3_t::lerp` (x87, also present in the
 unoptimized `p3builder.exe`). The source has plain C++ in their place, so the functions that use them do not match.
+
+## A separate assembler module in p3shared.dll
+
+34 functions from `0x2f6b0` to `0x32930` (6,780 bytes; SSE, 3DNow! and x87 versions of the vector routines) were assembled by another tool (STRONG).
+Register-to-register instructions have two encodings. In these functions all 87 use the store form (`89 E5`). In every other first-party function of p3shared, duke_base, prism3d,
+pmd, dx8, gl and loaders, all 27,607 use the load form (`8B EC`), which is what the Microsoft tools emit. NASM emits the store form, so a NASM source file is the likely origin (HYPOTHESIS: not assembled yet).
+These functions cannot come from C++ source.

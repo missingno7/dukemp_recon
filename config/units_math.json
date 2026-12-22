@@ -1,0 +1,36 @@
+{
+ "units": [
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/area.cpp"
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/axial.cpp"
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/bbox.cpp"
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/bsphere.cpp"
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/matrix.cpp"
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/trig.cpp"
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/vector.cpp"
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/vmath.cpp"
+  }
+ ]
+}

@@ -22,8 +22,6 @@
 
 class vec3_t;
 class matrix_t;
-static __inline float vec3_dot(const vec3_t &a, const vec3_t &b);
-
 // CPU dispatch pointers; signatures from their call sites in p3builder.exe.
 extern "C" {
 P3_API extern float (*sqrt_acc)(float);
@@ -64,7 +62,6 @@ P3_API extern bool (__fastcall *matrix_get_inverse)(matrix_t *, const matrix_t &
 }
 
 class vec3_t {  // size 0xc, CV 0x10d2
-    friend float vec3_dot(const vec3_t &, const vec3_t &);
 protected:
     float x;  // 0x0
     float y;  // 0x4
@@ -128,7 +125,11 @@ public:
         return *this;
     }
     float dist(const vec3_t &v) const { return (float)sqrt(V3_DIST2(dp(), v.dp())); }
-    float dist_squared(const vec3_t &v) const { return (x - v.x) * (x - v.x) + (y - v.y) * (y - v.y) + (z - v.z) * (z - v.z); }
+    float dist_squared(const vec3_t &v) const 
+    {
+        return (dp()[0] - v.dp()[0]) * (dp()[0] - v.dp()[0]) + (dp()[1] - v.dp()[1]) * (dp()[1] - v.dp()[1])
+            + (dp()[2] - v.dp()[2]) * (dp()[2] - v.dp()[2]);
+    }
     vec3_t &lerp(const vec3_t &, const vec3_t &, float);
     void round(int);
     float length(void) const { return (float)sqrt(V3_DOT(dp(), dp())); }
@@ -154,7 +155,8 @@ public:
 };
 
 // Free helpers of the header. p3builder.exe has one copy per translation unit, so they are static; their names are ours.
-static __inline float vec3_dot(const vec3_t &a, const vec3_t &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+// No parentheses around the whole sum: VC6 keeps a parenthesized sum in source order when it is inlined into an expression.
+static __inline float vec3_dot(const vec3_t &a, const vec3_t &b) { return a.dp()[0] * b.dp()[0] + a.dp()[1] * b.dp()[1] + a.dp()[2] * b.dp()[2]; }
 static __inline float vec3_length_squared(const vec3_t &v) { return vec3_dot(v, v); }
 static __inline void vec3_sub(vec3_t *r, const vec3_t &a, const vec3_t &b)
 {
