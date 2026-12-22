@@ -1,0 +1,9 @@
+{"units": [], "asm_units": [
+ {"module": "p3shared", "src": "src/p3shared/simd/map_patch.asm"},
+ {"module": "p3shared", "src": "src/p3shared/simd/matrix.asm"},
+ {"module": "p3shared", "src": "src/p3shared/simd/memcpy.asm"},
+ {"module": "p3shared", "src": "src/p3shared/simd/rgb_stream.asm"},
+ {"module": "p3shared", "src": "src/p3shared/simd/scalar.asm"},
+ {"module": "p3shared", "src": "src/p3shared/simd/vec3.asm"},
+ {"module": "p3shared", "src": "src/p3shared/simd/constants.asm"}
+]}

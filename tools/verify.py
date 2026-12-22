@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import asmlist, cc
+import asmlist, cc, nasm
 from coff import Obj
 from match import PROFILES, functions, settle, extents
 from pelib import ROOT, FIRST_PARTY, verify_oracles
@@ -28,7 +28,8 @@ def run():
     units = [u for p in sorted((ROOT / 'config').glob('units*.json')) for u in json.loads(p.read_text())['units']]
     objs = build_all(units)
     fns = [f for u, o in zip(units, objs) for f in functions(o, u['module'], u['src'])]
-    return units, objs, settle(fns)
+    asm = nasm.build(); fns += [f for u, o in asm for f in functions(o, u['module'], u['src'])]
+    return units + [u for u, _ in asm], asm, settle(fns)
 
 
 def rows(fns):
@@ -59,8 +60,8 @@ def overlaps(best):
 
 def main(a):
     print('oracles verified:', verify_oracles()); cc.check_pins()
-    side = [subprocess.Popen([sys.executable, '-I', str(ROOT / 'tools' / t)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for t in ('negctl.py', 'attacks.py')]   # in parallel with the build
-    ok = True; units, objs, fns = run(); best = rows(fns)
+    side = [subprocess.Popen([sys.executable, '-I', str(ROOT / 'tools' / t.split()[0]), *t.split()[1:]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for t in ('negctl.py', 'attacks.py', 'nasm.py --control')]   # in parallel with the build
+    ok = True; units, asm, fns = run(); best = rows(fns)
     for p in side: print(p.communicate()[0].rstrip()); ok &= p.returncode == 0
     if overlaps(best): print('OVERLAP', overlaps(best)); ok = False
     acc = json.loads(ACC.read_text()) if ACC.exists() else {}
@@ -73,6 +74,7 @@ def main(a):
     for x in asmlist.scan(): print('FORBIDDEN', *x); ok = False
     for n, w in asmlist.mark(fns):
         print('ASSEMBLY', n, w); ok &= w.startswith('no matching')
+    for x in nasm.check(fns, asm): print('ASSEMBLER FILE', *x); ok = False
     for k in lost: print('LOST', k, acc[k]['name'])
     c = Counter((f.module, f.state) for f in best.values()); bad = [f for f in fns if f.state == 'MISMATCH']
     print('strict', len(have), 'of which new', len(set(have) - set(acc)), '| reloc-normalized', sum(v for (m, s), v in c.items() if s != 'STRICT'), '| mismatch', len(bad))

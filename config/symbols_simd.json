@@ -1,0 +1,404 @@
+{
+ "p3shared": {
+  "_map_add_patch_mmx": {
+   "rva": "0x2f6b0",
+   "evidence": "name inferred: exported pointer map_add_patch plus processor feature mmx (4); stored at 0x9da4 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_map_add_scaled_patch_mmx": {
+   "rva": "0x2f72f",
+   "evidence": "name inferred: exported pointer map_add_scaled_patch plus processor feature mmx (4); stored at 0x9dae by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_map_add_map_scaled_patch_mmx": {
+   "rva": "0x2f7a3",
+   "evidence": "name inferred: exported pointer map_add_map_scaled_patch plus processor feature mmx (4); stored at 0x9db8 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_map_add_map_scaled_patch_mmxext": {
+   "rva": "0x2f832",
+   "evidence": "name inferred: exported pointer map_add_map_scaled_patch plus processor feature mmxext (0x200); stored at 0x9dfc by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@unit_matrix_fpu@4": {
+   "rva": "0x2f8c0",
+   "evidence": "name inferred: exported pointer unit_matrix plus processor feature fpu (2); stored at 0x9ed3 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@unit_matrix_mmx@4": {
+   "rva": "0x2f900",
+   "evidence": "name inferred: exported pointer unit_matrix plus processor feature mmx (4); stored at 0x9f74 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@translate_matrix_fpu@8": {
+   "rva": "0x2f940",
+   "evidence": "name inferred: exported pointer translate_matrix plus processor feature fpu (2); stored at 0x9edd by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@translate_matrix_mmx@8": {
+   "rva": "0x2f980",
+   "evidence": "name inferred: exported pointer translate_matrix plus processor feature mmx (4); stored at 0x9f7e by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@scale_matrix_fpu@8": {
+   "rva": "0x2f9c0",
+   "evidence": "name inferred: exported pointer scale_matrix plus processor feature fpu (2); stored at 0x9ee7 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@scale_matrix_mmx@8": {
+   "rva": "0x2f9f0",
+   "evidence": "name inferred: exported pointer scale_matrix plus processor feature mmx (4); stored at 0x9f88 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@transpose_matrix_fpu@4": {
+   "rva": "0x2fa40",
+   "evidence": "name inferred: exported pointer transpose_matrix plus processor feature fpu (2); stored at 0x9f19 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_matrix_matrix_lo_fpu@12": {
+   "rva": "0x2fb00",
+   "evidence": "name inferred: exported pointer mult_matrix_matrix_lo plus processor feature fpu (2); stored at 0x9ef1 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_matrix_matrix_lo_3dnow@12": {
+   "rva": "0x2fbc0",
+   "evidence": "name inferred: exported pointer mult_matrix_matrix_lo plus processor feature 3dnow (0x10); stored at 0xa081 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_matrix_matrix_ro_fpu@12": {
+   "rva": "0x2fc60",
+   "evidence": "name inferred: exported pointer mult_matrix_matrix_ro plus processor feature fpu (2); stored at 0x9efb by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_matrix_matrix_ro_3dnow@12": {
+   "rva": "0x2fd30",
+   "evidence": "name inferred: exported pointer mult_matrix_matrix_ro plus processor feature 3dnow (0x10); stored at 0xa08b by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_matrix_matrix_no_fpu@12": {
+   "rva": "0x2fe30",
+   "evidence": "name inferred: exported pointer mult_matrix_matrix_no plus processor feature fpu (2); stored at 0x9f05 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_matrix_matrix_no_3dnow@12": {
+   "rva": "0x300b0",
+   "evidence": "name inferred: exported pointer mult_matrix_matrix_no plus processor feature 3dnow (0x10); stored at 0xa06d by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_matrix_matrix_no_sse@12": {
+   "rva": "0x30290",
+   "evidence": "name inferred: exported pointer mult_matrix_matrix_no plus processor feature sse (0x40); stored at 0xa134 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_sparse_matrix_matrix_no_fpu@12": {
+   "rva": "0x303a0",
+   "evidence": "name inferred: exported pointer mult_sparse_matrix_matrix_no plus processor feature fpu (2); stored at 0x9f0f by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_sparse_matrix_matrix_no_3dnow@12": {
+   "rva": "0x30520",
+   "evidence": "name inferred: exported pointer mult_sparse_matrix_matrix_no plus processor feature 3dnow (0x10); stored at 0xa077 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_sparse_matrix_matrix_no_sse@12": {
+   "rva": "0x306a0",
+   "evidence": "name inferred: exported pointer mult_sparse_matrix_matrix_no plus processor feature sse (0x40); stored at 0xa13e by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_vector_matrix_fpu@24": {
+   "rva": "0x30780",
+   "evidence": "name inferred: exported pointer mult_vector_matrix plus processor feature fpu (2); stored at 0x9e3c by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_vector_matrix_3dnow@24": {
+   "rva": "0x30810",
+   "evidence": "name inferred: exported pointer mult_vector_matrix plus processor feature 3dnow (0x10); stored at 0x9ff0 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_vector_matrix_sse@24": {
+   "rva": "0x30890",
+   "evidence": "name inferred: exported pointer mult_vector_matrix plus processor feature sse (0x40); stored at 0xa12f by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_point_matrix_fpu@24": {
+   "rva": "0x30900",
+   "evidence": "name inferred: exported pointer mult_point_matrix plus processor feature fpu (2); stored at 0x9f23 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_point_matrix_3dnow@24": {
+   "rva": "0x309c0",
+   "evidence": "name inferred: exported pointer mult_point_matrix plus processor feature 3dnow (0x10); stored at 0xa095 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_point_matrix_sse@24": {
+   "rva": "0x30a70",
+   "evidence": "name inferred: exported pointer mult_point_matrix plus processor feature sse (0x40); stored at 0xa148 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_point_matrixf_fpu@24": {
+   "rva": "0x30b10",
+   "evidence": "name inferred: exported pointer mult_point_matrixf plus processor feature fpu (2); stored at 0x9f2d by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_point_matrixf_3dnow@24": {
+   "rva": "0x30ba0",
+   "evidence": "name inferred: exported pointer mult_point_matrixf plus processor feature 3dnow (0x10); stored at 0xa09f by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@mult_point_matrixf_sse@24": {
+   "rva": "0x30c30",
+   "evidence": "name inferred: exported pointer mult_point_matrixf plus processor feature sse (0x40); stored at 0xa152 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@matrix_get_inverse_sse@8": {
+   "rva": "0x30ca0",
+   "evidence": "name inferred: exported pointer matrix_get_inverse plus processor feature sse (0x40); stored at 0xa166 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@matrix_get_inverse_3dnowext@8": {
+   "rva": "0x30ee0",
+   "evidence": "name inferred: exported pointer matrix_get_inverse plus processor feature 3dnowext (0x20); stored at 0xa103 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@matrix_get_inverse_3dnow@8": {
+   "rva": "0x312b0",
+   "evidence": "name inferred: exported pointer matrix_get_inverse plus processor feature 3dnow (0x10); stored at 0xa0b3 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_mm_memcpy_mmxext": {
+   "rva": "0x31750",
+   "evidence": "name inferred: exported pointer mm_memcpy plus processor feature mmxext (0x200); stored at 0x9fd8 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_mm_memcpy_3dnow": {
+   "rva": "0x318b0",
+   "evidence": "name inferred: exported pointer mm_memcpy plus processor feature 3dnow (0x10); stored at 0x9fc0 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_mm_memcpy_mmx": {
+   "rva": "0x3199c",
+   "evidence": "name inferred: exported pointer mm_memcpy plus processor feature mmx (4); stored at 0x9dea by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_mm_memcpy_sse": {
+   "rva": "0x31a80",
+   "evidence": "name inferred: exported pointer mm_memcpy plus processor feature sse (0x40); stored at 0xa117 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@rgb_stream_add_mmx@16": {
+   "rva": "0x31bb0",
+   "evidence": "name inferred: exported pointer rgb_stream_add plus processor feature mmx (4); stored at 0x9dc2 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@rgb_stream_add_noalpha_mmx@16": {
+   "rva": "0x31ca0",
+   "evidence": "name inferred: exported pointer rgb_stream_add_noalpha plus processor feature mmx (4); stored at 0x9dcc by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@rgb_stream_scale_mmx@16": {
+   "rva": "0x31db0",
+   "evidence": "name inferred: exported pointer rgb_stream_scale plus processor feature mmx (4); stored at 0x9dd6 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@rgb_stream_scale_mmxext@16": {
+   "rva": "0x31e70",
+   "evidence": "name inferred: exported pointer rgb_stream_scale plus processor feature mmxext (0x200); stored at 0x9e06 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@rgb_stream_scale_const_mmx@16": {
+   "rva": "0x31f10",
+   "evidence": "name inferred: exported pointer rgb_stream_scale_const plus processor feature mmx (4); stored at 0x9de0 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@rgb_stream_scale_const_mmxext@16": {
+   "rva": "0x31fb0",
+   "evidence": "name inferred: exported pointer rgb_stream_scale_const plus processor feature mmxext (0x200); stored at 0x9e10 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@memset32b_fpu@12": {
+   "rva": "0x32040",
+   "evidence": "name inferred: exported pointer memset32b plus processor feature fpu (2); stored at 0x9e47 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@memset32b_mmx@12": {
+   "rva": "0x32060",
+   "evidence": "name inferred: exported pointer memset32b plus processor feature mmx (4); stored at 0x9f60 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@memset32b_mmxext@12": {
+   "rva": "0x320e0",
+   "evidence": "name inferred: exported pointer memset32b plus processor feature mmxext (0x200); stored at 0x9fa2 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@memcpy32b_fpu@12": {
+   "rva": "0x32160",
+   "evidence": "name inferred: exported pointer memcpy32b plus processor feature fpu (2); stored at 0x9e51 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@memcpy32b_mmx@12": {
+   "rva": "0x32180",
+   "evidence": "name inferred: exported pointer memcpy32b plus processor feature mmx (4); stored at 0x9f6a by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@memcpy32b_mmxext@12": {
+   "rva": "0x32210",
+   "evidence": "name inferred: exported pointer memcpy32b plus processor feature mmxext (0x200); stored at 0x9fac by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_div_acc_fpu": {
+   "rva": "0x322a0",
+   "evidence": "name inferred: exported pointer div_acc plus processor feature fpu (2); stored at 0x9e5b by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_div_acc_3dnow": {
+   "rva": "0x322b0",
+   "evidence": "name inferred: exported pointer div_acc plus processor feature 3dnow (0x10); stored at 0x9ff5 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_div_acc_sse": {
+   "rva": "0x322e0",
+   "evidence": "name inferred: exported pointer div_acc plus processor feature sse (0x40); stored at 0xa1ac by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_div_rgh_fpu": {
+   "rva": "0x32320",
+   "evidence": "name inferred: exported pointer div_rgh plus processor feature fpu (2); stored at 0x9e65 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_div_rgh_3dnow": {
+   "rva": "0x32330",
+   "evidence": "name inferred: exported pointer div_rgh plus processor feature 3dnow (0x10); stored at 0x9fff by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_div_rgh_sse": {
+   "rva": "0x32350",
+   "evidence": "name inferred: exported pointer div_rgh plus processor feature sse (0x40); stored at 0xa1b6 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_recip_acc_fpu": {
+   "rva": "0x32370",
+   "evidence": "name inferred: exported pointer recip_acc plus processor feature fpu (2); stored at 0x9e6f by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_recip_acc_3dnow": {
+   "rva": "0x32380",
+   "evidence": "name inferred: exported pointer recip_acc plus processor feature 3dnow (0x10); stored at 0xa009 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_recip_acc_sse": {
+   "rva": "0x323b0",
+   "evidence": "name inferred: exported pointer recip_acc plus processor feature sse (0x40); stored at 0xa1c0 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_recip_rgh_fpu": {
+   "rva": "0x323f0",
+   "evidence": "name inferred: exported pointer recip_rgh plus processor feature fpu (2); stored at 0x9e79 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_recip_rgh_3dnow": {
+   "rva": "0x32400",
+   "evidence": "name inferred: exported pointer recip_rgh plus processor feature 3dnow (0x10); stored at 0xa013 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_recip_rgh_sse": {
+   "rva": "0x32420",
+   "evidence": "name inferred: exported pointer recip_rgh plus processor feature sse (0x40); stored at 0xa1ca by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_sqrt_acc_fpu": {
+   "rva": "0x32440",
+   "evidence": "name inferred: exported pointer sqrt_acc plus processor feature fpu (2); stored at 0x9e83 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_sqrt_acc_3dnow": {
+   "rva": "0x32450",
+   "evidence": "name inferred: exported pointer sqrt_acc plus processor feature 3dnow (0x10); stored at 0xa01d by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_sqrt_acc_sse": {
+   "rva": "0x32480",
+   "evidence": "name inferred: exported pointer sqrt_acc plus processor feature sse (0x40); stored at 0xa1d4 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_sqrt_rgh_fpu": {
+   "rva": "0x324e0",
+   "evidence": "name inferred: exported pointer sqrt_rgh plus processor feature fpu (2); stored at 0x9e8d by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_sqrt_rgh_3dnow": {
+   "rva": "0x324f0",
+   "evidence": "name inferred: exported pointer sqrt_rgh plus processor feature 3dnow (0x10); stored at 0xa027 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "_sqrt_rgh_sse": {
+   "rva": "0x32510",
+   "evidence": "name inferred: exported pointer sqrt_rgh plus processor feature sse (0x40); stored at 0xa1de by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_mag_fpu@8": {
+   "rva": "0x32540",
+   "evidence": "name inferred: exported pointer vec3_mag plus processor feature fpu (2); stored at 0x9e97 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_mag_3dnow@8": {
+   "rva": "0x32560",
+   "evidence": "name inferred: exported pointer vec3_mag plus processor feature 3dnow (0x10); stored at 0xa031 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_mag_sse@8": {
+   "rva": "0x325a0",
+   "evidence": "name inferred: exported pointer vec3_mag plus processor feature sse (0x40); stored at 0xa170 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_mag_rgh_fpu@8": {
+   "rva": "0x32600",
+   "evidence": "name inferred: exported pointer vec3_mag_rgh plus processor feature fpu (2); stored at 0x9ea1 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_mag_rgh_sse@8": {
+   "rva": "0x32690",
+   "evidence": "name inferred: exported pointer vec3_mag_rgh plus processor feature sse (0x40); stored at 0xa17a by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cross_fpu@12": {
+   "rva": "0x326d0",
+   "evidence": "name inferred: exported pointer vec3_cross plus processor feature fpu (2); stored at 0x9eab by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cross_3dnow@12": {
+   "rva": "0x32710",
+   "evidence": "name inferred: exported pointer vec3_cross plus processor feature 3dnow (0x10); stored at 0xa045 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cross_3dnowext@12": {
+   "rva": "0x32770",
+   "evidence": "name inferred: exported pointer vec3_cross plus processor feature 3dnowext (0x20); stored at 0xa0c7 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cross_sse@12": {
+   "rva": "0x327b0",
+   "evidence": "name inferred: exported pointer vec3_cross plus processor feature sse (0x40); stored at 0xa184 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cmp_mag_fpu@8": {
+   "rva": "0x32800",
+   "evidence": "name inferred: exported pointer vec3_cmp_mag plus processor feature fpu (2); stored at 0x9eb5 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cmp_mag_cmov@8": {
+   "rva": "0x32840",
+   "evidence": "name inferred: exported pointer vec3_cmp_mag plus processor feature cmov and fpu (0xa); stored at 0x9f43 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cmp_mag_3dnow@8": {
+   "rva": "0x32880",
+   "evidence": "name inferred: exported pointer vec3_cmp_mag plus processor feature 3dnow (0x10); stored at 0xa04f by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cmp_mag_3dnowext@8": {
+   "rva": "0x328e0",
+   "evidence": "name inferred: exported pointer vec3_cmp_mag plus processor feature 3dnowext (0x20); stored at 0xa0f9 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cmp_mag_sse@8": {
+   "rva": "0x32930",
+   "evidence": "name inferred: exported pointer vec3_cmp_mag plus processor feature sse (0x40); stored at 0xa18e by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cmp_fpu@8": {
+   "rva": "0x32970",
+   "evidence": "name inferred: exported pointer vec3_cmp plus processor feature fpu (2); stored at 0x9ebf by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cmp_3dnow@8": {
+   "rva": "0x329e0",
+   "evidence": "name inferred: exported pointer vec3_cmp plus processor feature 3dnow (0x10); stored at 0xa059 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cmp_3dnow_mmxext@8": {
+   "rva": "0x32a10",
+   "evidence": "name inferred: exported pointer vec3_cmp plus processor feature 3dnow and mmxext (0x210); stored at 0xa0df by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_cmp_sse@8": {
+   "rva": "0x32a40",
+   "evidence": "name inferred: exported pointer vec3_cmp plus processor feature sse (0x40); stored at 0xa198 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_normalize_fast_fpu@8": {
+   "rva": "0x32a60",
+   "evidence": "name inferred: exported pointer vec3_normalize_fast plus processor feature fpu (2); stored at 0x9ec9 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "@vec3_normalize_fast_sse@8": {
+   "rva": "0x32af0",
+   "evidence": "name inferred: exported pointer vec3_normalize_fast plus processor feature sse (0x40); stored at 0xa1a2 by p3d_init_cpu_trampoline (0x9b90)"
+  },
+  "zero": {
+   "rva": "0x4a728",
+   "evidence": "name inferred: constant in the shared block 0x4a6e4-0x4a824, read by 0x32480; contents compared by asmmatch.py"
+  },
+  "half": {
+   "rva": "0x4a72c",
+   "evidence": "name inferred: constant in the shared block 0x4a6e4-0x4a824, read by 0x32480; contents compared by asmmatch.py"
+  },
+  "one": {
+   "rva": "0x4a730",
+   "evidence": "name inferred: constant in the shared block 0x4a6e4-0x4a824, read by 0x32370; contents compared by asmmatch.py"
+  },
+  "one_and_half": {
+   "rva": "0x4a734",
+   "evidence": "name inferred: constant in the shared block 0x4a6e4-0x4a824, read by 0x32600; contents compared by asmmatch.py"
+  },
+  "two": {
+   "rva": "0x4a738",
+   "evidence": "name inferred: constant in the shared block 0x4a6e4-0x4a824, read by 0x322e0; contents compared by asmmatch.py"
+  },
+  "three": {
+   "rva": "0x4a73c",
+   "evidence": "name inferred: constant in the shared block 0x4a6e4-0x4a824, read by 0x32480; contents compared by asmmatch.py"
+  },
+  "low_halves": {
+   "rva": "0x4a754",
+   "evidence": "name inferred: constant in the shared block 0x4a6e4-0x4a824, read by 0x30520; contents compared by asmmatch.py"
+  },
+  "high_halves": {
+   "rva": "0x4a764",
+   "evidence": "name inferred: constant in the shared block 0x4a6e4-0x4a824, read by 0x32a10; contents compared by asmmatch.py"
+  },
+  "unit_low": {
+   "rva": "0x4a774",
+   "evidence": "name inferred: constant in the shared block 0x4a6e4-0x4a824, read by 0x2f900; contents compared by asmmatch.py"
+  },
+  "sign_high": {
+   "rva": "0x4a784",
+   "evidence": "name inferred: constant in the shared block 0x4a6e4-0x4a824, read by 0x32710; contents compared by asmmatch.py"
+  },
+  "sign_low": {
+   "rva": "0x4a794",
+   "evidence": "name inferred: constant in the shared block 0x4a6e4-0x4a824, read by 0x32710; contents compared by asmmatch.py"
+  },
+  "transpose_copy": {
+   "rva": "0x2fa90",
+   "evidence": "name inferred: local routine called by 0x30ee0 and 0x312b0"
+  },
+  "simd_constants": {
+   "rva": "0x4a6e4",
+   "evidence": "name inferred: start of the shared block; follows the 8 bytes read by 0x31ca0, and the 0x90 fill up to 0x4a6f4 is a multiple of 16 only from here"
+  }
+ }
+}

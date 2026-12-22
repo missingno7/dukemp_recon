@@ -42,4 +42,4 @@ def build(src, flags, include=(ROOT / 'src', ROOT / 'src/include'), tree=TREE, n
 
 
 if __name__ == '__main__' and sys.argv[1:] == ['--lock']:
-    LOCK.write_text(json.dumps({'tree': str(TREE), 'files': {f: sha(TREE / f) for f in PINNED}}, indent=1) + '\n'); print(LOCK.read_text())
+    LOCK.write_text(json.dumps({**json.loads(LOCK.read_text()), 'tree': str(TREE), 'files': {f: sha(TREE / f) for f in PINNED}}, indent=1) + '\n'); print(LOCK.read_text())

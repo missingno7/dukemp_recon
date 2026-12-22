@@ -88,7 +88,7 @@ def mark(fns, entries=None):
         c = core(e)
         if isinstance(c, str): continue
         for f in fns:
-            if c in f.data:
+            if c in f.data and not f.unit.endswith('.asm'):
                 if f.unit not in inc: inc[f.unit] = closure(f.unit)
                 if e['file'] in inc[f.unit]: f.asm = e['function']
                 else: out.append((f"{e['file']}:{e['function']}", f'the compiler produces this core from C++ too: {f.unit} {f.name}'))

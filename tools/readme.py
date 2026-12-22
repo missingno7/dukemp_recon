@@ -38,13 +38,14 @@ def section():
             t = [x + y for x, y in zip(t, (len(a), len(e), sum(e[r] for r in a), sum(e.values())))]
             g = [r for r in a if a[r]['unit'].startswith(('src/duke_base/', 'src/vexgen/'))]; gen[0] += len(g); gen[1] += sum(e[r] for r in g)
         row(name, t); T = [x + y for x, y in zip(T, t)]
-    row('**Total**', T); own = [v for a in acc.values() for v in a.values() if v.get('self')]; asm = [v for a in acc.values() for v in a.values() if v.get('asm')]
+    row('**Total**', T); own = [v for a in acc.values() for v in a.values() if v.get('self')]; asm = [v for a in acc.values() for v in a.values() if v.get('asm', 'nasm') != 'nasm']; sep = [e[1] for m in FIRST_PARTY for e in [(r, extents(m, True)[r]) for r, v in acc.get(m, {}).items() if v.get('asm') == 'nasm']]
     return '\n'.join(out + ['', f'Of this, {gen[0]:,} functions ({gen[1]:,} bytes) come from source that our tools generate: the game classes and the functions that connect the modules. '
                                 'In the generated game classes many members and functions still have placeholder names such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.', '',
                                f'{len(own):,} of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the '
                                 'checker proves that our source always means the same thing by our name for it.', '',
                                f"{len(asm):,} of the matched functions ({sum(v['size'] for v in asm):,} bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an "
-                               'approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). All other assembler is rejected.'])
+                               f'approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). A further {len(sep):,} functions ({sum(sep):,} bytes) come from separate assembler files, which the original had for the fast '
+                               'versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.'])
 
 
 def main(a):

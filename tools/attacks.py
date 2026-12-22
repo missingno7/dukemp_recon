@@ -232,6 +232,44 @@ def q5():
     return [('REJECTED' if any('compiler produces' in w for _, w in bad) else 'STRICT', f.name, str(bad)[:150])]
 
 
+# --- assembler files (tools/nasm.py) ------------------------------------------------------------------------------------
+import nasm
+UN = 'src/p3shared/simd/'
+def asm(t, unit='x.asm', change=None):
+    """run a source text through the build, the comparator and the checks of the gate"""
+    o = nasm.adapt(nasm.assemble(t)); fs = M.settle(list(M.functions(o, 'p3shared', unit))); bad = [x for x in nasm.check(fs, [({'module': 'p3shared', 'src': unit}, o)]) if x[0].startswith(unit)]
+    return [('REJECTED' if bad else f.state, f'{f.name} (bytes: {f.state})', '; '.join(map(' '.join, bad))[:180]) for f in fs[:1]] or [('REJECTED' if bad else 'STRICT', unit, str(bad)[:180])]
+
+
+def simd(name): return (ROOT / UN / name).read_text(encoding='latin1').replace('%include "p3_simd.inc"', (ROOT / UN / 'p3_simd.inc').read_text(encoding='latin1'))
+
+
+@attack('assembler file (positive control)', 'the real vector file')
+def n0(): return [('STRICT (control)' if s == 'STRICT' else 'ERROR', n, w) for s, n, w in asm(simd('vec3.asm'), UN + 'vec3.asm')]
+@attack('assembler file: compiled C++ function rewritten as assembly', 'default_div gives the same bytes; the original has no sign of an assembler there')
+def n1(): return asm('\tglobal ?default_div@@YAMMM@Z\nsection .text\n?default_div@@YAMMM@Z:\n\tfld dword [esp + 4]\n\tfdiv dword [esp + 8]\n\tret\n')
+@attack('assembler file: one instruction changed', 'an operand of the real vector file')
+def n2(): return asm(simd('vec3.asm').replace('fmul	dword [edx + vec3.y]', 'fmul	dword [edx + vec3.x]', 1), UN + 'vec3.asm')
+def ns(p, t, listed=('x.asm',)): r = nasm.scan({p: t}, set(listed)); return [('REJECTED' if r else 'STRICT', p, str(r)[:160])]
+@attack('assembler file: bytes in the code', 'db in .text')
+def n3(): return ns('x.asm', 'section .text\n_f:\n\tdb 0x89, 0xe5\n\tret\n')
+@attack('assembler file: bytes from a macro', 'dd in an include file')
+def n4(): return ns('x.inc', '%macro body 0\n\tdd 0x12345678\n%endmacro\n')
+@attack('assembler file: original included', 'incbin, in a data section')
+def n5(): return ns('x.asm', 'section .data\n\tincbin "p3shared.dll", 0x2f6b0, 127\n')
+@attack('assembler file: bytes in a third section', 'code in a section of its own name')
+def n6(): return ns('x.asm', 'section .code2 code\n\tret\n')
+@attack('assembler file: not on the list', 'a new file next to the approved ones')
+def n7(): return ns('y.asm', 'section .text\n\tret\n')
+@attack('assembler file: unused constant changed', 'no code reads it, so only the comparison of whole sections can see it')
+def n8():
+    from pathlib import Path
+    us = nasm.units(); old = ROOT / UN / 'constants.asm'; t = old.read_text(); new = t.replace('dd 49152.0', 'dd 49153.0'); assert new != t
+    objs = [(u, nasm.adapt(nasm.assemble(new if u['src'].endswith('constants.asm') else ROOT / u['src']))) for u in us]
+    fs = M.settle([f for u, o in objs for f in M.functions(o, u['module'], u['src'])]); bad = nasm.check(fs, objs)
+    return [('REJECTED' if bad else 'STRICT', f'{sum(f.state == "STRICT" for f in fs)} functions still strict', str(bad)[:160])]
+
+
 def one(x):
     name, why, fn = x
     try: return name, why, globals()[fn]()
