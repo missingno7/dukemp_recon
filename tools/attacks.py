@@ -26,7 +26,7 @@ def settle(module, *units, bind=None):
     if bind:
         old = M.known; new = {**old(module), **{n: (r, 'binding: ' + e) for n, (r, e) in bind.items()}}; M.known = lambda k: new if k == module else old(k)
     fs = []
-    for i, u in enumerate(units): fs += M.functions(Obj(cc.build(u[0], u[1])), module, u[2] if len(u) > 2 else f'atk{i}')
+    for i, u in enumerate(units): fs += M.functions(Obj(cc.build(u[0], u[1], include=(FZ, ROOT / 'src', ROOT / 'src/include'))), module, u[2] if len(u) > 2 else f'atk{i}')
     return M.settle(fs)
 
 
