@@ -1,36 +1,42 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/roach_pod_e.h"
+#include <float.h>
+#include "game/gen/spawner_entity_e.h"
+#include "game/gen/actor_player_e.h"
+#include "game/gen/actor_gibs_e.h"
 #include "game/gen/game_module_t.h"
 
 const char *classname_roach_pod = "roach_pod";
 
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 
+static const double loop_time = FLT_MAX;
+
 evalue_def_t roach_pod_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
 
 roach_pod_e::roach_pod_e()
 {
 	type_user |= 0x10000000;
-	field_b00.assign(PA_input);
-	field_b00.set_type(PT_logical);
-	regp(&field_b00, "hatch");
-	field_b68.assign(PA_output);
-	field_b68.set_type(PT_logical);
-	regp(&field_b68, "hatched");
-	field_bd0.assign(PA_output);
-	field_bd0.set_type(PT_logical);
-	regp(&field_bd0, "gibbed");
-	field_c40 = 0;
-	field_c3c = 0;
+	hatch.assign(PA_input);
+	hatch.set_type(PT_logical);
+	regp(&hatch, "hatch");
+	hatched.assign(PA_output);
+	hatched.set_type(PT_logical);
+	regp(&hatched, "hatched");
+	gibbed.assign(PA_output);
+	gibbed.set_type(PT_logical);
+	regp(&gibbed, "gibbed");
+	hatch_data = 0;
+	hatched_data = 0;
 	mass.physics = 1;
-	field_c48 = false;
-	field_c4c = 25.0f;
-	field_c50 = -1;
-	field_c54 = 0;
+	is_hatched = false;
+	health = 25.0f;
+	spawner_uid = -1;
+	spawner = 0;
 	vf_98(vec3_t(15.0f, 23.5f, 15.0f));
 	field_c38 = 0.0f;
-	field_c44 = 0;
+	hatched_anim = 0;
 	field_c58 = -1;
 	s_role = NET_authority;
 	c_role = NET_simulated;
@@ -40,14 +46,144 @@ roach_pod_e::~roach_pod_e()
 {
 }
 
+void roach_pod_e::init()
+{
+	actor_model_e::init();
+	set_model_skin("models/e04/world/roach_egg.grn", "models/e04/world/roach_egg.shd");
+	hatch_data = skmod_load_animation("models/e04/world/roach_egg_hatch.grn");
+	hatched_data = skmod_load_animation("models/e04/world/roach_egg_hatched.grn");
+	(&hatch)->receive(sid, uid, 0);
+}
+
+void roach_pod_e::destroy()
+{
+	if (hatched_anim && model_inst)
+		skmod_remove_anim(model_inst, hatched_anim);
+	hatched_anim = 0;
+	if (hatch_data)
+		skmod_unload_animation(hatch_data);
+	hatch_data = 0;
+	if (hatched_data)
+		skmod_unload_animation(hatched_data);
+	hatched_data = 0;
+	if (spawner)
+		spawner->refs--;
+	spawner = 0;
+	actor_model_e::destroy();
+}
+
+void roach_pod_e::sub_72570()
+{
+	spawn_search("s=%d?u=%d", sid, spawner_uid);
+	spawner_entity_e *entity = (spawner_entity_e *)spawn_search_get();
+	spawn_search_stop();
+	if (!entity || entity->get_classname() != classname_spawner_entity) {
+		entity = (spawner_entity_e *)srv_spawn_entity(server, classname_spawner_entity, "roach_pod");
+		if (entity) {
+			entity->mass.r_position = mass.r_position;
+			entity->set_value_size("spawnscript", 1);
+			entity->set_value("spawnscript", 0, "scripts/monst/roach.sc");
+			entity->spawn_speed = 500.0f;
+			entity->spawn_dir = mass.r_position + vec3_t(0.0f, 1.0f, 0.0f);
+			entity->init();
+		}
+	}
+	spawner = entity;
+	if (entity) {
+		spawner_uid = entity->uid;
+		entity->refs++;
+	}
+}
+
+void roach_pod_e::s_handler()
+{
+	entity_t::s_handler();
+	if (!is_hatched && hatch.changed && hatch.value) {
+		is_hatched = true;
+		net_send_u8(2, true);
+	}
+}
+
+void roach_pod_e::c_handler()
+{
+	actor_model_e::c_handler();
+	if (!spawner)
+		sub_72570();
+	field_c38 += (float)server->loc_tdelta;
+	if (field_c38 > 5.0f && model_inst && is_hatched && hatched_anim) {
+		skmod_remove_anim(model_inst, hatched_anim);
+		hatched_anim = 0;
+	}
+	if (field_c58 > -1) {
+		if (field_c58 == 0)
+			srv_kill(server, this);
+		field_c58--;
+	}
+}
+
+void roach_pod_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+{
+	if (a1 == 3 || a1 == 4)
+		return;
+	if (!(server->flags & 8))
+		return;
+	health -= a2;
+	if (health <= 0.0f && draw_enabled) {
+		draw_enabled = false;
+		net_send_u8(1, true);
+	}
+}
+
+void roach_pod_e::sub_727e0()
+{
+	sub_72950(get_world_pos() + vec3_t(0.0f, mass.dimensions[1] + 5.0f, 0.0f), false);
+	if (model_inst && hatch_data) {
+		skmod_anim_t *anim = skmod_add_animation(model_inst, hatch_data);
+		if (anim)
+			skmod_release_anim(model_inst, anim);
+	}
+	if (spawner)
+		spawner->active.send(sid, uid, 1);
+	hatched.send(sid, uid, 1);
+	is_hatched = true;
+}
+
+void roach_pod_e::sub_728b0()
+{
+	mass.physics = 0;
+	sub_72950(get_world_pos(), true);
+	if (!replicated)
+		field_c58 = 1;
+	gibbed.send(sid, uid, 1);
+	if (!is_hatched && game_module->sub_e7060(0))
+		game_module->sub_e7060(0)->sub_792f0(1, 0, 1, 1, 0);
+}
+
 void roach_pod_e::store_user_state(void *a1)
 {
 	int v1 = 1;
 	actor_model_e::store_user_state(a1);
 	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_c48, 1);
-	vfs_write(a1, &field_c4c, 4);
-	vfs_write(a1, &field_c50, 4);
+	vfs_write(a1, &is_hatched, 1);
+	vfs_write(a1, &health, 4);
+	vfs_write(a1, &spawner_uid, 4);
+}
+
+void roach_pod_e::restore_user_state(void *a1)
+{
+	actor_model_e::restore_user_state(a1);
+	int version;
+	vfs_read(a1, &version, 4);
+	vfs_read(a1, &is_hatched, 1);
+	vfs_read(a1, &health, 4);
+	vfs_read(a1, &spawner_uid, 4);
+	if (is_hatched && model_inst && hatched_data) {
+		hatched_anim = skmod_add_animation(model_inst, hatched_data);
+		if (hatched_anim) {
+			skmod_set_anim_parm(model_inst, hatched_anim, 3, loop_time);
+			skmod_release_anim(model_inst, hatched_anim);
+		}
+	}
 }
 
 void roach_pod_e::vf_106(unsigned char a1)

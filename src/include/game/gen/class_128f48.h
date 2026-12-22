@@ -9,18 +9,19 @@ extern const char *classname_monst_gloppoid2;
 
 class class_128f48 : public class_12c288 {	// size 0xf14
 public:
-	float field_ef0;	// 0xef0
-	float field_ef4;	// 0xef4
-	float field_ef8;	// 0xef8
-	float field_efc;	// 0xefc
-	bool field_f00;	// 0xf00
-	bool field_f01;	// 0xf01
-	bool field_f02;	// 0xf02
-	bool field_f03;	// 0xf03
-	bool field_f04;	// 0xf04
-	snd_element_t *field_f08;	// 0xf08
-	snd_element_t *field_f0c;	// 0xf0c
-	particles_e *field_f10;	// 0xf10
+	float pass_dist;	// 0xef0, how far behind the player a pass ends
+	float charge;	// 0xef4, from being hit with glopp; decays
+	float last_dist;	// 0xef8, squared, to the destination
+	float next_pass_time;	// 0xefc
+	bool pass_blocked;	// 0xf00
+	bool passing;	// 0xf01
+	bool visiting;	// 0xf02, on the way to a player it has noticed
+	bool visited;	// 0xf03
+	bool charged;	// 0xf04
+	snd_element_t *ambient_sound;	// 0xf08
+	snd_element_t *attack_sound;	// 0xf0c
+	particles_e *drool;	// 0xf10
+	static monst_anim_set_t anims;	// 0x17f640
 	class_128f48();
 	virtual ~class_128f48();
 	virtual void c_handler();
@@ -43,9 +44,10 @@ public:
 	virtual void vf_192(bool a1, bool a2, int a3, int a4);
 	virtual void vf_199(int a1);
 	virtual void vf_201(int a1);
-	virtual const char *vf_204();
+	virtual const char *vf_204() { return "gloppoid_anims"; }
 	virtual void vf_205();
-	virtual monst_anim_set_t *vf_206();
+	virtual monst_anim_set_t *vf_206() { return &anims; }
+	void sub_1fe90();
 	void sub_20130();
 	void sub_20630();
 	void sub_206b0();

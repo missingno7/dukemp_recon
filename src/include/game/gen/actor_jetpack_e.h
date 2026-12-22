@@ -24,6 +24,7 @@ public:
 	virtual void destroy();
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
+	void sub_6d610();
 	void sub_6d7c0();
 };
 

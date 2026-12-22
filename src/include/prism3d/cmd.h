@@ -24,8 +24,10 @@ public:
 	P3_API void print();
 	P3_API void reset();
 	P3_API bool set(const char *);
+	P3_API void set_default();
 	P3_API bool store(void *);
 	P3_API void unlink();
+	const char *get_ext_value() { return linked ? linked->get_ext_value() : ext_value; }  // name ours
 	const char *get_string() { return linked ? linked->get_string() : direct ? ext_value : value; }
 
 	char name[32];

@@ -6,15 +6,41 @@
 #include "p3/p3_render.h"
 #include "p3/p3_memory.h"
 #include "p3/p3_image.h"
+#include "p3/p3_system.h"
 #include "p3/p3_process.h"
+#include "p3/p3_entities.h"
 #include "p3/if_ci.h"
 #include "p3/if_cvar.h"
+#include "p3/if_message.h"
+#include "p3/p3_defs.h"
 #include "p3/if_process.h"
 #include "p3/if_rend.h"
+#include "p3/p3_asm.h"
+#include "p3/if_mm.h"
 #include "heap.h"
+#include "r_ops.h"
+#include "citem.h"
 
 static cvar_t *r_acc_tmatrix;  // 0x8c18c
 static cvar_t *r_acc_envmap;   // 0x8c188
+static struct {
+	hbmp_t bitmap;
+	unsigned char surface[0x40000];
+} light_map;  // 0x4c108
+
+// Names of the inline functions are ours.
+inline unsigned long pack_rgba(float r, float g, float b, float a)
+{
+	unsigned int i = round_int(a);
+	unsigned int ia = __min(i, 255);
+	unsigned int ir = round_int(r);
+	unsigned int ig = round_int(g);
+	unsigned int ib = round_int(b);
+	ir = __min(ir, 255);
+	ig = __min(ig, 255);
+	ib = __min(ib, 255);
+	return (((ia << 8 | ib) << 8 | ig) << 8) | ir;
+}
 
 char *r_renderer_t::get_name()
 {
@@ -354,6 +380,388 @@ void r_device_t::free_packet(rpacket_t *const)
 {
 }
 
+// Runs the compiled instructions of a stream; true: the data has changed.
+bool r_device_t::gprocess(cspass_t::s_t *s)
+{
+	bool result = false;
+	r_stream_t *stream;
+	sinst_t *inst;
+	unsigned int i;
+	for (i = 0, reg.inst = inst = s->code; i < s->size; i++, reg.inst = ++inst) {
+		r_op_t *op = (r_op_t *)inst->data;
+		if (op) {
+			switch (op->stream) {
+			case OPS_DIFFUSE:
+				if (op->generates) {
+					stream = reg.d_stream;
+					if (op->uniform && stream->count != stream->mcount) {
+						if (!stream->dst)
+							stream->dst = &stream->color;
+					} else if (!stream->dst || stream->count != stream->mcount) {
+						stream->dst = reg.imm_alloc(stream->mcount * stream->dsize);
+						stream->count = stream->mcount;
+					}
+					if (op->function(&reg)) {
+						if (!op->uniform) {
+							stream->modified = true;
+							result = true;
+						}
+						stream->src = stream->dst;
+					}
+				} else if (op->function(&reg))
+					result = true;
+				s->sid = (unsigned char)reg.d_stream->sid;
+				break;
+			case OPS_COORD:
+				if (op->generates) {
+					stream = reg.c_stream[reg.layer];
+					result = true;
+					if (!stream->dst) {
+						stream->dst = reg.imm_alloc(stream->mcount * stream->dsize);
+						stream->count = stream->mcount;
+					}
+					if (op->function(&reg)) {
+						stream->modified = true;
+						stream->src = stream->dst;
+						result = true;
+					}
+				} else if (op->function(&reg))
+					result = true;
+				s->sid = (unsigned char)reg.c_stream[reg.layer]->sid;
+				break;
+			case OPS_NORMAL:
+				if (op->generates) {
+					stream = reg.n_stream;
+					stream->modified = true;
+					if (!stream->dst) {
+						stream->dst = reg.imm_alloc(stream->mcount * stream->dsize);
+						stream->count = stream->mcount;
+					}
+					op->function(&reg);
+					stream->src = stream->dst;
+				} else if (op->function(&reg))
+					result = true;
+				s->sid = (unsigned char)reg.n_stream->sid;
+				break;
+			case OPS_VERTEX:
+				if (op->generates) {
+					stream = reg.v_stream;
+					stream->modified = true;
+					if (!reg.v_stream->dst) {
+						stream->dst = reg.imm_alloc(stream->mcount * stream->dsize);
+						stream->count = stream->mcount;
+					}
+					op->function(&reg);
+					stream->src = stream->dst;
+				} else if (op->function(&reg))
+					result = true;
+				s->sid = (unsigned char)reg.v_stream->sid;
+				break;
+			}
+		}
+	}
+	return result;
+}
+
+// Sets reg.state[pass] from the compiled pass of the shader.
+void r_device_t::decode_state(unsigned int pass)
+{
+	r_state_t *s = &reg.state[pass];
+	cshader_t *cshader = reg.cshader;
+	reset_state(s);
+	cspass_t *cspass = &cshader->pass[pass];
+	reg.layer_count = cspass->layer_count;
+	sinst_t *inst = cspass->s[0].code;
+	unsigned int i, j;
+	for (i = 0; i < cspass->s[0].size; i++, inst++) {
+		switch (inst->opcode & 0xffff) {
+		case OP_BLEND:
+			s->r_state.blend.enabled = true;
+			s->r_state.blend.src = (p_st)(inst->arg[0].i + P_ZERO);
+			s->r_state.blend.dst = (p_st)(inst->arg[1].i + P_ZERO);
+			break;
+		case OP_DEPTH_OFFSET:
+			s->r_state.depth.offset.amount = inst->arg[0].i;
+			s->r_state.depth.offset.enabled = true;
+			break;
+		case OP_CULL:
+			s->r_state.cull.mode = (p_st)inst->arg[0].i;
+			s->r_state.cull.enabled = true;
+			break;
+		case OP_FOG:
+			if (inst->arg[0].i == FOG_AREA) {
+				fog_mode_t mode;
+				float density;
+				unsigned long color;
+				rend_get_fog_area(&mode, &density, &color);
+				s->r_state.fog.mode = (p_st)(mode + FG_LINEAR);
+				s->r_state.fog.color = color;
+				s->r_state.fog.density = density;
+				s->r_state.fog.enabled = true;
+			} else {
+				s->r_state.fog.mode = (p_st)(inst->arg[0].i + FG_LINEAR);
+				s->r_state.fog.enabled = true;
+			}
+			break;
+		case OP_DEPTH_FUNC:
+			s->r_state.depth.func = (p_st)(inst->arg[0].i + P_ALWAYS);
+			break;
+		case OP_ALPHA_FUNC:
+			s->r_state.alpha.func = (p_st)(inst->arg[0].i + P_ALWAYS);
+			s->r_state.alpha.ref = inst->arg[1].f;
+			s->r_state.alpha.enabled = true;
+			break;
+		case OP_DEPTH_TEST:
+			s->r_state.depth.enabled = true;
+			break;
+		}
+	}
+	for (i = 0; i < cspass->layer_count; i++) {
+		r_state_t::t_state_s *t = &s->t_state[i];
+		reg.layer = i;
+		inst = cspass->s[8 + i].code;
+		for (j = 0; j < cspass->s[8 + i].size; j++, inst++) {
+			switch (inst->opcode & 0xffff) {
+			case OP_TEXTURE: {
+				layer_t *layer = &reg.shader->pass_table[inst->arg[0].i].layers[inst->arg[1].i];
+				t->obj.filter.min = (p_st)(inst->arg[4].i + FLT_NEAREST);
+				t->obj.filter.mag = (p_st)(inst->arg[5].i + FLT_NEAREST);
+				t->obj.quality = (p_st)(inst->arg[2].i + P_AUTO);
+				c_item_t *item = layer->get_resource(reg.proto->time);
+				t->obj.map[0] = item;
+				t->obj.cubemap = false;
+				t->obj.flags = inst->arg[3].i;
+				if (t->obj.flags & 0x100)
+					t->obj.addr[0] = t->obj.addr[1] = t->obj.addr[2] = P_CLAMP;
+				else
+					t->obj.addr[0] = t->obj.addr[1] = t->obj.addr[2] = P_REPEAT;
+				t->enabled = true;
+				t->obj.handle = item->hw_data;
+				break;
+			}
+			case OP_LIGHTMAP:
+				t->obj.filter.min = (p_st)(inst->arg[4].i + FLT_NEAREST);
+				t->obj.filter.mag = (p_st)(inst->arg[5].i + FLT_NEAREST);
+				t->obj.quality = (p_st)(inst->arg[2].i + P_AUTO);
+				t->obj.map[0] = reg.proto->lmap_item;
+				t->obj.cubemap = false;
+				t->obj.flags = inst->arg[3].i;
+				t->obj.handle = t->obj.map[0]->hw_data;
+				t->obj.addr[0] = t->obj.addr[1] = t->obj.addr[2] = P_CLAMP;
+				t->enabled = true;
+				break;
+			case OP_TEXENV:
+				t->texenv.mode = (p_st)(inst->arg[0].i + EN_REPLACE - 1);
+				break;
+			case OP_LOD_BIAS:
+				t->texenv.lod_bias = inst->arg[0].f;
+				break;
+			}
+		}
+	}
+}
+
+void r_device_t::render_bucket(r_bucket_t *const bucket)
+{
+	r_state_t wire;
+	unsigned int i;
+	stats.bc++;
+	reg.bucket = bucket;
+	reg.modelview = &bucket->matrix;
+	reg.i_modelview = &bucket->inverse;
+	verify_transform();
+	vptrlist_t *queue = &bucket->queue;
+	reg.shader = (shader_t *)bucket->shader_item->get_mem_fix();
+	cshader_t *cshader = (cshader_t *)bucket->shader_item->get_hw();
+	reg.cshader = cshader;
+	for (vptrlist_t::node_t *node = queue->get_first(); node; node = queue->get_next(node)) {
+		r_proto_t *first = (r_proto_t *)vptrlist_t::get_ptr(node);
+		reg.proto = first;
+		for (i = 0; i < cshader->pass_count; i++)
+			decode_state(i);
+		r_proto_t *proto = first;
+		rpacket_t *last_i = NULL;
+		rpacket_t *last_v = NULL;
+		while (proto && device_valid) {
+			for (i = 0; i < proto->packet_count; i++) {
+				c_item_t *item = proto->packet[i]->get_item();
+				if (item)
+					item->get_mem_fix();
+			}
+			if (proto->flags & 8) {
+				for (i = 0; i < proto->packet_count; i++) {
+					rpacket_t *packet = proto->packet[i];
+					if (packet->flags & 2)
+						packet->driver->fetch(packet, proto);
+				}
+			}
+			reg.proto = proto;
+			reg.vpacket = proto->packet[0];
+			if (proto->packet[0]->desc->tbl[0].count)
+				reg.ipacket = proto->packet[0];
+			else if (proto->packet_count > 1)
+				reg.ipacket = proto->packet[1];
+			else
+				reg.ipacket = NULL;
+			reg.current.s_state.vertex_ptr = NULL;
+			reg.current.s_state.diffuse_ptr = NULL;
+			reg.current.s_state.normal_ptr = NULL;
+			reg.current.s_state.index_ptr = NULL;
+			reg.current.s_state.texcoord_ptr[0] = NULL;
+			reg.current.s_state.texcoord_ptr[1] = NULL;
+			if (reg.vpacket->driver->v_count(reg.vpacket) && cshader->pass_count) {
+				stats.mc++;
+				if (last_v != reg.vpacket) {
+					update();
+					prune_v();
+					for (i = 0; i < cshader->pass_count; i++) {
+						reg.wstate = &reg.state[i];
+						recache_v(i);
+					}
+					last_v = reg.vpacket;
+				}
+				if (last_i != reg.ipacket || !last_i) {
+					recache_i();
+					last_i = reg.ipacket;
+				}
+				for (i = 0; i < cshader->pass_count; i++) {
+					hw_pass_context(i);
+					update_state(&reg.state[i], 11);
+					hw_flush();
+					r_stream_free_all();
+				}
+				reg.imm_free_all();
+				if (draw_wireframe) {
+					reset_state(&wire);
+					cshader_t *saved = reg.cshader;
+					cshader = (cshader_t *)wframe_item->get_hw();
+					reg.cshader = cshader;
+					if (cshader) {
+						wire.t_state[0].texenv.mode = EN_REPLACE;
+						wire.r_state.polygon.mode = P_LINE;
+						wire.r_state.depth.range.min = 0.0f;
+						wire.r_state.depth.range.max = 0.0f;
+						wire.r_state.depth.enabled = true;
+						wire.r_state.depth.func = P_ALWAYS;
+						prune_v();
+						recache_v(0);
+						hw_pass_context(0);
+						update_state(&wire, 9);
+						hw_flush();
+						r_stream_free_all();
+						prune_v();
+						last_v = NULL;
+						reg.imm_free_all();
+					}
+					cshader = reg.cshader = saved;
+				}
+			}
+			if (proto->flags & 0x10) {
+				for (i = 0; i < proto->packet_count; i++) {
+					rpacket_t *packet = proto->packet[i];
+					if (packet->flags & 4)
+						packet->driver->flush(packet, proto);
+				}
+			}
+			for (i = 0; i < proto->packet_count; i++) {
+				c_item_t *item = proto->packet[i]->get_item();
+				if (item)
+					item->unfix(1);
+			}
+			proto = proto->get_next();
+		}
+		prune_v();
+		rend_free_proto(first);
+	}
+	bucket->queue.remove_all();
+	bucket->shader_item->unfix(1);
+}
+
+// Adds the lights that reach the packet to its light map.
+void r_device_t::update()
+{
+	if (!reg.shader->pass_count || !reg.proto->lmap_item || !(reg.vpacket->flags & 1))
+		return;
+	float radius;
+	const vec3_t *center = reg.vpacket->driver->bound(reg.vpacket, reg.proto, &radius);
+	vec3_t position;
+	mult_point_matrixf(&position, center, reg.modelview, 1, sizeof(vec3_t), sizeof(vec3_t));
+	light_e **lights;
+	int count = rend_get_light_set(*center, radius, &lights, 4, true);
+	hbmp_t *bitmap = (hbmp_t *)reg.proto->lmap_item->get_mem_fix();
+	hbmp_t *patch;
+	int i;
+	if (count || (int)reg.proto->lmap_item->user_p > 1 || (bitmap->flags & 0x2000)) {
+		bool lit = false;
+		if (bitmap->flags & 0x2000) {
+			lit = true;
+			bitmap->flags &= ~0x2000;
+		}
+		if (!count) {
+			for (patch = bitmap->next; patch; patch = patch->next) {
+				if (patch->l.ctrl && patch->l.ctrl->change > patch->l.stamp)
+					{
+						lit = true;
+						break;
+					}
+			}
+		} else {
+			lit = true;
+			bitmap->flags |= 0x2000;
+		}
+		if (!lit)
+			goto done;
+		reg.proto->lmap_item->im_data = &light_map.bitmap;
+		light_map.bitmap = *bitmap;
+		light_map.bitmap.flags |= 0x1000;
+		light_map.bitmap.next = NULL;
+		light_map.bitmap.l.ctrl = NULL;
+		light_map.bitmap.surface = light_map.surface;
+		mm_memcpy(light_map.surface, bitmap->surface, bitmap->x_orig * bitmap->y_orig * 4);
+		light_map.bitmap.reset_change();
+		for (i = 0; i < count; i++)
+			lights[i]->update(reg.proto, &light_map.bitmap, NULL, *reg.i_modelview);
+		for (patch = bitmap->next; patch; patch = patch->next) {
+			light_e *light = patch->l.ctrl;
+			if (light) {
+				light->update(reg.proto, &light_map.bitmap, patch, *reg.i_modelview);
+				patch->l.stamp = light->change;
+			} else
+				map_add_patch((unsigned char *)light_map.bitmap.surface, (unsigned char *)patch->surface, light_map.bitmap.x_size, light_map.bitmap.y_size,
+					patch->x_size, patch->y_size, patch->x_offset, patch->y_offset);
+		}
+		srect_t change = bitmap->change;
+		bitmap->change = light_map.bitmap.change;
+		light_map.bitmap.set_change(change.l, change.t, change.r, change.b);
+		reg.proto->lmap_item->flags &= ~CIF_HW_VALID;
+	}
+done:
+	reg.proto->lmap_item->unfix(1);
+}
+
+// Loads the projection and the matrix of the bucket; true: both were loaded already.
+unsigned char r_device_t::verify_transform()
+{
+	bool same = true;
+	if (projection_mode != reg.bucket->mode || projection_changed) {
+		set_projection(reg.bucket->mode);
+		same = false;
+	}
+	if (projection_mode == PM_FRUSTUM) {
+		if (reg.bucket->pretransformed) {
+			modelview_identity();
+			matrix_stamp = reg.bucket->matrix_stamp;
+			return false;
+		}
+		if (matrix_stamp != reg.bucket->matrix_stamp) {
+			modelview_set(&reg.bucket->matrix);
+			matrix_stamp = reg.bucket->matrix_stamp;
+		}
+		same = false;
+	}
+	return same;
+}
+
 void r_device_t::set_projection(projection_mode_t mode)
 {
 	if (mode == projection_mode && !projection_changed)
@@ -386,6 +794,228 @@ void r_device_t::set_projection_changed()
 	projection_changed = true;
 }
 
+// The text of a colour has its components in arg[4] to arg[6].
+void r_device_t::compile_gp(sinst_t *inst, int opcode, inst_t *src)
+{
+	inst->opcode = opcode;
+	inst->data = NULL;
+	switch (opcode) {
+	case OP_VERTEX_ALLOC:
+		inst->data = r_op_find("vertex", "alloc", 1);
+		break;
+	case OP_VERTEX_SELECT:
+		inst->data = r_op_find("vertex", "select", 0);
+		break;
+	case OP_UVMOD_SCALE:
+		inst->data = r_op_find("uvmod", "scale", 0);
+		goto copy_uv;
+	case OP_UVMOD_STRETCH:
+		inst->data = r_op_find("uvmod", "stretch", 0);
+		goto copy_uv;
+	case OP_UVMOD_SCROLL:
+		inst->data = r_op_find("uvmod", "scroll", 0);
+		goto copy_uv;
+	case OP_UVMOD_ROTATE:
+		inst->data = r_op_find("uvmod", "rotate", 0);
+		goto copy_uv;
+	case OP_TEXCOORD:
+		inst->arg[0].i = src->arg[0].i;
+		inst->arg[1].i = src->arg[1].i;
+		inst->arg[2].i = src->arg[2].i;
+		break;
+	case OP_UVGEN_ENVIRONMENT:
+		inst->data = r_op_find("uvgen", "environment", 0);
+		break;
+	case OP_UVMOD_TURB:
+		inst->data = r_op_find("uvmod", "turb", 0);
+copy_uv:
+		inst->arg[0].i = src->function;
+		inst->arg[1].i = src->arg[0].i;
+		inst->arg[2].i = src->arg[1].i;
+		inst->arg[3].i = src->arg[2].i;
+		inst->arg[4].i = src->arg[3].i;
+		inst->arg[5].i = src->arg[4].i;
+		inst->arg[6].i = src->arg[5].i;
+		break;
+	case OP_UVGEN_ALLOC:
+		inst->data = r_op_find("uvgen", "alloc", 1);
+		break;
+	case OP_UVGEN_SELECT:
+		inst->data = r_op_find("uvgen", "select", 0);
+		break;
+	case OP_UVMOD_MTXOP:
+		inst->data = r_op_find("uvmod", "mtxop", 0);
+		break;
+	case OP_COLORGEN_WAVE:
+		inst->data = r_op_find("colorgen", "wave", 0);
+		goto copy_wave;
+	case OP_COLORGEN_MCENTER:
+		inst->data = r_op_find("colorgen", "mcenter", 0);
+		goto copy_arg;
+	case OP_COLORGEN_MCENTERI:
+		inst->data = r_op_find("colorgen", "mcenteri", 0);
+		goto copy_arg;
+	case OP_COLORGEN_AVERTEX:
+		inst->data = r_op_find("colorgen", "avertex", 0);
+		goto copy_arg;
+	case OP_COLORGEN_EVERTEX:
+		inst->data = r_op_find("colorgen", "evertex", 0);
+		goto copy_arg;
+	case OP_COLORMOD_EVERTEX:
+		inst->data = r_op_find("colormod", "evertex", 0);
+		goto copy_arg;
+	case OP_COLORMOD_AVERTEX:
+		inst->data = r_op_find("colormod", "avertex", 0);
+		goto copy_arg;
+	case OP_COLORMOD_COLOR:
+		inst->arg[0].i = pack_rgba(src->arg[4].f * 255.0f, src->arg[5].f * 255.0f, src->arg[6].f * 255.0f, 255.0f);
+		inst->data = r_op_find("colormod", "direct", 0);
+		break;
+	case OP_COLORGEN_IDENTITY:
+		inst->arg[0].i = 0xffffffff;
+		inst->data = r_op_find("colorgen", "direct", 0);
+		break;
+	case OP_COLORGEN_SELECT:
+		inst->data = r_op_find("colorgen", "select", 0);
+		break;
+	case OP_COLORMOD_WAVE:
+		inst->data = r_op_find("colormod", "wave", 0);
+		goto copy_wave;
+	case OP_COLORADD_WAVE:
+		inst->data = r_op_find("coloradd", "wave", 0);
+		goto copy_wave;
+	case OP_COLORMOD_MCENTER:
+		inst->data = r_op_find("colormod", "mcenter", 0);
+		goto copy_arg;
+	case OP_COLORMOD_MCENTERI:
+		inst->data = r_op_find("colormod", "mcenteri", 0);
+		goto copy_arg;
+	case OP_COLORADD_MCENTER:
+		inst->data = r_op_find("coloradd", "mcenter", 0);
+		goto copy_arg;
+	case OP_COLORADD_MCENTERI:
+		inst->data = r_op_find("coloradd", "mcenteri", 0);
+		goto copy_arg;
+	case OP_COLORADD_EVERTEX:
+		inst->data = r_op_find("coloradd", "evertex", 0);
+		goto copy_arg;
+	case OP_COLORADD_AVERTEX:
+		inst->data = r_op_find("coloradd", "avertex", 0);
+copy_arg:
+		inst->arg[0].i = src->arg[0].i;
+		break;
+	case OP_COLORADD_COLOR:
+		inst->arg[0].i = pack_rgba(src->arg[4].f * 255.0f, src->arg[5].f * 255.0f, src->arg[6].f * 255.0f, 255.0f);
+		inst->data = r_op_find("colormod", "direct", 0);
+		break;
+	case OP_COLORGEN_COLOR:
+	case OP_COLORGEN_CONST:
+	case OP_COLORGEN_PCONST:
+		inst->arg[0].i = pack_rgba(src->arg[4].f * 255.0f, src->arg[5].f * 255.0f, src->arg[6].f * 255.0f, 255.0f);
+		inst->data = r_op_find("colorgen", "direct", 0);
+		break;
+	case OP_COLORGEN_ALLOC:
+		inst->data = r_op_find("colorgen", "alloc", 1);
+		break;
+	case OP_COLOR_EXPAND:
+		inst->data = r_op_find("cexp", NULL, 0);
+		break;
+	case OP_ALPHAGEN_WAVE:
+		inst->data = r_op_find("alphagen", "wave", 0);
+		goto copy_wave;
+	case OP_ALPHAMOD_WAVE:
+		inst->data = r_op_find("alphamod", "wave", 0);
+		goto copy_wave;
+	case OP_ALPHAGEN_IWAVE:
+		inst->data = r_op_find("alphagen", "iwave", 0);
+copy_wave:
+		inst->arg[0].i = src->function;
+		inst->arg[1].i = src->arg[0].i;
+		inst->arg[2].i = src->arg[1].i;
+		inst->arg[3].i = src->arg[2].i;
+		inst->arg[4].i = src->arg[3].i;
+		inst->arg[5].i = src->arg[4].i;
+		inst->arg[6].i = src->arg[5].i;
+		inst->arg[7].i = src->arg[6].i;
+		break;
+	case OP_ALPHAGEN_DIRECT:
+		inst->arg[0].i = (int)(src->arg[0].f * 255.0f);
+		inst->data = r_op_find("alphagen", "direct", 0);
+		break;
+	case OP_ALPHAGEN_CONST:
+		inst->arg[0].i = (int)(src->arg[0].f * 255.0f);
+		inst->data = r_op_find("alphagen", "const", 0);
+		break;
+	case OP_ALPHAGEN_PCONST:
+		inst->arg[0].i = (int)(src->arg[0].f * 255.0f);
+		inst->data = r_op_find("alphagen", "pconst", 0);
+		break;
+	case OP_ALPHAGEN_ENVIRONMENT:
+	case OP_ALPHAMOD_ENVIRONMENT:
+		inst->arg[0].i = src->arg[4].i;
+		inst->arg[1].i = src->arg[5].i;
+		inst->arg[2].i = src->arg[6].i;
+		break;
+	case OP_NORMAL_SELECT:
+		inst->data = r_op_find("normal", "select", 0);
+		break;
+	case OP_NORMAL_ALLOC:
+		inst->data = r_op_find("normal", "alloc", 1);
+		break;
+	case OP_LAYER:
+		inst->data = r_op_find("layer", NULL, 0);
+		break;
+	case OP_PASS:
+		inst->data = r_op_find("pass", NULL, 0);
+		break;
+	}
+}
+
+void r_device_t::compile_rs(sinst_t *inst, int opcode, pass_t *pass, inst_t *src)
+{
+	inst->opcode = opcode;
+	switch (opcode) {
+	case OP_CULL:
+		if (pass->flags & 4)
+			inst->arg[0].i = P_FRONT;
+		else if (pass->flags & 8)
+			inst->arg[0].i = P_BACK;
+		break;
+	case OP_LOD_BIAS:
+		inst->arg[0].i = src->arg[0].i;
+		break;
+	case OP_BLEND:
+		inst->arg[0].i = pass->source;
+		inst->arg[1].i = pass->dest;
+		break;
+	case OP_FOG:
+		switch (src->command) {
+		case 0x39:
+			inst->opcode = OP_FOG;
+			inst->arg[0].i = FOG_AREA;
+			break;
+		case 0x11:
+			inst->arg[0].i = pass->fog_mode;
+			inst->arg[1].f = pass->density;
+			break;
+		}
+		break;
+	case OP_DEPTH_FUNC:
+		inst->arg[0].i = pass->depth;
+		break;
+	case OP_DEPTH_OFFSET:
+		inst->arg[0].i = pass->depth_offset;
+		break;
+	case OP_DEPTH_TEST:
+		inst->arg[0].i = true;
+		break;
+	case OP_ALPHA_FUNC:
+		inst->arg[0].i = pass->alpha;
+		inst->arg[1].f = pass->alpha_ref;
+		break;
+	}
+}
+
 // Repeats a small bitmap over the larger one.
 void r_device_t::build_surface(void *dest, hbmp_t *to, hbmp_t *from)
 {
@@ -410,6 +1040,84 @@ unsigned int r_device_t::mip_set_ptr(hbmp_t *bitmap, void *surface)
 	mip_pixel_size = hbmp_pixel_size(bitmap->type);
 	mip_pitch = bitmap->x_size * mip_pixel_size;
 	return count;
+}
+
+// Halves the image; the result replaces the surface.
+void r_device_t::mip_gen_next()
+{
+	unsigned int width = mip_width > 1 ? mip_width >> 1 : 1;
+	unsigned int height = mip_height > 1 ? mip_height >> 1 : 1;
+	unsigned int pitch = mip_pitch >> 1;
+	unsigned char *a, *b, *d;
+	unsigned int x, y;
+	if (!mip_temp)
+		mip_temp = mm_alloc_mem(width * height * mip_pixel_size);
+	switch (mip_pixel_size) {
+	case 4:
+		if (mip_width > 1 && mip_height > 1) {
+			a = (unsigned char *)mip_surface;
+			b = a + mip_pitch;
+			d = (unsigned char *)mip_temp;
+			for (y = 0; y < height; y++) {
+				for (x = 0; x < width; x++) {
+					d[0] = (a[0] + a[4] + b[0] + b[4]) >> 2;
+					d[1] = (a[1] + a[5] + b[1] + b[5]) >> 2;
+					d[2] = (a[2] + a[6] + b[2] + b[6]) >> 2;
+					d[3] = (a[3] + a[7] + b[3] + b[7]) >> 2;
+					a += 8;
+					b += 8;
+					d += 4;
+				}
+				a += mip_pitch;
+				b += mip_pitch;
+			}
+		} else {
+			d = (unsigned char *)mip_temp;
+			a = (unsigned char *)mip_surface;
+			for (x = 0; x < width; x++) {
+				d[0] = (a[0] + a[4]) >> 1;
+				d[1] = (a[1] + a[5]) >> 1;
+				d[2] = (a[2] + a[6]) >> 1;
+				d[3] = (a[3] + a[7]) >> 1;
+				a += 8;
+				d += 4;
+			}
+		}
+		break;
+	case 3:
+		if (mip_width > 1 && mip_height > 1) {
+			a = (unsigned char *)mip_surface;
+			b = a + mip_pitch;
+			d = (unsigned char *)mip_temp;
+			for (y = 0; y < height; y++) {
+				for (x = 0; x < width; x++) {
+					d[0] = (a[0] + a[3] + b[0] + b[3]) >> 2;
+					d[1] = (a[1] + a[4] + b[1] + b[4]) >> 2;
+					d[2] = (a[2] + a[5] + b[2] + b[5]) >> 2;
+					a += 6;
+					b += 6;
+					d += 3;
+				}
+				a += mip_pitch;
+				b += mip_pitch;
+			}
+		} else {
+			d = (unsigned char *)mip_temp;
+			a = (unsigned char *)mip_surface;
+			for (x = 0; x < width; x++) {
+				d[0] = (a[0] + a[3]) >> 1;
+				d[1] = (a[1] + a[4]) >> 1;
+				d[2] = (a[2] + a[5]) >> 1;
+				a += 6;
+				d += 3;
+			}
+		}
+		break;
+	}
+	mip_surface = mip_temp;
+	mip_width = width;
+	mip_height = height;
+	mip_pitch = pitch;
 }
 
 void r_device_t::mip_destroy()

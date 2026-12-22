@@ -106,7 +106,7 @@ public:
     vec3_t &scaled_add(const vec3_t &v, float f) { do { dp()[0] += v.dp()[0] * f; dp()[1] += v.dp()[1] * f; dp()[2] += v.dp()[2] * f; } while (0); return *this; }
     vec3_t &scaled_addm(const vec3_t &a, const vec3_t &b, float f) { do { dp()[0] = a.dp()[0] + b.dp()[0] * f; dp()[1] = a.dp()[1] + b.dp()[1] * f; dp()[2] = a.dp()[2] + b.dp()[2] * f; } while (0); return *this; }
     vec3_t &scaled_sub(const vec3_t &, float);
-    vec3_t &scaled_subm(const vec3_t &, const vec3_t &, float);
+    vec3_t &scaled_subm(const vec3_t &a, const vec3_t &b, float f) { do { dp()[0] = a.dp()[0] - b.dp()[0] * f; dp()[1] = a.dp()[1] - b.dp()[1] * f; dp()[2] = a.dp()[2] - b.dp()[2] * f; } while (0); return *this; }  // body: copy at duke_base 0xefaf0
     vec3_t &cross_product(const vec3_t &a, const vec3_t &b) { vec3_cross(this, a, b); return *this; }
     vec3_t &normalize(void);
     vec3_t &normalize_fast(void);
@@ -122,6 +122,22 @@ public:
         dp()[0] = V_MAX(dp()[0], v.dp()[0]);
         dp()[1] = V_MAX(dp()[1], v.dp()[1]);
         dp()[2] = V_MAX(dp()[2], v.dp()[2]);
+        return *this;
+    }
+    // The map of duke_base needs a pair with fewer nested calls than minimum() and maximum(), see the inlined copies in
+    // duke_base 0xf0880 and 0xf01c0. Names and bodies are ours.
+    vec3_t &lower(const vec3_t &v)
+    {
+        x = V_MIN(dp()[0], v.dp()[0]);
+        y = V_MIN(dp()[1], v.dp()[1]);
+        z = V_MIN(dp()[2], v.dp()[2]);
+        return *this;
+    }
+    vec3_t &raise(const vec3_t &v)
+    {
+        x = V_MAX(dp()[0], v.dp()[0]);
+        y = V_MAX(dp()[1], v.dp()[1]);
+        z = V_MAX(dp()[2], v.dp()[2]);
         return *this;
     }
     float dist(const vec3_t &v) const { return (float)sqrt(V3_DIST2(dp(), v.dp())); }

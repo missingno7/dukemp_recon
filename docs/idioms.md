@@ -40,6 +40,13 @@ PROVEN: the spelling matched strictly and the listed alternative, compiled at th
 | `bool inside = a >= 15 && a <= 16; if (!inside) {A} else {B}` | A stays first; with the condition in the `if` the compiler moved B in front | PROVEN, 0x1c240 |
 | `if (names[i])` with `char (*names)[64]` | `add` followed by a separate `test eax, eax`; pointer arithmetic on `char *` uses the flags of the `add` | PROVEN, 0x1efe0 |
 | `vec3_t(0.0f, 1.0f, 0.0f) * 600.0f` | folded to three constants in a temporary that is copied once more | PROVEN, 0x1cd20 |
+| `if (x) state = 6; else state = 3; f(to);` | the compiler itself repeats the short tail in both branches (two complete calls); writing the call twice hoists its arguments above the jump instead | PROVEN, 0x1fcf0 |
+| `float t = now; time = member - t;` with `double now` | `fld qword; lea; push; fsubr`; `member - (float)now` puts `fsubr` right behind the load | PROVEN, 0x20470 |
+| `(float)server->loc_time < member` | loads the time first (`fld qword; fcomp member`); without the cast the member is loaded | PROVEN, 0x1fcf0, 0x1fe90 |
+| `flags.a = 0; ...; v.set(0, 0, 0); flags.b = 1;` | an inline `vec3_t::set` between two bitfield assignments keeps them apart (two loads and stores of the word); plain member stores do not | PROVEN, 0x211e0 |
+| `vec3_t step; step[0] = v[0] * k; step[1] = ...` | differs from the constructor and from `set` in when the first component is stored; `vec3_t own; own[0] = q[0]; own[2] = q[2];` leaves `own` on the FPU stack | PROVEN, 0x223c0, 0x22140 |
+| `if (a) f(x, "1"); else if (b) f(x, "2"); else f(x, "3"); m = 0;` | the short tail `m = 0` is repeated by the compiler; writing it in each branch merges the calls instead | PROVEN, 0x21a00 |
+| `__min(1.3f, __max(1.0f, e))` with a long `e` | `e` is evaluated up to four times, as the macros of stdlib.h say | PROVEN, 0x21a00 |
 | order of the first assignments of locals | moves stack slots; order of declaration and names of locals changed nothing | STRONG, 0x7b730 |
 
 ## When a small inline function is called instead of expanded (lane VECTOR)
@@ -113,3 +120,18 @@ PROVEN in C2.DLL for the order, STRONG for the use counts. `python -I tools/slot
 | `const colldesc_t *d` in every block instead of one local for the function | stores to a vector whose address escapes only later disappear | STRONG, 0xc9760 |
 
 The compiler is not deterministic: the same source and flags gave two results for `area_force_e::push_object` (0x93840), the wrong one in 11 of 60 runs.
+
+## Lane E1 (prism3d.exe, -O2 -G6 -Op; PROVEN by an exact match unless marked)
+
+| Difference | Cause in the source |
+|---|---|
+| a global is reloaded after calls or in loops, or is not | static variables keep their value in a register, non-static ones are reloaded (exe 0x24c90 and others) |
+| a value is reloaded after a call that cannot change it | the caller is in another file; within one unit VC6 knows what a function compiled earlier writes (0x26c10) |
+| registers of a whole caller differ | an inline wrapper (`v_errno()`, `v_strncpy0`) against the expression written out (0x241e0) |
+| calls at the end of a long function are not inlined | the inline budget: fewer `operator[]` calls earlier shift it; plain members instead of a vec2_t moved it (STRONG: 0x1d4f0 agrees in its calls, not in its stack slots) |
+| `cmp 3e; ja` against `cmp 3f; jae` | `n <= size - 2` against `n < size - 1` |
+| extra alignment without code | a disabled assertion `do { } while (0)` (0x1dac0) |
+| `fcompp` after `fld x; fld r; fmul r` | the left operand is converted to double (0x1db00; found by search, the original spelling may differ) |
+| `dec` counter against pointer compare | `for (i = 0, p = t; i < N; i++, p++)` against indexing |
+| usage message first or last | `if (argc < 2) { ...; return; }` against `if (argc >= 2) ... else` |
+| destructor called from `??_G` | defined out of line in the .cpp; an implicit one is expanded there |

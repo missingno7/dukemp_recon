@@ -20,11 +20,19 @@ public:
 	char timer[32];	// 0x548: argument of sys_get_timedelta, type and size not proven
 	void *field_568;	// 0x568
 	bool paused;	// 0x56c
-	char unk_56d[63];
+	char unk_56d[7];
+	char *help_message;	// 0x574: text on the screen, name ours
+	char unk_578[52];
 	kill_stats_t *kill_stats;	// 0x5ac
 	char unk_5b0[24];
 	game_base_proc_t();
+	void sub_e1a00(int a1, int a2);
+	entity_proc_t *sub_e2520(int a1, const char *map);	// load a map
+	void sub_e3970(entity_proc_t *map, bool a2);
+	void sub_e4a20(bool a1);
+	void sub_e52a0(const char *text, float time, bool pause);	// show a help message
 	void sub_e35c0();	// frees field_568
+	void sub_e52a0(const char *text, float time, int a3);	// 0xe52a0, shows a subtitle
 };
 
 #endif

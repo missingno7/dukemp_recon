@@ -19,10 +19,10 @@ public:
 	int add_offset_count;	// 0xb1c
 	int sync_cameras;	// 0xb20
 	bool looped;	// 0xb24
-	void *field_b28;	// 0xb28
-	void *field_b2c;	// 0xb2c
-	int field_b30;	// 0xb30
-	bool field_b34;	// 0xb34
+	int *step_count;	// 0xb28: steps of each segment, name ours
+	vec4_t *curve;	// 0xb2c: points of the curve, w is the distance from the start, name ours
+	unsigned int stride;	// 0xb30: points of a segment in curve, name ours
+	bool ready;	// 0xb34, name ours
 	game_track_e();
 	virtual ~game_track_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_track; }
@@ -41,19 +41,31 @@ public:
 	virtual int vf_112();
 	virtual void vf_113(class_137378 *a1, vec3_t *a2);
 	virtual bool vf_114(class_137378 *a1, vec3_t *a2);
-	virtual bool vf_115(class_137378 *a1);
+	virtual int vf_115(class_137378 *a1);
 	virtual void vf_116(class_137378 *a1);
 	virtual void vf_117(vec3_t *a1, class_137378 *a2);
 	virtual void vf_118(vec3_t *a1, const vec3_t &a2);
 	virtual void vf_119(class_137378 *a1, camera_shot_t *a2);
-	virtual void vf_120();
+	virtual void vf_120(class_137378 *a1, const vec3_t &a2);
 	virtual bool vf_121(class_137378 *a1);
-	virtual bool vf_122(int a1, float *a2, float *a3, bool *a4);
+	virtual bool vf_122(actor_player_e *a1, float *a2, float *a3, bool *a4);
 	virtual void vf_123(vec3_t *a1);
-	virtual void vf_124(int a1, int a2, int a3, int a4);	// slot 124
-	virtual void vf_125(int a1, int a2, int a3, int a4);	// slot 125
-	void sub_95410(int a1, int a2, int a3, int a4);
-	void sub_95590(int a1, int a2, int a3);
+	virtual void vf_124(vec3_t *a1, const vec3_t &a2, int a3, int a4);	// slot 124
+	virtual void vf_125(vec3_t *a1, const vec3_t &a2, int a3, int a4);	// slot 125
+	// Names of the following functions are ours. A segment is -1 before the start, -2 after the end, -3 unknown.
+	void build_curve();
+	void get_side_dir(vec3_t *dir, int from, int to);
+	void get_plane(const vec3_t &a, const vec3_t &b, vec4_t *plane);
+	bool find_step(const vec3_t &pos, int segment, int *step);
+	bool on_step(const vec3_t &pos, int segment, int step);
+	int get_steps(int segment);
+	bool is_beside(const vec3_t &pos, const vec3_t &a, const vec3_t &b);
+	int find_segment(class_137378 *object, int *step);
+	void find_nearest(const vec3_t &pos, int segment, float *best, int *best_segment, int *best_step);
+	bool get_line(int segment, int step, vec3_t *a, vec3_t *b);
+	bool get_add_line(int segment, vec3_t *a, vec3_t *b);
+	void adjust_offset(class_137378 *object, vec3_t *offset, int segment, int step, int *new_segment, int *new_step);
+	void turn_along(const vec4_t &plane, class_137378 *object);
 	static evalue_def_t evd_route_point, evd_route_dir, evd_camera_offset, evd_no_offset, evd_add_offset, evd_sync_cameras, evd_looped, evd_track;
 	static evalue_def_t *last_evalue_def() { return &evd_track; }
 };

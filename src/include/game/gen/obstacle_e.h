@@ -7,6 +7,9 @@ extern const char *classname_actor_debris;
 extern const char *classname_actor_explo;
 extern const char *classname_obstacle;
 
+class utility_track_e;
+class obstacle_mgr_e;
+
 class obstacle_e : public model_e {	// size 0x15cc
 public:
 	char manager_name[1024];	// 0xd58
@@ -15,16 +18,14 @@ public:
 	char sound[64];	// 0x155c
 	int damage_;	// 0x159c
 	int health;	// 0x15a0
-	int field_15a4;	// 0x15a4
-	int field_15a8;	// 0x15a8
+	utility_track_e *track;	// 0x15a4
+	obstacle_mgr_e *manager;	// 0x15a8
 	snd_element_t *field_15ac;	// 0x15ac
 	int field_15b0;	// 0x15b0
 	int field_15b4;	// 0x15b4
 	int field_15b8;	// 0x15b8
-	int field_15bc;	// 0x15bc
-	int field_15c0;	// 0x15c0
-	int field_15c4;	// 0x15c4
-	char unk_15c8[4];
+	vec3_t field_15bc;	// 0x15bc
+	bool field_15c8;	// 0x15c8
 	obstacle_e();
 	virtual ~obstacle_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_speed; }

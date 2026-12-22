@@ -21,7 +21,7 @@ public:
 	int field_e3c;	// 0xe3c
 	int field_e40;	// 0xe40
 	int field_e44;	// 0xe44
-	int field_e48;	// 0xe48
+	utility_track_e *next_track;	// 0xe48
 	utility_track_e();
 	virtual ~utility_track_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_end_link_name; }

@@ -2,6 +2,8 @@
 #include "game/weapon_states.h"
 #include "game/gen/class_145ea0.h"
 #include "game/gen/game_module_t.h"
+#include "p3/p3_system.h"
+#include "plugins/p3_inl.h"
 #include <stddef.h>
 
 static const bool def_outside_lit = false;
@@ -12,4 +14,27 @@ class_145ea0::class_145ea0()
 {
 	mass.physics = 0;
 	outside_lit = false;
+}
+
+void class_145ea0::pre_init()
+{
+	char path[256];
+
+	v_snprintf(path, sizeof(path), "%s/%s", this->path, "mesh.gdt");
+	mesh_item = mm_get_resource_fld(path, this, create_mesh_table);
+	if (mesh_item) {
+		if (!ci_get_mem_nofail(mesh_item)) {
+			ci_dec_refs(mesh_item);
+			mesh_item = 0;
+			server->signal((proc_signal_t)1);
+			return;
+		}
+		ci_lock(mesh_item);
+		mesh_item->name_hash++;
+	}
+	v_snprintf(path, sizeof(path), "%s/%s", this->path, "aabb.bsp");
+	box_item = mm_get_resource_fld(path, this, create_box_tree);
+	if (box_item && ci_get_mem_nofail(box_item))
+		ci_lock(box_item);
+	object_e::pre_init();
 }

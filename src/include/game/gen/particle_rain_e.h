@@ -9,13 +9,9 @@ class particle_rain_e : public particle_e {	// size 0xb18
 public:
 	pin_t field_a78;	// 0xa78
 	float field_ae0;	// 0xae0
-	int field_ae4;	// 0xae4
-	int field_ae8;	// 0xae8
-	int field_aec;	// 0xaec
-	int field_af0;	// 0xaf0
-	int field_af4;	// 0xaf4
-	int field_af8;	// 0xaf8
-	int field_afc;	// 0xafc
+	float field_ae4;	// 0xae4
+	vec3_t range_min;	// 0xae8, name ours
+	vec3_t range_max;	// 0xaf4, name ours
 	int field_b00;	// 0xb00
 	float field_b04;	// 0xb04
 	bool field_b08;	// 0xb08

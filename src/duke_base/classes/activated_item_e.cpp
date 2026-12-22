@@ -43,7 +43,7 @@ void activated_item_e::destroy()
 	field_d58 = 0;
 }
 
-void activated_item_e::vf_129(int a1)
+void activated_item_e::vf_129(entity_t *a1)
 {
 	if (!field_d5c || !activate_once) {
 		field_d5c = true;

@@ -7,19 +7,21 @@ extern const char *classname_actor_gibs;
 extern const char *classname_roach_pod;
 extern const char *classname_spawner_entity;
 
+class spawner_entity_e;
+
 class roach_pod_e : public actor_model_e {	// size 0xc5c
 public:
-	pin_t field_b00;	// 0xb00
-	pin_t field_b68;	// 0xb68
-	pin_t field_bd0;	// 0xbd0
+	pin_t hatch;	// 0xb00
+	pin_t hatched;	// 0xb68
+	pin_t gibbed;	// 0xbd0
 	float field_c38;	// 0xc38
-	skmod_anim_data_t *field_c3c;	// 0xc3c
-	skmod_anim_data_t *field_c40;	// 0xc40
-	skmod_anim_t *field_c44;	// 0xc44
-	bool field_c48;	// 0xc48
-	float field_c4c;	// 0xc4c
-	int field_c50;	// 0xc50
-	int field_c54;	// 0xc54
+	skmod_anim_data_t *hatched_data;	// 0xc3c
+	skmod_anim_data_t *hatch_data;	// 0xc40
+	skmod_anim_t *hatched_anim;	// 0xc44
+	bool is_hatched;	// 0xc48
+	float health;	// 0xc4c
+	int spawner_uid;	// 0xc50
+	spawner_entity_e *spawner;	// 0xc54
 	int field_c58;	// 0xc58
 	roach_pod_e();
 	virtual ~roach_pod_e();
@@ -39,7 +41,7 @@ public:
 	void sub_72570();
 	void sub_727e0();
 	void sub_728b0();
-	void sub_72950(int a1, float a2, int a3, int a4);
+	void sub_72950(vec3_t a1, bool a2);
 	static evalue_def_t evd_rotation;
 	static evalue_def_t *last_evalue_def() { return &evd_rotation; }
 };

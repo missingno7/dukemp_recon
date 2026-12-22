@@ -26,11 +26,10 @@ def names(key):
 @functools.lru_cache(None)
 def short(n):
     """readable form of a decorated name"""
-    from demangle import decl
+    from demangle import parse
     p, n = ('imp ', n[6:]) if n.startswith('__imp_') else ('', n)
-    try: t = decl(n) or n
-    except Exception: t = n
-    return p + re.sub(r'\b(public|private|protected): ?|\b(virtual|static|__cdecl|__thiscall|class|struct|enum) ', '', str(t))
+    try: d = parse(n); return p + '::'.join([*d.get('scope', []), d['base']])
+    except Exception: return p + n
 
 
 def label(m, va, d):

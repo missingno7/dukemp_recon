@@ -14,6 +14,9 @@ public:
 	unsigned int flags;	// 0xc8: 8 with the connection to other computers (test in 0x792f0)
 	char unk_cc[8];
 	int sid;	// 0xd4: number of the server, the `s=' of a search (use in 0xe70e0)
+	char unk_d8[776];
+	world_e *world;	// 0x3e0: the map of the server (stored at 0xee2c8); name ours
+	bmem_manager object_mm;	// 0x3e4: nodes of the lists of objects of the sectors (use in 0xed7b2); name ours
 };
 
 #include "game/api.h"

@@ -2,6 +2,16 @@
 #define P3_IMAGE_H
 #include "p3_types.h"
 
+struct png_conv_struct_t {  // size 0x20; used fields only, names ours
+    unsigned int width;  // 0x0
+    unsigned int height;  // 0x4
+    int unk_8;
+    int unk_c;
+    unsigned int temp_size;  // 0x10
+    hbmp_type type;  // 0x14
+    int unk_18[2];
+};
+
 P3_API bool decompress_jpeg(const unsigned char *, int, unsigned char *);
 P3_API void default_map_add_map_scaled_patch(unsigned char *, const unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
 P3_API void default_map_add_patch(unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);

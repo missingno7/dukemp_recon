@@ -7,17 +7,13 @@ extern const char *classname_bobber;
 
 class bobber_e : public class_145ea0 {	// size 0xb98
 public:
-	float field_b08;	// 0xb08
-	float field_b0c;	// 0xb0c
-	int field_b10;	// 0xb10
-	float field_b14;	// 0xb14
-	float field_b18;	// 0xb18
-	float field_b1c;	// 0xb1c
+	vec3_t start_position;	// 0xb08
+	vec3_t start_rotation;	// 0xb14
 	float frequency;	// 0xb20
 	float amplitude;	// 0xb24
 	float phase;	// 0xb28
 	bool start_active;	// 0xb2c
-	pin_t field_b30;	// 0xb30
+	pin_t active;	// 0xb30
 	bobber_e();
 	virtual ~bobber_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_outside_lit; }

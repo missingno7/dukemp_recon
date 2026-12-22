@@ -1,18 +1,40 @@
-// Sound elements and sound device selection (0x212c0-0x22092). File name: ours.
-// Missing: the module set-up around 0x21180/0x21d90 and the process class at 0x220a0.
+// Sound elements and sound device selection (0x210a0-0x22095). File name: ours.
 #include <string.h>
 #include "prism3d/snd.h"
 #include "prism3d/hw.h"
 #include "prism3d/cmd.h"
+#include "prism3d/process.h"
+#include "prism3d/main.h"
+#include "prism3d/snd_proc.h"
+#include "prism3d/new.h"
 #include "p3/if_mm.h"
 #include "p3/if_ci.h"
 
-extern cvar_t s_music_enabled;
-extern cvar_t s_sfx_enabled;
-extern cvar_t s_device;
-extern c_item_ops sound_ops;
-extern int sound_hw_type;
-c_item_t *snd_createfunc(void *, memory_manager *, const char *);
+P3_EXPORT void snd_restart();
+P3_EXPORT void snd_device_info();
+static void *sound_load(c_item_t *item);
+static void sound_free(c_item_t *item);
+static void sound_move(c_item_t *item, void *old);
+static void sound_hw_load(c_item_t *item);
+static void sound_hw_free(c_item_t *item);
+static void sound_destroy(c_item_t *item);
+
+static cvar_t s_reverse_stereo = { "s_reverse_stereo", "0", 0, 0, true };
+static cvar_t s_music_volume = { "s_music_volume", "1.0", 1, 0, true };
+static cvar_t s_sfx_volume = { "s_sfx_volume", "1.0", 1, 0, true };
+static cvar_t s_music_scheme = { "s_music_scheme", "0", 0, 0, true };
+static cvar_t s_sfx_scheme = { "s_sfx_scheme", "0", 0, 0, true };
+static cvar_t s_balance = { "s_balance", "0.5", 1, 0, true };
+cvar_t s_music_enabled = { "s_music_enabled", "1", 0, 0, true };
+cvar_t s_sfx_enabled = { "s_sfx_enabled", "1", 0, 0, true };
+static cvar_t s_3d_emulated = { "s_3d_emulated", "0", 0, 0, true };
+static cvar_t s_mix_rate = { "s_mix_rate", "44100", 0, 0, true };
+static cvar_t s_mix_depth = { "s_mix_depth", "16", 0, 0, true };
+static cvar_t s_mix_channels = { "s_mix_channels", "2", 0, 0, true };
+c_item_ops sound_ops = { sound_load, sound_free, sound_move, sound_hw_load, sound_hw_free, sound_destroy, -1, -1 };
+cvar_t s_device = { "s_device", "ds8", 2, 0, true };
+static cmd_t restart_cmd = { "s_restart", snd_restart };
+static cmd_t info_cmd = { "s_info", snd_device_info };
 
 static vdatalist_t free_list;
 static vec3_t listener_position;
@@ -22,9 +44,82 @@ static float absorption;
 static float distance_factor;
 static float def_min_distance;
 static float def_max_distance;
+static bmem_manager sound_mm;
 static bmem_manager element_mm;
 static vdatalist_t play_list;
 static int current_tag = -1;
+
+static void *sound_load(c_item_t *item)
+{
+	return snd_device->ci_mem_load(item);
+}
+
+static void sound_free(c_item_t *item)
+{
+	snd_device->ci_mem_free(item);
+}
+
+static void sound_move(c_item_t *item, void *old)
+{
+	snd_device->ci_mem_move(item, old);
+}
+
+static void sound_hw_load(c_item_t *item)
+{
+	snd_device->ci_hw_load(item);
+}
+
+static void sound_hw_free(c_item_t *item)
+{
+	snd_device->ci_hw_free(item);
+}
+
+static void sound_destroy(c_item_t *)
+{
+}
+
+c_item_t *snd_createfunc(void *, memory_manager *, const char *name)
+{
+	c_item_t *item = mm_get_new_item();
+
+	ci_set_name(item, name);
+	item->ci_ops = &sound_ops;
+	return item;
+}
+
+void snd_sys_init()
+{
+	cvar_register_variable(&s_reverse_stereo, 0);
+	cvar_register_variable(&s_music_volume, 0);
+	cvar_register_variable(&s_sfx_volume, 0);
+	cvar_register_variable(&s_music_scheme, 0);
+	cvar_register_variable(&s_sfx_scheme, 0);
+	cvar_register_variable(&s_balance, 0);
+	cvar_register_variable(&s_music_enabled, 0);
+	cvar_register_variable(&s_sfx_enabled, 0);
+	cvar_register_variable(&s_3d_emulated, 0);
+	cvar_register_variable(&s_mix_rate, 0);
+	cvar_register_variable(&s_mix_depth, 0);
+	cvar_register_variable(&s_mix_channels, 0);
+	snd_device = 0;
+	listener_position.set(0.0f, 0.0f, 0.0f);
+	listener_matrix.unify();
+	listener_velocity.set(0.0f, 0.0f, 0.0f);
+	absorption = 1.0f;
+	distance_factor = 1.0f;
+	def_min_distance = 6.666f;
+	def_max_distance = 666.666f;
+	vdatalist_t::init_mm_only(sizeof(snd_element_t), 32, &sound_mm);
+	vdatalist_t::init_mm_only(sizeof(snd_element_t), 32, &sound_mm);
+	free_list.init_mm(&sound_mm);
+	play_list.init_mm(&sound_mm);
+	sound_ops.hw_type = mm_register_hwtype("__sound", 4);
+}
+
+void snd_sys_shutdown()
+{
+	mm_unregister_hwtype(sound_ops.hw_type);
+}
 
 static bool snd_enabled(snd_element_t *e)
 {
@@ -81,19 +176,7 @@ P3_EXPORT c_item_ops *snd_sys_get_sound_ops()
 
 P3_EXPORT int snd_sys_get_hw_type()
 {
-	return sound_hw_type;
-}
-
-P3_EXPORT void snd_sys_check_playlist()
-{
-	vdatalist_t::node_t *n, *next;
-
-	for (n = play_list.get_first(); n; n = next) {
-		next = play_list.get_next(n);
-		snd_element_t *e = (snd_element_t *)play_list.get_data(n);
-		if (!(e->flags & SND_NOCHECK))
-			snd_playing(e);
-	}
+	return sound_ops.hw_type;
 }
 
 void snd_sys_apply()
@@ -569,4 +652,13 @@ P3_EXPORT void snd_device_info()
 {
 	if (snd_device)
 		snd_device->snd_dev_info();
+}
+
+void snd_init()
+{
+	snd_sys_init();
+	cvar_register_variable(&s_device, 0);
+	cmd_register_command(&restart_cmd);
+	cmd_register_command(&info_cmd);
+	process_add(new snd_proc_t, -1, 0, 0);
 }

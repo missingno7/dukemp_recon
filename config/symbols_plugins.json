@@ -961,6 +961,46 @@
   "?dx8_set_gamma@@YA_NPAVcvar_t@@PBD@Z": {
    "rva": "0x1eb0",
    "evidence": "STRONG: callback field of the variable dx8_gamma"
+  },
+  "?get_value@cvar_t@@QAEPBDXZ": {
+   "rva": "0x6a70",
+   "evidence": "STRONG: called with the alias of a cvar at 0x46f9, 0x4d5b"
+  },
+  "?choose_format@dx8_device_t@@QAE?AW4_D3DFORMAT@@PBVhbmp_t@@W4p_st@@@Z": {
+   "rva": "0x4690",
+   "evidence": "called at 0x4e84 with the image and its quality; the result goes to CreateTexture"
+  },
+  "?set_min_filter@dx8_device_t@@QAEXHW4p_st@@@Z": {
+   "rva": "0x5310",
+   "evidence": "called at 0x5f0e next to set_mag_filter; sets D3DTSS_MINFILTER and D3DTSS_MIPFILTER"
+  },
+  "?fill_vd@@YAXPAKIPBVireg_t@@@Z": {
+   "rva": "0x2030",
+   "evidence": "entry of the table 0xad4c"
+  },
+  "_compare_funcs": {
+   "rva": "0xacf8",
+   "evidence": "indexed from P_ALWAYS at 0x6566, 0x665e"
+  },
+  "_cull_modes": {
+   "rva": "0xad18",
+   "evidence": "indexed from P_FRONT at 0x67d3"
+  },
+  "_fill_modes": {
+   "rva": "0xad20",
+   "evidence": "indexed from P_POINT at 0x6806"
+  },
+  "_fog_modes": {
+   "rva": "0xad2c",
+   "evidence": "indexed from FG_LINEAR at 0x68a8"
+  },
+  "_fill_procs": {
+   "rva": "0xad4c",
+   "evidence": "called at 0x5a0e, index from the streams present"
+  },
+  "_decl_types": {
+   "rva": "0xad90",
+   "evidence": "indexed by element size / 4 at 0x5a73"
   }
  },
  "gl": {
@@ -1235,6 +1275,62 @@
   "?get_value@cvar_t@@QAEPBDXZ": {
    "rva": "0x5140",
    "evidence": "STRONG: called by swap_buffers 0x2fd0 with the alias of gl_sync"
+  },
+  "?extensions_init@gl_device_t@@QAEXXZ": {
+   "rva": "0x2ba0",
+   "evidence": "called at 0x2a85 in gl_device_t::mode_init (vslot 17) with this and no arguments"
+  },
+  "_blend_modes": {
+   "rva": "0xb098",
+   "evidence": "indexed by p_st from P_ZERO at 0x4e60 and 0x4e67"
+  },
+  "_filter_modes": {
+   "rva": "0xb0c0",
+   "evidence": "indexed from FLT_NEAREST at 0x3922, 0x393a"
+  },
+  "_compare_funcs": {
+   "rva": "0xb0d8",
+   "evidence": "indexed from P_ALWAYS at 0x4cf4, 0x4dde"
+  },
+  "_cull_modes": {
+   "rva": "0xb0f8",
+   "evidence": "indexed from P_FRONT at 0x4ed5"
+  },
+  "_fog_modes": {
+   "rva": "0xb100",
+   "evidence": "indexed from FG_LINEAR at 0x4f5b"
+  },
+  "_combine_ops": {
+   "rva": "0xb10c",
+   "evidence": "indexed from CO_REPLACE at 0x4515, 0x4547"
+  },
+  "_combine_sources": {
+   "rva": "0xb120",
+   "evidence": "indexed at 0x459f"
+  },
+  "_combine_operands": {
+   "rva": "0xb134",
+   "evidence": "indexed at 0x45d1"
+  },
+  "_texgen_modes": {
+   "rva": "0xb144",
+   "evidence": "indexed from P_OBJECT_LINEAR at 0x427e"
+  },
+  "_texgen_coords": {
+   "rva": "0xb150",
+   "evidence": "indexed at 0x4289"
+  },
+  "_texgen_caps": {
+   "rva": "0xb160",
+   "evidence": "indexed at 0x4236"
+  },
+  "_polygon_modes": {
+   "rva": "0xb170",
+   "evidence": "indexed from P_POINT at 0x4efd"
+  },
+  "_wrap_coords": {
+   "rva": "0xb17c",
+   "evidence": "loop over two entries at 0x3869"
   }
  },
  "loaders": {
@@ -1501,6 +1597,10 @@
   "__imp__strnicmp": {
    "rva": "0x800c",
    "evidence": "import table: MSVCRT.dll _strnicmp"
+  },
+  "?script_process@@YA_NPADH0PAHH@Z": {
+   "rva": "0x4d50",
+   "evidence": "called at 0x2a17 with the script, its size, the output buffer, the address of the output size and the size of the buffer"
   }
  },
  "pmd": {

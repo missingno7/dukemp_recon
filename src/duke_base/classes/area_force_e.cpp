@@ -227,6 +227,7 @@ void area_force_e::push_gibs(actor_gibs_e *gibs)
 	}
 }
 
+// The compiler gives two results for this function from the same source; about four of five runs give the original (docs/idioms.md).
 void area_force_e::push_object(object_e *object)
 {
 	float strength = (float)power;

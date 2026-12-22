@@ -7,6 +7,7 @@
 enum {  // names: ours
 	CIF_LRU = 1,
 	CIF_KEEP = 2,
+	CIF_HW_VALID = 4,
 	CIF_MEM_VALID = 8
 };
 
@@ -47,5 +48,16 @@ inline void *c_item_t::get_mem_fix()
 	}
 	fix(1);
 	return mem_data;
+}
+
+inline void *c_item_t::get_hw()
+{
+	if (!(flags & CIF_HW_VALID))
+		ci_ops->hw_load(this);
+	else if (atime != manager->ticker) {
+		atime = manager->ticker;
+		ci_hwlru_move_to_start(this);
+	}
+	return hw_data;
 }
 #endif

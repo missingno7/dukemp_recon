@@ -62,6 +62,7 @@ inline int v_vsnprintf0(char *buf, unsigned int size, const char *format, char *
         buf[size - 1] = '\0';
     return n;
 }
+template<class T> inline T v_min(T a, T b) { return a < b ? a : b; }
 template<class T> inline T v_max(T a, T b) { return a > b ? a : b; }
 template<class T> inline T v_clamp(T v, T min, T max) { return v < min ? min : v > max ? max : v; }
 template<class T> inline void v_swap(T &a, T &b) { T t = b; b = a; a = t; }

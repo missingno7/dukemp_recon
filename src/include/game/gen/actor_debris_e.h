@@ -22,9 +22,16 @@ public:
 	float field_c0c;	// 0xc0c
 	float field_c10;	// 0xc10
 	bool use_gravity;	// 0xc14
-	char unk_c15[11];
+	char unk_c15[7];
+	bool field_c1c;	// 0xc1c
+	char unk_c1d[3];
 	int field_c20;	// 0xc20
-	char unk_c24[92];
+	char unk_c24[1];
+	bool field_c25;	// 0xc25
+	char unk_c26[2];
+	vec3_t field_c28;	// 0xc28, size of the source
+	char unk_c34[64];
+	vec3_t field_c74;	// 0xc74
 	particle_system_t particles;	// 0xc80
 	int type;	// 0xf48
 	char unk_f4c[1];

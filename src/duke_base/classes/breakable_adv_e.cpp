@@ -1,5 +1,11 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/breakable_adv_e.h"
+#include "game/gen/actor_debris_e.h"
+#include "game/kill_stats.h"
+#include "game/game_state.h"
+#include "game/game_material.h"
+#include "p3/if_rend.h"
+#include "pmd/engine_inline.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
@@ -18,13 +24,73 @@ evalue_def_t breakable_adv_e::evd_damage_type = { &breakable_adv_e::evd_debris, 
 evalue_def_t breakable_adv_e::evd_outside_lit = { &breakable_adv_e::evd_damage_type, "outside_lit", 0, &def_outside_lit, ET_BOOL, 0x2000, 1, -1, offsetof(breakable_adv_e, outside_lit), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t breakable_adv_e::evd_boss_damage = { &breakable_adv_e::evd_outside_lit, "boss_damage", 0, &def_boss_damage, ET_BOOL, 0x0, 1, -1, offsetof(breakable_adv_e, boss_damage), -1, -1, 0, ME_BOOL, 0 };
 
+breakable_adv_e::breakable_adv_e()
+{
+	type |= 0x200000;
+	type_user |= 0x2000;
+	active.assign(PA_input);
+	active.set_type(PT_logical);
+	regp(&active, "active");
+	start_active = def_start_active;
+	damage_type = def_damage_type;
+	boss_damage = false;
+	outside_lit = true;
+	debris = def_debris;
+	info.valid = false;
+	sound = 0;
+	sound_started = false;
+}
+
 breakable_adv_e::~breakable_adv_e()
 {
+}
+
+void breakable_adv_e::init()
+{
+	breakable_e::init();
+	init_info();
+	active.receive(sid, uid, start_active);
+}
+
+void breakable_adv_e::destroy()
+{
+	map_e::destroy();
+	if (sound && info.sound.get_length() > 0 && game_module->sub_e6cf0(0))
+		game_module->sub_e6cf0(0)->sounds->remove(info.sound.get_text());
+	if (sound)
+		snd_delete(sound);
+	sound = 0;
+	if (boss_damage)
+		game_module->sub_e7f10(0, 0, 0);
 }
 
 void breakable_adv_e::damage(object_e *a1, float a2)
 {
 	if (active.value) {
 		breakable_e::damage(a1, a2);
+	}
+}
+
+// The sound is started once without volume, so that it is loaded when the object breaks.
+void breakable_adv_e::c_handler()
+{
+	entity_t::c_handler();
+	if (!sound_started && !sound && info.sound.get_length() > 0 && game_module->sub_e6cf0(0) && game_module->sub_e6cf0(0)->sounds->expired(info.sound.get_text(), (float)server->loc_time)) {
+		sound = snd_new(info.sound.get_text(), 1, (entity_proc_t *)-1);
+		if (sound) {
+			game_module->sub_e6cf0(0)->sounds->add(info.sound.get_text(), (float)server->loc_time);
+			snd_volume(sound, 0.0f);
+			snd_play(sound);
+		}
+		sound_started = true;
+	}
+	if (sound && !snd_playing(sound) && info.sound.get_length() > 0) {
+		game_module->sub_e6cf0(0)->sounds->remove(info.sound.get_text());
+		snd_delete(sound);
+		sound = 0;
+	}
+	if (boss_damage && wm_get_object(0) && wm_get_object(0)->server == server && field_b0c > 0.0f && health > field_b0c) {
+		game_module->sub_e7f10(health, 0, 0);
+		game_module->sub_e7f30((int)field_b0c);
 	}
 }

@@ -57,6 +57,7 @@ struct pickup_desc_t {
 };
 
 // The strongest input of every interval of 1/320 s, for the last 32 intervals. Filled by 0x8ae80.
+struct camera_shot_t;
 class input_history_t {
 public:
 	char unk_0[136];
@@ -64,6 +65,10 @@ public:
 	float last_time;	// 0x108
 	int index;	// 0x10c
 	float peak;	// 0x110
+	input_history_t();	// 0x8a490
+	void sub_8a510(bool a1, bool a2);
+	void sub_8a700(entity_t *owner);
+	void sub_8ab90(entity_t *owner, double dt, vec3_t *a3, camera_shot_t *shot);
 	void add(entity_t *owner, float value);
 };
 

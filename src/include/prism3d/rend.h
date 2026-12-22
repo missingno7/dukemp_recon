@@ -31,7 +31,7 @@ P3_IF(int, rend_device_count, ());
 P3_IF(r_device_t *, rend_device_get, (int));
 P3_IF(r_device_t *, rend_device_get_current, ());
 P3_IF(void, rend_display_devices, ());
-P3_IF(void, rend_display_modes, (r_renderer_t *));
+P3_IF(void, rend_display_modes, ());  // the program calls its own empty function without the argument of the interface
 P3_IF(void, rend_display_renderers, (r_device_t *));
 P3_IF(void, rend_end_frame, ());
 P3_IF(r_device_t *, rend_eval_devicestring, (const char *));
@@ -122,12 +122,21 @@ bool rend_init_mode(bool windowed, bool restart);
 void rend_shutdown_mode();
 void rend_update_window();
 void rend_set_viewport(rect_t *r);
+void rend_free_packets();
+void rend_close_device();
+
+// The current matrices (rend_matrix.cpp); names ours.
+extern matrix_t *matrix;
+extern matrix_t *inverse;
+extern matrix_t *camera;
+extern int stamp;
 void rend_viewport_changed();
 void rend_frame_stats();
 void rend_pump_messages();
 
 inline const r_stats_t *r_device_t::get_stats() { return &old_stats; }
 inline void r_device_t::set_time(float t) { dev_time = t; }
+inline float r_device_t::get_time() { return dev_time; }
 inline float r_device_t::get_texel_offset() { return texel_offset; }
 
 #endif

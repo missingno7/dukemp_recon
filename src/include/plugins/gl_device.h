@@ -14,7 +14,40 @@
 #include "p3/if_message.h"
 #include "p3/p3_asm.h"
 #undef gl_read
+// Of the extensions, as glext.h names them.
+#define GL_POLYGON_OFFSET_FILL_EXT 0x8037
+#define GL_BGR_EXT 0x80E0
+#define GL_BGRA_EXT 0x80E1
+#define GL_CLAMP_TO_EDGE_EXT 0x812F
+#define GL_GENERATE_MIPMAP_SGIS 0x8191
+#define GL_COMPRESSED_RGB_S3TC_DXT1_EXT 0x83F0
+#define GL_COMPRESSED_RGBA_S3TC_DXT1_EXT 0x83F1
+#define GL_COMPRESSED_RGBA_S3TC_DXT3_EXT 0x83F2
+#define GL_COMPRESSED_RGBA_S3TC_DXT5_EXT 0x83F3
 #define GL_TEXTURE0_ARB 0x84C0
+#define GL_MAX_TEXTURE_UNITS_ARB 0x84E2
+#define GL_COMPRESSED_RGB_ARB 0x84ED
+#define GL_COMPRESSED_RGBA_ARB 0x84EE
+#define GL_TEXTURE_FILTER_CONTROL_EXT 0x8500
+#define GL_TEXTURE_LOD_BIAS_EXT 0x8501
+#define GL_COMBINE4_NV 0x8503
+#define GL_COMBINE_EXT 0x8570
+#define GL_COMBINE_RGB_EXT 0x8571
+#define GL_COMBINE_ALPHA_EXT 0x8572
+#define GL_RGB_SCALE_EXT 0x8573
+#define GL_ADD_SIGNED_EXT 0x8574
+#define GL_INTERPOLATE_EXT 0x8575
+#define GL_CONSTANT_EXT 0x8576
+#define GL_PRIMARY_COLOR_EXT 0x8577
+#define GL_PREVIOUS_EXT 0x8578
+#define GL_SOURCE0_RGB_EXT 0x8580
+#define GL_SOURCE1_RGB_EXT 0x8581
+#define GL_SOURCE2_RGB_EXT 0x8582
+#define GL_SOURCE3_RGB_NV 0x8583
+#define GL_OPERAND0_RGB_EXT 0x8590
+#define GL_OPERAND1_RGB_EXT 0x8591
+#define GL_OPERAND2_RGB_EXT 0x8592
+#define GL_OPERAND3_RGB_NV 0x8593
 #include "p3/if_hw.h"
 
 struct hw_context_t {  // size 8 or more
@@ -82,6 +115,7 @@ public:
 	virtual void unk_68(int);
 	virtual void unk_69(int, int);
 
+	void extensions_init();
 	void set_client_unit(unsigned int unit);
 	void set_unit(unsigned int unit);
 	void lock_arrays(int count);

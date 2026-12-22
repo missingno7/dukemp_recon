@@ -3,6 +3,13 @@
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
+#ifndef max
+#define max(a, b) (((a) > (b)) ? (a) : (b))
+#endif
+#ifndef min
+#define min(a, b) (((a) < (b)) ? (a) : (b))
+#endif
+
 const char *classname_fader_entity = "fader_entity";
 
 static const float def_fade_time = 1.0f;
@@ -23,8 +30,8 @@ evalue_def_t fader_entity_e::evd_outside_lit = { &fader_entity_e::evd_alpha_mask
 fader_entity_e::fader_entity_e()
 {
 	type |= 0x200000;
-	field_b88 = 0;
-	field_b84 = 255.0f;
+	fading = 0;
+	alpha = 255.0f;
 	fade_time = def_fade_time;
 	min_trans = 30;
 	max_trans = 100;
@@ -41,14 +48,83 @@ fader_entity_e::~fader_entity_e()
 {
 }
 
+void fader_entity_e::init()
+{
+	map_e::init();
+	if (fade_time <= 0.0f)
+		fade_time = 0.0001f;
+	min_trans = min(100, max(0, min_trans));
+	max_trans = min(100, max(0, max_trans));
+	if (start_active)
+		alpha = min_trans * 0.01f;
+	else
+		alpha = max_trans * 0.01f;
+	active.send(sid, uid, start_active);
+}
+
+void fader_entity_e::handler()
+{
+	map_e::handler();
+	if (active.changed) {
+		if (active.value)
+			fading = 2;
+		else
+			fading = 1;
+		active.changed = 0;
+	}
+	if (fading == 2) {
+		alpha -= (float)server->loc_tdelta / fade_time;
+		float end = min_trans * 0.01f;
+		if (alpha <= end) {
+			alpha = end;
+			fading = 0;
+		}
+	} else if (fading == 1) {
+		alpha += (float)server->loc_tdelta / fade_time;
+		float end = max_trans * 0.01f;
+		if (alpha >= end) {
+			alpha = end;
+			fading = 0;
+		}
+	}
+}
+
+// Puts the current alpha into the colors of the surface.
+void fader_entity_e::vf_105(unsigned int index, mesh_t *mesh, c_item_t *shader_item)
+{
+	if (mesh->lmap && !(mesh->flags & MESH_COPY_LMAP)) {
+		unsigned long mask;
+		int color = (int)(alpha * 255.0f);
+		switch (alpha_mask) {
+		case 0:
+			color <<= 24;
+			mask = 0x00ffffff;
+			break;
+		case 1:
+			color |= (color << 8 | color) << 8;
+			mask = 0xff000000;
+			break;
+		case 2:
+			color |= ((color << 8 | color) << 8 | color) << 8;
+			mask = 0;
+			break;
+		}
+		for (unsigned int i = 0; i < mesh->vertex_count; i++) {
+			mesh->colors[i] &= mask;
+			mesh->colors[i] |= color;
+		}
+	}
+	map_e::vf_105(index, mesh, shader_item);
+}
+
 void fader_entity_e::store_user_state(void *a1)
 {
 	int v1 = 1;
 	entity_t::store_user_state(a1);
 	vfs_write(a1, &v1, 4);
 	vfs_write(a1, &active.value, 4);
-	vfs_write(a1, &field_b84, 4);
-	vfs_write(a1, &field_b88, 4);
+	vfs_write(a1, &alpha, 4);
+	vfs_write(a1, &fading, 4);
 }
 
 void fader_entity_e::restore_user_state(void *a1)
@@ -57,7 +133,7 @@ void fader_entity_e::restore_user_state(void *a1)
 	int v1;
 	vfs_read(a1, &v1, 4);
 	vfs_read(a1, &active.value, 4);
-	vfs_read(a1, &field_b84, 4);
-	vfs_read(a1, &field_b88, 4);
+	vfs_read(a1, &alpha, 4);
+	vfs_read(a1, &fading, 4);
 	active.send(sid, uid, active.value);
 }

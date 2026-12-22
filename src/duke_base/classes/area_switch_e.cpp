@@ -1,7 +1,11 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/area_switch_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/gen/actor_player_e.h"
+#include "game/api.h"
+#include "p3/if_rend.h"
 #include <stddef.h>
+#include <string.h>
 
 const char *classname_area_switch = "area_switch";
 
@@ -29,6 +33,41 @@ evalue_def_t area_switch_e::evd_sound_type = { &area_switch_e::evd_sound_off, "s
 evalue_def_t area_switch_e::evd_animation_type = { &area_switch_e::evd_sound_type, "animation_type", 0, &def_animation_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_switch_e, animation_type), -1, -1, 0, ME_INT, (void *)enum_animation_type };
 evalue_def_t area_switch_e::evd_trigger_type = { &area_switch_e::evd_animation_type, "trigger_type", 0, &def_trigger_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_switch_e, trigger_type), -1, -1, 0, ME_INT, (void *)enum_trigger_type };
 
+area_switch_e::area_switch_e()
+{
+	type_user |= 0x20;
+	signal.assign(PA_output);
+	signal.set_type(PT_analog);
+	regp(&signal, "signal");
+	on_exit.assign(PA_output);
+	on_exit.set_type(PT_logical);
+	regp(&on_exit, "on_exit");
+	users.init_mm(4, &mm);
+	switch_type = def_switch_type;
+	sound_type = def_sound_type;
+	animation_type = def_animation_type;
+	trigger_type = def_trigger_type;
+	on_value = def_on_value;
+	off_value = def_off_value;
+	start_on = def_start_on;
+	hint_arrow = def_hint_arrow;
+	strcpy(sound_on, "sounds/e01/other/switch01_on.ogg");
+	strcpy(sound_off, "sounds/e01/other/switch01_off.ogg");
+	field_c6c = 0;
+	field_c70 = 0;
+	field_af4 = false;
+	field_c64 = 0;
+	field_c68 = 0;
+	s_role = (ent_role_t)3;
+	c_role = (ent_role_t)2;
+}
+
+area_switch_e::~area_switch_e()
+{
+	while (users.get_count())
+		users.remove_first();
+}
+
 void area_switch_e::init()
 {
 	object_e::init();
@@ -50,6 +89,67 @@ void area_switch_e::destroy()
 	}
 }
 
+bool area_switch_e::vf_115()
+{
+	bool result = false;
+	switch (switch_type) {
+	case 2:
+		if (field_af4)
+			break;
+	case 0:
+	case 1:
+	case 3:
+		result = true;
+	}
+	return result;
+}
+
+bool area_switch_e::edit_val_changed(const char *a1, int a2, const char *a3, const char *a4)
+{
+	bool result = false;
+	if (!stricmp(a1, "switch_type")) {
+		if (switch_type <= 2)
+			sound_type = 0;
+		else
+			sound_type = 1;
+		result = true;
+	}
+	return result;
+}
+
+void area_switch_e::s_handler()
+{
+	class_138a88::s_handler();
+	if (trigger_type != 1) {
+		unsigned int flags = 0;
+		if (trigger_type == 0 || trigger_type == 3)
+			flags = 0x20000;
+		if (trigger_type == 0 || trigger_type == 2)
+			flags |= 0x20;
+		spawn_search("s=%d?t=%d?g=%d", sid, 2, flags);
+		entity_t *entity;
+		while ((entity = spawn_search_get()) != 0)
+			vf_111((actor_player_e *)entity);
+		spawn_search_stop();
+	}
+}
+
+void area_switch_e::vf_116(snd_element_t *a1)
+{
+	vec3_t pos(0.0f, 0.0f, 0.0f);
+	if (a1) {
+			const matrix_t *camera = rend_camera_matrix();
+		if (camera) {
+			pos.set(0.0f, 0.0f, 0.0f);
+			camera->mult_point(&pos);
+			float distance = (pos - get_world_pos()).length();
+			snd_position(a1, get_world_pos());
+			snd_distances(a1, distance * 2.0f, distance * 4.0f);
+			snd_play(a1);
+		}
+	}
+}
+
 void area_switch_e::store_user_state(void *a1)
 {
 	int v1 = 1;
@@ -64,6 +164,31 @@ void area_switch_e::restore_user_state(void *a1)
 	int v1;
 	vfs_read(a1, &v1, 4);
 	vfs_read(a1, &field_af4, 1);
+}
+
+void area_switch_e::net_recv_update(bool)
+{
+	unsigned char state;
+	while (net_receive_u8(&state) > 0) {
+		bool force = false;
+		if (state > 1) {
+			force = true;
+			state -= 2;
+		}
+		if (state != field_af4 || force) {
+			if (state) {
+				signal.send(sid, uid, on_value);
+				if (sound_type == 0)
+					vf_116(field_c6c);
+				field_af4 = true;
+			} else {
+				signal.send(sid, uid, off_value);
+				if (sound_type == 0)
+					vf_116(field_c70);
+				field_af4 = false;
+			}
+		}
+	}
 }
 
 void area_switch_e::vf_113(int a1)

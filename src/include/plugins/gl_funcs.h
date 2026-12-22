@@ -355,8 +355,8 @@ struct gl_funcs_t {  // size 0x688, at 0x4c4c of gl_device_t
 	void *unk_51bc[4];
 	void (APIENTRY *glDrawRangeElements)(GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, const void *indices);
 	void *unk_51d0[32];
-	void (APIENTRY *glClientActiveTextureARB)(GLenum unit);
 	void (APIENTRY *glActiveTextureARB)(GLenum unit);
+	void (APIENTRY *glClientActiveTextureARB)(GLenum unit);
 	void *glCompressedTexImage3DARB;
 	void *glCompressedTexImage2DARB;
 	void *glCompressedTexImage1DARB;
@@ -382,10 +382,10 @@ struct gl_funcs_t {  // size 0x688, at 0x4c4c of gl_device_t
 	void *wglGetLayerPaletteEntries;
 	void *wglRealizeLayerPalette;
 	void *wglSwapLayerBuffers;
-	void *wglChoosePixelFormat;
-	void *wglSetPixelFormat;
+	int (APIENTRY *wglChoosePixelFormat)(HDC dc, const PIXELFORMATDESCRIPTOR *format);
+	BOOL (APIENTRY *wglSetPixelFormat)(HDC dc, int index, const PIXELFORMATDESCRIPTOR *format);
 	void *wglGetPixelFormat;
-	void *wglDescribePixelFormat;
+	int (APIENTRY *wglDescribePixelFormat)(HDC dc, int index, UINT size, PIXELFORMATDESCRIPTOR *format);
 	BOOL (APIENTRY *wglSwapBuffers)(HDC dc);
 	BOOL (APIENTRY *wglSwapIntervalEXT)(int interval);
 };

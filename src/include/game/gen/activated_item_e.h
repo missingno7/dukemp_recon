@@ -21,7 +21,7 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_129(int a1);	// slot 129
+	virtual void vf_129(entity_t *a1);	// slot 129
 	static evalue_def_t evd_activate_once, evd_activate_animation;
 	static evalue_def_t *last_evalue_def() { return &evd_activate_animation; }
 };

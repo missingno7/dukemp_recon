@@ -9,9 +9,10 @@ extern const char *classname_actor_camera;
 struct camera_shot_t {	// size 0x60
 	vec3_t position;	// 0x0
 	vec3_t rotation;	// 0xc
-	int field_18;	// 0x18
-	int field_1c;	// 0x1c
-	int field_20;	// 0x20
+	float field_18;	// 0x18
+	float field_1c;	// 0x1c
+	bool field_20;	// 0x20
+	bool field_21;	// 0x21
 	float duration;	// 0x24
 	bool field_28;	// 0x28
 	vec3_t velocity;	// 0x2c

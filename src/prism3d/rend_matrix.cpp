@@ -1,20 +1,20 @@
 // Modelview and camera matrix stacks. File name: ours.
 #include "prism3d/rend.h"
 
-static matrix_t *inverse;
+matrix_t *inverse;
 static matrix_t *camera_inverse;
 static matrix_t camera_inverse_stack[16];
 static vec3_t camera_position;
 static matrix_t camera_stack[16];
-static matrix_t *camera;
+matrix_t *camera;
 static matrix_t matrix_stack[16];
 static matrix_t inverse_stack[16];
 static int depth;
-static matrix_t *matrix;
+matrix_t *matrix;
 static int camera_depth;
 static bool modelview_changed;
 static bool camera_changed;
-static int stamp;
+int stamp;
 
 void rend_clear_stack()
 {

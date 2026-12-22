@@ -2,7 +2,14 @@
 #include "game/weapon_states.h"
 #include "game/gen/game_track_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/gen/actor_camera_e.h"
+#include "game/gen/actor_player_e.h"
+#include "p3/p3_asm.h"
+#include "p3/p3_collide.h"
+#include "p3/p3_defs.h"
+#include "p3/p3_system.h"
 #include <stddef.h>
+#include <stdio.h>
 
 const char *classname_game_track = "game_track";
 
@@ -12,8 +19,10 @@ static vec3_t def_route_dir(0.0f, 0.0f, 0.0f);
 static vec3_t def_route_point(0.0f, 0.0f, 0.0f);
 static vec3_t def_add_offset(0.0f, 0.0f, 0.0f);
 static bool def_no_offset = false;
-static int def_sync_cameras = 0;
+static bool def_sync_cameras = false;
 static bool def_looped = false;
+static const float min_length = 0.001f;	// 0x138680, name ours
+static const float max_steps = 32.0f;	// 0x138684, name ours
 
 evalue_def_t game_track_e::evd_route_point = { class_138490::last_evalue_def(), "route_point", 0, &def_route_point, ET_POINT, 0x382, sizeof(vec3_t), 8, 0xaf8, -1, 0xafc, 0, ME_POINT, 0 };
 evalue_def_t game_track_e::evd_route_dir = { &game_track_e::evd_route_point, "route_dir", 0, &def_route_dir, ET_POINT, 0x122, sizeof(vec3_t), 8, 0xb00, -1, 0xb04, 0, ME_POINT, 0 };
@@ -23,6 +32,26 @@ evalue_def_t game_track_e::evd_add_offset = { &game_track_e::evd_no_offset, "add
 evalue_def_t game_track_e::evd_sync_cameras = { &game_track_e::evd_add_offset, "sync_cameras", 0, &def_sync_cameras, ET_ENUM, 0x0, sizeof(int), -1, offsetof(game_track_e, sync_cameras), -1, -1, 0, ME_INT, (void *)enum_sync_cameras };
 evalue_def_t game_track_e::evd_looped = { &game_track_e::evd_sync_cameras, "looped", 0, &def_looped, ET_BOOL, 0x0, 1, -1, offsetof(game_track_e, looped), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t game_track_e::evd_track = { &game_track_e::evd_looped, "track", 0, 0, ET_STRUCT, 0x100, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"route_point route_dir camera_offset no_offset add_offset" };
+
+game_track_e::game_track_e()
+{
+	route_point = 0;
+	route_point_count = 0;
+	route_dir = 0;
+	route_dir_count = 0;
+	camera_offset = 0;
+	camera_offset_count = 0;
+	no_offset = 0;
+	no_offset_count = 0;
+	add_offset = 0;
+	add_offset_count = 0;
+	sync_cameras = def_sync_cameras;
+	looped = def_looped;
+	step_count = 0;
+	curve = 0;
+	stride = 0;
+	ready = false;
+}
 
 game_track_e::~game_track_e()
 {
@@ -42,21 +71,300 @@ void game_track_e::edit_init()
 	if ((unsigned int)add_offset_count < route_point_count) {
 		set_value_size("add_offset", route_point_count);
 	}
-	field_b34 = true;
+	ready = true;
+}
+
+void game_track_e::pre_init()
+{
+	class_1379c8::pre_init();
+	if ((unsigned int)route_point_count < 2)
+		looped = false;
+	for (unsigned int i = 0; i < route_point_count; i++) {
+		camera_offset[i][1] -= route_point[i][1];
+		route_point[i][1] = 0.0f;
+		route_dir[i][1] = 0.0f;
+		if (i == route_point_count - 1 && looped && route_point_count > 1)
+			get_side_dir(&route_dir[i], i, 0);
+		else
+			get_side_dir(&route_dir[i], i, i + 1);
+	}
+	build_curve();
+	ready = true;
 }
 
 void game_track_e::destroy()
 {
 	class_138490::destroy();
-	mem_sys_free(field_b28);
-	field_b28 = 0;
-	mem_sys_free(field_b2c);
-	field_b2c = 0;
+	mem_sys_free(step_count);
+	step_count = 0;
+	mem_sys_free(curve);
+	curve = 0;
+}
+
+void game_track_e::get_side_dir(vec3_t *dir, int from, int to)
+{
+	*dir = route_dir[from];
+	if (from < route_point_count && to < route_point_count) {
+		vec3_t line[2];
+		line[0] = route_dir[from];
+		line[0][1] = route_point[from][1];
+		line[0] = line[0] - route_point[from];
+		line[1] = route_point[from];
+		line[1][1] = route_point[to][1];
+		line[1] = line[1] - route_point[to];
+		if (line[0].length() > line[1].length() * 0.5f) {
+			vec3_normalize_fast(&line[0], line[0]);
+			line[0].mul(line[1].length() * 0.5f);
+			*dir = route_point[from] + line[0];
+		}
+	}
+	if (route_point_count > 0)
+		(*dir)[1] = route_point[0][1];
+}
+
+void game_track_e::get_plane(const vec3_t &a, const vec3_t &b, vec4_t *plane)
+{
+	if (plane) {
+		vec3_t up;
+		up = b;
+		up[1] += 1.0f;
+		points_compute_equation(a, b, up, plane, 0.0f);
+	}
+}
+
+int game_track_e::vf_115(class_137378 *a1)
+{
+	int same = 1;
+	vec3_t rotation;
+	vec3_t dir;
+	vec3_t view;
+	vf_114(a1, &rotation);
+	ypr_2_cartes(&dir, rotation);
+	dir[1] = 0.0f;
+	vec3_normalize_fast(&dir, dir);
+	ypr_2_cartes(&view, a1->mass.c_rotation);
+	view[1] = 0.0f;
+	vec3_normalize_fast(&view, view);
+	if ((view - dir).length() > 0.5f)
+		same = 0;
+	return same;
+}
+
+bool game_track_e::find_step(const vec3_t &pos, int segment, int *step)
+{
+	bool found = false;
+	if (segment < 0 || segment > route_point_count - 1)
+		return false;
+	for (int i = 0; i < step_count[segment] && !found; i++) {
+		if (on_step(pos, segment, i)) {
+			*step = i;
+			found = true;
+		}
+	}
+	return found;
+}
+
+bool game_track_e::on_step(const vec3_t &pos, int segment, int step)
+{
+	vec3_t line[2];
+	vec3_t point;
+	point = pos;
+	point[1] = 0.0f;
+	get_line(segment, step, &line[0], &line[1]);
+	return point_on_line_xz(line[0], line[1], point) == 2;
+}
+
+void game_track_e::find_nearest(const vec3_t &pos, int segment, float *best, int *best_segment, int *best_step)
+{
+	if (segment >= 0 && segment <= route_point_count - 2) {
+		for (int i = 0; i < step_count[segment]; i++) {
+			vec3_t line[2];
+			vec3_t point;
+			float distance;
+			get_line(segment, i, &line[0], &line[1]);
+			if (is_beside(pos, line[0], line[1]))
+				distance = get_line_point_squaredist(line[1], line[0], pos, &point);
+			else
+				distance = vec3_dist_squared(line[0], pos);
+			if (distance < *best) {
+				*best_segment = segment;
+				*best_step = i;
+				*best = distance;
+			}
+		}
+	}
+}
+
+bool game_track_e::get_line(int segment, int step, vec3_t *a, vec3_t *b)
+{
+	bool inside = true;
+	if (segment >= 0 && segment < route_point_count - 1 && step >= 0) {
+		int i = stride * segment + step;
+		*a = curve[i];
+		*b = curve[i + 1];
+	} else if (segment == -1 || segment == 0) {
+		*a = route_point[0] - route_dir[0] + route_point[0];
+		*b = route_point[0];
+		inside = false;
+	} else if (segment == -2 || segment >= route_point_count - 1) {
+		if (looped) {
+			int i = (route_point_count - 1) * stride + step;
+			*a = curve[i];
+			*b = curve[i + 1];
+		} else {
+			*a = route_point[route_point_count - 1];
+			*b = route_dir[route_point_count - 1];
+			inside = false;
+		}
+	}
+	return inside;
+}
+
+bool game_track_e::get_add_line(int segment, vec3_t *a, vec3_t *b)
+{
+	bool inside = true;
+	if (segment >= 0 && (unsigned int)segment < (unsigned int)add_offset_count - 1) {
+		*a = add_offset[segment];
+		*b = add_offset[segment + 1];
+	} else if (segment == -1 || segment == 0) {
+		*a = add_offset[0];
+		*b = add_offset[0];
+		inside = false;
+	} else if (segment == -2 || (unsigned int)segment >= (unsigned int)add_offset_count - 1) {
+		*a = add_offset[add_offset_count - 1];
+		*b = add_offset[add_offset_count - 1];
+		inside = false;
+	}
+	return inside;
+}
+
+bool game_track_e::vf_114(class_137378 *a1, vec3_t *a2)
+{
+	bool ahead = false;
+	if (route_point_count > 1) {
+		int segment = a1->field_b58;
+		int step = a1->field_b5c;
+		if (segment < -2 || segment > route_point_count - 1)
+			segment = -3;
+		if (segment == -3 || segment == -1 || segment == -2 || step < 0 || step > step_count[segment] - 1)
+			step = -3;
+		int point;
+		if (segment == -1)
+			point = 0;
+		else if (segment == -2)
+			point = route_point_count - 1;
+		else
+			point = segment;
+		if (point >= 0 && point <= route_point_count - 1) {
+			vec3_t line[2];
+			vec3_t camera, dir;
+			get_line(segment, step, &line[0], &line[1]);
+			*a2 = line[1] - line[0];
+			(*a2)[1] = 0.0f;
+			vec3_normalize_fast(a2, *a2);
+			cartes_2_ypr(a2, *a2);
+			camera = camera_offset[point] - route_point[point];
+			vec3_normalize_fast(&camera, camera);
+			dir = route_dir[point] - route_point[point];
+			vec3_normalize_fast(&dir, dir);
+			cartes_2_ypr(&dir, dir);
+			camera.rotate_yaw_rad(DEG2RAD(-dir[1]));
+			if (camera[0] < 0.0f)
+				ahead = true;
+			return ahead;
+		}
+		error("invalid segment for entity '%s'!", a1->name);
+	}
+	return false;
+}
+
+void game_track_e::vf_113(class_137378 *a1, vec3_t *a2)
+{
+	if (route_point_count > 1) {
+		int step;
+		int new_segment, new_step;
+		int segment = find_segment(a1, &step);
+		adjust_offset(a1, a2, segment, step, &new_segment, &new_step);
+		a1->field_b58 = new_segment;
+		a1->field_b5c = new_step;
+	}
+}
+
+void game_track_e::vf_123(vec3_t *a1)
+{
+	class_137378 object;
+	object.field_b58 = -3;
+	object.field_b5c = -3;
+	object.field_b20 = this;
+	object.field_b1c = true;
+	object.field_b38 = vec3_t(0.0f, 0.0f, 0.0f);
+	object.field_b44 = vec3_t(0.0f, 0.0f, 0.0f);
+	object.mass.r_position = *a1;
+	vf_116(&object);
+	*a1 = object.mass.r_position;
+}
+
+void game_track_e::vf_120(class_137378 *a1, const vec3_t &a2)
+{
+	vec3_t line[2];
+	line[0] = vec3_t(0.0f, 0.0f, 0.0f);
+	line[1] = a2;
+	if (fabs(line[1][0]) > 0.0001 || fabs(line[1][2]) > 0.0001) {
+		vec4_t plane;
+		get_plane(line[0], line[1], &plane);
+		turn_along(plane, a1);
+	}
+}
+
+bool game_track_e::vf_121(class_137378 *a1)
+{
+	int segment = a1->field_b58;
+	if (segment > -1 && (unsigned int)segment < (unsigned int)no_offset_count)
+		return !no_offset[segment];
+	return true;
+}
+
+void game_track_e::vf_118(vec3_t *a1, const vec3_t &a2)
+{
+	class_137378 object;
+	int step;
+	if (route_point_count <= 1)
+		return;
+	object.field_b20 = this;
+	object.field_b1c = true;
+	object.field_b58 = -3;
+	object.field_b5c = -3;
+	object.mass.r_position = a2;
+	int segment = find_segment(&object, &step);
+	vf_116(&object);
+	vf_124(a1, object.mass.r_position, segment, step);
+}
+
+void game_track_e::vf_117(vec3_t *a1, class_137378 *a2)
+{
+	if (route_point_count > 1)
+		vf_124(a1, a2->mass.r_position, a2->field_b58, a2->field_b5c);
 }
 
 unsigned int game_track_e::edit_camera_ctrl()
 {
 	return route_point_count;
+}
+
+bool game_track_e::vf_122(actor_player_e *a1, float *a2, float *a3, bool *a4)
+{
+	if (a2)
+		*a2 = 0.0f;
+	if (a3)
+		*a3 = 0.0f;
+	if (a4)
+		*a4 = false;
+	return true;
+}
+
+int game_track_e::vf_112()
+{
+	return 1;
 }
 
 void game_track_e::handler()

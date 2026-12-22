@@ -42,7 +42,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void vf_107(double a1, unsigned char a2);
-	virtual void vf_129(int a1);
+	virtual void vf_129(entity_t *a1);
 	void sub_60b80(int a1, int a2);
 	void sub_60c30(skmod_anim_data_t *a1, int a2);
 	static evalue_def_t evd_rotation, evd_model, evd_skin;

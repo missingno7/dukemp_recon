@@ -34,7 +34,8 @@ struct glopp_hit_t {
 
 class actor_proj_glopp_e : public class_12da78 {	// size 0x1040
 public:
-	char unk_bd4[100];
+	char unk_bd4[96];
+	float field_c34;	// 0xc34
 	float field_c38;	// 0xc38
 	float field_c3c;	// 0xc3c
 	bool field_c40;	// 0xc40

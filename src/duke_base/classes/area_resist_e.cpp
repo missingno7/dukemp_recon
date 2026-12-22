@@ -1,6 +1,8 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/area_resist_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/api.h"
+#include "game/gen/actor_player_e.h"
 #include <stddef.h>
 
 const char *classname_area_resist = "area_resist";

@@ -60,7 +60,7 @@ public:
     int get_refs(void);
     void dec_refs(void);
     P3_API void set_item(c_item_t *);
-    c_item_t *get_item(void) const;
+    c_item_t *get_item(void) const { return item; }
     // compiler generated: ~rpacket_t, __vecDelDtor
 };
 
@@ -83,7 +83,7 @@ public:
     unsigned int ls_limit;  // 0x3c
     g_type type;  // 0x40
     float time;  // 0x44
-    r_proto_t *get_next(void);
+    r_proto_t *get_next(void) { return next; }
     void set_next(r_proto_t *const);
     void link_next(r_proto_t *const);
     P3_API void set_packet(rpacket_t *);
@@ -145,7 +145,7 @@ public:
     void *context;  // 0x0
     unsigned int layer_count;  // 0x4
     struct s_t {  // size 0x10, CV 0x12f9
-        unsigned char modify;  // 0x0
+        bool modify;  // 0x0, CV unsigned char: VC6 writes bool so
         unsigned char uniform;  // 0x1
         unsigned int size;  // 0x4
         sinst_t *code;  // 0x8
@@ -193,8 +193,15 @@ public:
             texture_e *ctrl;  // 0x0
         } t;  // 0x20, size 0x4
     };
-    void reset_change(void);
-    void set_change(unsigned int, unsigned int, unsigned int, unsigned int);
+    void reset_change(void) { change.l = x_size; change.r = 0; change.t = y_size; change.b = 0; }
+    void set_change(unsigned int l, unsigned int t, unsigned int r, unsigned int b)
+    {
+        flags |= 0x1000;
+        change.l = __min(change.l, l);
+        change.r = __max(change.r, r);
+        change.t = __min(change.t, t);
+        change.b = __max(change.b, b);
+    }
     unsigned int change_size(void);
 };
 
@@ -223,7 +230,7 @@ public:
     float anim_rate;  // 0x1c
     unsigned int resource_count;  // 0x20
     c_item_t **resources;  // 0x24
-    c_item_t *get_resource(float);
+    c_item_t *get_resource(float time) { return flags & 0x200 ? resources[(unsigned int)(time / anim_rate) % resource_count] : resources[0]; }
 };
 
 class pass_t {  // size 0x38, CV 0x15ed
@@ -499,8 +506,8 @@ public:
     matrix_t *modelview;  // 0x4b30
     matrix_t *i_modelview;  // 0x4b34
     unsigned char dyn_only;  // 0x4b38
-    void *imm_alloc(unsigned int);
-    void imm_free_all(void);
+    void *imm_alloc(unsigned int size) { void *p = imm_ptr + imm_used; imm_used += size; return p; }
+    void imm_free_all(void) { imm_used = 0; }
     // compiler generated: ireg_t, operator=
 };
 

@@ -32,7 +32,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	void sub_748a0(int a1, int a2);
+	void sub_748a0(skmod_model_t *a1, int a2);
 	bool sub_749b0();
 	void sub_74bb0();
 	void sub_74d90();

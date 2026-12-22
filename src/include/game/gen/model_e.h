@@ -30,10 +30,10 @@ public:
 	pin_t hide_parts_pin;	// 0xc10
 	pin_t alt_skins;	// 0xc78
 	pin_t scale;	// 0xce0
-	bool field_d48;	// 0xd48
-	int field_d4c;	// 0xd4c
-	int field_d50;	// 0xd50
-	int field_d54;	// 0xd54
+	bool edit_drawn;	// 0xd48
+	skmod_anim_data_t **anim_data;	// 0xd4c
+	int anim_index;	// 0xd50
+	skmod_anim_t *anim;	// 0xd54
 	model_e();
 	virtual ~model_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_alt_skins; }
@@ -50,7 +50,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void update_local_transforms();
 	virtual void load_model();
-	virtual void vf_128(int a1, int a2);	// slot 128
+	virtual void vf_128(char *a1, const char *a2);	// slot 128
 	static evalue_def_t evd_model_path, evd_skin_path, evd_skin_part, evd_alt_skin_path, evd_alt_skin_part, evd_model_scale, evd_model_color, evd_rotation, evd_animation, evd_anim_looped, evd_start_animated, evd_start_visible, evd_start_hide_parts, evd_start_alt_skins, evd_collision, evd_drop, evd_max_lights, evd_vis_radius, evd_att_bone_prnt, evd_att_bone_chld, evd_att_model, evd_att_skin, evd_hide_parts, evd_attach, evd_skins, evd_alt_skins;
 	static evalue_def_t *last_evalue_def() { return &evd_alt_skins; }
 };

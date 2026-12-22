@@ -16,15 +16,15 @@ P3_EXPORT void srv_unregister_var(entity_proc_t *w, const char *name)
 	w->unregister_var(name);
 }
 
-P3_EXPORT int srv_get_var(entity_proc_t *w, const char *name, void *p, int size)
+P3_EXPORT void *srv_get_var(entity_proc_t *w, const char *name, void *def, int *size)
 {
-	return w->get_var(name, p, size);
+	return w->get_var(name, def, size);
 }
 
 P3_EXPORT void srv_entity_register(entity_proc_t *w, entity_t *e)
 {
 	w->entity_register(e, -1);
-	w->unk_v12(e);
+	w->entity_enter(e);
 }
 
 P3_EXPORT void srv_entity_remove(entity_proc_t *w, entity_t *e)
@@ -78,7 +78,7 @@ entity_t *srv_spawn_string(entity_proc_t *w, const char *text, const char *name)
 	return srv_spawn_child_string(w, text, name, 1);
 }
 
-entity_t *srv_spawn_child_script(entity_proc_t *w, const char *script, const char *name, int init)
+entity_t *srv_spawn_child_script(entity_proc_t *w, const char *script, const char *name, bool init)
 {
 	entity_t *root = ent_script_spawn(script, false);
 
@@ -93,7 +93,7 @@ entity_t *srv_spawn_child_script(entity_proc_t *w, const char *script, const cha
 	return root;
 }
 
-entity_t *srv_spawn_child_string(entity_proc_t *w, const char *text, const char *name, int init)
+entity_t *srv_spawn_child_string(entity_proc_t *w, const char *text, const char *name, bool init)
 {
 	entity_t *root = ent_string_spawn(text);
 
@@ -113,7 +113,7 @@ entity_t *srv_spawn_entity(entity_proc_t *w, const char *cls, const char *name)
 	return srv_entity(w, cls, name, 1);
 }
 
-entity_t *srv_entity(entity_proc_t *w, const char *cls, const char *name, int init)
+entity_t *srv_entity(entity_proc_t *w, const char *cls, const char *name, bool init)
 {
 	entity_t *e = ent_spawn(cls);
 
@@ -147,72 +147,72 @@ void srv_make_root(entity_proc_t *w, entity_t *e)
 
 P3_EXPORT void srv_vis_insert(entity_proc_t *w, entity_t *e)
 {
-	w->vis_insert(e);
+	((srv_proc_t *)w)->vis_insert(e);
 }
 
 P3_EXPORT void srv_vis_remove(entity_proc_t *w, entity_t *e)
 {
-	w->vis_remove(e);
+	((srv_proc_t *)w)->vis_remove(e);
 }
 
 P3_EXPORT void srv_vis_update(entity_proc_t *w, entity_t *e)
 {
-	w->vis_update(e);
+	((srv_proc_t *)w)->vis_update(e);
 }
 
 P3_EXPORT void srv_gs_store(entity_proc_t *w, void *stream)
 {
-	w->gs_store(stream);
+	((srv_proc_t *)w)->gs_store(stream);
 }
 
 P3_EXPORT void srv_gs_restore(entity_proc_t *w, void *stream)
 {
-	w->gs_restore(stream);
+	((srv_proc_t *)w)->gs_restore(stream);
 }
 
 P3_EXPORT void srv_net_receive(entity_proc_t *w, void *data, int size)
 {
-	w->net_receive(data, size);
+	((srv_proc_t *)w)->net_receive(data, size);
 }
 
 P3_EXPORT void srv_spawn_request(entity_proc_t *w, void *a, void *b)
 {
-	w->spawn_request(a, b);
+	((srv_proc_t *)w)->spawn_request(a, b);
 }
 
 P3_EXPORT void srv_spawn_confirm(entity_proc_t *w, void *a)
 {
-	w->spawn_confirm(a);
+	((srv_proc_t *)w)->spawn_confirm(a);
 }
 
 P3_EXPORT void srv_dm_store_sethandle(entity_proc_t *w, void *h)
 {
-	w->dm_store_sethandle(h);
+	((srv_proc_t *)w)->dm_store_sethandle(h);
 }
 
 P3_EXPORT void srv_dm_play_sethandle(entity_proc_t *w, void *h)
 {
-	w->dm_play_sethandle(h);
+	((srv_proc_t *)w)->dm_play_sethandle(h);
 }
 
 P3_EXPORT void *srv_dm_play_gethandle(entity_proc_t *w)
 {
-	return w->dm_gethandle();
+	return ((srv_proc_t *)w)->dm_gethandle();
 }
 
 P3_EXPORT void *srv_dm_store_gethandle(entity_proc_t *w)
 {
-	return w->dm_gethandle();
+	return ((srv_proc_t *)w)->dm_gethandle();
 }
 
 P3_EXPORT void srv_replicate(entity_proc_t *w, entity_t *e)
 {
-	w->replicate(e);
+	((srv_proc_t *)w)->replicate(e);
 }
 
 P3_EXPORT const char *srv_world_name(entity_proc_t *w)
 {
-	return w->name;
+	return ((srv_proc_t *)w)->name;
 }
 
 P3_EXPORT void srv_sleep_entity(entity_proc_t *w, entity_t *e)

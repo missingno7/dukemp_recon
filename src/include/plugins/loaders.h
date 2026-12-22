@@ -2,11 +2,13 @@
 #ifndef LOADERS_H
 #define LOADERS_H
 
+#include <stdlib.h>
 #include <string.h>
 #include "plugins/plugin.h"
 #include "plugins/p3_inl.h"
 #include "p3/p3_memory.h"
 #include "p3/p3_system.h"
+#include "p3/p3_image.h"
 #include "p3/if_ci.h"
 #include "p3/if_message.h"
 #include "p3/if_vfs.h"
@@ -17,6 +19,37 @@ inline int v_errno()
 {
 	return *v_errno_addr();
 }
+
+// Value of the least significant byte first.
+inline unsigned short get_le16(const unsigned char *p)
+{
+	unsigned short v = p[1];
+	v <<= 8;
+	v += p[0];
+	return v;
+}
+
+inline unsigned int get_le32(const unsigned char *p)
+{
+	unsigned int v = p[3];
+	v <<= 8;
+	v += p[2];
+	v <<= 8;
+	v += p[1];
+	v <<= 8;
+	v += p[0];
+	return v;
+}
+
+// True if one side is more than `max' times as long as the other.
+inline int bad_aspect(unsigned int x, unsigned int y, unsigned int max)
+{
+	if (x > y)
+		return x / y > max;
+	return y / x > max;
+}
+
+#define BAD_TEXTURE_SIZE(x, y, max) (((x) & ((x) - 1)) || ((y) & ((y) - 1)) || !(x) || !(y) || bad_aspect(x, y, max))
 
 void loaders_lock();
 void loaders_unlock();

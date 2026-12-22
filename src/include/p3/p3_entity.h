@@ -171,9 +171,18 @@ public:
     long net_send_u16(unsigned short v, bool reliable) { return net_send(&v, sizeof(v), reliable); }
     long net_send_u32(unsigned long v, bool reliable) { return net_send(&v, sizeof(v), reliable); }
     P3_API long net_receive(void *, unsigned int);
-    long net_receive_u8(unsigned char *); // bool?
-    long net_receive_u16(unsigned short *);
-    long net_receive_u32(unsigned long *);
+    long net_receive_u8(unsigned char *v) { return net_receive(v, sizeof(*v)); }
+    long net_receive_u16(unsigned short *v) { return net_receive(v, sizeof(*v)); }
+    long net_receive_u32(unsigned long *v)	// body inferred: the bytes are stored one by one
+    {
+        unsigned long t;
+        long r = net_receive(&t, sizeof(t));
+        ((unsigned char *)v)[0] = (unsigned char)t;
+        ((unsigned char *)v)[1] = (unsigned char)(t >> 8);
+        ((unsigned char *)v)[2] = (unsigned char)(t >> 16);
+        ((unsigned char *)v)[3] = (unsigned char)(t >> 24);
+        return r;
+    }
     P3_API void message(const char *, ...);
     P3_API void warning(const char *, ...);
     P3_API void error(const char *, ...);

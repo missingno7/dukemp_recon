@@ -7,7 +7,7 @@ const char *classname_monst_hovermech1 = "monst_hovermech1";
 void monst_hovermech1_e::init()
 {
 	class_129970::init();
-	field_f38 = 5.0f;
+	click_delay = 5.0f;
 	field_b60 = 0.6f;
 	ranged_dist = 5.0f;
 }

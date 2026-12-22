@@ -86,9 +86,6 @@ static const pdesc_t sprite_desc = {
 	{ { 0, 0 }, { 1, sprite_point_desc }, { 0, 0 }, { 1, sprite_color_desc }, { 1, sprite_coord_desc } }
 };
 
-extern matrix_t *matrix;
-extern matrix_t *camera;
-
 static char *cache_buf;
 static char *cache_ptr;
 static bool cache_overflow;

@@ -47,7 +47,7 @@ void area_cold_e::c_handler()
 	for (int i = 0; i < 8; i++) {
 		if (breath[i].size > 0.0f && breath[i].size < 0.5) {
 			breath[i].size = V_MIN(0.5f, breath[i].size + (float)server->loc_tdelta * 0.5f);
-			breath[i].color = (breath[i].color & 0xffffff) | ((int)((float)sin((0.5f - breath[i].size) * 3.14159f) * 255.0f) << 24);
+			breath[i].color = (breath[i].color & 0xffffff) | ((int)((float)sin((0.5f - breath[i].size) * 3.14159265f) * 255.0f) << 24);
 			breath[i].pos += vec3_t(0.0f, 40.0f, 0.0f) * (float)server->loc_tdelta;
 		} else {
 			breath[i].size = 0.0f;

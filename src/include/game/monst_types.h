@@ -7,6 +7,8 @@
 
 class particle_system_t;
 class free_light_e;
+class actor_model_e;
+class model_effect_t;
 
 // State bits of a monster. Bit fields: `turn_clear = vf_162()` compiles to the original mask, shift and xor only in this form.
 struct monst_flags_t {	// size 0x4
@@ -160,30 +162,29 @@ struct monst_delayed_event_t {	// size 0x1c
 	int next;	// 0x18
 };
 
-// Burning, frozen and similar bodies: 0xcc2c0..0xcca40.
+// Damage that covers a body, with its light and sound: 0xcc2c0..0xcca40.
 class damage_effect_t {	// size 0x34
 public:
 	snd_element_t *sound;	// 0x4
 	int type;	// 0x8
-	entity_t *owner;	// 0xc
-	float time;	// 0x10
-	bool field_14;	// 0x14
-	int field_18;	// 0x18
-	int field_1c;	// 0x1c
-	int field_20;	// 0x20
-	int field_24;	// 0x24
-	int field_28;	// 0x28
-	int field_2c;	// 0x2c
-	bool field_30;	// 0x30
-	damage_effect_t();
-	virtual ~damage_effect_t();
-	static bool sub_cc360(int type);
-	void sub_cc420(entity_t *owner, int type, float time);
-	int sub_cc770();
-	bool sub_cc780();
-	void sub_cc7b0(entity_proc_t *server);
-	void sub_cca40(const vec3_t &position, float frame_time);
+	actor_model_e *owner;	// 0xc
+	float time;	// 0x10, seconds left
+	bool active;	// 0x14
+	model_effect_t *effect;	// 0x18
+	free_light_e *light;	// 0x1c
+	vec3_t light_color;	// 0x20
+	float next_flicker;	// 0x2c
+	bool dark;	// 0x30
+	damage_effect_t();	// 0xcc2c0
+	virtual ~damage_effect_t();	// 0xcc310
+	static bool sub_cc360(int type);	// 0xcc360, whether bodies show this kind of damage
+	void sub_cc420(entity_t *owner, int type, float time);	// 0xcc420
+	int sub_cc770();	// 0xcc770
+	bool sub_cc780();	// 0xcc780, active or fading out
+	void sub_cc7b0(entity_proc_t *server);	// 0xcc7b0
+	void sub_cca40(const vec3_t &camera, float frame_time);	// 0xcca40
 };
+void precache_damage_effect(entity_proc_t *server, int type);	// 0xcc390
 
 const int MONST_ANIM_COUNT = 66;
 extern const char *monst_anim_names[];

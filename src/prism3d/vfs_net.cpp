@@ -64,14 +64,14 @@ static long net_read(vfs_file *f, void *buf, unsigned int size, long *pos)
 {
 	entity_proc_t *w = f->world;
 
-	return w->net_receive(buf, size);
+	return ((srv_proc_t *)w)->net_receive(buf, size);
 }
 
 static long net_write(vfs_file *f, const void *buf, unsigned int size, long *pos)
 {
 	entity_proc_t *w = f->world;
 
-	return w->net_send(buf, size);
+	return ((srv_proc_t *)w)->net_send(buf, size);
 }
 
 static int net_mount(vfs_inode *dir, vfs_mount *m, int order)

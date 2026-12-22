@@ -4,10 +4,33 @@
 #include "plugins/gl_device.h"
 #include "plugins/cvar_def.h"
 #include "p3/p3_image.h"
+#include "p3/if_core.h"
+#include <malloc.h>
 
 bool gl_set_gamma(cvar_t *cvar, const char *value);
 bool gl_set_sync(cvar_t *cvar, const char *value);
 bool gl_set_wireframe(cvar_t *cvar, const char *value);
+
+// OpenGL constants, indexed by p_st from the first value of each group.
+static int blend_modes[] = {
+	GL_ZERO, GL_ONE, GL_SRC_COLOR, GL_DST_COLOR, GL_SRC_ALPHA, GL_DST_ALPHA,
+	GL_ONE_MINUS_SRC_ALPHA, GL_ONE_MINUS_SRC_COLOR, GL_ONE_MINUS_DST_ALPHA, GL_ONE_MINUS_DST_COLOR,
+};
+static int filter_modes[] = {
+	GL_NEAREST, GL_LINEAR, GL_NEAREST_MIPMAP_NEAREST, GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_LINEAR,
+};
+// In the order of equal_func_t, not of p_st: GEQUAL, GREATER and NOTEQUAL are mixed up in the original.
+static int compare_funcs[] = { GL_ALWAYS, GL_LESS, GL_LEQUAL, GL_EQUAL, GL_NOTEQUAL, GL_GEQUAL, GL_GREATER, GL_NEVER };
+static int cull_modes[] = { GL_FRONT, GL_BACK };
+static int fog_modes[] = { GL_LINEAR, GL_EXP, GL_EXP2 };
+static int combine_ops[] = { GL_REPLACE, GL_MODULATE, GL_ADD, GL_ADD_SIGNED_EXT, GL_INTERPOLATE_EXT };
+static int combine_sources[] = { GL_ZERO, GL_PRIMARY_COLOR_EXT, GL_TEXTURE, GL_CONSTANT_EXT, GL_PREVIOUS_EXT };
+static int combine_operands[] = { GL_SRC_COLOR, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_COLOR, GL_ONE_MINUS_SRC_ALPHA };
+static int texgen_modes[] = { GL_OBJECT_LINEAR, GL_EYE_LINEAR, GL_SPHERE_MAP };
+static int texgen_coords[] = { GL_S, GL_T, GL_R, GL_Q };
+static int texgen_caps[] = { GL_TEXTURE_GEN_S, GL_TEXTURE_GEN_T, GL_TEXTURE_GEN_R, GL_TEXTURE_GEN_Q };
+static int polygon_modes[] = { GL_POINT, GL_LINE, GL_FILL };
+static int wrap_coords[] = { GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T };
 
 static const char *device_name = "OpenGL";
 static const char *device_ref_name = "gl";
@@ -205,6 +228,112 @@ bool gl_device_t::renderer_init()
 void gl_device_t::renderer_shutdown()
 {
 	r_device_t::renderer_shutdown();
+}
+
+static int gl_major, gl_minor;  // version of the driver
+
+static inline void cvar_force(cvar_t *cvar, char value)
+{
+	cvar->read_only = true;
+	((char *)cvar->def_value)[0] = value;
+}
+
+void gl_device_t::extensions_init()
+{
+	arg_t version;
+	version.separate(gl_version.get_value(), '.', -1, true, false);
+	gl_major = v_atoi(version.argv[0]);
+	gl_minor = v_atoi(version.argv[1]);
+
+	const char *extensions = (const char *)gl.glGetString(GL_EXTENSIONS);
+	gl_extensions.ptr(extensions);
+	message("<gl> GL_extensions: %s", extensions);
+	if (!extensions) {
+		message("<gl> received (NULL) extension string");
+		return;
+	}
+
+	const char *name;
+	if (strstr(extensions, name = "GL_ARB_multitexture") || (name = "multitexturing", gl_minor >= 2)) {
+		message("<gl> taking advantage of '%s'", name);
+		gl.glGetIntegerv(GL_MAX_TEXTURE_UNITS_ARB, (GLint *)&tmu_count);
+		message("<gl> textureunit count : %d", tmu_count);
+		*(PROC *)&gl.glActiveTextureARB = gl.wglGetProcAddress("glActiveTextureARB");
+		*(PROC *)&gl.glClientActiveTextureARB = gl.wglGetProcAddress("glClientActiveTextureARB");
+	} else
+		cvar_force(&gl_ext_multitexture, '0');
+
+	if (strstr(extensions, name = "GL_EXT_texture_edge_clamp") || (name = "texture_edge_clamp", gl_minor >= 2)) {
+		message("<gl> taking advantage of '%s'", name);
+		gl_ext_edge_clamp.read_only = false;
+		((char *)gl_ext_edge_clamp.def_value)[0] = '1';
+	} else if (strstr(extensions, "GL_SGIS_texture_edge_clamp")) {
+		message("<gl> taking advantage of '%s'", "GL_SGIS_texture_edge_clamp");
+		gl_ext_edge_clamp.read_only = false;
+		((char *)gl_ext_edge_clamp.value)[0] = '1';
+	} else {
+		((char *)gl_ext_edge_clamp.def_value)[0] = '0';
+		gl_ext_edge_clamp.read_only = true;
+	}
+
+	if (strstr(extensions, "GL_EXT_compiled_vertex_array")) {
+		message("<gl> taking advantage of '%s'", "GL_EXT_compiled_vertex_array");
+		*(PROC *)&gl.glLockArraysEXT = gl.wglGetProcAddress("glLockArraysEXT");
+		*(PROC *)&gl.glUnlockArraysEXT = gl.wglGetProcAddress("glUnlockArraysEXT");
+		merge_size = 3000;
+		message("<gl> max lock count : %d", merge_size);
+		gl_cva.read_only = false;
+	} else
+		cvar_force(&gl_cva, '0');
+
+	if (strstr(extensions, "GL_EXT_texture_env_add")) {
+		message("<gl> taking advantage of '%s'", "GL_EXT_texture_env_add");
+		gl_ext_env_add.read_only = false;
+	} else
+		cvar_force(&gl_ext_env_add, '0');
+
+	if (strstr(extensions, "GL_SGIS_generate_mipmap")) {
+		message("<gl> taking advantage of '%s'", "GL_SGIS_generate_mipmap");
+	} else {
+		gl_automip.read_only = true;
+		((char *)gl_automip.value)[0] = '0';
+		((char *)gl_automip.def_value)[0] = '0';
+	}
+
+	if (strstr(extensions, "GL_ARB_texture_compression")) {
+		message("<gl> taking advantage of '%s'", "GL_ARB_texture_compression");
+		gl_compress.read_only = false;
+	} else
+		cvar_force(&gl_compress, '0');
+
+	if (strstr(extensions, name = "GL_EXT_texture_compression_s3tc")) {
+		message("<gl> taking advantage of '%s'", name);
+		cvar_force(&gl_compress_s3tc, '1');
+	} else
+		cvar_force(&gl_compress_s3tc, '0');
+
+	if (gl.glDrawRangeElements || strstr(extensions, name = "GL_EXT_draw_range_elements")) {
+		if (!gl.glDrawRangeElements) {
+			message("<gl> taking advantage of '%s'", name);
+			*(PROC *)&gl.glDrawRangeElements = gl.wglGetProcAddress("glDrawRangeElementsEXT");
+		}
+		cvar_force(&gl_range_elements, '0');
+	} else
+		cvar_force(&gl_range_elements, '0');
+
+	if (strstr(extensions, "GL_EXT_texture_lod_bias")) {
+		message("<gl> taking advantage of '%s'", "GL_EXT_texture_lod_bias");
+		gl_lod_bias.read_only = false;
+		((char *)gl_lod_bias.def_value)[0] = '1';
+	} else
+		cvar_force(&gl_range_elements, '0');  // not gl_lod_bias: a slip of the original
+
+	if (strstr(extensions, "WGL_EXT_swap_control")) {
+		message("<gl> taking advantage of '%s'", "WGL_EXT_swap_control");
+		*(PROC *)&gl.wglSwapIntervalEXT = gl.wglGetProcAddress("wglSwapIntervalEXT");
+		gl.wglSwapIntervalEXT(0);
+	} else
+		gl.wglSwapIntervalEXT = 0;
 }
 
 void gl_device_t::mode_shutdown()
@@ -480,7 +609,7 @@ void gl_device_t::end_frame()
 void gl_device_t::set_client_unit(unsigned int unit)
 {
 	if (reg.current.s_state.client_unit != unit) {
-		gl.glActiveTextureARB(unit + GL_TEXTURE0_ARB);
+		gl.glClientActiveTextureARB(unit + GL_TEXTURE0_ARB);
 		reg.current.s_state.client_unit = unit;
 	}
 }
@@ -488,7 +617,7 @@ void gl_device_t::set_client_unit(unsigned int unit)
 void gl_device_t::set_unit(unsigned int unit)
 {
 	if (reg.current.s_state.unit != unit) {
-		gl.glClientActiveTextureARB(unit + GL_TEXTURE0_ARB);
+		gl.glActiveTextureARB(unit + GL_TEXTURE0_ARB);
 		reg.current.s_state.unit = unit;
 	}
 }
@@ -507,6 +636,357 @@ void gl_device_t::unlock_arrays()
 		gl.glUnlockArraysEXT();
 		arrays_locked = false;
 	}
+}
+
+// Sets one value of the texture environment when it differs from the current one.
+#define SET_TEXENV(field, name, value) \
+	if (t->texenv.field != current->texenv.field) { \
+		gl.glTexEnvi(GL_TEXTURE_ENV, name, value); \
+		current->texenv.field = t->texenv.field; \
+	}
+
+#define SET_TEXENV_MODE(value) \
+	if (t->texenv.mode != current->texenv.mode) { \
+		set_unit(unit); \
+		gl.glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, value); \
+		current->texenv.mode = t->texenv.mode; \
+	}
+
+#define SET_RGB_SOURCE(k, source, operand) \
+	SET_TEXENV(rgb_src[k], source, combine_sources[t->texenv.rgb_src[k]]) \
+	SET_TEXENV(rgb_operand[k], operand, combine_operands[t->texenv.rgb_operand[k]])
+
+#define SET_ALPHA_SOURCE(k, source, operand) \
+	SET_TEXENV(alpha_src[k], source, combine_sources[t->texenv.alpha_src[k]]) \
+	SET_TEXENV(alpha_operand[k], operand, combine_operands[t->texenv.alpha_operand[k]])
+
+void gl_device_t::update_render_state(r_state_t *state)
+{
+	for (unsigned int unit = 0; unit < 4; unit++) {
+		r_state_t::t_state_s *current = &reg.current.t_state[unit];
+		r_state_t::t_state_s *t = &state->t_state[unit];
+		if (t->enabled != current->enabled) {
+			if (t->enabled) {
+				set_unit(unit);
+				gl.glEnable(GL_TEXTURE_2D);
+			} else {
+				set_unit(unit);
+				gl.glDisable(GL_TEXTURE_2D);
+			}
+			current->enabled = t->enabled;
+		}
+		if (!t->enabled)
+			continue;
+
+		if (t->obj.handle != current->obj.handle || !t->obj.handle) {
+			current->obj.filter.min = t->obj.filter.min;
+			current->obj.filter.mag = t->obj.filter.mag;
+			current->obj.quality = t->obj.quality;
+			for (int k = 0; k < 4; k++)
+				current->obj.addr[k] = t->obj.addr[k];
+			current->obj.flags = t->obj.flags;
+			set_unit(unit);
+			t->obj.handle = ci_get_hw(t->obj.map[0]);
+			if (t->obj.handle != current->obj.handle) {
+				gl.glBindTexture(GL_TEXTURE_2D, (GLuint)t->obj.handle);
+				current->obj.handle = t->obj.handle;
+			}
+		}
+
+		for (unsigned int k = 0; k < 4; k++) {
+			r_state_t::t_state_s::texgen_s *current_gen = &current->texgen[k];
+			r_state_t::t_state_s::texgen_s *gen = &t->texgen[k];
+			if (gen->enabled != current_gen->enabled) {
+				set_unit(unit);
+				if (gen->enabled)
+					gl.glEnable(texgen_caps[k]);
+				else
+					gl.glDisable(texgen_caps[k]);
+				current_gen->enabled = gen->enabled;
+			}
+			if (gen->enabled) {
+				set_unit(unit);
+				if (current_gen->mode != gen->mode) {
+					gl.glTexGeni(texgen_coords[k], GL_TEXTURE_GEN_MODE, texgen_modes[gen->mode - P_OBJECT_LINEAR]);
+					current_gen->mode = gen->mode;
+				}
+				if (gen->mode == P_EYE_LINEAR)
+					gl.glTexGenfv(texgen_coords[k], GL_EYE_PLANE, &t->tg_matrix(k, 0));
+			}
+		}
+
+		if (current->matrix.identity != t->matrix.identity) {
+			if (t->matrix.identity) {
+				set_unit(unit);
+				gl.glMatrixMode(GL_TEXTURE);
+				gl.glLoadIdentity();
+			}
+			current->matrix.identity = t->matrix.identity;
+		}
+		if (!t->matrix.identity) {
+			set_unit(unit);
+			gl.glMatrixMode(GL_TEXTURE);
+			gl.glLoadMatrixf((const GLfloat *)&t->matrix.m);
+		}
+
+		if (t->texenv.lod_bias != current->texenv.lod_bias) {
+			if (gl_lod_bias.get_value()[0] != '0')
+				gl.glTexEnvf(GL_TEXTURE_FILTER_CONTROL_EXT, GL_TEXTURE_LOD_BIAS_EXT, t->texenv.lod_bias);
+			current->texenv.lod_bias = t->texenv.lod_bias;
+		}
+
+		switch (t->texenv.mode) {
+		case EN_REPLACE:
+			SET_TEXENV_MODE(GL_REPLACE)
+			break;
+		case EN_MODULATE:
+			SET_TEXENV_MODE(GL_MODULATE)
+			break;
+		case EN_ADD:
+			SET_TEXENV_MODE(GL_ADD)
+			break;
+		case EN_COMBINE4:
+			SET_TEXENV_MODE(GL_COMBINE4_NV)
+			goto combine;
+		case EN_COMBINE:
+			SET_TEXENV_MODE(GL_COMBINE_EXT)
+combine:
+			set_unit(unit);
+			SET_TEXENV(rgb_op, GL_COMBINE_RGB_EXT, combine_ops[t->texenv.rgb_op - CO_REPLACE])
+			SET_TEXENV(alpha_op, GL_COMBINE_ALPHA_EXT, combine_ops[t->texenv.alpha_op - CO_REPLACE])
+			switch (t->texenv.rgb_op) {
+			case CO_ADD:
+			case CO_ADD_SIGNED:
+				if (t->texenv.mode == EN_COMBINE4) {
+					SET_RGB_SOURCE(3, GL_SOURCE3_RGB_NV, GL_OPERAND3_RGB_NV)
+			case CO_INTERPOLATE:
+					SET_RGB_SOURCE(2, GL_SOURCE2_RGB_EXT, GL_OPERAND2_RGB_EXT)
+				}
+			case CO_MODULATE:
+				SET_RGB_SOURCE(1, GL_SOURCE1_RGB_EXT, GL_OPERAND1_RGB_EXT)
+			case CO_REPLACE:
+				SET_RGB_SOURCE(0, GL_SOURCE0_RGB_EXT, GL_OPERAND0_RGB_EXT)
+			}
+			switch (t->texenv.alpha_op) {
+			case CO_ADD:
+			case CO_ADD_SIGNED:
+				if (t->texenv.mode == EN_COMBINE4) {
+					SET_ALPHA_SOURCE(3, GL_SOURCE3_RGB_NV, GL_OPERAND3_RGB_NV)
+			case CO_INTERPOLATE:
+					SET_ALPHA_SOURCE(2, GL_SOURCE2_RGB_EXT, GL_OPERAND2_RGB_EXT)
+				}
+			case CO_MODULATE:
+				SET_ALPHA_SOURCE(1, GL_SOURCE1_RGB_EXT, GL_OPERAND1_RGB_EXT)
+			case CO_REPLACE:
+				SET_ALPHA_SOURCE(0, GL_SOURCE0_RGB_EXT, GL_OPERAND0_RGB_EXT)
+			}
+			SET_TEXENV(rgb_scale, GL_RGB_SCALE_EXT, t->texenv.rgb_scale)
+			SET_TEXENV(alpha_scale, GL_ALPHA_SCALE, t->texenv.alpha_scale)
+			break;
+		default:
+			error("unknown texenv mode");
+			break;
+		}
+	}
+}
+
+// unlock_arrays, expanded in place.
+#define UNLOCK_ARRAYS \
+	if (arrays_locked) { \
+		gl.glUnlockArraysEXT(); \
+		arrays_locked = false; \
+	}
+
+void gl_device_t::update_client_state(r_state_t *state)
+{
+	r_state_t::s_state_s *s = &state->s_state;
+	r_state_t::s_state_s *current = &reg.current.s_state;
+	unlock_arrays();
+	if (current->vertex_state != s->vertex_state) {
+		if (s->vertex_state)
+			gl.glEnableClientState(GL_VERTEX_ARRAY);
+		else
+			gl.glDisableClientState(GL_VERTEX_ARRAY);
+		current->vertex_state = s->vertex_state;
+	}
+	if (s->vertex_state) {
+		UNLOCK_ARRAYS
+		if (s->vertex_ptr != current->vertex_ptr) {
+			gl.glVertexPointer(3, GL_FLOAT, 0, s->vertex_ptr);
+			current->vertex_ptr = s->vertex_ptr;
+		}
+	}
+	if (current->normal_state != s->normal_state) {
+		UNLOCK_ARRAYS
+		if (s->normal_state)
+			gl.glEnableClientState(GL_NORMAL_ARRAY);
+		else
+			gl.glDisableClientState(GL_NORMAL_ARRAY);
+		current->normal_state = s->normal_state;
+	}
+	if (s->normal_state && s->normal_ptr != current->normal_ptr) {
+		UNLOCK_ARRAYS
+		gl.glNormalPointer(GL_FLOAT, 0, s->normal_ptr);
+		current->normal_ptr = s->normal_ptr;
+	}
+	if (current->diffuse_state != s->diffuse_state) {
+		UNLOCK_ARRAYS
+		if (s->diffuse_state)
+			gl.glEnableClientState(GL_COLOR_ARRAY);
+		else {
+			gl.glDisableClientState(GL_COLOR_ARRAY);
+			gl.glColor4ubv((const GLubyte *)&state->r_state.primary);
+			reg.current.r_state.primary = state->r_state.primary;
+		}
+		current->diffuse_state = s->diffuse_state;
+	}
+	if (s->diffuse_state && s->diffuse_ptr != current->diffuse_ptr) {
+		UNLOCK_ARRAYS
+		gl.glColorPointer(4, GL_UNSIGNED_BYTE, 0, s->diffuse_ptr);
+		current->diffuse_ptr = s->diffuse_ptr;
+	}
+	for (unsigned int unit = 0; unit < 4; unit++) {
+		if (s->texcoord_state[unit] != current->texcoord_state[unit]) {
+			UNLOCK_ARRAYS
+			set_client_unit(unit);
+			if (s->texcoord_state[unit])
+				gl.glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+			else
+				gl.glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+			current->texcoord_state[unit] = s->texcoord_state[unit];
+		}
+		if (s->texcoord_state[unit] && s->texcoord_ptr[unit] != current->texcoord_ptr[unit]) {
+			UNLOCK_ARRAYS
+			set_client_unit(unit);
+			gl.glTexCoordPointer(2, GL_FLOAT, 0, s->texcoord_ptr[unit]);
+			current->texcoord_ptr[unit] = s->texcoord_ptr[unit];
+		}
+	}
+}
+
+// Switches a capability when it differs from the current state.
+#define SET_ENABLED(field, cap) \
+	if (reg.current.r_state.field.enabled != state->r_state.field.enabled) { \
+		if (state->r_state.field.enabled) \
+			gl.glEnable(cap); \
+		else \
+			gl.glDisable(cap); \
+		reg.current.r_state.field.enabled = state->r_state.field.enabled; \
+	}
+
+void gl_device_t::update_lights(r_state_t *state)
+{
+	if (state->r_state.primary != reg.current.r_state.primary) {
+		gl.glColor4ubv((const GLubyte *)&state->r_state.primary);
+		reg.current.r_state.primary = state->r_state.primary;
+	}
+
+	if (state->r_state.depth.enabled != reg.current.r_state.depth.enabled) {
+		if (state->r_state.depth.enabled)
+			gl.glDepthMask(GL_TRUE);
+		else
+			gl.glDepthMask(GL_FALSE);
+		reg.current.r_state.depth.enabled = state->r_state.depth.enabled;
+	}
+	if (state->r_state.depth.range.min != reg.current.r_state.depth.range.min ||
+	    state->r_state.depth.range.max != reg.current.r_state.depth.range.max) {
+		gl.glDepthRange(state->r_state.depth.range.min, state->r_state.depth.range.max);
+		reg.current.r_state.depth.range.min = state->r_state.depth.range.min;
+		reg.current.r_state.depth.range.max = state->r_state.depth.range.max;
+	}
+	if (state->r_state.depth.func != reg.current.r_state.depth.func) {
+		gl.glDepthFunc(compare_funcs[state->r_state.depth.func - P_ALWAYS]);
+		reg.current.r_state.depth.func = state->r_state.depth.func;
+	}
+	if (state->r_state.depth.offset.enabled != reg.current.r_state.depth.offset.enabled) {
+		if (state->r_state.depth.offset.enabled)
+			gl.glEnable(GL_POLYGON_OFFSET_FILL_EXT);
+		else
+			gl.glDisable(GL_POLYGON_OFFSET_FILL_EXT);
+		reg.current.r_state.depth.offset.enabled = state->r_state.depth.offset.enabled;
+	}
+	if (state->r_state.depth.offset.enabled) {
+		if (state->r_state.depth.offset.amount != reg.current.r_state.depth.offset.amount) {
+			gl.glPolygonOffset(-1.0f, -(float)state->r_state.depth.offset.amount);
+			reg.current.r_state.depth.offset.amount = state->r_state.depth.offset.amount;
+		}
+	}
+
+	SET_ENABLED(alpha, GL_ALPHA_TEST)
+	if (state->r_state.alpha.enabled) {
+		if (state->r_state.alpha.func != reg.current.r_state.alpha.func ||
+		    state->r_state.alpha.ref != reg.current.r_state.alpha.ref) {
+			gl.glAlphaFunc(compare_funcs[state->r_state.alpha.func - P_ALWAYS], state->r_state.alpha.ref);
+			reg.current.r_state.alpha.func = state->r_state.alpha.func;
+			reg.current.r_state.alpha.ref = state->r_state.alpha.ref;
+		}
+	}
+
+	SET_ENABLED(blend, GL_BLEND)
+	if (state->r_state.blend.enabled) {
+		if (state->r_state.blend.src != reg.current.r_state.blend.src ||
+		    state->r_state.blend.dst != reg.current.r_state.blend.dst) {
+			gl.glBlendFunc(blend_modes[state->r_state.blend.src - P_ZERO], blend_modes[state->r_state.blend.dst - P_ZERO]);
+			reg.current.r_state.blend.src = state->r_state.blend.src;
+			reg.current.r_state.blend.dst = state->r_state.blend.dst;
+		}
+	}
+
+	SET_ENABLED(cull, GL_CULL_FACE)
+	if (state->r_state.cull.enabled) {
+		if (state->r_state.cull.mode != reg.current.r_state.cull.mode) {
+			gl.glCullFace(cull_modes[state->r_state.cull.mode - P_FRONT]);
+			reg.current.r_state.cull.mode = state->r_state.cull.mode;
+		}
+	}
+	if (state->r_state.polygon.mode != reg.current.r_state.polygon.mode) {
+		gl.glPolygonMode(GL_FRONT_AND_BACK, polygon_modes[state->r_state.polygon.mode - P_POINT]);
+		reg.current.r_state.polygon.mode = state->r_state.polygon.mode;
+	}
+
+	if (reg.current.r_state.fog.enabled == state->r_state.fog.enabled) {
+		if (!state->r_state.fog.enabled)
+			return;
+		goto fog_on;
+	}
+		if (state->r_state.fog.enabled) {
+fog_on:
+			if (!reg.current.r_state.fog.enabled)
+				gl.glEnable(GL_FOG);
+			if (state->r_state.fog.mode != reg.current.r_state.fog.mode) {
+				gl.glFogi(GL_FOG_MODE, fog_modes[state->r_state.fog.mode - FG_LINEAR]);
+				reg.current.r_state.fog.mode = state->r_state.fog.mode;
+			}
+			if (state->r_state.fog.color != reg.current.r_state.fog.color) {
+				float color[3];
+				color[0] = (state->r_state.fog.color & 0xff) * (1.0f / 255.0f);
+				color[1] = ((state->r_state.fog.color >> 8) & 0xff) * (1.0f / 255.0f);
+				color[2] = ((state->r_state.fog.color >> 16) & 0xff) * (1.0f / 255.0f);
+				gl.glFogfv(GL_FOG_COLOR, color);
+				reg.current.r_state.fog.color = state->r_state.fog.color;
+			}
+			switch (state->r_state.fog.mode) {
+			case FG_LINEAR:
+				if (state->r_state.fog.start != reg.current.r_state.fog.start) {
+					gl.glFogf(GL_FOG_START, state->r_state.fog.start);
+					reg.current.r_state.fog.start = state->r_state.fog.start;
+				}
+				if (state->r_state.fog.end != reg.current.r_state.fog.end) {
+					gl.glFogf(GL_FOG_END, state->r_state.fog.end);
+					reg.current.r_state.fog.end = state->r_state.fog.end;
+				}
+				break;
+			case FG_EXP:
+			case FG_EXP2:
+				if (state->r_state.fog.density != reg.current.r_state.fog.density) {
+					gl.glFogf(GL_FOG_DENSITY, state->r_state.fog.density);
+					reg.current.r_state.fog.density = state->r_state.fog.density;
+				}
+				break;
+			}
+		} else
+			gl.glDisable(GL_FOG);
+		reg.current.r_state.fog.enabled = state->r_state.fog.enabled;
 }
 
 void gl_device_t::update_state(r_state_t *state, unsigned int mask)

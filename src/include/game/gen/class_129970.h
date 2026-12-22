@@ -12,31 +12,30 @@ extern const char *classname_actor_explo;
 class class_129970 : public class_12c288 {	// size 0xf54
 public:
 	char unk_ef0[4];
-	snd_element_t *field_ef4;	// 0xef4
-	snd_element_t *field_ef8;	// 0xef8
-	snd_element_t *field_efc;	// 0xefc
-	float field_f00;	// 0xf00
-	float field_f04;	// 0xf04
-	float field_f08;	// 0xf08
-	free_light_e *field_f0c;	// 0xf0c
-	int field_f10;	// 0xf10
-	int field_f14;	// 0xf14
-	int field_f18;	// 0xf18
-	char unk_f1c[12];
-	int field_f28;	// 0xf28
-	int field_f2c;	// 0xf2c
-	int field_f30;	// 0xf30
-	int field_f34;	// 0xf34
-	float field_f38;	// 0xf38
+	snd_element_t *click_sound;	// 0xef4
+	snd_element_t *idle_sound;	// 0xef8
+	snd_element_t *attack_sound;	// 0xefc
+	float next_click_time;	// 0xf00
+	float idle_rate;	// 0xf04
+	float height_factor;	// 0xf08
+	free_light_e *flash_light;	// 0xf0c
+	float flash_time;	// 0xf10
+	float flash_duration;	// 0xf14
+	int flash_state;	// 0xf18, 1: due, 2: fading, 3 to 5: waiting
+	vec3_t flash_position;	// 0xf1c
+	vec3_t field_f28;	// 0xf28
+	float frame_time;	// 0xf34
+	float click_delay;	// 0xf38
 	int field_f3c;	// 0xf3c
-	particles_e *field_f40;	// 0xf40
-	int field_f44;	// 0xf44
-	lens_flare_e *field_f48;	// 0xf48
-	short field_f4c;	// 0xf4c
-	bool field_f4e;	// 0xf4e
+	particles_e *trail;	// 0xf40
+	int eye_part;	// 0xf44
+	lens_flare_e *flare;	// 0xf48
+	short eye_state;	// 0xf4c
+	bool has_flare;	// 0xf4e
 	bool field_f4f;	// 0xf4f
-	bool field_f50;	// 0xf50
-	bool field_f51;	// 0xf51
+	bool avoiding;	// 0xf50
+	bool noticed;	// 0xf51
+	static monst_anim_set_t anims;	// 0x17f664
 	class_129970();
 	virtual ~class_129970();
 	virtual const char *get_default_name();
@@ -56,12 +55,13 @@ public:
 	virtual void vf_152();
 	virtual void vf_154();
 	virtual void vf_192(bool a1, bool a2, int a3, int a4);
-	virtual const char *vf_204();
+	virtual const char *vf_204() { return "hovermech_anims"; }
 	virtual void vf_205();
-	virtual monst_anim_set_t *vf_206();
+	virtual monst_anim_set_t *vf_206() { return &anims; }
 	void sub_223c0();
-	void sub_226d0(int a1);
+	void sub_226d0(bool a1);
 	void sub_22850();
+	void sub_228e0();
 	void sub_22b80();
 };
 

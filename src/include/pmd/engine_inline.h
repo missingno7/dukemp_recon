@@ -86,7 +86,6 @@ inline void rpacket_t::dec_refs(void)
 		rend_free_packet(this);
 }
 
-inline c_item_t *rpacket_t::get_item(void) const { return item; }
 
 
 #endif

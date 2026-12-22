@@ -30,7 +30,7 @@ public:
 	float field_c30;	// 0xc30
 	bool field_c34;	// 0xc34
 	snd_element_t *field_c38;	// 0xc38
-	int field_c3c;	// 0xc3c
+	actor_proj_pbomb_e *field_c3c;	// 0xc3c: next group of bombs
 	int field_c40;	// 0xc40
 	actor_proj_pbomb_e();
 	virtual ~actor_proj_pbomb_e();
@@ -48,7 +48,6 @@ public:
 	virtual void vf_136();	// slot 136
 	void sub_4b220();
 	void sub_4b8c0();
-	void sub_8bb60(int a1);
 };
 
 #endif

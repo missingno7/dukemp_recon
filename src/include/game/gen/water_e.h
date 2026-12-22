@@ -21,7 +21,7 @@ public:
 	virtual void post_init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	virtual void vf_103(int a1, int a2);
+	virtual void vf_103(mesh_t *mesh, rpacket_t *packet);
 	static evalue_def_t evd_wave_amplitude, evd_wave_frequency, evd_wave_length, evd_outside_lit;
 	static evalue_def_t *last_evalue_def() { return &evd_outside_lit; }
 };

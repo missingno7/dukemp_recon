@@ -13,8 +13,8 @@ public:
 	bool start_active;	// 0xb14
 	int alpha_mask;	// 0xb18
 	pin_t active;	// 0xb1c
-	float field_b84;	// 0xb84
-	int field_b88;	// 0xb88
+	float alpha;	// 0xb84
+	int fading;	// 0xb88
 	fader_entity_e();
 	virtual ~fader_entity_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_outside_lit; }
@@ -24,8 +24,8 @@ public:
 	virtual void init();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_103(int a1, int a2);
-	virtual void vf_105(int a1, int a2, int a3);
+	virtual void vf_103(mesh_t *mesh, rpacket_t *packet);
+	virtual void vf_105(unsigned int index, mesh_t *mesh, c_item_t *shader_item);
 	static evalue_def_t evd_fade_time, evd_min_trans, evd_max_trans, evd_start_active, evd_alpha_mask, evd_outside_lit;
 	static evalue_def_t *last_evalue_def() { return &evd_outside_lit; }
 };

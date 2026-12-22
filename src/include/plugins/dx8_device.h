@@ -91,7 +91,7 @@ public:
 class dx8_renderer_t : public r_renderer_t {  // size 0xcb0
 public:
 	unsigned int adapter;          // 0xc9c
-	int unk_ca0[4];                // 0xca0
+	GUID identifier;               // 0xca0
 };
 
 class dx8_device_t : public r_device_t {  // size 0x4d58
@@ -165,6 +165,8 @@ public:
 	void free_cache(dx8_cache_t *cache);
 	bool check_format(UINT adapter, D3DFORMAT adapter_format, D3DFORMAT format);
 	void get_format_masks(D3DFORMAT format, unsigned int *r, unsigned int *g, unsigned int *b, unsigned int *a, int *bits);
+	D3DFORMAT choose_format(const hbmp_t *bmp, p_st quality);
+	void set_min_filter(int unit, p_st mode);
 	void set_mag_filter(int unit, p_st mode);
 	dx8_decl_t *alloc_decl(int key, const DWORD *decl);
 	void free_decl(dx8_decl_t *decl);

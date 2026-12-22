@@ -2,6 +2,8 @@
 #include "game/weapon_states.h"
 #include "game/gen/area_hide_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/api.h"
+#include "game/gen/actor_player_e.h"
 #include <stddef.h>
 
 const char *classname_area_hide = "area_hide";

@@ -63,7 +63,7 @@ public:
     int unk_a18;  // 0xa18
     int unk_a1c;  // 0xa1c
     int unk_a20;  // 0xa20
-    int unk_a24;  // 0xa24
+    c_item_t *unk_a24;  // 0xa24, data of the map model
     int unk_a28;  // 0xa28
     int unk_a2c;  // 0xa2c
     int unk_a30;  // 0xa30

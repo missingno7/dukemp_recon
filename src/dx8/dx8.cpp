@@ -2,6 +2,11 @@
 // Names of the virtual functions come from r_device_t and r_buffer_t (CodeView); private names and types are ours.
 #include "plugins/basedefs.h"
 #include "plugins/dx8_device.h"
+#include <malloc.h>
+#include "p3/p3_image.h"
+#include "p3/if_core.h"
+#include "p3/if_rend.h"
+#include <d3dx8.h>
 #include "plugins/cvar_def.h"
 
 bool dx8_set_gamma(cvar_t *cvar, const char *value);
@@ -40,6 +45,26 @@ static int blend_modes[] = {
 	D3DBLEND_INVDESTCOLOR,
 };
 
+// Indexed by p_st from P_ALWAYS; the last four stand in another order than there, a slip of the original.
+static int compare_funcs[] = {
+	D3DCMP_ALWAYS, D3DCMP_LESS, D3DCMP_LESSEQUAL, D3DCMP_EQUAL,
+	D3DCMP_NOTEQUAL, D3DCMP_GREATEREQUAL, D3DCMP_GREATER, D3DCMP_NEVER,
+};
+
+// Indexed by p_st from P_FRONT.
+static int cull_modes[] = {
+	D3DCULL_CW, D3DCULL_CCW,
+};
+
+// Indexed by p_st from P_POINT.
+static int fill_modes[] = {
+	D3DFILL_POINT, D3DFILL_WIREFRAME, D3DFILL_SOLID,
+};
+
+// Indexed by p_st from FG_LINEAR.
+static int fog_modes[] = {
+	D3DFOG_LINEAR, D3DFOG_EXP, D3DFOG_EXP2,
+};
 
 dx8_proc_t::dx8_proc_t(void *handle) : dlguard_proc_t(handle)
 {
@@ -135,6 +160,16 @@ void fill_vn(DWORD *dst, unsigned int count, const ireg_t *reg)
 	while (count--) {
 		COPY_VEC3(v)
 		COPY_VEC3(n)
+	}
+}
+
+void fill_vd(DWORD *dst, unsigned int count, const ireg_t *reg)
+{
+	const DWORD *v = (const DWORD *)reg->v_stream->src;
+	const DWORD *d = (const DWORD *)reg->d_stream->src;
+	while (count--) {
+		COPY_VEC3(v)
+		COPY_COLOR(d)
 	}
 }
 
@@ -249,6 +284,16 @@ void fill_vndt2(DWORD *dst, unsigned int count, const ireg_t *reg)
 		COPY_TC2(t0, t1)
 	}
 }
+
+typedef void (*fill_proc_t)(DWORD *dst, unsigned int count, const ireg_t *reg);
+
+// Indexed by: has normals, has colors, number of texture coordinate sets.
+static fill_proc_t fill_procs[2][2][3] = {
+	fill_v, fill_vt, fill_vt2,
+	fill_vd, fill_vdt, fill_vdt2,
+	fill_vn, fill_vnt, fill_vnt2,
+	fill_vnd, fill_vndt, fill_vndt2,
+};
 
 #define VBUFFER_SIZE 0x40000
 #define IBUFFER_SIZE 0x20000
@@ -519,6 +564,62 @@ bool dx8_device_t::init()
 	return true;
 }
 
+// Lists the adapters and their display modes.
+bool dx8_device_t::detect()
+{
+	d3d = Direct3DCreate8(220);  // D3D_SDK_VERSION of DirectX 8.1; 120 is that of 8.0
+	if (!d3d) {
+		d3d = Direct3DCreate8(120);
+		if (!d3d) {
+			error("<dx8> failed to create dx8");
+			return false;
+		}
+		warning("<dx8> fallbacking to DX8.0");
+	}
+	unsigned int adapter_count = d3d->GetAdapterCount();
+	for (unsigned int k = 0; k < adapter_count; k++) {
+		D3DCAPS8 caps;
+		if (FAILED(d3d->GetDeviceCaps(k, D3DDEVTYPE_HAL, &caps)))
+			continue;
+		dx8_renderer_t *renderer = (dx8_renderer_t *)renderer_alloc();
+		renderer_insert(renderer);
+		D3DADAPTER_IDENTIFIER8 identifier;
+		d3d->GetAdapterIdentifier(k, D3DENUM_NO_WHQL_LEVEL, &identifier);
+		renderer->can_render_windowed = (caps.Caps2 & D3DCAPS2_CANRENDERWINDOWED) != 0;
+		renderer->adapter = k;
+		v_strncpy0(renderer->name, identifier.Description, sizeof(renderer->name));
+		renderer->identifier = identifier.DeviceIdentifier;
+		int mode_count = d3d->GetAdapterModeCount(k);
+		for (int i = 0; i < mode_count; i++) {
+			D3DDISPLAYMODE mode;
+			d3d->EnumAdapterModes(k, i, &mode);
+			if (mode.Height < 384 || mode.Width < 512)
+				continue;
+			switch (mode.Format) {
+			case D3DFMT_X8R8G8B8:
+				renderer->add_mode(mode.Width, mode.Height, 32, 0, 0, 0, mode.RefreshRate, (void *)mode.Format);
+				message("<dx8> mode %dx%d / D3DFMT_X8R8G8B8 / %dHz", mode.Width, mode.Height, mode.RefreshRate);
+				break;
+			case D3DFMT_R8G8B8:
+				renderer->add_mode(mode.Width, mode.Height, 32, 0, 0, 0, mode.RefreshRate, (void *)mode.Format);
+				message("<dx8> mode %dx%d / D3DFMT_R8G8B8 / %dHz", mode.Width, mode.Height, mode.RefreshRate);
+				break;
+			case D3DFMT_X1R5G5B5:
+				renderer->add_mode(mode.Width, mode.Height, 16, 0, 0, 0, mode.RefreshRate, (void *)mode.Format);
+				message("<dx8> mode %dx%d / D3DFMT_X1R5G5B5 / %dHz", mode.Width, mode.Height, mode.RefreshRate);
+				break;
+			case D3DFMT_R5G6B5:
+				renderer->add_mode(mode.Width, mode.Height, 16, 0, 0, 0, mode.RefreshRate, (void *)mode.Format);
+				message("<dx8> mode %dx%d / D3DFMT_R5G6B5 / %dHz", mode.Width, mode.Height, mode.RefreshRate);
+				break;
+			}
+		}
+	}
+	d3d->Release();
+	d3d = 0;
+	return true;
+}
+
 void dx8_device_t::shutdown()
 {
 	r_device_t::shutdown();
@@ -551,6 +652,118 @@ bool dx8_device_t::renderer_init()
 void dx8_device_t::renderer_shutdown()
 {
 	r_device_t::renderer_shutdown();
+}
+
+// Opens the display mode chosen by mode_set. `keep_window': the window of the last mode stays.
+bool dx8_device_t::mode_init(bool windowed, bool keep_window)
+{
+	r_device_t::mode_init(windowed, keep_window);
+	dx8_renderer_t *renderer = (dx8_renderer_t *)current_renderer;
+	r_mode_t *mode = renderer->current_mode;
+	HWND window = ((HWND (*)())core_create_context_gwindow)();
+	current_renderer->is_windowed = windowed;
+	message("<dx8> mode_init");
+	if (!keep_window) {
+		hw_context_t new_context = *hw_get_context();
+		new_context.window = window;
+		state = HS_stopped;
+		hw_set_new_context(&new_context);
+		state = HS_running;
+	}
+	d3d = Direct3DCreate8(220);
+	if (!d3d) {
+		d3d = Direct3DCreate8(120);
+		if (!d3d) {
+			error("<dx8> failed to create dx8");
+			return false;
+		}
+		warning("<dx8> fallbacking to DX80");
+	}
+	D3DCAPS8 caps;
+	d3d->GetDeviceCaps(renderer->adapter, D3DDEVTYPE_HAL, &caps);
+	D3DPRESENT_PARAMETERS pp;
+	memset(&pp, 0, sizeof(pp));
+	pp.EnableAutoDepthStencil = TRUE;
+	pp.Windowed = windowed;
+	pp.AutoDepthStencilFormat = mode->depth_bits == 32 ? D3DFMT_D32 : D3DFMT_D16;
+	if (windowed) {
+		D3DDISPLAYMODE display;
+		d3d->GetAdapterDisplayMode(renderer->adapter, &display);
+		pp.BackBufferFormat = display.Format;
+		pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
+	} else {
+		int refresh = v_atoi(dx8_displayrefresh.get_value());
+		if (refresh < 0)
+			refresh = mode->refresh;
+		pp.BackBufferWidth = mode->x_res;
+		pp.BackBufferHeight = mode->y_res;
+		pp.BackBufferFormat = (D3DFORMAT)(int)mode->user;
+		pp.SwapEffect = D3DSWAPEFFECT_FLIP;
+		pp.FullScreen_RefreshRateInHz = refresh;
+		pp.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_DEFAULT;
+		pp.hDeviceWindow = hw_get_context()->window;
+		pp.MultiSampleType = D3DMULTISAMPLE_NONE;
+	}
+	current_renderer->is_windowed = windowed;
+	if (!(caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)) {
+		((char *)dx8_tnl.def_value)[0] = '0';
+		dx8_tnl.read_only = true;
+	}
+	DWORD behavior = dx8_tnl.get_value()[0] == '0' ? D3DCREATE_SOFTWARE_VERTEXPROCESSING : D3DCREATE_MIXED_VERTEXPROCESSING;
+	if (caps.RasterCaps & D3DPRASTERCAPS_MIPMAPLODBIAS) {
+		message("<dx8> taking advantage of MIPMAPLODBIAS");
+		dx8_lod_bias.read_only = false;
+	} else {
+		dx8_lod_bias.read_only = true;
+		((char *)dx8_lod_bias.def_value)[0] = '0';
+	}
+	if (caps.RasterCaps & D3DPRASTERCAPS_FOGTABLE) {
+		message("<dx8> taking advantage of FOGTABLE");
+		dx8_pfog.read_only = false;
+	} else {
+		dx8_pfog.read_only = true;
+		((char *)dx8_pfog.def_value)[0] = '0';
+		if (caps.RasterCaps & D3DPRASTERCAPS_FOGRANGE) {
+			message("<dx8> taking advantage of FOGRANGE");
+			dx8_rfog.read_only = false;
+		} else {
+			dx8_rfog.read_only = true;
+			((char *)dx8_rfog.def_value)[0] = '0';
+		}
+	}
+	if (caps.TextureCaps & D3DPTEXTURECAPS_SQUAREONLY) {
+		message("<dx8> enforcing square textures for this device");
+		((char *)dx8_tex_square.def_value)[0] = '1';
+		dx8_tex_square.read_only = true;
+	} else
+		dx8_tex_square.read_only = false;
+	message("<rnd> dx8_max_streams: %d", caps.MaxStreams);
+	HRESULT hr = d3d->CreateDevice(renderer->adapter, D3DDEVTYPE_HAL, hw_get_context()->window, behavior, &pp, &d3d_device);
+	if (FAILED(hr)) {
+		error("<dx8> failed to create dx8 device (hr=0x%x)", hr);
+		return false;
+	}
+	rend_set_window_pos(0, 0, mode->x_res, mode->y_res);
+	renderer->max_texture_size = v_min(caps.MaxTextureWidth, caps.MaxTextureHeight);
+	message("<rnd> dx8_max_texture_size: %d", renderer->max_texture_size);
+	tmu_count = caps.MaxSimultaneousTextures;
+	message("<rnd> tmu_count: %d", tmu_count);
+	if ((caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA) && !windowed)
+		dx8_gamma.read_only = false;
+	else
+		dx8_gamma.read_only = true;
+	dx8_gamma.user = d3d_device;
+	dx8_wireframe.user = this;
+	D3DADAPTER_IDENTIFIER8 identifier;
+	d3d->GetAdapterIdentifier(renderer->adapter, D3DENUM_NO_WHQL_LEVEL, &identifier);
+	v_strncpy0(dx8_hw.def_text, identifier.Description, sizeof(dx8_hw.def_text));
+	v_snprintf0(dx8_version.def_text, sizeof(dx8_version.def_text), "%d.%d.%d.%d", HIWORD(identifier.DriverVersion.HighPart), LOWORD(identifier.DriverVersion.HighPart),
+		HIWORD(identifier.DriverVersion.LowPart), LOWORD(identifier.DriverVersion.LowPart));
+	dx8_version.read_only = true;
+	dx8_hw.read_only = true;
+	start_mode();
+	swap_buffers();
+	return true;
 }
 
 void dx8_device_t::mode_shutdown()
@@ -875,6 +1088,141 @@ void dx8_device_t::get_format_masks(D3DFORMAT format, unsigned int *r, unsigned 
 	}
 }
 
+void dx8_device_t::hw_load(c_item_t *item)
+{
+	r_state_t::t_state_s *t = &reg.current.t_state[reg.current.s_state.unit];
+	IDirect3DTexture8 *texture = (IDirect3DTexture8 *)item->hw_data;
+	int bits;
+	unsigned int r, g, b, a;
+	void *surface;
+	D3DLOCKED_RECT locked;
+	D3DSURFACE_DESC desc;
+	hbmp_t temp;
+	RECT rect;
+	if (texture) {
+		// only the changed part is loaded again
+		if (!item->im_data)
+			ci_get_mem_nofail(item);
+		hbmp_t *bmp = (hbmp_t *)(item->im_data ? item->im_data : ci_get_mem_nofail(item));
+		texture->GetLevelDesc(0, &desc);
+		int x_scale = desc.Width / bmp->x_size;
+		int y_scale = desc.Height / bmp->y_size;
+		int width, height;
+		RECT *locked_part;
+		int size = 0;
+		if (bmp->change.r > bmp->change.l && bmp->change.b > bmp->change.t)
+			size = (bmp->change.r - bmp->change.l) * (bmp->change.b - bmp->change.t) * 4;
+		if (size) {
+			width = (bmp->change.r - bmp->change.l) * x_scale;
+			height = (bmp->change.b - bmp->change.t) * y_scale;
+			surface = _alloca(width * height * 4);
+			hbmp_build_change((unsigned char *)surface, bmp, x_scale, y_scale);
+			locked_part = &rect;
+			rect.left = bmp->change.l * x_scale;
+			rect.right = bmp->change.r * x_scale;
+			rect.top = bmp->change.t * y_scale;
+			rect.bottom = bmp->change.b * y_scale;
+		} else {
+			locked_part = 0;
+			if (x_scale == 1 && y_scale == 1) {
+				width = bmp->x_size;
+				height = bmp->y_size;
+				surface = bmp->surface;
+			} else {
+				width = bmp->x_size * x_scale;
+				height = bmp->y_size * y_scale;
+				surface = _alloca(bmp->x_size * bmp->y_size * x_scale * y_scale * 4);
+				bmp->change.l = bmp->change.t = 0;
+				bmp->change.r = bmp->x_size;
+				bmp->change.b = bmp->y_size;
+				hbmp_build_change((unsigned char *)surface, bmp, x_scale, y_scale);
+			}
+		}
+		get_format_masks(desc.Format, &r, &g, &b, &a, &bits);
+		texture->LockRect(0, &locked, locked_part, D3DLOCK_NOSYSLOCK);
+		hbmp_fill(locked.pBits, surface, bmp->type, width, height, locked.Pitch, r, g, b, a, bits);
+		texture->UnlockRect(0);
+		bmp->flags &= ~0x1000;
+		item->flags |= CIF_HW_VALID;
+	} else {
+		void *temp_surface = 0;
+		hbmp_t *bmp = (hbmp_t *)(item->im_data ? item->im_data : ci_get_mem_nofail(item));
+		hbmp_t *image;
+		if (hbmp_build_compatible(&temp, bmp, dx8_tex_square.get_value()[0] != '0')) {
+			image = &temp;
+			surface = mem_sys_alloc(hbmp_mem_size(temp.x_size, temp.y_size, temp.mip_count, temp.type));
+			temp_surface = surface;
+			build_surface(surface, &temp, bmp);
+		} else {
+			image = bmp;
+			surface = bmp->surface;
+		}
+		int width = image->x_size;
+		int height = image->y_size;
+		int mip_count = image->mip_count;
+		int detail = v_atoi(dx8_tex_detail.get_value());
+		int max_levels = bit_size(current_renderer->max_texture_size) + 1;
+		int levels = bit_size(v_max(width, height)) + 1;
+		int skip = levels > max_levels ? levels - max_levels : 0;
+		int first, count;
+		if (t->obj.flags & 0x20) {
+			first = skip;
+			count = 1;
+		} else {
+			first = v_min(detail, levels - 1);
+			first = v_max(first, skip);
+			count = levels - first;
+		}
+		D3DFORMAT format = choose_format(image, t->obj.quality);
+		get_format_masks(format, &r, &g, &b, &a, &bits);
+		UINT level_count = count <= 1;
+		width >>= first;
+		if (!width)
+			width = 1;
+		height >>= first;
+		if (!height)
+			height = 1;
+		HRESULT hr = d3d_device->CreateTexture(width, height, level_count, 0, format, D3DPOOL_MANAGED, &texture);
+		if (FAILED(hr)) {
+			if (hr == D3DERR_OUTOFVIDEOMEMORY)
+				error("<dx8> failed to create texture surface [out of video memory]");
+			else if (hr == E_OUTOFMEMORY)
+				error("<dx8> failed to create texture surface [out of system memory]");
+			else
+				error("<dx8> failed to create texture surface [invalid call]");
+			error("<dx8> w: %d  h: %d  mips: %d  format: %d", width, height, count, format);
+			goto done;
+		}
+		int made = texture->GetLevelCount();
+		mip_set_ptr(image, surface);
+		for (int k = -first; k < made; k++) {
+			if (k >= 0) {
+				if (FAILED(texture->LockRect(k, &locked, 0, D3DLOCK_NOSYSLOCK)))
+					error("<dx8> tsurface lock failed");
+				hbmp_fill(locked.pBits, mip_surface, image->type, mip_width, mip_height, locked.Pitch, r, g, b, a, bits);
+				if (FAILED(texture->UnlockRect(k)))
+					error("<dx8> tsurface unlock failed");
+			}
+			if (k + 1 < made) {
+				if (mip_count == 1)
+					mip_gen_next();
+				else
+					mip_skip_next();
+			}
+		}
+		mip_destroy();
+		if (temp_surface)
+			mem_sys_free(temp_surface);
+		item->hw_data = texture;
+		item->flags |= CIF_HW_VALID;
+		ci_hwlru_add(item);
+		process_get("__rend_proc")->lock();
+	}
+done:
+	if (item->im_data)
+		item->im_data = 0;
+}
+
 void dx8_device_t::hw_free(c_item_t *item)
 {
 	IDirect3DBaseTexture8 *texture = (IDirect3DBaseTexture8 *)item->hw_data;
@@ -906,6 +1254,97 @@ void dx8_device_t::hw_shd_free(c_item_t *item)
 	r_device_t::hw_shd_free(item);
 }
 
+void dx8_device_t::hw_flush()
+{
+	unsigned int v_count = reg.vpacket->driver->v_count(reg.vpacket);
+	unsigned int i_count = reg.ipacket ? (reg.proto->count ? reg.proto->count : reg.ipacket->driver->i_count(reg.ipacket)) : 0;
+	switch (reg.proto->type) {
+	case G_TRIANGLE_FAN:
+		if (i_count) {
+			stats.tc += i_count - 1;
+			if (FAILED(d3d_device->DrawIndexedPrimitive(D3DPT_TRIANGLEFAN, 0, v_count, cur_indices->base, i_count - 2)))
+				error("<dx8> DrawIndexedPrimitive (fan) failed");
+		} else {
+			stats.tc += v_count - 1;
+			if (FAILED(d3d_device->DrawPrimitive(D3DPT_TRIANGLEFAN, cur_vertices->base, v_count - 2)))
+				error("<dx8> DrawPrimitive (fan) failed");
+		}
+		break;
+	case G_TRIANGLE_STRIP:
+		if (i_count) {
+			stats.tc += i_count - 1;
+			if (FAILED(d3d_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, v_count, cur_indices->base, i_count - 2)))
+				error("<dx8> DrawIndexedPrimitive (strip) failed");
+		} else {
+			stats.tc += v_count - 1;
+			if (FAILED(d3d_device->DrawPrimitive(D3DPT_TRIANGLESTRIP, cur_vertices->base, v_count - 2)))
+				error("<dx8> DrawPrimitive (strip) failed");
+		}
+		break;
+	case G_TRIANGLE_LIST:
+		if (i_count) {
+			stats.tc += i_count / 3;
+			if (FAILED(d3d_device->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, v_count, cur_indices->base, i_count / 3)))
+				error("<dx8> DrawIndexedPrimitive (list) failed");
+		} else {
+			stats.tc += v_count / 3;
+			if (FAILED(d3d_device->DrawPrimitive(D3DPT_TRIANGLELIST, cur_vertices->base, v_count / 3)))
+				error("<dx8> DrawPrimitive (list) failed");
+		}
+		break;
+	}
+}
+
+void dx8_device_t::set_min_filter(int unit, p_st mode)
+{
+	r_state_t::t_state_s *t = &reg.current.t_state[unit];
+	D3DTEXTUREFILTERTYPE min, mip;
+retry:
+	switch (mode) {
+	case FLT_DEFAULT:
+		mode = (p_st)(v_atoi(dx8_tex_filter.get_value()) + FLT_NEAREST);
+		if (mode < FLT_NEAREST || mode > FLT_LINEAR_MIPMAP_LINEAR)
+			mode = FLT_LINEAR_MIPMAP_NEAREST;
+		goto retry;
+	case FLT_NEAREST:
+		min = D3DTEXF_POINT;
+		mip = D3DTEXF_NONE;
+		break;
+	case FLT_LINEAR:
+		min = D3DTEXF_LINEAR;
+		mip = D3DTEXF_NONE;
+		break;
+	case FLT_NEAREST_MIPMAP_NEAREST:
+		mode = FLT_NEAREST;
+		min = D3DTEXF_POINT;
+		mip = D3DTEXF_POINT;
+		break;
+	case FLT_LINEAR_MIPMAP_NEAREST:
+		mode = FLT_LINEAR;
+		min = D3DTEXF_LINEAR;
+		mip = D3DTEXF_POINT;
+		break;
+	case FLT_NEAREST_MIPMAP_LINEAR:
+		mode = FLT_NEAREST;
+		min = D3DTEXF_POINT;
+		mip = D3DTEXF_LINEAR;
+		break;
+	case FLT_LINEAR_MIPMAP_LINEAR:
+		mode = FLT_LINEAR;
+		min = D3DTEXF_LINEAR;
+		mip = D3DTEXF_LINEAR;
+		break;
+	}
+	if (t->obj.filter.min != mode) {
+		d3d_device->SetTextureStageState(unit, D3DTSS_MINFILTER, min);
+		t->obj.filter.min = mode;
+	}
+	if (t->obj.filter.mip != mip) {
+		d3d_device->SetTextureStageState(unit, D3DTSS_MIPFILTER, mip);
+		t->obj.filter.mip = (p_st)mip;
+	}
+}
+
 void dx8_device_t::set_mag_filter(int unit, p_st mode)
 {
 	r_state_t::t_state_s *t_state = &reg.current.t_state[unit];
@@ -924,6 +1363,24 @@ void dx8_device_t::set_mag_filter(int unit, p_st mode)
 		d3d_device->SetTextureStageState(unit, D3DTSS_MAGFILTER, filter);
 		t_state->obj.filter.mag = mode;
 	}
+}
+
+void dx8_device_t::get_image(void *image, rect_t *rect)
+{
+	IDirect3DSurface8 *back, *copy;
+	D3DSURFACE_DESC desc;
+	D3DLOCKED_RECT locked;
+	unsigned int r, g, b, a;
+	int bits;
+	d3d_device->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &back);
+	back->GetDesc(&desc);
+	d3d_device->CreateImageSurface(desc.Width, desc.Height, desc.Format, &copy);
+	d3d_device->CopyRects(back, 0, 0, copy, 0);
+	back->Release();
+	copy->LockRect(&locked, 0, D3DLOCK_READONLY | D3DLOCK_NOSYSLOCK);
+	get_format_masks(desc.Format, &r, &g, &b, &a, &bits);
+	hbmp_copy(image, locked.pBits, desc.Width, desc.Height, desc.Width * 3, locked.Pitch, 0xff, 0xff00, 0xff0000, 0xff000000, r, g, b, a, 3, bits >> 3);
+	copy->Release();
 }
 
 void dx8_device_t::hw_pass_context(unsigned int stream)
@@ -990,6 +1447,123 @@ void dx8_device_t::recache_i()
 		indices = 0;
 }
 
+// Declaration type for a stream element of n floats.
+static DWORD decl_types[5] = { 0, D3DVSDT_FLOAT1, D3DVSDT_FLOAT2, D3DVSDT_FLOAT3, D3DVSDT_FLOAT4 };
+
+#define HW_STREAM(stream) ((stream) && (stream)->hw)
+
+void dx8_device_t::recache_v(unsigned int pass)
+{
+	static int stream_order[5] = { 1, 2, 3, 4, 5 };
+	cspass_t *cpass = &reg.cshader->pass[pass];
+	reg.d_stream = reg.v_stream = reg.n_stream = reg.c_stream[0] = reg.c_stream[1] = 0;
+	bool dynamic = false;
+	int key = 0;
+	unsigned int k;
+	for (k = 0; k < 5; k++) {
+		int sid = stream_order[k];
+		cspass_t::s_t *s = &cpass->s[sid];
+		if (s->size) {
+			if (sid >= 4 && sid <= 7)
+				reg.layer = sid - 4;
+			dynamic |= gprocess(s) | s->modify;
+			key |= s->sid << (k * 4);
+		}
+	}
+	if (dynamic)
+		key = -1;
+	dx8_cache_t *cache;
+	if (reg.vpacket->cache)
+		cache = (dx8_cache_t *)reg.vpacket->cache;
+	else {
+		reg.vpacket->cache = alloc_cache();
+		cache = (dx8_cache_t *)reg.vpacket->cache;
+	}
+	dx8_range_t *range = 0;
+	if (!dynamic) {
+		for (vptrlist_t::node_t *node = cache->vertices.get_first(); node; node = cache->vertices.get_next(node)) {
+			range = (dx8_range_t *)node->ptr;
+			if (range->unk_10 == key)
+				break;
+			range = 0;
+		}
+	}
+	if (range && range->buffer)
+		stats.mcs++;
+	else {
+		int tc_count = 0;
+		int has_color = 0;
+		int has_normal = 0;
+		if (range) {
+			if (range->buffer)
+				range->buffer->remove(range);
+		} else {
+			range = alloc_range();
+			if (!dynamic)
+				cache->vertices.append(range);
+		}
+		range->dynamic = dynamic;
+		range->unk_10 = key;
+		unsigned int stride = 0;
+		stride += HW_STREAM(reg.v_stream) ? reg.v_stream->dsize : 0;
+		stride += HW_STREAM(reg.n_stream) ? (has_normal = 1, reg.n_stream->dsize) : 0;
+		stride += HW_STREAM(reg.d_stream) ? (has_color = 1, reg.d_stream->dsize) : 0;
+		for (k = 0; k < cpass->layer_count; k++)
+			stride += HW_STREAM(reg.c_stream[k]) && !reg.c_stream[k]->gen ? (tc_count++, reg.c_stream[k]->dsize) : 0;
+		unsigned int count = reg.vpacket->driver->v_count(reg.vpacket);
+		r_buffer_t *buffer = bm_get_free_vb(stride, count, dynamic);
+		void *dst = buffer->lock(stride, count);
+		buffer->hook(range);
+		range->base = buffer->doffset;
+		range->stride = stride;
+		fill_procs[has_normal][has_color][tc_count]((DWORD *)dst, count, &reg);
+		buffer->unlock();
+	}
+	vertices[pass] = range;
+	range->buffer->fix(1);
+	if (!reg.cshader->pass[pass].context) {
+		DWORD decl[64];
+		DWORD *d = decl;
+		int decl_key = 0;
+		*d++ = D3DVSD_STREAM(0);
+		if (HW_STREAM(reg.v_stream)) {
+			*d++ = D3DVSD_REG(D3DVSDE_POSITION, decl_types[reg.v_stream->dsize / 4]);
+			decl_key |= 1;
+		}
+		if (HW_STREAM(reg.n_stream)) {
+			*d++ = D3DVSD_REG(D3DVSDE_NORMAL, decl_types[reg.n_stream->dsize / 4]);
+			decl_key |= 2;
+		}
+		if (HW_STREAM(reg.d_stream)) {
+			*d++ = D3DVSD_REG(D3DVSDE_DIFFUSE, D3DVSDT_D3DCOLOR);
+			decl_key |= 0x40;
+		}
+		for (k = 0; k < reg.cshader->pass[pass].layer_count; k++) {
+			if (HW_STREAM(reg.c_stream[k])) {
+				*d++ = D3DVSD_REG(D3DVSDE_TEXCOORD0 + k, decl_types[reg.c_stream[k]->dsize / 4]);
+				decl_key |= (1 << k) << 2;
+			}
+		}
+		*d = D3DVSD_END();
+		reg.cshader->pass[pass].context = alloc_decl(decl_key, decl);
+	}
+	decls[pass] = (dx8_decl_t *)reg.cshader->pass[pass].context;
+	r_state_t *state = &reg.state[pass];
+	for (unsigned int layer = 0; layer < reg.layer_count; layer++) {
+		r_stream_t *stream = reg.c_stream[layer];
+		if (stream && !stream->matrix.identity) {
+			state->t_state[layer].matrix.m = stream->matrix.m;
+			state->t_state[layer].matrix.identity = false;
+		}
+	}
+	if (reg.d_stream && !reg.d_stream->gen) {
+		if (reg.d_stream->count == 1)
+			state->r_state.primary = *(unsigned long *)reg.d_stream->src;
+		else
+			state->s_state.diffuse_state = true;
+	}
+}
+
 dx8_decl_t *dx8_device_t::alloc_decl(int key, const DWORD *declaration)
 {
 	vdatalist_t::node_t *node;
@@ -1025,6 +1599,137 @@ void dx8_device_t::update_s_state(r_state_t *state)
 {
 	if (reg.current.s_state.diffuse_state != state->s_state.diffuse_state)
 		reg.current.s_state.diffuse_state = state->s_state.diffuse_state;
+}
+
+// Exchanges red and blue.
+#define SWAP_COLOR(color) ((((color) >> 16) & 0xff) | (((color) & 0xff) << 16) | ((color) & 0xff00ff00))
+#define SWAP_COLOR_RGB(color) ((((color) >> 16) & 0xff) | (((color) & 0xff) << 16) | ((color) & 0xff00))
+
+void dx8_device_t::update_lights(r_state_t *state)
+{
+	if (reg.current.r_state.primary != state->r_state.primary) {
+		d3d_device->SetRenderState(D3DRS_TEXTUREFACTOR, SWAP_COLOR(state->r_state.primary));
+		reg.current.r_state.primary = state->r_state.primary;
+	}
+	if (state->r_state.depth.enabled != reg.current.r_state.depth.enabled) {
+		if (state->r_state.depth.enabled)
+			d3d_device->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+		else
+			d3d_device->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+		reg.current.r_state.depth.enabled = state->r_state.depth.enabled;
+	}
+	if (state->r_state.depth.func != reg.current.r_state.depth.func) {
+		d3d_device->SetRenderState(D3DRS_ZFUNC, compare_funcs[state->r_state.depth.func - P_ALWAYS]);
+		reg.current.r_state.depth.func = state->r_state.depth.func;
+	}
+	if (state->r_state.depth.offset.enabled != reg.current.r_state.depth.offset.enabled) {
+		if (!state->r_state.depth.offset.enabled && reg.current.r_state.depth.offset.amount) {
+			d3d_device->SetRenderState(D3DRS_ZBIAS, 0);
+			reg.current.r_state.depth.offset.amount = 0;
+		}
+		reg.current.r_state.depth.offset.enabled = state->r_state.depth.offset.enabled;
+	}
+	if (state->r_state.depth.offset.enabled) {
+		if (state->r_state.depth.offset.amount != reg.current.r_state.depth.offset.amount) {
+			d3d_device->SetRenderState(D3DRS_ZBIAS, state->r_state.depth.offset.amount);
+			reg.current.r_state.depth.offset.amount = state->r_state.depth.offset.amount;
+		}
+	}
+	if (reg.current.r_state.alpha.enabled != state->r_state.alpha.enabled) {
+		if (state->r_state.alpha.enabled)
+			d3d_device->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
+		else
+			d3d_device->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+		reg.current.r_state.alpha.enabled = state->r_state.alpha.enabled;
+	}
+	if (state->r_state.alpha.enabled) {
+		if (state->r_state.alpha.func != reg.current.r_state.alpha.func) {
+			d3d_device->SetRenderState(D3DRS_ALPHAFUNC, compare_funcs[state->r_state.alpha.func - P_ALWAYS]);
+			reg.current.r_state.alpha.func = state->r_state.alpha.func;
+		}
+		if (state->r_state.alpha.ref != reg.current.r_state.alpha.ref) {
+			d3d_device->SetRenderState(D3DRS_ALPHAREF, (DWORD)(state->r_state.alpha.ref * 255.0f));
+			reg.current.r_state.alpha.ref = state->r_state.alpha.ref;
+		}
+	}
+	if (reg.current.r_state.blend.enabled != state->r_state.blend.enabled) {
+		if (state->r_state.blend.enabled)
+			d3d_device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+		else
+			d3d_device->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+		reg.current.r_state.blend.enabled = state->r_state.blend.enabled;
+	}
+	if (state->r_state.blend.enabled) {
+		if (state->r_state.blend.src != reg.current.r_state.blend.src) {
+			d3d_device->SetRenderState(D3DRS_SRCBLEND, blend_modes[state->r_state.blend.src - P_ZERO]);
+			reg.current.r_state.blend.src = state->r_state.blend.src;
+		}
+		if (state->r_state.blend.dst != reg.current.r_state.blend.dst) {
+			d3d_device->SetRenderState(D3DRS_DESTBLEND, blend_modes[state->r_state.blend.dst - P_ZERO]);
+			reg.current.r_state.blend.dst = state->r_state.blend.dst;
+		}
+	}
+	if (reg.current.r_state.cull.enabled != state->r_state.cull.enabled) {
+		if (!state->r_state.cull.enabled && reg.current.r_state.cull.mode) {
+			d3d_device->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+			reg.current.r_state.cull.mode = P_DEFAULT;
+		}
+		reg.current.r_state.cull.enabled = state->r_state.cull.enabled;
+	}
+	if (state->r_state.cull.enabled) {
+		if (state->r_state.cull.mode != reg.current.r_state.cull.mode) {
+			d3d_device->SetRenderState(D3DRS_CULLMODE, cull_modes[state->r_state.cull.mode - P_FRONT]);
+			reg.current.r_state.cull.mode = state->r_state.cull.mode;
+		}
+	}
+	if (state->r_state.polygon.mode != reg.current.r_state.polygon.mode) {
+		d3d_device->SetRenderState(D3DRS_FILLMODE, fill_modes[state->r_state.polygon.mode - P_POINT]);
+		reg.current.r_state.polygon.mode = state->r_state.polygon.mode;
+	}
+	if (reg.current.r_state.fog.enabled == state->r_state.fog.enabled) {
+		if (!state->r_state.fog.enabled)
+			return;
+		goto fog_on;
+	}
+	if (state->r_state.fog.enabled) {
+fog_on:
+		if (!reg.current.r_state.fog.enabled)
+			d3d_device->SetRenderState(D3DRS_FOGENABLE, TRUE);
+		if (state->r_state.fog.mode != reg.current.r_state.fog.mode) {
+			if (dx8_pfog.get_value()[0] != '0')
+				d3d_device->SetRenderState(D3DRS_FOGTABLEMODE, fog_modes[state->r_state.fog.mode - FG_LINEAR]);
+			else
+				d3d_device->SetRenderState(D3DRS_FOGVERTEXMODE, fog_modes[state->r_state.fog.mode - FG_LINEAR]);
+			if (dx8_rfog.get_value()[0] != '0')
+				d3d_device->SetRenderState(D3DRS_RANGEFOGENABLE, TRUE);
+			reg.current.r_state.fog.mode = state->r_state.fog.mode;
+		}
+		if (state->r_state.fog.color != reg.current.r_state.fog.color) {
+			d3d_device->SetRenderState(D3DRS_FOGCOLOR, SWAP_COLOR_RGB(state->r_state.fog.color));
+			reg.current.r_state.fog.color = state->r_state.fog.color;
+		}
+		switch (state->r_state.fog.mode) {
+		case FG_LINEAR:
+			if (state->r_state.fog.start != reg.current.r_state.fog.start) {
+				d3d_device->SetRenderState(D3DRS_FOGSTART, *(DWORD *)&state->r_state.fog.start);
+				reg.current.r_state.fog.start = state->r_state.fog.start;
+			}
+			if (state->r_state.fog.end != reg.current.r_state.fog.end) {
+				d3d_device->SetRenderState(D3DRS_FOGEND, *(DWORD *)&state->r_state.fog.end);
+				reg.current.r_state.fog.end = state->r_state.fog.end;
+			}
+			break;
+		case FG_EXP:
+		case FG_EXP2:
+			if (state->r_state.fog.density != reg.current.r_state.fog.density) {
+				d3d_device->SetRenderState(D3DRS_FOGDENSITY, *(DWORD *)&state->r_state.fog.density);
+				reg.current.r_state.fog.density = state->r_state.fog.density;
+			}
+			break;
+		}
+	} else
+		d3d_device->SetRenderState(D3DRS_FOGENABLE, FALSE);
+	reg.current.r_state.fog.enabled = state->r_state.fog.enabled;
 }
 
 void dx8_device_t::update_state(r_state_t *state, unsigned int mask)

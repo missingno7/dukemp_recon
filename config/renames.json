@@ -35,5 +35,10 @@
 {"at": "gl:0x5140", "old": "?get_value@cvar_def_t@@QAEPBDXZ", "new": "?get_value@cvar_t@@QAEPBDXZ", "why": "cvar_def_t is cvar_t of the engine: gl.dll calls the exports cvar_t::ptr and cvar_t::set on the same objects"},
 {"at": "duke_base:0xc6a60", "old": "?sub_c6a60@particle_system_t@@QAEXXZ", "new": "?move_particles@particle_system_t@@QAEXXZ", "why": "the class is identified; descriptive name instead of the address, both ours"},
 {"at": "duke_base:0xc76a0", "old": "?sub_c76a0@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z", "new": "?copy_mesh@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z", "why": "the class is identified; descriptive name instead of the address, both ours"},
-{"at": "duke_base:0x7acb0", "old": "?sub_7acb0@actor_player_e@@QAEXMMMH@Z", "new": "?sub_7acb0@actor_player_e@@QAEXVvec3_t@@H@Z", "why": "the caller 0x1c7c0 builds a vector in the argument area (sub esp, 12; mov eax, esp)"}
+{"at": "duke_base:0x7acb0", "old": "?sub_7acb0@actor_player_e@@QAEXMMMH@Z", "new": "?sub_7acb0@actor_player_e@@QAEXVvec3_t@@H@Z", "why": "the caller 0x1c7c0 builds a vector in the argument area (sub esp, 12; mov eax, esp)"},
+{"at": "duke_base:0xcba60", "old": "?draw@fire_effect_t@@QAEXABVvec3_t@@_N@Z", "new": "?draw@fire_effect_t@@QAEXABVvec3_t@@M@Z", "why": "the class is identified; descriptive name instead of the address, both ours"},
+{"at": "duke_base:0xcc000", "old": "?draw@glow_effect_t@@QAEXABVvec3_t@@_N@Z", "new": "?draw@glow_effect_t@@QAEXABVvec3_t@@M@Z", "why": "the class is identified; descriptive name instead of the address, both ours"},
+{"at": "duke_base:0x5fea0", "old": "?vf_129@activated_item_e@@UAEXH@Z", "new": "?vf_129@activated_item_e@@UAEXPAVentity_t@@@Z", "why": "key_hole_e::vf_129 0x6e900 reads type and type_user of the argument and passes it on"},
+{"at": "duke_base:0xee2f0", "old": "?vf_103@map_e@@UAEXHH@Z", "new": "?vf_103@map_e@@UAEXPAVmesh_t@@PAVrpacket_t@@@Z", "why": "types of the parameters from the call at 0xee49b in 0xee300"},
+{"at": "duke_base:0xbc2a0", "old": "?vf_105@fader_entity_e@@UAEXHPAUmap_surface_t@@PAVc_item_t@@@Z", "new": "?vf_105@fader_entity_e@@UAEXIPAVmesh_t@@PAVc_item_t@@@Z", "why": "map_surface_t is the mesh_t of map_resources.h, whose layout the loader 0xec950 and map_e prove; both names ours"}
 ]

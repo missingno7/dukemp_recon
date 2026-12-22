@@ -2,6 +2,9 @@
 #include "game/weapon_states.h"
 #include "game/gen/game_track_auto_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/api.h"
+#include "game/gen/actor_player_e.h"
+#include <string.h>
 #include <stddef.h>
 
 const char *classname_game_track_auto = "game_track_auto";
@@ -23,9 +26,44 @@ game_track_auto_e::game_track_auto_e()
 	hint_arrow = def_hint_arrow;
 	arrow_dist_start = def_arrow_dist_start;
 	arrow_dist_end = def_arrow_dist_end;
-	field_b48 = 0;
+	start_point = 0;
 }
 
 game_track_auto_e::~game_track_auto_e()
 {
+}
+
+void game_track_auto_e::pre_init()
+{
+	start_point = (vec3_t *)mem_sys_alloc(route_point_count * sizeof(vec3_t));
+	memcpy(start_point, route_point, route_point_count * sizeof(vec3_t));
+	game_track_e::pre_init();
+}
+
+void game_track_auto_e::destroy()
+{
+	game_track_e::destroy();
+	mem_sys_free(start_point);
+	start_point = 0;
+}
+
+void game_track_auto_e::store_user_state(void *a1)
+{
+	int version = 1;
+	class_1379c8::store_user_state(a1);
+	vfs_write(a1, &version, 4);
+	vfs_write(a1, start_point, route_point_count * sizeof(vec3_t));
+}
+
+void game_track_auto_e::restore_user_state(void *a1)
+{
+	int version;
+	class_1379c8::restore_user_state(a1);
+	vfs_read(a1, &version, 4);
+	vfs_read(a1, start_point, route_point_count * sizeof(vec3_t));
+}
+
+int game_track_auto_e::vf_112()
+{
+	return 2;
 }

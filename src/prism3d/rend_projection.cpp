@@ -1,5 +1,6 @@
-// Projection stack. File name: ours.
+// View frustum and projection stack (0x1fd10-0x20370). File name: ours.
 #include <math.h>
+#include "prism3d/prism3d.h"
 #include "prism3d/rend.h"
 
 struct projection_t {
@@ -11,6 +12,85 @@ struct projection_t {
 static bool frustum_changed;
 static projection_t stack[8];
 static projection_t *projection = stack;
+
+static vec4_t planes[6];
+static unsigned int plane_count;
+
+// The six planes of the view volume, from the product of the matrices.
+static void update_frustum()
+{
+	matrix_t m, p;
+
+	if (!frustum_changed)
+		return;
+	mult_matrix_matrix_no(&m, *matrix, *camera);
+	rend_get_proj_matrix(&p);
+	mult_matrix_matrix_lo(&m, m, p);
+	planes[0][0] = m(0, 3) + m(0, 0);
+	planes[0][1] = m(1, 3) + m(1, 0);
+	planes[0][2] = m(2, 3) + m(2, 0);
+	planes[0][3] = -(m(3, 3) + m(3, 0));
+	planes[1][0] = m(0, 3) - m(0, 0);
+	planes[1][1] = m(1, 3) - m(1, 0);
+	planes[1][2] = m(2, 3) - m(2, 0);
+	planes[1][3] = -(m(3, 3) - m(3, 0));
+	planes[2][0] = m(0, 3) - m(0, 1);
+	planes[2][1] = m(1, 3) - m(1, 1);
+	planes[2][2] = m(2, 3) - m(2, 1);
+	planes[2][3] = -(m(3, 3) - m(3, 1));
+	planes[3][0] = m(0, 3) + m(0, 1);
+	planes[3][1] = m(1, 3) + m(1, 1);
+	planes[3][2] = m(2, 3) + m(2, 1);
+	planes[3][3] = -(m(3, 3) + m(3, 1));
+	planes[4][0] = m(0, 3) + m(0, 2);
+	planes[4][1] = m(1, 3) + m(1, 2);
+	planes[4][2] = m(2, 3) + m(2, 2);
+	planes[4][3] = -(m(3, 3) + m(3, 2));
+	planes[5][0] = m(0, 3) - m(0, 2);
+	planes[5][1] = m(1, 3) - m(1, 2);
+	planes[5][2] = m(2, 3) - m(2, 2);
+	planes[5][3] = -(m(3, 3) - m(3, 2));
+	for (int i = 0; i < 6; i++) {
+		vec4_t *v = &planes[i];
+		float len = vec3_dot(*v, *v);
+		if (len != 0.0f) {
+			len = 1.0f / (float)sqrt(len);
+			(*v)[0] *= len;
+			(*v)[1] *= len;
+			(*v)[2] *= len;
+			(*v)[3] *= len;
+		}
+	}
+	plane_count = 6;
+	frustum_changed = false;
+}
+
+// box: the eight corners.
+P3_EXPORT uchar_or_bool rend_box_visible(const vec3_t *box)
+{
+	if (frustum_changed)
+		update_frustum();
+	for (unsigned int i = 0; i < plane_count; i++) {
+		int outside = 0;
+
+		for (int j = 0; j < 8; j++) {
+			if (point_left(box[j], planes[i], -1.0f))
+				outside++;
+		}
+		if (outside == 8)
+			return false;
+	}
+	return true;
+}
+
+P3_EXPORT uchar_or_bool rend_sphere_visible_dist(const vec3_t &pos, float radius, float distance)
+{
+	if (frustum_changed)
+		update_frustum();
+	if (planes[4][0] * pos[0] + planes[4][1] * pos[1] + planes[4][2] * pos[2] - planes[4][3] - distance > 0.0f)
+		return false;
+	return rend_sphere_visible(pos, radius);
+}
 
 void rend_frustum_changed()
 {
@@ -27,15 +107,15 @@ void rend_get_proj_matrix(matrix_t *out)
 	float height = w.t - w.b;
 	if (width > height) {
 		aspect = height / width;
-		float t = (float)tan(0.0174533f * (projection->fov * 0.5f));
-		right = t * projection->z_near;
+		float t = (float)tan(DEG2RAD(projection->fov * 0.5f));
+		right = projection->z_near * t;
 		left = -right;
 		top = right * aspect;
 		bottom = -top;
 	} else {
 		aspect = width / height;
-		float t = (float)tan(0.0174533f * (projection->fov * 0.5f));
-		top = t * projection->z_near;
+		float t = (float)tan(DEG2RAD(projection->fov * 0.5f));
+		top = projection->z_near * t;
 		bottom = -top;
 		right = top * aspect;
 		left = -right;

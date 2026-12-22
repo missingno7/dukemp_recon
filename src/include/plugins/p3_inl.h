@@ -18,6 +18,7 @@
 enum {  // c_item_t::flags
 	CIF_MEM_LRU = 1,
 	CIF_MEM_FIXED = 2,
+	CIF_HW_VALID = 4,
 	CIF_MEM_VALID = 8,
 	CIF_MEM_READY = 0x10
 };
@@ -95,6 +96,17 @@ inline void *ci_get_mem_fix(c_item_t *item)
 	return item->mem_data;
 }
 
+// Handle of the item in the hardware; loads the item when necessary.
+inline void *ci_get_hw(c_item_t *item)
+{
+	if (!(item->flags & CIF_HW_VALID)) {
+		item->ci_ops->hw_load(item);
+	} else if (item->atime != item->manager->ticker) {
+		item->atime = item->manager->ticker;
+		ci_hwlru_move_to_start(item);
+	}
+	return item->hw_data;
+}
 
 inline void rpacket_t::inc_refs() { refs++; }
 inline void rpacket_t::dec_refs()
@@ -102,9 +114,7 @@ inline void rpacket_t::dec_refs()
 	if (--refs == 0)
 		rend_free_packet(this);
 }
-inline c_item_t *rpacket_t::get_item() const { return item; }
 
-inline r_proto_t *r_proto_t::get_next() { return next; }
 inline void r_proto_t::set_next(r_proto_t *const proto) { next = proto; }
 inline void r_proto_t::link_next(r_proto_t *const proto)
 {

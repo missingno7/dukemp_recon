@@ -40,7 +40,11 @@ public:
 	virtual int find_id(const char *name);	// slot 2
 	void sub_c5440();
 	void sub_c5450();
+	int sub_c5460(int id);	// number of animations
 	anim_desc_t *sub_c5490(int id, int variant);
+	void sub_c54d0(int from, int to);
+	int sub_c5530(int from, int to);	// number of animations of the transition
+	anim_desc_t *sub_c5590(int from, int to, int variant);
 	void sub_c55f0(const char *file, const char *section, int count);
 };
 

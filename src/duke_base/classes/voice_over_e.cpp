@@ -1,5 +1,9 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/voice_over_e.h"
+#include "game/game_process.h"
+#include "p3/p3_defs.h"
+#include "p3/p3_system.h"
+#include "game/gen/actor_player_e.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
@@ -32,18 +36,42 @@ voice_over_e::voice_over_e()
 	play.assign(PA_input);
 	play.set_type(PT_logical);
 	regp(&play, "play");
-	field_ad4 = 0;
+	element = 0;
 }
 
 voice_over_e::~voice_over_e()
 {
 }
 
+void voice_over_e::init()
+{
+	object_e::init();
+	if (character > 0)
+		element = snd_new(sound, 8, (entity_proc_t *)-1);
+}
+
 void voice_over_e::destroy()
 {
 	entity_t::destroy();
-	if (field_ad4) {
-		snd_delete(field_ad4);
+	if (element) {
+		snd_delete(element);
 	}
-	field_ad4 = 0;
+	element = 0;
+}
+
+void voice_over_e::handler()
+{
+	object_e::handler();
+	if (play.changed && play.value) {
+		play.reset();
+		if (bad_language && !v_atoi(cvar_get("g_gore")->value))
+			return;
+		actor_player_e *player;
+		if (character == 0 && (player = game_module->sub_e7060(0)) != 0)
+			player->sub_77fb0(sound, delay, true, force);
+		else if (element)
+			snd_play(element);
+		if (subtitle.get_length() > 0)
+			game_module->game->sub_e52a0(subtitle.get_text(), subtitle_time, 0);
+	}
 }

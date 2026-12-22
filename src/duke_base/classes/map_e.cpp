@@ -1,6 +1,622 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include <malloc.h>
+#include <math.h>
+#include <string.h>
 #include "game/gen/map_e.h"
 #include "game/gen/game_module_t.h"
+#include "p3/p3_image.h"
+#include "p3/p3_system.h"
+#include "plugins/p3_inl.h"
+
+map_e::map_e()
+{
+	stamp = 0;
+	cdata = (cdata_t *)mem_sys_alloc(sizeof(cdata_t));
+	cdata->count = 0;
+	cdata->next = 0;
+	unk_adc = 0;
+	unk_ad8 = 0;
+	packets = 0;
+	mass.priority = 9999;
+}
+
+map_e::~map_e()
+{
+	mem_sys_free(cdata);
+}
+
+void map_e::destroy()
+{
+	if (mesh_item) {
+		ci_unlock(mesh_item);
+		ci_dec_refs(mesh_item);
+	}
+	if (visible_item) {
+		ci_unlock(visible_item);
+		ci_dec_refs(visible_item);
+	}
+	if (box_item) {
+		if (ci_get_mem_nofail(box_item))
+			ci_unlock(box_item);
+		ci_dec_refs(box_item);
+	}
+}
+
+void map_e::pre_init()
+{
+	char path[256];
+
+	v_snprintf(path, sizeof(path), "%s/%s", this->path, "mesh.gdt");
+	mesh_item = mm_get_resource_fld(path, this, create_mesh_table);
+	if (mesh_item) {
+		if (!ci_get_mem_nofail(mesh_item)) {
+			ci_dec_refs(mesh_item);
+			mesh_item = 0;
+			server->signal((proc_signal_t)1);
+			return;
+		}
+		ci_lock(mesh_item);
+		mesh_item->name_hash++;
+	}
+	v_snprintf(path, sizeof(path), "%s/%s", this->path, "vtree.bsp");
+	visible_item = mm_get_resource_fld(path, this, create_visible_tree);
+	if (visible_item) {
+		if (!ci_get_mem_nofail(visible_item)) {
+			ci_dec_refs(visible_item);
+			visible_item = 0;
+			server->signal((proc_signal_t)1);
+			return;
+		}
+		ci_lock(visible_item);
+		visible_item->name_hash++;
+	}
+	v_snprintf(path, sizeof(path), "%s/%s", this->path, "aabb.bsp");
+	box_item = mm_get_resource_fld(path, this, create_box_tree);
+	if (box_item && ci_get_mem_nofail(box_item))
+		ci_lock(box_item);
+	server->world = this;
+	object_e::pre_init();
+}
+
+void map_e::client_init()
+{
+	char path[256];
+
+	v_snprintf(path, sizeof(path), "%s/%s", this->path, "lightmap");
+	lightmap_item = mm_get_resource_fld(path, this, create_lightmap);
+	if (lightmap_item) {
+		if (!ci_get_mem_nofail(lightmap_item)) {
+			ci_dec_refs(lightmap_item);
+			lightmap_item = 0;
+			server->signal((proc_signal_t)1);
+			return;
+		}
+		ci_lock(lightmap_item);
+		lightmap_item->name_hash++;
+	}
+	mesh_table_t *table = (mesh_table_t *)ci_get_mem_nofail(mesh_item);
+	ci_inc_refs(mesh_item);
+	packets = (rpacket_t **)mem_sys_alloc(table->count * sizeof(rpacket_t *));
+	for (unsigned int i = 0; i < table->count; i++) {
+		mesh_t *mesh = table->meshes[i];
+		packets[i] = rend_alloc_packet();
+		rpacket_t *packet = packets[i];
+		if (mesh->flags & MESH_COPY_LMAP)
+			packet->desc = &map_mesh_lmap_desc;
+		else if ((unsigned int)mesh->lmap->user_p > 1)
+			packet->desc = &map_mesh_light_desc;
+		else
+			packet->desc = &map_mesh_desc;
+		packet->driver = &map_packet_driver;
+		packet->flags = 0x19;
+		vf_103(mesh, packet);
+		packet->set_item(mesh_item);
+		packet->user[0] = (void *)i;
+	}
+}
+
+void map_e::client_destroy()
+{
+	if (lightmap_item) {
+		ci_unlock(lightmap_item);
+		ci_dec_refs(lightmap_item);
+	}
+	mesh_table_t *table = (mesh_table_t *)ci_get_mem_nofail(mesh_item);
+	for (unsigned int i = 0; i < table->count; i++)
+		packets[i]->dec_refs();
+	mem_sys_free(packets);
+	packets = 0;
+	ci_dec_refs(mesh_item);
+}
+
+inline bool lights_changed(hbmp_t *bitmap)
+{
+	for (; bitmap; bitmap = bitmap->next) {
+		if (bitmap->l.ctrl && bitmap->l.ctrl->change > bitmap->l.stamp)
+			return true;
+	}
+	return false;
+}
+
+void map_e::vf_106(const vec3_t &pos)
+{
+	stamp++;
+	if (!mesh_item) {
+		error("no geometry present!");
+		return;
+	}
+	mesh_table_t *table = (mesh_table_t *)ci_get_mem_fix(mesh_item);
+	if (lightmap_item)
+		ci_fix(lightmap_item);
+	visible_tree_t *tree;
+	if (!visible_item || !(tree = (visible_tree_t *)ci_get_mem_fix(visible_item))) {
+		for (unsigned int i = 0; i < table->count; i++) {
+			mesh_t *mesh = table->meshes[i];
+			if ((mesh->flags & MESH_ALWAYS) && mesh->stamp != stamp) {
+				mesh->stamp = stamp;
+				if (mesh->max_dist) {
+					if (rend_sphere_visible_dist(mesh->center, mesh->radius, mesh->max_dist))
+						vf_105(i, mesh, mesh->shader);
+				} else if (rend_sphere_visible(mesh->center, mesh->radius))
+					vf_105(i, mesh, mesh->shader);
+			}
+		}
+	} else {
+		visible_node_t *node = tree->root;
+		while (node->back)
+			node = point_right(pos, *(const vec4_t *)node->plane) ? node->front : node->back;
+		unsigned short *index = node->list.indexes;
+		for (unsigned int i = node->list.count; i > 0; i--)
+			vf_104(tree->sectors[*index++]->tree);
+		ci_unfix(visible_item);
+	}
+	if (lightmap_item)
+		ci_unfix(lightmap_item);
+	ci_unfix(mesh_item);
+}
+
+void map_e::draw(const vec3_t &pos)
+{
+	update_transforms();
+	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+	vf_106(pos);
+	rend_pop();
+}
+
+cdata_t *map_e::link_clist(const vec3_t &a1, const vec3_t &a2, const vec3_t &a3)
+{
+	return cdata;
+}
+
+bool map_e::clip_vector(object_e *object, cdata_t *planes, const vec3_t &a3, const vec3_t &a4, const vec3_t &a5, vec3_t *pos, vec4_t *plane, void **a8)
+{
+	vec3_t start, end, size;
+	start = a3;
+	end = a4;
+	size = a5;
+	float offset = object ? -object->mass.dimensions_yred : 0.0f;
+	if (object)
+		size[1] -= (float)fabs(object->mass.dimensions_yred);
+	start[1] += offset;
+	end[1] += offset;
+	bool hit = vf_107(object, start, end, size, pos, plane, &planes->material_idx);
+	(*pos)[1] -= offset;
+	return hit;
+}
+
+int clip_polygon(const vec4_t &plane, vec3_t *points, int count, int max_count)
+{
+	int i = 0;
+	if (!count)
+		return 0;
+	vec3_t *clipped = (vec3_t *)_alloca(count * 2 * sizeof(vec3_t));
+	vec3_t *dest = clipped;
+	int clipped_count = 0;
+	vec3_t *point = points;
+	int side = point_side(*point, plane);
+	do {
+		i = (i + 1) % count;
+		vec3_t *next = &points[i];
+		int next_side = point_side(*next, plane);
+		if (side >= 0 && next_side >= 0) {
+			*dest = *point;
+			clipped_count++;
+			dest++;
+		} else if (side * next_side < 0) {
+			vec3_t v;
+			if (!compute_limited_plane_intersection(*point, *next, plane, &v, 0.01f))
+				v = *next;
+			if (side > 0) {
+				*dest = *point;
+				clipped_count++;
+				dest++;
+			}
+			*dest = v;
+			clipped_count++;
+			dest++;
+		} else if (i == 1 && side == 0) {
+			*dest = *point;
+			clipped_count++;
+			dest++;
+		}
+		point = next;
+		side = next_side;
+	} while (i);
+	if (clipped_count + 1 > max_count)
+		return count;
+	V_ASSERT(clipped_count <= count * 2);
+	memcpy(points, clipped, clipped_count * sizeof(vec3_t));
+	return clipped_count;
+}
+
+bool map_e::clip_point(object_e *a1, cdata_t *a2, const vec3_t &a3, const vec3_t &a4)
+{
+	return true;
+}
+
+int map_e::refl_planes(object_e *object, cdata_t *a2, const vec3_t &a3, const vec3_t &dir, const vec3_t &a5, vec4_t *planes, int max_count)
+{
+	vec3_t center, size;
+	center = a3;
+	size = a5;
+	float offset = object ? -object->mass.dimensions_yred : 0.0f;
+	if (object)
+		size[1] -= (float)fabs(object->mass.dimensions_yred);
+	center[1] += offset;
+	int count = 0;
+	vec3_t min, max;
+	min.subm(center, size);
+	max.addm(center, size);
+	if (find_boxes(min, max)) {
+		vec3_t points[3];
+		vec4_t plane;
+		int material;
+			while (next_triangle(&points[0], &points[1], &points[2], &material)) {
+			bool found = false;
+			points_compute_equation(points[0], points[2], points[1], &plane, 0.0f);
+			for (int i = 0; !found && i < count; i++)
+				found = vec3_dist_squared(planes[i], plane) == 0.0f && planes[i][3] == plane[3];
+			if (!found && vec3_dot(plane, dir) <= 0.0f) {
+				if (count >= max_count)
+					return -1;
+				planes[count++] = plane;
+			}
+		}
+	}
+	return count;
+}
+
+bool map_e::ray_test(const vec3_t &a1, const vec3_t &a2)
+{
+	vec3_t pos, start, end;
+	pos = get_world_pos();
+	start.subm(a1, pos);
+	end.subm(a2, pos);
+	if (find_ray_boxes(start, end)) {
+		vec3_t points[3];
+		float t;
+		int material;
+		if (next_ray_triangle(&points[0], &points[1], &points[2], &t, &material))
+			return true;
+	}
+	return false;
+}
+
+bool map_e::ray_collide(const vec3_t &a1, const vec3_t &a2, vec3_t *hit, vec4_t *hit_plane, void **a5, int *hit_material)
+{
+	vec3_t pos = get_world_pos();
+	vec3_t start, end;
+	start.subm(a1, pos);
+	end.subm(a2, pos);
+	if (find_ray_boxes(start, end)) {
+		vec3_t points[3];
+		vec4_t plane;
+		float t;
+		float best = 2.0f;
+		int material;
+		int best_material = -1;
+		while (next_ray_triangle(&points[0], &points[1], &points[2], &t, &material)) {
+			if (t < best) {
+				best = t;
+				best_material = material;
+				points_compute_equation(points[0], points[2], points[1], &plane, 0.0f);
+			}
+		}
+		if (best <= 1.0f) {
+			hit->scaled_addm(start, end - start, best);
+			*hit += pos;
+			if (hit_plane)
+				translate_plane(hit_plane, plane, pos);
+			if (hit_material)
+				*hit_material = best_material;
+			return true;
+		}
+	}
+	return false;
+}
+
+void map_e::get_triangle(unsigned int id, const vec3_t **a, const vec3_t **b, const vec3_t **c, int *material)
+{
+	mesh_table_t *table = (mesh_table_t *)ci_get_mem_val(mesh_item);
+	mesh_t *mesh = table->meshes[id >> 16];
+	unsigned int index = id & 0xffff;
+	*a = &mesh->vertices[mesh->indexes[index]];
+	*b = &mesh->vertices[mesh->indexes[index + 1]];
+	*c = &mesh->vertices[mesh->indexes[index + 2]];
+	*material = mesh->material;
+}
+
+bool map_e::find_boxes(const vec3_t &start, const vec3_t &end)
+{
+	box_index = 0;
+	boxes = 0;
+	search_min = start;
+	search_min.lower(end);
+	search_max = start;
+	search_max.raise(end);
+	if (box_item) {
+		box_node_t *root = (box_node_t *)ci_get_mem_nofail(box_item);
+		if (root)
+			return find_boxes(root);
+	}
+	return false;
+}
+
+bool map_e::next_triangle(vec3_t *a, vec3_t *b, vec3_t *c, int *material)
+{
+	const vec3_t *points[3];
+	if (!boxes)
+		return false;
+	for (;;) {
+		if (box_index >= boxes->count) {
+			boxes = boxes->next;
+			if (!boxes)
+				return false;
+			box_index = 0;
+		}
+		get_triangle(boxes->triangles[box_index], &points[0], &points[1], &points[2], material);
+		vec3_t min, max;
+		min = max = *points[0];
+		min.lower(*points[1]).lower(*points[2]);
+		max.raise(*points[1]).raise(*points[2]);
+		if (min[0] > search_max[0] || min[1] > search_max[1] || min[2] > search_max[2]
+			|| max[0] < search_min[0] || max[1] < search_min[1] || max[2] < search_min[2]) {
+			box_index++;
+			continue;
+		}
+		*a = *points[0];
+		*b = *points[1];
+		*c = *points[2];
+		box_index++;
+		return true;
+	}
+}
+
+bool map_e::find_boxes(box_node_t *node)
+{
+	if (node->min[0] > search_max[0] || node->min[1] > search_max[1] || node->min[2] > search_max[2]
+		|| node->max[0] < search_min[0] || node->max[1] < search_min[1] || node->max[2] < search_min[2])
+		return false;
+	if (node->front) {
+		bool front = find_boxes(node->front);
+		bool back = find_boxes(node->back);
+		return front || back;
+	}
+	node->next = boxes;
+	boxes = node;
+	return true;
+}
+
+bool map_e::ray_hits_side(const box_node_t *node, int axis, int u, int v)
+{
+	float t, p;
+	if ((ray_start[axis] < node->max[axis]) != (ray_end[axis] < node->max[axis])) {
+		t = (node->max[axis] - ray_start[axis]) * ray_scale[axis];
+		p = ray_dir[u] * t + ray_start[u];
+		if (p <= node->max[u] && p >= node->min[u]) {
+			p = ray_dir[v] * t + ray_start[v];
+			if (p <= node->max[v] && p >= node->min[v])
+				return true;
+		}
+	}
+	if ((ray_start[axis] < node->min[axis]) != (ray_end[axis] < node->min[axis])) {
+		t = (node->min[axis] - ray_start[axis]) * ray_scale[axis];
+		p = ray_dir[u] * t + ray_start[u];
+		if (p <= node->max[u] && p >= node->min[u]) {
+			p = ray_dir[v] * t + ray_start[v];
+			if (p <= node->max[v] && p >= node->min[v])
+				return true;
+		}
+	}
+	return false;
+}
+
+bool map_e::ray_hits_box(const box_node_t *node)
+{
+	if (search_min[0] > node->max[0] || search_min[2] > node->max[2] || search_min[1] > node->max[1]
+		|| search_max[0] < node->min[0] || search_max[2] < node->min[2] || search_max[1] < node->min[1])
+		return false;
+	if (ray_start[0] >= node->min[0] && ray_start[2] >= node->min[2] && ray_start[1] >= node->min[1]
+		&& ray_start[0] <= node->max[0] && ray_start[2] <= node->max[2] && ray_start[1] <= node->max[1])
+		return true;
+	if (ray_end[0] >= node->min[0] && ray_end[2] >= node->min[2] && ray_end[1] >= node->min[1]
+		&& ray_end[0] <= node->max[0] && ray_end[2] <= node->max[2] && ray_end[1] <= node->max[1])
+		return true;
+	return ray_hits_side(node, 0, 2, 1) || ray_hits_side(node, 2, 0, 1) || ray_hits_side(node, 1, 0, 2);
+}
+
+bool map_e::find_ray_boxes(box_node_t *node)
+{
+	if (!ray_hits_box(node))
+		return false;
+	if (node->front) {
+		bool front = find_ray_boxes(node->front);
+		bool back = find_ray_boxes(node->back);
+		return front || back;
+	}
+	node->next = boxes;
+	boxes = node;
+	return true;
+}
+
+bool map_e::find_ray_boxes(const vec3_t &start, const vec3_t &end)
+{
+	box_index = 0;
+	boxes = 0;
+	ray_start = start;
+	ray_end = end;
+	ray_dir = end - start;
+	for (int i = 0; i < 3; i++) {
+		if (fabs(ray_dir[i]) > 0.00001f)
+			ray_scale[i] = 1.0f / ray_dir[i];
+		else
+			ray_scale[i] = 0.0f;
+	}
+	search_min = start;
+	search_min.lower(end);
+	search_max = start;
+	search_max.raise(end);
+	if (box_item) {
+		box_node_t *root = (box_node_t *)ci_get_mem_nofail(box_item);
+		if (root)
+			return find_ray_boxes(root);
+	}
+	return false;
+}
+
+// the names are ours
+inline bool ray_hits_triangle(vec3_t start, vec3_t dir, const vec3_t &a, const vec3_t &b, const vec3_t &c, float *t)
+{
+	float u, v;
+	vec3_t edge1, edge2, p, q, s;
+	edge1 = b - a;
+	edge2 = c - a;
+	vec3_cross(&p, dir, edge2);
+	float det = vec3_dot(edge1, p);
+	if (det > 0.000001f) {
+		s = start - a;
+		u = vec3_dot(s, p);
+		if (u < 0.0f || u > det)
+			return false;
+		vec3_cross(&q, s, edge1);
+		v = vec3_dot(dir, q);
+		if (v < 0.0f || u + v > det)
+			return false;
+	} else if (det < -0.000001f) {
+		s = start - a;
+		u = vec3_dot(s, p);
+		if (u > 0.0f || u < det)
+			return false;
+		vec3_cross(&q, s, edge1);
+		v = vec3_dot(dir, q);
+		if (v > 0.0f || u + v < det)
+			return false;
+	} else
+		return false;
+	*t = vec3_dot(edge2, q) * (1.0f / det);
+	if (*t < 0.0f || *t > 1.0f)
+		return false;
+	return true;
+}
+
+bool map_e::next_ray_triangle(vec3_t *a, vec3_t *b, vec3_t *c, float *t, int *material)
+{
+	const vec3_t *points[3];
+	if (!boxes)
+		return false;
+	for (;;) {
+		if (box_index >= boxes->count) {
+			boxes = boxes->next;
+			if (!boxes)
+				return false;
+			box_index = 0;
+		}
+		get_triangle(boxes->triangles[box_index], &points[0], &points[1], &points[2], material);
+		if (ray_hits_triangle(ray_start, ray_dir, *points[0], *points[1], *points[2], t)) {
+			*a = *points[0];
+			*b = *points[1];
+			*c = *points[2];
+			box_index++;
+			return true;
+		}
+		box_index++;
+	}
+}
+
+bool map_e::visible(const vec3_t &a1, unsigned int a2, const vec3_t *const a3)
+{
+	return true;
+}
+
+void map_e::vis_insert(object_e *object)
+{
+	refs++;
+	object->inside_vis = true;
+	if (visible_item) {
+		visible_tree_t *tree = (visible_tree_t *)ci_get_mem_val(visible_item);
+		if (tree) {
+			const vec3_t *points;
+			unsigned int count = object->vis_samplepoints(&points);
+			if (count) {
+				object->update_transforms();
+				ci_fix(visible_item);
+				for (unsigned int i = count; i != 0; i--) {
+					vec3_t pos;
+					mult_point_matrixf(&pos, points++, &object->mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+					visible_node_t *node = tree->root;
+					while (node->back)
+						node = point_right(pos, *(const vec4_t *)node->plane) ? node->front : node->back;
+					sector_t *sector = tree->sectors[node->list.indexes[0]];
+					if (!object->vis_sectors.find_ptr_try(sector, 0)) {
+						object->vis_sectors.insert(sector);
+						sector->objects.insert(object);
+					}
+				}
+				ci_unfix(visible_item);
+			}
+		}
+	}
+}
+
+void map_e::vis_remove(object_e *object)
+{
+	vptrlist_t::node_t *node = object->vis_sectors.get_first();
+	while (node) {
+		vptrlist_t::node_t *next = node->next;
+		object->vis_sectors.remove_pos(node);
+		sector_t *sector = (sector_t *)node->ptr;
+		sector->objects.remove_pos(sector->objects.find_ptr(object, 0));
+		node = next;
+	}
+	object->inside_vis = false;
+	refs--;
+}
+
+void map_e::vis_draw(const vec3_t &pos)
+{
+	stamp++;
+	if (visible_item) {
+		visible_tree_t *tree = (visible_tree_t *)ci_get_mem_val(visible_item);
+		if (tree) {
+			ci_fix(visible_item);
+			visible_node_t *node = tree->root;
+			while (node->back)
+				node = point_right(pos, *(const vec4_t *)node->plane) ? node->front : node->back;
+			int i = node->list.count;
+			while (i--) {
+				sector_t *sector = tree->sectors[node->list.indexes[i]];
+				for (vptrlist_t::node_t *p = sector->objects.get_first(); p; p = p->next) {
+					object_e *object = (object_e *)p->ptr;
+					if (object->vis_frame != stamp) {
+						object->draw(pos);
+						object->vis_frame = stamp;
+					}
+				}
+			}
+			ci_unfix(visible_item);
+		}
+	}
+}
 
 void map_e::net_recv_update(bool a1)
 {
@@ -14,18 +630,8 @@ void map_e::net_send_update()
 {
 }
 
-void map_e::vf_103(int a1, int a2)
+void map_e::vf_103(mesh_t *mesh, rpacket_t *packet)
 {
-}
-
-cdata_t *map_e::link_clist(const vec3_t &a1, const vec3_t &a2, const vec3_t &a3)
-{
-	return (cdata_t *)field_ad4;
-}
-
-bool map_e::clip_point(object_e *a1, cdata_t *a2, const vec3_t &a3, const vec3_t &a4)
-{
-	return true;
 }
 
 bool map_e::visible(void *a1, unsigned int a2, const vec3_t *const a3)

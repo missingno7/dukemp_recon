@@ -42,7 +42,7 @@ void stairs_e::sub_c2c40()
 {
 	vec3_t lo(0.0f, 0.0f, 0.0f);
 	vec3_t hi(0.0f, 0.0f, 0.0f);
-	c_item_t *item = (c_item_t *)unk_a24;
+	c_item_t *item = mesh_item;
 	if (item) {
 		world_meshes_t *data = (world_meshes_t *)item->get_mem_fix();
 		if (!data)
@@ -61,7 +61,7 @@ void stairs_e::sub_c2c40()
 				}
 			}
 		}
-		((c_item_t *)unk_a24)->unfix(1);
+		mesh_item->unfix(1);
 	}
 	mass.bbox.set(lo, hi);
 	mass.bbox.expand();

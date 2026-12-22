@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "p3/if_rend.h"
 #include "p3/p3_collide.h"
 #include "p3/p3_defs.h"
 #include "p3/p3_system.h"
@@ -9,13 +10,20 @@
 #include "game/gen/actor_weap_base_e.h"
 #include "game/gen/actor_weap_pbomb_e.h"
 #include "game/gen/actor_weap_x3000_e.h"
+#include "game/gen/actor_jetpack_e.h"
+#include "game/gen/actor_proj_pbomb_e.h"
+#include "game/gen/area_teleport_e.h"
 #include "game/gen/arrow_e.h"
+#include "game/game_material.h"
+#include "game/gen/flashlight_e.h"
+#include "game/gen/map_settings_e.h"
 #include "game/gen/class_138490.h"
 #include "game/gen/mover_adv_e.h"
 #include "game/gen/class_12b838.h"
 #include "game/gen/ui_text_e.h"
 #include "game/kill_stats.h"
 #include "game/monst_types.h"
+#include <float.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -105,8 +113,125 @@ static const char *player_pain_names[] = {
 	"PPS_none", "PPS_default"
 };
 
-// Seconds that the picture takes to fade in and out.
-static const float fade_time = 0.2f;
+// Animations of the player from scripts/player.def. Class and object names ours.
+class player_anim_set_t : public anim_set_t {	// size 0x20, vtable 0x136560
+public:
+	virtual int find_id(const char *name)
+	{
+		int i = 0;
+		while (i < 23) {
+			if (_stricmp(name, player_state_names[i++]) == 0)
+				return i - 1;
+		}
+		return -1;
+	}
+};
+class player_additive_set_t : public anim_set_t {	// size 0x20, vtable 0x13656c
+public:
+	virtual int find_id(const char *name)
+	{
+		int i = 0;
+		while (i < 19) {
+			if (_stricmp(name, player_additive_names[i++]) == 0)
+				return i - 1;
+		}
+		return -1;
+	}
+};
+class player_pain_set_t : public anim_set_t {	// size 0x20, vtable 0x136578
+public:
+	virtual int find_id(const char *name)
+	{
+		int i = 0;
+		while (i < 2) {
+			if (_stricmp(name, player_pain_names[i++]) == 0)
+				return i - 1;
+		}
+		return -1;
+	}
+};
+static player_anim_set_t player_anims;
+static player_additive_set_t player_additive_anims;
+static player_pain_set_t player_pain_anims;
+
+static const double pose_time = FLT_MAX;	// of the bend of the spine
+static const float hurt_scale = 0.5f;
+static const float push_scale = 2.0f;
+static const float fade_time = 0.2f;	// seconds that the picture takes to fade in and out
+static const float push_force = 15.0f;
+static const float decay_time = 0.75f;	// seconds for one point of the health above the maximum
+static const float camera_near = 5.0f;	// distances of the camera for the duration of its movement
+static const float camera_far = 100.0f;
+
+// States in which 0x7f030 says no.
+static int calm_states[] = { 0, 1, 2, 4, 13, 16, 17, -1 };
+
+void actor_player_e::destroy()
+{
+	int i, j;
+	for (i = 0; model_inst && i < 12; i++) {
+		if (field_c60[i])
+			skmod_remove_anim(model_inst, field_c60[i]);
+		if (field_c30[i])
+			skmod_remove_anim(model_inst, field_c30[i]);
+		if (field_d24[i])
+			skmod_remove_anim(model_inst, field_d24[i]);
+		if (field_cf4[i])
+			skmod_remove_anim(model_inst, field_cf4[i]);
+		if (field_c94[i])
+			skmod_remove_anim(model_inst, field_c94[i]);
+		if (field_d90[i])
+			skmod_remove_anim(model_inst, field_d90[i]);
+	}
+	for (i = 0; i < 32; i++) {
+		for (j = 0; j < 4; j++) {
+			if (field_ef0[i][j])
+				snd_delete(field_ef0[i][j]);
+		}
+	}
+	if (field_de8)
+		skmod_rmv_pose_animation(model_inst, field_de8);
+	if (field_de4)
+		skmod_close_pose(field_de4);
+	field_de4 = 0;
+	field_de8 = 0;
+	if (field_df8)
+		field_df8->sub_6d610();
+	for (i = 0; i < 2; i++) {
+		if (field_edc[i])
+			snd_delete(field_edc[i]);
+		field_edc[i] = 0;
+	}
+	if (field_ee8)
+		snd_delete(field_ee8);
+	field_ee8 = 0;
+	if (field_eec)
+		snd_delete(field_eec);
+	field_eec = 0;
+	if (field_ee4)
+		snd_delete(field_ee4);
+	field_ee4 = 0;
+	sub_776d0(0);
+	while (field_eb0->get_first()) {
+		hint_arrow_t *hint = (hint_arrow_t *)field_eb0->get_first()->ptr;
+		if (hint->arrow) {
+			hint->arrow->refs--;
+			srv_kill(hint->arrow->server, hint->arrow);
+		}
+		delete hint;
+		field_eb0->remove_first();
+	}
+	while (field_eb4 && field_eb4->get_first()) {
+		delete (damage_effect_t *)field_eb4->get_first()->ptr;
+		field_eb4->remove_pos(field_eb4->get_first());
+	}
+	delete field_eb4;
+	field_eb4 = 0;
+	class_137378::destroy();
+	player_anims.sub_c5450();
+	player_additive_anims.sub_c5450();
+	player_pain_anims.sub_c5450();
+}
 
 void actor_player_e::sub_77420()
 {
@@ -286,6 +411,33 @@ void actor_player_e::sub_77a70()
 	}
 }
 
+void actor_player_e::build_camera_matrices(matrix_t *a1, matrix_t *a2)
+{
+	axial_t axial;
+	float near_clip, far_clip, fov;
+	map_settings_e *settings = game_module->sub_e7020(server);
+	update_transforms();
+	rend_projection_get(&near_clip, &far_clip, &fov);
+	if (atof(cvar_get("g_cam_near")->value) != near_clip || atof(cvar_get("g_cam_far")->value) != far_clip || atof(cvar_get("g_cam_fov")->value) != fov)
+		rend_projection_change(atof(cvar_get("g_cam_near")->value), atof(cvar_get("g_cam_far")->value), atof(cvar_get("g_cam_fov")->value));
+	if (settings && settings->far_clip != -1) {
+		rend_projection_get(&near_clip, &far_clip, &fov);
+		rend_projection_change(near_clip, settings->far_clip, fov);
+	}
+	if (field_b7c == 16) {
+		axial.unify();
+		float height = atof(cvar_get("g_rpg")->value);
+		axial.translate(get_world_pos() + vec3_t(0.0f, height, 0.0f));
+		axial.rotate(vec3_t(-90.0f, 0.0f, 0.0f));
+	} else {
+		axial.unify();
+		axial.translate(get_world_pos() + vec3_t(0.0f, 40.0f, 0.0f));
+		axial.rotate(mass.c_rotation);
+	}
+	*a1 = axial.matrix;
+	*a2 = axial.inverse;
+}
+
 void actor_player_e::vf_97(int a1)
 {
 	class_137378::vf_97(a1);
@@ -445,6 +597,136 @@ void actor_player_e::apply_acceleration(const vec3_t &a1)
 	class_137378::apply_acceleration(a1);
 	if (on_ground && (a1[0] != 0.0f || a1[2] != 0.0f))
 		friction = 0.0f;
+}
+
+void actor_player_e::sub_78aa0(bool a1, colldesc_t *a2)
+{
+	vec3_t from, to, hit;
+	float height = mass.dimensions[1];
+	from = get_world_pos() + vec3_t(0.0f, height, 0.0f);
+	to = get_world_pos();
+	to[1] -= mass.dimensions[1] * 2.0f;
+	material_t *data;
+	if (field_b7c == 6) {
+		data = material_get_data(material_name2idx("ladder"));
+		if (!data)
+			return;
+	} else {
+		if (!a2) {
+			if (!phys_ray_collide(server, from, to, &hit, &mass.stop_matcher, &mass.coll_matcher))
+				return;
+			vdatalist_t *history = phys_collide_history(server);
+			if (!history || !history->get_first())
+				return;
+			a2 = (colldesc_t *)vdatalist_t::get_data(history->get_first());
+			if (!a2)
+				return;
+		}
+		hit = a2->local_pos;
+		if (!a2->entity || !(a2->entity->type & 0x100))
+			return;
+		data = material_get_data(a2->material_idx);
+		if (!data)
+			return;
+	}
+	game_material_t *material = (game_material_t *)data;
+	if (!material)
+		return;
+	if (a1) {
+		if ((float)server->loc_time - field_e18 > (double)0.3f) {
+			material->play_footland(get_world_pos());
+			mass.axial.inverse.mult_point(&hit);
+			sub_8e900(hit + vec3_t(-mass.dimensions[0], 0.0f, 0.0f), vec3_t(-1.0f, 0.0f, 0.0f), a2);
+			sub_8e900(hit + vec3_t(mass.dimensions[0], 0.0f, 0.0f), vec3_t(1.0f, 0.0f, 0.0f), a2);
+			sub_8e900(hit + vec3_t(0.0f, 0.0f, -mass.dimensions[2]), vec3_t(0.0f, 0.0f, -1.0f), a2);
+			sub_8e900(hit + vec3_t(0.0f, 0.0f, mass.dimensions[2]), vec3_t(0.0f, 0.0f, 1.0f), a2);
+			field_e18 = server->loc_time;
+		}
+	} else {
+		material->play_footstep(get_world_pos());
+	}
+}
+
+void actor_player_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+{
+	if (field_111c->power[1] > 0.0f && (a4->type & 2) && (a4->type_user & 0x20000))
+		((class_137000 *)a4)->vf_102(2, 99999.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
+	if (a1 == 2) {
+		if (field_c1c == 4)
+			return;
+		if (field_b7c == 15 && a4 && (a4->type & 2) && (a4->type_user & 0x20))
+			return;
+	}
+	if (field_a14 || field_ec0)
+		return;
+	if (a1 != 5 && (wm_get_input(0) != this || field_b7c == 0))
+		return;
+	if ((server->flags & 8) && !server->state) {
+		net_send_u8(4, true);
+		net_send(&a1, sizeof(a1), true);
+		net_send(&a2, sizeof(a2), true);
+		net_send(&a3, sizeof(a3), true);
+	}
+}
+
+void actor_player_e::vf_143(int a1, float a2, const vec3_t &a3, entity_t *a4, entity_t *a5)
+{
+	vec3_t dir = a3;
+	int level = 0;
+	game_state_t *state = game_module->state;
+	if (state->field_1c0 > 0.0f)
+		a2 = hurt_scale * a2;
+	float force = a2 * 0.01f;
+	memset(field_dc0, 0, sizeof(field_dc0));
+	if (field_111c->health <= 0 || sub_775b0(21) > 0.0f)
+		level = 1;
+	if (!draw_enabled || field_111c->power[1] > 0.0f)
+		level = 2;
+	for (vptrlist_t::node_t *n = field_eb4->get_first(); n && level < 2; n = n->next) {
+		if (((damage_effect_t *)n->ptr)->sub_cc770() == a1)
+			level = 2;
+	}
+	if (a1 != 5) {
+		if (dir.length_squared() < 0.001f)
+			dir.set(0.0f, 0.0f, 1.0f);
+		dir.normalize();
+		dir.negate();
+		cartes_2_ypr(&dir, dir);
+		if (a2 > 0.0f)
+			sub_7adf0(dir);
+	}
+	if (rend_camera_matrix()) {
+		vec3_t push;
+		rend_camera_matrix()->mult_vector(&push, a3);
+		push.negate();
+		push.mul(force * 10000.0f);
+		game_module->sub_e89a0(push[0], push[1], 0.05f);
+	}
+	if (a1 == 5) {
+		sub_79e70(a1, 0, -1.0f);
+		return;
+	}
+	if (level == 0) {
+		sub_792f0(1, 0, (int)-a2, true, false);
+		sub_77e60(3, 0);
+		if (field_b7c != 2) {
+			float rest = field_111c->health - a2;
+			if (rest <= 0.0f) {
+				sub_79e70(a1, &a3, rest);
+				sub_7acb0(a3, 400);
+			} else if (a1 == 0 || a1 == 1 || a1 == 2 || a1 == 9) {
+				sub_776b0(1);
+				field_e08 = __min(1.0, a2 * 0.05f + field_e08);
+			}
+		}
+	}
+	if (field_111c->health > 0 && level < 2) {
+		if (damage_effect_t::sub_cc360(a1)) {
+			damage_effect_t *effect = new damage_effect_t;
+			effect->sub_cc420(this, a1, 1.5f);
+			field_eb4->append(effect);
+		}
+	}
 }
 
 void actor_player_e::sub_792f0(int type, int sub, int amount, bool show, bool sound)
@@ -1285,6 +1567,43 @@ void actor_player_e::sub_7bdc0(class_130c50 *a1)
 	field_1110 = 0.5f;
 }
 
+void actor_player_e::sub_7c7f0()
+{
+	float dt = server->loc_tdelta;
+	float bend = 0.0f;
+	if (field_c10 == 3 && field_df0 && (field_df0->field_b08 & 2)) {
+		if (field_111c->weapon != 6)
+			bend = 22.0f;
+		else
+			bend = 11.0f;
+	}
+	if (field_c10 == 3 && field_c1c == 2)
+		bend = 22.0f;
+	float value;
+	if (bend > 0.0f)
+		value = field_dec + dt * 230.0f;
+	else
+		value = field_dec - dt * 100.0f;
+	field_dec = __max(0.0f, __min(value, bend));
+	if (field_dec != 0.0f) {
+		if (!field_de4) {
+			field_de4 = skmod_open_pose(1);
+			if (field_de4) {
+				skmod_set_pose_bone_name(field_de4, 0, "Bip01 Spine1");
+				skmod_copy_pose_bones(field_de4, model_inst);
+			}
+		}
+		if (!field_de8 && field_de4) {
+			field_de8 = skmod_add_pose_animation(model_inst, field_de4, pose_time);
+			skmod_anim_priority(model_inst, field_de8, 1000.0);
+		}
+		skmod_set_pose_rotation(field_de4, 0, vec3_t(0.0f, field_dec, 0.0f), 0);
+	} else if (field_de8) {
+		skmod_rmv_pose_animation(model_inst, field_de8);
+		field_de8 = 0;
+	}
+}
+
 void actor_player_e::sub_7c9e0()
 {
 	int i;
@@ -1330,6 +1649,145 @@ void actor_player_e::sub_7cfb0()
 	}
 }
 
+void actor_player_e::physics()
+{
+	friction_scale = 1.0f;
+	sub_7d1e0(4);
+	friction_scale = __max(0.0, __min(1.0, friction_scale));
+	if (!gravity_disabled && mass.position_velocity[1] <= -player_cvars[12].value) {
+		apply_acceleration(vec3_t(0.0f, -mass.position_velocity[1], 0.0f));
+		apply_acceleration(vec3_t(0.0f, -player_cvars[12].value, 0.0f));
+		field_1118->add(this, player_cvars[12].value * -0.6f);
+	}
+	field_1118->add(this, 0.0f);
+	states[field_b7c]->physics(this);
+	field_e9c = get_world_pos();
+}
+
+void actor_player_e::sub_7d1e0(int a1)
+{
+	entity_proc_t *old_server = server;
+	spawn_search("s=%d?t=%d?Y=%d", sid, 0x20, a1);
+	for (entity_t *e = spawn_search_get(); e && server == old_server; e = spawn_search_get()) {
+		if (((actor_model_e *)e)->model_inst)
+			((class_1379c8 *)e)->vf_111(this);
+	}
+	spawn_search_stop();
+}
+
+void actor_player_e::process_input(int a1)
+{
+	unsigned int input = 0;
+	if (a1 < 0)
+		return;
+	field_e04 = field_e00;
+	if ((server->flags & 8) && !server->state) {
+		if (inp_impulse_value(0x69, a1) != 0.0f)
+			input |= 4;
+		if (inp_impulse_value(0x6a, a1) != 0.0f)
+			input |= 0x20;
+		if (inp_impulse_value(0x6b, a1) != 0.0f)
+			input |= 0x40;
+		if (inp_impulse_value(0x6c, a1) != 0.0f)
+			input |= 0x80;
+		if (inp_impulse_value(0x6f, a1) != 0.0f)
+			input |= 0x400;
+		if (inp_impulse_value(0x70, a1) != 0.0f)
+			input |= 0x800;
+		if (inp_impulse_value(0x6d, a1) != 0.0f)
+			input |= 0x100;
+		if (inp_impulse_value(0x6e, a1) != 0.0f)
+			input |= 0x200;
+		if (field_ebf) {
+			if (input == 0)
+				field_ebf = false;
+			else
+				input = 0;
+		}
+		if (inp_impulse_value(0x65, a1) != 0.0f)
+			input |= 1;
+		if (inp_impulse_value(0x66, a1) != 0.0f)
+			input |= 2;
+		if (inp_impulse_value(0x67, a1) != 0.0f)
+			input |= 8;
+		if (inp_impulse_value(0x68, a1) != 0.0f)
+			input |= 0x10;
+		if (field_c10 == 2 && !(field_e04 & 1))
+			input &= ~1;
+		if (field_c10 == 2 && !(field_e04 & 2))
+			input &= ~2;
+		if (field_b7c == 3 && field_ebe) {
+			input |= 8;
+			field_ebe = false;
+		}
+		if (input != field_e00) {
+			net_send_u8(1, true);
+			net_send(&input, sizeof(input), true);
+			sub_7e7c0();
+		}
+	}
+}
+
+void actor_player_e::update_local_transforms()
+{
+	class_137378::update_local_transforms();
+	mass.axial.rotate(field_e90);
+}
+
+void actor_player_e::vf_146()
+{
+	if (field_dfc)
+		((flashlight_e *)field_dfc)->activate.send(sid, uid, 1);
+}
+
+void actor_player_e::vf_147()
+{
+	if (field_dfc)
+		((flashlight_e *)field_dfc)->activate.send(sid, uid, 0);
+}
+
+void actor_player_e::vf_134(const vec3_t &a1, const vec3_t &a2)
+{
+	sub_77800(true);
+	class_137378::vf_134(a1, a2);
+	if (field_c10 != 18) {
+		sub_775d0(3);
+		sub_77610(1);
+	}
+	if (field_b20 && field_b20->vf_112() == 2)
+		states[field_b7c]->think(this);
+	field_1118->sub_8a510(false, true);
+	sub_7db90();
+	sub_7d1e0(2);
+	set_transforms_dirty();
+}
+
+int actor_player_e::vf_137(int a1, int a2)
+{
+	if (field_ed8)
+		return a2;
+	if (field_111c) {
+		short *ammo = &field_111c->ammo[a1];
+		if (ammo && *ammo >= a2) {
+			*ammo = __max(0, *ammo - a2);
+			return a2;
+		}
+	}
+	return 0;
+}
+
+int actor_player_e::vf_138(int a1)
+{
+	if (field_ed8)
+		return 9999;
+	if (field_111c) {
+		short *ammo = &field_111c->ammo[a1];
+		if (ammo)
+			return *ammo;
+	}
+	return 0;
+}
+
 void actor_player_e::check_ground()
 {
 	bool v1 = on_ground;
@@ -1339,12 +1797,381 @@ void actor_player_e::check_ground()
 	}
 }
 
+void actor_player_e::sub_7d980()
+{
+	double dt = server->loc_tdelta;
+	if (!field_111c)
+		return;
+	for (int i = 0; i < 10; i++) {
+		double used = states[field_b7c]->power_rate(this, i) * dt;
+		if (field_a14 || !wm_get_object(0) || (wm_get_object(0) && wm_get_object(0)->server != server))
+			used = 0.0;
+		switch (i) {
+		case 0:
+			field_111c->power[0] = __max(0.0, field_111c->power[0] - used);
+			if (field_b7c == 12) {
+				if (field_111c->power[0] <= 0.0f)
+					sub_775d0(3);
+			} else if (field_111c->power[0] > 0.0f && field_b7c != 4 && field_b7c != 5 && field_b7c != 7 && field_b7c != 11 && field_b7c != 13 && field_b7c != 0) {
+				sub_775d0(12);
+			}
+			break;
+		case 1:
+		case 2:
+			field_111c->power[i] = __max(0.0, field_111c->power[i] - used);
+			break;
+		}
+	}
+	int skin;
+	if (model_inst && game_module->state->field_1c0 > 0.0f)
+		skin = field_111c->power[2] > 0.0f ? 3 : 2;
+	else
+		skin = field_111c->power[2] > 0.0f ? 1 : 0;
+	if (skin != field_c08) {
+		field_c08 = skin;
+		set_part_skin_by_name("duke_body", player_skins[skin]);
+	}
+}
+
+void actor_player_e::sub_7db90()
+{
+	field_1118->sub_8a700(this);
+}
+
+// Force of a push of the player.
+float sub_7dfe0()
+{
+	float force = push_force;
+	if (game_module->state->field_1bc > 0.0f)
+		force = push_scale * push_force;
+	if (game_module->state->stats.power[2] > 0.0f)
+		force *= 10.0f;
+	return force;
+}
+
+void actor_player_e::vf_148(const char *a1, const char *a2)
+{
+	if (!field_111c)
+		return;
+	int amount = a2 ? v_atoi(a2) : -1;
+	if (!strcmp(a1, "all")) {
+		vf_148("ammo", 0);
+		vf_148("health", 0);
+		vf_148("keys", 0);
+		vf_148("weap", 0);
+		vf_148("bomb", 0);
+	} else if (!strcmp(a1, "kill")) {
+		if (amount < 1)
+			amount = 1;
+		field_111c->kills += amount;
+		message("%d kills given. (cheater!)", amount);
+	} else if (!strcmp(a1, "secret")) {
+		if (amount < 1)
+			amount = 1;
+		field_111c->secrets += amount;
+		message("%d secrets given. (cheater!)", amount);
+	} else if (!strcmp(a1, "ammo")) {
+		sub_792f0(2, 0, 500, false, false);
+		sub_792f0(2, 1, 500, false, false);
+		sub_792f0(2, 2, 500, false, false);
+		message("all ammo provided. (cheater!)");
+	} else if (!strcmp(a1, "forcefield")) {
+		sub_792f0(8, 0, 0, false, false);
+		message("forcefield provided. (cheater!)");
+	} else if (!strcmp(a1, "health")) {
+		if (amount < 1)
+			amount = 100;
+		sub_792f0(1, 0, amount, false, false);
+		message("%d health provided. (cheater!)", amount);
+	} else if (!strcmp(a1, "berserk")) {
+		sub_792f0(4, 0, 0, false, false);
+		message("berserk provided. (cheater!)");
+	} else if (!strcmp(a1, "jetpack")) {
+		sub_792f0(9, 0, 0, false, false);
+		message("jetpack provided. (cheater!)");
+	} else if (!strcmp(a1, "keys")) {
+		for (int i = 0; i < 3; i++)
+			sub_792f0(7, i, 1, false, false);
+		message("all keys provided. (cheater!)");
+	} else if (!strcmp(a1, "weap")) {
+		if (amount >= 0 && amount < 10) {
+			if (amount == 7 && game_module->state->field_1c4 <= 0.0f)
+				return;
+			sub_792f0(3, amount, 1, false, false);
+			message("weapon %d provided. (cheater!)", amount);
+		} else {
+			for (int i = 0; i < 10; i++) {
+				char number[12];
+				sprintf(number, "%d", i);
+				vf_148("weap", number);
+			}
+		}
+	} else if (!strcmp(a1, "nuke")) {
+		if (amount <= 0)
+			amount = 10;
+		sub_792f0(6, 0, amount, false, false);
+		message("%d nuke(s) provided. (cheater!)", amount);
+	} else if (!strcmp(a1, "bomb")) {
+		if (amount <= 0)
+			amount = 1;
+		sub_792f0(5, 0, amount, false, false);
+		message("%d diffused bomb(s) provided. (cheater!)", amount);
+	} else if (!strcmp(a1, "power")) {
+		sub_792f0(10, 0, 0, false, false);
+		message("power up provided. (cheater!)");
+	}
+}
+
+int actor_player_e::sub_7e030(int state)
+{
+	return state == 3 || state == 5 || state == 4;
+}
+
+bool actor_player_e::sub_7e050()
+{
+	if (field_111c->health > 0 && field_c10 != 20 && field_c10 != 21 && field_c10 != 22 && draw_enabled)
+		return false;
+	return true;
+}
+
+void actor_player_e::sub_7e090()
+{
+	int max_health = field_111c->max_health;
+	if (field_a14 || !wm_get_object(0) || (wm_get_object(0) && wm_get_object(0)->server != server))
+		return;
+	if (field_111c->health > max_health) {
+		field_111c->field_158 += (float)server->loc_tdelta;
+		float time = field_111c->field_158 / decay_time;
+		int count = 0;
+		while (time > 1.0) {
+			time -= 1.0;
+			count++;
+		}
+		if (count > 0) {
+			field_111c->health -= count;
+			if (field_111c->health < max_health)
+				field_111c->health = max_health;
+			field_111c->field_158 = time;
+		}
+	} else {
+		field_111c->field_158 = 0.0f;
+	}
+}
+
+void actor_player_e::sub_7e190()
+{
+	vptrlist_t::node_t *n = field_eb4->get_first();
+	while (n) {
+		vptrlist_t::node_t *node = n;
+		n = n->next;
+		damage_effect_t *effect = (damage_effect_t *)node->ptr;
+		if (effect->sub_cc780()) {
+			effect->sub_cc7b0(server);
+		} else {
+			delete effect;
+			field_eb4->remove_pos(node);
+		}
+	}
+}
+
+void actor_player_e::sub_7e200()
+{
+	if ((int)sub_775b0(25) == 0)
+		field_ebd = (field_e00 & 0x100) != 0;
+	else if ((field_e00 & 0x100) && !(field_e04 & 0x100))
+		field_ebd = !field_ebd;
+	if (!field_e31 && !field_ebd)
+		field_b50 = field_ed4;
+	else
+		field_b50 = 0.5f;
+}
+
+void actor_player_e::sub_7e280()
+{
+	int weapon = field_111c->weapon;
+	int next = field_111c->weapon;
+	bool found = false;
+	int count = 8;
+	if (game_module->state->field_1c4 != 0.0f)
+		count = 9;
+	if (!(server->flags & 8))
+		return;
+	int step = 0;
+	if ((field_e00 & 0x400) && !(field_e04 & 0x400))
+		step = -1;
+	else if ((field_e00 & 0x800) && !(field_e04 & 0x800))
+		step = 1;
+	while (step != 0 && !found) {
+		next += step;
+		if (next > count - 1)
+			next = 0;
+		else if (next < 0)
+			next = count - 1;
+		if (field_111c->have_weapon[next] && field_111c->ammo[ammo_type[next]] >= ammo_use[next])
+			found = true;
+		if (next == weapon)
+			found = true;
+	}
+	if (next != weapon) {
+		char command[64];
+		sprintf(command, "weap %d", next);
+		cmd_execute(command);
+	}
+}
+
+void actor_player_e::sub_7e370(vec3_t *a1)
+{
+	if ((*a1)[1] > 0.0f && field_b7c == 8)
+		sub_775d0(3);
+}
+
+void actor_player_e::sub_7e3a0(int a1, int a2, int a3)
+{
+	memcpy(&field_dc0[0], &field_dc0[1], 2 * sizeof(player_request_t));
+	field_dc0[2].field_0 = a1;
+	field_dc0[2].field_4 = a2;
+	field_dc0[2].field_8 = a3;
+}
+
+void actor_player_e::store_user_state(void *a1)
+{
+	int version = 2;
+	int count = 0;
+	int weapon = -1;
+	int track = -1;
+	class_137378::store_user_state(a1);
+	if (field_df0)
+		weapon = field_df0->field_b00;
+	if (field_b20)
+		track = field_b20->uid;
+	vfs_write(a1, &version, sizeof(version));
+	vfs_write(a1, &weapon, sizeof(weapon));
+	vfs_write(a1, &mass.r_position, sizeof(mass.r_position));
+	vfs_write(a1, &mass.c_rotation, sizeof(mass.c_rotation));
+	vfs_write(a1, &track, sizeof(track));
+	vfs_write(a1, &field_b58, sizeof(field_b58));
+	vfs_write(a1, &field_b5c, sizeof(field_b5c));
+	vfs_write(a1, field_dc0, sizeof(field_dc0));
+	count = field_eb4->get_count();
+	vfs_write(a1, &count, sizeof(count));
+	for (vptrlist_t::node_t *n = field_eb4->get_first(); n; n = n->next) {
+		damage_effect_t *effect = (damage_effect_t *)n->ptr;
+		vfs_write(a1, &effect->type, sizeof(effect->type));
+		vfs_write(a1, &effect->time, sizeof(effect->time));
+	}
+	vfs_write(a1, &field_b7c, sizeof(field_b7c));
+	states[field_b7c]->store(this, a1);
+	vfs_write(a1, &field_e40, sizeof(field_e40));
+	vfs_write(a1, &field_e34, sizeof(field_e34));
+	vfs_write(a1, &field_e4c, sizeof(field_e4c));
+}
+
+void actor_player_e::restore_user_state(void *a1)
+{
+	int version, weapon, track, state, count;
+	class_137378::restore_user_state(a1);
+	vfs_read(a1, &version, sizeof(version));
+	vfs_read(a1, &weapon, sizeof(weapon));
+	vfs_read(a1, &mass.r_position, sizeof(mass.r_position));
+	vfs_read(a1, &mass.c_rotation, sizeof(mass.c_rotation));
+	vfs_read(a1, &track, sizeof(track));
+	vfs_read(a1, &field_b58, sizeof(field_b58));
+	vfs_read(a1, &field_b5c, sizeof(field_b5c));
+	vfs_read(a1, field_dc0, sizeof(field_dc0));
+	vfs_read(a1, &count, sizeof(count));
+	while (count--) {
+		int type;
+		float time;
+		damage_effect_t *effect = new damage_effect_t;
+		vfs_read(a1, &type, sizeof(type));
+		vfs_read(a1, &time, sizeof(time));
+		effect->sub_cc420(this, type, time);
+		field_eb4->append(effect);
+	}
+	vfs_read(a1, &state, sizeof(state));
+	states[state]->restore(this, a1);
+	if (state == 0)
+		state = 3;
+	set_transforms_dirty();
+	if (weapon != -1)
+		field_111c->weapon = weapon;
+	vf_144(weapon);
+	spawn_search("s=%d?t=%d?g=%d?u=%d", sid, 32, 1, track);
+	entity_t *e = spawn_search_get();
+	if (e)
+		field_b20 = (class_138490 *)e;
+	spawn_search_stop();
+	if (track != -1 && !field_b20) {
+		field_b58 = -3;
+		field_b5c = -3;
+	}
+	sub_775d0(state);
+	if (version >= 2) {
+		vfs_read(a1, &field_e40, sizeof(field_e40));
+		vfs_read(a1, &field_e34, sizeof(field_e34));
+		vfs_read(a1, &field_e4c, sizeof(field_e4c));
+	}
+}
+
+void actor_player_e::sub_7e7c0()
+{
+	if (!server->state) {
+		net_send_u8(12, true);
+		net_send(&mass.r_position, sizeof(mass.r_position), true);
+		net_send(&mass.c_rotation, sizeof(mass.c_rotation), true);
+	}
+}
+
+void actor_player_e::sub_7efc0(vec3_t *a1)
+{
+	vec3_t dir, result;
+	vf_135(&dir);
+	if (rend_camera_matrix())
+		rend_camera_matrix()->mult_vector(&result, dir);
+	result[1] *= -1.0f;
+	if (a1)
+		*a1 = result;
+}
+
+bool actor_player_e::sub_7f030()
+{
+	for (int i = 0; calm_states[i] != -1; ) {
+		if (field_b7c == calm_states[i++])
+			return false;
+	}
+	return true;
+}
+
 void actor_player_e::vf_131()
 {
 	class_137378::vf_131();
 	sub_77800(true);
 	if (field_b7c == 15) {
 		sub_775d0(3);
+	}
+}
+
+void actor_player_e::sub_7f2f0(area_teleport_e *a1)
+{
+	vec3_t own, target, dir;
+	if (a1->field_d30 || field_b7c == 7)
+		return;
+	own = vec3_t(mass.r_position[0], 0.0f, mass.r_position[2]);
+	target = a1->get_world_pos();
+	if (field_b20 && field_b1c)
+		field_b20->vf_123(&target);
+	target[1] = 0.0f;
+	dir = target - own;
+	if (dir.length_squared() < 0.001)
+		ypr_2_cartes(&dir, mass.c_rotation);
+	dir.normalize();
+	vec3_t rot;
+	cartes_2_ypr(&rot, dir);
+	if ((server->flags & 8) && !server->state) {
+		net_send_u8(11, true);
+		net_send(&target, sizeof(target), true);
+		net_send(&rot, sizeof(rot), true);
+		net_send_u32(a1->uid, true);
 	}
 }
 

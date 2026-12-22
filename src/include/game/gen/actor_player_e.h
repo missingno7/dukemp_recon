@@ -9,6 +9,7 @@
 class class_130c50;
 class actor_weap_base_e;
 class actor_jetpack_e;
+class area_teleport_e;
 class input_history_t;
 class skmod_anim_t;
 struct phys_constraint_t;
@@ -230,6 +231,7 @@ public:
 	void sub_7d1e0(int a1);
 	void sub_7d980();
 	void sub_7db90();
+	int sub_7e030(int state);
 	bool sub_7e050();
 	void sub_7e090();
 	void sub_7e190();
@@ -241,7 +243,7 @@ public:
 	void sub_7efc0(vec3_t *a1);
 	bool sub_7f030();
 	bool sub_7f090();
-	void sub_7f2f0(entity_t *a1);
+	void sub_7f2f0(area_teleport_e *a1);
 };
 
 #endif

@@ -97,6 +97,7 @@ public:
 	void add_sparks(int count, vec3_t position);	// 0xcb440
 	bool is_active();	// 0xcb630
 	void set_active(bool active);	// 0xcb650
+	void set_interval(float interval) { flash_interval = interval; }
 	void random_on_sphere(vec3_t *position, float radius);	// 0xcc040, the linker folded the copies of the three effects
 };
 
@@ -139,7 +140,7 @@ public:
 	void init(const fire_mesh_desc_t &desc);	// 0xcb7f0
 	void init_particles();	// 0xcb8c0
 	void update(entity_proc_t *server);	// 0xcb9d0
-	void draw(const vec3_t &camera, bool identity);	// 0xcba60
+	void draw(const vec3_t &camera, float frame_time);	// 0xcba60
 	void add(int count);	// 0xcbab0
 	void add_smoke(int count, psys_particle_t *source);	// 0xcbc20
 	bool active();	// 0xcbcc0
@@ -186,7 +187,7 @@ public:
 	void init(const glow_mesh_desc_t &desc);	// 0xcbe20
 	void init_particles();	// 0xcbef0
 	void update(entity_proc_t *server);	// 0xcbf80
-	void draw(const vec3_t &camera, bool identity);	// 0xcc000
+	void draw(const vec3_t &camera, float frame_time);	// 0xcc000
 	void add(int count);	// 0xcc140
 	bool active();	// 0xcc2b0
 	void random_on_sphere(vec3_t *position, float radius);	// 0xcc040

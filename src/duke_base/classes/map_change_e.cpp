@@ -2,12 +2,19 @@
 #include "game/weapon_states.h"
 #include "game/gen/map_change_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/api.h"
+#include "game/gen/actor_player_e.h"
+#include "game/gen/actor_weap_base_e.h"
+#include "game/game_process.h"
+#include "game/game_state.h"
+#include <string.h>
 #include <stddef.h>
 
 const char *classname_map_change = "map_change";
 
 static const char *enum_change_type[] = { "Keep Loaded", (const char *)0, "Release Me", (const char *)1, "Release All", (const char *)2, 0 };
 static const char *enum_fade_style[] = { "Normal", (const char *)0, "Slow", (const char *)1, "Instant", (const char *)2, 0 };
+static const float fade_times[3] = { 0.2f, 2.0f, 0.0f };
 static bool def_loading_message = true;
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 static int def_change_type = 0;
@@ -43,4 +50,66 @@ map_change_e::map_change_e()
 
 map_change_e::~map_change_e()
 {
+}
+
+void map_change_e::init()
+{
+	area_waypoint_e::init();
+	force_change.receive(sid, uid, 0);
+}
+
+void map_change_e::vf_111(actor_player_e *a1)
+{
+	if (target_map[0] && area_active.value) {
+		int inside = vf_110(a1);
+		if ((a1->type & 2) && (a1->type_user & 0x100)) {
+			if (!inside) {
+				field_c58 = true;
+			} else {
+				if (field_c58 && strlen(target_map))
+					force_change.send(sid, uid, 1);
+				field_c58 = false;
+			}
+		}
+	}
+}
+
+void map_change_e::handler()
+{
+	if (force_change.changed && force_change.value) {
+		force_change.reset();
+		if (server->flags & 8)
+			net_send_u8(1, true);
+	} else if (field_c68 <= 0) {
+		if (field_c60 > 0) {
+			float fade = ((float)server->loc_time - field_c64) / fade_times[fade_style];
+			if (game_module->sub_e71b0() >= 1.0f) {
+				field_c60 = 0;
+				field_c50 = 1;
+			} else {
+				game_module->sub_e7170(fade, loading_message, false);
+			}
+		} else if (field_c60 < 0) {
+			field_c60 = 0;
+		}
+	} else {
+		field_c68--;
+		field_c64 = server->loc_time;
+	}
+	if (field_c50)
+		sub_9ad00();
+}
+
+void map_change_e::net_recv_update(bool)
+{
+	unsigned char msg;
+	while (net_receive_u8(&msg) > 0) {
+		if (msg == 1) {
+			field_c5c = game_module->sub_e7060(server);
+			field_c60 = 1;
+			field_c64 = server->loc_time;
+			if (fade_times[fade_style] == 0.0f)
+				game_module->sub_e7170(1.0f, loading_message, false);
+		}
+	}
 }

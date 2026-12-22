@@ -19,12 +19,14 @@ public:
 	bool hint_arrow;	// 0xb89
 	int on_value;	// 0xb8c
 	int off_value;	// 0xb90
-	char unk_b94[208];
+	pin_t signal;	// 0xb94
+	pin_t on_exit;	// 0xbfc
 	int field_c64;	// 0xc64
 	int field_c68;	// 0xc68
 	snd_element_t *field_c6c;	// 0xc6c
 	snd_element_t *field_c70;	// 0xc70
-	char unk_c74[40];
+	vptrlist_t users;	// 0xc74: entities inside, name ours
+	bmem_manager mm;	// 0xc88: nodes of the list
 	area_switch_e();
 	virtual ~area_switch_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_trigger_type; }
@@ -41,7 +43,7 @@ public:
 	virtual void vf_113(int a1);	// slot 113
 	virtual void vf_114(int a1);	// slot 114
 	virtual bool vf_115();	// slot 115
-	virtual void vf_116(int a1);	// slot 116
+	virtual void vf_116(snd_element_t *a1);	// slot 116
 	static evalue_def_t evd_switch_type, evd_on_value, evd_off_value, evd_start_on, evd_hint_arrow, evd_sound_on, evd_sound_off, evd_sound_type, evd_animation_type, evd_trigger_type;
 	static evalue_def_t *last_evalue_def() { return &evd_trigger_type; }
 };

@@ -363,6 +363,18 @@
   "??0vec3_t@@QAE@MMM@Z": {
    "rva": "0x15490",
    "evidence": "same code as set, folded; called at 0x22e5f for the argument of rotate"
+  },
+  "?verify_transform@r_device_t@@QAEEXZ": {
+   "rva": "0x1f6f0",
+   "evidence": "codeview name; called by render_bucket (0x1ee80) of the same class, compares projection_mode and matrix_stamp with the bucket"
+  },
+  "?decode_state@r_device_t@@QAEXI@Z": {
+   "rva": "0x1eb50",
+   "evidence": "codeview name; called by render_bucket (0x1ee80) for every pass, fills reg.state[pass]"
+  },
+  "?update@r_device_t@@IAEXXZ": {
+   "rva": "0x1f3b0",
+   "evidence": "codeview name; the only other private function without parameters, called by render_bucket at 0x1f0e5 when the packet changes"
   }
  }
 }

@@ -20,8 +20,8 @@ public:
 	virtual void *ci_mem_load(c_item_t *);             // vslot 10
 	virtual void ci_mem_free(c_item_t *);
 	virtual void ci_mem_move(c_item_t *, void *);
+	virtual void ci_hw_load(c_item_t *);               // vslot 13
 	virtual void ci_hw_free(c_item_t *);
-	virtual void ci_hw_load(c_item_t *);
 	virtual int snd_add_sound(snd_element_t *);        // vslot 15
 	virtual void snd_rem_sound(snd_element_t *);       // vslot 16
 	virtual void snd_precache_data(c_item_t *, unsigned int);

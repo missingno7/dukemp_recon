@@ -370,7 +370,7 @@ void fire_effect_t::update(entity_proc_t *server)
 	systems[1].update(server);
 }
 
-void fire_effect_t::draw(const vec3_t &camera, bool identity)
+void fire_effect_t::draw(const vec3_t &camera, float frame_time)
 {
 	matrix = *rend_get_matrix();
 	systems[0].draw(camera, true);
@@ -513,7 +513,7 @@ void glow_effect_t::update(entity_proc_t *server)
 	particles.update(server);
 }
 
-void glow_effect_t::draw(const vec3_t &camera, bool identity)
+void glow_effect_t::draw(const vec3_t &camera, float frame_time)
 {
 	matrix = *rend_get_matrix();
 	particles.draw(camera, true);

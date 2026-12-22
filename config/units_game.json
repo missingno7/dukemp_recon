@@ -310,5 +310,8 @@
 {"module": "duke_base", "src": "src/duke_base/game_material.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/game_state.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/electric_finger.cpp", "flags": ["-GX"]},
-{"module": "duke_base", "src": "src/duke_base/effects.cpp", "flags": ["-GX"]}
+{"module": "duke_base", "src": "src/duke_base/effects.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/damage_effect.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/model_effect.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/map_resources.cpp", "flags": ["-GX"]}
 ]}

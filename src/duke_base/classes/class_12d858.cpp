@@ -50,12 +50,12 @@ bool class_12d858::sub_39670(world_e *a1, vec3_t a2, float a3, float *a4, vec3_t
 {
 	if (a1 && (a1->type & 0x100) == 0x100) {
 		*a4 = a3 + 1.0f;
-		if (a1->unk_a24) {
+		if (a1->mesh_item) {
 			a1->mass.axial.inverse.mult_point(&a2);
 			float radius = a3 + mass.bsphere.radius;
 			if (a2.length_squared() > radius * radius)
 				return true;
-			c_item_t *item = (c_item_t *)a1->unk_a24;
+			c_item_t *item = a1->mesh_item;
 			if (!item)
 				return true;
 			world_meshes_t *data = (world_meshes_t *)item->get_mem_fix();
@@ -72,7 +72,7 @@ bool class_12d858::sub_39670(world_e *a1, vec3_t a2, float a3, float *a4, vec3_t
 			const bbox_t *box = &a1->mass.bbox;
 			*a5 = (box->min + box->max) * 0.5f;
 			a1->mass.axial.matrix.mult_point(a5);
-			((c_item_t *)a1->unk_a24)->unfix(1);
+			a1->mesh_item->unfix(1);
 		}
 	}
 	return true;

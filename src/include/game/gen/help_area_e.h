@@ -13,10 +13,12 @@ public:
 	float display_time;	// 0xbf8
 	bool show_multiple;	// 0xbfc
 	bool pause_game;	// 0xbfd
-	bool field_bfe;	// 0xbfe
-	bool field_bff;	// 0xbff
-	bool field_c00;	// 0xc00
-	char unk_c01[1035];
+	bool showing;	// 0xbfe, name ours
+	bool shown;	// 0xbff, name ours
+	bool ready;	// 0xc00: the player has left the area, name ours
+	float time;	// 0xc04, name ours
+	float impulses[256];	// 0xc08: input values, name ours
+	float start_time;	// 0x1008, name ours
 	help_area_e();
 	virtual ~help_area_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_pause_game; }

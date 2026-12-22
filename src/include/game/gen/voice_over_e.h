@@ -15,7 +15,7 @@ public:
 	int character;	// 0xa64
 	bool bad_language;	// 0xa68
 	pin_t play;	// 0xa6c
-	snd_element_t *field_ad4;	// 0xad4
+	snd_element_t *element;	// 0xad4
 	voice_over_e();
 	virtual ~voice_over_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_bad_language; }

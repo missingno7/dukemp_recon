@@ -6,6 +6,9 @@
 extern const char *classname_actor_explo;
 extern const char *classname_breakable_obstacle;
 
+class obstacle_mgr_e;
+class utility_track_e;
+
 class breakable_obstacle_e : public breakable_adv_e {	// size 0x110c
 public:
 	char manager_name[1024];	// 0xc8c
@@ -14,18 +17,16 @@ public:
 	char sound[64];	// 0x1094
 	int damage_;	// 0x10d4
 	float respawn_time;	// 0x10d8
-	char unk_10dc[4];
-	bool field_10e0;	// 0x10e0
-	int field_10e4;	// 0x10e4
-	int field_10e8;	// 0x10e8
-	snd_element_t *field_10ec;	// 0x10ec
+	float respawn_at;	// 0x10dc
+	bool destroyed;	// 0x10e0
+	utility_track_e *track;	// 0x10e4
+	obstacle_mgr_e *manager;	// 0x10e8
+	snd_element_t *loop_sound;	// 0x10ec
 	int field_10f0;	// 0x10f0
 	int field_10f4;	// 0x10f4
 	int field_10f8;	// 0x10f8
-	int field_10fc;	// 0x10fc
-	int field_1100;	// 0x1100
-	int field_1104;	// 0x1104
-	char unk_1108[4];
+	vec3_t velocity;	// 0x10fc
+	bool field_1108;	// 0x1108
 	breakable_obstacle_e();
 	virtual ~breakable_obstacle_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_respawn_time; }

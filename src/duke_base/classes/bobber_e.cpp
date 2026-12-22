@@ -1,5 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/bobber_e.h"
+#include "p3/if_rend.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
@@ -17,6 +18,39 @@ evalue_def_t bobber_e::evd_phase = { &bobber_e::evd_amplitude, "phase", 0, &def_
 evalue_def_t bobber_e::evd_start_active = { &bobber_e::evd_phase, "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(bobber_e, start_active), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t bobber_e::evd_outside_lit = { &bobber_e::evd_start_active, "outside_lit", 0, &def_outside_lit, ET_BOOL, 0x2000, 1, -1, offsetof(bobber_e, outside_lit), -1, -1, 0, ME_BOOL, 0 };
 
+bobber_e::bobber_e()
+{
+	type |= 0x200000;
+	frequency = def_frequency;
+	amplitude = def_amplitude;
+	start_active = true;
+	outside_lit = true;
+	phase = rand() % 10000 * 0.001f;
+	active.assign(PA_input);
+	active.set_type(PT_logical);
+	regp(&active, "active");
+	mass.physics = true;
+}
+
 bobber_e::~bobber_e()
 {
+}
+
+void bobber_e::init()
+{
+	map_e::init();
+	start_position = mass.r_position;
+	start_rotation = mass.c_rotation;
+	active.receive(sid, uid, start_active);
+}
+
+void bobber_e::draw(const vec3_t &camera)
+{
+	axial_t axial;
+	update_transforms();
+	axial = mass.axial;
+	axial.rotate(mass.c_rotation);
+	rend_push_mult(&axial.matrix, &axial.inverse);
+	vf_106(camera);
+	rend_pop();
 }
