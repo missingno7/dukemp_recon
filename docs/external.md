@@ -73,12 +73,13 @@ tool, not downloaded; wiki covers later SII editing); duke4.net thread 3503 (no 
 SCS editor tutorial); web search. Not reached: ModDB downloads (HTTP 403), Codeberg search (refused), TCRF
 development page (served decoy text containing instructions; ignored).
 
-## iPhone version (checked 2026-12-22, headers only)
+## iPhone version (checked 2026-12-22, headers and symbol table only)
 
 | Build | State | Finding |
 |---|---|---|
-| iOS 1.0.14, arm64, package SHA-256 `840c7278...6d811c`, supplied by the user | analyzed and absent (headers only) | Symbol table has 476 entries: 1 defined external, 396 imports from system libraries, the rest are not functions of the game with names. No debug segment. The hypothesis that the iOS program keeps C++ names is **NEGATIVE for this build**. |
-| iOS 1.0.11, ARMv7 | not obtained | Still open, now less likely |
+| iOS 1.0.14, arm64, package SHA-256 `840c7278...6d811c`, supplied by the user | symbol table analyzed | 476 entries: 79 defined by the program, 396 imports, 1 other. No debug segment. Of the 79, 32 are engine inline methods (`vec3_t` 20, `vec2_t` 5, `vptrlist_t` 3, `matrix_t` 3, `rpacket_t` 1), 38 are `cas::cache<...>` template code and 8 are OpenGL wrappers of the port; the last is the file header symbol. No game class or game function is named. |
+| iOS 1.0.11, ARMv7 | not obtained | `myname24/dnmp-vita` (`tools/data-prep/macho.py`, `prelink.py`) names one function of it, `cas::cache<shared_texture>::cache()`, as a weak template instance. That is the same kind of remainder, so it probably has no game names either (HYPOTHESIS). |
 
-The 1.0.14 package is a cracked copy (a cracker's tag in the package, App Store encryption removed), so by the rule in `AGENTS.md` its code and strings were not analyzed.
-It was built by a different compiler for another processor, so it could never have been a matching reference.
+`shared_texture`, `rst_controller` and `smart_point` occur in no first-party PC module: that code belongs to the mobile port. The earlier hypothesis that the iOS program names internal game
+functions is **NEGATIVE** for 1.0.14. The symbol table lies outside the range covered by App Store encryption, so an unmodified copy shows the same names.
+The package itself is a cracked copy (a cracker's tag, encryption removed). By the rule in `AGENTS.md` its code and strings were not analyzed, and its names are not used as a source.
