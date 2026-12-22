@@ -21,7 +21,7 @@ import cc
 
 PROFILES = {'dll': ['-O2', '-G6', '-MD', '-W3'], 'exe': ['-O2', '-G6', '-MT', '-W3']}
 DIR32, DIR32NB, REL32 = 6, 7, 0x14
-CONTENT = re.compile(r'^(\?\?_C@|__real@|\$SG|_?\$T)')
+PRIVATE = re.compile(r'^(\?\?_C@|__real@|\$SG|_?\$T|\$L)')                              # compiler-private symbols: no name to bind, so compare contents
 
 
 @functools.lru_cache(None)
@@ -34,6 +34,13 @@ def known(key):
     for _, r, n in m.exports:
         if n: d[n if n[0] == '?' else '_' + n] = (r, 'export')
     for r, (dll, n) in m.imports.items(): d['__imp_' + (n if n[0] in '?_' and n[0] == '?' else '_' + n)] = (r, 'import')
+    lib = ROOT / 'db/library.json'                                                   # symbols bound by relocated whole-section library matches
+    if lib.exists():
+        for n, r in json.loads(lib.read_text(encoding='utf-8'))['bindings'].get(key, {}).items(): d.setdefault(n, (int(r, 16), 'library'))
+    for r, f in census()[key].items():
+        if f['kind'] == 'import_thunk':
+            s = struct.unpack_from('<I', m.read(r, 6), 2)[0] - m.base
+            if s in m.imports: n = m.imports[s][1]; d.setdefault(n if n[0] == '?' else '_' + n, (r, 'import thunk'))
     p = ROOT / 'config/symbols.json'
     if p.exists():
         for n, v in json.loads(p.read_text()).get(key, {}).items():
@@ -47,6 +54,7 @@ def known(key):
 class Fn:
     module: str; name: str; data: bytes; relocs: list; unit: str = ''
     rva: int = None; state: str = 'UNPLACED'; why: str = ''; implied: dict = field(default_factory=dict)  # symbol -> rva
+    hints: dict = field(default_factory=dict); extra: dict = field(default_factory=dict)  # targets seen only in data; funclets owned (rva -> size)
 
 
 def functions(obj, module, unit=''):
@@ -60,22 +68,30 @@ def functions(obj, module, unit=''):
             f = Fn(module, y.name, s.data[y.value:end], rel, unit); f.obj, f.sec, f.start = obj, s.index, y.value; yield f
 
 
-def content(obj, y):
-    """Initialised bytes of a literal/constant symbol, up to the next symbol."""
-    s = obj.sections[y.section - 1]
-    nxt = min([z.value for z in obj.symbols.values() if z.section == y.section and z.value > y.value] + [len(s.data)])
-    return s.data[y.value:nxt], [q for q in s.relocs if y.value <= q.off < nxt]
+ABS = {'__except_list': 0, '__fltused': 0x9875}
 
 
-def compare(f, names):
-    m = mod(f.module)
-    if f.rva is None: f.state = 'UNPLACED'; return f
-    a, b = bytearray(f.data), bytearray(m.read(f.rva, len(f.data)))
-    f.implied, bad = {}, []
-    for off, y, t in f.relocs:
+@functools.lru_cache(None)
+def referers(key):
+    """target rva -> relocation sites (DLLs keep .reloc, so this lists every absolute reference of the original)."""
+    m = mod(key); d = defaultdict(list)
+    for r in m.relocs: d[m.u32(r) - m.base].append(r)
+    return d
+
+
+def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
+    """Candidate section bytes [lo, hi) against the original at rva, following every relocation. code: the function body itself."""
+    s = f.obj.sections[sec - 1]; o_ = f.obj
+    data, rel = (f.data, f.relocs) if code else (s.data[lo:hi], [(q.off - lo, o_.symbols[q.sym], q.type) for q in s.relocs if lo <= q.off < hi])
+    a, b = bytearray(data), bytearray(m.read(rva, len(data)).ljust(len(data), b'\0')); sites = set()
+    into = f.implied if code or s.name.startswith('.text') else f.hints
+    for off, y, t in rel:
         add, = struct.unpack_from('<I', a, off); got, = struct.unpack_from('<I', b, off)
-        if t == DIR32: tgt = got - add - m.base
-        elif t == REL32: tgt = got + f.rva + off + 4 - add
+        if y.name in ABS:
+            if got != (add + ABS[y.name]) & 0xffffffff: bad.append(f'+{off:#x} {y.name}: {got:#x}')
+            a[off:off + 4] = b[off:off + 4] = b'\0' * 4; continue
+        if t == DIR32: tgt = got - add - m.base; sites.add(rva + off)
+        elif t == REL32: tgt = got + rva + off + 4 - add
         else: bad.append(f'reloc type {t}'); continue
         tgt &= 0xffffffff
         a[off:off + 4] = b[off:off + 4] = b'\0' * 4
@@ -83,16 +99,46 @@ def compare(f, names):
             if tgt != f.rva + y.value - f.start: bad.append(f'+{off:#x} {y.name}: local target {tgt:#x}')
         elif y.name == f.name:
             if tgt != f.rva: bad.append(f'+{off:#x} self reference {tgt:#x}')
-        elif CONTENT.match(y.name) and y.section > 0:
-            want, rel = content(f.obj, y)
-            if rel or m.section_of(tgt) not in ('.rdata', '.data') or m.read(tgt, len(want)) != want: bad.append(f'+{off:#x} {y.name}: content differs at {tgt:#x}')
+        elif PRIVATE.match(y.name) and y.section > 0:                               # funclets, FuncInfo, unwind maps, literals: verify the contents
+            q = o_.sections[y.section - 1]; whole = q.name.startswith(('.text', '.xdata'))
+            z = (y.section, 0 if whole else y.value)
+            if whole: base, end = tgt - y.value, len(q.data)
+            else: base, end = tgt, min([v.value for v in o_.symbols.values() if v.section == y.section and v.value > y.value] + [len(q.data)])
+            if z in seen:
+                if seen[z] != base: bad.append(f'+{off:#x} {y.name}: two addresses')
+                continue
+            seen[z] = base
+            if q.chars & 0x80: into.setdefault(y.name, tgt); continue
+            if m.section_of(base) not in (('.text',) if q.name.startswith('.text') else ('.rdata', '.data')): bad.append(f'+{off:#x} {y.name}: {base:#x} in {m.section_of(base)}'); continue
+            n = len(bad); check(f, names, m, y.section, z[1], end, base, bad, seen, False)
+            if len(bad) > n: bad.insert(n, f'+{off:#x} {y.name}: content differs at {base:#x}')
+            if q.name.startswith('.text'): f.extra[base] = end
         elif y.name in names:
             if names[y.name][0] != tgt: bad.append(f'+{off:#x} {y.name}: target {tgt:#x} != {names[y.name][0]:#x}')
-        elif f.implied.setdefault(y.name, tgt) != tgt: bad.append(f'+{off:#x} {y.name}: two addresses')
-    if m.relocs and {f.rva + o for o, _, t in f.relocs if t == DIR32} != set(m.relocs_in(f.rva, f.rva + len(a))): bad.append('relocation sites differ')
-    if a != b: bad.insert(0, f'{sum(x != y for x, y in zip(a, b))} of {len(a)} bytes differ')
+        elif into.setdefault(y.name, tgt) != tgt: bad.append(f'+{off:#x} {y.name}: two addresses')
+        elif y.section > 0 and y.type != 0x20 and not o_.sections[y.section - 1].chars & 0x80 and (y.section, y.value) not in seen:   # defined data: vtables, tables
+            q = o_.sections[y.section - 1]; seen[(y.section, y.value)] = tgt
+            end = min([v.value for v in o_.symbols.values() if v.section == y.section and v.value > y.value] + [len(q.data)])
+            if m.section_of(tgt) not in ('.rdata', '.data'): bad.append(f'+{off:#x} {y.name}: data in {m.section_of(tgt)}'); continue
+            n = len(bad); check(f, names, m, y.section, y.value, end, tgt, bad, seen, False)
+            if len(bad) > n: bad.insert(n, f'+{off:#x} {y.name}: content differs at {tgt:#x}')
+    if m.relocs and sites != set(m.relocs_in(rva, rva + len(a))): bad.append(f'relocation sites differ at {rva:#x}')
+    if a != b: bad.append(f'{sum(x != y for x, y in zip(a, b))} of {len(a)} bytes differ')
+    if code: f.diff = (bytes(a), bytes(b))
+
+
+def compare(f, names):
+    if f.rva is None: f.state = 'UNPLACED'; return f
+    f.implied, f.hints, f.extra, bad = {}, {}, {}, []
+    check(f, names, mod(f.module), f.sec, 0, 0, f.rva, bad, {}, True)
     f.state = 'MISMATCH' if bad else ('RELOC_NORMALIZED' if f.implied else 'STRICT')
-    f.why = '; '.join(bad[:4]); f.diff = (bytes(a), bytes(b)); return f
+    f.why = '; '.join(bad[-1:] + bad[:3]); return f
+
+
+def sole_user(f, tgt):
+    """Every absolute reference to tgt in the original comes from this function, so no other code can contradict the binding."""
+    r = referers(f.module).get(tgt, []); own = [(f.rva, f.rva + len(f.data))] + [(a, a + n) for a, n in f.extra.items()]
+    return bool(r) and mod(f.module).section_of(tgt) == '.data' and all(any(a <= x < b for a, b in own) for x in r)
 
 
 def extent_ok(f):
@@ -104,9 +150,16 @@ def extent_ok(f):
 
 
 @functools.lru_cache(None)
-def extents(key):
-    p = ROOT / 'db/extents.json'
-    return {int(r, 16): n for r, n in json.loads(p.read_text()).get(key, {}).items()} if p.exists() else {}
+def census():
+    p = ROOT / 'db/functions.json'; d = defaultdict(dict)
+    if p.exists():
+        for f in json.loads(p.read_text(encoding='utf-8'))['functions']: d[f['m']][int(f['rva'], 16)] = f
+    return d
+
+
+def extents(key, first_party=False):
+    """rva -> size without filler (tools/census.py, which never sees a candidate)."""
+    return {r: f['size'] for r, f in census()[key].items() if not (first_party and f.get('lib'))}
 
 
 def settle(fns, exclude=()):
@@ -130,7 +183,7 @@ def settle(fns, exclude=()):
         for f in fs:
             if f.state in ('STRICT', 'RELOC_NORMALIZED'):
                 own[f.name] = f.rva
-                for n, r in f.implied.items(): use[n][r].add(f.name)
+                for n, r in {**f.hints, **f.implied}.items(): use[n][r].add(f.name)
         rev = defaultdict(set)
         for n, d in use.items():
             for r in d: rev[r].add(n)
@@ -142,10 +195,10 @@ def settle(fns, exclude=()):
             if len(d) == 1 and (own.get(n) == r or data and len(d[r]) >= 2 and rev[r] == {n}): ok.add(n)
         alive = {f.name for f in fs if f.state in ('STRICT', 'RELOC_NORMALIZED')}
         for f in fs:
-            clash = [n for n in f.implied if f.state != 'MISMATCH' and len(use[n]) > 1]
+            clash = [n for n in {**f.hints, **f.implied} if f.state != 'MISMATCH' and len(use[n]) > 1]
             if clash: f.state, f.why = 'MISMATCH', f'{clash[0]}: other functions use another address'
             elif f.state == 'RELOC_NORMALIZED':
-                open_ = [n for n in f.implied if n not in ok]
+                open_ = [n for n, r in f.implied.items() if n not in ok and not (rev[r] == {n} and sole_user(f, r))]
                 if open_: f.why = 'unproven: ' + ', '.join(f'{n}@{f.implied[n]:#x}' for n in open_)
                 else: f.state = 'STRICT'
     return fns

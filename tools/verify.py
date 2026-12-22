@@ -62,7 +62,7 @@ def main(a):
     if '--report' in a:
         lib = {}
         for k in FIRST_PARTY:
-            fs = [f for (m, r), f in best.items() if m == k and f.state == 'STRICT']; e = extents(k)
+            fs = [f for (m, r), f in best.items() if m == k and f.state == 'STRICT']; e = extents(k, True)
             print(f"  {k:<10} {len(fs):5} / {len(e) or '?':>5} functions   {sum(e.get(f.rva, len(f.data)) for f in fs):7} / {sum(e.values()) or '?':>7} bytes")
         for f in bad: print('  MISMATCH', f.module, f.unit, f.name, f.why[:120])
         for f in best.values():
