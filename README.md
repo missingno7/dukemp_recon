@@ -16,7 +16,7 @@ played from this source yet.
 
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| Game code (duke_base.dll) | `██░░░░░░░░░░░░░░░░░░░░░░░░░░░░` 9.8% | 1,506 / 8,697 | 112,831 / 1,141,844 |
+| Game code (duke_base.dll) | `█████░░░░░░░░░░░░░░░░░░░░░░░░░` 18.0% | 3,268 / 8,697 | 206,196 / 1,141,844 |
 | Shared engine library (p3shared.dll) | `████████████░░░░░░░░░░░░░░░░░░` 43.0% | 912 / 1,605 | 83,686 / 194,346 |
 | Engine and main program (prism3d.exe) | `█████░░░░░░░░░░░░░░░░░░░░░░░░░` 18.3% | 429 / 1,279 | 26,754 / 145,774 |
 | OpenGL renderer (gl.dll) | `█████████████████░░░░░░░░░░░░░` 59.8% | 55 / 67 | 14,241 / 23,785 |
@@ -24,11 +24,11 @@ played from this source yet.
 | Model code (pmd.dll, psm.dll, skmod.dll) | `███████████████░░░░░░░░░░░░░░░` 50.3% | 235 / 314 | 32,225 / 64,006 |
 | Image, sound and other loaders (loaders.dll) | `█████████░░░░░░░░░░░░░░░░░░░░░` 32.0% | 50 / 74 | 7,728 / 24,131 |
 | Sound, input and client (ds8.dll, input.dll, client.dll) | `█████████████████████░░░░░░░░░` 72.1% | 137 / 166 | 19,782 / 27,412 |
-| **Total** | `█████░░░░░░░░░░░░░░░░░░░░░░░░░` 18.8% | 3,414 / 12,337 | 309,153 / 1,644,186 |
+| **Total** | `███████░░░░░░░░░░░░░░░░░░░░░░░` 24.4% | 5,176 / 12,337 | 402,518 / 1,644,186 |
 
-Of this, 1,589 functions (144,496 bytes) come from source that our tools generate: the property tables of the game classes and the functions that connect the modules. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.
+Of this, 3,351 functions (237,861 bytes) come from source that our tools generate: the game classes and the functions that connect the modules. In the generated game classes many members and functions still have placeholder names such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.
 
-1,356 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
+1,895 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
 
 7 of the matched functions (1,264 bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). All other assembler is rejected.
 
