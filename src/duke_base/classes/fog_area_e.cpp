@@ -3,6 +3,8 @@
 #include "game/gen/fog_area_e.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+#include "p3/p3_asm.h"
+#include <math.h>
 
 static const float def_frequency = 4.0f;
 static const float def_amplitude = 0.05f;
@@ -53,4 +55,30 @@ void fog_area_e::transform(matrix_t *a1)
 	if (field_a94) {
 		area_transform(field_a94, a1);
 	}
+}
+
+// name ours
+inline unsigned long pack_color(float r, float g, float b)
+{
+	int ir = round_int(r);
+	int ig = round_int(g);
+	int ib = round_int(b);
+	return (((0xffffff00 | ib) << 8 | ig) << 8) | ir;
+}
+
+void fog_area_e::handler()
+{
+	float time = (float)server->loc_time;
+	area_e::handler();
+	float intensity;
+	if (amplitude != 0.0f && frequency != 0.0f) {
+		double d = sin(time * frequency) * amplitude + density;
+		intensity = V_MAX(0.0f, V_MIN(1.0f, d));
+	} else {
+		intensity = V_MAX(0.0f, V_MIN(1.0f, density));
+	}
+	field_a88 = max_fog;
+	field_ac8 = intensity * (1.0f / 255.0f);
+	field_a8c = pack_color(color[0], color[1], color[2]);
+	field_a90 = pack_color(color[0], color[1], color[2]);
 }

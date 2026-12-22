@@ -14,6 +14,8 @@ P3_IF(void, error, (const char *, ...));
 
 P3_IF(void, spawn_search, (const char *, ...));
 P3_IF(entity_t *, spawn_search_get, ());
+P3_IF(float, inp_impulse_value, (int, int));
+P3_IF(float, sys_get_timedelta, (void *));
 P3_IF(void, spawn_search_stop, ());
 P3_IF(void, spawn_set_pin, (int, int, const char *, unsigned long));
 

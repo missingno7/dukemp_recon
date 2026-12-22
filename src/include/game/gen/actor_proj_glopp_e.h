@@ -24,6 +24,12 @@ struct glopp_sounds_t {
 struct glopp_hit_t {
 	char unk_0[36];
 	vec3_t position;	// 0x24
+	char unk_30[52];
+	vec3_t direction;	// 0x64
+	vec3_t point;	// 0x70
+	bool ground;	// 0x7c
+	char unk_7d[1087];
+	float field_4bc;	// 0x4bc
 };
 
 class actor_proj_glopp_e : public class_12da78 {	// size 0x1040
@@ -65,6 +71,8 @@ public:
 	void sub_3e990();
 	void sub_3e9f0();
 	void sub_3f7d0();
+	void sub_3f190(glopp_hit_t *a1);
+	void sub_3faa0(const glopp_hit_t *a1);
 	float sub_3fbd0(const void *a1);
 	void sub_3fbe0();
 	static evalue_def_t evd_type, evd_silent, evd_replicate;

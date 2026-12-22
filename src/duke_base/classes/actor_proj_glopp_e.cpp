@@ -62,3 +62,23 @@ void actor_proj_glopp_e::store_user_state(void *a1)
 		vfs_write(a1, field_c70, 136);
 	}
 }
+
+void actor_proj_glopp_e::sub_3faa0(const glopp_hit_t *a1)
+{
+	float radius = sub_3fbd0(a1);
+	spawn_search("s=%d?t=%d", sid, 2);
+	class_137000 *v1 = (class_137000 *)spawn_search_get();
+	while (v1) {
+		if (v1->mass.physics
+			&& a1->position[1] - 5.0f <= v1->get_world_pos()[1] + v1->mass.dimensions[1]
+			&& a1->position[1] + 5.0f >= v1->get_world_pos()[1] - v1->mass.dimensions[1]) {
+			const vec3_t &pos = v1->get_world_pos();
+			float dx = pos[0] - a1->position[0];
+			float dz = pos[2] - a1->position[2];
+			if ((float)sqrt(dx * dx + dz * dz) <= radius + v1->mass.dimensions[0])
+				v1->vf_102(3, field_bc0, (int)&vec3_t(0.0f, 0.0f, 0.0f), (int)this, (int)sub_398a0());
+		}
+		v1 = (class_137000 *)spawn_search_get();
+	}
+	spawn_search_stop();
+}

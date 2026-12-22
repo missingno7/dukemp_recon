@@ -5,9 +5,9 @@
 
 class fog_area_e : public area_e {	// size 0xacc
 public:
-	int field_a88;	// 0xa88
+	float field_a88;	// 0xa88
 	int field_a8c;	// 0xa8c
-	char unk_a90[4];
+	unsigned long field_a90;	// 0xa90
 	bsp_entry_t *field_a94;	// 0xa94
 	float field_a98;	// 0xa98
 	float field_a9c;	// 0xa9c

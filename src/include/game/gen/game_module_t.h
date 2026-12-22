@@ -29,6 +29,7 @@ public:
 	void sub_e7f10(int a1, int a2, int a3);
 	void sub_e7f30(int a1);
 	float sub_e7f40();
+	void sub_e7780(void *a1, vec3_t *a2);
 	int sub_e8030();
 	float sub_e8540(vec3_t *pos, vec3_t *dir, float distance);
 	void sub_e8ab0(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8);

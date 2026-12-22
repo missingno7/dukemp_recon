@@ -70,7 +70,7 @@ public:
     float *dp() { return &x; }
     const float *dp() const { return &x; }
     vec3_t() {}
-    vec3_t(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
+    vec3_t(float _x, float _y, float _z) { dp()[0] = _x; dp()[1] = _y; dp()[2] = _z; }
     const float &operator[](int i) const { return dp()[i]; }
     float &operator[](int i) { return dp()[i]; }
     vec3_t &operator=(const vec3_t &v) { V3_COPY(dp(), v.dp()); return *this; }

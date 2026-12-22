@@ -21,6 +21,7 @@ public:
 	virtual void vf_133(int a1);	// slot 133
 	virtual void vf_134(const vec3_t &a1);	// slot 134
 	virtual void vf_135(int a1, int a2, int a3);	// slot 135
+	bool sub_39670(world_e *a1, vec3_t a2, float a3, float *a4, vec3_t *a5);
 	void sub_38f70();
 };
 

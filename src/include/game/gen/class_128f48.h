@@ -36,7 +36,7 @@ public:
 	virtual void vf_153();
 	virtual void vf_154();
 	virtual bool vf_157();
-	virtual bool vf_158(int a1);
+	virtual bool vf_158(const vec3_t &a1);
 	virtual void vf_166();
 	virtual void vf_170();
 	virtual void vf_186();

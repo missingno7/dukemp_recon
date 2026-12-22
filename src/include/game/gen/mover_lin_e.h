@@ -20,9 +20,19 @@ public:
 	int field_cc4;	// 0xcc4
 	int field_cc8;	// 0xcc8
 	bool field_ccc;	// 0xccc
-	char unk_ccd[15];
-	float field_cdc;	// 0xcdc
-	char unk_ce0[36];
+	vec3_t dir;	// 0xcd0
+	float remaining;	// 0xcdc
+	float distance;	// 0xce0
+	quat_t rot_from;	// 0xce4
+	quat_t rot_to;	// 0xcf4
+	void set_segment()
+	{
+		dir = way_point[field_cc8] - way_point[field_cc4];
+		distance = remaining = dir.length();
+		vec3_normalize_fast(&dir, dir);
+		rot_from.set_ypr(way_rot[field_cc4]);
+		rot_to.set_ypr(way_rot[field_cc8]);
+	}
 	mover_lin_e();
 	virtual ~mover_lin_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_way_path; }

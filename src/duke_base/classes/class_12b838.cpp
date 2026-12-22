@@ -157,3 +157,15 @@ void class_12b838::vf_169()
 void class_12b838::vf_179()
 {
 }
+
+bool class_12b838::vf_158(const vec3_t &a1)
+{
+	vec3_t dir;
+	ypr_2_cartes(&dir, mass.c_rotation);
+	vec3_t to;
+	to = a1 - get_world_pos();
+	vec3_normalize_fast(&to, to);
+	if (vec3_dot(dir, to) < 0.0f)
+		return false;
+	return true;
+}

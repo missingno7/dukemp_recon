@@ -15912,14 +15912,6 @@
 "evidence": "vtable slot 157 at 0x144ecc; class and member names: see tools/classgen.py",
 "rva": "0x236b0"
 },
-"?vf_158@class_128f48@@UAE_NH@Z": {
-"evidence": "vtable slot 158 at 0x1291c0; class and member names: see tools/classgen.py",
-"rva": "0x20090"
-},
-"?vf_158@class_12b838@@UAE_NH@Z": {
-"evidence": "vtable slot 158 at 0x12bab0; class and member names: see tools/classgen.py",
-"rva": "0x307c0"
-},
 "?vf_159@class_12b838@@UAEHH@Z": {
 "evidence": "vtable slot 159 at 0x12bab4; class and member names: see tools/classgen.py",
 "rva": "0x30860"
@@ -17631,6 +17623,46 @@
 "?visible@map_e@@UAE_NPAXIQBVvec3_t@@@Z": {
 "evidence": "vtable slot 102 at 0x146260; class and member names: see tools/classgen.py",
 "rva": "0xf0dd0"
+},
+"?vf_158@class_128f48@@UAE_NABVvec3_t@@@Z": {
+"evidence": "vtable slot 158 at 0x1291c0; class and member names: see tools/classgen.py",
+"rva": "0x20090"
+},
+"?vf_158@class_12b838@@UAE_NABVvec3_t@@@Z": {
+"evidence": "vtable slot 158 at 0x12bab0; class and member names: see tools/classgen.py",
+"rva": "0x307c0"
+},
+"?sub_d0470@explo_effect1_e@@QAEXPAVvec3_t@@0MM@Z": {
+"evidence": "direct call target in the original, name ours; called from 0xcff60",
+"rva": "0xd0470"
+},
+"?sub_d0270@explo_effect1_e@@QAEXPAVvec3_t@@0M@Z": {
+"evidence": "direct call target in the original, name ours; called from 0xcfb80",
+"rva": "0xd0270"
+},
+"?sub_d1430@explo_effect1_e@@QAEPAUeffect_particle_t@@H@Z": {
+"evidence": "direct call target in the original, name ours; called from 0xcfb80",
+"rva": "0xd1430"
+},
+"?sub_cfb80@explo_effect1_e@@QAEXXZ": {
+"evidence": "direct call target in the original, name ours; called from 0xd15b0",
+"rva": "0xcfb80"
+},
+"?sub_3faa0@actor_proj_glopp_e@@QAEXPBUglopp_hit_t@@@Z": {
+"evidence": "direct call target in the original, name ours; called from 0x3f7d0",
+"rva": "0x3faa0"
+},
+"?sub_3f190@actor_proj_glopp_e@@QAEXPAUglopp_hit_t@@@Z": {
+"evidence": "direct call target in the original, name ours; called from 0x403d0",
+"rva": "0x3f190"
+},
+"?sub_39670@class_12d858@@QAE_NPAVworld_e@@Vvec3_t@@MPAMPAV3@@Z": {
+"evidence": "direct call target in the original, name ours; called from 0x39080",
+"rva": "0x39670"
+},
+"?sub_e7780@game_module_t@@QAEXPAXPAVvec3_t@@@Z": {
+"evidence": "direct call target in the original, name ours; called from 0x3f190",
+"rva": "0xe7780"
 }
 }
 }

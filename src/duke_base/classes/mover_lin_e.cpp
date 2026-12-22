@@ -43,7 +43,7 @@ mover_lin_e::mover_lin_e()
 	field_cc4 = -1;
 	field_cc8 = -1;
 	field_ccc = true;
-	field_cdc = 0.0f;
+	remaining = 0.0f;
 	mass.priority = 9999;
 	mass.coll_matcher.reset_rules(true);
 	mass.stop_matcher.reset_rules(true);
@@ -84,7 +84,7 @@ void mover_lin_e::store_user_state(void *a1)
 	entity_t::store_user_state(a1);
 	vfs_write(a1, &field_cc4, 4);
 	vfs_write(a1, &field_cc8, 4);
-	vfs_write(a1, &field_cdc, 4);
+	vfs_write(a1, &remaining, 4);
 	char v1 = field_ccc;
 	vfs_write(a1, &v1, 1);
 }
@@ -98,4 +98,20 @@ void mover_lin_e::update_local_transforms()
 void mover_lin_e::system()
 {
 	entity_t::system();
+}
+
+void mover_lin_e::restore_user_state(void *a1)
+{
+	vec3_t delta;
+	entity_t::restore_user_state(a1);
+	vfs_read(a1, &field_cc4, 4);
+	vfs_read(a1, &field_cc8, 4);
+	set_segment();
+	float old = remaining;
+	vfs_read(a1, &remaining, 4);
+	delta = dir * (old - remaining);
+	set_delta(delta);
+	char v1;
+	vfs_read(a1, &v1, 1);
+	field_ccc = v1 != 0;
 }
