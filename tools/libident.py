@@ -12,7 +12,23 @@ from collections import defaultdict
 from multiprocessing import Pool
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pelib import MODULES, ROOT, mod
+import copy, functools
+from pelib import MODULES, ROOT, compiled, mod
+
+# --build=cd|patch101 describes a reference build; its databases go to build/workers/CENSUS/<build>/, the target's to db/
+BUILD = next((a[8:] for a in sys.argv if a.startswith('--build=')), 'gog')
+DB = ROOT / 'db' if BUILD == 'gog' else ROOT / 'build/workers/CENSUS' / BUILD
+
+
+@functools.lru_cache(None)
+def image(key):
+    """module as the linker wrote it (post-link hand edits of the GOG duke_base undone)"""
+    m = mod(key, BUILD)
+    if BUILD == 'gog':
+        b, hit = compiled(key, 0, m.size)
+        if hit: m = copy.copy(m); m.img = b
+    return m
+
 
 T = Path('C:/tools')
 VC = 'msvc6_sp5_pp'
@@ -217,11 +233,11 @@ def identify(m, libs):
 
 
 def run(a):
-    key, libs = a; m = mod(key)
+    key, libs = a; m = image(key)
     secs, place, why, bind, bad = identify(m, libs)
     rows = []
     for q, va in place.items():
-        fn = sorted({(va + v, nm) for nm, v, sec, ty, cl in q.obj.syms.values() if sec == q.s['i'] and (cl == 2 or ty == 0x20) and nm != q.s['name']}) if q.code else []
+        fn = sorted({(va + v, nm) for nm, v, sec, ty, cl in q.obj.syms.values() if sec == q.s['i'] and (cl == 2 or ty == 0x20 and (q.obj.compid or 0) >> 16 not in (0, 14, 15, 18)) and nm != q.s['name']}) if q.code else []
         lab = sorted({va + v for nm, v, sec, ty, cl in q.obj.syms.values() if sec == q.s['i'] and cl in (3, 6) and nm != q.s['name']}) if q.code else []
         rows.append(dict(module=key, rva=va, size=len(q.data), section=q.s['name'], lib=q.lib, member=q.mem.split('\\')[-1], why=why[q], fixed=q.fixed,
                          compid=q.obj.compid, names=[(hex(x), n) for x, n in fn], labels=[hex(x) for x in lab], code=q.code))
@@ -237,8 +253,9 @@ def main():
                 print(f'{k:12} {t:14} code sections {sum(r["code"] for r in rows):5} bytes {sum(r["size"] for r in rows if r["code"]):7} rejected {len(bad)}')
         return
     with Pool(17) as p: res = p.map(run, [(k, paths(k)) for k in MODULES], chunksize=1)
-    with open(ROOT / 'db/library.json', 'w', newline='\n') as f:
-        f.write('{"trees": "%s", "note": "rva hex; whole-section matches incl. fixups; why=unique|unique-after|reference|corroborated",\n"sections": [\n' % VC)
+    DB.mkdir(exist_ok=True)
+    with open(DB / 'library.json', 'w', newline='\n') as f:
+        f.write('{"build": "%s", "trees": "%s", "note": "rva hex; whole-section matches incl. fixups; why=unique|unique-after|reference|corroborated",\n"sections": [\n' % (BUILD, VC))
         f.write(',\n'.join(json.dumps({**r, 'rva': hex(r['rva'])}) for _, rows, _, _ in res for r in rows))
         f.write('\n],\n"bindings": {\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps({n: hex(v) for n, v in sorted(b.items(), key=lambda t: t[1])})}' for k, _, _, b in res) + '\n}}\n')
     (ROOT / 'build/workers/CENSUS/libident_rejected.json').write_text(json.dumps({k: b for k, _, b, _ in res}, indent=1))

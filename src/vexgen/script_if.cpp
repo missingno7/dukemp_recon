@@ -1,0 +1,28 @@
+// Interface table: pointers to functions of the host executable. File and function name: ours.
+// Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
+#include <windows.h>
+
+extern "C" { void (*script_init)(); }
+extern "C" { void (*script_link_dlls)(); }
+extern "C" { void (*script_link_client)(); }
+extern "C" { void (*script_register)(); }
+extern "C" { void (*script_delete_db)(); }
+extern "C" { void (*script_prog)(); }
+extern "C" { void (*script_string)(); }
+extern "C" { void (*script_spawn)(); }
+extern "C" { void (*script_kill)(); }
+extern "C" { void (*script_get_list)(); }
+
+void script_if_init(void *handle)
+{
+	script_init = (void (*)())GetProcAddress((HMODULE)handle, "script_init");
+	script_link_dlls = (void (*)())GetProcAddress((HMODULE)handle, "script_link_dlls");
+	script_link_client = (void (*)())GetProcAddress((HMODULE)handle, "script_link_client");
+	script_register = (void (*)())GetProcAddress((HMODULE)handle, "script_register");
+	script_delete_db = (void (*)())GetProcAddress((HMODULE)handle, "script_delete_db");
+	script_prog = (void (*)())GetProcAddress((HMODULE)handle, "script_prog");
+	script_string = (void (*)())GetProcAddress((HMODULE)handle, "script_string");
+	script_spawn = (void (*)())GetProcAddress((HMODULE)handle, "script_spawn");
+	script_kill = (void (*)())GetProcAddress((HMODULE)handle, "script_kill");
+	script_get_list = (void (*)())GetProcAddress((HMODULE)handle, "script_get_list");
+}

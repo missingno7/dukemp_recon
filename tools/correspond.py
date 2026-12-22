@@ -266,6 +266,7 @@ def correspond(A, B, use_names=True):
         name = A.names.get(x) or B.names.get(y)
         if name: row['name'] = name
         if bad: row['conflicts'] = bad[:4]
+        if how[x] == 'order' and v['size'] <= 24: row['ambiguous'] = True   # repeated tiny body placed by link order only
         if cls == 'structural':
             row['similarity'] = round(difflib.SequenceMatcher(None, v['shape'], w['shape'], autojunk=False).ratio(), 3)
             ds = sorted(w['strings'] - v['strings'])[:3]
@@ -283,7 +284,7 @@ def compare(path_a, path_b):
     truth = [(x, nameb[n]) for x, n in A.names.items() if x in A.funcs and n in nameb]
     check = dict(common_export_names=len(truth), paired_blind=sum(x in blind for x, _ in truth),
                  agree=sum(blind.get(x) == y for x, y in truth), disagree=sum(x in blind and blind[x] != y for x, y in truth))
-    summary = {}
+    summary = {'ambiguous_tiny': dict(n=sum('ambiguous' in r for r in rows), bytes_a=sum(r['size_a'] for r in rows if 'ambiguous' in r))}
     for c in ('exact', 'masked', 'masked_conflict', 'structural'):
         r = [r for r in rows if r['cls'] == c]
         summary[c] = dict(n=len(r), bytes_a=sum(x['size_a'] for x in r), bytes_b=sum(x['size_b'] for x in r))
@@ -300,8 +301,25 @@ def compare(path_a, path_b):
     diff = dict(identical_file=A.m.sha256 == B.m.sha256, identical_text=A.m.read(*_text(A)) == B.m.read(*_text(B)),
                 exports_added=sorted(eb - ea)[:400], exports_removed=sorted(ea - eb)[:400],
                 imports_added=sorted('!'.join(i) for i in ib - ia)[:200], imports_removed=sorted('!'.join(i) for i in ia - ib)[:200])
-    return dict(a=_rel(path_a), sha_a=A.m.sha256, b=_rel(path_b), sha_b=B.m.sha256, totals=totals, summary=summary,
+    census = _census(A, rows)
+    return dict(**({'census_a': census} if census else {}), a=_rel(path_a), sha_a=A.m.sha256, b=_rel(path_b), sha_b=B.m.sha256, totals=totals, summary=summary,
                 export_name_check=check, diff=diff, pairs=rows, only_a=only_a, only_b=only_b)
+
+
+def _census(A, rows):
+    """When A is a pinned primary module: class of every db/functions.json entry ('other_start' = not a start here)."""
+    fj, oj = ROOT / 'db/functions.json', ROOT / 'config/oracles.json'
+    if not fj.exists(): return None
+    keys = [k for k, m in json.loads(oj.read_text())['primary']['modules'].items() if m['sha256'] == A.m.sha256]
+    if not keys: return None
+    cls = {int(r['a'], 16): r['cls'] for r in rows}
+    out = collections.defaultdict(lambda: [0, 0])
+    for f in json.loads(fj.read_text())['functions']:
+        if f['m'] != keys[0]: continue
+        a = int(f['rva'], 16)
+        c = out[cls.get(a, 'unpaired' if a in A.funcs else 'other_start')]
+        c[0] += 1; c[1] += f.get('size') or 0
+    return {k: dict(n=n, bytes=b) for k, (n, b) in out.items()} or None
 
 
 def _text(i): return i.ta, i.tb - i.ta
@@ -322,7 +340,7 @@ def write(result, out):
 def line(label, r):
     s, t = r['summary'], r['totals']
     return '%-28s A %4d/%7d B %4d/%7d | ' % (label, t['funcs_a'], t['bytes_a'], t['funcs_b'], t['bytes_b']) + ' '.join(
-        '%s %d/%d' % (k, v['n'], v.get('bytes_a', v.get('bytes_b'))) for k, v in s.items()) + ' | names %(agree)d/%(paired_blind)d/%(common_export_names)d' % r['export_name_check']
+        '%s %d/%d' % (k, v['n'], v.get('bytes_a', v.get('bytes_b'))) for k, v in s.items() if k != 'ambiguous_tiny') + ' | names %(agree)d/%(paired_blind)d/%(common_export_names)d' % r['export_name_check']
 
 
 def run_pair(job):

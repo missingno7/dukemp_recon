@@ -15,7 +15,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pelib import mod, ROOT
+from pelib import compiled, mod, ROOT
 from coff import Obj
 import cc
 
@@ -30,7 +30,7 @@ def known(key):
     m = mod(key); d = {}
     p = ROOT / 'db/pmd_symbols.json'
     if key == 'pmd' and p.exists():
-        for s in json.loads(p.read_text())['symbols']: d.setdefault(s['name'], (int(s['rva'], 16), 'codeview'))
+        for s in json.loads(p.read_text())['symbols']: s['rva'] and d.setdefault(s['name'], (int(s['rva'], 16), 'codeview'))
     for _, r, n in m.exports:
         if n: d[n if n[0] == '?' else '_' + n] = (r, 'export')
     for r, (dll, n) in m.imports.items(): d['__imp_' + (n if n[0] in '?_' and n[0] == '?' else '_' + n)] = (r, 'import')
@@ -54,7 +54,14 @@ def known(key):
 class Fn:
     module: str; name: str; data: bytes; relocs: list; unit: str = ''
     rva: int = None; state: str = 'UNPLACED'; why: str = ''; implied: dict = field(default_factory=dict)  # symbol -> rva
-    hints: dict = field(default_factory=dict); extra: dict = field(default_factory=dict)  # targets seen only in data; funclets owned (rva -> size)
+    edited: bool = False   # overlaps a post-link edit: compared with the bytes the linker wrote
+    hints: dict = field(default_factory=dict); extra: dict = field(default_factory=dict); owned: dict = field(default_factory=dict)  # targets seen only in data; funclets and data verified (rva -> size)
+
+    def scoped(self, y):
+        """File-static symbols are private to their unit; the same name elsewhere is another object."""
+        z = re.fullmatch(r'(_\w+)@\d+', y.name)                                      # __stdcall import: the import table has no @n
+        if z and z[1] in known(self.module): return z[1]
+        return f'{self.unit}|{y.name}' if y.cls == 3 and y.section > 0 and y.name not in known(self.module) else y.name
 
 
 def functions(obj, module, unit=''):
@@ -65,7 +72,7 @@ def functions(obj, module, unit=''):
         for i, y in enumerate(heads):
             end = heads[i + 1].value if i + 1 < len(heads) else len(s.data)
             rel = [(q.off - y.value, obj.symbols[q.sym], q.type) for q in s.relocs if y.value <= q.off < end]
-            f = Fn(module, y.name, s.data[y.value:end], rel, unit); f.obj, f.sec, f.start = obj, s.index, y.value; yield f
+            f = Fn(module, y.name, s.data[y.value:end], rel, unit); f.name = f.scoped(y); f.obj, f.sec, f.start = obj, s.index, y.value; yield f
 
 
 ABS = {'__except_list': 0, '__fltused': 0x9875}
@@ -83,7 +90,8 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
     """Candidate section bytes [lo, hi) against the original at rva, following every relocation. code: the function body itself."""
     s = f.obj.sections[sec - 1]; o_ = f.obj
     data, rel = (f.data, f.relocs) if code else (s.data[lo:hi], [(q.off - lo, o_.symbols[q.sym], q.type) for q in s.relocs if lo <= q.off < hi])
-    a, b = bytearray(data), bytearray(m.read(rva, len(data)).ljust(len(data), b'\0')); sites = set()
+    old, hit = compiled(f.module, rva, len(data)); f.edited |= hit
+    a, b = bytearray(data), bytearray(old.ljust(len(data), b'\0')); sites = set()
     into = f.implied if code or s.name.startswith('.text') else f.hints
     for off, y, t in rel:
         add, = struct.unpack_from('<I', a, off); got, = struct.unpack_from('<I', b, off)
@@ -97,7 +105,7 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
         a[off:off + 4] = b[off:off + 4] = b'\0' * 4
         if y.section == f.sec and y.type != 0x20:                                  # label / jump table in this function
             if tgt != f.rva + y.value - f.start: bad.append(f'+{off:#x} {y.name}: local target {tgt:#x}')
-        elif y.name == f.name:
+        elif f.scoped(y) == f.name:
             if tgt != f.rva: bad.append(f'+{off:#x} self reference {tgt:#x}')
         elif PRIVATE.match(y.name) and y.section > 0:                               # funclets, FuncInfo, unwind maps, literals: verify the contents
             q = o_.sections[y.section - 1]; whole = q.name.startswith(('.text', '.xdata'))
@@ -113,15 +121,19 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
             n = len(bad); check(f, names, m, y.section, z[1], end, base, bad, seen, False)
             if len(bad) > n: bad.insert(n, f'+{off:#x} {y.name}: content differs at {base:#x}')
             if q.name.startswith('.text'): f.extra[base] = end
-        elif y.name in names:
-            if names[y.name][0] != tgt: bad.append(f'+{off:#x} {y.name}: target {tgt:#x} != {names[y.name][0]:#x}')
-        elif into.setdefault(y.name, tgt) != tgt: bad.append(f'+{off:#x} {y.name}: two addresses')
-        elif y.section > 0 and y.type != 0x20 and not o_.sections[y.section - 1].chars & 0x80 and (y.section, y.value) not in seen:   # defined data: vtables, tables
-            q = o_.sections[y.section - 1]; seen[(y.section, y.value)] = tgt
+        else:
+            n_ = f.scoped(y)
+            if n_ in names:
+                if names[n_][0] != tgt: bad.append(f'+{off:#x} {y.name}: target {tgt:#x} != {names[n_][0]:#x}'); continue
+            elif into.setdefault(n_, tgt) != tgt: bad.append(f'+{off:#x} {y.name}: two addresses'); continue
+            q = o_.sections[y.section - 1] if y.section > 0 else None
+            if q is None or y.type == 0x20 or q.chars & 0x80 or (y.section, y.value) in seen: continue
+            seen[(y.section, y.value)] = tgt                                        # data defined by the unit (vtables, tables, records): contents must agree
             end = min([v.value for v in o_.symbols.values() if v.section == y.section and v.value > y.value] + [len(q.data)])
             if m.section_of(tgt) not in ('.rdata', '.data'): bad.append(f'+{off:#x} {y.name}: data in {m.section_of(tgt)}'); continue
-            n = len(bad); check(f, names, m, y.section, y.value, end, tgt, bad, seen, False)
-            if len(bad) > n: bad.insert(n, f'+{off:#x} {y.name}: content differs at {tgt:#x}')
+            k = len(bad); check(f, names, m, y.section, y.value, end, tgt, bad, seen, False)
+            if len(bad) > k: bad.insert(k, f'+{off:#x} {y.name}: content differs at {tgt:#x}')
+            else: f.owned[tgt] = end - y.value
     if m.relocs and sites != set(m.relocs_in(rva, rva + len(a))): bad.append(f'relocation sites differ at {rva:#x}')
     if a != b: bad.append(f'{sum(x != y for x, y in zip(a, b))} of {len(a)} bytes differ')
     if code: f.diff = (bytes(a), bytes(b))
@@ -129,7 +141,7 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
 
 def compare(f, names):
     if f.rva is None: f.state = 'UNPLACED'; return f
-    f.implied, f.hints, f.extra, bad = {}, {}, {}, []
+    f.implied, f.hints, f.extra, f.owned, f.edited, bad = {}, {}, {}, {}, False, []
     check(f, names, mod(f.module), f.sec, 0, 0, f.rva, bad, {}, True)
     f.state = 'MISMATCH' if bad else ('RELOC_NORMALIZED' if f.implied else 'STRICT')
     f.why = '; '.join(bad[-1:] + bad[:3]); return f
@@ -139,6 +151,24 @@ def sole_user(f, tgt):
     """Every absolute reference to tgt in the original comes from this function, so no other code can contradict the binding."""
     r = referers(f.module).get(tgt, []); own = [(f.rva, f.rva + len(f.data))] + [(a, a + n) for a, n in f.extra.items()]
     return bool(r) and mod(f.module).section_of(tgt) == '.data' and all(any(a <= x < b for a, b in own) for x in r)
+
+
+def place_init(f, names, guess):
+    """Compiler-named initialisers (_$E1...) carry no name in the original: take the one census initialiser that references what this one references."""
+    c = None; m = mod(f.module)
+    for off, y, t in f.relocs:
+        n = f.scoped(y); r = names[n][0] if n in names else guess.get(n)
+        if t != DIR32 or r is None or n.startswith('__imp_'): continue
+        s = {x - off for x in referers(f.module).get((r + struct.unpack_from('<I', f.data, off)[0]) & 0xffffffff, [])}
+        c = s if c is None else c & s
+    if not c: return
+    hit = []
+    for r in c:
+        if census()[f.module].get(r, {}).get('kind') in ('static_init', 'static_init_body', 'atexit_stub', 'function', 'empty'):
+            f.rva = r
+            if compare(f, names).state != 'MISMATCH': hit.append(r)
+    f.rva, f.state = None, 'UNPLACED'
+    if len(hit) == 1: f.rva = hit[0]; compare(f, names)
 
 
 def extent_ok(f):
@@ -172,11 +202,13 @@ def settle(fns, exclude=()):
             f.rva = names[f.name][0] if f.name in names else None
             compare(f, names)
         pending = [f for f in fs if f.state == 'UNPLACED']                         # place helpers through matching callers
-        for _ in range(4):
-            guess = {n: r for f in fs if f.state in ('STRICT', 'RELOC_NORMALIZED') for n, r in f.implied.items()}
+        for _ in range(8):
+            guess = {n: r for f in fs if f.state in ('STRICT', 'RELOC_NORMALIZED') for n, r in {**f.hints, **f.implied}.items()}
+            for f in pending:
+                if f.rva is None and '|_$E' in f.name and f.name not in guess: place_init(f, names, guess)
             new = [f for f in pending if f.rva is None and f.name in guess]
             for f in new: f.rva = guess[f.name]; compare(f, names)
-            if not new: break
+            if not new and not any(f.rva is not None and not f.__dict__.get('seen_') and not f.__dict__.__setitem__('seen_', 1) for f in pending): break
         for f in fs:
             if f.state in ('STRICT', 'RELOC_NORMALIZED') and extent_ok(f) is False: f.state, f.why = 'MISMATCH', 'extent differs from the census'
         use = defaultdict(lambda: defaultdict(set)); own = {}
@@ -198,7 +230,7 @@ def settle(fns, exclude=()):
             clash = [n for n in {**f.hints, **f.implied} if f.state != 'MISMATCH' and len(use[n]) > 1]
             if clash: f.state, f.why = 'MISMATCH', f'{clash[0]}: other functions use another address'
             elif f.state == 'RELOC_NORMALIZED':
-                open_ = [n for n, r in f.implied.items() if n not in ok and not (rev[r] == {n} and sole_user(f, r))]
+                open_ = [n for n, r in f.implied.items() if n not in ok and not (rev[r] == {n} and (sole_user(f, r) or '|' in n and r in f.owned))]   # file-private data: contents verified and nobody else claims the address
                 if open_: f.why = 'unproven: ' + ', '.join(f'{n}@{f.implied[n]:#x}' for n in open_)
                 else: f.state = 'STRICT'
     return fns

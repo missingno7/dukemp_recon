@@ -1,0 +1,54 @@
+// Interface table: pointers to functions of the host executable. File and function name: ours.
+// Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
+#include <windows.h>
+
+extern "C" { void (*sys_init)(); }
+extern "C" { void (*sys_shutdown)(); }
+extern "C" { void (*sys_frame)(); }
+extern "C" { void (*sys_get_system_string)(); }
+extern "C" { void (*sys_detect_caps)(); }
+extern "C" { void (*sys_query_cap)(); }
+extern "C" { void (*sys_set_time)(); }
+extern "C" { void (*sys_get_time)(); }
+extern "C" { void (*sys_get_timedelta)(); }
+extern "C" { void (*sys_get_lastdelta)(); }
+extern "C" { void (*sys_rand)(); }
+extern "C" { void (*sys_get_random_seed)(); }
+extern "C" { void (*sys_library)(); }
+extern "C" { void (*sys_unload_library)(); }
+extern "C" { void (*sys_unload_libs)(); }
+extern "C" { void (*sys_register_var_ptr)(); }
+extern "C" { void (*sys_register_var_data)(); }
+extern "C" { void (*sys_unregister_var)(); }
+extern "C" { void (*sys_get_var)(); }
+extern "C" { void (*sys_version)(); }
+extern "C" { void (*tmr_read)(); }
+extern "C" { void (*tmr_get_cycles)(); }
+extern "C" { void (*tmr_cycles_to_usec)(); }
+
+void sys_if_init(void *handle)
+{
+	sys_init = (void (*)())GetProcAddress((HMODULE)handle, "sys_init");
+	sys_shutdown = (void (*)())GetProcAddress((HMODULE)handle, "sys_shutdown");
+	sys_frame = (void (*)())GetProcAddress((HMODULE)handle, "sys_frame");
+	sys_get_system_string = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_system_string");
+	sys_detect_caps = (void (*)())GetProcAddress((HMODULE)handle, "sys_detect_caps");
+	sys_query_cap = (void (*)())GetProcAddress((HMODULE)handle, "sys_query_cap");
+	sys_set_time = (void (*)())GetProcAddress((HMODULE)handle, "sys_set_time");
+	sys_get_time = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_time");
+	sys_get_timedelta = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_timedelta");
+	sys_get_lastdelta = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_lastdelta");
+	sys_rand = (void (*)())GetProcAddress((HMODULE)handle, "sys_rand");
+	sys_get_random_seed = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_random_seed");
+	sys_library = (void (*)())GetProcAddress((HMODULE)handle, "sys_library");
+	sys_unload_library = (void (*)())GetProcAddress((HMODULE)handle, "sys_unload_library");
+	sys_unload_libs = (void (*)())GetProcAddress((HMODULE)handle, "sys_unload_libs");
+	sys_register_var_ptr = (void (*)())GetProcAddress((HMODULE)handle, "sys_register_var_ptr");
+	sys_register_var_data = (void (*)())GetProcAddress((HMODULE)handle, "sys_register_var_data");
+	sys_unregister_var = (void (*)())GetProcAddress((HMODULE)handle, "sys_unregister_var");
+	sys_get_var = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_var");
+	sys_version = (void (*)())GetProcAddress((HMODULE)handle, "sys_version");
+	tmr_read = (void (*)())GetProcAddress((HMODULE)handle, "tmr_read");
+	tmr_get_cycles = (void (*)())GetProcAddress((HMODULE)handle, "tmr_get_cycles");
+	tmr_cycles_to_usec = (void (*)())GetProcAddress((HMODULE)handle, "tmr_cycles_to_usec");
+}

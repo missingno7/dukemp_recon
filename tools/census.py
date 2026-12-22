@@ -10,7 +10,8 @@ import bisect, collections, hashlib, json, re, struct, sys
 from multiprocessing import Pool
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pelib import FIRST_PARTY, MODULES, ROOT, mod
+from pelib import FIRST_PARTY, MODULES, ROOT
+from libident import BUILD, DB, image
 import capstone
 from capstone import x86
 
@@ -18,20 +19,31 @@ STOP = {'ret', 'retf', 'iretd', 'int3', 'hlt', 'ud2'}
 JCC = {'loop', 'loope', 'loopne', 'jecxz', 'jcxz'}
 ODD = {'pushal', 'popal', 'rdtsc', 'cpuid', 'bswap', 'emms', 'femms', 'pushfd', 'popfd', 'loop', 'loope', 'loopne', 'adc', 'sbb', 'xlatb',
        'jecxz', 'rcl', 'rcr', 'shld', 'shrd', 'bsf', 'bsr', 'lodsd', 'lodsb', 'stosw', 'cmpxchg', 'xadd', 'bt', 'fldcw', 'fnstcw', 'std', 'cld'}
-Ins = collections.namedtuple('Ins', 'size kind target mnem ptrs')   # ptrs: [(field rva, target rva)]
+FILL = re.compile(rb'(?:\x90|\xcc|\x8b\xff|\x8b\xc0|\x8d\x49\x00|\x8d\x40\x00|\x8d\x64\x24\x00|\x8d\x9b\0\0\0\0|\x8d\x80\0\0\0\0|\x8d\xa4\x24\0\0\0\0|\x05\0\0\0\0)+')   # VC/MASM alignment filler
+Ins = collections.namedtuple('Ins', 'size kind target mnem ptrs var')   # ptrs: [(field rva, target rva)]
+
+
+# attributions without a local copy of the library member
+ATTR = {('ds8', '6489a6313a7e010a'): 'DX8.1 dxerr8.lib:DXGetErrorString8 (STRONG, not byte-proven: local SDK is 8.0)'}
+
+
+def prev_lea(img, a):
+    r = img[a + 1] & 7   # add r,imm32 / jmp r
+    return r == 0 and img[a - 5] == 5 or img[a - 6] == 0x81 and img[a - 5] == 0xc0 + r
 
 
 class Census:
     def __init__(s, key, lib=True, only_text=None):
-        s.key, s.m = key, mod(key); m = s.m
+        s.key, s.m = key, image(key); m = s.m
         s.lo, s.hi = m.text; s.base = m.base; s.rel = set(m.relocs); s.hasrel = bool(s.rel)
         s.cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32); s.cs.detail = True
-        s.cache = {}; s.starts = {}; s.weak = {}; s.body = {}; s.tables = {}; s.notes = collections.Counter(); s.extra = collections.defaultdict(set)
+        s.cache = {}; s.starts = {}; s.weak = {}; s.body = {}; s.tables = {}; s.notes = collections.Counter(); s.false = {}; s.extra = collections.defaultdict(set)
         s.libsecs, s.bind = [], {}
         if lib:
-            L = json.loads((ROOT / 'db/library.json').read_text())
+            L = json.loads((DB / 'library.json').read_text())
             s.libsecs = [dict(r, rva=int(r['rva'], 16)) for r in L['sections'] if r['module'] == key and r['code']]
-        s.bind = {n: int(v, 16) for n, v in json.loads((ROOT / 'db/library.json').read_text())['bindings'][key].items()}
+        s.bind = {n: int(v, 16) for n, v in json.loads((DB / 'library.json').read_text())['bindings'][key].items()}
+        s.libnames = {int(a, 16) for r in s.libsecs for a, _ in r['names']} | {r['rva'] for r in s.libsecs}
         s.libat = sorted((r['rva'], r['rva'] + r['size'], i) for i, r in enumerate(s.libsecs))
 
     # ---- decoding
@@ -43,7 +55,7 @@ class Census:
 
     def _ins(s, a):
         i = next(s.cs.disasm(s.m.read(a, min(16, s.hi - a)), a, 1), None) if s.lo <= a < s.hi else None
-        if i is None: return Ins(1, 'bad', None, '(bad)', ())
+        if i is None: return Ins(1, 'bad', None, '(bad)', (), ())
         mn = i.mnemonic; tgt = None; kind = 'n'; op = i.operands
         if i.group(x86.X86_GRP_JUMP) or mn in JCC:
             cond = mn not in ('jmp', 'ljmp')
@@ -61,11 +73,13 @@ class Census:
                 if off and sz == 4 and a + off + 4 <= a + i.size:
                     v = s.m.u32(a + off) - s.base
                     if 0x1000 <= v < s.m.size: ptrs.append((a + off, v))
-        return Ins(i.size, kind, tgt, mn, tuple(ptrs))
+        return Ins(i.size, kind, tgt, mn, tuple(ptrs), tuple((o, n) for o, n in ((i.disp_offset, i.disp_size), (i.imm_offset, i.imm_size)) if o and n))
 
     # ---- seeds
     def seed(s, a, why):
-        if s.lo <= a < s.hi: s.starts.setdefault(a, set()).add(why)
+        if s.lo <= a < s.hi and a not in s.false:
+            if why not in ('library', 'call') and (j := bisect.bisect_right(s.libat, (a, 1 << 40, 0)) - 1) >= 0 and s.libat[j][0] <= a < s.libat[j][1] and a not in s.libnames: return
+            s.starts.setdefault(a, set()).add(why)
 
     def prev_ok(s, a):
         """a is plausibly the first byte after a finished extent: 16-aligned after padding / ret / unconditional jump / start of text"""
@@ -81,8 +95,18 @@ class Census:
         if a and z:
             for p in range(a, z, 4):
                 v = m.u32(p)
-                if v: s.seed(v - s.base, 'static_init'); s.init.append(v - s.base)
+                if v:
+                    v -= s.base; s.seed(v, 'static_init'); s.init.append(v)
+                    for j in (v, v + 5):    # $E stub: [call init;] jmp init/atexit-registration
+                        i = s.ins(j)
+                        if i.kind in ('call', 'jmp'): s.seed(i.target, 'init_part')
+                        if i.kind == 'jmp': break
         s.eh()
+        p = m.img.find(b'\xff\x25', s.lo, s.hi)
+        while p >= 0:   # LINK import thunks: jmp [IAT], packed, at least one neighbour or followed by int3
+            if m.u32(p + 2) - s.base in m.imports and (m.img[p + 6:p + 8] == b'\xff\x25' and m.u32(p + 8) - s.base in m.imports or m.img[p - 6:p - 4] == b'\xff\x25' and m.u32(p - 4) - s.base in m.imports or p % 2 == 0 and m.img[p + 6] == 0xcc):
+                s.seed(p, 'import_thunk')
+            p = m.img.find(b'\xff\x25', p + 1, s.hi)
         if s.hasrel:
             for r in m.relocs:
                 if not m.in_text(r) and r not in s.ehptr:
@@ -146,6 +170,8 @@ class Census:
                     for fld, t in i.ptrs:
                         if s.m.in_text(t):
                             for e in s.table(f, a, t, code, tabs): todo.append(e)
+                    if s.m.img[a] == 0xff and s.m.img[a + 1] >> 3 == 0x1c and prev_lea(s.m.img, a):
+                        todo.append(a + i.size)      # computed jump into an unrolled run (hand written copy loops)
                     break
                 if i.kind == 'n' and i.mnem == 'mov' and s.m.img[a] == 0xb8 and i.ptrs and f in s.ehparent and s.m.img[a + 5] == 0xc3 and s.m.in_text(i.ptrs[0][1]):
                     todo.append(i.ptrs[0][1])      # catch block continuation address
@@ -204,12 +230,12 @@ class Census:
                         if i.kind in ('n', 'calli'):
                             for fld, v in i.ptrs:
                                 if s.m.in_text(v) and v not in tabs and s.m.img[a] in (0x68, 0xb8, 0xb9, 0xba, 0xbb, 0xbd, 0xbe, 0xbf, 0xc7) and fld == a + i.size - 4 and v not in s.catch:
-                                    if s.prev_ok(v) or s.m.img[a] in (0x68, 0xc7) and s.hasrel and v not in code:
+                                    if s.prev_ok(v) or s.m.img[a] in (0x68, 0xc7) and s.hasrel and v not in code or s.m.img[a + 5] == 0xe8 and s.ins(a + 5).target == s.bind.get('_atexit'):
                                         if v not in s.starts and not (s.m.img[a] == 0xb8 and s.m.img[a + 5] == 0xc3 and not v % 16 == 0): new.add(v); s.seed(v, 'code_ptr')
                                         elif v in s.starts: s.seed(v, 'code_ptr')
                     # EH parent: push offset __ehhandler
                     for a, i in code.items():
-                        if i.mnem == 'push' and s.m.img[a] == 0x68 and i.ptrs:
+                        if s.m.img[a] == 0x68 and i.ptrs or s.m.img[a] == 0xb8 and i.ptrs and a == f and s.m.img[a + 5] == 0xe8:   # or mov eax,h / call __EH_prolog
                             h = i.ptrs[0][1]
                             if s.m.in_text(h) and s.m.img[h] == 0xb8 and s.m.img[h + 5] == 0xe9 and (fi := s.m.u32(h + 1) - s.base) in s.funcinfo and f not in s.ehparent:
                                 s.ehparent[f] = (h, fi); s.seed(h, 'eh_handler')
@@ -220,13 +246,28 @@ class Census:
                 own = s.owners()
                 redo = {own[a] for a in ns if a in own} | {f for f, b in s.body.items() if any(t not in s.starts for t in b[1])}
                 dirty = ns | redo
-            if not s.tailcalls() and not s.gaps(): break
+            if not s.falsestarts() and not s.tailcalls() and not s.gaps(): break
             dirty = {f for f in s.starts if f not in s.body} | s.redo
             rounds += 1
         s.finish()
 
     def owners(s):
         return {a: f for f, b in s.body.items() for a in b[0]}
+
+    def falsestarts(s):
+        """weakly evidenced start entered by a jcc or by falling through from the preceding function: it is an inner label"""
+        weak = {'gap', 'tail_jmp', 'code_ptr'} | (set() if s.hasrel else {'data_ptr'}); s.redo = set(); S = sorted(s.starts); n = 0
+        masm = {a for r in s.libsecs if (r['compid'] or 0) >> 16 in (0, 14, 15, 18) for a in (int(x, 16) for x, _ in r['names'])}
+        for g, f in zip(S, S[1:]):
+            if g not in s.body or f not in s.starts or g not in s.starts: continue
+            w = s.starts[f] - weak
+            if not w or f in masm and w == {'library'}:
+                # noreturn callees make a call run into filler, so a fall only counts when it is direct
+                k = s.body[g][1].get(f)
+                if k == 'jcc' or k == 'fall' and s.m.img[f - 1] not in (0x90, 0xcc): s.false[f] = s.starts.pop(f); s.body.pop(f); s.redo.add(g); n += 1
+        for f, b in s.body.items():
+            if any(t in s.false for t in b[1]): s.redo.add(f)
+        return n
 
     def tailcalls(s):
         """contiguity: a body part behind the function's end, 16-aligned after filler and entered only by plain jmp, is another function"""
@@ -239,15 +280,16 @@ class Census:
             jcct = {i.target for i in code.values() if i.kind == 'jcc'} | {a + i.size for a, i in code.items() if i.kind in ('n', 'jcc', 'call', 'calli')}
             inner = {x for b, (n0, k, _) in tabs.items() if k == 'jump' for x in (s.m.u32(b + 4 * j) - s.base for j in range(n0))} | s.extra[f]
             for a in back + A:
-                if a < f or a > e and a % 16 == 0 and a not in jcct and a not in inner and s.m.img[a - 1] in (0x90, 0xcc) and a not in s.starts:
+                if (a < f or a > e and a % 16 == 0) and a not in s.starts and a not in s.false and a not in jcct and a not in inner and (s.m.img[a - 1] in (0x90, 0xcc) or not f <= a < f + 0x4000 and s.prev_ok(a)):
                     jm = [x for x, i in code.items() if i.kind == 'jmp' and i.target == a]
                     if jm and (a % 16 == 0 or not s.hasrel):
                         # loop heads placed after a jmp are re-entered from their own body: jump back out of the part means one function
                         part = [x for x in A if x >= a]
                         if a > f and any(code[x].kind in ('jcc', 'jmp') and f <= code[x].target < a for x in part): continue
-                        s.seed(a, 'tail_jmp'); s.redo.add(f); n += 1; break
+                        s.seed(a, 'tail_jmp'); n += 1; break
                 if a > e and e in dict(tbl): e = max(e, dict(tbl)[e])
                 e = max(e, a + code[a].size)
+        if n: s.redo = {f for f, b in s.body.items() if any(a in s.starts and a != f for a in b[0])}
         return n
 
     def gaps(s):
@@ -259,9 +301,9 @@ class Census:
             while b < s.hi and not cov[b - s.lo]: b += 1
             p = a
             while p < b:
-                while p < b and img[p] in (0x90, 0xcc): p += 1
+                if (r := FILL.match(img, p, b)): p = r.end()
                 if p >= b: break
-                if p in s.rejected or p in s.starts: p += 1; continue
+                if p in s.rejected or p in s.starts or p in s.false: p += 1; continue
                 c = s.explore(p); code = c[0]
                 ok = code and not c[3] and min(code) == p and max(x + i.size for x, i in code.items()) <= b + (0 if b < s.hi else 0) and \
                     not any(cov[x - s.lo] for x in code) and not (s.hasrel and p in s.rel) and any(i.kind in ('stop', 'jmp', 'jmpi') for i in code.values())
@@ -318,7 +360,7 @@ class Census:
         if f in s.initpart: return 'static_init_body'
         if re.match(rb'(\x83[\xe9\xc1].|\x81[\xe9\xc1]....|\x2b\x49.)\xe9....$', b, re.S) and n < 12: return 'adjustor_thunk'
         if re.match(rb'\x8b\x01(\xff\x20|\xff\x60.|\xff\xa0....)$', b, re.S): return 'vcall_thunk'
-        if re.search(rb'\xf6\x44\x24.\x02', b, re.S) and re.search(rb'\xc2\x04\x00', b) and re.search(rb'\xf6\x44\x24.\x02\x74', b, re.S): return 'vector_deleting_dtor'
+        if n < 200 and re.search(rb'\xf6\x44\x24.\x02', b[:24], re.S) and b[-3:] == b'\xc2\x04\x00': return 'vector_deleting_dtor'
         if re.search(rb'\xf6(\x44\x24.|\x45\x08)\x01\x74', b, re.S) and b[-3:] == b'\xc2\x04\x00' and re.search(rb'\x8b[\xc6\xc7\xc3\xc5]', b[-14:]): return 'scalar_deleting_dtor'
         if n == 1 or all(i.mnem in ('ret', 'nop') for i in T): return 'empty'
         return 'function'
@@ -337,7 +379,7 @@ class Census:
             F = by[r]; prt(F)
             for i in F['code'].values():
                 if i.kind in ('call', 'jmp') and i.target in by and i.target not in ate and F['end'] <= i.target <= F['end'] + 0x200 and i.target not in s.initpart \
-                        and not s.starts[i.target] - {'call', 'tail_jmp', 'gap'} and len(F['code']) <= 3: s.initpart.add(i.target); prt(by[i.target])
+                        and not s.starts[i.target] - {'call', 'tail_jmp', 'gap', 'init_part'} and len(F['code']) <= 3: s.initpart.add(i.target); prt(by[i.target])
         for r in list(s.initpart): prt(by[r])
         callers = collections.defaultdict(set); out = []
         for F in s.funcs:
@@ -349,7 +391,7 @@ class Census:
         first = min((r for r, _, _ in s.libat), default=s.hi)
         for F in s.funcs:
             f, e = F['rva'], F['end']; k = s.classify(F); F['kind'] = k; C = F['code']; b = m.read(f, e - f)
-            mask = bytearray(b); refs, st, gl, im = [], set(), set(), set()
+            mask = bytearray(b); near = bytearray(b); refs, st, gl, im = [], set(), set(), set()
             for a, i in C.items():
                 for fld, v in i.ptrs:
                     mask[fld - f:fld - f + 4] = b'\0\0\0\0'
@@ -361,17 +403,21 @@ class Census:
                 if tk == 'jump': mask[t - f:t - f + 4 * n] = b'\0' * 4 * n
             if F.get('lib') and s.hasrel:
                 for r in m.relocs_in(f, e): mask[r - f:r - f + 4] = b'\0' * 4
+            for a, i in C.items():
+                for o, n in i.var: near[a - f + o:a - f + o + n] = b'\0' * n
+            for t, (n, tk, _) in F['tabs'].items(): near[t - f:] = b''
             mn = [i.mnem for i in C.values()]; A = sorted(C); ops = b[:3]
             simd = 'sse' if any(re.match(r'(mov[ahlu]+ps|movss|\w+ps$|\w+ss$|prefetch|sfence|movntps|cvt|shufps)', x) for x in mn) else 'mmx' if any(re.match(r'(p(add|sub|mul|and|or|xor|unpck|ack|sll|srl|sra|madd|cmp|sadbw|avg|shuf|max|min)|movd|movq|emms)', x) for x in mn) else ''
             if any(re.match(r'(pf|pi2f|pf2i|femms)', x) for x in mn): simd = '3dnow'
             odd = sorted(set(mn) & {'pushal', 'popal', 'rdtsc', 'cpuid', 'bswap', 'loop', 'loope', 'loopne', 'pushfd', 'popfd', 'xlatb', 'jecxz', 'rcl', 'rcr', 'lodsd', 'lodsb', 'cmpxchg', 'xadd', 'shld', 'shrd', 'bsr', 'bsf', 'adc'})
             lib = F.get('lib')
             r = dict(m=s.key, rva=hex(f), size=e - f, code=F['code_end'] - f, kind=k, why=sorted(s.starts[f]), n=len(C),
-                     mh=hashlib.sha1(bytes(mask)).hexdigest()[:16], fh=hashlib.sha1(b).hexdigest()[:16])
+                     mh=hashlib.sha1(bytes(mask)).hexdigest()[:16], fh=hashlib.sha1(b).hexdigest()[:16], nh=hashlib.sha1(bytes(near)).hexdigest()[:12])
             if exp[f]: r['exports'] = exp[f]
             if lib: r['lib'] = f"{lib['lib']}:{lib['member']}"; nm = [n for a, n in lib['names'] if int(a, 16) == f]; r.update({'libname': nm[0]} if nm else {})
             elif s.libat and s.key in ('prism3d', 'dukenukemmp', 'granny', 'ogg') and f >= s.libstart() and k not in ('eh_funclet', 'eh_handler'): r['lib'] = 'residual'
             elif k == 'import_thunk': r['lib'] = 'import'
+            elif (s.key, r['mh']) in ATTR: r['lib'] = ATTR[s.key, r['mh']]
             if k in ('import_thunk',) or len(C) == 1 and C[f].ptrs and C[f].ptrs[0][1] in m.imports and C[f].kind == 'jmpi': r['import'] = '!'.join(m.imports[C[f].ptrs[0][1]])
             if F['callees']: r['callees'] = [hex(x) for x in F['callees']]
             if callers[f]: r['callers'] = len(callers[f])
@@ -395,7 +441,7 @@ class Census:
         if not hasattr(s, '_ls'):
             tot = 0; best = s.hi; L = sorted(s.libat)
             for i, (r, e, _) in enumerate(L):
-                if sum(e2 - r2 for r2, e2, _ in L[i:]) > 0.75 * (s.hi - r): best = r; break
+                if sum(e2 - r2 for r2, e2, _ in L[i:]) > 0.93 * (s.hi - r): best = r; break
             s._ls = best
         return s._ls
 
@@ -419,17 +465,20 @@ class Census:
             cat = {'function': 'function', 'empty': 'function'}.get(F['kind'], F['kind'])
             if r.get('lib') == 'residual': cat = 'library_residual'
             elif F['kind'] == 'import_thunk': cat = 'import_thunk'
-            elif r.get('lib'): cat = 'library'
+            elif r.get('lib'): cat = 'library' if F.get('lib') else 'library_unproven'
             p = F['rva']; t = sorted((b, b + n0 * (4 if k == 'jump' else 1), k) for b, (n0, k, _) in F['tabs'].items())
             marks = bytearray(F['end'] - F['rva'])
             for a, i in F['code'].items(): marks[a - p:a - p + i.size] = b'\1' * i.size
             for b, e, k in t:
                 for x in range(b - p, min(e, F['end']) - p):
                     if not marks[x]: marks[x] = 2 if k == 'jump' else 3
+            fill = bytearray(len(marks))
+            for r0 in re.finditer(b'\0+', bytes(marks)):
+                if FILL.fullmatch(m.img, p + r0.start(), p + r0.end()): fill[r0.start():r0.end()] = b'\1' * len(r0[0])
             for x, v in enumerate(marks):
                 q = p + x; bt = m.img[q]
                 if cat in ('library', 'library_residual') : k = cat if v in (1, 0) else 'library_table'
-                else: k = cat if v == 1 else 'jump_table' if v == 2 else 'switch_index' if v == 3 else 'pad_inside' if bt in (0x90, 0xcc) else 'unreached_in_function'
+                else: k = cat if v == 1 else 'pad_inside' if v == 0 and fill[x] else 'jump_table' if v == 2 else 'switch_index' if v == 3 else 'pad_inside' if bt in (0x90, 0xcc) else 'unreached_in_function'
                 c[q - s.lo] = k
         x = 0
         while x < n:
@@ -437,7 +486,8 @@ class Census:
             y = x
             while y < n and c[y] is None: y += 1
             g = m.img[s.lo + x:s.lo + y]; z = 0
-            for z0, bt in enumerate(g): c[x + z0] = 'pad_0x90' if bt == 0x90 else 'pad_0xcc' if bt == 0xcc else 'unknown'
+            fl = FILL.fullmatch(g)
+            for z0, bt in enumerate(g): c[x + z0] = 'pad_0x90' if bt == 0x90 else 'pad_0xcc' if bt == 0xcc else 'pad_multibyte' if fl else 'data_in_code' if len(g) > 16 and all(b2 in b'\t\r\n' or 32 <= b2 < 127 for b2 in g) else 'unknown'
             if y == n and not any(g): c[x:y] = ['pad_zero_tail'] * (y - x)
             x = y
         K.update(c); assert sum(K.values()) == n and None not in K
@@ -455,26 +505,98 @@ def job(key):
 
 
 def functions(key=None):
-    d = json.loads((ROOT / 'db/functions.json').read_text())['functions']
+    d = json.loads((DB / 'functions.json').read_text())['functions']
     return [r for r in d if key in (None, r['m'])]
 
 
 def main():
     if '--score' in sys.argv: return score()
-    with Pool(17) as p: res = p.map(job, sorted(MODULES, key=lambda k: -mod(k).size), chunksize=1)
+    with Pool(17) as p: res = p.map(job, sorted(MODULES, key=lambda k: -image(k).size), chunksize=1)
     res.sort(key=lambda r: MODULES.index(r[0]))
-    with open(ROOT / 'db/functions.json', 'w', newline='\n') as f:
-        f.write('{"note": "tools/census.py. size = COMDAT extent without filler (code+tables), code = up to tables, mh = sha1 with relocations and outside rel32 zeroed, fh = plain sha1, lib: LIB:member | residual (inside static library block, not byte-proven) | import",\n"functions": [\n')
+    with open(DB / 'functions.json', 'w', newline='\n') as f:
+        f.write('{"build": "' + BUILD + '", "note": "tools/census.py. size = COMDAT extent without filler (code+tables), code = up to tables, mh = sha1 with relocations and outside rel32 zeroed, fh = plain sha1, nh = near-duplicate hash (all displacements and immediates zeroed), lib: LIB:member | residual (inside static library block, not byte-proven) | import",\n"functions": [\n')
         f.write(',\n'.join(json.dumps(r) for _, rows, *_ in res for r in rows) + '\n]}\n')
-    B = {k: dict(text=mod(k).text[1] - mod(k).text[0], categories=b, unknown_ranges=u, conflicts=c, funcinfo=fi, static_inits=ni, eh_functions=ne, notes=no) for k, rows, b, no, c, u, fi, ni, ne in res}
-    (ROOT / 'db/bytes.json').write_text('{\n' + ',\n'.join(f'"{k}": {json.dumps(v)}' for k, v in B.items()) + '\n}\n', newline='\n')
+    B = {k: dict(text=image(k).text[1] - image(k).text[0], categories=b, unknown_ranges=u, conflicts=c, funcinfo=fi, static_inits=ni, eh_functions=ne, notes=no) for k, rows, b, no, c, u, fi, ni, ne in res}
+    (DB / 'bytes.json').write_text('{\n' + ',\n'.join(f'"{k}": {json.dumps(v)}' for k, v in B.items()) + '\n}\n', newline='\n')
     for k, rows, b, no, c, u, fi, ni, ne in res:
         own = [r for r in rows if 'lib' not in r]
-        print(f'{k:12} text {B[k]["text"]:8} own funcs {len(own):5} bytes {sum(r["size"] for r in own):8} lib {b.get("library", 0) + b.get("library_residual", 0) + b.get("library_table", 0):7} unknown {b.get("unknown", 0):5} unreached {b.get("unreached_in_function", 0):5} conflicts {len(c):3}', dict(collections.Counter(r['kind'] for r in own)), no)
+        print(f'{k:12} text {B[k]["text"]:8} own funcs {len(own):5} bytes {sum(r["size"] for r in own):8} lib {b.get("library", 0) + b.get("library_residual", 0) + b.get("library_table", 0) + b.get("library_unproven", 0):7} unknown {b.get("unknown", 0):5} unreached {b.get("unreached_in_function", 0):5} conflicts {len(c):3}', dict(collections.Counter(r['kind'] for r in own)), no)
+
+
+def pmd_truth():
+    """pmd.dll FPO records {rva: size}, COFF function symbols {rva: name}"""
+    m = image('pmd'); d = m.data; fpo = {}
+    for e in m.pe.DIRECTORY_ENTRY_DEBUG:
+        if e.struct.Type == 3:
+            for k in range(e.struct.SizeOfData // 16):
+                a, n = struct.unpack_from('<II', d, e.struct.PointerToRawData + 16 * k); fpo[a] = n
+    p, n = m.pe.FILE_HEADER.PointerToSymbolTable, m.pe.FILE_HEADER.NumberOfSymbols; st = p + 18 * n; k = 0; sym = {}
+    while k < n:
+        q = p + 18 * k; raw = d[q:q + 8]; o = struct.unpack_from('<I', raw, 4)[0]
+        nm = d[st + o:d.index(b'\0', st + o)].decode('latin1') if raw[:4] == b'\0\0\0\0' else raw.rstrip(b'\0').decode('latin1')
+        v, sec, ty, cl, aux = struct.unpack_from('<IhHBB', d, q + 8)
+        if sec == 1 and ty == 0x20: sym.setdefault(v, []).append(nm)
+        k += 1 + aux
+    return fpo, sym
+
+
+def blind(key):
+    s = Census(key, False); s.bind = {}; s.rejected = set(); s.discover(); return s
 
 
 def score():
-    pass
+    fpo, sym = pmd_truth(); s = blind('pmd'); F = {f['rva']: f for f in s.funcs}
+    print(f'pmd blind: truth starts {len(sym)} found {len(F)} correct {len(sym.keys() & F.keys())} missed {[hex(x) for x in sym.keys() - F.keys()]} extra {[hex(x) for x in F.keys() - sym.keys()]}')
+    both = fpo.keys() & F.keys(); bad = [(hex(a), fpo[a], F[a]['end'] - a, F[a]['code_end'] - a) for a in sorted(both) if fpo[a] not in (F[a]['end'] - a, F[a]['code_end'] - a)]
+    print(f'pmd FPO extents {len(fpo)}: compared {len(both)} equal {len(both) - len(bad)} different {bad[:20]}')
+    print(f'   FPO size = extent with tables {sum(fpo[a] == F[a]["end"] - a for a in both)}, = code only {sum(fpo[a] == F[a]["code_end"] - a for a in both)}, functions with tables {sum(bool(F[a]["tabs"]) for a in both)}')
+    L = json.loads((DB / 'library.json').read_text())['sections']
+    for key in ('prism3d', 'dukenukemmp', 'ogg', 'granny'):
+        s = blind(key); got = {f['rva']: f for f in s.funcs}; truth = {}; ok = set(); inlib = []
+        for r in L:
+            if r['module'] != key or not r['code'] or (r['compid'] or 0) >> 16 not in (10, 11, 48, 49): continue
+            a = int(r['rva'], 16); inlib.append((a, a + r['size'])); nm = sorted({int(x, 16) for x, _ in r['names']} | ({a} if r['section'] == '.text$x' else set()))
+            for x, y in zip(nm, nm[1:] + [a + r['size']]): truth[x] = y
+        rng = lambda x: any(a <= x < b for a, b in inlib)
+        g = {x for x in got if rng(x)}; hit = truth.keys() & g
+        code_ok = sum(1 for x in hit if got[x]['end'] == truth[x] or FILL.fullmatch(s.m.img, got[x]['end'], truth[x]))
+        miss = sorted(truth.keys() - g); ex = sorted(g - truth.keys())
+        print(f'{key} blind vs proven library C/C++ functions: truth {len(truth)} hit {len(hit)} recall {len(hit) / len(truth):.4f} extra {len(ex)} precision {len(hit) / max(1, len(g)):.4f} extents equal {code_ok} missed {[hex(x) for x in miss[:12]]} extra {[(hex(x), sorted(s.starts[x])) for x in ex[:12]]}')
 
 
-if __name__ == '__main__': main()
+def families():
+    """duplicate and near-duplicate families of own functions; writes build/workers/CENSUS/families.json"""
+    R = [r for r in functions() if 'lib' not in r and r['m'] in FIRST_PARTY and r['kind'] not in ('eh_handler', 'eh_funclet', 'import_thunk')]
+    out = {}
+    for key in ('mh', 'nh'):
+        G = collections.defaultdict(list)
+        for r in R: G[r[key]].append(r)
+        g = sorted((v for v in G.values() if len(v) > 1), key=lambda v: -(len(v) - 1) * v[0]['size'])
+        print(f'{key}: {len(R)} functions, {len(G)} distinct; {len(g)} families cover {sum(map(len, g))} functions {sum(r["size"] for v in g for r in v)} bytes, redundant bytes {sum(r["size"] for v in g for r in v[1:])}; across modules {sum(len({r["m"] for r in v}) > 1 for v in g)}')
+        out[key] = [dict(count=len(v), size=v[0]['size'], kinds=dict(collections.Counter(r['kind'] for r in v)), modules=dict(collections.Counter(r['m'] for r in v)), members=[r['m'] + ':' + r['rva'] for r in v]) for v in g]
+        for f in out[key][:25]: print('  ', {k: v if k != 'members' else v[:3] for k, v in f.items()})
+    (ROOT / f'build/workers/CENSUS/families_{BUILD}.json').write_text('{' + ',\n'.join(f'"{k}": [\n' + ',\n'.join(map(json.dumps, v)) + ']' for k, v in out.items()) + '}')
+
+
+def reconcile():
+    """agreement with the independent catalogs of D:/Prog/dukemp_recomp (function discovery of the static recompiler)"""
+    assert BUILD == 'cd', 'the recompiler lifted the CD build: --build=cd'; W = Path('D:/Prog/dukemp_recomp/work'); tot = collections.Counter()
+    for k in MODULES:
+        p = {'p3shared': W / 'analysis/p3shared-functions.json', 'prism3d': W / 'analysis/prism3d-functions.json'}.get(k, W / f'startup-modules/{k}/functions.json')
+        if not p.exists(): continue
+        m = image(k); d = json.loads(p.read_text()); T = {f['address'] - m.base: f for f in (d['functions'] if isinstance(d, dict) else d)}
+        O = {int(r['rva'], 16): r for r in functions(k)}; S = sorted(O); c = collections.Counter(); ex = {}
+        for a in sorted(T):
+            if a in O:
+                e = T[a]['end'] - m.base; r = O[a]; c['same start'] += 1
+                c['same start, ' + ('same end' if e in (a + r['size'], a + r['code']) or FILL.fullmatch(m.img, a + r['code'], e) and e <= a + r['size'] + 16 else 'their extent longer' if e > a + r['size'] else 'their extent shorter')] += 1; continue
+            j = bisect.bisect_right(S, a) - 1; f = S[j]; r = O[f]
+            w = 'theirs: in filler' if a >= f + r['size'] else 'theirs: in switch table' if any(int(t, 16) <= a < int(t, 16) + n * (4 if q == 'jump' else 1) for t, n, q in r.get('switch', [])) else \
+                'theirs: inner label of library asm/SEH block' if 'lib' in r else 'theirs: filler at a function tail' if FILL.match(m.img, a) else 'theirs: inner label (catch block, shared exit, split branch)'
+            c[w] += 1; ex.setdefault(w, hex(a))
+        for a in O.keys() - T.keys(): w = 'ours only: ' + O[a]['kind']; c[w] += 1; ex.setdefault(w, hex(a))
+        tot.update(c); print(f'{k:11} theirs {len(T)} ours {len(O)}', {w: (n, ex[w]) if w in ex else n for w, n in sorted(c.items())})
+    print('total', dict(sorted(tot.items())))
+
+
+if __name__ == '__main__': reconcile() if '--reconcile' in sys.argv else families() if '--families' in sys.argv else main()

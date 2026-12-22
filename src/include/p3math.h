@@ -20,6 +20,20 @@ public:
 	void set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
 };
 
+class vec4_t : public vec3_t {
+public:
+	float w;
+	vec4_t() {}
+	vec4_t(float _x, float _y, float _z, float _w) { x = _x; y = _y; z = _z; w = _w; }
+};
+
+class rect_t {
+public:
+	float l, r, t, b;
+	rect_t() {}
+	rect_t(float _l, float _r, float _t, float _b) { l = _l; r = _r; t = _t; b = _b; }
+};
+
 class matrix_t {
 public:
 	float m[4][4];

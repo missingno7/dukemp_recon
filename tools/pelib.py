@@ -52,12 +52,37 @@ class Module:
     def relocs_in(self, a, b): return self.relocs[bisect.bisect_left(self.relocs, a):bisect.bisect_left(self.relocs, b)]
 
 
+BUILDS = {'gog': 'assets/gog', 'cd': 'assets/duke', 'patch101': 'research/ref/patch'}   # gog = the matching target, the others are references
+
+
 @functools.lru_cache(None)
-def mod(key): return Module(ROOT / 'assets/duke' / PATHS[key], key)
+def mod(key, build='gog'): return Module(ROOT / BUILDS[build] / PATHS[key], key)
+
+
+@functools.lru_cache(None)
+def edits(key):
+    """[(rva, bytes before the edit)]: places GOG patched by hand after linking, restored from the unedited 1.0.1 file (config/oracles.json)."""
+    e = json.loads((ROOT / 'config/oracles.json').read_text())['post_link_edits']; out = []
+    for x in e:
+        if x['module'] == key:
+            ref = mod(key, 'patch101')
+            if ref.sha256 != x['unedited_sha256']: raise SystemExit(f'{key}: unedited reference has the wrong hash')
+            out.append((int(x['rva'], 16), ref.read(int(x['rva'], 16), x['size'])))
+    return out
+
+
+def compiled(key, rva, n):
+    """(bytes the linker wrote, touched by a post-link edit?)"""
+    b = bytearray(mod(key).read(rva, n)); hit = False
+    for r, old in edits(key):
+        for i, c in enumerate(old):
+            if rva <= r + i < rva + n: b[r + i - rva] = c; hit = True
+    return bytes(b), hit
 
 
 def verify_oracles():
     want = json.loads((ROOT / 'config/oracles.json').read_text())['primary']['modules']
+    for k in MODULES: edits(k)
     bad = [k for k in MODULES if mod(k).sha256 != want[k]['sha256']]
     if bad: raise SystemExit(f'oracle hash mismatch: {bad}')
     return len(want)

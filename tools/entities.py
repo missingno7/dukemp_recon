@@ -1,6 +1,7 @@
 """Class registry, constructor chains and virtual tables recovered from the pinned binaries.
 
-  python -I tools/entities.py          -> db/classes.json, db/vtables.json (one record per line)
+  python -I tools/entities.py               -> db/classes.json, db/vtables.json (one record per line) for the target build
+  python -I tools/entities.py --build cd    -> the same for a reference build, summary only
 
 Method. The modules are laid out in a CPU emulator (unicorn) at private bases with their relocations applied and imports
 bound to each other; CRT/kernel/engine-interface imports are python stubs, so no original program is ever run natively.
@@ -13,7 +14,10 @@ bound to each other; CRT/kernel/engine-interface imports are python stubs, so no
 import bisect, collections, json, re, struct, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pelib import mod, ROOT, FIRST_PARTY
+import pelib
+from pelib import ROOT, FIRST_PARTY
+BUILD = sys.argv[sys.argv.index('--build') + 1] if '--build' in sys.argv else 'gog'   # reference builds: report only, db/ is always the target
+mod = lambda k: pelib.mod(k, BUILD)
 from unicorn import *
 from unicorn.x86_const import *
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
@@ -126,6 +130,11 @@ class Emu:
         uc.hook_add(UC_HOOK_MEM_WRITE, self._write)
         uc.hook_add(UC_HOOK_BLOCK, self._block)
 
+    def snap(self):
+        self._snap = [(self.base[m.key] + va, bytes(self.uc.mem_read(self.base[m.key] + va, vs))) for m in self.mods for va, vs, _ in [m.sections['.data']]]
+    def restore(self):
+        for a, b in self._snap: self.uc.mem_write(a, b)
+
     # memory
     def r32(self, a): return struct.unpack('<I', self.uc.mem_read(a, 4))[0]
     def w32(self, a, v): self.uc.mem_write(a, struct.pack('<I', v & 0xFFFFFFFF))
@@ -143,7 +152,7 @@ class Emu:
         return None, None
     def alloc(self, n, fill=0xCD):
         a = self.heap; self.heap += (n + 0x4F) & ~15; self.blocks[a] = n
-        self.uc.mem_write(a, bytes([fill]) * min(n, 0x100000)); return a
+        self.uc.mem_write(a, bytes([getattr(self, 'fill', fill)]) * min(n, 0x100000)); return a
 
     ASM = {'_ftol': '83ec08dd0c24585ac3', 'floor': 'dd442404c3', 'ceil': 'dd442404c3', 'atof': 'd9eec3', 'strtod': 'd9eec3', '_copysign': 'dd442404c3'}
     POP = {'GetProcAddress': 8, 'DisableThreadLibraryCalls': 4, 'GetDriveTypeA': 4, 'GetLogicalDriveStringsA': 8, 'GetVolumeInformationA': 32,
@@ -179,7 +188,8 @@ class Emu:
         if n in self.POP:
             sp = uc.reg_read(UC_X86_REG_ESP); uc.reg_write(UC_X86_REG_ESP, sp + 4 + self.POP[n]); uc.reg_write(UC_X86_REG_EIP, ret)
     def _unmapped(self, uc, acc, a, size, v, _):
-        self.notes['unmapped data'] += 1
+        self.notes['unmapped data'] += 1; self.nun += 1
+        if self.nun > 200: return False
         try: uc.mem_map(a & ~0xFFF, 0x2000)
         except UcError:
             try: uc.mem_map(a & ~0xFFF, 0x1000)
@@ -193,6 +203,7 @@ class Emu:
         try: uc.mem_write(a, b'\xc3' * min(16, p + 0x1000 - a)); uc.reg_write(UC_X86_REG_EAX, 0); return True
         except UcError: return False
     def _write(self, uc, acc, a, size, v, _):
+        if self.writes is not None and len(self.writes) > 200000: uc.emu_stop(); return    # runaway rep stos on scratch data
         if self.writes is not None: self.writes.append((a, size, v & ((1 << 8 * size) - 1), uc.reg_read(UC_X86_REG_EIP)))
     def _block(self, uc, a, size, _):
         if self.trace is None: return
@@ -211,7 +222,7 @@ class Emu:
         self.w32(TIB, 0xFFFFFFFF); uc.reg_write(UC_X86_REG_FPCW, 0x27F); uc.reg_write(UC_X86_REG_FPTAG, 0xFFFF); uc.reg_write(UC_X86_REG_FPSW, 0)
         for r in (UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP): uc.reg_write(r, 0)
         uc.reg_write(UC_X86_REG_ESP, sp); uc.reg_write(UC_X86_REG_ECX, ecx)
-        self.writes = [] if writes or trace else None; self.trace = [] if trace else None; self.trace_stack = []; self.calls = []
+        self.writes = [] if writes or trace else None; self.trace = [] if trace else None; self.trace_stack = []; self.calls = []; self.nun = 0
         try: uc.emu_start(a, END, count=limit); err = None if uc.reg_read(UC_X86_REG_EIP) == END else 'limit'
         except UcError as e: err = f'{e} at {uc.reg_read(UC_X86_REG_EIP):#x}'
         for p in getattr(self, 'extra', []): 
@@ -257,25 +268,31 @@ def split_name(n):
 
 class Model:
     """Everything keyed by (module, vtable rva)."""
-    def __init__(self):
-        self.e, self.init = boot(); e = self.e; m = self.m = mod('duke_base'); self.B = e.base['duke_base']
-        D = {n: r for _, r, n in m.exports}
+    def __init__(self, target='duke_base'):
+        keys = ('p3shared', 'pmd', 'duke_base') if target == 'duke_base' else ('p3shared', target) if target != 'p3shared' else ('p3shared',)
+        self.e, self.init = boot(keys, target); e = self.e; m = self.m = mod(target); self.B = e.base[target]
+        self.vt = {(k, v): t for k in keys for v, t in vtables(mod(k)).items()}
+        self.chain = {}; self.edge_ev = collections.defaultdict(collections.Counter); self.owner = {}; self.classes = []; self.reg = []
+        if target == 'duke_base': self.register()
+        else: e.snap()
+        self.scratch(); self.names()
+
+    def register(self):
+        e, m = self.e, self.m; D = {n: r for _, r, n in m.exports}
         self.reg_err = [e.call(self.B + D['DLL_register'], [e.alloc(0x200, 0)], limit=50000000)[1]]; self.reg = e.calls
         self.reg_err.append(e.call(self.B + D['DLL_game_init'], [e.alloc(0x200, 0)], limit=50000000)[1]); self.reg += e.calls
         self.iface = {}                      # duke global -> engine function name (GetProcAddress results)
         for r in range(m.sections['.data'][0], sum(m.sections['.data'][:2]) - 3, 4):
             v = e.r32(self.B + r)
             if STUB < v < STUB + 0xFFFFFF: self.iface[r] = e.names.get(v)
-        self.vt = {(k, v): t for k in ('p3shared', 'duke_base', 'pmd') for v, t in vtables(mod(k)).items()}
-        self.chain = {}; self.edge_ev = collections.defaultdict(collections.Counter); self.owner = {}; self.getter = {}
-        self.classes = self.factories(); self.scratch(); self.names()
+        e.snap(); self.classes = self.factories()
 
     def key(self, a):
         m, r = self.e.where(a); return (m.key, r) if m and (m.key, r) in self.vt else None
 
     def observe(self, a, args=(), obj=None, size=0x4000):
         """Call `a` (thiscall on a scratch object, or a factory that allocates it); returns dict(obj, size, vptrs, frames, err)."""
-        e = self.e; h0 = e.heap; ob = obj
+        e = self.e; e.restore(); ob = obj
         if ob: size0 = size
         r, err = e.call(a, args, ecx=ob or 0, trace=True, limit=400000)
         if not ob: ob = r; size0 = e.blocks.get(r)
@@ -294,10 +311,11 @@ class Model:
         for n, g, ret in self.reg:
             if n != 'script_register': continue
             name, cat, a3, a4, wrap, dele, fac = g[:7]; o = self.observe(fac)
-            c = self.add_chain(o['vptrs'], 'ctor'); top = c[-1] if c else None
+            if o['err']: e.fill = 0; o = self.observe(fac); del e.fill       # members the constructor never sets: retry on zeroed memory
+            c = self.add_chain(o['vptrs'], 'ctor'); top = c[-1] if c else None; mem = bytes(e.uc.mem_read(o['obj'], o['size'])) if o['obj'] else b''
             ctor = next((t for d, t, off in o['frames'] if off == 0), None)
             rec = dict(name=e.cstr(name), category=e.cstr(cat), order=len(out), flag3=a3, flag4=a4, spawn=wrap, deleter=dele, factory=fac,
-                       registered_by=ret, size=o['size'], ctor=ctor, chain=c, err=o['err'], frames=o['frames'], writes=o['writes'], obj=o['obj'], vptrs=o['vptrs'])
+                       registered_by=ret, size=o['size'], ctor=ctor, chain=c, err=o['err'], frames=o['frames'], writes=o['writes'], obj=o['obj'], vptrs=o['vptrs'], mem=mem)
             if top: self.owner.setdefault(top, []).append(rec)
             out.append(rec)
         return out
@@ -363,7 +381,7 @@ class Model:
             else: break
         return t
 
-    def names(self):
+    def names(self, seed={}):
         self.vname = {}
         fam = {k for k in self.vt if any(self.exp_owner.get(a, ('',))[0] == 'entity_base_t' for a in [k] + self.anc(k))}; self.family = fam
         seen = collections.Counter()
@@ -374,26 +392,31 @@ class Model:
                 own = not (b and self.ident(b)[1][2] == s[2])      # a class without its own getter inherits its parent's
                 if k in self.owner and not (cn and own): self.vname[k] = (self.owner[k][0]['name'], 'registration')
                 elif cn and own: self.vname[k] = (cn, 'string')
-        # slot names
-        self.slot = collections.defaultdict(collections.Counter)
+        # slot names: exact where some module's table holds an import thunk; else export names of the slot's address
+        self.slot = {}; imp = collections.defaultdict(set); exp = {}
         for k in self.vt:
             M = mod(k[0])
             for i in range(self.vt[k]['n']):
-                t = M.u32(k[1] + 4 * i) - M.base; r = resolve(M, t)
+                t = M.u32(k[1] + 4 * i) - M.base; r = resolve(M, t); q = (self.intro(k, i), i)
                 if r and r[1] != '_purecall':
-                    s = split_name(r[1])
-                    if s: self.slot[(self.intro(k, i), i)][(s[0], s[2], 'import')] += 1000
+                    s = split_name(r[1]); s and imp[q].add((s[0], s[2]))
                 elif k[0] == 'p3shared':
                     an = {self.exp_owner[a][0] for a in [k] + self.anc(k) if a in self.exp_owner}
-                    for n in exports_at(M).get(t, []):
-                        s = split_name(n)
-                        if s and s[1] in an and s[2][2:3] == 'U': self.slot[(self.intro(k, i), i)][(s[0], s[2], 'export')] += 1
-        self.slotname = {}; self.slotamb = {}
-        for q, c in self.slot.items():
-            t = c.most_common(); b = [x for x in t if x[0][2] == 'import'] or t
-            u = {x[0][:2] for x in b}
-            if len(u) == 1 or b[0][1] > b[1][1]: self.slotname[q] = b[0][0]
-            if len(u) > 1: self.slotamb[q] = b
+                    c = {(s[0], s[2]) for n in exports_at(M).get(t, []) for s in [split_name(n)] if s and s[1] in an and s[2][2:3] == 'U'}
+                    if c: exp[q] = exp[q] & c if q in exp else c      # every table must be able to carry the name
+        for q, c in seed.items(): imp[q] |= c
+        self.imp = {q: c for q, c in imp.items() if q[0][0] == 'p3shared'}
+        for q in set(imp) | set(exp): self.slot[q] = [x + ('import',) for x in imp[q]] if imp.get(q) else [x + ('export',) for x in exp[q]]
+        # an import thunk names its slot exactly; an address shared by several exports (/OPT:ICF) leaves candidates, reduced by
+        # elimination: a method already placed in another slot of the same lineage cannot name this one
+        self.slotname = {}; self.slotamb = {q: list(c) for q, c in self.slot.items() if c}
+        while True:
+            new = {q: c[0] for q, c in self.slotamb.items() if len({x[:2] for x in c}) == 1}
+            if not new: break
+            self.slotname.update(new); [self.slotamb.pop(q) for q in new]
+            used = collections.defaultdict(set); [used[k].add(v[:2]) for (k, i), v in self.slotname.items()]
+            for q, c in self.slotamb.items():
+                u = set().union(*(used[a] for a in [q[0]] + self.anc(q[0]))); self.slotamb[q] = [x for x in c if x[:2] not in u] or c
 
     def slotinfo(self, k, i):
         """-> (target rva, import name|None, slot method (method, tail)|None, inherited?)"""
@@ -406,11 +429,87 @@ class Model:
         return t, r[1] if r else None, self.slotname.get((self.intro(k, i), i)), bool(inh)
 
 
+
+def rid(k): return f'{k[0]}:{k[1]:#x}' if k else None
+
+
+def rows(M, target, done):
+    """-> (class rows, vtable rows, {function key: set of names})"""
+    e = M.e; C, V = [], []; fn = collections.defaultdict(set); m = M.m; rel = lambda a: e.where(a)[1] if a else None
+    reg = {c['chain'][-1]: c for c in M.classes if c['chain']}; alias = collections.Counter(c['chain'][-1] for c in M.classes if c['chain'])
+    for k in sorted(M.vt):
+        if k[0] in done: continue
+        K = mod(k[0]); b = M.base.get(k); n = M.vt[k]['n']; nm = M.vname.get(k); slots = []; ov = 0
+        bn = M.vt[b]['n'] if b else 0
+        for i in range(n):
+            t, imp, sn, inh = M.slotinfo(k, i)
+            if inh: continue
+            ov += i < bn; row = [i, h(t)]
+            if imp: row += [imp, 'import']
+            else:
+                cls = nm[0] if nm else '?'; ex = exports_at(K).get(t, [])
+                if ex and sn and f'?{sn[0]}@{cls}{sn[1]}' in ex: row += [f'?{sn[0]}@{cls}{sn[1]}', 'export']
+                elif len(ex) == 1: row += [ex[0], 'export']
+                elif sn: row += [(f'?{sn[0]}@{cls}{sn[1]}' if sn[0][0] != '?' else sn[0] + cls + sn[1]), 'mangled via vtable slot']
+                elif i == 2 and k in M.family: row += [f'??_G{cls}@@UAEPAXI@Z', 'mangled via vtable slot']
+                if ex: row[2:] and row.append(len(ex)) if len(ex) > 1 else None
+                if len(row) > 2: fn[(k[0], t)].add((row[2], row[3], i, rid(M.intro(k, i))))
+            slots.append(row)
+        V.append(dict(vtable=rid(k), cls=nm[0] if nm else None, name_src=nm[1] if nm else 'unknown', base=rid(b), base_cls=(M.vname.get(b) or [None])[0], n=n, new=n - bn, overrides=ov, slots=slots))
+        up = [f for (kk, f), o in M.fn_vp.items() if kk == k[0] and (c := [x for off, x, _ in o['vptrs'] if off == 0]) and c[-1] == k and (len(set(c)) == 1 or M.base.get(c[-1]) == c[-2])]
+        dn = None
+        if n > 2:
+            sdd = K.u32(k[1] + (8 if k in M.family else 0)) - K.base; ob = e.alloc(0x3000, 0); o = M.observe(e.base[k[0]] + sdd, [0], ob, 0x3000)
+            dn = [x for off, x, _ in o['vptrs'] if off == 0]; w = [p for off, x, p in o['vptrs'] if off == 0 and x == k]
+            dt = func_of(K, w[0][1]) if w and w[0][0] and w[0][0].key == k[0] else None
+        else: sdd = dt = None
+        r = reg.get(k)
+        ctor = r and rel(r['ctor'])
+        if r and ctor is None: ctor = 'inlined in factory'
+        if not r:
+            c = [f for f in up if f not in (dt, sdd)]; ctor = c[0] if len(c) == 1 else None
+        rec = dict(id=rid(k), name=nm[0] if nm else None, name_src=nm[1] if nm else 'unknown', base=rid(b), base_name=(M.vname.get(b) or [None])[0],
+                   evidence=dict(M.edge_ev[(k, b)]) if b else {}, depth=len(M.anc(k)), root=(M.vname.get((M.anc(k) or [k])[-1]) or [None])[0],
+                   size=h(r['size']) if r else None, ctor=h(ctor) if isinstance(ctor, int) else ctor, dtor=h(dt), scalar_deleting_dtor=h(sdd) if k in M.family else None, slots=n, new_slots=n - bn, overrides=ov)
+        if k in M.family:
+            (root, ri, rf), (cn, ci, cf) = M.ident(k); rm, rr = e.where(root) if root else (None, None)
+            rec.update(classname=e.cstr(cn) if cn else None, own_getter=h(cf) if not ci and nm and nm[1] != 'registration' or (k[0] == 'p3shared' and not ci) else None, evalue_root=f'{rm.key}:{rr:#x}' if rm else None)
+        if r:
+            rec.update(category=r['category'], order=r['order'], flags=[r['flag3'], r['flag4']], factory=h(rel(r['factory'])), spawn_fn=h(rel(r['spawn'])), delete_fn=h(rel(r['deleter'])),
+                       registered_at=h(rel(r['registered_by'])), registered_as=[c['name'] for c in M.classes if c['chain'] and c['chain'][-1] == k])
+            emb = {}
+            for off, x, _ in r['vptrs']:
+                if off and M.vname.get(x): emb[off] = M.vname[x][0]
+                elif off: emb[off] = rid(x)
+            rec['embedded'] = [[h(o), c] for o, c in sorted(emb.items())]
+        C.append(rec)
+    return C, V, fn
+
+
+def dump(path, rows, **head):
+    with open(path, 'w', newline='\n') as f:
+        f.write('{\n' + ''.join(f'{json.dumps(k)}: {json.dumps(v)},\n' for k, v in head.items()) + '"rows": [\n' + ',\n'.join(json.dumps(r) for r in rows) + '\n]}\n')
+
+
+def build():
+    order = ('p3shared', 'duke_base') + tuple(k for k in FIRST_PARTY if k not in ('p3shared', 'duke_base', 'pmd'))
+    C, V, F, done, seed = [], [], {}, set(), collections.defaultdict(set); models = {t: Model(t) for t in order}
+    for M in models.values():
+        for q, c in M.imp.items(): seed[q] |= c
+    for M in models.values(): M.names(seed)
+    for t in order:
+        c, v, f = rows(models[t], t, done); C += c; V += v; F.update(f)
+        done.add(t); done |= {'pmd'} if t == 'duke_base' else set()
+    return C, V, F, models
+
+
 if __name__ == '__main__':
-    M = Model()
-    print(M.reg_err, len(M.classes), collections.Counter(c['err'] for c in M.classes), 'nochain', [c['name'] for c in M.classes if not c['chain']])
-    print('vt', len(M.vt), 'family', len(M.family), 'named', len(M.vname), collections.Counter(v[1] for v in M.vname.values()), 'conflicts', len(M.conflicts))
-    print('exp_owner', len(M.exp_owner), {k[1]: v[0] for k, v in M.exp_owner.items()})
-    print('slots', len(M.slotname), len(M.slotamb), list(M.slotamb.items())[:10])
-    print('unnamed family', [(k, M.vname.get(M.base.get(k))) for k in M.family if k not in M.vname][:60])
-    for b, c in list(M.conflicts.items())[:10]: print(b, M.vname.get(b), {str(a): (M.vname.get(a), dict(M.edge_ev[(b, a)])) for a in c})
+    C, V, F, models = build(); M = models['duke_base']
+    un = {k: v for k, v in F.items() if len({x[0].split('@')[0] for x in v if x[1] != 'import'}) == 1}
+    summary = dict(vtables=dict(collections.Counter(v['vtable'].split(':')[0] for v in V)), named_tables=sum(v['cls'] is not None for v in V),
+                   functions_with_slot_name=dict(collections.Counter(k[0] for k in F)), unique_method_name=dict(collections.Counter(k[0] for k in un)),
+                   unique_not_exported=dict(collections.Counter(k[0] for k, v in un.items() if all(x[1] == 'mangled via vtable slot' for x in v))))
+    if BUILD == 'gog': dump(ROOT / 'db/classes.json', C, tool='tools/entities.py', registrations=len(M.classes), registered_tables=sum('order' in c for c in C), rows_total=len(C), duke_base_sha256=mod('duke_base').sha256)
+    if BUILD == 'gog': dump(ROOT / 'db/vtables.json', V, tool='tools/entities.py', slot_row='[slot, function rva, name, name source]; only slots that differ from the base table', summary=summary)
+    print(json.dumps(summary, indent=1)); print('registrations', len(M.classes), 'errors', [c['name'] for c in M.classes if c['err']], M.reg_err)
+    print('unnamed', [c['id'] for c in C if not c['name']])

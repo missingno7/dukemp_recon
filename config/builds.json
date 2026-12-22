@@ -1,82 +1,1098 @@
 {
  "generated_by": "build/workers/BUILDS/make_builds.py",
  "builds": [
-  {"id": "cd", "status": "primary oracle", "description": "European multilingual CD, ProductVersion 1.0.0, game modules linked 2002-05-02 (ds8 05-06)", "sources": [{"path": "assets/cd/Duke Nukem - Manhattan Project (Europe) (En,Fr,De,Es,It).bin", "sha256": "9654bc5f36d0e5b47f0c5362cf05852344f1d111aa1ed281a25ebd41da2c323e", "size": 809414928}],
+  {
+   "id": "cd",
+   "status": "primary oracle",
+   "description": "European multilingual CD, ProductVersion 1.0.0, game modules linked 2002-05-02 (ds8 05-06)",
+   "sources": [
+    {
+     "path": "assets/cd/Duke Nukem - Manhattan Project (Europe) (En,Fr,De,Es,It).bin",
+     "sha256": "9654bc5f36d0e5b47f0c5362cf05852344f1d111aa1ed281a25ebd41da2c323e",
+     "size": 809414928
+    }
+   ],
    "modules": {
-    "prism3d": {"path": "assets/duke/prism3d.exe", "sha256": "640fb5b3d248c013116a0bb2e78765af5bbab0efce625378bae1224465fb654a", "size": 487424, "linked": "2002-05-02T16:24:34", "linker": "6.0", "rich": {"12.7291": 1, "11.8047": 1, "14.7299": 27, "10.8047": 143, "19.8034": 9, "1.0": 438, "49.9044": 65, "6.1735": 1, "4.8447": 3}, "exports": 489},
-    "p3shared": {"path": "assets/duke/p3shared.dll", "sha256": "1df8b6aebe57d58b5a1275caf1da7ae694431df41dcc74994d3371a2b31cc2ee", "size": 327680, "linked": "2002-05-02T16:18:17", "linker": "6.0", "rich": {"12.7291": 6, "14.7299": 5, "10.8047": 5, "4.8047": 2, "19.8034": 3, "1.0": 45, "49.9044": 115, "0.0": 7, "4.8447": 1}, "exports": 1282},
-    "duke_base": {"path": "assets/duke/duke/sys/duke_base.dll", "sha256": "15e96f73e9435898c8cf652f70f8e6f58517f9a48ca63489216790aed1f416c8", "size": 1769472, "linked": "2002-05-02T16:22:53", "linker": "6.0", "rich": {"12.7291": 5, "11.8047": 2, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 526, "19.8034": 3, "49.9044": 318, "4.8447": 5}, "exports": 2},
-    "client": {"path": "assets/duke/sys/client.dll", "sha256": "75928694db25a0e78348920147dc9562ad427f2b2096f17f735953d7a3c3eac1", "size": 28672, "linked": "2002-05-02T16:18:20", "linker": "6.0", "rich": {"14.7299": 1, "10.8047": 4, "4.8047": 2, "1.0": 17, "19.8034": 3, "49.9044": 4, "4.8447": 3}, "exports": 6},
-    "ds8": {"path": "assets/duke/sys/ds8.dll", "sha256": "8da7e7879760f7b4a0b77d9c81605eabc62b8965a4731708a352bf76571f56bb", "size": 69632, "linked": "2002-05-06T20:42:15", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "29.9178": 2, "25.9210": 2, "19.8034": 5, "1.0": 79, "49.9044": 2, "4.8447": 5}, "exports": 2},
-    "dx8": {"path": "assets/duke/sys/dx8.dll", "sha256": "8fda835b8213c5832b978532dd4d6b855553bf424d878d0b737a539cf7134985", "size": 53248, "linked": "2002-05-02T16:23:45", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "25.9210": 2, "1.0": 93, "19.8034": 3, "49.9044": 2, "4.8447": 3}, "exports": 2},
-    "gl": {"path": "assets/duke/sys/gl.dll", "sha256": "0ce40cfe4524c24fc18348d80cd68be1ab5b98e6e2ccf7ca667549b9a36e09bf", "size": 69632, "linked": "2002-05-02T16:18:31", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 94, "19.8034": 7, "49.9044": 3, "4.8447": 3}, "exports": 3},
-    "input": {"path": "assets/duke/sys/input.dll", "sha256": "8bb02c108ab2b319dee4322f0e6f845b51ec549736be63e7dbb6759cc5370a1f", "size": 36864, "linked": "2002-05-02T16:23:34", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "19.8034": 2, "28.9178": 3, "1.0": 24, "25.9210": 3, "29.9178": 1, "49.9044": 2, "4.8447": 3}, "exports": 1},
-    "loaders": {"path": "assets/duke/sys/loaders.dll", "sha256": "daff0c07db8fb180dfa451249ea3e0d4e24b4559c122ab2b7b224a51c8d24b72", "size": 49152, "linked": "2002-05-02T16:18:25", "linker": "6.0", "rich": {"12.7291": 2, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 67, "19.8034": 3, "49.9044": 14, "4.8447": 3}, "exports": 1},
-    "pmd": {"path": "assets/duke/sys/pmd.dll", "sha256": "f2542d5484dda74cf8a25e94d18a5eb3301dd37421ae2818749528eb42e4568b", "size": 290048, "linked": "2002-05-02T16:19:15", "linker": "6.0", "rich": {"12.7291": 1, "14.7299": 1, "10.8047": 4, "4.8047": 2, "1.0": 27, "19.8034": 3, "49.9044": 5, "4.8447": 3}, "exports": 44, "debug": "COFF+FPO+NB11"},
-    "psm": {"path": "assets/duke/sys/psm.dll", "sha256": "82daeceb29493611e45c368301ec0626bfcf159b57aa35d9436a990b88659262", "size": 57344, "linked": "2002-05-02T16:27:48", "linker": "6.0", "rich": {"12.7291": 1, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 53, "19.8034": 3, "49.9044": 5, "4.8447": 3}, "exports": 77},
-    "skmod": {"path": "assets/duke/sys/skmod.dll", "sha256": "1043207b42ef6450584114059a9cd7ebf0f3bec000202c851957faf8820416ca", "size": 45056, "linked": "2002-05-02T16:23:42", "linker": "6.0", "rich": {"12.7291": 2, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 83, "19.8034": 3, "49.9044": 2, "4.8447": 5}, "exports": 56},
-    "granny": {"path": "assets/duke/sys/granny.dll", "sha256": "39af024ee18f1a962ad51e9bf690d491b027c505a159bfdd8c3312b700229c1b", "size": 491520, "linked": "2001-08-30T21:31:20", "linker": "6.0", "rich": {"11.8047": 12, "14.7299": 28, "10.8047": 101, "11.8799": 2, "10.8799": 8, "18.8444": 9, "1.0": 74, "19.8034": 9, "11.8966": 76, "4.8447": 1}, "exports": 101},
-    "ogg": {"path": "assets/duke/sys/ogg.dll", "sha256": "a391e1e2dbbb11f1c5041482223e8b014530649bccbf6c2cb95d9f173981445f", "size": 49152, "linked": "2001-12-31T22:59:38", "linker": "6.0", "rich": {"11.8047": 1, "14.7299": 23, "10.8047": 57, "1.0": 65, "19.8034": 3, "10.8966": 2, "4.8447": 1}, "exports": 44},
-    "vorbis": {"path": "assets/duke/sys/vorbis.dll", "sha256": "b594b271958676d3526e17db686e02d0f7e8ecb380582ffc8b9e09001d4a6801", "size": 102400, "linked": "2001-12-31T22:59:45", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 5, "4.8047": 2, "1.0": 35, "19.8034": 2, "10.8966": 21, "4.8447": 4}, "exports": 34},
-    "vorbisfile": {"path": "assets/duke/sys/vorbisfile.dll", "sha256": "e5fd294664e08b7220cc4a620295594082861220ad6a805b92096e98c3a3905e", "size": 28672, "linked": "2001-12-31T22:59:54", "linker": "6.0", "rich": {"14.7299": 3, "10.8047": 5, "4.8047": 2, "1.0": 47, "19.8034": 2, "10.8966": 1, "4.8447": 6}, "exports": 25},
-    "dukenukemmp": {"path": "assets/duke/DukeNukemMP.exe", "sha256": "62191cc7c0fb5963c6d01b095984e7e204b79e3b28738635f3191d013f537b89", "size": 262144, "linked": "2002-05-02T16:23:38", "linker": "6.0", "rich": {"12.7291": 1, "0.0": 7, "19.8034": 15, "1.0": 396, "11.8047": 10, "14.7299": 26, "10.8047": 141, "11.8569": 52, "49.9044": 5, "6.1735": 1}, "exports": 0}
-   }},
-  {"id": "p101", "status": "auxiliary: later source revision, full-file patch", "description": "Official 1.0.1 patch, modules linked 2002-06-11 (duke_base 06-14)", "sources": [{"path": "assets/dnmp_101.exe", "sha256": "af393e57db2b7fbbee056aa318e8c489a563167d9d77fabcb465db946b5ad512", "size": 4663330}],
+    "prism3d": {
+     "path": "assets/duke/prism3d.exe",
+     "sha256": "640fb5b3d248c013116a0bb2e78765af5bbab0efce625378bae1224465fb654a",
+     "size": 487424,
+     "linked": "2002-05-02T16:24:34",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 1,
+      "11.8047": 1,
+      "14.7299": 27,
+      "10.8047": 143,
+      "19.8034": 9,
+      "1.0": 438,
+      "49.9044": 65,
+      "6.1735": 1,
+      "4.8447": 3
+     },
+     "exports": 489
+    },
+    "p3shared": {
+     "path": "assets/duke/p3shared.dll",
+     "sha256": "1df8b6aebe57d58b5a1275caf1da7ae694431df41dcc74994d3371a2b31cc2ee",
+     "size": 327680,
+     "linked": "2002-05-02T16:18:17",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 6,
+      "14.7299": 5,
+      "10.8047": 5,
+      "4.8047": 2,
+      "19.8034": 3,
+      "1.0": 45,
+      "49.9044": 115,
+      "0.0": 7,
+      "4.8447": 1
+     },
+     "exports": 1282
+    },
+    "duke_base": {
+     "path": "assets/duke/duke/sys/duke_base.dll",
+     "sha256": "15e96f73e9435898c8cf652f70f8e6f58517f9a48ca63489216790aed1f416c8",
+     "size": 1769472,
+     "linked": "2002-05-02T16:22:53",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 5,
+      "11.8047": 2,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 526,
+      "19.8034": 3,
+      "49.9044": 318,
+      "4.8447": 5
+     },
+     "exports": 2
+    },
+    "client": {
+     "path": "assets/duke/sys/client.dll",
+     "sha256": "75928694db25a0e78348920147dc9562ad427f2b2096f17f735953d7a3c3eac1",
+     "size": 28672,
+     "linked": "2002-05-02T16:18:20",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 1,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 17,
+      "19.8034": 3,
+      "49.9044": 4,
+      "4.8447": 3
+     },
+     "exports": 6
+    },
+    "ds8": {
+     "path": "assets/duke/sys/ds8.dll",
+     "sha256": "8da7e7879760f7b4a0b77d9c81605eabc62b8965a4731708a352bf76571f56bb",
+     "size": 69632,
+     "linked": "2002-05-06T20:42:15",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "29.9178": 2,
+      "25.9210": 2,
+      "19.8034": 5,
+      "1.0": 79,
+      "49.9044": 2,
+      "4.8447": 5
+     },
+     "exports": 2
+    },
+    "dx8": {
+     "path": "assets/duke/sys/dx8.dll",
+     "sha256": "8fda835b8213c5832b978532dd4d6b855553bf424d878d0b737a539cf7134985",
+     "size": 53248,
+     "linked": "2002-05-02T16:23:45",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "25.9210": 2,
+      "1.0": 93,
+      "19.8034": 3,
+      "49.9044": 2,
+      "4.8447": 3
+     },
+     "exports": 2
+    },
+    "gl": {
+     "path": "assets/duke/sys/gl.dll",
+     "sha256": "0ce40cfe4524c24fc18348d80cd68be1ab5b98e6e2ccf7ca667549b9a36e09bf",
+     "size": 69632,
+     "linked": "2002-05-02T16:18:31",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 94,
+      "19.8034": 7,
+      "49.9044": 3,
+      "4.8447": 3
+     },
+     "exports": 3
+    },
+    "input": {
+     "path": "assets/duke/sys/input.dll",
+     "sha256": "8bb02c108ab2b319dee4322f0e6f845b51ec549736be63e7dbb6759cc5370a1f",
+     "size": 36864,
+     "linked": "2002-05-02T16:23:34",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "19.8034": 2,
+      "28.9178": 3,
+      "1.0": 24,
+      "25.9210": 3,
+      "29.9178": 1,
+      "49.9044": 2,
+      "4.8447": 3
+     },
+     "exports": 1
+    },
+    "loaders": {
+     "path": "assets/duke/sys/loaders.dll",
+     "sha256": "daff0c07db8fb180dfa451249ea3e0d4e24b4559c122ab2b7b224a51c8d24b72",
+     "size": 49152,
+     "linked": "2002-05-02T16:18:25",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 2,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 67,
+      "19.8034": 3,
+      "49.9044": 14,
+      "4.8447": 3
+     },
+     "exports": 1
+    },
+    "pmd": {
+     "path": "assets/duke/sys/pmd.dll",
+     "sha256": "f2542d5484dda74cf8a25e94d18a5eb3301dd37421ae2818749528eb42e4568b",
+     "size": 290048,
+     "linked": "2002-05-02T16:19:15",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 1,
+      "14.7299": 1,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 27,
+      "19.8034": 3,
+      "49.9044": 5,
+      "4.8447": 3
+     },
+     "exports": 44,
+     "debug": "COFF+FPO+NB11"
+    },
+    "psm": {
+     "path": "assets/duke/sys/psm.dll",
+     "sha256": "82daeceb29493611e45c368301ec0626bfcf159b57aa35d9436a990b88659262",
+     "size": 57344,
+     "linked": "2002-05-02T16:27:48",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 1,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 53,
+      "19.8034": 3,
+      "49.9044": 5,
+      "4.8447": 3
+     },
+     "exports": 77
+    },
+    "skmod": {
+     "path": "assets/duke/sys/skmod.dll",
+     "sha256": "1043207b42ef6450584114059a9cd7ebf0f3bec000202c851957faf8820416ca",
+     "size": 45056,
+     "linked": "2002-05-02T16:23:42",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 2,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 83,
+      "19.8034": 3,
+      "49.9044": 2,
+      "4.8447": 5
+     },
+     "exports": 56
+    },
+    "granny": {
+     "path": "assets/duke/sys/granny.dll",
+     "sha256": "39af024ee18f1a962ad51e9bf690d491b027c505a159bfdd8c3312b700229c1b",
+     "size": 491520,
+     "linked": "2001-08-30T21:31:20",
+     "linker": "6.0",
+     "rich": {
+      "11.8047": 12,
+      "14.7299": 28,
+      "10.8047": 101,
+      "11.8799": 2,
+      "10.8799": 8,
+      "18.8444": 9,
+      "1.0": 74,
+      "19.8034": 9,
+      "11.8966": 76,
+      "4.8447": 1
+     },
+     "exports": 101
+    },
+    "ogg": {
+     "path": "assets/duke/sys/ogg.dll",
+     "sha256": "a391e1e2dbbb11f1c5041482223e8b014530649bccbf6c2cb95d9f173981445f",
+     "size": 49152,
+     "linked": "2001-12-31T22:59:38",
+     "linker": "6.0",
+     "rich": {
+      "11.8047": 1,
+      "14.7299": 23,
+      "10.8047": 57,
+      "1.0": 65,
+      "19.8034": 3,
+      "10.8966": 2,
+      "4.8447": 1
+     },
+     "exports": 44
+    },
+    "vorbis": {
+     "path": "assets/duke/sys/vorbis.dll",
+     "sha256": "b594b271958676d3526e17db686e02d0f7e8ecb380582ffc8b9e09001d4a6801",
+     "size": 102400,
+     "linked": "2001-12-31T22:59:45",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 5,
+      "4.8047": 2,
+      "1.0": 35,
+      "19.8034": 2,
+      "10.8966": 21,
+      "4.8447": 4
+     },
+     "exports": 34
+    },
+    "vorbisfile": {
+     "path": "assets/duke/sys/vorbisfile.dll",
+     "sha256": "e5fd294664e08b7220cc4a620295594082861220ad6a805b92096e98c3a3905e",
+     "size": 28672,
+     "linked": "2001-12-31T22:59:54",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 3,
+      "10.8047": 5,
+      "4.8047": 2,
+      "1.0": 47,
+      "19.8034": 2,
+      "10.8966": 1,
+      "4.8447": 6
+     },
+     "exports": 25
+    },
+    "dukenukemmp": {
+     "path": "assets/duke/DukeNukemMP.exe",
+     "sha256": "62191cc7c0fb5963c6d01b095984e7e204b79e3b28738635f3191d013f537b89",
+     "size": 262144,
+     "linked": "2002-05-02T16:23:38",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 1,
+      "0.0": 7,
+      "19.8034": 15,
+      "1.0": 396,
+      "11.8047": 10,
+      "14.7299": 26,
+      "10.8047": 141,
+      "11.8569": 52,
+      "49.9044": 5,
+      "6.1735": 1
+     },
+     "exports": 0
+    }
+   }
+  },
+  {
+   "id": "p101",
+   "status": "auxiliary: later source revision, full-file patch",
+   "description": "Official 1.0.1 patch, modules linked 2002-06-11 (duke_base 06-14)",
+   "sources": [
+    {
+     "path": "assets/dnmp_101.exe",
+     "sha256": "af393e57db2b7fbbee056aa318e8c489a563167d9d77fabcb465db946b5ad512",
+     "size": 4663330
+    }
+   ],
    "modules": {
-    "prism3d": {"path": "build/workers/BUILDS/x/patch/files/prism3d.exe", "sha256": "6fa2ccdbaf6c97d668d04e8fff9c71a1072d9d5f55cc4ed0964190466899c05e", "size": 487424, "linked": "2002-06-11T20:24:26", "linker": "6.0", "rich": {"12.7291": 1, "11.8047": 1, "14.7299": 27, "10.8047": 146, "19.8034": 9, "1.0": 438, "49.9044": 65, "6.1735": 1, "4.8447": 3}, "exports": 489},
-    "p3shared": {"path": "build/workers/BUILDS/x/patch/files/p3shared.dll", "sha256": "44f1a806dcae7d2d6430f442621fba8f8d90045997ec8a454e35355e2123d9a2", "size": 327680, "linked": "2002-06-11T20:17:07", "linker": "6.0", "rich": {"12.7291": 6, "14.7299": 5, "10.8047": 5, "4.8047": 2, "19.8034": 3, "1.0": 46, "49.9044": 115, "0.0": 7, "4.8447": 1}, "exports": 1282},
-    "duke_base": {"path": "build/workers/BUILDS/x/patch/files/duke/sys/duke_base.dll", "sha256": "47f13ef278469cbccca5c9a1d4fa39f8fec499689f1f59a787148e618029c5a7", "size": 1769472, "linked": "2002-06-14T18:05:30", "linker": "6.0", "rich": {"12.7291": 5, "11.8047": 2, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 527, "19.8034": 3, "49.9044": 318, "4.8447": 5}, "exports": 2},
-    "client": {"path": "build/workers/BUILDS/x/patch/files/sys/client.dll", "sha256": "7b80ffbbfbe9a76d80412fdd06f92202694003bb2d5edb277b3f8056895d87fc", "size": 28672, "linked": "2002-06-11T20:17:12", "linker": "6.0", "rich": {"14.7299": 1, "10.8047": 4, "4.8047": 2, "1.0": 17, "19.8034": 3, "49.9044": 4, "4.8447": 3}, "exports": 6},
-    "ds8": {"path": "build/workers/BUILDS/x/patch/files/sys/ds8.dll", "sha256": "3327ec014de30623ed704910dda146d0139dcee0c41d4045e0fb1e0284613aa0", "size": 69632, "linked": "2002-06-11T20:23:35", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "29.9178": 2, "25.9210": 2, "19.8034": 5, "1.0": 80, "49.9044": 2, "4.8447": 5}, "exports": 2},
-    "dx8": {"path": "build/workers/BUILDS/x/patch/files/sys/dx8.dll", "sha256": "3c2653366f7451ca925b11d309819456b8dc7cab95bb0e471736061946620b45", "size": 53248, "linked": "2002-06-11T20:23:31", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "25.9210": 2, "1.0": 93, "19.8034": 3, "49.9044": 2, "4.8447": 3}, "exports": 2},
-    "gl": {"path": "build/workers/BUILDS/x/patch/files/sys/gl.dll", "sha256": "34836fac62d6d3fff0553e0a07fe5398a48c9d2a0d3d6f0fe60099ed21f14174", "size": 61440, "linked": "2002-06-11T20:17:24", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 95, "19.8034": 7, "49.9044": 3, "4.8447": 3}, "exports": 3},
-    "input": {"path": "build/workers/BUILDS/x/patch/files/sys/input.dll", "sha256": "9795fb671aa941218f3130bdd13bcb01b472c287cac205b4a6e352724e106765", "size": 36864, "linked": "2002-06-11T20:23:20", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "19.8034": 2, "28.9178": 3, "1.0": 24, "25.9210": 3, "29.9178": 1, "49.9044": 2, "4.8447": 3}, "exports": 1},
-    "loaders": {"path": "build/workers/BUILDS/x/patch/files/sys/loaders.dll", "sha256": "9068265d937861f6da4557551949dad9c2af3711f7290e86f1eb11f2d9c225e6", "size": 49152, "linked": "2002-06-11T20:17:17", "linker": "6.0", "rich": {"12.7291": 2, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 67, "19.8034": 3, "49.9044": 14, "4.8447": 3}, "exports": 1},
-    "pmd": {"path": "build/workers/BUILDS/x/patch/files/sys/pmd.dll", "sha256": "9ced3a9dcd1880acb9ea3c366c799a25b05e126c3aa697cff3ee774ea43614f5", "size": 290048, "linked": "2002-06-11T20:55:09", "linker": "6.0", "rich": {"12.7291": 1, "14.7299": 1, "10.8047": 4, "4.8047": 2, "1.0": 27, "19.8034": 3, "49.9044": 5, "4.8447": 3}, "exports": 44, "debug": "COFF+FPO+NB11"},
-    "psm": {"path": "build/workers/BUILDS/x/patch/files/sys/psm.dll", "sha256": "7b8232adec49e7285caf3be909014c47ad86f68eb4fbc0c798d314510ef49d9a", "size": 57344, "linked": "2002-06-11T20:55:17", "linker": "6.0", "rich": {"12.7291": 1, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 53, "19.8034": 3, "49.9044": 5, "4.8447": 3}, "exports": 77},
-    "skmod": {"path": "build/workers/BUILDS/x/patch/files/sys/skmod.dll", "sha256": "42d08f984347f8252d58726827fe8b13e3e494e8c7f8dc0e52b68890ce51f215", "size": 45056, "linked": "2002-06-11T20:23:24", "linker": "6.0", "rich": {"12.7291": 2, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 83, "19.8034": 3, "49.9044": 2, "4.8447": 5}, "exports": 56},
-    "ogg": {"path": "build/workers/BUILDS/x/patch/files/ogg.dll", "sha256": "a391e1e2dbbb11f1c5041482223e8b014530649bccbf6c2cb95d9f173981445f", "size": 49152, "linked": "2001-12-31T22:59:38", "linker": "6.0", "rich": {"11.8047": 1, "14.7299": 23, "10.8047": 57, "1.0": 65, "19.8034": 3, "10.8966": 2, "4.8447": 1}, "exports": 44},
-    "vorbis": {"path": "build/workers/BUILDS/x/patch/files/vorbis.dll", "sha256": "b594b271958676d3526e17db686e02d0f7e8ecb380582ffc8b9e09001d4a6801", "size": 102400, "linked": "2001-12-31T22:59:45", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 5, "4.8047": 2, "1.0": 35, "19.8034": 2, "10.8966": 21, "4.8447": 4}, "exports": 34},
-    "vorbisfile": {"path": "build/workers/BUILDS/x/patch/files/vorbisfile.dll", "sha256": "e5fd294664e08b7220cc4a620295594082861220ad6a805b92096e98c3a3905e", "size": 28672, "linked": "2001-12-31T22:59:54", "linker": "6.0", "rich": {"14.7299": 3, "10.8047": 5, "4.8047": 2, "1.0": 47, "19.8034": 2, "10.8966": 1, "4.8447": 6}, "exports": 25}
-   }},
-  {"id": "demo", "status": "auxiliary: latest source revision, content cut", "description": "Official demo v1.0.1, modules linked 2002-06-28 (duke_base 07-01)", "sources": [{"path": "assets/dnmp_demo_101.exe", "sha256": "0b08ba34448a523d32104b61e949e3806766e648ff3f4843cabd84a03d7f351a", "size": 52785207}],
+    "prism3d": {
+     "path": "build/workers/BUILDS/x/patch/files/prism3d.exe",
+     "sha256": "6fa2ccdbaf6c97d668d04e8fff9c71a1072d9d5f55cc4ed0964190466899c05e",
+     "size": 487424,
+     "linked": "2002-06-11T20:24:26",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 1,
+      "11.8047": 1,
+      "14.7299": 27,
+      "10.8047": 146,
+      "19.8034": 9,
+      "1.0": 438,
+      "49.9044": 65,
+      "6.1735": 1,
+      "4.8447": 3
+     },
+     "exports": 489
+    },
+    "p3shared": {
+     "path": "build/workers/BUILDS/x/patch/files/p3shared.dll",
+     "sha256": "44f1a806dcae7d2d6430f442621fba8f8d90045997ec8a454e35355e2123d9a2",
+     "size": 327680,
+     "linked": "2002-06-11T20:17:07",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 6,
+      "14.7299": 5,
+      "10.8047": 5,
+      "4.8047": 2,
+      "19.8034": 3,
+      "1.0": 46,
+      "49.9044": 115,
+      "0.0": 7,
+      "4.8447": 1
+     },
+     "exports": 1282
+    },
+    "duke_base": {
+     "path": "build/workers/BUILDS/x/patch/files/duke/sys/duke_base.dll",
+     "sha256": "47f13ef278469cbccca5c9a1d4fa39f8fec499689f1f59a787148e618029c5a7",
+     "size": 1769472,
+     "linked": "2002-06-14T18:05:30",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 5,
+      "11.8047": 2,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 527,
+      "19.8034": 3,
+      "49.9044": 318,
+      "4.8447": 5
+     },
+     "exports": 2
+    },
+    "client": {
+     "path": "build/workers/BUILDS/x/patch/files/sys/client.dll",
+     "sha256": "7b80ffbbfbe9a76d80412fdd06f92202694003bb2d5edb277b3f8056895d87fc",
+     "size": 28672,
+     "linked": "2002-06-11T20:17:12",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 1,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 17,
+      "19.8034": 3,
+      "49.9044": 4,
+      "4.8447": 3
+     },
+     "exports": 6
+    },
+    "ds8": {
+     "path": "build/workers/BUILDS/x/patch/files/sys/ds8.dll",
+     "sha256": "3327ec014de30623ed704910dda146d0139dcee0c41d4045e0fb1e0284613aa0",
+     "size": 69632,
+     "linked": "2002-06-11T20:23:35",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "29.9178": 2,
+      "25.9210": 2,
+      "19.8034": 5,
+      "1.0": 80,
+      "49.9044": 2,
+      "4.8447": 5
+     },
+     "exports": 2
+    },
+    "dx8": {
+     "path": "build/workers/BUILDS/x/patch/files/sys/dx8.dll",
+     "sha256": "3c2653366f7451ca925b11d309819456b8dc7cab95bb0e471736061946620b45",
+     "size": 53248,
+     "linked": "2002-06-11T20:23:31",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "25.9210": 2,
+      "1.0": 93,
+      "19.8034": 3,
+      "49.9044": 2,
+      "4.8447": 3
+     },
+     "exports": 2
+    },
+    "gl": {
+     "path": "build/workers/BUILDS/x/patch/files/sys/gl.dll",
+     "sha256": "34836fac62d6d3fff0553e0a07fe5398a48c9d2a0d3d6f0fe60099ed21f14174",
+     "size": 61440,
+     "linked": "2002-06-11T20:17:24",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 95,
+      "19.8034": 7,
+      "49.9044": 3,
+      "4.8447": 3
+     },
+     "exports": 3
+    },
+    "input": {
+     "path": "build/workers/BUILDS/x/patch/files/sys/input.dll",
+     "sha256": "9795fb671aa941218f3130bdd13bcb01b472c287cac205b4a6e352724e106765",
+     "size": 36864,
+     "linked": "2002-06-11T20:23:20",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "19.8034": 2,
+      "28.9178": 3,
+      "1.0": 24,
+      "25.9210": 3,
+      "29.9178": 1,
+      "49.9044": 2,
+      "4.8447": 3
+     },
+     "exports": 1
+    },
+    "loaders": {
+     "path": "build/workers/BUILDS/x/patch/files/sys/loaders.dll",
+     "sha256": "9068265d937861f6da4557551949dad9c2af3711f7290e86f1eb11f2d9c225e6",
+     "size": 49152,
+     "linked": "2002-06-11T20:17:17",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 2,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 67,
+      "19.8034": 3,
+      "49.9044": 14,
+      "4.8447": 3
+     },
+     "exports": 1
+    },
+    "pmd": {
+     "path": "build/workers/BUILDS/x/patch/files/sys/pmd.dll",
+     "sha256": "9ced3a9dcd1880acb9ea3c366c799a25b05e126c3aa697cff3ee774ea43614f5",
+     "size": 290048,
+     "linked": "2002-06-11T20:55:09",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 1,
+      "14.7299": 1,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 27,
+      "19.8034": 3,
+      "49.9044": 5,
+      "4.8447": 3
+     },
+     "exports": 44,
+     "debug": "COFF+FPO+NB11"
+    },
+    "psm": {
+     "path": "build/workers/BUILDS/x/patch/files/sys/psm.dll",
+     "sha256": "7b8232adec49e7285caf3be909014c47ad86f68eb4fbc0c798d314510ef49d9a",
+     "size": 57344,
+     "linked": "2002-06-11T20:55:17",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 1,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 53,
+      "19.8034": 3,
+      "49.9044": 5,
+      "4.8447": 3
+     },
+     "exports": 77
+    },
+    "skmod": {
+     "path": "build/workers/BUILDS/x/patch/files/sys/skmod.dll",
+     "sha256": "42d08f984347f8252d58726827fe8b13e3e494e8c7f8dc0e52b68890ce51f215",
+     "size": 45056,
+     "linked": "2002-06-11T20:23:24",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 2,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 83,
+      "19.8034": 3,
+      "49.9044": 2,
+      "4.8447": 5
+     },
+     "exports": 56
+    },
+    "ogg": {
+     "path": "build/workers/BUILDS/x/patch/files/ogg.dll",
+     "sha256": "a391e1e2dbbb11f1c5041482223e8b014530649bccbf6c2cb95d9f173981445f",
+     "size": 49152,
+     "linked": "2001-12-31T22:59:38",
+     "linker": "6.0",
+     "rich": {
+      "11.8047": 1,
+      "14.7299": 23,
+      "10.8047": 57,
+      "1.0": 65,
+      "19.8034": 3,
+      "10.8966": 2,
+      "4.8447": 1
+     },
+     "exports": 44
+    },
+    "vorbis": {
+     "path": "build/workers/BUILDS/x/patch/files/vorbis.dll",
+     "sha256": "b594b271958676d3526e17db686e02d0f7e8ecb380582ffc8b9e09001d4a6801",
+     "size": 102400,
+     "linked": "2001-12-31T22:59:45",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 5,
+      "4.8047": 2,
+      "1.0": 35,
+      "19.8034": 2,
+      "10.8966": 21,
+      "4.8447": 4
+     },
+     "exports": 34
+    },
+    "vorbisfile": {
+     "path": "build/workers/BUILDS/x/patch/files/vorbisfile.dll",
+     "sha256": "e5fd294664e08b7220cc4a620295594082861220ad6a805b92096e98c3a3905e",
+     "size": 28672,
+     "linked": "2001-12-31T22:59:54",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 3,
+      "10.8047": 5,
+      "4.8047": 2,
+      "1.0": 47,
+      "19.8034": 2,
+      "10.8966": 1,
+      "4.8447": 6
+     },
+     "exports": 25
+    }
+   }
+  },
+  {
+   "id": "demo",
+   "status": "auxiliary: latest source revision, content cut",
+   "description": "Official demo v1.0.1, modules linked 2002-06-28 (duke_base 07-01)",
+   "sources": [
+    {
+     "path": "assets/dnmp_demo_101.exe",
+     "sha256": "0b08ba34448a523d32104b61e949e3806766e648ff3f4843cabd84a03d7f351a",
+     "size": 52785207
+    }
+   ],
    "modules": {
-    "prism3d": {"path": "build/workers/BUILDS/x/demo/files/prism3d.exe", "sha256": "509ac3f00b292628c468a591be4b4abd7df716a1a35b279879a686b6ae92dfcb", "size": 487424, "linked": "2002-06-28T15:38:40", "linker": "6.0", "rich": {"12.7291": 1, "11.8047": 1, "14.7299": 27, "10.8047": 147, "19.8034": 9, "1.0": 438, "49.9044": 65, "6.1735": 1, "4.8447": 3}, "exports": 489},
-    "p3shared": {"path": "build/workers/BUILDS/x/demo/files/p3shared.dll", "sha256": "6e0438ea86d40cbceca1b9090261119e61be0720f440e4c21b5b387cfbcf83b4", "size": 327680, "linked": "2002-06-28T15:33:44", "linker": "6.0", "rich": {"12.7291": 6, "14.7299": 5, "10.8047": 5, "4.8047": 2, "19.8034": 3, "1.0": 46, "49.9044": 115, "0.0": 7, "4.8447": 1}, "exports": 1282},
-    "duke_base": {"path": "build/workers/BUILDS/x/demo/files/duke/sys/duke_base.dll", "sha256": "5748e874b681e8186dd1bbcbf8b3c9a7ddf31b55bfbb46a40975a5cee553fe35", "size": 1548288, "linked": "2002-07-01T18:52:32", "linker": "6.0", "rich": {"12.7291": 5, "11.8047": 2, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 528, "19.8034": 3, "49.9044": 319, "4.8447": 5}, "exports": 2},
-    "client": {"path": "build/workers/BUILDS/x/demo/files/sys/client.dll", "sha256": "0f17b303bf93364f1e62e496418579016511be3a53285385f09decdf2ddf9113", "size": 28672, "linked": "2002-06-28T15:33:47", "linker": "6.0", "rich": {"14.7299": 1, "10.8047": 4, "4.8047": 2, "1.0": 17, "19.8034": 3, "49.9044": 4, "4.8447": 3}, "exports": 6},
-    "ds8": {"path": "build/workers/BUILDS/x/demo/files/sys/ds8.dll", "sha256": "a8682a8664157a9cadb6232cda982da4ec969e3d59215d9902f8f5cc48701c9c", "size": 69632, "linked": "2002-06-28T15:38:04", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "29.9178": 2, "25.9210": 2, "19.8034": 5, "1.0": 80, "49.9044": 2, "4.8447": 5}, "exports": 2},
-    "dx8": {"path": "build/workers/BUILDS/x/demo/files/sys/dx8.dll", "sha256": "79fb1a377730abc0df14f540800627001db30662a7a6db44bbcc5c7d2b5dfa8c", "size": 53248, "linked": "2002-06-28T15:38:00", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "25.9210": 2, "1.0": 93, "19.8034": 3, "49.9044": 2, "4.8447": 3}, "exports": 2},
-    "gl": {"path": "build/workers/BUILDS/x/demo/files/sys/gl.dll", "sha256": "445094a2459b0ca9fef455f762c72aaa40d9265ab840b3c8abdf72d6ca6f8a5f", "size": 61440, "linked": "2002-06-28T15:33:56", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 95, "19.8034": 7, "49.9044": 3, "4.8447": 3}, "exports": 3},
-    "input": {"path": "build/workers/BUILDS/x/demo/files/sys/input.dll", "sha256": "78a27935d741df8e8a11f62f461bfb32e600862796155d28ebd908eca0935a3c", "size": 36864, "linked": "2002-06-28T15:37:50", "linker": "6.0", "rich": {"14.7299": 2, "10.8047": 4, "4.8047": 2, "19.8034": 2, "28.9178": 3, "1.0": 24, "25.9210": 3, "29.9178": 1, "49.9044": 2, "4.8447": 3}, "exports": 1},
-    "loaders": {"path": "build/workers/BUILDS/x/demo/files/sys/loaders.dll", "sha256": "e0e80d8dbb0ca185f782544d6333256b2903e94f0671db37b1acbf02bf1f8b11", "size": 49152, "linked": "2002-06-28T15:33:50", "linker": "6.0", "rich": {"12.7291": 2, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 67, "19.8034": 3, "49.9044": 14, "4.8447": 3}, "exports": 1},
-    "pmd": {"path": "build/workers/BUILDS/x/demo/files/sys/pmd.dll", "sha256": "f6e3fcefff6561c66f01f97a0e019d3d323d939286452b695d8de47abff07d9d", "size": 290048, "linked": "2002-06-28T15:34:35", "linker": "6.0", "rich": {"12.7291": 1, "14.7299": 1, "10.8047": 4, "4.8047": 2, "1.0": 27, "19.8034": 3, "49.9044": 5, "4.8447": 3}, "exports": 44, "debug": "COFF+FPO+NB11"},
-    "psm": {"path": "build/workers/BUILDS/x/demo/files/sys/psm.dll", "sha256": "6807d3df5f2d46d4712444ae66966fd92b2165cb1b60038d1ddd35593814eb69", "size": 57344, "linked": "2002-06-28T15:41:34", "linker": "6.0", "rich": {"12.7291": 1, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 53, "19.8034": 3, "49.9044": 5, "4.8447": 3}, "exports": 77},
-    "skmod": {"path": "build/workers/BUILDS/x/demo/files/sys/skmod.dll", "sha256": "b1fee91e6c3db0e9aee255fdd475bf91c00bcc90ec51d7c4f7a269484eee159b", "size": 45056, "linked": "2002-06-28T15:37:57", "linker": "6.0", "rich": {"12.7291": 2, "14.7299": 2, "10.8047": 4, "4.8047": 2, "1.0": 83, "19.8034": 3, "49.9044": 2, "4.8447": 5}, "exports": 56},
-    "granny": {"path": "build/workers/BUILDS/x/demo/files/sys/granny.dll", "sha256": "39af024ee18f1a962ad51e9bf690d491b027c505a159bfdd8c3312b700229c1b", "size": 491520, "linked": "2001-08-30T21:31:20", "linker": "6.0", "rich": {"11.8047": 12, "14.7299": 28, "10.8047": 101, "11.8799": 2, "10.8799": 8, "18.8444": 9, "1.0": 74, "19.8034": 9, "11.8966": 76, "4.8447": 1}, "exports": 101},
-    "dukenukemmp": {"path": "build/workers/BUILDS/x/demo/files/DukeNukemMP.exe", "sha256": "ae287bf8b350eb92456f98e350c66c34fbced09fb1981b75e811627cf1831540", "size": 266240, "linked": "2002-06-28T15:37:53", "linker": "6.0", "rich": {"12.7291": 1, "0.0": 7, "19.8034": 15, "1.0": 397, "11.8047": 10, "14.7299": 26, "10.8047": 143, "11.8569": 53, "49.9044": 5, "6.1735": 1}, "exports": 0}
-   }},
-  {"id": "ed_cd", "status": "auxiliary: static engine copies, same week as the primary", "description": "Editor tools on the CD (goodies/editor), linked 2002-05-01", "sources": [{"path": "build/workers/BUILDS/x/iso/goodies/editor/DNMP_EDITOR.zip", "sha256": "294a63fc802e1e105f3ab746cc0c51926b07495eb40ed5b4e785f07c84a6a7da", "size": 1524481}],
+    "prism3d": {
+     "path": "build/workers/BUILDS/x/demo/files/prism3d.exe",
+     "sha256": "509ac3f00b292628c468a591be4b4abd7df716a1a35b279879a686b6ae92dfcb",
+     "size": 487424,
+     "linked": "2002-06-28T15:38:40",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 1,
+      "11.8047": 1,
+      "14.7299": 27,
+      "10.8047": 147,
+      "19.8034": 9,
+      "1.0": 438,
+      "49.9044": 65,
+      "6.1735": 1,
+      "4.8447": 3
+     },
+     "exports": 489
+    },
+    "p3shared": {
+     "path": "build/workers/BUILDS/x/demo/files/p3shared.dll",
+     "sha256": "6e0438ea86d40cbceca1b9090261119e61be0720f440e4c21b5b387cfbcf83b4",
+     "size": 327680,
+     "linked": "2002-06-28T15:33:44",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 6,
+      "14.7299": 5,
+      "10.8047": 5,
+      "4.8047": 2,
+      "19.8034": 3,
+      "1.0": 46,
+      "49.9044": 115,
+      "0.0": 7,
+      "4.8447": 1
+     },
+     "exports": 1282
+    },
+    "duke_base": {
+     "path": "build/workers/BUILDS/x/demo/files/duke/sys/duke_base.dll",
+     "sha256": "5748e874b681e8186dd1bbcbf8b3c9a7ddf31b55bfbb46a40975a5cee553fe35",
+     "size": 1548288,
+     "linked": "2002-07-01T18:52:32",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 5,
+      "11.8047": 2,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 528,
+      "19.8034": 3,
+      "49.9044": 319,
+      "4.8447": 5
+     },
+     "exports": 2
+    },
+    "client": {
+     "path": "build/workers/BUILDS/x/demo/files/sys/client.dll",
+     "sha256": "0f17b303bf93364f1e62e496418579016511be3a53285385f09decdf2ddf9113",
+     "size": 28672,
+     "linked": "2002-06-28T15:33:47",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 1,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 17,
+      "19.8034": 3,
+      "49.9044": 4,
+      "4.8447": 3
+     },
+     "exports": 6
+    },
+    "ds8": {
+     "path": "build/workers/BUILDS/x/demo/files/sys/ds8.dll",
+     "sha256": "a8682a8664157a9cadb6232cda982da4ec969e3d59215d9902f8f5cc48701c9c",
+     "size": 69632,
+     "linked": "2002-06-28T15:38:04",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "29.9178": 2,
+      "25.9210": 2,
+      "19.8034": 5,
+      "1.0": 80,
+      "49.9044": 2,
+      "4.8447": 5
+     },
+     "exports": 2
+    },
+    "dx8": {
+     "path": "build/workers/BUILDS/x/demo/files/sys/dx8.dll",
+     "sha256": "79fb1a377730abc0df14f540800627001db30662a7a6db44bbcc5c7d2b5dfa8c",
+     "size": 53248,
+     "linked": "2002-06-28T15:38:00",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "25.9210": 2,
+      "1.0": 93,
+      "19.8034": 3,
+      "49.9044": 2,
+      "4.8447": 3
+     },
+     "exports": 2
+    },
+    "gl": {
+     "path": "build/workers/BUILDS/x/demo/files/sys/gl.dll",
+     "sha256": "445094a2459b0ca9fef455f762c72aaa40d9265ab840b3c8abdf72d6ca6f8a5f",
+     "size": 61440,
+     "linked": "2002-06-28T15:33:56",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 95,
+      "19.8034": 7,
+      "49.9044": 3,
+      "4.8447": 3
+     },
+     "exports": 3
+    },
+    "input": {
+     "path": "build/workers/BUILDS/x/demo/files/sys/input.dll",
+     "sha256": "78a27935d741df8e8a11f62f461bfb32e600862796155d28ebd908eca0935a3c",
+     "size": 36864,
+     "linked": "2002-06-28T15:37:50",
+     "linker": "6.0",
+     "rich": {
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "19.8034": 2,
+      "28.9178": 3,
+      "1.0": 24,
+      "25.9210": 3,
+      "29.9178": 1,
+      "49.9044": 2,
+      "4.8447": 3
+     },
+     "exports": 1
+    },
+    "loaders": {
+     "path": "build/workers/BUILDS/x/demo/files/sys/loaders.dll",
+     "sha256": "e0e80d8dbb0ca185f782544d6333256b2903e94f0671db37b1acbf02bf1f8b11",
+     "size": 49152,
+     "linked": "2002-06-28T15:33:50",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 2,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 67,
+      "19.8034": 3,
+      "49.9044": 14,
+      "4.8447": 3
+     },
+     "exports": 1
+    },
+    "pmd": {
+     "path": "build/workers/BUILDS/x/demo/files/sys/pmd.dll",
+     "sha256": "f6e3fcefff6561c66f01f97a0e019d3d323d939286452b695d8de47abff07d9d",
+     "size": 290048,
+     "linked": "2002-06-28T15:34:35",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 1,
+      "14.7299": 1,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 27,
+      "19.8034": 3,
+      "49.9044": 5,
+      "4.8447": 3
+     },
+     "exports": 44,
+     "debug": "COFF+FPO+NB11"
+    },
+    "psm": {
+     "path": "build/workers/BUILDS/x/demo/files/sys/psm.dll",
+     "sha256": "6807d3df5f2d46d4712444ae66966fd92b2165cb1b60038d1ddd35593814eb69",
+     "size": 57344,
+     "linked": "2002-06-28T15:41:34",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 1,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 53,
+      "19.8034": 3,
+      "49.9044": 5,
+      "4.8447": 3
+     },
+     "exports": 77
+    },
+    "skmod": {
+     "path": "build/workers/BUILDS/x/demo/files/sys/skmod.dll",
+     "sha256": "b1fee91e6c3db0e9aee255fdd475bf91c00bcc90ec51d7c4f7a269484eee159b",
+     "size": 45056,
+     "linked": "2002-06-28T15:37:57",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 2,
+      "14.7299": 2,
+      "10.8047": 4,
+      "4.8047": 2,
+      "1.0": 83,
+      "19.8034": 3,
+      "49.9044": 2,
+      "4.8447": 5
+     },
+     "exports": 56
+    },
+    "granny": {
+     "path": "build/workers/BUILDS/x/demo/files/sys/granny.dll",
+     "sha256": "39af024ee18f1a962ad51e9bf690d491b027c505a159bfdd8c3312b700229c1b",
+     "size": 491520,
+     "linked": "2001-08-30T21:31:20",
+     "linker": "6.0",
+     "rich": {
+      "11.8047": 12,
+      "14.7299": 28,
+      "10.8047": 101,
+      "11.8799": 2,
+      "10.8799": 8,
+      "18.8444": 9,
+      "1.0": 74,
+      "19.8034": 9,
+      "11.8966": 76,
+      "4.8447": 1
+     },
+     "exports": 101
+    },
+    "dukenukemmp": {
+     "path": "build/workers/BUILDS/x/demo/files/DukeNukemMP.exe",
+     "sha256": "ae287bf8b350eb92456f98e350c66c34fbced09fb1981b75e811627cf1831540",
+     "size": 266240,
+     "linked": "2002-06-28T15:37:53",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 1,
+      "0.0": 7,
+      "19.8034": 15,
+      "1.0": 397,
+      "11.8047": 10,
+      "14.7299": 26,
+      "10.8047": 143,
+      "11.8569": 53,
+      "49.9044": 5,
+      "6.1735": 1
+     },
+     "exports": 0
+    }
+   }
+  },
+  {
+   "id": "ed_cd",
+   "status": "auxiliary: static engine copies, same week as the primary",
+   "description": "Editor tools on the CD (goodies/editor), linked 2002-05-01",
+   "sources": [
+    {
+     "path": "build/workers/BUILDS/x/iso/goodies/editor/DNMP_EDITOR.zip",
+     "sha256": "294a63fc802e1e105f3ab746cc0c51926b07495eb40ed5b4e785f07c84a6a7da",
+     "size": 1524481
+    }
+   ],
    "modules": {
-    "prismed": {"path": "build/workers/BUILDS/x/cd_editor/files/prismed.exe", "sha256": "06b5153bd1ed4ef3b7c6ffce807e5550ba84bb137f76b50fc46143d8206759e7", "size": 2187264, "linked": "2002-05-01T15:30:21", "linker": "6.0", "rich": {"12.7291": 9, "11.8047": 10, "14.7299": 36, "10.8047": 201, "11.8569": 86, "19.8034": 16, "0.0": 33, "1.0": 787, "49.9044": 201, "6.1735": 1, "4.8447": 4}, "exports": 388},
-    "shdlab": {"path": "build/workers/BUILDS/x/cd_editor/files/shdlab.exe", "sha256": "e65c0c81f690baef83b830b14fb8b56e517ef4aec5f73b5fff93cc1f4c9b1c40", "size": 475136, "linked": "2002-05-01T15:31:31", "linker": "6.0", "rich": {"12.7291": 6, "0.0": 5, "11.8047": 2, "14.7299": 3, "10.8047": 11, "4.8047": 2, "11.8569": 3, "4.8569": 2, "19.8034": 8, "1.0": 736, "49.9044": 57, "6.1735": 1, "4.8447": 4}, "exports": 384},
-    "p3builder": {"path": "build/workers/BUILDS/x/cd_editor/files/p3builder.exe", "sha256": "6f29890ce0ee44bcee66b614f441e1404045b4208666a652dd08222884b088a6", "size": 446464, "linked": "2002-05-01T15:27:18", "linker": "6.0", "rich": {"12.7291": 6, "11.8047": 8, "14.7299": 39, "10.8047": 125, "19.8034": 7, "1.0": 68, "49.9044": 100, "0.0": 7, "4.8447": 1}, "exports": 598}
-   }},
-  {"id": "ed_101", "status": "auxiliary: static engine copies, post-patch", "description": "Editor tools 1.0.1 download, linked 2002-06-21/25", "sources": [{"path": "assets/dnmp_editor_101.zip.crdownload", "sha256": "a70cd92af53dae20fe43e301af7c192709d45649b45683de718eef22c1afc90b", "size": 1528978}],
+    "prismed": {
+     "path": "build/workers/BUILDS/x/cd_editor/files/prismed.exe",
+     "sha256": "06b5153bd1ed4ef3b7c6ffce807e5550ba84bb137f76b50fc46143d8206759e7",
+     "size": 2187264,
+     "linked": "2002-05-01T15:30:21",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 9,
+      "11.8047": 10,
+      "14.7299": 36,
+      "10.8047": 201,
+      "11.8569": 86,
+      "19.8034": 16,
+      "0.0": 33,
+      "1.0": 787,
+      "49.9044": 201,
+      "6.1735": 1,
+      "4.8447": 4
+     },
+     "exports": 388
+    },
+    "shdlab": {
+     "path": "build/workers/BUILDS/x/cd_editor/files/shdlab.exe",
+     "sha256": "e65c0c81f690baef83b830b14fb8b56e517ef4aec5f73b5fff93cc1f4c9b1c40",
+     "size": 475136,
+     "linked": "2002-05-01T15:31:31",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 6,
+      "0.0": 5,
+      "11.8047": 2,
+      "14.7299": 3,
+      "10.8047": 11,
+      "4.8047": 2,
+      "11.8569": 3,
+      "4.8569": 2,
+      "19.8034": 8,
+      "1.0": 736,
+      "49.9044": 57,
+      "6.1735": 1,
+      "4.8447": 4
+     },
+     "exports": 384
+    },
+    "p3builder": {
+     "path": "build/workers/BUILDS/x/cd_editor/files/p3builder.exe",
+     "sha256": "6f29890ce0ee44bcee66b614f441e1404045b4208666a652dd08222884b088a6",
+     "size": 446464,
+     "linked": "2002-05-01T15:27:18",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 6,
+      "11.8047": 8,
+      "14.7299": 39,
+      "10.8047": 125,
+      "19.8034": 7,
+      "1.0": 68,
+      "49.9044": 100,
+      "0.0": 7,
+      "4.8447": 1
+     },
+     "exports": 598
+    }
+   }
+  },
+  {
+   "id": "ed_101",
+   "status": "auxiliary: static engine copies, post-patch",
+   "description": "Editor tools 1.0.1 download, linked 2002-06-21/25",
+   "sources": [
+    {
+     "path": "assets/dnmp_editor_101.zip.crdownload",
+     "sha256": "a70cd92af53dae20fe43e301af7c192709d45649b45683de718eef22c1afc90b",
+     "size": 1528978
+    }
+   ],
    "modules": {
-    "prismed": {"path": "build/workers/BUILDS/x/editor/files/prismed.exe", "sha256": "dc81c7da659f8eb155ebadc84635f5da8d2f324726e823cdc27fcd351d9c8aff", "size": 2187264, "linked": "2002-06-25T22:49:29", "linker": "6.0", "rich": {"12.7291": 9, "11.8047": 10, "14.7299": 36, "10.8047": 201, "11.8569": 86, "19.8034": 16, "0.0": 33, "1.0": 787, "49.9044": 201, "6.1735": 1, "4.8447": 4}, "exports": 388},
-    "shdlab": {"path": "build/workers/BUILDS/x/editor/files/shdlab.exe", "sha256": "cbb01c9e9b6f87a15e0bdf5f0e4dc692f15623d371fddb5ff10f2887a437bde4", "size": 475136, "linked": "2002-06-21T17:03:04", "linker": "6.0", "rich": {"12.7291": 6, "0.0": 5, "11.8047": 2, "14.7299": 3, "10.8047": 11, "4.8047": 2, "11.8569": 3, "4.8569": 2, "19.8034": 8, "1.0": 738, "49.9044": 57, "6.1735": 1, "4.8447": 4}, "exports": 384},
-    "p3builder": {"path": "build/workers/BUILDS/x/editor/files/p3builder.exe", "sha256": "a9f55f0702c2b64e42b7f264d616a6cec2d6954383fa7d724a5fa1aa933859ca", "size": 446464, "linked": "2002-06-21T16:59:10", "linker": "6.0", "rich": {"12.7291": 6, "11.8047": 8, "14.7299": 39, "10.8047": 128, "19.8034": 7, "1.0": 68, "49.9044": 100, "0.0": 7, "4.8447": 1}, "exports": 598}
-   }}
+    "prismed": {
+     "path": "build/workers/BUILDS/x/editor/files/prismed.exe",
+     "sha256": "dc81c7da659f8eb155ebadc84635f5da8d2f324726e823cdc27fcd351d9c8aff",
+     "size": 2187264,
+     "linked": "2002-06-25T22:49:29",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 9,
+      "11.8047": 10,
+      "14.7299": 36,
+      "10.8047": 201,
+      "11.8569": 86,
+      "19.8034": 16,
+      "0.0": 33,
+      "1.0": 787,
+      "49.9044": 201,
+      "6.1735": 1,
+      "4.8447": 4
+     },
+     "exports": 388
+    },
+    "shdlab": {
+     "path": "build/workers/BUILDS/x/editor/files/shdlab.exe",
+     "sha256": "cbb01c9e9b6f87a15e0bdf5f0e4dc692f15623d371fddb5ff10f2887a437bde4",
+     "size": 475136,
+     "linked": "2002-06-21T17:03:04",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 6,
+      "0.0": 5,
+      "11.8047": 2,
+      "14.7299": 3,
+      "10.8047": 11,
+      "4.8047": 2,
+      "11.8569": 3,
+      "4.8569": 2,
+      "19.8034": 8,
+      "1.0": 738,
+      "49.9044": 57,
+      "6.1735": 1,
+      "4.8447": 4
+     },
+     "exports": 384
+    },
+    "p3builder": {
+     "path": "build/workers/BUILDS/x/editor/files/p3builder.exe",
+     "sha256": "a9f55f0702c2b64e42b7f264d616a6cec2d6954383fa7d724a5fa1aa933859ca",
+     "size": 446464,
+     "linked": "2002-06-21T16:59:10",
+     "linker": "6.0",
+     "rich": {
+      "12.7291": 6,
+      "11.8047": 8,
+      "14.7299": 39,
+      "10.8047": 128,
+      "19.8034": 7,
+      "1.0": 68,
+      "49.9044": 100,
+      "0.0": 7,
+      "4.8447": 1
+     },
+     "exports": 598
+    }
+   }
+  },
+  {
+   "root": "assets/gog",
+   "origin": "user-supplied GOG.com installation, game id 1207658731",
+   "verdict": "1.0.1 patch; 16 of 17 modules byte-identical to known builds (dukenukemmp, granny, ogg, vorbis, vorbisfile as on CD; the rest as in patch 1.0.1)",
+   "duke_base": {
+    "sha256": "a18907abbf715417a9ffb58cb59dfdda053e0c896d2bdcd55406928916210a58",
+    "note": "patch 1.0.1 duke_base (same link time) edited after linking, 74 bytes: call at 0x969b replaced by nop, jne->je at 0xe0f2f, marker \"Duke Nukem Manhattan Project dll fixed by GOG.com\" in .reloc slack. Not a compiler output, never use as an oracle."
+   },
+   "key": "gog"
+  }
  ],
  "pairs": [
-  {"a": "cd", "b": "p101"},
-  {"a": "cd", "b": "demo"},
-  {"a": "p101", "b": "demo"},
-  {"a": "ed_cd", "b": "ed_101"},
-  {"a": "cd", "b": "ed_cd", "module_a": "p3shared", "module_b": "p3builder"},
-  {"a": "cd", "b": "ed_cd", "module_a": "prism3d", "module_b": "prismed"},
-  {"a": "cd", "b": "ed_cd", "module_a": "prism3d", "module_b": "shdlab"},
-  {"a": "cd", "b": "ed_cd", "module_a": "prism3d", "module_b": "p3builder"}
+  {
+   "a": "cd",
+   "b": "p101"
+  },
+  {
+   "a": "cd",
+   "b": "demo"
+  },
+  {
+   "a": "p101",
+   "b": "demo"
+  },
+  {
+   "a": "ed_cd",
+   "b": "ed_101"
+  },
+  {
+   "a": "cd",
+   "b": "ed_cd",
+   "module_a": "p3shared",
+   "module_b": "p3builder"
+  },
+  {
+   "a": "cd",
+   "b": "ed_cd",
+   "module_a": "prism3d",
+   "module_b": "prismed"
+  },
+  {
+   "a": "cd",
+   "b": "ed_cd",
+   "module_a": "prism3d",
+   "module_b": "shdlab"
+  },
+  {
+   "a": "cd",
+   "b": "ed_cd",
+   "module_a": "prism3d",
+   "module_b": "p3builder"
+  }
  ]
 }

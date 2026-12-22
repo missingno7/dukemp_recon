@@ -101,6 +101,7 @@ def parse(name):
     s = P(name); d = dict(name=name)
     if not s.eat('?'): return dict(d, kind='c', base=name)
     if s.eat('?_C@_'):
+        if s.t[-1] != '@': raise Bad('unterminated string')
         wide = s.c() == '1'; n = s.num(); j = s.t.index('@', s.i); crc = s.t[s.i:j]; txt = s.t[j + 1:-1]
         txt = re.sub(r'\?\$([A-P])([A-P])', lambda m: chr((ord(m[1]) - 65) * 16 + ord(m[2]) - 65), txt)
         txt = re.sub(r'\?(\d)', lambda m: ',/\\:. \n\t\'-'[int(m[1])], txt)
@@ -181,7 +182,7 @@ def decl(t, n='', keys=False):
     """C++ declarator text (east-const, unambiguous)."""
     k = t[0]; sp = ' ' + n if n and n[0] not in '[' else n
     if k == 'prim': return t[1] + sp
-    if k == 'named': return (KEY[t[1]] + ' ' if keys else '') + t[2] + sp
+    if k == 'named': return (KEY[t[1]] + ' ' if keys or t[2] == '_stat' else '') + t[2] + sp
     if k == 'cv':
         x = t[2]
         if x[0] in ('ptr', 'ref'): return decl((x[0], x[1], t[1]), n, keys)

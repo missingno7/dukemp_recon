@@ -67,6 +67,8 @@ def main(a):
         for f in bad: print('  MISMATCH', f.module, f.unit, f.name, f.why[:120])
         for f in best.values():
             if f.state != 'STRICT': print('  RELOC_NORMALIZED', f.module, f.name, f.why[:160])
+    for f in best.values():
+        if f.edited: print('  EDITED BY GOG (compared with unedited 1.0.1)', f.module, hex(f.rva), f.name, f.state)
     if '--accept' in a and ok and not lost:
         acc.update({k: {'name': f.name, 'size': len(f.data), 'unit': f.unit} for k, f in have.items()})
         ACC.write_text('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(acc[k])}' for k in sorted(acc)) + '\n}\n'); print('accepted', len(acc))
