@@ -1,5 +1,6 @@
 {
 "duke_base": {
+"src/duke_base/classes/actor_weap_arifle_e.cpp|_weapon_state_names": {"rva": "0x15efc8", "evidence": "name ours; start of the .data section of the unit, 0x28 in front of classname_actor_weap_arifle (0x15eff0); seven pointers to the names WPS_none .. WPS_attacking"},
 "src/duke_base/classes/ui_hdl_hud_e.cpp|_power_shaders": {"rva": "0x168d24", "evidence": "name inferred; read at 0xa2617 as [ecx - 4], ecx is 0x168d28 from 0xa25e0; pairs of shader names, on and off"},
 "src/duke_base/classes/utility_track_e.cpp|_$E59": {"rva": "0xb7480", "evidence": "name inferred; address in the table at 0x1595d4"},
 "?model_unit@@3MB": {"rva": "0x145b94", "evidence": "read at 0xe66e6 in 0xe66e0 and at 0xe6716 in 0xe6710; float 0.1; name ours"},
