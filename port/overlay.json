@@ -437,13 +437,23 @@
    ]
   },
   {
-   "why": "screens wider than 4:3 show more at the sides: lens flares fade out at the edge of what is seen. Shots and the search for monsters in view keep the rule of the game (sub_e8540): they end at the sides of the 4:3 view",
+   "why": "screens wider than 4:3 show more at the sides: lens flares fade out, and shots and the search for monsters in view (sub_e8540) end, at the edge of what is seen. Decided by the owner on 2026-12-23: in the game they end at the sides of 4:3",
    "port_only": true,
    "edits": [
     [
      "src/duke_base/classes/lens_flare_e.cpp",
      "rend_projection_get(&fov_x, &fov_y, &scale);\n",
      "rend_projection_get(&fov_x, &fov_y, &scale);\n\t\t\tscale = port_view_angle(scale);\n"
+    ],
+    [
+     "src/duke_base/game_module.cpp",
+     "\tfov *= 0.52f;\n",
+     "\tfov = port_view_angle(fov) * 0.52f;\n"
+    ],
+    [
+     "src/duke_base/game_module.cpp",
+     "void game_module_t::sub_e89a0(float x, float y, float duration)\n",
+     "// For port/tests (script word reach): how far a shot flies from a place to both sides of the picture\nstatic void reach(const vec3_t &pos, float *right, float *left)\n{\n\tobject_e *camera = (object_e *)wm_get_object(0);\n\tmatrix_t view, inverse;\n\tvec3_t side;\n\n\tview.unify();\n\tinverse.unify();\n\tif (camera)\n\t\tcamera->build_camera_matrices(&view, &inverse);\n\tview.mult_vector(&side, vec3_t(1.0f, 0.0f, 0.0f));\n\t*right = game_module->sub_e8540(pos, side, 5000.0f);\n\t*left = game_module->sub_e8540(pos, side * -1.0f, 5000.0f);\n}\n\nstatic bool reach_known = (port_reach = reach) != 0;\n\nvoid game_module_t::sub_e89a0(float x, float y, float duration)\n"
     ]
    ]
   },

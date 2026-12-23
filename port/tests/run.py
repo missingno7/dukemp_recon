@@ -119,14 +119,16 @@ def frames(a):
 @check
 def shapes(a):
     """A wide window shows in its middle what one of 4:3 shows, and more beside it; the same after a change of the size while the game runs, and with half the render scale"""
-    begin = MENU + '5000 map e01p01_a01\n'; end = '19000 shot level.ppm\n19500 quit\n'; size = lambda s: {'DUKEMP_WINDOW': s}
+    begin = MENU + '5000 map e01p01_a01\n'; end = '18500 reach\n19000 shot level.ppm\n19500 quit\n'; size = lambda s: {'DUKEMP_WINDOW': s}
     with ThreadPoolExecutor(3) as ex:
         n = ex.submit(play, a, 'shape_43', begin + end, 60, size('960x720')); w = ex.submit(play, a, 'shape_wide', begin + end, 60, size('1600x720'))
         c = ex.submit(play, a, 'shape_changed', begin + '16000 size 1600 720\n17000 uset r_scale 50\n' + end, 60, size('960x720')); n, w, c = (x.result() for x in (n, w, c))
     p, q, r = (x.dir / 'level.ppm' for x in (n, w, c)); wide, changed = difference(p, q, 0, 960), difference(q, r); world = re.findall(r'<gl> picture (\S+), world (\S+)', c.log)
+    far = [sum(map(float, m)) for m in (re.findall(r'<port> reach (\S+) (\S+)', x.log)[-1] if '<port> reach' in x.log else (0, 0) for x in (n, w, c))]
     sides = [x for i, x in enumerate(blocks(q)) if not 6 <= i // 3 % 26 < 20] if q.exists() else [0]
     return [(n.code == w.code == c.code == 0, 'three sizes: exit code 0'), (wide < 3 and max(sides) > 60, f'the middle of 1600x720 differs from 960x720 by {wide:.2f} of 255; the sides are filled'),
-            (changed < 3 and world and world[-1] == ('1600x720', '800x360'), f'changed while it runs, at a scale of 50: differs by {changed:.2f}, {world[-1:]}')]
+            (changed < 3 and world and world[-1] == ('1600x720', '800x360'), f'changed while it runs, at a scale of 50: differs by {changed:.2f}, {world[-1:]}'),
+            (far[0] > 0 and all(abs(x / far[0] - 5 / 3) < 0.12 for x in far[1:]), f'shots reach the sides of the picture: {far[0]:.0f} from left to right in 4:3, {far[1]:.0f} and {far[2]:.0f} in 1600x720')]
 
 
 @check

@@ -54,6 +54,8 @@ void port_view_size(int width, int height);                                   //
 void port_edges(float *x, float *y);                                          // edges of the picture when those of its 4:3 part are at 1; one of them is 1
 int port_next_scale(int percent);                                             // the choices of the menu for r_scale
 float port_view_angle(float fov);                                             // from side to side, for one the game means for 4:3; degrees
+class vec3_t;
+extern void (*port_reach)(const vec3_t &pos, float *right, float *left);                            // tests: how far a shot flies to the sides; set by game_module.cpp, see overlay.json
 bool port_gl_open(int *width, int *height);
 void port_gl_close();
 void port_gl_swap(bool sync, float max_rate);                                 // sync: waits for the screen; max_rate: frames in a second, 0: as the screen

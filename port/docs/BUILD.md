@@ -49,7 +49,7 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py touch` | each control for fingers gives its impulse and nothing else; none with a gamepad; a finger works the menu; a lost GL context |
 | `... run.py first_level`, `levels` | one level, all 63 levels: loads, draws, saves, ends with code 0; `--window 1600x720`: in that size |
 | `... run.py frames` | a walk and a jump are the same at 30, 60, 120 and 240 frames in a second, and the steps are even |
-| `... run.py shapes` | a wide window shows the 4:3 picture in its middle; size and render scale change while the game runs |
+| `... run.py shapes` | a wide window shows the 4:3 picture in its middle; shots reach its sides; size and render scale change while the game runs |
 | `... run.py input` | milestone d: keyboard, mouse, a gamepad pretended by SDL choose QUIT in the menu |
 | `... run.py sound` | milestone d: loudness of the mixed sound in a level, silence when switched off |
 | `... run.py format` | formats of printf with `long` |

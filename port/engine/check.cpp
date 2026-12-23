@@ -132,17 +132,11 @@ static void shot()
 
 static FILE *where_file;
 
-// One line for every frame: milliseconds of the game, and the place of the player
-static void where()
+static object_e *find_player()
 {
 	static object_e *player;
-	static double last;
-	double time = sys_get_time();
 	entity_t *e;
 
-	if (time == last)  // one more event of the same frame
-		return;
-	last = time;
 	if (!player) {
 		spawn_search("%s", "");
 		while ((e = spawn_search_get()) != 0 && !player)
@@ -150,14 +144,42 @@ static void where()
 				player = (object_e *)e;
 		spawn_search_stop();
 	}
-	if (player)
+	return player;
+}
+
+// The player is not found in every frame, so the word reach waits for one
+static bool reach_wanted;
+
+static void reach()
+{
+	object_e *player = find_player();
+	float right, left;
+
+	if (!player || !port_reach)
+		return;
+	port_reach(player->mass.r_position, &right, &left);
+	message("<port> reach %.1f %.1f", right, left);
+	reach_wanted = false;
+}
+
+// One line for every frame: milliseconds of the game, and the place of the player
+static void where()
+{
+	static double last;
+	double time = sys_get_time();
+	object_e *player;
+
+	if (time == last)  // one more event of the same frame
+		return;
+	last = time;
+	if ((player = find_player()) != 0)
 		fprintf(where_file, "%.3f %.3f %.3f %.3f\n", time * 1000.0, player->mass.r_position[0], player->mass.r_position[1], player->mass.r_position[2]);
 }
 
 // Environment variable DUKEMP_SCRIPT: a file with lines "MILLISECONDS WHAT", the time counted from the first call. WHAT is key NUMBER (down and
 // up 50 ms later; numbers of port_event_t), keydown, keyup, pointer X Y, button NUMBER, touch, slide or lift FINGER X Y (pixels of
 // the window), pad X Y BUTTONS, lost (as if Android had taken the GL context), controls (draws those for fingers), shot FILE.ppm,
-// where FILE (from now on the place of the player in every frame; until where alone, before the level goes), size WIDTH HEIGHT (of the window), or a command of the console.
+// where FILE (from now on the place of the player in every frame; until where alone, before the level goes), reach (how far a shot flies to both sides), size WIDTH HEIGHT (of the window), or a command of the console.
 // Called with the events of every frame; true: e is one more event.
 bool port_script(port_event_t *e)
 {
@@ -176,6 +198,8 @@ bool port_script(port_event_t *e)
 	}
 	if (where_file)
 		where();
+	if (reach_wanted)
+		reach();
 	if (up_time && now >= up_time) {
 		*e = up;
 		up_time = 0;
@@ -214,6 +238,10 @@ bool port_script(port_event_t *e)
 		if (!strcmp(what, "where") && where_file) {
 			fclose(where_file);
 			where_file = 0;
+			continue;
+		}
+		if (!strcmp(what, "reach")) {
+			reach_wanted = true;
 			continue;
 		}
 		if (word == 4 && !strncmp(what, "size", 4)) {

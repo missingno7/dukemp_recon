@@ -85,6 +85,8 @@ void port_edges(float *x, float *y)
 	*y = SDL_max(1.0f / wide, 1.0f);
 }
 
+void (*port_reach)(const vec3_t &pos, float *right, float *left);
+
 float port_view_angle(float fov)
 {
 	float x, y;
@@ -371,7 +373,7 @@ void port_gl_swap(bool sync, float max_rate)
 	static Uint64 due;
 	if (max_rate <= 0.0f)
 		max_rate = refresh;
-	sync = sync && max_rate >= refresh;  // at a lower rate the limit alone keeps the distances even
+	sync = sync && max_rate >= refresh && !fixed_step();  // at a lower rate the limit alone keeps the distances even; tests must not depend on the screen
 	if (sync != swap_interval) {
 		swap_interval = sync;
 		synced = SDL_GL_SetSwapInterval(sync) && sync;
