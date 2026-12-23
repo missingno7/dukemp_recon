@@ -11,10 +11,6 @@ void section_1202::Read(section const &Source)
 	}
 }
 
-section_1202::section_1202() { Clear(); }
-
-section_1202::~section_1202() {}
-
 void section_1202::Clear()
 {
 	Data = 0;
@@ -50,15 +46,39 @@ void section_1204::Read(section const &Source)
 	}
 }
 
-section_1204::section_1204() { Clear(); }
-
-section_1204::~section_1204() {}
-
 void section_1204::Clear()
 {
 	Data = 0;
 	Size = 0;
 	Rest = 0;
+}
+
+// The same text as the list reader of granny_file (ReadList), expanded here: inline, or the second delete[] is not left as a call.
+template <class T> inline void ReadParts(section const &Source, array<T> &List, uint32 First, bool Wanted)
+{
+	if (Wanted) {
+		List.Resize(Source.GetChildCount() + First, true);
+		for (section Part = Source.GetChildren(); Part.IsValid(); ++Part) {
+			List[First++].Read(Part);
+		}
+	}
+}
+
+void section_1200::Read(section const &Source)
+{
+	Clear();
+	if (Source.GetType() == 0xCA5E1200) {
+		for (section Child = Source.GetChildren(); Child.IsValid(); ++Child) {
+			switch (Child.GetType()) {
+				case 0xCA5E1201:
+					ReadParts(Child, First, 0, true);
+					break;
+				case 0xCA5E1203:
+					ReadParts(Child, Second, 0, true);
+					break;
+			}
+		}
+	}
 }
 
 section_1200::section_1200() { Clear(); }
@@ -70,3 +90,9 @@ void section_1200::Clear()
 	First.Allocate(0);
 	Second.Allocate(0);
 }
+
+// Behind section_1200::Read: with the empty destructors visible before it, Read has no unwinding for new[].
+section_1202::section_1202() { Clear(); }
+section_1202::~section_1202() {}
+section_1204::section_1204() { Clear(); }
+section_1204::~section_1204() {}

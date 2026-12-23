@@ -577,6 +577,7 @@
 "?Read@section_0f04@@QAEXABVsection@@@Z": {"rva": "0xfda0", "evidence": "called in 0x21730"},
 "?Read@section_1202@@QAEXABVsection@@@Z": {"rva": "0x10920", "evidence": "called in 0x10a00"},
 "?Read@section_1204@@QAEXABVsection@@@Z": {"rva": "0x109b0", "evidence": "called in 0x10a00"},
+"?Read@section_1200@@QAEXABVsection@@@Z": {"rva": "0x10a00", "evidence": "called at 0x242c2"},
 "?Read@shape@@QAEXABVsection@@@Z": {"rva": "0x26020", "evidence": "reader unit of the class (0x25a10/0x24ff0)"},
 "?Read@string_table@@QAEXABUstring_table_data@@@Z": {"rva": "0x21fe0", "evidence": "called in 0x12c10"},
 "?Read@texture_store@@QAE_NAAVgranny_file@@AAVtexture_map@@@Z": {"rva": "0x28b90", "evidence": "called in 0x11560"},
