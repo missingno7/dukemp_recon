@@ -1,4 +1,7 @@
 // not matched: 4 of 2146 bytes. Behaviour: same instructions as the original, only two squares of a length are added in the other order (last bit of a float at most)
+// Tested 2026-12-23: exact if the one line `hit = hit - p->mass.r_position` calls a second by-value subtraction, `vec3_t r; V3_SUB(r, a, b); return r;` on operator[] instead of dp().
+// Not used: nothing shows that such a helper existed. In 20 similar places of accepted functions it changes 18 not at all and breaks 0x83b10 and 0x87560; at the vector operations of
+// the other open functions that compiled with it, it brings nothing. A helper that also sets y to 0 fits here too, but breaks 11 of the 20.
 // unit: src/duke_base/classes/player_state.cpp
 // before: bool player_state_t::sub_8a2b0(actor_player_e *p, unsigned int *type, unsigned int *type_user)
 bool player_state_t::sub_89a40(actor_player_e *p, vec3_t *pos, object_e **edge)
