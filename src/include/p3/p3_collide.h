@@ -118,6 +118,7 @@ public:
 
 class cd_object_t {  // layout: member code; field names ours
 public:
+    P3_API cd_object_t() { parent = NULL; }
     P3_API virtual ~cd_object_t() {}  // vslot 0
     virtual kdop_node_t *get_tree() = 0;  // vslot 1; pure (_purecall), declaration from its overrides
     virtual void get_trinfo(int, cd_trinfo_t *, bool) = 0;  // vslot 2; pure (_purecall), declaration from its overrides
@@ -125,14 +126,13 @@ public:
     P3_API virtual void recomp_tree(kdop_node_t *);  // vslot 4
     virtual int check_plane(const vec4_t &) = 0;  // vslot 5; pure (_purecall), declaration from its overrides
     P3_API virtual bool query_box(const vec3_t &, const vec3_t &, kdop_node_t *);  // vslot 6
-    P3_API virtual bool box_report(cd_trinfo_t *, int *);  // vslot 7
+    P3_API virtual bool box_report(cd_trinfo_t *info, int *index) { return kdop_report(info, index); }  // vslot 7
     P3_API virtual bool query_kdop(const kdop_node_t &, kdop_node_t *);  // vslot 8
     P3_API virtual bool kdop_report(cd_trinfo_t *, int *);  // vslot 9
     P3_API virtual bool query_ray(const vec3_t &, const vec3_t &, kdop_node_t *);  // vslot 10
     P3_API virtual bool ray_report(cd_trinfo_t *, float *, int *);  // vslot 11
     P3_API virtual bool query_all(kdop_node_t *);  // vslot 12
     P3_API virtual bool all_report(cd_trinfo_t *, int *);  // vslot 13
-    P3_API cd_object_t() { parent = NULL; }
 	cd_object_t *parent;  // 0x4  cd_multi_t that holds this object
 private:
 	char unk_8[0x1c];     // 0x8

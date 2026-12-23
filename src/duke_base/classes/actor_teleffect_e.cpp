@@ -367,6 +367,38 @@ void actor_teleffect_e::sub_75660()
 		ci_unfix(model);
 }
 
+void actor_teleffect_e::sub_75b50()
+{
+	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
+	double now = server->loc_time;
+	double t = now - start_time;
+	if (t >= fade_start && t <= fade_start + fade_time) {
+		unsigned char alpha = (unsigned char)(int)((float)((t - fade_start) / fade_time) * 255.0f);
+		if (alpha > 0) {
+			for (int i = 0; i < part_count; i++) {
+				vec3_t *vertices = part_mesh[i];
+				vec3_t *normals = vertices + mem->vertex_counts[i];
+				part_color[i] = ((((alpha << 8) | alpha) << 8 | alpha) << 8) | alpha;
+				for (int j = 0; j < mem->vertex_counts[i]; j++) {
+					vec3_t normal;
+					normal = normals[j] * normal_length;
+					vec3_t pos;
+					pos = vertices[j];
+					vec3_t delta;
+					delta = normal * ((float)alpha / 255.0f);
+					if (reverse) {
+						pos += normal;
+						delta.negate();
+					}
+					vertices[j] = pos + delta;
+				}
+			}
+		}
+	}
+	if (model && mem)
+		ci_unfix(model);
+}
+
 void actor_teleffect_e::sub_75e00()
 {
 	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;

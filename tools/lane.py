@@ -34,13 +34,16 @@ class Lock:
     def __exit__(s, *a): s.f.seek(0); msvcrt.locking(s.f.fileno(), msvcrt.LK_UNLCK, 1); s.f.close()
 
 
+MERGED_DOCS = ('docs/idioms.md', 'docs/linking.md')         # lanes write these; other documents only the lead
+
+
 def files(top, part):
-    """merged part: src, config, docs/idioms.md. copied part: the rest of docs, tools, db"""
+    """merged part: src, config, MERGED_DOCS. copied part: the rest of docs, tools, db"""
     out = {}
     for d in ('src', 'config', 'docs') if part == 'merged' else ('docs', 'tools', 'db'):
         for p in (top / d).rglob('*'):
             r = p.relative_to(top).as_posix()
-            if p.is_file() and '__pycache__' not in r and (r.startswith('docs/') and r != 'docs/idioms.md') == (part == 'copied' and d == 'docs'): out[r] = p
+            if p.is_file() and '__pycache__' not in r and (r.startswith('docs/') and r not in MERGED_DOCS) == (part == 'copied' and d == 'docs'): out[r] = p
     return out
 
 
@@ -118,6 +121,7 @@ def sync():
         b, x, y = text(B.get(r)), text(X.get(r)), text(Y.get(r))
         if x == y or y == b: v = x
         elif x == b or r in FIXED: v = y
+        elif b is None and r in MERGED_DOCS: put(ROOT / 'build/x' / (Path(r).name + '.mine'), x or b''); v = y; print(f'{r}: merged from now on; your former copy: build/x/{Path(r).name}.mine')
         elif r == 'config/accepted.json': v = y
         elif x is None or y is None: bad.append(f'{r}: removed on one side and changed on the other; kept'); v = x if y is None else y
         elif r.endswith('.json'): v = merge_json(r, b, x, y, bad)
@@ -207,7 +211,8 @@ def main(a):
         with Lock():
             for x in ('src', 'config', 'docs', 'tools', 'db'): shutil.copytree(ROOT / x, d / x, ignore=shutil.ignore_patterns('__pycache__'))
             for x in ('src', 'config'): shutil.copytree(ROOT / x, d / '.base' / x)
-            put(d / '.base/docs/idioms.md', (ROOT / 'docs/idioms.md').read_bytes()); shutil.copyfile(ROOT / 'AGENTS.md', d / 'AGENTS.md')
+            for x in MERGED_DOCS: put(d / '.base' / x, (ROOT / x).read_bytes())
+            shutil.copyfile(ROOT / 'AGENTS.md', d / 'AGENTS.md')
         for f in [f'{b}/{p}' for b in BINARIES for p in PATHS.values()] + EXTRA:
             if (ROOT / f).exists(): (d / f).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(ROOT / f, d / f)
         (d / 'near').mkdir(); (d / '.lane').write_text(json.dumps({'main': str(ROOT), 'name': a[1]})); print(d); return 0

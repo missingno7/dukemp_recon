@@ -424,6 +424,63 @@ void game_module_t::sub_e7850(int **materials, int *count)
 	*count = no_decal_count;
 }
 
+vec3_t game_module_t::sub_e7870(entity_proc_t *server, const vec3_t &pos, const vec3_t &rot, float distance, game_material_t **material, tmatcher_t *match)
+{
+	vec3_t point;
+	vec3_t dir;
+	object_e *object = 0;
+	tmatcher_t solid;
+	vec3_t sum;
+	sum.set(0.0f, 0.0f, 0.0f);
+	int count = 0;
+	vec3_t start;
+
+	if (material)
+		*material = 0;
+	start = pos;
+	if (!match) {
+		solid.reset_rules(false);
+		solid.accept_superset(0x100, 0, true);
+		solid.deny_superset(0x100, 0x10000, false);
+		solid.deny_superset(0x100, 0x20000, false);
+		match = &solid;
+	}
+	for (int i = 0; i < 6; i++) {
+		switch (i) {
+		case 0: dir.set(0.0f, -1.0f, 0.0f); break;
+		case 1: dir.set(-1.0f, 0.0f, 0.0f); break;
+		case 2: dir.set(1.0f, 0.0f, 0.0f); break;
+		case 3: dir.set(0.0f, 0.0f, -1.0f); break;
+		case 4: dir.set(0.0f, 0.0f, 1.0f); break;
+		case 5: dir.set(0.0f, 1.0f, 0.0f); break;
+		}
+		dir.rotate(rot);
+		vec3_t end;
+		end = start + dir * distance;
+		if (phys_ray_collide(server, start, end, &point, match, match)) {
+			vdatalist_t::node_t *node = phys_collide_history(server)->get_first();
+			if (node) {
+				colldesc_t *hit = (colldesc_t *)vdatalist_t::get_data(node);
+				if (hit)
+					object = (object_e *)hit->entity;
+				if (object) {
+					vec3_t normal;
+					game_module->sub_e7780(object, &normal);
+					sum.add(normal);
+					count++;
+					if (material && !*material)
+						*material = (game_material_t *)material_get_data(hit->material_idx);
+				}
+			}
+		}
+	}
+	if (count > 0) {
+		sum = sum / -(float)count;
+		sum = pos + sum * 50.0f;
+	}
+	return sum;
+}
+
 void game_module_t::sub_e7d00()
 {
 	ui_window_e *window = ui_wget("system_03", "letterbox", 0);

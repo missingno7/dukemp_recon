@@ -23,9 +23,6 @@ typedef float (__cdecl *sys_rand_t)();
 typedef void (__cdecl *srv_vis_t)(entity_proc_t *, object_e *);
 typedef bool (__cdecl *phys_ray_collide_t)(entity_proc_t *, const vec3_t &, const vec3_t &, vec3_t *, tmatcher_t *, tmatcher_t *);
 
-// Declared in the header without a body; this is the only unit of the module that needs it.
-inline bmem_manager *vptrlist_t::get_mm(void) { return imem; }
-
 static bool def_use_vis;  // name ours
 
 // The destructor is empty; the original registers it with atexit (0x18c60). Names ours.

@@ -2,12 +2,13 @@
 // entered into every cell it covers, of its own level and of the levels below. File name ours.
 #define P3_API __declspec(dllexport)
 #define P3_SPATIALHASH_LAYOUT
+#include "p3/p3_list.h"
 #include <string.h>
 #include <malloc.h>
 #include <new.h>
 #include "p3/p3_math.h"
-#include "p3/p3_asm.h"
 #include "p3/p3_containers.h"
+#include "p3/p3_asm.h"
 #include "p3/p3_checksum.h"
 #include "p3/p3_system.h"
 #include "heap.h"
@@ -280,7 +281,20 @@ static inline void init_object_mm()
 	}
 }
 
-spatialhash_t::spatialhash_t(float *sizes, float max_cells) throw()
+spatialhash_t::spatialhash_t(float cell_size, float factor, unsigned int count, float max_cells)
+{
+	unsigned int n = count % 5;
+	float *sizes = (float *)_alloca((n + 1) * sizeof(float));
+	sizes[n] = -1.0f;
+	float size = cell_size;
+	for (int i = n - 1; i >= 0; i--) {
+		sizes[i] = size;
+		size *= factor;
+	}
+	init(sizes, max_cells);
+}
+
+spatialhash_t::spatialhash_t(float *sizes, float max_cells)
 {
 	init(sizes, max_cells);
 }
@@ -303,7 +317,7 @@ void spatialhash_t::init(float *sizes, float max_cells)
 		new (levels + i) spatialhash_level_t(&node_mm, sizes[i], max_cells, i, level_count - i - 1);
 }
 
-spatialhash_t::~spatialhash_t() throw()
+spatialhash_t::~spatialhash_t()
 {
 	clear();
 	result.remove_all();

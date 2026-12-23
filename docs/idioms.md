@@ -107,7 +107,8 @@ decision; the numbers in brackets are functions / calls that take part.
 ## Stack slots (lanes VECTOR, SLOTS)
 
 `python -I tools/slots.py MODULE RVA DRAFT.cpp` compares a draft with the original: stack of the original rebuilt from its operands (`<dead>` = bytes that no
-instruction uses), our variables with keys and wanted places, and the changes of the list that would give the order of the original. `--refs` prints the uses in
+instruction uses), our variables with keys and wanted places, the order of the original, neighbours that may be one array, and the changes of the list that would
+give the order of the original. `--refs` prints the uses in
 order, `--pairs` the operands, `--want N=-0x60` fixes a place by hand; `slots.py FILE.cpp -f NAME` prints a table only; `--verify FILE..` tests the simulation.
 
 PROVEN in C2.DLL (list 0x1070ddc4/0x10713312, slots 0x1074764f/0x1074855e, second sort 0x1076fc94, overlap 0x10747ab3/0x10747f67) and by simulation: list and
@@ -130,8 +131,8 @@ What it meant in the source. First bring every variable into its slot (right par
 | Sign | Cause | Evidence |
 |---|---|---|
 | two or more vectors at ascending addresses, or a key that fits none of them alone | an array | PROVEN 0x8c090, 0x3310 `pos[2], dir[2]`, 0xce200 `points[2]`, 0x97160 `line[2], side[2]`, prism3d 0x1d4f0 `axis[2]` |
-| equal keys exchanged in pairs, all partners right | the number of slots is wrong: two vectors are one array, or one array is two | PROVEN prism3d 0x1d4f0 (238 to 0 bytes), 0x97160 |
-| dead bytes beside a vector | the array has an element that is never used or only lives in registers | PROVEN 0x3310; STRONG 0x98050 `float length[2]` |
+| equal keys exchanged in pairs, all partners right | the number of slots is wrong: two vectors are one array, or one array is two | PROVEN prism3d 0x1d4f0 (238 to 0 bytes), 0x97160, 0xeed10 (`triangle[3]`, not `a, b, c`) |
+| dead bytes beside a vector | the array has an element that is never used or only lives in registers | PROVEN 0x3310; PROVEN 0x98050 `float length[2]` |
 | `x = f(..); .. x = -y;` with 5 uses too early in the list | two variables, one per meaning | PROVEN prism3d 0x1d4f0: angle and negated sine |
 | temporaries in slots of their own | an unnamed `vec3_t(..)` per use, not one variable with `set()` | PROVEN 0x10c810, 0x10bb60, 0x5bd0 |
 | result and temporary in one slot | one variable changed in steps: `point = -n; point *= size; point += pos;` | PROVEN 0x48030 |
@@ -140,6 +141,15 @@ What it meant in the source. First bring every variable into its slot (right par
 
 An array of vectors costs 49 of the inline budget for its constructor loop, single vectors nothing; `v.normalize()` is free where `vec3_normalize(&v)` costs 56,
 `a[1] = a[1] + y` makes the caller larger than `a[1] += y` (budget = 2 * size). PROVEN 0x97160.
+
+Place of an array: the constructor loop of an array declared early is inlined and vanishes; declared where the budget is used up it is a call of the vector
+constructor iterator. An array without that call must stand among the first declarations. PROVEN 0xeed10 (its `triangle[3]` stands before `corners[8]`).
+
+Free inline budget without any code: a statement macro `do { .. } while (0)` counts 9 units per use, so six uses give 108 of budget. 0xeed10: PROVEN that 45 to 68 units are missing; HYPOTHESIS that six uses
+of one macro for the sides of the box are the reason (54 units, 0 bytes differ). Name and form of the macro are ours.
+
+`((float)acos(x)) * k` keeps `fmul` behind the integer compare that follows, `(float)acos(x) * k` schedules it in front (12 bytes). PROVEN 0x98050, where
+`k` is `180.0f / 3.14159265f` (0x42652ee0; the literal `57.29578f` is 0x42652ee1). The strict check finds such a constant, the byte comparison does not.
 
 ## Order of float operands (lane VECTOR)
 
@@ -923,3 +933,16 @@ High half: cost of the operand. Low 16 bits: a hash, which decides between opera
   spellings elsewhere do not change it: 135 for 0x94c50, 129 for 0x49650, 143 for 0xfd4e0 without effect.
 - Scope: this is the order in the expression tree. Register pressure can still exchange `fld`/`fmul` later.
 - No match rests on this second part yet. It tells which condition is missing; the near files of the lane give it for each function.
+
+## Lane PCH (automatic precompiled headers, order of deferred inline bodies)
+
+- PROVEN (controlled experiments, CL 12.00.8804): `/YX` uses an existing .pch only if ALL its header lines (and the preprocessor lines between them) are the first ones of the unit; the rest is compiled normally and the file stays as it is.
+  Otherwise the unit writes the file anew with all its own headers. It is never extended. The first line of code or `#pragma hdrstop` ends the header part; a unit that starts with a declaration writes an empty .pch, which fits every later unit.
+- PROVEN: bodies of inline functions from headers in the .pch wait until the source has consumed as much inline code as stands in front of them in the headers, or until the end of the file. Bodies from headers outside the .pch are compiled behind their first caller.
+  So the ORDER and AMOUNT of inline code in the headers decide where a body stands, and whether a caller sees that a destructor is empty (no unwind state).
+- PROVEN (0x25550, 0x25600, 0x25770): exact without `throw()` in one ordinary compile when the list header stands in front of `p3_math.h` (p3/p3_list.h). No .pch of another unit is needed, against the note of lane RW6 above.
+- PROVEN (duke_base 0xe4bd0): "no destructor in this unit" was only the position: at its place in game_process.cpp the function is exact, because `~vptrlist_t` was compiled before it. Test unwind states only at the final place in the file.
+- PROVEN for our headers: `cd_multi_t::build_end` (0x84d0) is exact without LIST_NO_CHECK when cd_object, cd_box, cd_mesh and cd_multi are one unit; as a unit of its own it is not, in any state of the .pch.
+- NEGATIVE: no .pch that covers a part of the headers improves a function or an order in the units of duke_base with misplaced inline functions, except the place of one in decal_wrap_e.
+- PROVEN (0x6a6e0): it needs no invented condition in the list check. The empty `do { } while (0)` fails only with one exact number of inline functions in the headers; with one to eight more it is exact. `vptrlist_t::get_mm` now stands in the header.
+- An exported inline method of a class (`cd_object_t::box_report`, 0x3460) is emitted by the first object that includes the header: a tiny exported function between constructors of its class belongs into the class.

@@ -20,8 +20,8 @@ class spatialhash_t {  // size 0x402c; class key unknown
     void erase(vdatalist_t::node_t *);
 public:
     P3_API spatialhash_t(float = 200.0f, float = 8.0f, unsigned int = 4, float = 3.0f);  // default arguments: `default constructor closure'
-    P3_API spatialhash_t(float *, float) throw();  // no unwind states in the original, unlike the other constructor
-    P3_API ~spatialhash_t() throw();
+    P3_API spatialhash_t(float *, float);
+    P3_API ~spatialhash_t();
     P3_API void clear();
     P3_API void insert(vec3_t, vec3_t, void *);
     P3_API const vptrlist_t &query(vec3_t, vec3_t);

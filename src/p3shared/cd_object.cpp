@@ -1,15 +1,10 @@
-// Collision object: queries over its k-dop tree (0x3420-0x569a). File name: ours.
+// Collision object: queries over its k-dop tree (0x3490-0x569a). File name: ours.
 #define P3_API __declspec(dllexport)
 #include "p3/p3_math.h"
 #include "p3/p3_collide.h"
 #include "p3/p3_system.h"
 #include "p3/if_rend.h"
 #include "heap.h"
-
-bool cd_object_t::box_report(cd_trinfo_t *info, int *index)
-{
-	return kdop_report(info, index);
-}
 
 static unsigned int tree_color_count = 6;
 static unsigned long tree_colors[6] = { 0xff00008f, 0xff008f00, 0xff8f0000, 0xff8f8f00, 0xff008f8f, 0xff8f008f };
