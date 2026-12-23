@@ -1275,6 +1275,71 @@ bool ds8_device_t::open_stream(snd_element_t *sound)
 }
 
 // Called by the notification thread when the buffer has passed the end of a block.
+
+void ds8_device_t::fill_stream(snd_element_t *sound, bool rewind)
+{
+	IDirectSoundBuffer *buffer = sound->buffer;
+	DWORD size = sound->block_size * 2;
+	DWORD locked;
+	int bitstream = -1;
+	void *data;
+	HRESULT hr = buffer->Lock(0, size, &data, &locked, 0, 0, 0);
+	if (hr == DSERR_BUFFERLOST) {
+		hr = buffer->Restore();
+		if (FAILED(hr))
+			error("<ds8> cannot restore lost buffer.(%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+		hr = buffer->Lock(0, size, &data, &locked, 0, 0, 0);
+	}
+	if (FAILED(hr)) {
+		error("<ds8> error filling stream buffer (%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+		buffer->Release();
+		return;
+	}
+	DWORD done;
+	if (sound->flags & SEF_RAW) {
+		if (rewind)
+			vfs_seek(sound->stream, sound->data_start, SEEK_SET);
+		done = vfs_read(sound->stream, data, locked);
+		struct _stat st;
+		vfs_fstat(sound->stream, &st);
+		int remaining = st.st_size - sound->data_start;
+		if (!rewind)
+			remaining -= vfs_seek(sound->stream, 0, SEEK_CUR);
+		sound->remaining = remaining;
+	} else {
+		if (rewind)
+			ov_raw_seek((OggVorbis_File *)sound->stream, 0);
+		int left = locked;
+		done = 0;
+		while (left > 0) {
+			int n = ov_read((OggVorbis_File *)sound->stream, (char *)data + done, left, 0, 2, 1, &bitstream);
+			if (n <= 0) {
+				if (n < 0)
+					error("<ds8> error decoding ogg file: '%s'", sound->item->name);
+				break;
+			}
+			left -= n;
+			done += n;
+		}
+		vorbis_info *info = ov_info((OggVorbis_File *)sound->stream, -1);
+		int remaining = (int)ov_pcm_total((OggVorbis_File *)sound->stream, -1);
+		if (!rewind)
+			remaining -= (int)ov_pcm_tell((OggVorbis_File *)sound->stream);
+		sound->remaining = info->channels * remaining * 2;
+	}
+	if (done < size)
+		memset((char *)data + done, 0, size - done);
+	hr = buffer->Unlock(data, locked, 0, 0);
+	if (FAILED(hr)) {
+		error("<ds8> error unlocking sound buffer (%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+		buffer->Release();
+		return;
+	}
+	sound->write_pos = size;
+	sound->play_pos = 0;
+	sound->buffer->SetCurrentPosition(0);
+}
+
 void ds8_device_t::update_stream(snd_element_t *sound)
 {
 	int bitstream = -1;

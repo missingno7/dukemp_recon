@@ -22,7 +22,7 @@ class Dbg:
         b=b''.join(s.rd(a+i,64) for i in range(0,512,64)); return b.split(b'\0')[0].decode('latin1')
     def wr(s,a,b): k.WriteProcessMemory(s.h,a,b,len(b),None); k.FlushInstructionCache(s.h,a,len(b))
     def run(s,src,flags,bps,include=(cc.ROOT/'src',cc.ROOT/'src/include')):
-        d=Path(tempfile.mkdtemp(dir=cc.ROOT/'build/tmp'))
+        d=Path(tempfile.mkdtemp())
         try:
             if isinstance(src,Path): f=src.resolve(); include=(f.parent,*include)
             else: f=d/'t.cpp'; f.write_text(src,encoding='latin1')

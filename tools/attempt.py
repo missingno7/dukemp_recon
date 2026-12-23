@@ -79,7 +79,7 @@ def main(a):
         h = r[0]; near = f" ({h['masked']:.3f} without stack offsets)" if h['masked'] - h['agree'] > .002 else ''
         print(f"{Path(f).name if len(fs) > 1 else h['name'][:100]}: size {h['ours']}/{h['size']}, {h['diff']} bytes differ, instructions agree {h['agree']:.3f}{near}{'  EQUAL (targets not proven here)' if h['equal'] else ''}")
         if len(fs) == 1 and not quiet and not h['equal']: show(r, ctx)
-        if h['equal']:
+        if h['equal'] or len(r[2]) == len(r[3]) and h['agree'] > .95:            # also near misses: equal bytes of a call say nothing about its target
             for x, y in {(p[1].split(' ; ')[1], q[1].split(' ; ')[1]) for p, q in zip(r[2], r[3]) if ' ; ' in p[1] and ' ; ' in q[1]}:
                 if x != y and not y.startswith(('__real', '$')): print('  target', x, '<->', y)
     return 0

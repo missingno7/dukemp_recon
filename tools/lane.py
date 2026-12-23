@@ -138,6 +138,15 @@ def changed():
 INC = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*["<]([^">]+)[">]', re.M)
 
 
+def scratch(ch):
+    """new C++ files that no unit compiles and no source includes"""
+    new = [r for r in ch if re.fullmatch(r'src/.*\.(cpp|c)', r) and (ROOT / r).exists() and not (MAIN / r).exists()]
+    if not new: return []
+    used = {u['src'] for p in (ROOT / 'config').glob('units*.json') for u in json.loads(p.read_text())['units']}
+    inc = {m for p in (ROOT / 'src').rglob('*') if p.suffix in ('.h', '.c', '.cpp') for m in re.findall(r'#\s*include\s*[<"][^>"\n]*?([\w.]+)[>"]', p.read_text(encoding='latin1'))}
+    return [r for r in new if r not in used and Path(r).name not in inc]
+
+
 def closure(top, read, direct):
     """the source and every project file it can include (all candidates of every search directory)"""
     seen, todo = {top}, [top]
@@ -218,6 +227,7 @@ def main(a):
         if dev: raise SystemExit(f'NOT SUBMITTED: {dev}: reserved device name of Windows, Git cannot open such a file')
         marks = [r for r in ch if (ROOT / r).exists() and b'<<<<<<< yours' in (ROOT / r).read_bytes()]
         if marks: raise SystemExit(f'NOT SUBMITTED: conflict markers in {marks}')
+        if stray := scratch(ch): raise SystemExit(f'NOT SUBMITTED: {stray} belong to no unit in config/units*.json and nothing includes them. Scratch files go to build/x or near/')
         gone = [r for r in ch if not (ROOT / r).exists()]; said = ' '.join(a[1:])
         if lost := [r for r in gone if Path(r).name not in said]: raise SystemExit(f'NOT SUBMITTED: this would delete {lost} from the main tree. If that is meant, name every file in the note; otherwise copy them back from {MAIN}')
         ok, new, size = check(True)

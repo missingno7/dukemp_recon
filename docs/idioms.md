@@ -104,14 +104,42 @@ decision; the numbers in brackets are functions / calls that take part.
 | `float length = v.length() * 0.5f; center = forward * length;` and `float t = (float)j / steps;` | the expression in place | PROVEN 0xbca70: the commutative order `fld [center]; fadd [v]` of an earlier statement and the split `mov; inc; mov` of a counter; 0x97160 (near): `fld`/`fadd` and SIB order |
 | `corners[4]` at the top of the function | after the loop before its use | PROVEN 0xbca70: registers of the block |
 
-## Stack slots (lane VECTOR)
+## Stack slots (lanes VECTOR, SLOTS)
 
-PROVEN in C2.DLL for the order, STRONG for the use counts. `python -I tools/slots.py FILE.cpp -f NAME` prints the table.
+`python -I tools/slots.py MODULE RVA DRAFT.cpp` compares a draft with the original: stack of the original rebuilt from its operands (`<dead>` = bytes that no
+instruction uses), our variables with keys and wanted places, and the changes of the list that would give the order of the original. `--refs` prints the uses in
+order, `--pairs` the operands, `--want N=-0x60` fixes a place by hand; `slots.py FILE.cpp -f NAME` prints a table only; `--verify FILE..` tests the simulation.
 
-- Slots are made in the order size ascending, then uses descending, then first use; a variable joins the newest slot it does not overlap. Slot 0 is nearest to esp.
-- If the locals take more than 128 bytes, the slots are sorted again by `1000 * uses / size`, descending. The sort is not stable.
-- The homes of dead parameters are reused for locals only below 112 bytes.
-- Names and the order of declaration do not matter. A gap, or a slot out of size order, means that neighbouring variables are one object: `vec3_t v[3]` in 0x8cca0 (36 bytes; ten bytes still differ), `vec3_t p[2]` and a 16-byte object in 0x96070 (STRONG; neither matches yet).
+PROVEN in C2.DLL (list 0x1070ddc4/0x10713312, slots 0x1074764f/0x1074855e, second sort 0x1076fc94, overlap 0x10747ab3/0x10747f67) and by simulation: list and
+slots of 1176 of 1176 functions of 60 units exact, 87 of them sorted twice.
+
+- **List**: the code is walked block by block; every operand that names a stack variable (load, store, address) counts 1, `add [m], x` counts 2, loops do not
+  weigh. This happens before equal tails are merged. Order: size ascending, uses descending. **Tie: the variable whose last use comes earlier stands first.**
+  Order of declaration and names do not matter by themselves.
+- **Slots** are made in this order. A variable first tries the home of a dead parameter (not with aligned doubles), then joins the newest slot that it does not overlap
+  and that is at least half its size, else it gets a new slot. The uses add up. If a parameter home was used and the locals take 0x70 bytes or more, all is done
+  again without parameter homes, except with an ebp frame.
+- **More than 0x80 bytes of locals**: second sort by `1000 * uses / size`, descending, with the quicksort of Kernighan and Ritchie (middle element first, only
+  greater keys pass). It is not stable: equal keys depend on the number of slots and on the place of every other slot. One slot more or less somewhere
+  exchanges pairs that have nothing to do with it.
+- The first slot has the lowest address with an esp frame, the highest with an ebp frame.
+- **Overlap** = live backwards and reached forwards. Storing the members one by one does not end a life, and a variable whose address was taken stays alive over its scope.
+
+What it meant in the source. First bring every variable into its slot (right partners, right frame size), then look at the order:
+
+| Sign | Cause | Evidence |
+|---|---|---|
+| two or more vectors at ascending addresses, or a key that fits none of them alone | an array | PROVEN 0x8c090, 0x3310 `pos[2], dir[2]`, 0xce200 `points[2]`, 0x97160 `line[2], side[2]`, prism3d 0x1d4f0 `axis[2]` |
+| equal keys exchanged in pairs, all partners right | the number of slots is wrong: two vectors are one array, or one array is two | PROVEN prism3d 0x1d4f0 (238 to 0 bytes), 0x97160 |
+| dead bytes beside a vector | the array has an element that is never used or only lives in registers | PROVEN 0x3310; STRONG 0x98050 `float length[2]` |
+| `x = f(..); .. x = -y;` with 5 uses too early in the list | two variables, one per meaning | PROVEN prism3d 0x1d4f0: angle and negated sine |
+| temporaries in slots of their own | an unnamed `vec3_t(..)` per use, not one variable with `set()` | PROVEN 0x10c810, 0x10bb60, 0x5bd0 |
+| result and temporary in one slot | one variable changed in steps: `point = -n; point *= size; point += pos;` | PROVEN 0x48030 |
+| 12 bytes too many although the scopes are apart | a variable whose address goes to a call shares no slot with one of another block: declare it once in front of the loops | PROVEN 0x97160, 0x2ebb0 |
+| **"variable needs n more uses"** | read it literally: the masked comparison hides a wrong variable of the same type | PROVEN 0x96c80 (`look - pos`, not `look - start`), ds8 0x3c70 (`write_pos = size`, not `locked`) |
+
+An array of vectors costs 49 of the inline budget for its constructor loop, single vectors nothing; `v.normalize()` is free where `vec3_normalize(&v)` costs 56,
+`a[1] = a[1] + y` makes the caller larger than `a[1] += y` (budget = 2 * size). PROVEN 0x97160.
 
 ## Order of float operands (lane VECTOR)
 
@@ -801,9 +829,42 @@ So when only such an order differs, change the variables of the function, not th
 | `float time = (float)server->loc_time; spawn_time = time;` against the direct assignment | loads `ecx` for the next member call one instruction later (PROVEN) | duke_base 0x41210 |
 | a count read again from memory after a pointer was stored | the pointer is a local at function scope whose address is taken; declared in the block VC6 keeps the count in a register (STRONG) | duke_base 0x3fe00 |
 | a packed color computed twice from the same `c` | `int color = c; x = PACK_COLOR(c, c, c, 255); color = PACK_COLOR(color, color, color, 255);`, otherwise VC6 joins the two (STRONG) | duke_base 0x3f7d0 |
+
+## Lane RW4 (larger functions with a wrong structure)
+
+### The slot sort (PROVEN: 12 of 12 random frames predicted)
+
+Frames of more than 128 bytes of locals: the slots stand first in the order size ascending, uses descending, first use; then they are sorted by `1000 * uses / size`, descending, with the quicksort of Kernighan and Ritchie, which is why equal keys land in a strange but computable order:
+
+    sort(v, l, r): if (l >= r) return; swap(v[l], v[(l + r) / 2]); last = l;
+        for (i = l + 1; i <= r; i++) if (key(v[i]) > key(v[l])) swap(v[++last], v[i]);
+        swap(v[l], v[last]); sort(v, l, last - 1); sort(v, last + 1, r);
+
+So if only slots differ, take the table of `tools/slots.py`, run this sort over changed counts, orders of first use or numbers of slots, and look which change gives the order of the original.
+
+### Rules
+
+| Original shows | Source | Evidence |
+|---|---|---|
+| other registers for a pointer to a function (`sprintf`) or a loop counter, although the calls agree | equal ends of two branches written out in both (`if (a) { f(1); g(); } else { f(2); g(); }`), not once behind the `if`: they are merged after the registers are given, so each copy counts as a use | PROVEN by component, 0x9fd20 (988 to 167 bytes; near); PROVEN, 0xf5c20 (`*p = ...` in both branches of an inline helper) |
+| the slot of a counter used again for a value at the end | the counter itself is assigned and used twice (`x = 320 - w / 2; l = (float)x; r = (float)x + w`); used once, VC6 makes a temporary of it | PROVEN by component, 0x9fd20 (27 to 4 bytes) |
+| frame larger, vectors passed by address do not share a slot with later ones | the function stands before the functions it calls in its file; behind them VC6 knows that they do not keep the pointer. Test a draft at its own address, not at the end of the file | PROVEN by component, 0xeed10 (120 bytes of frame) |
+| the exit for a failed test stands at the far end | `if (f()) { ... return x; } return false;`, not `if (!f()) return false;` | PROVEN by component, 0xeed10 |
+| a pointer to a row runs on through the inner loop | `sides[i][j]` written out everywhere, no `vec3_t *side = sides[i]` | PROVEN by component, 0xeed10 (instructions 0.69 to 0.97 with the row above) |
+| `je exit; jmp top` at the end of a list loop | `if (node) { while (1) { ...; node = node->next; if (!node) break; } }` | PROVEN, 0xe38a0 |
+| a member read again only inside a branch | a local copy that is assigned again in the branch: `t = smoke; if (t) { if (p > 0) { smoke->a = ...; t = smoke; } use(t) }` | PROVEN, 0x6da90 |
+| `p->sprite` read again after a store to a vector | the vector is declared outside the loop, so `p` may point to it | PROVEN, 0xf7dd0 |
+| zero kept in `ebx`, `this` in `ebp` | `if (a) life = 0; else if (b) life = 0;` instead of `if (a \|\| b) life = 0;` | PROVEN, 0xf7dd0 |
+| `fld b; fsubr a` | `x = b; x = a - x;` | PROVEN, 0xf7dd0 |
+| squares of a length added in the order y, z, x | the three lengths are named first, then used | PROVEN, 0xf5c20 |
+| `test cx, cx; mov ax, cx` for a count of 16 bits | the word count and an `unsigned int` copy of it | PROVEN, 0xec950; `unsigned short i = 0;` before the count and `for (; i != n; i++)`: with `i = 0` in the `for` two loads of another expression change places |
+| `p` keeps the register of the result of `alloca` | `pixels = p = (type *)alloca(n);` | STRONG, 0xf57c0 (near) |
 | `if (a) { if (!b) x = y; else if (b->p < c) x = y; }` against `if (a && (!b \|\| b->p < c)) x = y;` | same tests and one store, but the load of `a` stays behind the FPU block of the statement before | PROVEN, p3shared 0x17d10 |
 | an extra local for a value used once (`float other_yred = e ? .. : 0`) and an own vector instead of reusing `size` | operand order of a dot product 40 lines later (`fld plane; fmul dir`) | PROVEN, 0x18a30 |
 | pointers declared first and assigned `dst`, `src`, `i`; reference to the matrix after them; `dst += 2;` before `src += 2;` | operand order of all four products in the loop and order of the first loads | PROVEN, 0x22a70; the operand order written in the products has no effect |
+| a value copy `vec3_t pos; pos = get_world_pos();`, then `a.subm(from, pos)`, `float yred` declared behind it, `a[1] += yred` and `center = pos; center[1] -= yred` | the three components stay on the FPU, center is stored last; with `const vec3_t &pos` or `center` first they go through integer registers | STRONG, p3shared 0x18630 (536 of 540 bytes) |
+| vec3_dist_squared used twice, first the subtraction inline and vec3_dot called, second the same | one shared `vec3_t d`, `vec3_length_squared(d)`; the inline budget decides between call and inline of vec3_dot | STRONG, 0x18630 |
+| operand order ties (`p + c`) | also depend on the code in front of the function in the file: the same text at another place of the unit gives another order, so test at the final position | PROVEN, 0x18630 |
 
 ## Lane RW5 (duke_base drafts rewritten; each PROVEN by a strict function unless marked)
 
@@ -819,3 +880,46 @@ So when only such an order differs, change the variables of the function, not th
 | two variables set to the same value in both arms | `if (c) a = b = n - 1; else a = b = 0;`, not `b = a = c ? n - 1 : 0` | 0xbfe20 |
 | 0x10bb60, 0x10c810, 0x10cdb0, 0x10ce10 | they stand in one original source file (STRONG: adjacent addresses, 0x10cdb0 is used only by 0x10c810) | decal code |
 | the constant -1 kept in `ecx` for a comparison and later stores | OPEN: more tests of the variable do not give it; perhaps `move = -1` stood in more branches (HYPOTHESIS) | 0x10f640 |
+
+## Lane TIES: why two equal forms differ by one place (C2.DLL 13.00.9044 read and traced with a debugger)
+
+Addresses are those of C2.DLL. PROVEN means read in the code and seen in traces; "strict" means that a function matches because of it.
+
+### An instruction one place earlier or later: the scheduler (`0x10714976`, `0x1070eebd`, `0x10714f6a`, `0x1071586c`), PROVEN
+
+- It works in regions of **at most 81 tuples**; a region also ends at a branch or a label. Nothing moves across the end of a region.
+  In long straight code the place of the cut depends on the number of tuples in front of it.
+- Tuples without code count too: a `(float)` conversion that emits nothing (`0x263`), a whole `__asm` block (`0x295`, always one,
+  however it is split into lines or blocks: NEGATIVE as a remedy), a goto label (`0x2bd`). Such a tuple also uses an integer slot of its cycle.
+- Priority = `1<<23` if the instruction sets the flags for the next one, `+ depth*1024 + successors*1024 + 1<<15` for a read of memory.
+  Highest first; equal priority: source order. Depth is the latency to the end of the region.
+- So "one instruction too early or too late, all else equal" = one hidden conversion too many or too few, often far in front.
+
+| Source | Effect | Where |
+|---|---|---|
+| `float now = (float)get_time(); expire_time = now + 5.0f;` against `(float)get_time() + 5.0f` | one hidden conversion more, the cut is one tuple earlier | strict 0x3bda0, 0x3d070 |
+| `(float)rand() * (float)(max - min) + min`, both factors with a cast, against no cast or one | two hidden conversions more | strict 0x106900 |
+| `quad->set_uv(i, u, v)` through a pointer against `heat.uv[i][0] = u` | a store through a pointer may alias the other floats: it is chained and does not pass later loads. Direct array members are not chained | strict 0x47bc0 |
+
+### Order of `x*x + y*y + z*z`, of `a + b`, and of base and index in an address, PROVEN (`0x1071f5e8`, `0x1071f7f0`, `0x10725527`, `0x10724175`)
+
+The operands of a commutative operation are sorted by a key, highest first. The order written in the source does not matter by itself.
+High half: cost of the operand. Low 16 bits: a hash, which decides between operands of equal cost:
+
+| Operand | Low 16 bits |
+|---|---|
+| variable or member of a local with symbol number n | `32*n` |
+| compiler temporary n | `64*n` |
+| value loaded through temporary pointer n | `(n mod 4)*0x4000 + 7` (seen without an offset) |
+| product of a (higher key) and b | `key(a) + 2*key(b) + 0x29`; a square of member n: `96*n + 0x29` |
+
+- Symbol numbers (`0x10701701`, `0x1071c6fb`) are counted **per function**: declarations and functions in front of it do not matter.
+  Records come in slabs of 32, separate for temporaries and for variables with members. The number of a deleted symbol is used again first.
+- x, y, z of a local vector get their numbers in the order of their **first use**, so normally the sum starts with the member used last (z, y, x).
+- The order turns when (1) the hash passes 65536: squares at n = 683, 1366; (2) the slab 0-31 of variables is full and the next member gets
+  the number of a new slab. Example 0x2330: z = #30 gives z, y, x; z = #672 gives the same; z = #704 gives y, x, z as in the original.
+- Every local variable anywhere in the function adds one number (`new T[n]` also one). The value of a local that is never used adds none.
+- For an address `[ptr + idx]` the number of the pointer temporary modulo 4 counts. It is counted from the start of a slab, so most
+  spellings elsewhere do not change it: 135 for 0x94c50, 129 for 0x49650, 143 for 0xfd4e0 without effect.
+- Scope: this is the order in the expression tree. Register pressure can still exchange `fld`/`fmul` later.
+- No match rests on this second part yet. It tells which condition is missing; the near files of the lane give it for each function.

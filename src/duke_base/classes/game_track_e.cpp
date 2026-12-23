@@ -11,6 +11,9 @@
 #include "p3/p3_system.h"
 #include "p3/if_rend.h"
 #include <stddef.h>
+#include <malloc.h>
+#include <math.h>
+#include <string.h>
 #include <stdio.h>
 
 const char *classname_game_track = "game_track";
@@ -551,6 +554,93 @@ void game_track_e::vf_119(class_137378 *a1, camera_shot_t *a2)
 	}
 }
 
+void game_track_e::draw(const vec3_t &a1)
+{
+	class_1379c8::draw(a1);
+	if (!game_module->sub_e6eb0())
+		return;
+	actor_player_e *player = game_module->sub_e7060(server);
+	if (route_point_count == 0)
+		return;
+	rend_set_projection_type((projection_mode_t)1);
+	if (player->field_b20 != this)
+		return;
+
+	vec3_t points[129];
+	vec3_t offset;
+	unsigned int i;
+	vec3_t line[2], side[2], dir;
+	for (i = 0; i < route_point_count; i++) {
+		int next;
+		if (i == route_point_count - 1) {
+			if (!looped)
+				continue;
+			next = 0;
+		} else {
+			if (i == route_point_count)
+				continue;
+			next = i + 1;
+		}
+		side[0] = route_dir[i] - route_point[i];
+		side[1] = route_dir[next] - route_point[next];
+		int steps = get_steps(i);
+		int j;
+		for (j = 0; j <= steps; j++) {
+			float t = (float)j / (float)steps;
+			smooth_curve(route_point[i], side[0], route_point[next], side[1], t, &points[j], &dir);
+			points[j][1] = player->mass.r_position[1];
+		}
+		rend_line_strip(0xafaf00, points, steps + 1);
+		for (j = 0; (float)j <= max_steps; j++) {
+			float u = (float)j / max_steps;
+			smooth_curve(route_point[i], side[0], route_point[next], side[1], u, &points[j], &dir);
+			vf_124(&offset, points[j], i, (int)((float)(j / (int)max_steps) * (float)steps));
+			points[j] += offset * 0.5f;
+			points[j][1] += player->mass.r_position[1];
+		}
+		rend_line_strip(0xafaf, points, (int)max_steps + 1);
+	}
+	if (!looped) {
+		get_line(-1, 0, &line[0], &line[1]);
+		line[0] = line[0] - line[1];
+		line[0].normalize();
+		line[0] = line[1] + line[0] * 500.0f;
+		vf_124(&offset, line[0], -1, 0);
+		line[0] += offset * 0.5f;
+		line[0][1] = line[0][1] + player->mass.r_position[1];
+		vf_124(&offset, line[1], -1, 0);
+		line[1] += offset * 0.5f;
+		line[1][1] = line[1][1] + player->mass.r_position[1];
+		rend_line_plain(0xafaf, line[0], line[1]);
+		get_line(-2, 0, &line[0], &line[1]);
+		line[1] = line[1] - line[0];
+		line[1].normalize();
+		line[1] = line[0] + line[1] * 500.0f;
+		vf_124(&offset, line[0], -2, 0);
+		line[0] += offset * 0.5f;
+		line[0][1] = line[0][1] + player->mass.r_position[1];
+		vf_124(&offset, line[1], -2, 0);
+		line[1] += offset * 0.5f;
+		line[1][1] = line[1][1] + player->mass.r_position[1];
+		rend_line_plain(0xafaf, line[0], line[1]);
+	}
+	for (i = 0; i < route_point_count; i++) {
+		unsigned int color = 0xffff00;
+		if (i == 0 || i == route_point_count - 1)
+			color = 0xffffffff;
+		points[0] = route_point[i];
+		points[0][1] = player->mass.r_position[1] + 5.0f;
+		points[1] = route_point[i];
+		points[1][1] = player->mass.r_position[1] - 5.0f;
+		rend_line_plain(color, points[0], points[1]);
+		points[0] = route_point[i];
+		points[1] = route_dir[i];
+		points[0][1] = player->mass.r_position[1];
+		points[1][1] = player->mass.r_position[1];
+		rend_line_plain(0xffff00, points[0], points[1]);
+	}
+}
+
 void game_track_e::edit_set_initial(evalue_def_t *a1, int a2)
 {
 	if (!stricmp(a1->name, "camera_offset")) {
@@ -582,6 +672,123 @@ void game_track_e::edit_set_initial(evalue_def_t *a1, int a2)
 			camera_offset[a2] = route_point[a2] + camera_offset[a2];
 		}
 	}
+}
+
+int game_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &a4)
+{
+	int total = 0;
+	int camera_total = 0;
+	if (route_point_count == 0)
+		return 0;
+
+	int size = ((int)max_steps + 1) * route_point_count;
+	vec3_t *camera_points = (vec3_t *)_alloca(size * sizeof(vec3_t));
+	bool *sharp = (bool *)_alloca(size);
+	float *angles = (float *)_alloca(size * sizeof(float));
+	memset(sharp, 0, size);
+
+	unsigned int i;
+	vec3_t side[4], tangent;
+	for (i = 0; i < route_point_count; i++) {
+		int next;
+		if (i == route_point_count - 1) {
+			if (!looped)
+				continue;
+			next = 0;
+		} else {
+			if (i == route_point_count)
+				continue;
+			next = i + 1;
+		}
+		vec3_t camera[2], point[2], side_dir[2];
+		camera[0] = camera_offset[i];
+		camera[1] = camera_offset[next];
+		camera[0][1] = camera[0][1] - (route_point[i][1] - route_point[0][1]);
+		camera[1][1] = camera[1][1] - (route_point[next][1] - route_point[0][1]);
+		point[0] = route_point[i];
+		point[1] = route_point[next];
+		point[0][1] = point[1][1] = route_point[0][1];
+		get_side_dir(&side_dir[0], i, next);
+		get_side_dir(&side_dir[1], next, i + 2);
+		side[0] = side_dir[0] - point[0];
+		side[1] = camera[0] - point[0];
+		side[1][1] = side[0][1];
+		side[0].normalize();
+		side[1].normalize();
+		angles[i] = ((float)acos(V3_DOT(side[1], side[0]))) * 57.29578f;
+		if ((int)i > 1) {
+			float middle = (angles[i] + angles[i - 2]) * 0.5f;
+			float length[2];
+			length[0] = route_point[i - 2].dist(route_point[i - 1]);
+			length[1] = route_point[i].dist(route_point[i - 1]);
+			float bend = (float)fabs(middle - angles[i - 1]) / (float)fabs((angles[i - 2] - angles[i]) * (V_MAX(length[0], length[1]) * 0.01f));
+			bend = V_MAX(0.0f, V_MIN(1.0f, bend));
+			if (bend > 0.6)
+				sharp[i - 1] = true;
+		}
+		vec3_t dir[4];
+		dir[0] = side_dir[0] - point[0];
+		dir[1] = side_dir[1] - point[1];
+		int steps = get_steps(i);
+		int j;
+		for (j = 0; j <= steps; j++) {
+			float t = (float)j / (float)steps;
+			smooth_curve(point[0], dir[0], point[1], dir[1], t, &points[total], &tangent);
+			total++;
+		}
+		float scale = camera[0].dist(camera[1]) / point[0].dist(point[1]);
+		dir[2] = dir[0] * scale;
+		dir[3] = dir[1] * scale;
+		for (j = 0; (float)j <= max_steps; j++) {
+			float u = (float)j / max_steps;
+			smooth_curve(camera[0], dir[2], camera[1], dir[3], u, &camera_points[camera_total], &tangent);
+			camera_total++;
+		}
+	}
+
+	commands[0].type = DTE_LINE_STRIP;
+	commands[0].offset = 0;
+	commands[0].count = total;
+	commands[0].color = 0xffafaf00;
+	int count = 1;
+	int offset = total;
+	total = 0;
+	if (state == DSE_SELECTED || state == DSE_GHOST) {
+		memcpy(points + offset, camera_points, camera_total * sizeof(vec3_t));
+		commands[1].type = DTE_LINE_STRIP;
+		commands[1].offset = offset;
+		commands[1].count = camera_total;
+		commands[1].color = 0xff00afaf;
+		offset += camera_total;
+		for (i = 0; i < route_point_count; i++) {
+			points[offset + total] = camera_offset[i];
+			total++;
+		}
+		V_ASSERT(total == (int)route_point_count);
+		commands[2].type = DTE_BOX;
+		commands[2].offset = offset;
+		commands[2].count = total;
+		commands[2].color = 0xffafaf00;
+		count = 3;
+		offset += total;
+		for (i = 0; i < route_point_count; i++) {
+			if (sharp[i]) {
+				side[0] = camera_offset[i] - route_point[i];
+				side[0].normalize();
+				side[0].rotate_yaw(90.0f);
+				side[0] *= 4.0f;
+				points[offset] = camera_offset[i] + side[0];
+				points[offset + 1] = route_point[i] + side[0];
+				commands[count].type = DTE_LINE;
+				commands[count].offset = offset;
+				commands[count].count = 1;
+				commands[count].color = 0xff0000ff;
+				count++;
+				offset += 2;
+			}
+		}
+	}
+	return count;
 }
 
 unsigned int game_track_e::edit_camera_ctrl()
