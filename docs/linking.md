@@ -18,7 +18,7 @@ Matching functions one by one does not show unused data, the order of functions 
 | loaders | only as a diagnosis | 8 / 14 | 0x25e0; place of `ld_font_load`, `ld_bmp_unpack_rle`, `script_process` |
 | ds8 | not possible yet | 0 / 9 | no open function, but the original has 2 objects: the 8 interface files belong into the DLL source as in the other modules; 3 names without address |
 | p3shared | not yet | 56 / 104 (57 / 107 before cd_box, cd_mesh and cd_multi were joined with cd_object, which counted as identical alone) | 107 functions (26 KB); place of 14 units' functions, order of the interface variables (26 units) |
-| prism3d | not yet | 16 / 60 | 13 functions; places 17 units, data 26, `.bss` 27 |
+| prism3d | not yet | 16 / 59 | 13 functions; places 17 units, data 26, `.bss` 27 |
 | duke_base | not yet | 237 / 314 (488,717 of 1,116,365 bytes) | 77 functions (67 KB); 25 units have every function and still differ: places 24, data 24, `.bss` 16 |
 
 Counts of 2026-12-23, `tools/whole.py`. "Units with a place" are the objects that have code.
@@ -36,8 +36,7 @@ The fourth object is an empty file here; what it was is unknown.
   compiler then emits an inline function only when the source has consumed as much inline code as stood before it in the headers. STRONG: gives the position
   of `operator delete` in client, skmod, dx8 and pmd. CL stops with an internal error if `/YX` is used in a directory with a name of more than about 50 characters.
 - Which modules were built with `/YX`, tested on all accepted functions and on the order of functions (2026-12-23, `-YX` against none): duke_base 43 misplaced functions against 257, p3shared 20 against 45 and
-  8 functions lost without it (STRONG: both modules as a whole). prism3d.exe loses `snd_restart` and `find_contacts` with it, whatever inline code stands in front (STRONG: built without, or with a .pch that covers
-  nothing; the two look the same). client, pmd and skmod have fewer misplaced functions with it; input, gl, dx8, loaders, psm and ds8 do not decide.
+  8 functions lost without it (STRONG: both modules as a whole). prism3d.exe is mixed, see "/YX in prism3d.exe"; client, pmd and skmod have fewer misplaced functions with it; input, gl, dx8, loaders, psm and ds8 do not decide.
 - `.bss`: variables stand in the order of a hash of their name. Within one bucket the one declared first has the higher address. This gives the order in which the
   headers were included. Variables with `= 0` follow behind all others. STRONG (client, input, dx8, gl, skmod, psm, loaders).
 - The slot of a variable therefore tests a name. Agreeing: `client`, `input_dlguard`, `dinput_device`, `dinput_hinst`, `dx8_device`, `psm_loader_handle`,
@@ -93,9 +92,23 @@ The compiler makes up to four small functions for a static object: entry (`call`
 - `matrix_t` has no constructor: it is a member of a union in `r_stream_t` (PROVEN, CodeView). The five empty entries 0x1fc70-0x1fcf0 belong to rend_projection.
 - OPEN: only one of these five is explained (`planes`). Four more objects with an empty constructor stood there; 56 bytes that nothing refers to (0xa0960-0xa0987, 0xa09e8-0xa09f7) fit them, but `vec3_t`, `vec4_t` and `rect_t`
   cannot be told apart. They are not in the source. 10 functions, 30 bytes.
-- `wndproc.cpp` and `core_window.cpp` were one object: their variables alternate at 0xa2190-0xa21b0 and the entry of `client_rect` stands in front of `window_proc` (PROVEN). As one file every function is exact, but only with `/YX`,
-  which contradicts the finding above for prism3d as a whole; not merged, because that deletes a source file.
+- `wndproc.cpp` and `core_window.cpp` were one object: their variables alternate at 0xa2190-0xa21b0 and the entry of `client_rect` stands in front of `window_proc` (PROVEN). Done: `wndproc.cpp` holds both. Its 13 functions
+  stand in the original order and nothing else is in the object. It is compiled with `/YX`, see "/YX in prism3d.exe". Open: the order of its `.bss`, which depends on the names of the variables, and those are ours.
 - Left: adjustor thunks 0x158e0 (prism3d), 0x10550 and 0x17d70 (p3shared). They need the class with the second base whose table holds them.
+
+## /YX in prism3d.exe
+
+The former finding "prism3d was built without /YX" is withdrawn. What `/YX` changes is the moment at which the body of an inline function from a covered header is compiled. 57 of 60 units give the same code and order either way.
+
+- `core_create_context_window` (0x26c10) reads `v->ext_value` again after a possible call of `cvar_t::get_string`. That method calls itself. Once its body has been compiled, the compiler knows that the call writes nothing and keeps the
+  value. `core_register_window_class` in front of it uses `get_string` too, so without `/YX` the body stands between the two and the code differs (208 bytes). PROVEN by removal: without that use the function is exact in both modes.
+  300 orders and additions of headers, other places of the prototype and fewer functions in front change nothing. With `/YX` it is exact from the point where the .pch covers `cmd.h`, which holds `get_string`. So in the original the
+  body was delayed. STRONG: `/YX` for this unit; no other cause of a delay is known.
+- The same delay elsewhere: the deleting destructor of `entity_proc_t` (0x1b280) and two functions of pml.cpp stand at their original places only if the headers are covered.
+- Against it, with our headers: `find_contacts` (0xf790) breaks as soon as `physics.h` is covered, `snd_restart` (0x22000) as soon as `cmd.h` is covered. Both are exact if those headers are not covered.
+- HYPOTHESIS that explains all: the whole project used `/YX` with one .pch like the DLLs, and snd.cpp and physics.cpp found a .pch that covered less, or their headers hold other inline code than ours. Which one is not known.
+
+Configuration: `-YX` is set for `wndproc.cpp` only, as a flag of the unit. It reproduces the bytes; it is not proof of the original project settings. The other units stay without it, because it proves nothing there and breaks two functions.
 
 ## Methods of p3_math.h
 

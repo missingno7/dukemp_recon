@@ -11,7 +11,7 @@
 "?evd_coords@ui_view_e@@2Uevalue_def_t@@A": {"rva": "0x98268", "evidence": "name inferred; the record \"coords\"; stored to in 0x19cd0; first field of the record \"area\" at 0x6d5c8"},
 "?evd_clip@ui_group_e@@2Uevalue_def_t@@A": {"rva": "0x981d8", "evidence": "name inferred; the record \"clip\"; stored to in 0x19af0; address stored in the record of ui_window_e in 0x1a2b0"},
 "src/prism3d/ui_group.cpp|_$E21": {"rva": "0x19ae0", "evidence": "name inferred; address in the table at 0x3c054"},
-"src/prism3d/core_window.cpp|_$E3": {"rva": "0x26320", "evidence": "name inferred; address in the table at 0x3c0f8"},
+"src/prism3d/wndproc.cpp|_$E3": {"rva": "0x26320", "evidence": "name inferred; address in the table at 0x3c0f8"},
 "src/prism3d/sys.cpp|_$E3": {"rva": "0x21d0", "evidence": "name inferred; address in the table at 0x3c008"},
 "src/prism3d/sys.cpp|_$E6": {"rva": "0x21f0", "evidence": "name inferred; address in the table at 0x3c00c"},
 "src/prism3d/rend_if.cpp|_$E5": {"rva": "0x1ddb0", "evidence": "name inferred; address in the table at 0x3c090"},
