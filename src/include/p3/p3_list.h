@@ -7,7 +7,7 @@
 
 // Disabled consistency check of the lists, an empty statement: the unoptimized p3builder.exe shows it at every use. A destructor that holds
 // only this check needs no unwind state, but the compiler knows that only after it has compiled the body. The checked condition is
-// lost. LIST_NO_CHECK (name ours) is for cd_multi.cpp only, which was probably part of a larger unit (docs/linking.md).
+// lost.
 #define LIST_CHECK() do { } while (0)
 
 class bmem_manager {  // size 0x14, CV 0x1074
@@ -104,9 +104,7 @@ protected:
 public:
     vdatalist_t(void) { header.next = NULL; header.prev = NULL; count = 0; }
     vdatalist_t(bmem_manager *);
-#ifndef LIST_NO_CHECK
     ~vdatalist_t(void) { LIST_CHECK(); }
-#endif
     static unsigned int get_node_size(unsigned int size) { return (sizeof(node_t) + size + 3) & ~3; }
     P3_API void init_mm(unsigned int, unsigned int, bmem_manager *);
     P3_API void init_mm(bmem_manager *mm) { imem = mm; }

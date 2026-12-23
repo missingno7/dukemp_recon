@@ -131,7 +131,7 @@ public:
         return *this;
     }
     // Not the same bodies as minimum() and maximum(): of the eight spellings with x and dp()[0] only this one fits the map, and
-    // it does not fit cd_mesh.cpp. Inlined copies:
+    // it does not fit cd_mesh_t. Inlined copies:
     // duke_base 0xf0880 and 0xf01c0. Names and bodies are ours.
     vec3_t &lower(const vec3_t &v)
     {

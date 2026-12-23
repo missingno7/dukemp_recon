@@ -17,7 +17,7 @@ Matching functions one by one does not show unused data, the order of functions 
 | dx8 | only as a diagnosis | 0 / 2 | 0x39c0; place of 9 functions; `d3d8.lib` of 8.1 |
 | loaders | only as a diagnosis | 8 / 14 | 0x25e0; place of `ld_font_load`, `ld_bmp_unpack_rle`, `script_process` |
 | ds8 | not possible yet | 0 / 9 | no open function, but the original has 2 objects: the 8 interface files belong into the DLL source as in the other modules; 3 names without address |
-| p3shared | not yet | 57 / 107 | 107 functions (26 KB); place of 14 units' functions, order of the interface variables (26 units) |
+| p3shared | not yet | 56 / 104 (57 / 107 before cd_box, cd_mesh and cd_multi were joined with cd_object, which counted as identical alone) | 107 functions (26 KB); place of 14 units' functions, order of the interface variables (26 units) |
 | prism3d | not yet | 16 / 60 | 13 functions; places 17 units, data 26, `.bss` 27 |
 | duke_base | not yet | 237 / 314 (488,717 of 1,116,365 bytes) | 77 functions (67 KB); 25 units have every function and still differ: places 24, data 24, `.bss` 16 |
 
@@ -77,6 +77,8 @@ What misplaced inline functions show instead:
 - An upper bound: 0xe4bd0 fails if about 3000 more statements stand in front of `~vptrlist_t`.
 - Wrong unit borders: the linker takes a function that several objects have from the first one. `operator-` of the vectors (0x5e10) stands among the functions of `cd_box_t` although `cd_object_t` in front of it calls it, so 0x3490-0x617f is one
   object (STRONG). `cd_multi_t::build_end` has no unwind states for its lists, so `~vdatalist_t` was compiled before it; that never happens if cd_multi is a unit of its own (STRONG: 0x3490-0x9099 is one object).
+  Done: `cd_object.cpp` holds all four. No STRICT function was lost, the special `LIST_NO_CHECK` is gone, 0x5e10 is in the right object and 0x8c60 at its place. Still different there: the places of 0x5e10 and 0x79a0 in the
+  object (too early and moved, the header code question above) and 12 bytes of `.data` between 0x46220 and 0x467b0, both as before.
 - Test unwind states only at the final place in the file: 0xe4bd0 is exact there and has a frame of 32 bytes too much in a file of its own (PROVEN).
 - 0x6a6e0 (duke_base) needs no invented condition in the list check: the empty form fails with one exact number of inline functions in the headers and is exact with one to eight more (PROVEN).
 
