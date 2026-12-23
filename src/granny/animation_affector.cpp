@@ -18,6 +18,8 @@ real32 animation_affector::GetPriority() { return Priority; }
 
 void animation_affector::SetPriority(real32 NewPriority) { Priority = NewPriority; }
 
+void animation_affector::SetStartTime(real64 NewStartTime) { StartTime = NewStartTime; }
+
 real64 animation_affector::GetStartTime() { return StartTime; }
 
 real64 animation_affector::GetSpeed() { return Speed; }

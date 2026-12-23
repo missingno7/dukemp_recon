@@ -29,6 +29,7 @@ public:
 	owned_pointer<skeleton> RemoveSkeleton(skeleton *Skeleton);  // 0x17020
 	bool AddAffector(owned_pointer<cas::animation_affector> &Affector);          // 0x17180
 	owned_pointer<cas::animation_affector> RemoveAffector(cas::animation_affector *Affector); // 0x171a0
+	void NotifyRemoved(void *Object, bool UncontrolledOnly);     // 0x172d0
 	void SetPriority(cas::animation_affector *Affector, real32 Priority);        // 0x172f0
 	bool SetTime(real64 NewTime);                                // 0x17440
 	bool AddTime(real64 Delta);                                  // 0x17480

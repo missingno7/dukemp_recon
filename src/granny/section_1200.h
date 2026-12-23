@@ -23,6 +23,8 @@ private:
 
 class section_1204 {                                             // 0x0c bytes
 public:
+	uint32 Get0() const;                                         // 0x10980
+	uint32 Get8() const;                                         // 0x10990
 	uint32 GetRestSize() const;                                  // 0x20b10
 	void const *GetRest() const;                                 // 0x109a0
 	void Read(section const &Source);                            // 0x109b0
@@ -42,6 +44,8 @@ public:
 	section_1200();                                              // 0x10ca0
 	~section_1200();                                             // 0x10cf0
 	void Clear();                                                // 0x10d80
+	uint32 GetSecondCount() const;                               // 0x109a0
+	section_1204 *GetSecond(uint32 Index);                       // 0x21990
 
 private:
 	array<section_1202> First;                                   // 0x00, section 0xca5e1201

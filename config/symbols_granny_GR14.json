@@ -1,0 +1,16 @@
+{
+ "granny": {
+  "?HasAlpha@texture@@QBE_NXZ": {
+   "rva": "0x29b80",
+   "evidence": "called in 0x35fa0 at 0x361cd"
+  },
+  "?MemorySet@@YAXPAXEI@Z": {
+   "rva": "0x2f550",
+   "evidence": "called in 0x2aa80 at 0x2aafb"
+  },
+  "?Find@?$splay_node@PBXI@@QAEHABQBXAAPAU1@ABU?$compare@PBX@@@Z": {
+   "rva": "0x31bd0",
+   "evidence": "called in 0x31ac0 at 0x31ae6"
+  }
+ }
+}

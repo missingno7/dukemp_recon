@@ -90,3 +90,6 @@ call_log_entry::call_log_entry(call_log &NewLog, char const *NewName) : Log(&New
 }
 
 call_log_entry::~call_log_entry() {}
+
+// 0x31bd0: emitted where splay_tree::Set of this map calls it (0x31ac0, not equal yet).
+template int splay_node<void const *, uint32>::Find(void const *const &Wanted, splay_node<void const *, uint32> *&Nearest, compare<void const *> const &Compare);

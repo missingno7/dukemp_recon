@@ -11,6 +11,7 @@ public:
 	texture(string const &NewName, string const &NewFileName, string const &NewDescription, image_layout const &NewLayout, texture_data const &NewData,
 		owned_pointer<uint8> &NewPixels);                        // 0x29c40, takes the pixels over
 	~texture();                                                  // 0x29ce0
+	bool HasAlpha() const;                                       // 0x29b80
 	void Unload();                                               // 0x29b90, gives up the pixels
 
 	string Name;                                                 // 0x00

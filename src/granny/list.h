@@ -27,6 +27,7 @@ template <class T> struct list_node {
 template <class T> class list_iterator {
 public:
 	list_iterator(list_node<T> *NewNode) : Node(NewNode) {}
+	list_node<T> *GetNode() const { return Node; }
 	T &operator*() const { return Node->Value; }
 	list_iterator &operator++() { Node = Node->Next; return *this; }
 	bool operator!=(list_iterator const &Other) const { return Node != Other.Node; }
@@ -40,6 +41,14 @@ public:
 	typedef list_iterator<T> iterator;
 
 	list() : Count(0) {}
+	int GetCount() const { return Count; }
+	void Remove(iterator Which)
+	{
+		if (Which != End()) {
+			delete Which.GetNode();
+			--Count;
+		}
+	}
 	~list() { Clear(); }
 	iterator Begin() { return Head.Next; }
 	iterator End() { return &Head; }

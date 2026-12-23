@@ -144,6 +144,12 @@ template <class K, class V> inline int splay_node<K, V>::FindAndSplay(K const &W
 	return Result;
 }
 
+template <class K, class V> struct splay_iterator {             // one node, or 0; our name
+	splay_iterator(splay_node<K, V> *NewNode) : Node(NewNode) {}
+
+	splay_node<K, V> *Node;                                      // 0x00
+};
+
 template <class K, class V> class splay_tree {
 public:
 	typedef splay_node<K, V> node;
@@ -181,6 +187,7 @@ public:
 	}
 	node *Set(K const &Key, V const &Value);
 	int Find(K const &Key);
+	splay_iterator<K, V> Search(K const &Key);                   // 0x3b930, returned in memory; body not equal yet
 	bool Get(K Key, V &Result)
 	{
 		if (Root && Find(Key) == 0 && Root) {

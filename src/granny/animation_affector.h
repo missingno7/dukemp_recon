@@ -21,6 +21,7 @@ public:
 	void SetUncontrolled(bool NewUncontrolled);
 	real32 GetPriority();
 	void SetPriority(real32 NewPriority);
+	void SetStartTime(real64 NewStartTime);
 	real64 GetStartTime();
 	real64 GetSpeed();
 	real64 GetLoopCount();

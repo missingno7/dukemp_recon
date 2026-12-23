@@ -44,7 +44,7 @@ inline uint32 FindKnot(array<real32> const &Knots, real64 Time)
 	return Index;
 }
 
-bool bspline_motion::Sample(real64 Time, void *field_8, transform &Result)
+bool bspline_motion::Sample(real64 Time, bool Loop, transform &Result)
 {
 	bool Found = false;
 	array<real32> const &KnotsOfPositions = Knots[PositionKnots];

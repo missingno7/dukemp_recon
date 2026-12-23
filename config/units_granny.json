@@ -49,6 +49,7 @@
 {"src": "src/granny/skeleton_reader.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/string_table.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/text.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/memory_set.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/texture_converter.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/texture_converter_proxy.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/texture_handler.cpp", "module": "granny", "profile": "granny"},
@@ -58,12 +59,11 @@
 {"src": "src/granny/win32_system_clock.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/collection.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/texture.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/texture_map.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/shape.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/triangle_groups.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/granny_file.cpp", "module": "granny", "profile": "granny"},
-  {
-   "src": "src/granny/rst_affector.cpp",
-   "module": "granny",
-   "profile": "granny"
-  }
+{"src": "src/granny/rst_affector.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/session.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/rst_controller.cpp", "module": "granny", "profile": "granny"}
 ]}

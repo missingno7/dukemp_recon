@@ -11,7 +11,7 @@ namespace cas {
 class motion {                                                   // vtable 0x5f58c
 public:
 	virtual real32 GetDuration() = 0;
-	virtual bool Sample(real64 Time, void *field_8, transform &Result) = 0;         // no class uses the second argument
+	virtual bool Sample(real64 Time, bool Loop, transform &Result) = 0;             // no class uses Loop; its name from the one caller
 	virtual void ChangeBasis(real32 const *Move, real32 const *Matrix) = 0;
 	virtual void Destroy() = 0;
 	virtual ~motion() {}
@@ -27,7 +27,7 @@ struct raw_motion_frame {                                        // 0x44 bytes
 class raw_motion : public motion {                               // 0x0c bytes, vtable 0x5ff7c
 public:
 	real32 GetDuration();
-	bool Sample(real64 Time, void *field_8, transform &Result);
+	bool Sample(real64 Time, bool Loop, transform &Result);
 	void ChangeBasis(real32 const *Move, real32 const *Matrix);
 	void Destroy() { delete this; }
 	raw_motion(uint32 Size, void const *Data);                   // 0x2e470
@@ -47,7 +47,7 @@ struct bspline_motion_data {                                     // 0x28 bytes, 
 class bspline_motion : public motion {                           // 0x4c bytes, vtable 0x5f574
 public:
 	real32 GetDuration();
-	bool Sample(real64 Time, void *field_8, transform &Result);
+	bool Sample(real64 Time, bool Loop, transform &Result);
 	void ChangeBasis(real32 const *Move, real32 const *Matrix);
 	void Destroy() { delete this; }
 	bspline_motion(uint32 Size, void const *Data);               // 0x1c6c0

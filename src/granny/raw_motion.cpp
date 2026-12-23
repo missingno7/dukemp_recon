@@ -29,7 +29,7 @@ real32 raw_motion::GetDuration()
 	return Result;
 }
 
-bool raw_motion::Sample(real64 Time, void *field_8, transform &Result)
+bool raw_motion::Sample(real64 Time, bool Loop, transform &Result)
 {
 	bool Found = false;
 	if (Frames.GetCount()) {

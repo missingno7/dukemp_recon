@@ -62,6 +62,8 @@ public:
 	owned_pointer<skeleton> Copy(controller &Controller);        // 0x15d20
 	void Relink();                                               // 0x163b0, points the parents and the bindings at this object
 	uint32 GetBoneCount() const;                                 // 0x25b50, the same code as for pose
+	uint32 GetTriangleListCount() const { return field_5c; }
+	void SetEnabled(bool Enabled) { field_6c = Enabled; }
 	bone *GetFirstBone();                                        // 0x15450
 	bone *GetEndBone();                                          // 0x15460
 	bone *GetBone(uint32 Index);                                 // 0x15500

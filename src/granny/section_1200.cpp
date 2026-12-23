@@ -96,3 +96,36 @@ section_1202::section_1202() { Clear(); }
 section_1202::~section_1202() {}
 section_1204::section_1204() { Clear(); }
 section_1204::~section_1204() {}
+
+uint32 section_1204::Get0() const
+{
+	uint32 Result = 0;
+	if (Data) {
+		Result = Data->field_0;
+	}
+	return Result;
+}
+
+uint32 section_1204::Get8() const
+{
+	uint32 Result = 0;
+	if (Data) {
+		Result = Data->field_8;
+	}
+	return Result;
+}
+
+uint32 section_1204::GetRestSize() const { return Size; }
+
+void const *section_1204::GetRest() const { return Rest; }
+
+uint32 section_1200::GetSecondCount() const { return Second.GetCount(); }
+
+section_1204 *section_1200::GetSecond(uint32 Index)
+{
+	section_1204 *Result = 0;
+	if (Index < GetSecondCount()) {
+		Result = &Second[Index];
+	}
+	return Result;
+}

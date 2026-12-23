@@ -1,0 +1,492 @@
+{
+ "granny": {
+  "?SetFilesystem@session@@QAEIP6GIPAXPBDPAPAX@ZP6GI00@ZP6GI00I@ZP6GI00I0@ZAAVcall_log_entry@@@Z": {
+   "rva": "0x32bf0",
+   "evidence": "called in GrannySetFilesytem 0x2d00"
+  },
+  "?ResetFilesystem@session@@QAEIAAVcall_log_entry@@@Z": {
+   "rva": "0x32c20",
+   "evidence": "called in GrannyResetFilesystem 0x3020"
+  },
+  "?AllowTextureFormat@session@@QAEIIIAAVcall_log_entry@@@Z": {
+   "rva": "0x35580",
+   "evidence": "called in GrannyAllowTextureFormat"
+  },
+  "?ResetFileSystem@session@@QAE_NPAX@Z": {
+   "rva": "0x38bc0",
+   "evidence": "called in GrannyOpenVersion"
+  },
+  "?OpenDefaultFile@@YGIPAXPBDPAPAX@Z": {
+   "rva": "0x3ad40",
+   "evidence": "address stored by 0x32c20"
+  },
+  "?CloseDefaultFile@@YGIPAX0@Z": {
+   "rva": "0x3ad80",
+   "evidence": "address stored by 0x32c20"
+  },
+  "?SeekDefaultFile@@YGIPAX0I@Z": {
+   "rva": "0x3ad90",
+   "evidence": "address stored by 0x32c20"
+  },
+  "?ReadDefaultFile@@YGIPAX0I0@Z": {
+   "rva": "0x3adc0",
+   "evidence": "address stored by 0x32c20"
+  },
+  "?Exchange@?$owned_pointer@Vfile_system@cas@@@@QAE?AV1@PAVfile_system@cas@@_N@Z": {
+   "rva": "0x3b170",
+   "evidence": "called in 0x38bc0"
+  },
+  "?GetTime@controller@@QBENXZ": {
+   "rva": "0x2f3b0",
+   "evidence": "called in 0x35520 with the object at 0x78 of the session"
+  },
+  "?AdvanceTime@session@@QAEIMAAVcall_log_entry@@@Z": {
+   "rva": "0x35540",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?FindAndSplay@?$splay_node@IPAUmodel_entry@@@@QAEHABIAAPAU1@ABU?$compare@I@@@Z": {
+   "rva": "0x3c090",
+   "evidence": "called by the session with its trees"
+  },
+  "?RotateLeft@?$splay_node@IPAUmodel_entry@@@@QAEXW4side@1@@Z": {
+   "rva": "0x31c20",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?TakePlaceOfParent@?$splay_node@IPAUmodel_entry@@@@QAEXW4side@1@@Z": {
+   "rva": "0x3c250",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?FindAndSplay@?$splay_node@IPAUanimation_entry@@@@QAEHABIAAPAU1@ABU?$compare@I@@@Z": {
+   "rva": "0x3c090",
+   "evidence": "called by the session with its trees"
+  },
+  "?RotateLeft@?$splay_node@IPAUanimation_entry@@@@QAEXW4side@1@@Z": {
+   "rva": "0x31c20",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?TakePlaceOfParent@?$splay_node@IPAUanimation_entry@@@@QAEXW4side@1@@Z": {
+   "rva": "0x3c250",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?FindAndSplay@?$splay_node@IPAUpose_entry@@@@QAEHABIAAPAU1@ABU?$compare@I@@@Z": {
+   "rva": "0x3c090",
+   "evidence": "called by the session with its trees"
+  },
+  "?RotateLeft@?$splay_node@IPAUpose_entry@@@@QAEXW4side@1@@Z": {
+   "rva": "0x31c20",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?RotateRight@?$splay_node@IPAUpose_entry@@@@QAEXW4side@1@@Z": {
+   "rva": "0x3c210",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?TakePlaceOfParent@?$splay_node@IPAUpose_entry@@@@QAEXW4side@1@@Z": {
+   "rva": "0x3c250",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?FindAndSplay@?$splay_node@IPAUcontrol_entry@@@@QAEHABIAAPAU1@ABU?$compare@I@@@Z": {
+   "rva": "0x3c090",
+   "evidence": "called by the session with its trees"
+  },
+  "?RotateLeft@?$splay_node@IPAUcontrol_entry@@@@QAEXW4side@1@@Z": {
+   "rva": "0x31c20",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?RotateRight@?$splay_node@IPAUcontrol_entry@@@@QAEXW4side@1@@Z": {
+   "rva": "0x3c210",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?TakePlaceOfParent@?$splay_node@IPAUcontrol_entry@@@@QAEXW4side@1@@Z": {
+   "rva": "0x3c250",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?CloseModel@session@@QAEIABUgranny_model@@AAVcall_log_entry@@@Z": {
+   "rva": "0x32210",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?CloseAnimation@session@@QAEIABUgranny_animation@@AAVcall_log_entry@@@Z": {
+   "rva": "0x325b0",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?ClosePose@session@@QAEIABUgranny_pose@@AAVcall_log_entry@@@Z": {
+   "rva": "0x33180",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?ReleaseControlledAnimation@session@@QAEIABUgranny_control@@AAVcall_log_entry@@@Z": {
+   "rva": "0x34de0",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "??1model_entry@@QAE@XZ": {
+   "rva": "0x3b100",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "??1animation_entry@@QAE@XZ": {
+   "rva": "0x3b160",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "??R?$compare@I@@QBEHABI0@Z": {
+   "rva": "0xeba0",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?Search@?$splay_tree@IPAUmodel_entry@@@@QAE?AU?$splay_iterator@IPAUmodel_entry@@@@ABI@Z": {
+   "rva": "0x3b930",
+   "evidence": "called by the session with each of its five trees"
+  },
+  "?Splay@?$splay_node@IPAUmodel_entry@@@@QAEHABIAAPAU1@ABU?$compare@I@@@Z": {
+   "rva": "0x3bdd0",
+   "evidence": "called by the session with its trees"
+  },
+  "?Search@?$splay_tree@IPAUanimation_entry@@@@QAE?AU?$splay_iterator@IPAUanimation_entry@@@@ABI@Z": {
+   "rva": "0x3b930",
+   "evidence": "called by the session with each of its five trees"
+  },
+  "?Splay@?$splay_node@IPAUanimation_entry@@@@QAEHABIAAPAU1@ABU?$compare@I@@@Z": {
+   "rva": "0x3bdd0",
+   "evidence": "called by the session with its trees"
+  },
+  "?Search@?$splay_tree@IPAUpose_entry@@@@QAE?AU?$splay_iterator@IPAUpose_entry@@@@ABI@Z": {
+   "rva": "0x3b930",
+   "evidence": "called by the session with each of its five trees"
+  },
+  "?Splay@?$splay_node@IPAUpose_entry@@@@QAEHABIAAPAU1@ABU?$compare@I@@@Z": {
+   "rva": "0x3bdd0",
+   "evidence": "called by the session with its trees"
+  },
+  "?Search@?$splay_tree@IPAUcontrol_entry@@@@QAE?AU?$splay_iterator@IPAUcontrol_entry@@@@ABI@Z": {
+   "rva": "0x3b930",
+   "evidence": "called by the session with each of its five trees"
+  },
+  "?Splay@?$splay_node@IPAUcontrol_entry@@@@QAEHABIAAPAU1@ABU?$compare@I@@@Z": {
+   "rva": "0x3bdd0",
+   "evidence": "called by the session with its trees"
+  },
+  "?Search@?$splay_tree@IPAUsequence_entry@@@@QAE?AU?$splay_iterator@IPAUsequence_entry@@@@ABI@Z": {
+   "rva": "0x3b930",
+   "evidence": "called by the session with each of its five trees"
+  },
+  "?Splay@?$splay_node@IPAUsequence_entry@@@@QAEHABIAAPAU1@ABU?$compare@I@@@Z": {
+   "rva": "0x3bdd0",
+   "evidence": "called by the session with its trees"
+  },
+  "?FindAndSplay@?$splay_node@IPAUsequence_entry@@@@QAEHABIAAPAU1@ABU?$compare@I@@@Z": {
+   "rva": "0x3c090",
+   "evidence": "called by the session with its trees"
+  },
+  "?WearSequence@session@@QAEIABUgranny_sequence@@0AAVcall_log_entry@@@Z": {
+   "rva": "0x33ee0",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?StopWearingSequence@session@@QAEIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x33fb0",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?AttachSequence@session@@QAEIABUgranny_sequence@@I0IIIAAVcall_log_entry@@@Z": {
+   "rva": "0x33fd0",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?DetachSequence@session@@QAEIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x34100",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?SetControlPriority@session@@QAEIABUgranny_control@@MAAVcall_log_entry@@@Z": {
+   "rva": "0x354b0",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?LockSequenceForRendering@session@@QAEIABUgranny_sequence@@IPAU2@AAVcall_log_entry@@@Z": {
+   "rva": "0x35d00",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?UnlockRendering@session@@QAEIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x35dd0",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?UnlockRenderingState@session@@QAEIPBUrendering_state@@AAVcall_log_entry@@@Z": {
+   "rva": "0x36640",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?GetFirstMesh@skeleton@@QAEPAUskeleton_mesh@@XZ": {
+   "rva": "0x15480",
+   "evidence": "called in 0x35d00 with the object of the rendering lock"
+  },
+  "?Detach@skeleton@@QAE_NAAVcontroller@@@Z": {
+   "rva": "0x15930",
+   "evidence": "called in 0x33fd0 and 0x34100"
+  },
+  "?SetPosition@skeleton@@QAEXABUvector3@@@Z": {
+   "rva": "0x159e0",
+   "evidence": "called in 0x37f90"
+  },
+  "?SetPriority@controller@@QAEXPAVanimation_affector@cas@@M@Z": {
+   "rva": "0x172f0",
+   "evidence": "called in 0x354b0"
+  },
+  "?AddTime@controller@@QAE_NN@Z": {
+   "rva": "0x17480",
+   "evidence": "called in 0x35540"
+  },
+  "?HasControlExpired@session@@QAEIPAIABUgranny_control@@AAVcall_log_entry@@@Z": {
+   "rva": "0x34d40",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?SetSequenceEnabled@session@@QAEIIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x34210",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?GetRenderingStatesLeft@session@@QAEIPAIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x35ef0",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?GetBoneCount@session@@QAEIPAIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x36e80",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?GetBoneIndexFromName@session@@QAEIPAIPBDABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x36f00",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?SetSequencePosition@session@@QAEIABUgranny_sequence@@PBMAAVcall_log_entry@@@Z": {
+   "rva": "0x37f90",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?Find@?$splay_tree@IPAUsequence_entry@@@@QAEHABI@Z": {
+   "rva": "0x3bf20",
+   "evidence": "called with the sequence tree in 0x33fd0, 0x35dd0, 0x36640"
+  },
+  "?GetNewTexturesLeft@session@@QAEIPAIAAVcall_log_entry@@@Z": {
+   "rva": "0x355a0",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?GetIntersectionsLeft@session@@QAEIABUgranny_sequence@@PAIAAVcall_log_entry@@@Z": {
+   "rva": "0x37e30",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?GetNextIntersection@session@@QAEIABUgranny_sequence@@PAUintersection_info@@AAVcall_log_entry@@@Z": {
+   "rva": "0x37e70",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?UnlockIntersection@session@@QAEIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x37f20",
+   "evidence": "session class, seen from the export or caller"
+  },
+  "?GetCount@?$collection@Vtexture@@@@QBEHXZ": {
+   "rva": "0x19540",
+   "evidence": "called with the texture collection in 0x355a0"
+  },
+  "?OpenModel@session@@QAEIPAUgranny_model@@PBDAAVcall_log_entry@@@Z": {
+   "rva": "0x31f00",
+   "evidence": "called in 0x1fb0"
+  },
+  "?OpenAnimation@session@@QAEIPAUgranny_animation@@PBDAAVcall_log_entry@@@Z": {
+   "rva": "0x32310",
+   "evidence": "called in 0x23a0"
+  },
+  "?OpenSequence@session@@QAEIPAUgranny_sequence@@ABUgranny_model@@AAVcall_log_entry@@@Z": {
+   "rva": "0x326b0",
+   "evidence": "called in 0x2790"
+  },
+  "?CloseSequence@session@@QAEIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x32b10",
+   "evidence": "called in 0x2b80"
+  },
+  "?GetUserData@session@@QAEIPAIIAAVcall_log_entry@@@Z": {
+   "rva": "0x32c50",
+   "evidence": "called in 0xcbe0"
+  },
+  "?SetUserData@session@@QAEIIIAAVcall_log_entry@@@Z": {
+   "rva": "0x32c70",
+   "evidence": "called in 0xce40"
+  },
+  "?GetModelUserData@session@@QAEIPAIIUgranny_model@@AAVcall_log_entry@@@Z": {
+   "rva": "0x32c90",
+   "evidence": "called in 0xd030"
+  },
+  "?SetModelUserData@session@@QAEIIIUgranny_model@@AAVcall_log_entry@@@Z": {
+   "rva": "0x32d10",
+   "evidence": "called in 0xd290"
+  },
+  "?GetAnimationUserData@session@@QAEIPAIIUgranny_animation@@AAVcall_log_entry@@@Z": {
+   "rva": "0x32d90",
+   "evidence": "called in 0xd490"
+  },
+  "?SetAnimationUserData@session@@QAEIIIUgranny_animation@@AAVcall_log_entry@@@Z": {
+   "rva": "0x32e10",
+   "evidence": "called in 0xd6f0"
+  },
+  "?GetSequenceUserData@session@@QAEIPAIIUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x32e90",
+   "evidence": "called in 0xd8f0"
+  },
+  "?SetSequenceUserData@session@@QAEIIIUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x32f10",
+   "evidence": "called in 0xdb50"
+  },
+  "?GetControlUserData@session@@QAEIPAIIUgranny_control@@AAVcall_log_entry@@@Z": {
+   "rva": "0x32f90",
+   "evidence": "called in 0xdd50"
+  },
+  "?OpenPose@session@@QAEIIIPAUgranny_pose@@AAVcall_log_entry@@@Z": {
+   "rva": "0x33010",
+   "evidence": "called in 0x8780"
+  },
+  "?SetPoseRelative@session@@QAEIABUgranny_pose@@IAAVcall_log_entry@@@Z": {
+   "rva": "0x33280",
+   "evidence": "called in 0x8b10"
+  },
+  "?SetPoseBoneName@session@@QAEIABUgranny_pose@@IPBDAAVcall_log_entry@@@Z": {
+   "rva": "0x33300",
+   "evidence": "called in 0x8cb0"
+  },
+  "?GetPoseBoneIndexFromName@session@@QAEIABUgranny_pose@@PBDPAIAAVcall_log_entry@@@Z": {
+   "rva": "0x333d0",
+   "evidence": "called in 0x8ed0"
+  },
+  "?CopyPoseBoneFromSequence@session@@QAEIABUgranny_pose@@ABUgranny_sequence@@IAAVcall_log_entry@@@Z": {
+   "rva": "0x334a0",
+   "evidence": "called in 0x9140"
+  },
+  "?CopyPoseBonesFromSequence@session@@QAEIABUgranny_pose@@ABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x33570",
+   "evidence": "called in 0x9340"
+  },
+  "?SetPoseBonePosition@session@@QAEIABUgranny_pose@@IPBMIAAVcall_log_entry@@@Z": {
+   "rva": "0x33660",
+   "evidence": "called in 0x9520"
+  },
+  "?SetPoseBoneOrientationQ@session@@QAEIUgranny_pose@@IPBMIAAVcall_log_entry@@@Z": {
+   "rva": "0x33730",
+   "evidence": "called in 0x9780"
+  },
+  "?AddControlledPose@session@@QAEIUgranny_sequence@@Ugranny_pose@@NPAUgranny_control@@AAVcall_log_entry@@@Z": {
+   "rva": "0x33c00",
+   "evidence": "called in 0x9ea0"
+  },
+  "?GetPoseUserData@session@@QAEIPAIIUgranny_pose@@AAVcall_log_entry@@@Z": {
+   "rva": "0x33e60",
+   "evidence": "called in 0xe1d0"
+  },
+  "?GetSequenceEnabled@session@@QAEIPAIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x341a0",
+   "evidence": "called in 0xa8d0"
+  },
+  "?GetSequenceAccumulating@session@@QAEIPAIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x34280",
+   "evidence": "called in 0xac80"
+  },
+  "?SetSequenceAccumulating@session@@QAEIIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x342f0",
+   "evidence": "called in 0xae80"
+  },
+  "?AddAnimation@session@@QAEIABUgranny_sequence@@ABUgranny_animation@@AAVcall_log_entry@@@Z": {
+   "rva": "0x345c0",
+   "evidence": "called in 0x6800"
+  },
+  "?AddControlledAnimation@session@@QAEIPAUgranny_control@@ABUgranny_sequence@@ABUgranny_animation@@AAVcall_log_entry@@@Z": {
+   "rva": "0x34690",
+   "evidence": "called in 0x69e0"
+  },
+  "?RemoveControlledAnimation@session@@QAEIABUgranny_control@@AAVcall_log_entry@@@Z": {
+   "rva": "0x34ef0",
+   "evidence": "called in 0x75b0"
+  },
+  "?RemoveUncontrolledAnimations@session@@QAEIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x34ff0",
+   "evidence": "called in 0x7730"
+  },
+  "?GetAnimationParameter@session@@QAEIPANIABUgranny_control@@AAVcall_log_entry@@@Z": {
+   "rva": "0x35060",
+   "evidence": "called in 0x78b0"
+  },
+  "?SetAnimationParameter@session@@QAEINIABUgranny_control@@AAVcall_log_entry@@@Z": {
+   "rva": "0x35200",
+   "evidence": "called in 0x7ac0"
+  },
+  "?LockNextNewTexture@session@@QAEIPAUgranny_new_texture@@AAVcall_log_entry@@@Z": {
+   "rva": "0x355c0",
+   "evidence": "called in 0x3750"
+  },
+  "?UnlockNewTexture@session@@QAEIPBUgranny_new_texture@@IAAVcall_log_entry@@@Z": {
+   "rva": "0x35680",
+   "evidence": "called in 0x3940"
+  },
+  "?GetExpiredTexturesLeft@session@@QAEIPAIAAVcall_log_entry@@@Z": {
+   "rva": "0x356b0",
+   "evidence": "called in 0x3b30"
+  },
+  "?RenewAllTextures@session@@QAEIAAVcall_log_entry@@@Z": {
+   "rva": "0x35750",
+   "evidence": "called in 0x3f10"
+  },
+  "?GetPreference@session@@QAEIPAIIAAVcall_log_entry@@@Z": {
+   "rva": "0x38350",
+   "evidence": "called in 0xc3e0"
+  },
+  "?SetPreference@session@@QAEIIIAAVcall_log_entry@@@Z": {
+   "rva": "0x383f0",
+   "evidence": "called in 0xc640"
+  },
+  "?RegisterTextureHandler@session@@QAEIPAVtexture_handler@cas@@AAVcall_log_entry@@@Z": {
+   "rva": "0x38500",
+   "evidence": "called in 0xe630"
+  },
+  "?RegisterTextureConverter@session@@QAEIPAVtexture_converter@cas@@AAVcall_log_entry@@@Z": {
+   "rva": "0x38520",
+   "evidence": "called in 0xe810"
+  },
+  "??0session@@QAE@AAVcall_log_entry@@@Z": {
+   "rva": "0x38540",
+   "evidence": "called in 0x17c0"
+  },
+  "??1session@@QAE@XZ": {
+   "rva": "0x38c90",
+   "evidence": "called in 0x17c0"
+  },
+  "?Play@session@@AAEPAVanimation_affector@cas@@PAVskeleton@@PAUanimation_entry@@00@Z": {
+   "rva": "0x390b0",
+   "evidence": "called in 0x345c0"
+  },
+  "?StartNewTexture@session@@AAEIPAUgranny_new_texture@@ABV?$reference@Vtexture@@@@AAVcall_log_entry@@@Z": {
+   "rva": "0x391c0",
+   "evidence": "called in 0x355c0"
+  },
+  "?FinishNewTexture@session@@QAEIPBUgranny_new_texture@@ABIAAVcall_log_entry@@@Z": {
+   "rva": "0x394e0",
+   "evidence": "called in 0x35680"
+  },
+  "??1?$read_lock@Vtexture@@@@QAE@XZ": {
+   "rva": "0x19b50",
+   "evidence": "calls texture::Unload 0x29b90; called in 0x394e0 with the lock at 0x178"
+  },
+  "?SetStartTime@animation_affector@cas@@QAEXN@Z": {
+   "rva": "0x18070",
+   "evidence": "called in 0x390b0 with the new affector"
+  },
+  "?NotifyRemoved@controller@@QAEXPAX_N@Z": {
+   "rva": "0x172d0",
+   "evidence": "called in 0x34ff0 with the controller"
+  },
+  "?GetFirst@?$collection@Vtexture@@@@QBE?AV?$reference@Vtexture@@@@XZ": {
+   "rva": "0x189e0",
+   "evidence": "called in 0x355c0 with the textures"
+  },
+  "??1?$reference@Vrst_controller@cas@@@@QAE@XZ": {
+   "rva": "0x1a160",
+   "evidence": "called in 0x3b160"
+  },
+  "?CopyBone@session@@AAE_NPAVpose@@PAVskeleton@@I@Z": {
+   "rva": "0x3a070",
+   "evidence": "called in 0x334a0"
+  },
+  "?Combine@session@@AAEXABUtransform@@IAAUvector3@@@Z": {
+   "rva": "0x3a3d0",
+   "evidence": "called in 0x33660"
+  },
+  "?Combine@session@@AAEXABUtransform@@IAAUquaternion@@@Z": {
+   "rva": "0x3a670",
+   "evidence": "called in 0x33730"
+  },
+  "?Find@?$splay_tree@IPAUpose_entry@@@@QAEHABI@Z": {
+   "rva": "0x3bf20",
+   "evidence": "called in 0x33730 with the tree of the poses"
+  }
+ }
+}

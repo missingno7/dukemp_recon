@@ -56,6 +56,13 @@ public:
 	owned_pointer<read_stream> Open(char const *Name);
 	callback_file_system(void *&NewContext, open_callback NewOpen, close_callback NewClose, seek_callback NewSeek, read_callback NewRead);   // 0x18500
 	~callback_file_system();                                     // 0x18560
+	void SetCallbacks(open_callback NewOpen, close_callback NewClose, seek_callback NewSeek, read_callback NewRead)
+	{
+		OpenFile = NewOpen;
+		CloseFile = NewClose;
+		SeekFile = NewSeek;
+		ReadFile = NewRead;
+	}
 
 private:
 	void *&Context;                                              // 0x04

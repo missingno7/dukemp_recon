@@ -32,14 +32,15 @@ void rst_affector::Notify(void *Object_, int Kind)
 	}
 }
 
-// Not equal yet: the original copies the duration with fld/fstp, and loads the bone count before the names.
-// Tried: direct members, a local, a const reference getter, a non-const getter, no local pointer.
+// Not equal yet: the original copies the duration with fld/fstp (44 of 208 bytes differ).
+// Tried: direct members, locals, a const reference getter, a non-const getter, a setter, no local pointer.
 rst_affector::rst_affector(reference<rst_controller> const &Controller_, uint32 Field64, skeleton &From, skeleton &To, skeleton *Object_)
 	: Controller(Controller_), field_64(Field64), Object(Object_)
 {
 	lock<rst_controller> Lock(Controller);
 	rst_controller *Source = Lock.GetObject();
-	Binding.Build(From, To, *Object, Source->GetBoneCount(), Source->GetBoneNames());
+	uint32 Count = Source->GetBoneCount();
+	Binding.Build(From, To, *Object, Count, Source->GetBoneNames());
 	Duration = Source->GetDuration();
 }
 
