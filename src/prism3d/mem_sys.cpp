@@ -2,6 +2,7 @@
 #include "prism3d/prism3d.h"
 #include <malloc.h>
 #include <stdlib.h>
+#include <windows.h>
 
 unsigned int mem_sys_size(void *p);  // name inferred, like mem_sys_allocated
 

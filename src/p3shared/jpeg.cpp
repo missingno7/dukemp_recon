@@ -45,6 +45,7 @@
 #include "p3/p3_image.h"
 #include "p3/if_mm.h"
 #include "p3/p3_system.h"
+#include <windows.h>
 
 typedef unsigned char JSAMPLE;  // INT32 comes from basetsd.h
 

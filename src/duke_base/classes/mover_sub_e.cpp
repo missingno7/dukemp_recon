@@ -7,6 +7,7 @@
 #include "game/api.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+#include <windows.h>
 
 const char *classname_mover_sub = "mover_sub";
 

@@ -69,16 +69,17 @@ static float base_axes[9] = {
 	0.0f, 1.0f, 0.0f
 };
 
-static vptrlist_t *skmod_models[256];
-static char part_name[256];
-static granny_context_t granny;
-static float base_origin[3];  // no vec3_t: skmod.dll has no dynamic initialisation
-static void *pool_solid;
-static void *pool_translucent;
-static void *pool_semitranslucent;
-static vptrlist_t *skmod_anims;
-static bmem_manager *skmod_mm;
-static int open_level;
+// All with an initializer: the variables stand in .bss in this order.
+static vptrlist_t *skmod_models[256] = { 0 };
+static char part_name[256] = "";
+static granny_context_t granny = 0;
+static float base_origin[3] = { 0.0f, 0.0f, 0.0f };  // no vec3_t: skmod.dll has no dynamic initialisation
+static void *pool_solid = 0;
+static void *pool_translucent = 0;
+static void *pool_semitranslucent = 0;
+static vptrlist_t *skmod_anims = 0;
+static bmem_manager *skmod_mm = 0;
+static int open_level = 0;
 
 inline void skmod_error(int err)
 {

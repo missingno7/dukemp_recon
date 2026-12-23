@@ -11,6 +11,7 @@
 #include "game/game_state.h"
 #include "game/api.h"
 #include "game/gen/game_module_t.h"
+#include <ctype.h>
 
 ui_hdl_newgame_e::ui_hdl_newgame_e()
 {

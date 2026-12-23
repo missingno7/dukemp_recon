@@ -117,6 +117,7 @@ extern const int version_major, version_minor, version_build;	// 0x145b50, names
 
 int control_flags(ui_event_t *event);	// 0xe60b0
 void picture_taken(const hbmp_t *picture);	// 0xe5e40
+inline void precache_item(const char *name) { ci_dec_refs(mm_precache(name)); }
 
 void command_quit();
 void command_map();
@@ -1734,6 +1735,68 @@ void game_base_proc_t::cmd_overkill()
 	} else {
 		message("cannot kill any monsters now.");
 	}
+}
+
+void game_base_proc_t::precache(entity_proc_t *map)
+{
+	char script[1024] = {0};
+	vptrlist_t list;
+	int i;
+	list.init_mm(16, &game_module->mm);
+	for (i = 0; i < 256; i++) {
+		material_t *data = material_get_data(i);
+		game_material_t *material = data ? (game_material_t *)((char *)data - 4) : 0;
+		bool found = false;
+		for (vptrlist_t::node_t *node = list.get_first(); !found && node; node = node->next) {
+			if (node->ptr == material)
+				found = true;
+		}
+		if (!found) {
+			material->precache(map);
+			list.append(material);
+		}
+	}
+	list.remove_all();
+	def_pool_t *defs = game_module->sub_e6d10(0);
+	if (defs) {
+		for (i = 0; i < 10; i++) {
+			def_obj_t *def = defs->find("weap", i);
+			if (def)
+				v_strncpy(script, def->get_value("script", -1), sizeof(script));
+			if (game_module->state->stats.have_weapon[i]) {
+				entity_t *weapon = srv_spawn_script(map, script, "weapon-precache");
+				if (weapon) {
+					((class_130c50 *)weapon)->vf_128();
+					srv_kill(map, weapon);
+				}
+			}
+		}
+	}
+	actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(map, classname_actor_debris, 0);
+	debris->sub_655b0("brick");
+	debris->init();
+	debris->precache_type("brick", true);
+	srv_kill(map, debris);
+	precache_item("scripts/particles/damage_blood.sc");
+	precache_item("shaders/particles/blood_drop.shd");
+	snd_delete(snd_new("sounds/e01/other/bullet_thud.ogg", 1, (entity_proc_t *)-1));
+	precache_item("scripts/particles/damage_puss.sc");
+	precache_item("shaders/particles/puss_drop.shd");
+	precache_item("scripts/particles/damage_sparks.sc");
+	precache_item("shaders/particles/spark.shd");
+	snd_delete(snd_new("sounds/e01/other/bullet_tink.ogg", 1, (entity_proc_t *)-1));
+	precache_item("shaders/effects/arrow.shd");
+	precache_item("shaders/effects/arrow_ground.shd");
+	precache_item("ui/shd_global/frame_corner.shd");
+	precache_item("ui/shd_global/frame_fill.shd");
+	precache_item("ui/shd_global/frame_horz.shd");
+	precache_item("ui/shd_global/frame_vert.shd");
+	precache_item("fonts/help.shd");
+	precache_explosions(map);
+	precache_damage_effect(map, 7);
+	precache_damage_effect(map, 4);
+	precache_damage_effect(map, 8);
+	precache_damage_effect(map, 3);
 }
 
 void game_base_proc_t::show_view(bool always)

@@ -1,8 +1,11 @@
 #include "plugins/basedefs.h"
+#include "p3/if_message.h"
+#include "p3/if_mm.h"
+#include "p3/if_vfs.h"
 #include "pmd/pmd_model.h"
 #include "p3/p3_process.h"
-#include "p3/if_mm.h"
 #include "p3/if_process.h"
+#include <windows.h>
 
 void mem_if_init(void *handle);
 void vfs_if_init(void *handle);

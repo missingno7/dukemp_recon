@@ -11,6 +11,7 @@
 #include "game/map_resources.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+#include <windows.h>
 
 const char *classname_mover_adv = "mover_adv";
 

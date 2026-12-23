@@ -6,6 +6,7 @@
 #include "game/gen/game_module_t.h"
 #include "p3/if_rend.h"
 #include <stddef.h>
+#include <windows.h>
 
 const char *classname_actor_model = "actor_model";
 

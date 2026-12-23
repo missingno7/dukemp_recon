@@ -229,6 +229,47 @@ void actor_proj_plasma_e::draw(const vec3_t &a1)
 	}
 }
 
+void actor_proj_plasma_e::sub_4e110()
+{
+	float dt = (float)server->loc_tdelta;
+	heat_alpha -= 0.25f * dt;
+	float alpha = heat_alpha;
+	if (alpha < 0.0f) {
+		stage = 3;
+		alpha = 0.0f;
+	}
+	if (heat_visible) {
+		int c = (int)(alpha * 255.0f);
+		unsigned long color = PACK_COLOR(c, c, c, -1);
+		heat.color[0] = color;
+		heat.color[1] = color;
+		heat.color[3] = heat.color[2] = color;
+		heat.color[5] = heat.color[4] = color;
+		float growth = dt * 50.0f;
+		heat_size += growth;
+		if (heat_size > 25.0f)
+			heat_size = 25.0f;
+		float size = heat_size;
+		heat.pos[0][0] = -size;
+		heat.pos[0][1] = size;
+		heat.pos[0][2] = 0.0f;
+		heat.pos[1][0] = size;
+		heat.pos[1][1] = size;
+		heat.pos[1][2] = 0.0f;
+		heat.pos[2][0] = -size;
+		heat.pos[2][1] = -size;
+		heat.pos[2][2] = 0.0f;
+		heat.pos[3][1] = heat.pos[3][0] = size;
+		heat.pos[3][2] = 0.0f;
+		heat.pos[4][0] = size;
+		heat.pos[4][1] = -size;
+		heat.pos[4][2] = 0.0f;
+		heat.pos[5][0] = -size;
+		heat.pos[5][1] = -size;
+		heat.pos[5][2] = 0.0f;
+	}
+}
+
 void actor_proj_plasma_e::touch(colldesc_t *c)
 {
 	if (stage > 0)

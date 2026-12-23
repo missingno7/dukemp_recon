@@ -6,6 +6,7 @@
 #include "plugins/skmod.h"
 #include "p3/if_message.h"
 #include "p3/p3_image.h"
+#include <windows.h>
 
 static vprocess_t *skmod_guard = 0;
 

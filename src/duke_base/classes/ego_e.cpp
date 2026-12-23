@@ -7,6 +7,7 @@
 #include <stddef.h>
 #pragma hdrstop
 #include "game/gen/ego_e.h"
+#include <windows.h>
 
 const char *classname_ego = "ego";
 

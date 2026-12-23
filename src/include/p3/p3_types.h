@@ -1,6 +1,8 @@
 #ifndef P3_TYPES_H
 #define P3_TYPES_H
-#include <windows.h>
+// No <windows.h> here: the place of vec3_sub (0x10c480 in duke_base) and vec3_normalize (0x34b0 in skmod) shows that it did not stand before p3_math.h.
+#include <string.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <sys/stat.h>

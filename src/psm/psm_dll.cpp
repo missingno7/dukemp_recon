@@ -9,6 +9,8 @@
 #include "p3/if_ci.h"
 #include "p3/p3_math.h"
 #include "p3/p3_image.h"
+#include "p3/if_vfs.h"
+#include "p3/if_rend.h"
 
 class psm_proc_t : public dlguard_proc_t {  // size 0xd0
 public:

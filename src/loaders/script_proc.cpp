@@ -5,11 +5,12 @@
 #include "p3/p3_render.h"
 #include "plugins/loaders.h"
 
-static char *out_ptr;
-static int var_count;
-static float var_values[200];
-static char var_names[200][33];
-static int out_total;
+// All with an initializer: the variables stand in .bss in this order.
+static char *out_ptr = 0;
+static int var_count = 0;
+static float var_values[200] = { 0.0f };
+static char var_names[200][33] = { 0 };
+static int out_total = 0;
 
 static bool preprocess(char *src, int size, char *out, int *out_size, int max_size)
 {
