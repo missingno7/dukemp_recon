@@ -154,6 +154,13 @@ Names ours unless RTTI; from strict functions unless marked.
 - Open with one likely cause, the budget for inline functions in the shared containers: 0x17020, 0x172f0, 0x15600, 0x15af0, 0x16520 and 0x15d20 (both can be equal, but then 0x14150 is not), 0x26020, 0x2da40, 0x31640,
   seven of the unit 0x18640, and 0x26fc0, 0x274f0, 0x278d0, 0x27df0 through `vector_types.h`.
 
+## Facts from G8 (session)
+
+- Session methods often take the output first: `GetBoneCount(count, sequence, Call)`, `GetBoneIndexFromName(index, name, sequence, Call)`, `GetRenderingStatesLeft(count, lock, Call)`, `HasControlExpired(flag, control, Call)`,
+  `SetSequenceEnabled(enabled, sequence, Call)`. PROVEN by strict functions, as is `list<intersection_record>` (0x54 bytes each) at 0x110 of the session.
+- Two lookups in one function use two variables `entry`. A `vector3` made from the `real32 const *` of an export is a named local.
+- Open: `splay_tree::Find` seems to measure about 250-270 inline units and `splay_node::Splay` about 250-450 (trial with dead statements, not kept: nine lookup functions became equal). The source with these sizes is not known.
+
 ## Avoid
 - Names from later Granny versions (2.x) or from memory of the SDK. Only what this file or `skmod` proves counts as original.
 - `-Ob2` habits of the game's code: a helper that is called in the original is not `inline` here.
