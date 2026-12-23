@@ -207,6 +207,27 @@ void actor_teleffect_e::draw(const vec3_t &a1)
 	}
 }
 
+// Largest horizontal extent of the bounds. The expression is written out at both uses in the original (a macro or typed twice); name ours.
+#define BOUNDS_RADIUS() __max((float)fabs(mins[2]), (float)__max(fabs(maxs[2]), (float)__max(fabs(mins[0]), (float)fabs(maxs[0]))))
+
+void actor_teleffect_e::sub_74bb0()
+{
+	double d = server->loc_time - start_time;
+	float t = (float)((d - ring_start) / ring_time);
+	if (reverse)
+		t = 1.0f - t;
+	float step = t * 30.0f;
+	float height = t * ring_height;
+	for (int i = 0; i < 12; i++) {
+		float radius = BOUNDS_RADIUS();
+		ring.vertices[i].set(0.0f, height + mins[1], radius);
+		float angle = i * step;
+		ring.vertices[i].rotate(vec3_t(0.0f, angle, 0.0f));
+		ring.vertices[i + 12].set(0.0f, mins[1], radius);
+		ring.vertices[i + 12].rotate(vec3_t(0.0f, angle, 0.0f));
+	}
+}
+
 void actor_teleffect_e::sub_74d90()
 {
 	if (ring_shader)
@@ -235,6 +256,33 @@ void actor_teleffect_e::sub_74f50()
 		vec3_t pos(0.0f, 0.0f, 0.0f);
 		rend_sprite(sprite_shader, pos, 255.0f, rising_count, rising, 0.05f, 0.05f, 0, -1.0f);
 		rend_sprite(sprite_shader, pos, 255.0f, falling_count, falling, 0.05f, 0.05f, 0, -1.0f);
+	}
+}
+
+void actor_teleffect_e::sub_74ff0()
+{
+	int i;
+	if (!ring.vertices) {
+		ring.vertex_count = 24;
+		ring.vertices = (vec3_t *)mem_sys_alloc(ring.vertex_count * sizeof(vec3_t));
+		ring.index_count = 66;
+		ring.colors = (unsigned long *)mem_sys_alloc(ring.vertex_count * sizeof(unsigned long));
+		ring.coords = (vec2_t *)mem_sys_alloc(ring.vertex_count * sizeof(vec2_t));
+		ring.indices = (unsigned short *)mem_sys_alloc(ring.index_count * sizeof(unsigned short));
+		ring.normals = (vec3_t *)mem_sys_alloc(ring.vertex_count * sizeof(vec3_t));
+	}
+	for (i = 0; i < ring.vertex_count; i++) {
+		ring.vertices[i].set(0.0f, mins[1], BOUNDS_RADIUS());
+		ring.coords[i].set(i % 2 ? 0.0f : 1.0f, i < 12 ? 0.0f : 1.0f);
+		ring.colors[i] = 0xffffffff;
+	}
+	for (i = 0; i < 11; i++) {
+		ring.indices[i * 6] = i;
+		ring.indices[i * 6 + 1] = i + 1;
+		ring.indices[i * 6 + 2] = i + 13;
+		ring.indices[i * 6 + 3] = i + 13;
+		ring.indices[i * 6 + 4] = i + 12;
+		ring.indices[i * 6 + 5] = i;
 	}
 }
 

@@ -123,6 +123,32 @@ void breakable_adv_e::damage(object_e *a1, float a2)
 	}
 }
 
+void breakable_adv_e::vf_111()
+{
+	breakable_e::vf_111();
+	tmatcher_t matcher;
+	matcher.reset_rules(false);
+	matcher.accept_ptr(this);
+	decal_remove_from(matcher, server);
+	if (debris == true) {
+		debris = false;
+		spawn_debris();
+		if (info.sound.get_length() > 0 && game_module->sub_e6cf0(0) && game_module->sub_e6cf0(0)->sounds->expired(info.sound.get_text(), (float)get_time())) {
+			if (sound)
+				snd_delete(sound);
+			sound = snd_new(info.sound.get_text(), 1, server);
+			if (sound) {
+				snd_position(sound, get_world_pos());
+				snd_distances(sound, 800.0f, 5000.0f);
+				snd_play(sound);
+				game_module->sub_e6cf0(0)->sounds->add(info.sound.get_text(), (float)get_time());
+			}
+		}
+	}
+	if (boss_damage && wm_get_object(0) && wm_get_object(0)->server == server)
+		game_module->sub_e7f10(0, 0, 0);
+}
+
 // The sound is started once without volume, so that it is loaded when the object breaks.
 void breakable_adv_e::c_handler()
 {
@@ -144,5 +170,38 @@ void breakable_adv_e::c_handler()
 	if (boss_damage && wm_get_object(0) && wm_get_object(0)->server == server && field_b0c > 0.0f && health > field_b0c) {
 		game_module->sub_e7f10(health, 0, 0);
 		game_module->sub_e7f30((int)field_b0c);
+	}
+}
+
+void breakable_adv_e::spawn_debris()
+{
+	if (!info.valid)
+		return;
+	vec3_t origin = get_world_pos();
+	float x = origin[0] + info.center[0];
+	float y = origin[1] + info.center[1];
+	float z = origin[2] + info.center[2];
+	if (info.material->breakable_debris.get_length() > 0) {
+		actor_debris_e *actor = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+		if (actor) {
+			if (info.material && strcmp("actor_debris", actor->get_classname()) == 0) {
+				actor->sub_655b0(info.material->breakable_debris.get_text());
+				actor->amount_min = info.count;
+				actor->amount_max = info.count;
+				actor->field_c0c = info.life_min;
+				actor->field_c10 = info.life_min;
+				actor->force_multiplier = info.material->breakable_force * 3.0f;
+				actor->field_c28 = info.size;
+				actor->sub_65780("color_r", info.material->color_r);
+				actor->sub_65780("color_g", info.material->color_g);
+				actor->sub_65780("color_b", info.material->color_b);
+				actor->field_c74.set(0.0f, 0.0f, 0.0f);
+				actor->field_c25 = true;
+				actor->field_c1c = true;
+				actor->flare_degree = 180.0f;
+				actor->mass.r_position.set(x, y, z);
+			}
+			actor->init();
+		}
 	}
 }

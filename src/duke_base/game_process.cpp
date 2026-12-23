@@ -1214,6 +1214,64 @@ void game_base_proc_t::sub_e35c0()
 	paused = false;
 }
 
+void game_base_proc_t::next_demo(bool a1, bool a2)
+{
+	cvar_t *demo = cvar_get("g_demo");
+	char command[256] = {0};
+	char path[256] = {0};
+	int tries = 0;
+	bool no_screen = false;
+	if (map_name.get_length() > 0) {
+		error("cannot play demo while requesting map '%s'", map_name);	// the string object itself goes through the "..."; get_text() gives another copy in the registers
+		return;
+	}
+	if (demo) {
+		int n = atoi(demo->value);
+		if (n > -1) {
+			if (a1) {
+				void *f;
+				n++;
+				do {
+					if (tries > 1)
+						break;
+					sprintf(path, "demo/%s.dem", "demo%03d");
+					sprintf(command, path, n);
+					f = vfs_open(command, 0, 0666);
+					if (f) {
+						int version;
+						vfs_read(f, &version, sizeof(int));
+						vfs_read(f, &version, sizeof(int));
+						vfs_read(f, &version, sizeof(int));
+						vfs_read(f, &version, sizeof(int));
+						vfs_close(f);
+						if (version == state_version) {
+							sprintf(command, "%d", n);
+							demo->set(command);
+							sprintf(path, "play %s", "demo%03d");
+							sprintf(command, path, n);
+						} else {
+							f = 0;
+							command[0] = 0;
+						}
+					} else {
+						n = 0;
+						command[0] = 0;
+					}
+					tries++;
+				} while (!f);
+			} else {
+				strcpy(command, unk_570.get_text());
+				no_screen = true;
+			}
+			if (command[0]) {
+				sprintf(path, "%s %d %d", command, no_screen, a2);
+				cmd_execute(path);
+				unk_570.set(command);
+			}
+		}
+	}
+}
+
 server_t *game_base_proc_t::world_alloc(const char *name)
 {
 	entity_proc_t *map = 0;
@@ -2315,3 +2373,7 @@ void game_base_proc_t::vf_7()
 		}
 	}
 }
+
+
+
+

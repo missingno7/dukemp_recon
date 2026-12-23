@@ -6,6 +6,7 @@
 #include "p3/p3_defs.h"
 #include "game/gen/boss_porkchopper_child_e.h"
 #include "p3/p3_system.h"
+#include "game/point_dist.h"
 #include "game/api.h"
 #include "game/game_process.h"
 #include "game/game_types.h"
@@ -219,6 +220,33 @@ void player_state_13_t::camera(actor_player_e *p, camera_shot_t *shot)
 	shot->rotation += p->field_bd8->mass.r_position;
 	shot->position.rotate(p->field_bd8->mass.c_rotation);
 	shot->position += p->field_bd8->mass.r_position;
+}
+
+void player_state_13_t::sub_81610(actor_player_e *p)
+{
+	vec3_t pos, hit, rotation;
+	if (old_points[0].length_squared() > 0.0001 && old_nearest[0] != -1) {
+		vec3_t a = points[old_nearest[0]] - old_points[old_nearest[0]];
+		vec3_t b = points[old_nearest[1]] - old_points[old_nearest[1]];
+		pos = (a + b) * 0.5f + p->mass.r_position;
+	} else {
+		pos = p->mass.r_position;
+	}
+	project_point_on_line(points[nearest[0]], points[nearest[1]], pos, &hit);
+	hit[1] = V_MAX(hit[1], V_MIN(points[nearest[0]][1], points[nearest[1]][1]));
+	hit[1] = V_MIN(hit[1], V_MAX(points[nearest[0]][1], points[nearest[1]][1]));
+	float distance = point_dist(points[nearest[0]], hit);
+	float length = point_dist(points[nearest[0]], points[nearest[1]]);
+	rotation.lerp(dir1, dir2, distance / length);
+	rotation.rotate(vec3_t(90.0f, 0.0f, 0.0f));
+	cartes_2_ypr(&rotation, rotation);
+	if (p->mass.c_rotation[1] > 0.0f)
+		p->mass.c_rotation[0] = rotation[0];
+	else
+		p->mass.c_rotation[0] = -rotation[0];
+	hit[0] = hit[0] + p->mass.dimensions[2] + 14.0f;
+	p->set_delta(hit - p->mass.r_position);
+	p->set_transforms_dirty();
 }
 
 // Puts the player onto the rope between the two nearest bones.

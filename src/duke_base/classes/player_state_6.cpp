@@ -210,3 +210,13 @@ void player_state_6_t::get_fire_dir(actor_player_e *p, vec3_t *dir)
 		player_state_t::get_fire_dir(p, dir);
 	}
 }
+
+void player_state_6_t::get_fire_origin(actor_player_e *p, vec3_t *pos)
+{
+	if (p->field_bcc && p->field_bcc->type) {
+		pos->set(0.0f, (p->mass.dimensions[1] * 0.5f), -p->mass.dimensions[2]);
+		p->mass.axial.matrix.mult_point(pos);
+		return;
+	}
+	player_state_t::get_fire_origin(p, pos);
+}

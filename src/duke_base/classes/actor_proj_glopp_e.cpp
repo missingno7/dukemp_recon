@@ -73,6 +73,46 @@ actor_proj_glopp_e::~actor_proj_glopp_e()
 		delete[] globs;
 }
 
+void actor_proj_glopp_e::destroy()
+{
+	class_12da78::destroy();
+	sounds.release();
+	if (halo_shader)
+		ci_dec_refs(halo_shader);
+	halo_shader = 0;
+	if (shadow_shader)
+		ci_dec_refs(shadow_shader);
+	shadow_shader = 0;
+	for (int i = 0; i < 6; i++) {
+		psys_mesh_t *mesh = &meshes[i];
+		if (mesh->used) {
+			if (mesh->item)
+				skmod_free(mesh->item);
+			if (mesh->parts) {
+				psys_mesh_part_t *part = mesh->parts;
+				while (part) {
+					if (part->data)
+						mem_sys_free(part->data);
+					psys_mesh_part_t *p = part;
+					part = part->next;
+					mem_sys_free(p);
+				}
+			}
+		}
+	}
+	if (light) {
+		light->glopp = 0;
+		light->activate.send(sid, uid, 0);
+		srv_kill(server, light);
+	}
+	light = 0;
+	particles.release();
+	if (type == 1) {
+		if (game_module->sub_e6cf0(server))
+			game_module->sub_e6cf0(server)->set_target(this, false);
+	}
+}
+
 void actor_proj_glopp_e::alloc_globs(int count)
 {
 	if (max_globs <= 0) {
@@ -589,6 +629,48 @@ void actor_proj_glopp_e::draw_globs()
 		if (glob->scale[1] * 3.0f > glob->scale[0])
 			draw_halo(glob);
 		glob = glob->next;
+	}
+}
+
+static inline void fill_colors(unsigned long *colors, unsigned long color, int count)
+{
+	for (int i = 0; i < count; i++)
+		colors[i] = color;
+}
+
+// Draws the parts of the mesh of a glob. The same helper as in particle_system.cpp, with a color per vertex; the original has no copy of its own.
+static inline void draw_mesh_parts(psys_mesh_part_t *part, model_inst_t *inst, actor_proj_glopp_e *actor, glopp_glob_t *glob)
+{
+	vec3_t *xyz;
+	vec3_t *normals;
+	vec2_t *uv;
+	unsigned short *indices;
+	unsigned long *colors;
+	while (part) {
+		if (part->shader && part->data && part->vertex_count <= 200) {
+			unsigned long color = glob->color;
+			unsigned long *base = glob->colors;
+			fill_colors(base, color, part->vertex_count);
+			vec3_t *data = part->data;
+			xyz = data;
+			normals = data + part->vertex_count;
+			indices = (unsigned short *)(normals + part->vertex_count);
+			uv = inst->texcoords[part->index];
+			colors = base;
+			rend_cache_render(0x8047, 1, 0, 0.0f, G_TRIANGLE_LIST, part->shader, part->vertex_count, part->index_count, &xyz, &colors, &uv, &normals, 0, indices, (vec3_t *)&actor->get_world_pos(), actor->mass.bsphere.radius, 0);
+		}
+		part = part->next;
+	}
+}
+
+void actor_proj_glopp_e::draw_glob_mesh(glopp_glob_t *glob)
+{
+	if (glob->mesh) {
+		psys_mesh_part_t *part = glob->mesh->parts;
+		model_inst_t *inst = (model_inst_t *)((c_item_t *)glob->model)->get_mem_fix();
+		draw_mesh_parts(part, inst, this, glob);
+		if (glob->model && inst)
+			((c_item_t *)glob->model)->unfix(1);
 	}
 }
 

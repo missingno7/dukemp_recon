@@ -67,6 +67,47 @@ void ui_group_e::remove(ui_view_e *view)
 	remove_child(view);
 }
 
+bool ui_group_e::move(ui_view_e *view, bool back)
+{
+	entity_base_t *other, *before, *after;
+	if (!back) {
+		other = view->next_in_context;
+		if (other) {
+			before = view->prev_in_context;
+			after = other->next_in_context;
+			other->prev_in_context = before;
+			other->next_in_context = view;
+			if (before)
+				before->next_in_context = other;
+			else
+				child_list = other;
+			view->prev_in_context = other;
+			view->next_in_context = after;
+			if (after)
+				after->prev_in_context = view;
+		} else
+			return false;
+	} else {
+		before = view->prev_in_context;
+		if (before) {
+			other = before->prev_in_context;
+			before->next_in_context = view->next_in_context;
+			before->prev_in_context = view;
+			after = before->next_in_context;
+			if (other)
+				other->next_in_context = view;
+			else
+				child_list = view;
+			view->next_in_context = before;
+			view->prev_in_context = other;
+			if (after)
+				after->prev_in_context = before;
+		} else
+			return false;
+	}
+	return true;
+}
+
 void ui_group_e::vf_70()
 {
 	ui_view_e::vf_70();

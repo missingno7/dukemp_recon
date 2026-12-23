@@ -38,6 +38,53 @@ ramp_light_e::~ramp_light_e()
 {
 }
 
+void ramp_light_e::handler()
+{
+	light_e::handler();
+	float &timer = field_b04;
+	float time = timer + (float)server->loc_tdelta;
+	int state = field_b08;
+	timer = time;
+	float level;
+	switch (state) {
+	case 0:
+		mass.scale = (int)(on_value * 65535.0);
+		change++;
+		if (field_b04 > on_delay) {
+			field_b08 = 3;
+			field_b04 -= on_delay;
+		}
+		break;
+	case 1:
+		mass.scale = (int)(off_value * 65535.0);
+		change++;
+		if (field_b04 > off_delay && activate.value) {
+			field_b08 = 2;
+			field_b04 -= off_delay;
+		}
+		break;
+	case 2:
+		level = __min(1.0f, (on_value - off_value) * (time / rise_time));
+		mass.scale = (int)((level + off_value) * 65535.0f);
+		change++;
+		if (field_b04 > rise_time) {
+			field_b08 = 0;
+			field_b04 -= rise_time;
+		}
+		break;
+	case 3:
+		level = __min(1.0f, (on_value - off_value) * (time / fall_time));
+		mass.scale = (int)((on_value - level) * 65535.0f);
+		change++;
+		if (field_b04 > fall_time) {
+			field_b08 = 1;
+			field_b04 -= fall_time;
+		}
+		break;
+	}
+	flare_power = mass.scale * (1.0f / 65535.0f);
+}
+
 evalue_def_t *ramp_light_e::get_evalue_root()
 {
 	return &evd_start_on;
@@ -80,3 +127,6 @@ void ramp_light_e::system()
 {
 	entity_t::system();
 }
+
+
+

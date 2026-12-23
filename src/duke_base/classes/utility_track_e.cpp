@@ -4,6 +4,7 @@
 #include "game/gen/game_module_t.h"
 #include "p3/p3_asm.h"
 #include "p3/if_rend.h"
+#include "game/point_dist.h"
 #include <stddef.h>
 #include <string.h>
 #include <math.h>
@@ -226,6 +227,39 @@ void utility_track_e::sub_b8240(object_e *object, int from, int to, int step, in
 		if (direction)
 			ypr_2_cartes(direction, object->mass.c_rotation);
 	}
+}
+
+// Point of the curve with the control points p0, p1, p2, p3 at t. The name is ours.
+static inline void curve_point(const vec3_t &p0, const vec3_t &p1, const vec3_t &p2, const vec3_t &p3, float t, vec3_t *out)
+{
+	float t2 = t * t;
+	float t3 = t2 * t;
+	float s = 1.0f - t;
+	float s2 = s * s;
+	float a = s2 * s;
+	float b = s2 * t * 3.0f;
+	float c = s * t2 * 3.0f;
+	out->set(a * p0[0] + b * p1[0] + c * p2[0] + t3 * p3[0],
+		a * p0[1] + b * p1[1] + c * p2[1] + t3 * p3[1],
+		a * p0[2] + b * p1[2] + c * p2[2] + t3 * p3[2]);
+}
+
+float utility_track_e::vf_94(int from, int to)
+{
+	double length = 0.0;
+	vec3_t offset;
+	offset = route_dir[to] - route_point[to];
+	vec3_t to_control = route_point[to] - offset;
+	curve_points[from][0] = route_point[from];
+	for (int i = 1; i < 128; i++) {
+		curve_point(route_point[from], route_dir[from], to_control, route_point[to], i * route_step, &curve_points[from][i]);
+		curve_lengths[from][i - 1] = point_dist(curve_points[from][i], curve_points[from][i - 1]);
+		length += curve_lengths[from][i - 1];
+	}
+	curve_points[from][128] = route_point[to];
+	curve_lengths[from][127] = curve_points[from][128].dist(curve_points[from][127]);
+	double total = length + curve_lengths[from][127];
+	return (float)total;
 }
 
 float utility_track_e::vf_95(int from, int to)

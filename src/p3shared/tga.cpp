@@ -186,6 +186,59 @@ unsigned int tga_y_size(void *data)
 	return TGA_WORD(h->height);
 }
 
+// An inline function, not a pair of assignments: only so width and height are read and stored in the original order. Name ours.
+inline void put_word(unsigned char *p, int value)
+{
+	p[0] = value;
+	p[1] = HIBYTE(value);
+}
+
+int tga_compress(void *dest, void *image, int width, int height, hbmp_type type)
+{
+	tga_header_t *h = (tga_header_t *)dest;
+	unsigned char *s = (unsigned char *)image;
+	int x, y;
+
+	memset(dest, 0, sizeof(tga_header_t));
+	h->type = 2;
+	put_word(h->width, width);
+	put_word(h->height, height);
+	unsigned char *d = (unsigned char *)dest + sizeof(tga_header_t);
+
+	switch (type) {
+	case RGB:
+		h->bits = 24;
+		for (y = 0; y < height; y++) {
+			for (x = 0; x < width; x++) {
+				int i = y * width + x;
+				int di = i * 3;
+				int si = i * 4;
+				d[di] = s[si + 2];
+				d[di + 1] = s[si + 1];
+				d[di + 2] = s[si];
+			}
+		}
+		break;
+	case RGBA:
+		h->bits = 32;
+		for (y = 0; y < height; y++) {
+			for (x = 0; x < width; x++) {
+				int si = (y * width + x) * 4;
+				int di = (y * width + x) * 4;
+				d[di] = s[si + 2];
+				d[di + 1] = s[si + 1];
+				d[di + 2] = s[si];
+				d[di + 3] = s[si + 3];
+			}
+		}
+		break;
+	default:
+		return 0;
+	}
+	hbmp_flip(type, width, height, d);
+	return 0;
+}
+
 // Exchanges red and blue in the image of the caller.
 inline void swap(unsigned char &a, unsigned char &b)
 {
@@ -199,10 +252,8 @@ int tga_write(void *file, void *image, int width, int height, hbmp_type type)
 	tga_header_t h;
 	memset(&h, 0, sizeof(h));
 	h.type = 2;
-	h.width[0] = width;
-	h.width[1] = HIBYTE(width);
-	h.height[0] = height;
-	h.height[1] = HIBYTE(height);
+	put_word(h.width, width);
+	put_word(h.height, height);
 	switch (type) {
 	case RGB:
 		h.bits = 24;

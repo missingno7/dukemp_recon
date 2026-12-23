@@ -24,6 +24,36 @@ evalue_def_t ui_view_e::evd_id = { &ui_view_e::evd_tooltip, "id", 0, &def_id, ET
 evalue_def_t ui_view_e::evd_dynamic_csystem = { &ui_view_e::evd_id, "dynamic_csystem", 0, &def_dynamic_csystem, ET_BOOL, 0x0, 1, -1, offsetof(ui_view_e, dynamic_csystem), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t ui_view_e::evd_tab = { &ui_view_e::evd_dynamic_csystem, "tab", 0, &def_tab, ET_INT, 0x0, sizeof(int), -1, 0x114, 0x19c, -1, 0, ME_INT, 0 };
 
+ui_view_e::ui_view_e()
+{
+	coords = def_coords;
+	csystem = def_csystem;
+	area = def_area;
+	csystem_flags = 0;
+	coords_flags = 0;
+	area_flags = 0;
+	tab_flags = 0;
+	tooltip[0] = 0;
+	dynamic_csystem = def_dynamic_csystem;
+	area_set = true;
+	enabled = true;
+	visible = true;
+	mouse_inside = false;
+	mouse_entered = false;
+	mouse_left = false;
+	id = def_id;
+	tab = def_tab;
+	mouse_x = 0;
+	mouse_y = 0;
+	mouse_buttons = 0;
+	selected = false;
+	append = false;
+	window = 0;
+	type_user = 1;
+	select_mode = 1;
+	screen_area.set(-1.0f, 1.0f, -1.0f, 1.0f);
+}
+
 evalue_def_t *ui_view_e::get_evalue_root()
 {
 	return &evd_tab;

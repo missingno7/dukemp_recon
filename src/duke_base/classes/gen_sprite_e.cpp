@@ -2,6 +2,7 @@
 #include "game/gen/gen_sprite_e.h"
 #include "p3/if_ci.h"
 #include "game/gen/game_module_t.h"
+#include "p3/if_rend.h"
 #include <stddef.h>
 
 static const int def_x_size = 128;
@@ -79,6 +80,68 @@ void gen_sprite_e::init()
 	}
 }
 
+void gen_sprite_e::draw(const vec3_t &)
+{
+	vec3_t side, height;
+	update_transforms();
+
+	if (sprite_type < 3) {
+		vec3_t axis;
+		for (int i = 0; i < 4; i++)
+			corners[i] = mass.r_position;
+		corners[2][sprite_type] += y_size;
+		corners[3][sprite_type] += y_size;
+
+		vec3_t camera;
+		rend_get_camera(&camera);
+		vec3_t dir;
+		dir = camera - mass.r_position;
+		switch (sprite_type) {
+		case 2:
+			axis.set(0.0f, 0.0f, 1.0f);
+			break;
+		case 1:
+			axis.set(0.0f, 1.0f, 0.0f);
+			break;
+		case 0:
+			axis.set(1.0f, 0.0f, 0.0f);
+			break;
+		}
+		side.cross_product(dir, axis);
+		side.normalize_fast();
+		side *= x_size * 0.5f;
+		corners[1] += side;
+		corners[2] += side;
+		corners[0] -= side;
+		corners[3] -= side;
+	}
+	if (sprite_type == 3) {
+		const matrix_t *matrix = rend_camera_matrix();
+		for (int i = 0; i < 4; i++) {
+			corners[i] = mass.r_position;
+			mult_point_matrixf(&corners[i], &corners[i], matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		}
+		side.set(x_size * 0.5f, 0.0f, 0.0f);
+		height.set(0.0f, y_size * 0.5f, 0.0f);
+		corners[2] -= side;
+		corners[2] += height;
+		corners[3] += side;
+		corners[3] += height;
+		corners[0] += side;
+		corners[0] -= height;
+		(corners[1] -= side) -= height;
+	}
+
+	vec3_t *points = corners;
+	unsigned long *point_colors = colors;
+	vec2_t *point_uvs = uvs;
+	rend_cache_render(0x45, 1, sprite_type == 3, 0.0f, G_TRIANGLE_FAN, field_a68, 4, 0, &points, &point_colors, &point_uvs, 0, 0, 0, &mass.r_position, radius, 0);
+	if (sprite_type == 4) {
+		points = corners2;
+		rend_cache_render(0x45, 1, 0, 0.0f, G_TRIANGLE_FAN, field_a68, 4, 0, &points, &point_colors, &point_uvs, 0, 0, 0, &mass.r_position, radius, 0);
+	}
+}
+
 evalue_def_t *gen_sprite_e::get_evalue_root()
 {
 	return &evd_sprite_type;
@@ -88,3 +151,6 @@ const char *gen_sprite_e::get_classname()
 {
 	return "gen_sprite";
 }
+
+
+

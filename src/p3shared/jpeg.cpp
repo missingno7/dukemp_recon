@@ -422,7 +422,7 @@ bool read_jpeg_header(const unsigned char *data, int size) {
 	return false;
 }
 
-bool decode_scan(const unsigned char *data);  // 0x12fa0, not here yet
+bool decode_scan(const unsigned char *data);
 bool transform_blocks();
 bool convert_colors(unsigned char *out);
 
@@ -505,6 +505,102 @@ unsigned short peek_bits(const unsigned char *data, int offset, int bit, int cou
 	value += data[offset + k + 3];
 	value <<= bit;
 	return value >> (32 - count);
+}
+
+// The next code of a table (bits to skip in the high byte), and a value of count bits with its sign restored. Inline functions: written
+// out in decode_scan the registers of offset and data change. Names ours.
+inline int read_value(const unsigned char *data, int *offset, int *bit, int count) {
+	int value = peek_bits(data, *offset, *bit, count);
+	skip_bits(data, offset, bit, count);
+	if (value < 1 << (count - 1))
+		value += 1 - (1 << count);
+	return value;
+}
+
+inline int read_code(const unsigned char *data, int *offset, int *bit, const unsigned short *table) {
+	int entry = table[peek_bits(data, *offset, *bit, 16)];
+	skip_bits(data, offset, bit, entry >> 8);
+	return entry;
+}
+
+bool decode_scan(const unsigned char *data) {
+	jpeg_block_t blocks[10];
+	int offset = 0;
+	int bit = 0;
+	int block_count = 0;
+	int i, j, k;
+
+	mcus_per_row = (int)ceil(frame.width / (frame.h_max * 8));
+	int mcu_rows = (int)ceil(frame.height / (frame.v_max * 8));
+	mcu_count = mcus_per_row * mcu_rows;
+
+	for (i = 0; i < scan.components; i++) {
+		jpeg_comp_t *c = &comp[i];
+		c->dc = build_table(frame.dc[scan.dc[i]].bits, frame.dc[scan.dc[i]].values);
+		c->ac = build_table(frame.ac[scan.ac[i]].bits, frame.ac[scan.ac[i]].values);
+		c->quant = frame.quant[frame.comp[i].quant];
+		c->h = frame.comp[i].h;
+		c->v = frame.comp[i].v;
+		for (j = 0; j < frame.comp[i].h * frame.comp[i].v; j++) {
+			blocks[block_count].comp = i;
+			blocks[block_count].y = j / c->h;
+			blocks[block_count].x = j % c->h;
+			block_count++;
+		}
+		c->coef = (int *)mem_sys_alloc(c->h * c->v * mcu_count * DCTSIZE2 * sizeof(int));
+		memset(c->coef, 0, c->h * c->v * mcu_count * DCTSIZE2 * sizeof(int));
+		c->pred = 0;
+	}
+
+	int restart = frame.restart;
+	for (i = 0; i < mcu_count; i++) {
+		int row = i / mcus_per_row;
+		int column = i % mcus_per_row;
+		if (restart == 0) {
+			if (bit > 0) {
+				offset++;
+				bit = 0;
+			}
+			if (data[offset] == 0xff && data[offset + 1] >= 0xd0 && data[offset + 1] <= 0xd7) {
+				offset += 2;
+				for (j = 0; j < frame.components; j++)
+					comp[j].pred = 0;
+			}
+			restart = frame.restart;
+		}
+		for (j = 0; j < block_count; j++) {
+			jpeg_comp_t *c = &comp[blocks[j].comp];
+			unsigned short *ac = c->ac;
+			int *coef = c->coef + (((row * mcus_per_row + column) * c->v + blocks[j].y) * c->h + blocks[j].x) * DCTSIZE2;
+			int entry = read_code(data, &offset, &bit, c->dc);
+			entry &= 0xff;
+			if (entry) {
+				c->pred += read_value(data, &offset, &bit, entry);
+			}
+			coef[0] = c->pred;
+
+			for (k = 1; k < DCTSIZE2; k++) {
+				entry = read_code(data, &offset, &bit, ac);
+				unsigned char run = (entry >> 4) & 0xf;
+				unsigned char size = entry & 0xf;
+				if (size == 0) {
+					if (run != 15)
+						break;
+					k += 15;
+				} else {
+					k += run;
+					coef[zigzag[k]] = read_value(data, &offset, &bit, size);
+				}
+			}
+		}
+		restart--;
+	}
+
+	if (bit > 0)
+		offset++;
+	if (data[offset] != 0xff || data[offset + 1] != 0xd9)
+		return false;
+	return true;
 }
 
 #define CONST_BITS  13

@@ -219,6 +219,34 @@ void ui_inputline_e::vf_70()
 	}
 }
 
+void ui_inputline_e::handler()
+{
+	ui_view_e::handler();
+	if (insert_mode) {
+		blink_time += get_tdelta();
+		while (blink_time >= blink_rate) {
+			blink_time -= blink_rate;
+			blink ^= 1;
+		}
+	} else {
+		blink = true;
+	}
+	if (key_repeat) {
+		double step = server->loc_tdelta;
+		repeat_time -= step;
+		if (repeat_time < 0.0) {
+			ui_event_t *e = (ui_event_t *)_alloca(sizeof(ui_event_t));
+			*e = repeat_event;
+			if (e->key.ch) {
+				repeat_time = 0.15f;
+			} else {
+				repeat_time = 0.3f;
+			}
+			vf_78(e);
+		}
+	}
+}
+
 void ui_inputline_e::clear()
 {
 	input[0] = 0;

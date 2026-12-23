@@ -45,6 +45,27 @@ void actor_groundfire_e::destroy()
 	flame_shader = 0;
 }
 
+void actor_groundfire_e::c_handler()
+{
+	float now = get_time();
+	float tdelta = get_tdelta();
+	time_step = tdelta;
+	vec3_t hit(0.0f, 0.0f, 0.0f);
+	vec3_t from;
+	from = mass.r_position;
+	vec3_t to;
+	to = from - vec3_t(0.0f, mass.dimensions[1] * 4.0f, 0.0f);
+	if (phys_bound_collide(server, from, to, vec3_t(1.0f, 1.0f, 1.0f), &hit, &mass.stop_matcher, &mass.stop_matcher))
+		gravity_disabled = true;
+	else
+		gravity_disabled = false;
+	update_flames();
+	if (now > end_time || touched) {
+		if (!replicated)
+			srv_kill(server, this);
+	}
+}
+
 void actor_groundfire_e::init()
 {
 	actor_mover_e::init();

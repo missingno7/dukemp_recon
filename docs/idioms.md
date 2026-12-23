@@ -973,6 +973,15 @@ Then the usual shift: values (first value numbering), hidden (conversions withou
 
 So only a new local, a reference, a float parenthesis or cast, an accessor and vector helpers move a tie; the forms of conditions, the place of a declaration and the names of loops never do. Do not search with them.
 
+Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the function named):
+
+- Parentheses around a float product (`(a * b)` inside a sum or as an argument) add one hidden conversion to the tuple list. It costs no byte, but it takes a place in the region (at most 81 tuples; the next tuple opens a new region) and a half cycle in the schedule. If two neighbouring instructions only change places, try them FIRST: 0x84790 (`(dimensions[1] * 0.5f)` as an argument of `set`), 0x93010 (`factor = (air_factor * 0.01f)`), 0xb8470 and 0x81610 (every square of a distance).
+- 0xb8470 has two forms of a distance next to each other: `vec3_t::dist()` and one with every square in parentheses; 0x81610 has the second twice, there with the sum in a variable: `game/point_dist.h`.
+- A store through `v.dp()[i]` or `V3_COPY(v.dp(), w)` is not chained to earlier stores; `v[i] = ..` and `v = w` are. Every missing or extra chain changes the priority of the earlier stores by one successor: 0x72950, 0xba8c0.
+- Fields written through a second typed pointer into the same record are chained to earlier stores through the first pointer: 0xedc10. `tools/ties.py --nodes` prints the successors: the count tells how many chains are missing.
+- Two equal slots in the wrong order: three floats `x, y, z` in place of one `vec3_t` stand first in the list (size 4 before 12) and lie in the same three places: 0xbaf00.
+- 12 bytes too much frame: `vec3_t line[3]` of which two are used (0x945c0); a third vector of its own that nothing uses would get no slot.
+
 ## Lane E4 (prism3d.exe find_contacts 0xf790, simulate 0x10290, find_slides 0xda40)
 
 - PROVEN: a test both branches run into (`if (inside <= 0) continue;`) stands behind the `if/else`, not inside one branch; inside, the `else` block moves and the whole layout differs (0xf790).
@@ -1006,3 +1015,18 @@ So only a new local, a reference, a float parenthesis or cast, an accessor and v
 | start-up code stores the constants of a `rect_t` or `vec3_t` | constructor defined inline and visible; otherwise it is called | PROVEN, 0x19c10 |
 | variables in `.bss` in the order of the source, behind the hashed ones | every one has an initializer (`= 0`, `= { 0 }`, `= ""`) | PROVEN, input, skmod, script_proc |
 | two interface pointers exchanged in `.bss` | same hash bucket: the header included first has the higher address | PROVEN, pmd_dll, loaders_dll |
+
+## Lane R1 (game_track_e and neighbours)
+
+- PROVEN (0xba240): two scalars computed one after the other and finished later are an array: `float wave[2]; wave[0] = sin(..); wave[1] = cos(..); wave[0] *= a; wave[1] *= a * 0.25f;` gives order and slot; 700 spellings with separate floats do not.
+- PROVEN (0x98ef0): the pair of look vector and direction is `vec3_t dir[2]` (stack slots). Test arrays of vectors and of floats before any other spelling.
+- PROVEN (0x94f30): `lea [p+i]` or `[i+p]`: `tools/ties.py` said "3 expression values more"; `vec3_sub(&dir, a, b); d = vec3_length_squared(dir);` in place of `vec3_dist_squared(a, b)` gives them. Count the values of a variant with `--values`, then add shifts modulo 4.
+- PROVEN (0x94f30): two stack slots of variables with equal use counts: `found = best_segment; if (step) *step = best_step;` against the other order (last use line).
+- PROVEN (0x988d0): `(float)((unsigned int)count - 1)` repeated in place, not kept in a float: with a local the compiler shares the reciprocal or turns the division into `fdivr`.
+- PROVEN (0x96410): `float x = v[0], z = v[2]; float nx = x * c - z * s; float nz = z * c + x * s; v[0] = nx; v[2] = nz;` leaves the dead copy of x (`fld st(0); fmul; faddp st(2); fstp st(0)`); `rotate_yaw` and `rotatem_yaw` do not.
+- PROVEN (0x966c0, component): an assignment written in both branches of an `if` loads the member pointer before the branch; the equal tails are merged later.
+- PROVEN (0x966c0, component): every copy of a float variable that lives on the FPU is one hidden conversion (tuple 0x263) and counts for the 81 tuples of a scheduler region.
+- PROVEN (0x96a70): each named scalar local adds one symbol number; `last, start, end, current, done, distance` turn the order x, z, y of a `.dist()` inside a sum.
+- PROVEN (0x9ad00): `static inline bool f() { if (!a) return true; return !(b & 2); }` gives `not dl; shr dl,1; and dl,1`; `return !a || !b;`, `?:` and bit fields do not.
+- PROVEN (0x9e1f0): `for (int i = 0; i < 1; i++) cached[i] = false;` over a one-element array is stored after the other members of the constructor.
+- STRONG (0xa2a90, near): `int k = n++; a[i][k] = v;` or an inline accessor keeps n a counter; `a[i][n++] = v;` turns it into a moving pointer.
