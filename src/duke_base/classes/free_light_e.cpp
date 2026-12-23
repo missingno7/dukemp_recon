@@ -61,6 +61,71 @@ inline void put_color(unsigned long *p, const vec3_t &color, float f, float limi
 		*p = rgba_clamp(color[0] * f, color[1] * f, color[2] * f);
 }
 
+static __inline float vec3_length(const vec3_t &v) { return (float)sqrt(vec3_dot(v, v)); }
+
+inline void add_patch(hbmp_t *map, const void *patch, int width, int height, int x, int y)
+{
+	map_add_patch((unsigned char *)map->surface, (const unsigned char *)patch, map->x_size, map->y_size, width, height, x, y);
+	map->set_change(x, y, x + width, y + height);
+}
+
+// Lights the light map of one surface around the light.
+void free_light_e::update(r_proto_t *const proto, hbmp_t *map, hbmp_t *, const matrix_t &matrix)
+{
+	vec3_t offset;
+	vec3_t pos;
+	pos = get_world_pos();
+	mult_point_matrixf(&pos, &pos, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+	if (map) {
+		const vec3_t *axis = proto->packet[0]->driver->control_points(proto->packet[0]);
+		const vec4_t *plane = proto->packet[0]->driver->equation(proto->packet[0]);
+		vec3_t hit;
+		float s, t;
+		get_plane_normal_point(pos, *plane, &hit, 0);
+		float dist = vec3_dist_squared(hit, pos) + 1.0f;
+		if (!(mass.get_luminance_sq(dist) * (mass.scale * (1.0f / 65535.0f)) <= 10.0f)) {
+			float radius = sqrt_rgh(dist);
+			radius = (float)sqrt(mass.intensity * 0.1f) - radius;
+			radius = (float)sqrt(v_max(0.0f, radius)) + 1.0f;
+			// first the reach of the light on both axes, from the clipping on the size of the patch
+			int x_extent = (int)(radius / vec3_length(axis[1])) + 1;
+			int y_extent = (int)(radius / vec3_length(axis[2])) + 1;
+			offset.subm(pos, axis[0]);
+			solve_formulas(axis[1], axis[2], *plane, offset, &s, &t, 0);
+			int x = (int)s;
+			int y = (int)t;
+			int x0 = v_clamp(x - x_extent, 0, (int)map->x_size);
+			int y0 = v_clamp(y - y_extent, 0, (int)map->y_size);
+			int x1 = v_clamp(x + x_extent, 0, (int)map->x_size);
+			int y1 = v_clamp(y + y_extent, 0, (int)map->y_size);
+			x_extent = x1 - x0;
+			y_extent = y1 - y0;
+			if (x_extent && y_extent) {
+				vec3_t row;
+				row.subm(axis[0] + axis[1] * (float)x0 + axis[2] * (float)y0, pos);
+				vec3_t color;
+				color = mass.color;
+				unsigned long *pixels, *p;
+				pixels = p = (unsigned long *)alloca(x_extent * y_extent * 4);
+				float scale = mass.scale * (1.0f / 65535.0f / 255.0f);
+				for (int i = 0; i < y_extent; i++) {
+					vec3_t v;
+					v = row;
+					for (int j = 0; j < x_extent; j++) {
+						float l = vec3_dot(v, v) + 1.0f;
+						l = (float)(mass.intensity / (double)(l * l) * scale);
+						l = v_min(0.99999f, l);
+						*p++ = rgb_pack(color[0] * l, color[1] * l, color[2] * l);
+						v += axis[1];
+					}
+					row += axis[2];
+				}
+				add_patch(map, pixels, x_extent, y_extent, x0, y0);
+			}
+		}
+	}
+}
+
 void free_light_e::luminate(unsigned long *out, const unsigned long *in, const vec3_t *points, const vec3_t *, int count, const matrix_t &matrix, const vec3_t &, light_qual_t)
 {
 	static vec3_t unit(1.0f, 1.0f, 1.0f);
