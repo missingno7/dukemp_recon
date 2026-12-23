@@ -766,6 +766,74 @@ bool dx8_device_t::mode_init(bool windowed, bool keep_window)
 	return true;
 }
 
+// Texture stage states of the three coordinates of obj.addr.
+static int address_states[] = {
+	D3DTSS_ADDRESSU, D3DTSS_ADDRESSV, D3DTSS_ADDRESSW,
+};
+
+// Indexed by p_st from P_CLAMP.
+static int address_modes[] = {
+	D3DTADDRESS_CLAMP, D3DTADDRESS_WRAP,
+};
+
+// Puts the new device in its first state.
+void dx8_device_t::start_mode()
+{
+	device_valid = true;
+	d3d_device->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
+	d3d_device->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
+	d3d_device->SetRenderState(D3DRS_SHADEMODE, D3DSHADE_GOURAUD);
+	d3d_device->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+	d3d_device->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+	d3d_device->SetRenderState(D3DRS_LASTPIXEL, TRUE);
+	d3d_device->SetRenderState(D3DRS_DITHERENABLE, TRUE);
+	d3d_device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
+	d3d_device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ZERO);
+	d3d_device->SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
+	d3d_device->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+	d3d_device->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_ALWAYS);
+	d3d_device->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+	d3d_device->SetRenderState(D3DRS_FOGENABLE, FALSE);
+	d3d_device->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
+	d3d_device->SetRenderState(D3DRS_ZBIAS, 0);
+	d3d_device->SetRenderState(D3DRS_STENCILENABLE, FALSE);
+	d3d_device->SetRenderState(D3DRS_TEXTUREFACTOR, 0xffffffff);
+	d3d_device->SetRenderState(D3DRS_LIGHTING, FALSE);
+	d3d_device->SetRenderState(D3DRS_AMBIENT, 0);
+	d3d_device->SetRenderState(D3DRS_COLORVERTEX, TRUE);
+	d3d_device->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
+	for (int k = 0; k < tmu_count; k++) {
+		d3d_device->SetTexture(k, 0);
+		d3d_device->SetTextureStageState(k, D3DTSS_COLOROP, D3DTOP_DISABLE);
+		d3d_device->SetTextureStageState(k, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+		d3d_device->SetTexture(k, 0);
+		for (unsigned int i = 0; i < 3; i++)
+			d3d_device->SetTextureStageState(k, (D3DTEXTURESTAGESTATETYPE)address_states[i], address_modes[P_REPEAT]);  // the original forgets the first index
+		d3d_device->SetTextureStageState(k, D3DTSS_TEXCOORDINDEX, k);
+		d3d_device->SetTextureStageState(k, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
+		d3d_device->SetTextureStageState(k, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_COUNT2);
+		d3d_device->SetTextureStageState(k, D3DTSS_MIPMAPLODBIAS, 0);
+		d3d_device->SetTextureStageState(k, D3DTSS_MINFILTER, D3DTEXF_LINEAR);
+		d3d_device->SetTextureStageState(k, D3DTSS_MIPFILTER, D3DTEXF_LINEAR);
+	}
+	memset(&reg.current, 0, sizeof(reg.current));
+	reset_state(&reg.current);
+	dx8_gamma.set(dx8_gamma.get_value());
+	if (FAILED(d3d_device->Clear(0, 0, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1.0f, 0)))
+		error("<dx8> failed to clear rendertarget");
+	create_buffers();
+	cur_decl = 0;
+	cur_indices = 0;
+	cur_vertices = 0;
+	memset(vertices, 0, sizeof(vertices));
+	IDirect3DSurface8 *back;
+	D3DSURFACE_DESC desc;
+	d3d_device->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &back);
+	back->GetDesc(&desc);
+	d3d_device->CreateImageSurface(1, 1, desc.Format, &sync_surface);
+	back->Release();
+}
+
 void dx8_device_t::mode_shutdown()
 {
 	if (state != HS_shutdown) {
@@ -995,16 +1063,6 @@ static const float envmap_matrix_data[16] = {
 #define SET_ARG2(src, dx8_arg) \
 	SET_STAGE(rgb_src[1], src, D3DTSS_COLORARG2, dx8_arg) \
 	SET_STAGE(alpha_src[1], src, D3DTSS_ALPHAARG2, dx8_arg)
-
-// Texture stage states of the three coordinates of obj.addr.
-static int address_states[] = {
-	D3DTSS_ADDRESSU, D3DTSS_ADDRESSV, D3DTSS_ADDRESSW,
-};
-
-// Indexed by p_st from P_CLAMP.
-static int address_modes[] = {
-	D3DTADDRESS_CLAMP, D3DTADDRESS_WRAP,
-};
 
 void dx8_device_t::update_render_state(r_state_t *state)
 {

@@ -9,6 +9,9 @@
 #include "pmd/engine_inline.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+#include "game/map_resources.h"
+#include "p3/p3_mesh.h"
+#include "p3/p3_render.h"
 
 const char *classname_breakable_adv = "breakable_adv";
 
@@ -63,6 +66,54 @@ void breakable_adv_e::destroy()
 	sound = 0;
 	if (boss_damage)
 		game_module->sub_e7f10(0, 0, 0);
+}
+
+// src/duke_base/classes/breakable_adv_e.cpp; 19 bytes: the stores of life_min and life_max and the load of game_module are two instructions later than ours; tried 14 orders of the statements. Suspected cause: scheduling after another form of the sum of the size.
+// The first surface that breaks decides about the material of the pieces.
+void breakable_adv_e::init_info()
+{
+	if (!mesh_item)
+		return;
+	mesh_table_t *model = (mesh_table_t *)mesh_item->get_mem_fix();
+	if (!model)
+		return;
+	vec3_sub(&info.size, mass.bbox.max, mass.bbox.min);
+	info.center.dp()[0] = info.size[0] * 0.5f + mass.bbox.min[0];
+	info.center.dp()[1] = info.size[1] * 0.5f + mass.bbox.min[1];
+	info.center.dp()[2] = info.size[2] * 0.5f + mass.bbox.min[2];
+	info.life_min = 1.0f;
+	info.life_max = 1.0f;
+	float size2 = info.size[2];
+	float total = info.size[0] + info.size[1] + size2;
+	info.count = (int)(game_module->sub_e7f40() * total * 0.05f);
+	int material = 0;
+	unsigned int count = model->count;
+	for (unsigned int i = 0; i < count; i++) {
+		mesh_t *surface = model->meshes[i];
+		if (surface && surface->always && surface->shader) {
+			shader_t *shader = (shader_t *)surface->shader->get_mem();
+			if (shader && shader->pass_count > 0) {
+				material = shader->material_idx;
+				break;
+			}
+		}
+	}
+	if (mesh_item)
+		mesh_item->unfix(1);
+	game_material_t *data = (game_material_t *)material_get_data(material);
+	if (data) {
+		info.material = data;
+		info.sound = data->breakable_sound;
+		if (info.sound.get_length() > 0) {
+			if (sound)
+				snd_delete(sound);
+			sound = snd_new(info.sound.get_text(), 1, server);
+			if (sound)
+				snd_delete(sound);
+		}
+		sound = 0;
+	}
+	info.valid = true;
 }
 
 void breakable_adv_e::damage(object_e *a1, float a2)

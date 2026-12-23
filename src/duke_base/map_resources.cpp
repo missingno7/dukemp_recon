@@ -663,6 +663,32 @@ int box_node_size(mbio_t *in)
 	return size;
 }
 
+box_node_t *read_box_node(mbio_t *in, mbio_t *out)
+{
+	bool inner;
+
+	in->read(&inner, sizeof(inner));
+	out->align(4);
+	box_node_t *node = (box_node_t *)out->tell();
+	out->seek(32, 1);
+	in->read(&node->min, sizeof(node->min));
+	in->read(&node->max, sizeof(node->max));
+	if (inner) {
+		node->front = read_box_node(in, out);
+		node->back = read_box_node(in, out);
+	} else {
+		box_leaf_t *leaf = (box_leaf_t *)&node->next;
+		node->front = 0;
+		node->back = 0;
+		leaf->next = 0;
+		leaf->count = 0;
+		in->read(&leaf->count, 2);
+		in->read(leaf + 1, leaf->count * 4);
+		out->seek(sizeof(box_leaf_t) + leaf->count * 4, 1);
+	}
+	return node;
+}
+
 void move_box_node(box_node_t *node, int offset)
 {
 	if (node->front) {

@@ -8,6 +8,7 @@
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_glopp_e.h"
 #include "game/game_types.h"
+#include "p3/if_rend.h"
 #include <math.h>
 #include <stddef.h>
 
@@ -121,6 +122,37 @@ static inline float vec3_distance(const vec3_t &a, const vec3_t &b)
 	V3_SUB(d.dp(), a.dp(), b.dp());
 	vec3_mag(&l, d);
 	return l;
+}
+
+void area_force_e::push_particles(particle_e *emitter)
+{
+	vec3_t force;
+	float factor = (air_factor * 0.01f);
+	double dt = server->loc_tdelta;
+	if (rend_sphere_visible(emitter->get_world_pos(), emitter->mass.bound_radius)) {
+		if (vec3_distance(emitter->get_world_pos(), get_world_pos()) <= mass.bound_radius + emitter->mass.bound_radius) {
+			for (particle_t *particle = emitter->used; particle; particle = particle->next) {
+				if (inside(particle->sprite->pos)) {
+					float strength = (float)power;
+					if (falloff_dist > 0) {
+						float z = particle->sprite->pos[2] - mass.r_position[2];
+						float y = particle->sprite->pos[1] - mass.r_position[1];
+						float x = particle->sprite->pos[0] - mass.r_position[0];
+						strength *= 1.0f - (float)sqrt(x * x + y * y + z * z) / (falloff_dist * 0.01f);
+						if (strength < 0.0f) {
+							strength = 0.0f;
+						}
+					}
+					float scale = multiplier.value * 0.01f;
+					force.set(0.0f, 0.0f, scale * strength * factor);
+					force.rotate(mass.c_rotation);
+					if (vec3_dot(force, force) > 0.0001) {
+						particle->acceleration += force / emitter->mass.weight * (float)dt;
+					}
+				}
+			}
+		}
+	}
 }
 
 void area_force_e::push_debris(actor_debris_e *debris)

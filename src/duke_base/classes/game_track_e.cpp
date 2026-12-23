@@ -16,6 +16,8 @@
 #include <string.h>
 #include <stdio.h>
 
+#define max(a, b) (((a) > (b)) ? (a) : (b))
+
 const char *classname_game_track = "game_track";
 
 static const char *enum_sync_cameras[] = { "Don't Edit Sync", (const char *)0, "Literal Offset", (const char *)1, "Length Scale", (const char *)2, 0 };
@@ -104,6 +106,53 @@ void game_track_e::destroy()
 	step_count = 0;
 	mem_sys_free(curve);
 	curve = 0;
+}
+
+void game_track_e::build_curve()
+{
+	vec4_t *prev = 0;
+	unsigned int i;
+	mem_sys_free(step_count);
+	step_count = (int *)mem_sys_alloc(route_point_count * sizeof(int));
+	stride = 0;
+	for (i = 0; i < route_point_count; i++) {
+		step_count[i] = get_steps(i);
+		int n2 = step_count[i] + 1;
+		stride = max(stride, (unsigned int)n2);
+	}
+	mem_sys_free(curve);
+	curve = (vec4_t *)mem_sys_alloc(stride * route_point_count * sizeof(vec4_t));
+	memset(curve, 0, stride * route_point_count * sizeof(vec4_t));
+	for (i = 0; i < route_point_count; i++) {
+		unsigned int next = i + 1;
+		if (i >= route_point_count - 1 && (!looped || (unsigned int)route_point_count <= 1)) {
+			int n = route_point_count - 1;
+			vec4_t *point = &curve[n * stride];
+			*(vec3_t *)point = route_point[route_point_count - 1];
+			if (!prev)
+				(*point)[3] = 0.0f;
+			else
+				(*point)[3] = point->dist(*prev) + (*prev)[3];
+			prev = point;
+		} else {
+			if (i >= route_point_count - 1)
+				next = 0;
+			// The frame has room for a third element that is not used; a variable of its own would leave no room.
+			vec3_t line[3];
+			vec3_t dir;
+			line[0] = route_dir[i] - route_point[i];
+			line[1] = route_dir[next] - route_point[next];
+			for (unsigned int j = 0; j <= step_count[i]; j++) {
+				vec4_t *point = &curve[stride * i + j];
+				smooth_curve(route_point[i], line[0], route_point[next], line[1], (float)j / step_count[i], point, &dir);
+				if (!prev)
+					(*point)[3] = 0.0f;
+				else
+					(*point)[3] = point->dist(*prev) + (*prev)[3];
+				prev = point;
+			}
+		}
+	}
 }
 
 void game_track_e::get_side_dir(vec3_t *dir, int from, int to)
@@ -202,6 +251,80 @@ bool game_track_e::is_beside(const vec3_t &pos, const vec3_t &a, const vec3_t &b
 			result = true;
 	}
 	return result;
+}
+
+int game_track_e::find_segment(class_137378 *object, int *step)
+{
+	float best = 3.37e38f;
+	int best_segment = -3;
+	int best_step = -3;
+	int found = -3;
+	int tried[3] = { -3, -3 };
+	float to_start, to_end;
+	int segment = object->field_b58;
+	int old_step = object->field_b5c;
+	unsigned int i;
+	vec3_t pos;
+	if (segment < -2 || segment > route_point_count - 1)
+		segment = -3;
+	if (segment == -3 || segment == -1 || segment == -2 || old_step < 0 || old_step > step_count[segment] - 1)
+		old_step = -3;
+	if (step)
+		*step = -3;
+	pos = object->mass.r_position;
+	pos[1] = 0.0f;
+	if (segment >= 0 && on_step(pos, segment, old_step)) {
+		found = segment;
+		if (step)
+			*step = old_step;
+	}
+	if (found == -3 && segment > 0) {
+		tried[0] = segment - 1;
+		if (find_step(pos, tried[0], step))
+			found = tried[0];
+	}
+	if (found == -3 && segment >= 0 && segment < route_point_count - 2) {
+		tried[1] = segment + 1;
+		if (find_step(pos, tried[1], step))
+			found = tried[1];
+	}
+	for (i = 0; i < route_point_count - 1 && found == -3; i++) {
+		if (i != tried[0] && i != tried[1] && find_step(pos, i, step))
+			found = i;
+	}
+	if (found == -3 && looped && find_step(pos, route_point_count - 1, step))
+		found = route_point_count - 1;
+	if (found == -3) {
+		vec3_t dir;
+		vec3_sub(&dir, route_point[0], pos);
+		to_start = vec3_length_squared(dir);
+		vec3_sub(&dir, route_point[route_point_count - 1], pos);
+		to_end = vec3_length_squared(dir);
+		int side = point_on_line_xz(route_dir[0], route_point[0], pos);
+		if (side == 3 || side == 2)
+			found = -1;
+		if (found == -3 || to_end < to_start) {
+			side = point_on_line_xz(route_point[route_point_count - 1], route_dir[route_point_count - 1], pos);
+			if (side == 3 || side == 2)
+				found = -2;
+		}
+	}
+	if (found == -3 || ((found == -1 || found == -2) && object->field_b38.length_squared() < 0.001f)) {
+		if (segment >= 0 && segment + 1 <= route_point_count - 1) {
+			find_nearest(pos, segment, &best, &best_segment, &best_step);
+			find_nearest(pos, segment + 1, &best, &best_segment, &best_step);
+			find_nearest(pos, segment - 1, &best, &best_segment, &best_step);
+		} else {
+			for (i = 0; i < route_point_count - 1; i++)
+				find_nearest(pos, i, &best, &best_segment, &best_step);
+		}
+		if (found == -3 || (best < to_start && best < to_end)) {
+			found = best_segment;
+			if (step)
+				*step = best_step;
+		}
+	}
+	return found;
 }
 
 void game_track_e::find_nearest(const vec3_t &pos, int segment, float *best, int *best_segment, int *best_step)
@@ -474,6 +597,30 @@ void game_track_e::vf_120(class_137378 *a1, const vec3_t &a2)
 		get_plane(line[0], line[1], &plane);
 		turn_along(plane, a1);
 	}
+}
+
+// Turns the object so that it looks along the plane: its place and a point in front of it are both put on the plane.
+void game_track_e::turn_along(const vec4_t &plane, class_137378 *object)
+{
+	vec3_t pos, dir;
+	pos = object->get_world_pos();
+	ypr_2_cartes(&dir, object->mass.c_rotation);
+
+	// Not vec3_t::rotate_yaw: both results are computed before the first store.
+	float s = t_sin_r(DEG2RAD(10.0f));
+	float c = t_cos_r(DEG2RAD(10.0f));
+	float x = dir[0], z = dir[2];
+	float new_x = x * c - z * s;
+	float new_z = z * c + x * s;
+	dir[0] = new_x;
+	dir[2] = new_z;
+
+	dir += pos;
+	get_plane_normal_point(dir, plane, &dir, 0);
+	get_plane_normal_point(pos, plane, &pos, 0);
+	pos = dir - pos;
+	cartes_2_ypr(&pos, pos);
+	object->mass.c_rotation[1] = pos[1];
 }
 
 bool game_track_e::vf_121(class_137378 *a1)
@@ -831,6 +978,31 @@ int game_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_
 unsigned int game_track_e::edit_camera_ctrl()
 {
 	return route_point_count;
+}
+
+bool game_track_e::edit_get_camera(vec3_t *a1, vec3_t *a2, float *a3, float a4)
+{
+	*a3 = 50.0f;
+	class_137378 object;
+	camera_shot_t shot;
+	vec3_t line[2];
+	build_curve();
+	int segment = (int)(a4 * (float)((unsigned int)route_point_count - 1));
+	float start = (float)segment / (float)((unsigned int)route_point_count - 1);
+	float t = (a4 - start) / (1.0f / (float)((unsigned int)route_point_count - 1));
+	int step = (int)(step_count[segment] * t);
+	get_line(segment, step, &line[0], &line[1]);
+	vec3_lerp(&object.mass.r_position, &line[0], &line[1], t);
+	object.set_transforms_dirty();
+	object.field_b58 = segment;
+	object.field_b5c = step;
+	shot.field_28 = true;
+	vf_119(&object, &shot);
+	*a1 = shot.position;
+	*a2 = shot.rotation - shot.position;
+	vec3_normalize(a2);
+	cartes_2_ypr(a2, *a2);
+	return true;
 }
 
 bool game_track_e::vf_122(class_137378 *a1, float *a2, float *a3, bool *a4)

@@ -19,6 +19,17 @@ const char *ui_button_group_e::get_classname()
 	return "ui_button_group";
 }
 
+ui_button_group_e::ui_button_group_e()
+{
+	text_flags = 0;
+	type_user |= 0x80000000;
+	select_mode = 1;
+	was_active = false;
+	for (int i = 0; i < 1; i++) {
+		cached[i] = false;
+	}
+}
+
 ui_button_group_e::~ui_button_group_e()
 {
 }
@@ -54,12 +65,12 @@ void ui_button_group_e::handler()
 void ui_button_group_e::vf_70()
 {
 	if (is_visible()) {
-		if (!field_1ed) {
+		if (!cached[0]) {
 			pml_set_ref((float)fabs(csystem.r - csystem.l), (float)fabs(csystem.t - csystem.b));
 			pml_set_bounds(&screen_coords);
 			pml_render(text.get_text());
 			pml_buffer_get(pml);
-			field_1ed = true;
+			cached[0] = true;
 		}
 		if (mouse_inside) {
 			ui_group_e::vf_70();
@@ -73,7 +84,7 @@ void ui_button_group_e::vf_83(int flags)
 {
 	ui_group_e::vf_83(flags);
 	if (flags & 17) {
-		field_1ed = false;
+		cached[0] = false;
 	}
 }
 

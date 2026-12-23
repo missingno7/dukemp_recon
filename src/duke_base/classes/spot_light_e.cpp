@@ -3,7 +3,10 @@
 #include "game/gen/game_module_t.h"
 #include "p3/p3_asm.h"
 #include "p3/if_rend.h"
+#include "p3/p3_color.h"
+#include "p3/p3_image.h"
 #include <stddef.h>
+#include <malloc.h>
 
 static const bool def_start_on = true;
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
@@ -77,3 +80,50 @@ void spot_light_e::handler()
 		change++;
 	}
 }
+
+// src/duke_base/classes/spot_light_e.cpp
+// 1 / f with one step of Newton's method
+inline float fast_inverse(float f)
+{
+	int i = 0x7f000000 - *(int *)&f;
+	float y = *(float *)&i;
+	return y * (2.0f - y * f);
+}
+
+void spot_light_e::luminate(unsigned long *out, const unsigned long *in, const vec3_t *points, const vec3_t *, int count, const matrix_t &matrix, const vec3_t &, light_qual_t)
+{
+	if (owner && activate.value) {
+		vec3_t axis[3];
+		axis[0].set(1.0f, 0.0f, 0.0f);
+		axis[1].set(0.0f, 1.0f, 0.0f);
+		axis[2].set(0.0f, 0.0f, 1.0f);
+		mult_vector_matrixf(axis, axis, &matrix, 3, sizeof(vec3_t), sizeof(vec3_t));
+		vec3_t scale;
+		scale.set(1.0f / axis[0].length(), 1.0f / axis[1].length(), 1.0f / axis[2].length());
+		unsigned long *colors = 0;
+		unsigned long *p;
+		if (!in)
+			p = out;
+		else
+			colors = p = (unsigned long *)_alloca(count * sizeof(unsigned long));
+		vec3_t direction(0.0f, 0.0f, 1.0f);
+		update_transforms();
+		mult_vector_matrixf(&direction, &direction, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		vec3_t pos = get_world_pos();
+		mult_point_matrixf(&pos, &pos, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		for (int i = count; i != 0; i--) {
+			vec3_t d;
+			d.subm(*points++, pos);
+			d *= scale;
+			float len = d.length_squared();
+			float dist = sqrt_rgh(len);	// the original computes it too and does not use it, nor direction
+			float f = fast_inverse(len * len) * mass.intensity * (1.0f / 255.0f) * 1.5f;
+			vec3_t color;
+			color.mulm(mass.color, f);
+			*p++ = rgba_clamp(color[0], color[1], color[2]);
+		}
+		if (in)
+			rgb_stream_add(out, colors, in, count);
+	}
+}
+

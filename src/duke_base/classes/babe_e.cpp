@@ -300,6 +300,43 @@ void babe_e::vf_107(double, unsigned char)
 	vf_109(get_time() + rand() % 10 + 10.0, 5);
 }
 
+void babe_e::draw(const vec3_t &camera)
+{
+	activated_item_e::draw(camera);
+	update_transforms();
+	if (model_enabled) {
+		rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+		if (field_e3c) {
+			skmod_draw(field_e3c);
+		}
+		rend_pop();
+		rend_push();
+		rend_identity();
+		if (field_e50 > 0.0f && field_e4c) {
+			matrix_t transform = mass.axial.matrix;
+			int bone = skmod_get_bone_index(field_e3c, "flare");
+			vec3_t to_camera;
+			rend_get_camera(&to_camera);
+			skmod_get_bone_transform(field_e3c, bone, &transform);
+			vec3_t flare;
+			transform.mult_point(&flare, vec3_t(0.0f, 0.0f, 0.0f));
+			mass.axial.matrix.mult_point(&flare);
+			to_camera = to_camera - flare;
+			to_camera.normalize();
+			to_camera *= 10.0f;
+			sprite_t sprite;
+			sprite.size = 0.1f;
+			sprite.pos = flare + to_camera;
+			sprite.color = field_e50 * 255.0f;
+			sprite.color |= ((((sprite.color << 8) | sprite.color) << 8) | sprite.color) << 8;
+			sprite.uv0 = vec2_t(0.0f, 0.0f);
+			sprite.uv1 = vec2_t(1.0f, 1.0f);
+			rend_sprite(field_e4c, mass.r_position, 0.0f, 1, &sprite, 1.0f, 1.0f, false, -1.0f);
+		}
+		rend_pop();
+	}
+}
+
 int babe_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t, const vec3_t &)
 {
 	int command_count = 0;

@@ -66,6 +66,12 @@ struct box_node_t {	// aabb.bsp
 	unsigned int triangles[1];	// 0x28: index of the mesh << 16 | first index of the triangle
 };
 
+// The part of box_node_t that only a leaf has in the file; the triangles follow behind it. Name ours.
+struct box_leaf_t {	// size 0x8
+	box_node_t *next;	// 0x0
+	int count;	// 0x4
+};
+
 extern const pdesc_t map_mesh_desc;	// 0x146050
 extern const pdesc_t map_mesh_light_desc;	// 0x146078: colors change
 extern const pdesc_t map_mesh_lmap_desc;	// 0x1460a0: with coordinates of a light map

@@ -55,3 +55,18 @@ void bobber_e::draw(const vec3_t &camera)
 	vf_106(camera);
 	rend_pop();
 }
+
+void bobber_e::handler()
+{
+	float time = (float)server->loc_time;
+	if (active.value) {
+		float wave[2];
+		wave[0] = (float)sin((time + phase) * frequency);
+		wave[1] = (float)cos((phase * phase + time) * frequency * 1.75f);
+		wave[0] *= amplitude;
+		wave[1] *= amplitude * 0.25f;
+		mass.r_position = start_position + vec3_t(0.0f, wave[0], 0.0f);
+		mass.c_rotation = start_rotation + vec3_t(wave[1], 0.0f, wave[1]);
+		set_transforms_dirty();
+	}
+}

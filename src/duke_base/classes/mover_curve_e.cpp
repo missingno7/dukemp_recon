@@ -190,6 +190,75 @@ void mover_curve_e::update_local_transforms()
 	mass.axial.rotate(mass.c_rotation);
 }
 
+int mover_curve_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &)
+{
+	unsigned int n = 0;
+	unsigned int count = 0;
+	vec3_t from;
+	vec3_t to;
+	vec3_t tangent;
+	if (!way_point_count)
+		return 0;
+	unsigned int i;
+	for (i = 0; i < way_point_count - 1; i++) {
+		from = (way_curve[i] - way_point[i]) * way_factor[i];
+		to = way_curve[i + 1] - way_point[i + 1];
+		for (unsigned int j = 0; j <= 32.0f; j++) {
+			smooth_curve(way_point[i], from, way_point[i + 1], to, j * (1.0f / 32.0f), &points[n], &tangent);
+			n++;
+		}
+	}
+	V_ASSERT(n > 0);	// a check that was switched off stood here (the code behind it is aligned to 16); its condition is our guess
+	commands[0].type = DTE_LINE_STRIP;
+	commands[0].offset = 0;
+	commands[0].count = n;
+	commands[0].color = 0;
+	count = 1;
+	unsigned int offset = n;
+	n = 0;
+	if (state == DSE_SELECTED || state == DSE_GHOST) {
+		for (i = 0; i < way_point_count; i++) {
+			points[offset] = way_point[i];
+			points[offset + 1] = (way_point[i] - way_curve[i]) * way_factor[i];
+			points[offset + 1] += way_point[i];
+			commands[count].type = DTE_LINE;
+			commands[count].offset = offset;
+			commands[count].count = 1;
+			commands[count].color = 0;
+			count++;
+			offset += 2;
+			points[offset] = way_rot[i];
+			ypr_2_cartes(&points[offset], points[offset]);
+			points[offset] *= 100.0f;
+			points[offset] += way_point[i];
+			float *radius = points[offset + 1].dp();
+			radius[0] = 4.0f;
+			radius[1] = 0.0f;
+			radius[2] = 0.0f;
+			commands[count].type = DTE_CIRCLE;
+			commands[count].offset = offset;
+			commands[count].count = 1;
+			commands[count].color = 0;
+			count++;
+			offset += 2;
+		}
+	}
+	if (loop_type == 0) {
+		from = (way_curve[way_point_count - 1] - way_point[way_point_count - 1]) * way_factor[way_point_count - 1];
+		to = way_curve[0] - way_point[0];
+		for (i = 0; i <= 32.0f; i++) {
+			smooth_curve(way_point[way_point_count - 1], from, way_point[0], to, i * (1.0f / 32.0f), &points[offset + n], &tangent);
+			n++;
+		}
+		commands[count].type = DTE_LINE_STRIP;
+		commands[count].offset = offset;
+		commands[count].count = n;
+		commands[count].color = 0xffa0a0a0;
+		count++;
+	}
+	return count;
+}
+
 void mover_curve_e::edit_set_initial(evalue_def_t *def, int index)
 {
 	if (!stricmp(def->name, "way_point")) {

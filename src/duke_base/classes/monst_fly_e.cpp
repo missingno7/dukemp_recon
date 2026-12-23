@@ -4,6 +4,7 @@
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
+#include "game/pack_color.h"
 #include "game/gen/monst_fly_e.h"
 #include "game/gen/class_12b838.h"
 #include "p3/if_ci.h"
@@ -225,6 +226,26 @@ void monst_fly_e::draw(const vec3_t &a1)
 {
 	class_12b838::draw(a1);
 	draw_sprite();
+}
+
+void monst_fly_e::draw_sprite()
+{
+	if (shader) {
+		sprite_t sprite;
+		sprite.pos.set(0.0f, 0.0f, 0.0f);
+		sprite.color = (int)brightness;
+		sprite.color = PACK_COLOR(sprite.color, sprite.color, sprite.color, sprite.color);
+		sprite.size = 2.0f;
+		sprite.rotation = 0.0f;
+		sprite.uv0.set(0.0f, 0.0f);
+		sprite.uv1.set(1.0f, 1.0f);
+		matrix_t m;
+		m.unify();
+		m.translate(get_world_pos());
+		rend_push_mult(&m, &m);
+		rend_sprite(shader, vec3_t(0.0f, 0.0f, 0.0f), 255.0f, 1, &sprite, 0.2f, 0.2f, 0, -1.0f);
+		rend_pop();
+	}
 }
 
 void monst_fly_e::set_alpha(float a1)

@@ -937,6 +937,42 @@ High half: cost of the operand. Low 16 bits: a hash, which decides between opera
 - Scope: this is the order in the expression tree. Register pressure can still exchange `fld`/`fmul` later.
 - No match rests on this second part yet. It tells which condition is missing; the near files of the lane give it for each function.
 
+## Lane TIES2: value numbers, and what a neutral spelling shifts (`tools/ties.py`)
+
+`python -I tools/ties.py MODULE RVA FILE.cpp` tells for a draft which tie must turn and whether a cut of the scheduler is the cause; `--ties`, `--values`, `--nodes`, `--try` show the details.
+
+- PROVEN (`0x107338f0`, called at `0x1073e27e`): the "pointer temporaries" of lane TIES are **value numbers**. The first value numbering gives one number to every DISTINCT address, load, sum and product, in the
+  order of first appearance in the function, from the start of a slab. So `n mod 4` in the key of `[p + i]` is the count of distinct expressions in front of it; a spelling that repeats an expression changes nothing.
+- PROVEN: products `a * b` compare by `(key(a) + 2*key(b) + 0x29) mod 65536`: a sum of three products turns when a member gets a number of a later slab (`32*n` passes 65536 at n = 2048).
+- PROVEN (0x36ad0): `sprite.color = (int)brightness; sprite.color = PACK_COLOR(sprite.color, ..)` reads the member again: the last `or` has the member first (`or eax, ecx`). With a local `int c` it is `or ecx, eax`.
+- PROVEN (0x75b50): `pos = vertices[j];` (assignment) against `vec3_t pos(v[0], v[1], v[2])`, together with `(float)alpha / 255.0f`: order of the z sum three lines later.
+- PROVEN (0xe7870): `sum.set(0, 0, 0)` and `sum.add(normal)` against three member assignments and `sum += normal`: order of a dot product.
+
+Measured on 69 accepted functions of duke_base, 6787 single edits (names of the edits: tools/search.py). "same" = share that leaves the code unchanged; "ties" = share of those that change a key of a tie.
+Then the usual shift: values (first value numbering), hidden (conversions without code in the scheduler), temps, variables with members.
+
+| edit | same | ties | values | hidden | temps | variables |
+|---|---|---|---|---|---|---|
+| an expression gets a local with initialiser (`temp1`) | 71 % | 58 % | 0, +1, +3 | 0; +1 in 11 % (float) | 0, +4, +1 | +1 |
+| two uses share a local (`temp`) | 65 % | 60 % | +1 | 0 | 0, -1 | +1 |
+| reference or pointer to a member or element (`ref`) | 91 % | 89 % | 0, +4, -9, +1 | 0 | 0, -2, -1 | +1 |
+| `(a + b)`: parentheses around a float sum or product (`paren`) | 90 % | 21 % | +1, 0 | +1 in 58 % | +1 | 0 |
+| cast, double constant, `(float)` (`cast`) | 64 % | 18 % | 0, -1, +1 | 0, +1, -1 | 0, -1, +1 | 0 |
+| `a + b` against `b + a` (`swap`) | 56 % | 21 % | 0, +1, -1 | 0, +1 | 0, +1 | 0 |
+| `a += b` against `a = a + b` (`compound`) | 56 % | 30 % | 0, -3 | 0 | 0, +2 | 0 |
+| `v.set()`, `v = vec3_t()`, operators against components (`vector`) | 29 % | 38 % | 0, +3, -1 | 0 | many | 0, +1 |
+| constructor against declaration and assignment (`ctor`) | 90 % | 31 % | 0, +3 | 0 | 0, +1, +4 | 0, +1 |
+| `v[0]` against `v.dp()[0]` or a pointer (`accessor`) | 50 % | 26 % | 0 | 0 | +1 | 0 |
+| get_time() and similar in a local (`clock`) | all | 55 % | +1 | +1 | 0 | +1 |
+| inline getter against the member (`getter`) | all | 36 % | +1, +2 | +1 | 0 | 0 |
+| bool result kept in a local (`flag`) | all | 87 % | +3, +2 | 0 | +2 | +1 |
+| `for` against `while`, counter forms (`loop`) | 85 % | 12 % | 0 | 0 | 0, +1 | 0 |
+| literal `5` against `5.0f` (`literal`) | 56 % | 1 % | 0 | 0 | 0 | 0 |
+| declaration split from assignment (`split`), moved inwards (`sink`) or outwards (`hoist`) | 83-94 % | 1-14 % | 0 | 0 | 0 | 0 |
+| `if (x)` against `if (x != 0)`, `!x` (`test`), `nest`, `elseif`, `cases`, `address`, `order` of declarations | 71-100 % | 0 % | 0 | 0 | 0 | 0 |
+
+So only a new local, a reference, a float parenthesis or cast, an accessor and vector helpers move a tie; the forms of conditions, the place of a declaration and the names of loops never do. Do not search with them.
+
 ## Lane E4 (prism3d.exe find_contacts 0xf790, simulate 0x10290, find_slides 0xda40)
 
 - PROVEN: a test both branches run into (`if (inside <= 0) continue;`) stands behind the `if/else`, not inside one branch; inside, the `else` block moves and the whole layout differs (0xf790).

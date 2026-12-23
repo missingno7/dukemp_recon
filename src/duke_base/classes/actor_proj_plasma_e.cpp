@@ -218,6 +218,110 @@ void actor_proj_plasma_e::c_handler()
 	}
 }
 
+// Looks for a wall from the middle of the ball in one direction, for one finger. A macro, not a function: the original repeats the code six times and
+// runs out of inline budget in the sixth. Name and form of the macro are ours.
+#define PLASMA_PROBE(x, y, z) \
+	do { \
+		dir[0] = x; \
+		dir[1] = y; \
+		dir[2] = z; \
+		dir.rotate(rotation); \
+		to = from + dir * 300.0f; \
+		if (phys_ray_collide(server, from, to, &hit, &stop, &coll)) { \
+			vdatalist_t::node_t *node = phys_collide_history(server)->get_first(); \
+			if (node) { \
+				if (vdatalist_t::get_data(node)) \
+					entity = ((colldesc_t *)vdatalist_t::get_data(node))->entity; \
+				if (entity) { \
+					game_module->sub_e7780((object_e *)entity, &n); \
+					normal += n; \
+					count++; \
+					vec3_t diff = hit - from; \
+					if (range > diff.length()) { \
+						range = diff.length() - 15.0f; \
+						best = hit; \
+						f->hit_angles = n; \
+						f->flash_on = (entity->type & 0x100) == 0x100; \
+					} \
+				} \
+			} \
+		} \
+	} while (0)
+
+// Turns the finger, lets it strike the nearest surface in six directions and throws a spark there.
+void actor_proj_plasma_e::sub_4d0a0(plasma_finger_t *f)
+{
+	float dt = (float)server->loc_tdelta;
+	electric_finger_t &finger = f->finger;
+	plasma_flash_t &flash = f->flash;
+	tmatcher_t stop;
+	stop.reset_rules(true);
+	stop.deny_superset(0x100, 0x10000, false);
+	stop.deny_superset(0x100, 0x20000, false);
+	tmatcher_t coll;
+	coll.reset_rules(false);
+	sub_38fc0(&coll);
+	sub_38fc0(&stop);
+	entity_base_t *o = sub_39920();
+	if (o) {
+		stop.deny_ptr(o);
+		coll.deny_ptr(o);
+	}
+	stop.deny_ptr(this);
+	coll.deny_ptr(this);
+	vec3_t from = get_world_pos();
+	entity_t *entity = 0;
+	int count = 0;
+	vec3_t normal(0.0f, 0.0f, 0.0f);
+	rand();
+	f->flash_on = false;
+	float range = 600.0f;
+	vec3_t rotation = f->angles;
+	f->angles[0] += dt * 90.0f;
+	f->angles[1] += dt * 45.0f;
+	f->angles[2] += dt * 30.0f;
+	vec3_t dir;
+	vec3_t to;
+	vec3_t hit;
+	vec3_t n;
+	vec3_t best;
+	PLASMA_PROBE(0.0f, -1.0f, 0.0f);
+	PLASMA_PROBE(-1.0f, 0.0f, 0.0f);
+	PLASMA_PROBE(1.0f, 0.0f, 0.0f);
+	PLASMA_PROBE(0.0f, 0.0f, 1.0f);
+	PLASMA_PROBE(0.0f, 0.0f, -1.0f);
+	PLASMA_PROBE(0.0f, 1.0f, 0.0f);
+	if (count > 0) {
+		f->active = true;
+		f->hit_point = best;
+		cartes_2_ypr(&f->hit_angles, f->hit_angles);
+		if (f->next_spark_time == 0.0 || server->loc_time >= f->next_spark_time) {
+			actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+			if (debris) {
+				if (strcmp("actor_debris", debris->get_classname()) == 0) {
+					debris->sub_655b0("sparks");
+					debris->sub_65780("amount_min", 1.0f);
+					debris->sub_65780("amount_max", 1.0f);
+					debris->sub_65780("scale_min", 0.5f);
+					debris->sub_65780("scale_max", 0.5f);
+					debris->sub_65780("flare_deg", 30.0f);
+					debris->mass.r_position = best;
+					debris->field_c18 = 3;
+				}
+				debris->init();
+			}
+			double now = server->loc_time;
+			f->next_spark_time = now + (rand() % 25) * 0.01 + 0.25;
+		}
+	} else {
+		f->active = false;
+	}
+	flash.alpha = 1.0f;
+	finger.end.set(0.0f, 0.0f, 0.0f);
+	finger.start = f->hit_point - get_world_pos();
+	finger.update(server);
+}
+
 void actor_proj_plasma_e::sub_4de20()
 {
 	trail_time -= (float)server->loc_tdelta;

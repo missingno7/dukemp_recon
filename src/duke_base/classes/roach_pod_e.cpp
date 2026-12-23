@@ -161,6 +161,34 @@ void roach_pod_e::sub_728b0()
 		game_module->sub_e7060(0)->sub_792f0(1, 0, 1, 1, 0);
 }
 
+void roach_pod_e::sub_72950(vec3_t a1, bool a2)
+{
+	actor_gibs_e *gibs = (actor_gibs_e *)game_module->sub_e9120(server, classname_actor_gibs, 0);
+	if (gibs) {
+		gibs->sub_6b5c0("chunks");
+		gibs->puss = true;
+		gibs->spread = true;
+		gibs->force_multiplier = 1.0f;
+		if (a2) {
+			gibs->amount_min = 5;
+			gibs->amount_max = 5;
+			gibs->size_min = 1.0f;
+			gibs->size_max = 1.0f;
+			V3_COPY(gibs->space.dp(), mass.dimensions);
+			gibs->flare_degree = 180.0f;
+		} else {
+			gibs->amount_min = 3;
+			gibs->amount_max = 3;
+			gibs->size_min = 0.5f;
+			gibs->size_max = 0.5f;
+			gibs->space.mulm(mass.dimensions, 0.2f);
+			gibs->flare_degree = 180.0f;
+		}
+		gibs->mass.r_position = a1;
+		gibs->init();
+	}
+}
+
 void roach_pod_e::store_user_state(void *a1)
 {
 	int v1 = 1;
