@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/menu_command.h"
 #include "game/gen/breakable_adv_e.h"
 #include "game/gen/actor_debris_e.h"
@@ -76,7 +76,8 @@ void breakable_adv_e::init_info()
 	mesh_table_t *model = (mesh_table_t *)mesh_item->get_mem_fix();
 	if (!model)
 		return;
-	vec3_sub(&info.size, mass.bbox.max, mass.bbox.min);
+	info.size.subm(mass.bbox.max, mass.bbox.min);
+	// [], set() and the operators give other bytes here; the use of dp() is ours
 	info.center.dp()[0] = info.size[0] * 0.5f + mass.bbox.min[0];
 	info.center.dp()[1] = info.size[1] * 0.5f + mass.bbox.min[1];
 	info.center.dp()[2] = info.size[2] * 0.5f + mass.bbox.min[2];

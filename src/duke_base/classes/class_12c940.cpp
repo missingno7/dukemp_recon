@@ -1,6 +1,6 @@
 
 
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/state_dirs.h"

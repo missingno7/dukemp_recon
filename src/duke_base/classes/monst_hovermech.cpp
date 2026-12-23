@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the headers.
+// Names: see the header.
 // One source file in the original: the data of the headers exists once for all these classes. The name of the file is ours.
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"

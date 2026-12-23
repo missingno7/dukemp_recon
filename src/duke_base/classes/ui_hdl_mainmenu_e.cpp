@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/menu_command.h"
 #include "game/gen/ui_hdl_mainmenu_e.h"
 #include "game/api.h"

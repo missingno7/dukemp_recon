@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/gen/plainsound_e_145d18.h"
 #include "game/gen/game_module_t.h"
 #include <string.h>

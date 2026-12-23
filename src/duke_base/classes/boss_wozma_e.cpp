@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
@@ -178,7 +178,7 @@ void boss_wozma_e::sub_17910()
 			barrel->set_transforms_dirty();
 			vec3_t direction = player->mass.r_position - mass.r_position;
 			direction[1] = 0.0f;
-			vec3_normalize_fast(&direction, direction);
+			direction.normalize_fast();
 			barrel->vf_134(direction * 600.0f);
 			break;
 		}

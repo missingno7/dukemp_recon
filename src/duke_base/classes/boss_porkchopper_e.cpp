@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/point_dist.h"
@@ -851,10 +851,10 @@ void boss_porkchopper_e::c_handler()
 		break;
 	}
 	vec3_t dir = track_dir;
-	vec3_normalize_fast(&dir, dir);
+	dir.normalize_fast();
 	vec3_t facing;
 	ypr_2_cartes(&facing, mass.c_rotation);
-	vec3_normalize_fast(&facing, facing);
+	facing.normalize_fast();
 	lean_wanted = V_MAX(-1.0f, V_MIN((vec3_dot(dir, facing) * track_speed - speed_min) / (speed_max - speed_min), 1.0f));
 	if (lean != lean_wanted) {
 		float step = (float)server->loc_tdelta * 0.5f;
@@ -1462,7 +1462,7 @@ void boss_porkchopper_e::aim_vulcan()
 				vec3_t dir(0.0f, 0.0f, 0.0f);
 				get_bone_world_pos(&dir, bone_parent_vulcan);
 				dir = player->get_world_pos() - dir;
-				vec3_normalize_fast(&dir, dir);
+				dir.normalize_fast();
 				vec3_t facing;
 				ypr_2_cartes(&facing, mass.c_rotation);
 				vulcan_angle_wanted = RAD2DEG(acos(V3_DOT(dir, facing)));

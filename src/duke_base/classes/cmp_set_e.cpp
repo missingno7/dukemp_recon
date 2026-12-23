@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/gen/cmp_set_e.h"
 #include <string.h>
 #include "p3/if_mm.h"

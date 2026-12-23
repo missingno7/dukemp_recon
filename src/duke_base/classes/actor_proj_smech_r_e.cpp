@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/state_dirs.h"
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
@@ -117,7 +117,7 @@ void actor_proj_smech_r_e::apply_acceleration(const vec3_t &acceleration)
 {
 	speed = acceleration.length();
 	direction = acceleration;
-	vec3_normalize_fast(&direction, direction);
+	direction.normalize_fast();
 	start_time = server->loc_time;
 	cartes_2_ypr(&mass.c_rotation, direction);
 }

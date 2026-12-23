@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
@@ -1204,7 +1204,7 @@ void class_12b838::touch(colldesc_t *desc)
 void class_12b838::sub_2f1b0(vec3_t direction, int speed)
 {
 	knock_back = direction;
-	vec3_normalize_fast(&knock_back, knock_back);
+	knock_back.normalize_fast();
 	knock_back *= (float)speed;
 	flags.knocked_back = true;
 }
@@ -1218,7 +1218,7 @@ void class_12b838::sub_2f210()
 		else
 			move_along_ground(knock_back * time);
 		vec3_t dir = knock_back;
-		vec3_normalize_fast(&dir, dir);
+		dir.normalize_fast();
 		dir.negate();
 		vec3_t rest;
 		rest = dir * 800.0f * time + knock_back;
@@ -1615,7 +1615,7 @@ bool class_12b838::vf_158(const vec3_t &point)
 	ypr_2_cartes(&dir, mass.c_rotation);
 	vec3_t to;
 	to = point - get_world_pos();
-	vec3_normalize_fast(&to, to);
+	to.normalize_fast();
 	if (vec3_dot(dir, to) < 0.0f)
 		return false;
 	return true;
@@ -1887,14 +1887,14 @@ bool class_12b838::vf_161(object_e *object)
 	vec3_t look = mass.c_rotation;
 	ypr_2_cartes(&look, look);
 	vec3_t direction = to - from;
-	vec3_normalize_fast(&direction, direction);
+	direction.normalize_fast();
 	if ((direction ^ look) > 0.5) {
 		vec3_t flat = direction;
 		vec3_t flat_look = look;
 		flat_look[1] = 0.0f;
 		flat[1] = 0.0f;
-		vec3_normalize_fast(&flat, flat);
-		vec3_normalize_fast(&flat_look, flat_look);
+		flat.normalize_fast();
+		flat_look.normalize_fast();
 		if (!(vec3_dot(flat, flat_look) < 0.92f)) {
 			colldesc_t *hit = phys_ray_test(server, from, to, &matcher, &matcher);
 			if (hit && (hit->entity == object || ((hit->entity->type & 2) && (hit->entity->type_user & 0x8000))))
@@ -2296,7 +2296,7 @@ void class_12b838::draw(const vec3_t &camera)
 		morph_glow->pos = get_world_pos();
 		rend_get_camera(&offset);
 		offset -= get_world_pos();
-		vec3_normalize_fast(&offset, offset);
+		offset.normalize_fast();
 		offset *= 50.0f;
 		morph_glow->pos += offset;
 		rend_sprite(morph_shader, morph_glow->pos, 1.0f, 1, morph_glow, 1.0f, 1.0f, false, -1.0f);
@@ -3092,7 +3092,7 @@ void class_12b838::vf_208()
 		if (player && flags.shrunk && vf_160(player)) {
 			vec3_t direction = player->get_world_pos() - get_world_pos();
 			direction[0] += direction[0] < 0.0f ? -60.0f : 60.0f;
-			vec3_normalize_fast(&direction, direction);
+			direction.normalize_fast();
 			player->sub_7acb0(direction, 650);
 		}
 		mass.r_position[1] = mass.dimensions[1] + morph->ground;

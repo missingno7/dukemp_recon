@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/gen/actor_proj_fm_bolt2_e.h"

@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/gen/particle_debris_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/game_types.h"

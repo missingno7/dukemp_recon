@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/game_track_auto_e.h"
 #include "game/gen/game_module_t.h"

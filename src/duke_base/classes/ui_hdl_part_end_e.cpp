@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

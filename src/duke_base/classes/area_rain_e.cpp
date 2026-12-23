@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/gen/area_rain_e.h"
 #include "game/gen/particle_rain_e.h"
 #include "game/menu_command.h"

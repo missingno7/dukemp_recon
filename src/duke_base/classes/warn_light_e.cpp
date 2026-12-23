@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/gen/warn_light_e.h"
 #include "p3/p3_color.h"
 #include "p3/if_rend.h"
@@ -95,7 +95,7 @@ void warn_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *lightm
 					case 1: d[1] = 0.0f; break;
 					case 2: d[2] = 0.0f; break;
 					}
-					vec3_normalize_fast(&d, d);
+					d.normalize_fast();
 					int level = (int)(vec3_dot(dir, d) * mass.scale);
 					*q++ = v_imax(0, level) >> 8;
 					p += points[1];

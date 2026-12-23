@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/class_12c288.h"
 #include "game/gen/game_module_t.h"
@@ -49,7 +49,7 @@ void class_12c288::vf_182(const vec3_t &point)
 	vec3_t direction = delta;
 	if (delta.length_squared() > 0.0001) {
 		if ((monst_type == 9 && !flags.turn_clear) || vf_158(destination) || vf_159(destination)) {
-			vec3_normalize_fast(&direction, direction);
+			direction.normalize_fast();
 			cartes_2_ypr(&rotation, direction);
 			if (field_eec) {
 				if ((float)fabs(direction[0]) >= 0.01f || (float)fabs(direction[2]) >= 0.01f) {

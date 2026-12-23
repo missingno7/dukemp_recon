@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the headers.
+// Names: see the header.
 // One source file in the original: the data of the headers exists once for all these classes. The name of the file is ours.
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
@@ -295,7 +295,7 @@ void class_128f48::sub_1fe90()
 	vec3_t to;
 	to = mass.r_position - player->mass.r_position;
 	to[1] = 0.0f;
-	vec3_normalize_fast(&to, to);
+	to.normalize_fast();
 	to *= pass_dist;
 	to += player->mass.r_position;
 	flags.turn_clear = false;
@@ -341,7 +341,7 @@ bool class_128f48::vf_158(const vec3_t &point)
 	direction[1] = 0.0f;
 	vec3_t to;
 	to = point - get_world_pos();
-	vec3_normalize_fast(&to, to);
+	to.normalize_fast();
 	if ((to ^ direction) < 0.0f)
 		return false;
 	return true;

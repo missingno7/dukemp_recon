@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/menu_command.h"
 #include "game/gen/utility_track_e.h"
 #include "game/gen/game_module_t.h"
@@ -178,7 +178,7 @@ bool utility_track_e::sub_b7c90(object_e *object, int *point, float *time, int *
 	}
 	vec3_t pos;
 	pos = curve_points[section][i + advance] - curve_points[section][i];
-	vec3_normalize_fast(&pos, pos);
+	pos.normalize_fast();
 	pos *= rest;
 	pos += curve_points[section][i];
 	if (object->mass.physics)
@@ -219,7 +219,7 @@ void utility_track_e::sub_b8240(object_e *object, int from, int to, int step, in
 		}
 	} else {
 		if (tangent.length_squared() > 0.0001f) {
-			vec3_normalize_fast(&tangent, tangent);
+			tangent.normalize_fast();
 			cartes_2_ypr(&object->mass.c_rotation, tangent);
 		} else {
 			object->mass.c_rotation.set(0.0f, 0.0f, 0.0f);

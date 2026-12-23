@@ -1,6 +1,6 @@
 
 
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include <math.h>
 #include "p3/if_rend.h"
 #include "p3/p3_collide.h"

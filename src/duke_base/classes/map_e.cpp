@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include <malloc.h>
 #include <math.h>
 #include <string.h>
@@ -409,7 +409,7 @@ bool map_e::vf_107(object_e *object, const vec3_t &start, const vec3_t &end, con
 				if (vec3_length_squared(move) <= vec3_length_squared(best_move) + 0.01f) {
 					vec3_t normal;
 					normal = triangle_plane;
-					vec3_normalize_fast(&normal, normal);
+					normal.normalize_fast();
 					float side = vec3_dot(dir, normal);
 					if (side <= best_side) {
 						best_plane = triangle_plane;

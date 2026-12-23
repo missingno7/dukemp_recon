@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/menu_command.h"
 #include "game/gen/cvar_e.h"
 #include "p3/p3_defs.h"

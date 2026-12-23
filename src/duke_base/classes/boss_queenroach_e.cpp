@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
@@ -514,10 +514,10 @@ void boss_queenroach_e::chase(double elapsed)
 			side = to_player;
 			side[1] = 0.0f;
 			float range = side.length_squared();
-			vec3_normalize_fast(&to_player, to_player);
+			to_player.normalize_fast();
 			ypr_2_cartes(&side, mass.c_rotation);
 			vec3_cross(&side, side, get_world_pos());
-			vec3_normalize_fast(&side, side);
+			side.normalize_fast();
 			float dot = vec3_dot(side, to_player);
 			if (range < near_range_squared) {
 				if (dot > 0.0f) {

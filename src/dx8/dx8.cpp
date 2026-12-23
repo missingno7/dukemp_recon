@@ -1260,7 +1260,7 @@ D3DFORMAT dx8_device_t::choose_format(const hbmp_t *bmp, p_st quality)
 		}
 	} else
 		type = bmp->type;
-	int deep;
+	int deep;	// a bool gives other bytes, although only truth values are stored
 	switch (quality) {
 	case P_AUTO:
 		switch (dx8_tex_quality.get_value()[0]) {

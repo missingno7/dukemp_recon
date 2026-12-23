@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
@@ -324,7 +324,7 @@ void actor_weap_pcannon_e::run()
 			if (ball->sound)
 				snd_volume(ball->sound, __max(0.3f, damage / proj_damage));
 			if (charge_time > CHARGE_TIME * 0.5f)
-				ball->vf_131("finger_total", (float)(int)(charge_time * 3.0f));
+				ball->vf_131("finger_total", (int)(charge_time * 3.0f));
 			else
 				ball->vf_131("finger_total", 0.0f);
 			ball->sub_39000((entity_t *)owner, 0.2f, true, true);

@@ -1345,7 +1345,7 @@ PSM_API void psm_update_coll_info(c_item_t *item, psm_coll_info_t *coll)
 	coll->hit = a + b;
 	coll->hit += vertices[coll->v[0]];
 	vec3_cross(&coll->normal, b, a);
-	vec3_normalize_fast(&coll->normal, coll->normal);
+	coll->normal.normalize_fast();
 	a = e1 * coll->point_uv[0];
 	b = e2 * coll->point_uv[1];
 	coll->point = a + b;

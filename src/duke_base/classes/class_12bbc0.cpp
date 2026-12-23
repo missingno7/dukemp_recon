@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/gen/class_12bbc0.h"
@@ -56,7 +56,7 @@ void class_12bbc0::vf_182(const vec3_t &point)
 				flags.arrived = true;
 			}
 		} else {
-			vec3_normalize_fast(&direction, direction);
+			direction.normalize_fast();
 			cartes_2_ypr(&mass.c_rotation, direction);
 			set_transforms_dirty();
 		}

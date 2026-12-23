@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/gen/free_light_e.h"
 #include "p3/if_rend.h"
 #include "game/gen/game_module_t.h"
@@ -69,7 +69,8 @@ inline void add_patch(hbmp_t *map, const void *patch, int width, int height, int
 	map->set_change(x, y, x + width, y + height);
 }
 
-// Lights the light map of one surface around the light.
+// Lights the light map of one surface around the light. pos, radius, color and pixels are set apart from their declarations or in
+// two steps because the plain initializations give other bytes; the spelling is ours.
 void free_light_e::update(r_proto_t *const proto, hbmp_t *map, hbmp_t *, const matrix_t &matrix)
 {
 	vec3_t offset;

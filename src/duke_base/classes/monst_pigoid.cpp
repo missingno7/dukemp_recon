@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the headers.
+// Names: see the header.
 // One source file in the original: the data of the headers exists once for all these classes. The name of the file is ours.
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
@@ -499,7 +499,7 @@ void class_129cd8::touch(colldesc_t *desc)
 			}
 			direction[1] += 50.0f;
 			direction[0] += direction[0] < 0.0f ? -60.0f : 60.0f;
-			vec3_normalize_fast(&direction, direction);
+			direction.normalize_fast();
 			if (other->field_b20) {
 				class_137378 probe;
 				cartes_2_ypr(&probe.mass.c_rotation, direction);

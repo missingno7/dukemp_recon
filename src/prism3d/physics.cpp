@@ -693,7 +693,7 @@ bool physics_t::trace_bound(const vec3_t &from, const vec3_t &to, const vec3_t &
 	vec3_t box = size;
 	if (!delta.length_squared())
 		return false;
-	vec3_normalize_fast(&dir, dir);
+	dir.normalize_fast();
 	for (vdatalist_t::node_t *n = links->get_first(); n; n = links->get_next(n)) {
 		phys_link_t *l = (phys_link_t *)vdatalist_t::get_data(n);
 		object_e *object = l->object;

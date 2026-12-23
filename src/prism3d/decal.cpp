@@ -63,7 +63,7 @@ P3_EXPORT entity_t *decal_place_single(entity_proc_t *w, const vec3_t &from, con
 		cd.local_pos = pos;
 		cd.plane = plane;
 		cd.entity = e;
-		vec3_sub(&cd.field_20, to, from);
+		cd.field_20.subm(to, from);
 		cd.field_30 = 0;
 		cd.material_idx = 0xffff;
 		return decal_place_fast(w, &cd, script, params, fixed);

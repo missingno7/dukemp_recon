@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
@@ -505,6 +505,7 @@ void actor_proj_plasma_e::touch(colldesc_t *c)
 		hit_direction = mass.position_velocity;
 		hit_direction.normalize();
 		hit_position = p;
+		// set() and [] give other bytes here; the use of dp() is ours
 		mass.position_velocity.dp()[0] = 0.0f;
 		mass.position_velocity.dp()[1] = 0.0f;
 		mass.position_velocity.dp()[2] = 0.0f;

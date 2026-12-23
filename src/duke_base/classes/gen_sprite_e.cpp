@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/gen/gen_sprite_e.h"
 #include "p3/if_ci.h"
 #include "game/gen/game_module_t.h"

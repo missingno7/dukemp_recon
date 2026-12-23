@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/gen/game_track_e.h"
@@ -167,7 +167,7 @@ void game_track_e::get_side_dir(vec3_t *dir, int from, int to)
 		line[1][1] = route_point[to][1];
 		line[1] = line[1] - route_point[to];
 		if (line[0].length() > line[1].length() * 0.5f) {
-			vec3_normalize_fast(&line[0], line[0]);
+			line[0].normalize_fast();
 			line[0].mul(line[1].length() * 0.5f);
 			*dir = route_point[from] + line[0];
 		}
@@ -195,10 +195,10 @@ int game_track_e::vf_115(class_137378 *object)
 	vf_114(object, &rotation);
 	ypr_2_cartes(&dir, rotation);
 	dir[1] = 0.0f;
-	vec3_normalize_fast(&dir, dir);
+	dir.normalize_fast();
 	ypr_2_cartes(&view, object->mass.c_rotation);
 	view[1] = 0.0f;
-	vec3_normalize_fast(&view, view);
+	view.normalize_fast();
 	if ((view - dir).length() > 0.5f)
 		same = 0;
 	return same;
@@ -235,17 +235,17 @@ bool game_track_e::is_beside(const vec3_t &pos, const vec3_t &a, const vec3_t &b
 	vec3_t dir;
 	vec3_t to;
 	dir = b - a;
-	vec3_normalize_fast(&dir, dir);
+	dir.normalize_fast();
 	cartes_2_ypr(&dir, dir);
 	to = pos - a;
-	vec3_normalize_fast(&to, to);
+	to.normalize_fast();
 	to.rotate_yaw(-dir[1]);
 	if (to[2] >= 0.0f) {
 		dir = a - b;
-		vec3_normalize_fast(&dir, dir);
+		dir.normalize_fast();
 		cartes_2_ypr(&dir, dir);
 		to = pos - b;
-		vec3_normalize_fast(&to, to);
+		to.normalize_fast();
 		to.rotate_yaw(-dir[1]);
 		if (to[2] >= 0.0f)
 			result = true;
@@ -259,7 +259,7 @@ int game_track_e::find_segment(class_137378 *object, int *step)
 	int best_segment = -3;
 	int best_step = -3;
 	int found = -3;
-	int tried[3] = { -3, -3 };
+	int tried[3] = { -3, -3 };	// the third element is not used, but the stack has it
 	float to_start, to_end;
 	int segment = object->field_b58;
 	int old_step = object->field_b5c;
@@ -296,9 +296,9 @@ int game_track_e::find_segment(class_137378 *object, int *step)
 		found = route_point_count - 1;
 	if (found == -3) {
 		vec3_t dir;
-		vec3_sub(&dir, route_point[0], pos);
+		dir = route_point[0] - pos;
 		to_start = vec3_length_squared(dir);
-		vec3_sub(&dir, route_point[route_point_count - 1], pos);
+		dir = route_point[route_point_count - 1] - pos;
 		to_end = vec3_length_squared(dir);
 		int side = point_on_line_xz(route_dir[0], route_point[0], pos);
 		if (side == 3 || side == 2)
@@ -417,9 +417,9 @@ bool game_track_e::vf_114(class_137378 *object, vec3_t *angles)
 			vec3_normalize_fast(angles, *angles);
 			cartes_2_ypr(angles, *angles);
 			camera = camera_offset[point] - route_point[point];
-			vec3_normalize_fast(&camera, camera);
+			camera.normalize_fast();
 			dir = route_dir[point] - route_point[point];
-			vec3_normalize_fast(&dir, dir);
+			dir.normalize_fast();
 			cartes_2_ypr(&dir, dir);
 			camera.rotate_yaw_rad(DEG2RAD(-dir[1]));
 			if (camera[0] < 0.0f)
@@ -496,7 +496,7 @@ void game_track_e::adjust_offset(class_137378 *object, vec3_t *offset, int segme
 			if (distance > 0.0f) {
 				get_line(-1, -3, &line[0], &line[1]);
 				target = line[0] - line[1];
-				vec3_normalize_fast(&target, target);
+				target.normalize_fast();
 				target.mul(distance);
 				if (segment == -1)
 					target = line[0] + target - pos;
@@ -541,7 +541,7 @@ void game_track_e::adjust_offset(class_137378 *object, vec3_t *offset, int segme
 			if (distance > 0.0f) {
 				get_line(-2, -3, &line[0], &line[1]);
 				target = line[1] - line[0];
-				vec3_normalize_fast(&target, target);
+				target.normalize_fast();
 				target.mul(distance);
 				if (segment == -2)
 					target = line[1] + target - pos;

@@ -1,4 +1,4 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/ui_event.h"
 #include "game/gen/ui_group_e.h"
 #include "game/gen/game_module_t.h"

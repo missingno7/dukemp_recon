@@ -554,6 +554,7 @@ void cd_8hedr_t::rotate_tree(const quat_t &q)
 {
 	int i;
 	vec3_t c;
+	// the parentheses count for the order of the instructions; lo + hi gives other bytes
 	c[0] = (lo[0] + hi[0]);
 	c[1] = (lo[1] + hi[1]);
 	c[2] = (lo[2] + hi[2]);

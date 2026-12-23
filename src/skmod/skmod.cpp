@@ -821,7 +821,7 @@ SKMOD_API bool skmod_calc_dimensions(c_item_t *item, vec3_t *min, vec3_t *max)
 			float *hi = max->dp();
 			if (i == 0) {
 				V3_COPY((*min), v);
-				V3_COPY((*max), (*min));
+				(*max) = (*min);
 			}
 			for (unsigned int j = 0; j < state.vertex_count; j++, v += 3) {
 				if (v[0] < lo[0]) lo[0] = v[0];

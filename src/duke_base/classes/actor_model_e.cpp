@@ -1,6 +1,6 @@
 
 
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// Names: see the header.
 #include "game/menu_command.h"
 #include "game/gen/actor_model_e.h"
 #include "game/gen/game_module_t.h"

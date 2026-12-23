@@ -425,7 +425,7 @@ void pmd_get_bbox(c_item_t *model_item, vec3_t *bbox)
 {
 	model_inst_t *inst = INST(model_item);
 	pmd_header_t *hdr = (pmd_header_t *)inst->model_data_item->get_mem();
-	V3_SUB(*bbox, hdr->max, hdr->min);
+	bbox->subm(hdr->max, hdr->min);
 }
 
 int pmd_get_active_anim(c_item_t *model_item)
