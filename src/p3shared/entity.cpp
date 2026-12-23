@@ -17,11 +17,6 @@ typedef void (__cdecl *spawn_set_pin_t)(const char *, unsigned long, unsigned lo
 typedef void (__cdecl *srv_kill_t)(entity_proc_t *, entity_t *);
 typedef long (__cdecl *srv_net_receive_t)(entity_proc_t *, void *, unsigned int);
 
-struct latch_t {  // inferred; data waiting for the next network packet
-	unsigned short size;
-	char data[64];
-};
-
 static long mbio_write(void *, const void *, unsigned int);
 static long mbio_read(void *, void *, unsigned int);
 

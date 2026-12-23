@@ -58,7 +58,10 @@ def renamed(acc, names, listed=None):
     for x in listed:
         k = x['at']; e = acc.get(k); hard = known(k.split(':')[0]).get(x['old'])
         if e is None or e['name'] != x['old']:
-            if e is None or e['name'] != x['new']: bad.append((k, 'no accepted entry has the old name'))
+            follow = [x['new']]                                              # renamed again later: A to B, then B to C
+            for y in listed[listed.index(x) + 1:]:
+                if y['at'] == k and y['old'] == follow[-1]: follow.append(y['new'])
+            if e is None or e['name'] not in follow: bad.append((k, 'no accepted entry has the old name'))
         elif hard and not hard[1].startswith('binding'): bad.append((k, f'{x["old"]} is an original name ({hard[1]})'))
         elif not x.get('why'): bad.append((k, 'no reason given'))
         elif names.get(k, {}).get(plain(x['new'])) != e['size']: bad.append((k, f'not STRICT as {x["new"]}'))

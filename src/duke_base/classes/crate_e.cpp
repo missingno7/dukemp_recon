@@ -3,6 +3,9 @@
 #include "game/gen/crate_e.h"
 #include "game/gen/class_134af0.h"
 #include "game/gen/game_module_t.h"
+#include <memory.h>
+#include <stdlib.h>
+#include <string.h>
 #include <stddef.h>
 
 const char *classname_crate = "crate";
@@ -46,4 +49,59 @@ void crate_e::edit_init()
 	entity_base_t::edit_init();
 	sub_68a50();
 	field_bf4 = 1;
+}
+
+const char *crate_e::vf_103(float *)
+{
+	return "scripts/particles/damage_wood.sc";
+}
+
+bool crate_e::edit_val_changed(const char *name, int a2, const char *value, const char *a4)
+{
+	int kind = atoi(value);
+	bool result = entity_base_t::edit_val_changed(name, a2, value, a4);
+	if (!strncmp(name, "crate_type", 10)) {
+		if (kind == 0) {
+			for (int i = contents_count - 1; i >= 0; i--) {
+				if (contents[i] > 0) {
+					if (i < contents_count - 1) {
+						memcpy(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));
+					}
+					set_value_size("contents", contents_count - 1);
+					result = true;
+				}
+			}
+		} else if (kind == 1) {
+			for (int i = contents_count - 1; i >= 0; i--) {
+				if (contents[i] > 0) {
+					if (i < contents_count - 1) {
+						memcpy(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));
+					}
+					set_value_size("contents", contents_count - 1);
+					result = true;
+				}
+			}
+		} else {
+			for (int i = contents_count - 1; i >= 0; i--) {
+				if (contents[i] > 0) {
+					if (i < contents_count - 1) {
+						memcpy(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));
+					}
+					set_value_size("contents", contents_count - 1);
+					result = true;
+				}
+			}
+		}
+	} else if (!strncmp(name, "contents", 13)) {
+		return true;
+	}
+	return result;
+}
+
+int crate_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t, const vec3_t &)
+{
+	int command_count = 0;
+	int point_count = 0;
+	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xffee0000);
+	return command_count;
 }

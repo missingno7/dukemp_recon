@@ -147,72 +147,72 @@ void srv_make_root(entity_proc_t *w, entity_t *e)
 
 P3_EXPORT void srv_vis_insert(entity_proc_t *w, entity_t *e)
 {
-	((srv_proc_t *)w)->vis_insert(e);
+	((server_t *)w)->vis_insert(e);
 }
 
 P3_EXPORT void srv_vis_remove(entity_proc_t *w, entity_t *e)
 {
-	((srv_proc_t *)w)->vis_remove(e);
+	((server_t *)w)->vis_remove(e);
 }
 
 P3_EXPORT void srv_vis_update(entity_proc_t *w, entity_t *e)
 {
-	((srv_proc_t *)w)->vis_update(e);
+	((server_t *)w)->vis_update(e);
 }
 
 P3_EXPORT void srv_gs_store(entity_proc_t *w, void *stream)
 {
-	((srv_proc_t *)w)->gs_store(stream);
+	((server_t *)w)->gs_store(stream);
 }
 
 P3_EXPORT void srv_gs_restore(entity_proc_t *w, void *stream)
 {
-	((srv_proc_t *)w)->gs_restore(stream);
+	((server_t *)w)->gs_restore(stream);
 }
 
 P3_EXPORT void srv_net_receive(entity_proc_t *w, void *data, int size)
 {
-	((srv_proc_t *)w)->net_receive(data, size);
+	((server_t *)w)->net_receive(data, size);
 }
 
-P3_EXPORT void srv_spawn_request(entity_proc_t *w, void *a, void *b)
+P3_EXPORT void *srv_spawn_request(entity_proc_t *w, const char *script, const char *name)
 {
-	((srv_proc_t *)w)->spawn_request(a, b);
+	return ((server_t *)w)->spawn_request(script, name);
 }
 
-P3_EXPORT void srv_spawn_confirm(entity_proc_t *w, void *a)
+P3_EXPORT entity_t *srv_spawn_confirm(entity_proc_t *w, void *request)
 {
-	((srv_proc_t *)w)->spawn_confirm(a);
+	return ((server_t *)w)->spawn_confirm(request);
 }
 
 P3_EXPORT void srv_dm_store_sethandle(entity_proc_t *w, void *h)
 {
-	((srv_proc_t *)w)->dm_store_sethandle(h);
+	((server_t *)w)->dm_store_sethandle(h);
 }
 
 P3_EXPORT void srv_dm_play_sethandle(entity_proc_t *w, void *h)
 {
-	((srv_proc_t *)w)->dm_play_sethandle(h);
+	((server_t *)w)->dm_play_sethandle(h);
 }
 
 P3_EXPORT void *srv_dm_play_gethandle(entity_proc_t *w)
 {
-	return ((srv_proc_t *)w)->dm_gethandle();
+	return ((server_t *)w)->dm_gethandle();
 }
 
 P3_EXPORT void *srv_dm_store_gethandle(entity_proc_t *w)
 {
-	return ((srv_proc_t *)w)->dm_gethandle();
+	return ((server_t *)w)->dm_gethandle();
 }
 
 P3_EXPORT void srv_replicate(entity_proc_t *w, entity_t *e)
 {
-	((srv_proc_t *)w)->replicate(e);
+	((server_t *)w)->replicate(e);
 }
 
 P3_EXPORT const char *srv_world_name(entity_proc_t *w)
 {
-	return ((srv_proc_t *)w)->name;
+	return ((server_t *)w)->map;
 }
 
 P3_EXPORT void srv_sleep_entity(entity_proc_t *w, entity_t *e)

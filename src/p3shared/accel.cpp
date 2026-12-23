@@ -18,6 +18,11 @@ accel_table_t::~accel_table_t()
 	flush();
 }
 
+inline void accel_table_t::flush()
+{
+	accel_table.remove_all();
+}
+
 // Joins the packet with the last one if that has not been sent yet.
 void accel_table_t::set(accel_t *a)
 {

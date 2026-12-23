@@ -72,7 +72,6 @@
 {"at": "p3shared:0x26ed0", "old": "?default_div@@YAMMM@Z", "new": "?default_div_acc@@YAMMM@Z", "why": "one routine each for the pointers *_acc and *_rgh, as the unoptimized p3builder.exe shows; the linker folded them"},
 {"at": "p3shared:0x26ee0", "old": "?default_recip@@YAMM@Z", "new": "?default_recip_acc@@YAMM@Z", "why": "one routine each for the pointers *_acc and *_rgh, as the unoptimized p3builder.exe shows; the linker folded them"},
 {"at": "p3shared:0x26ef0", "old": "?default_sqrt@@YAMM@Z", "new": "?default_sqrt_acc@@YAMM@Z", "why": "one routine each for the pointers *_acc and *_rgh, as the unoptimized p3builder.exe shows; the linker folded them"},
-{"at": "duke_base:0x114cd0", "old": "?vf_69@ui_view_e@@UAEXH@Z", "new": "?vf_69@ui_view_e@@UAEXPAVrect_t@@@Z", "why": "the argument is a rect_t pointer: it is passed to slot 64, which converts the four floats (0x114d00)"},
 {"at": "duke_base:0xe6cf0", "old": "?sub_e6cf0@game_module_t@@QAEPAVkill_stats_t@@PAVentity_proc_t@@@Z", "new": "?sub_e6cf0@game_module_t@@QAEPAVai_server_t@@PAVentity_proc_t@@@Z", "why": "class name of the result from the string \"ai_server\" that slots 1 and 2 of its vtable 0x140068 return"},
 {"at": "duke_base:0x1c50", "old": "?vf_104@class_137000@@UAEXH@Z", "new": "?vf_104@class_137000@@UAEXPAVentity_t@@@Z", "why": "0x2ab40 compares the argument with the player pointer; the bullet passes the entity it hit"},
 {"at": "duke_base:0x10b2c0", "old": "?vf_99@decal_wrap_e@@UAEXXZ", "new": "?compute_shard_size@decal_wrap_e@@UAEXXZ", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
@@ -90,5 +89,6 @@
 {"at": "duke_base:0x11cc20", "old": "?vf_78@ui_frame_e@@UAEXH@Z", "new": "?vf_78@ui_frame_e@@UAEXPAUui_event_t@@@Z", "why": "meaning of the function read from its code; the old name was a placeholder of ours"},
 {"at": "duke_base:0x116c40", "old": "?vf_78@ui_inputline_e@@UAEXH@Z", "new": "?vf_78@ui_inputline_e@@UAEXPAUui_event_t@@@Z", "why": "the argument is the input event of the ui manager (game/ui_event.h); names ours"},
 {"at": "duke_base:0x1191e0", "old": "?vf_78@ui_historyline_e@@UAEXH@Z", "new": "?vf_78@ui_historyline_e@@UAEXPAUui_event_t@@@Z", "why": "the argument is the input event of the ui manager (game/ui_event.h); names ours"},
-{"at": "duke_base:0x114cd0", "old": "?vf_69@ui_view_e@@UAEXPAVrect_t@@@Z", "new": "?get_coords@ui_view_e@@UAEXPAVrect_t@@@Z", "why": "meaning of the function read from its code; names are ours"}
+{"at": "prism3d:0xc6d0", "old": "?try_connect_world@spawn_mgr_t@@QAEPAVclient_world_t@@PBD@Z", "new": "?try_connect_world@spawner_t@@QAEPAVserver_t@@PBD@Z", "why": "class names of the original: '<spawner_t> game_proc NULL when trying to free a server!' at 0xcf11; server_t from game_proc_t::world_alloc (exported by p3shared, called at 0xceee)"},
+{"at": "prism3d:0x1b640", "old": "?vf_19@entity_proc_t@@UAEXHH@Z", "new": "?draw@entity_proc_t@@UAEXPBVvec3_t@@0@Z", "why": "both arguments are points: server_t overrides it (0xa1a0) and passes them to the world, spawn_draw_server passes the eye twice"}
 ]

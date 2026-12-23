@@ -175,7 +175,7 @@ public:
     P3_API void set(accel_t *);
     P3_API void truncate(unsigned long);
     P3_API void eval(vec3_t *, vec3_t *);
-    P3_API void flush() { accel_table.remove_all(); }
+    P3_API void flush();
     vdatalist_t accel_table;  // 0x8
     // compiler generated: __vecDelDtor
 };

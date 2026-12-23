@@ -22,7 +22,7 @@
 
 core_t *core;
 subsys_t *subsys;
-spawn_mgr_t *spawn_mgr;
+spawner_t *spawn_mgr;
 ui_mgr_t *ui_mgr;
 bool no_sound;
 bool edit_ui;
@@ -213,7 +213,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	inp_init_impulses();
 	inp_init();
 	rend_init();
-	ent_init();
+	net_init();
 	core_register_commands();
 
 	v_snprintf(path, sizeof(path), "%s/init.cfg", game_var.def_text);
@@ -247,7 +247,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	process_add(subsys, 0, 0, 0);
 	process_add(subsys, (unsigned int)-2, 1, 0);
 	script_init();
-	spawn_mgr = new spawn_mgr_t;
+	spawn_mgr = new spawner_t;
 	process_add(spawn_mgr, 1, 0, 0);
 	script_link_dlls("sys", true);
 	ui_mgr = new ui_mgr_t;
@@ -284,7 +284,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	hw_stop_input();
 	hw_close();
 	script_delete_db();
-	ent_shutdown();
+	net_shutdown();
 	sys_shutdown();
 	pml_shutdown();
 	rend_cache_shutdown();

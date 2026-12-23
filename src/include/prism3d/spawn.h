@@ -1,76 +1,88 @@
 #ifndef PRISM3D_SPAWN_H
 #define PRISM3D_SPAWN_H
-// Spawn process: servers, worlds, connections. Class and member names: ours, after the exported functions that call them.
+// Spawn process: servers, worlds, connections. Class name: message at 0xcf11; member names: ours, after the exported functions that
+// call them.
 #include "prism3d/prism3d.h"
 #include "p3/p3_containers.h"
+#include "p3/p3_entity.h"
 #include "p3/p3_process.h"
+#include "prism3d/net.h"
 
-class client_world_t {  // entity process seen from the client; name ours
-public:
-	void connect(const char *address, unsigned short port);  // name from its message "connecting to (%s:%s:%d)"
-};
+class server_t;
 
-struct master_entry_t {  // server announced by the master list, data of a list node; names ours
+struct master_entry_t {  // size 0x84, server announced by the master list, data of a list node; names ours
 	char name[128];         // 0x0
 	unsigned short port;    // 0x80
 };
 
-struct net_iface_t {  // names ours
-	int unk_0;
-	const char *address;    // 0x4
-};
-
-class spawn_mgr_t : public vprocess_t {  // size 0x118; the process calls itself "spawner"
+class spawner_t : public vprocess_t {  // size 0x118; the process calls itself "spawner"
 public:
-	spawn_mgr_t();
-	virtual void set_game_proc(void *proc);  // vslot 4
-	virtual void *game_world_alloc(void *arg);  // vslot 5
-	virtual void game_world_free(void *world);  // vslot 6
-	client_world_t *get_server_n(const char *name);
-	int get_sid(int n);
-	void *get_server(int sid);
-	void server_add(void *server);
-	void server_delete(void *server);
-	bool set_value(const char *name, const char *value);
-	bool set_pin(const char *name, unsigned long uid, unsigned long pin, long value);
-	void try_connect(void *address);
-	client_world_t *try_connect_world(const char *name);
-	void disconnect_world(void *world);
-	void disconnect();
-	void draw_server(void *server, int flags);
-	void search(const char *pattern);
-	void *search_get();
-	void search_stop();
-	void *allocate_server();
-	void *allocate_world(void *server);
-	void deallocate_world(void *world);
+	spawner_t();
+	virtual ~spawner_t();
+	virtual void handler();
+	virtual void set_game_proc(game_proc_t *proc);     // vslot 4
+	virtual server_t *game_world_alloc(const char *name);  // vslot 5
+	virtual void game_world_free(server_t *world);     // vslot 6
+	void answer_searches();
+	void read_master();
+	void process_net();
 	bool connected();
-	void update_master_list();
+	vdatalist_t *get_master_list();
 	bool updated();
-	void *get_master_list();
-	net_iface_t *iface[6];       // 0xc8, count unknown
-	net_iface_t *master_iface;   // 0xe0, name ours; may be the seventh of the array
-	char unk_e4[0x20];
+	void update_master_list();
+	int try_connect(const char *address);
+	server_t *try_connect_world(const char *name);
+	void disconnect_world(server_t *world);
+	void process_windows();
+	void draw_server(server_t *server, const vec3_t *eye);
+	server_t *allocate_server();
+	server_t *allocate_world(const char *name);
+	void deallocate_world(server_t *world);
+	void remove_server(entity_proc_t *world);
+	void server_delete(entity_proc_t *world);
+	void process_input();
+	void server_add(entity_proc_t *world);
+	server_t *get_server_n(const char *name);
+	int get_sid(const char *name);
+	entity_proc_t *get_server(int sid);
+	entity_proc_t *find_server(const char *name);
+	bool set_value(const char *name, const char *value);
+	bool set_pin(const char *name, unsigned long sid, unsigned long uid, long value);
+	void search(const char *pattern);
+	void search_stop();
+	entity_t *search_get();
+	void disconnect();
+
+	net_if_t *ifs[NET_NUM_IF];   // 0xc8
+	float time;                  // 0xd8
+	entity_proc_t *servers;      // 0xdc
+	net_socket_t *master;        // 0xe0, connection to the computer that lists the servers
+	net_socket_t *listener;      // 0xe4, answers the searches of other computers
+	game_proc_t *game_proc;      // 0xe8
+	unsigned char is_connected : 1;  // 0xec
+	unsigned char is_updated : 1;
+	bmem_manager master_mm;      // 0xf0
 	vdatalist_t master_list;     // 0x104  master_entry_t
 	int unk_114;
 };
 
-extern spawn_mgr_t *spawn_mgr;
+extern spawner_t *spawn_mgr;
 
-P3_EXPORT void *spawn_get_server_n(const char *name);
-P3_EXPORT int spawn_get_sid(int n);
-P3_EXPORT void *spawn_get_server(int sid);
-P3_EXPORT void spawn_server_add(void *server);
-P3_EXPORT void spawn_server_delete(void *server);
+P3_EXPORT server_t *spawn_get_server_n(const char *name);
+P3_EXPORT int spawn_get_sid(const char *name);
+P3_EXPORT entity_proc_t *spawn_get_server(int sid);
+P3_EXPORT void spawn_server_add(entity_proc_t *world);
+P3_EXPORT void spawn_server_delete(entity_proc_t *world);
 P3_EXPORT bool spawn_set_value(const char *name, const char *value);
-P3_EXPORT bool spawn_set_pin(const char *name, unsigned long uid, unsigned long pin, long value);
-P3_EXPORT void spawn_disconnect_world(void *world);
+P3_EXPORT bool spawn_set_pin(const char *name, unsigned long sid, unsigned long uid, long value);
+P3_EXPORT void spawn_disconnect_world(server_t *world);
 P3_EXPORT void spawn_disconnect();
 P3_EXPORT void spawn_search(const char *fmt, ...);
-P3_EXPORT void *spawn_search_get();
+P3_EXPORT entity_t *spawn_search_get();
 P3_EXPORT void spawn_search_stop();
-P3_EXPORT void *spawn_allocate_server();
-P3_EXPORT void *spawn_allocate_world(void *server);
-P3_EXPORT void spawn_deallocate_world(void *world);
+P3_EXPORT server_t *spawn_allocate_server();
+P3_EXPORT server_t *spawn_allocate_world(const char *name);
+P3_EXPORT void spawn_deallocate_world(server_t *world);
+P3_EXPORT net_if_t *spawn_get_iface(int i);
 
 #endif

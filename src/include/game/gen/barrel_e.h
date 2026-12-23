@@ -3,12 +3,14 @@
 #define GAME_BARREL_E_H
 #include "game/gen/class_134af0.h"
 
+class free_light_e;
+
 extern const char *classname_barrel;
 
 class barrel_e : public class_134af0 {	// size 0xc8c
 public:
-	entity_t *field_c84;	// 0xc84
-	int field_c88;	// 0xc88
+	free_light_e *light;	// 0xc84: the flames of the burning barrel
+	float flicker_time;	// 0xc88
 	barrel_e();
 	virtual ~barrel_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_barrel_type; }

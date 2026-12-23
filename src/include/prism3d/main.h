@@ -26,8 +26,8 @@ void core_window_shutdown();
 void con_init();
 
 void client_if_init(void *handle);
-void ent_init();
-void ent_shutdown();
+void net_init();
+void net_shutdown();
 void pml_init();
 void pml_shutdown();
 void rend_init();

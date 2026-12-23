@@ -6,6 +6,7 @@
 #include "p3/p3_memory.h"
 #include "p3/if_mm.h"
 #include "p3/if_ci.h"
+#include "plugins/p3_inl.h"
 
 class pin_t {
 public:
@@ -128,6 +129,27 @@ P3_EXPORT void script_delete_db()
 
 bool read_entity(entity_t *e, entity_t **last);
 void connect_pins(entity_t **e);
+
+entity_t *spawn_text(const char *text, unsigned int size);
+
+// Spawns the entities of a script file. destroy: the text is not kept in the cache.
+P3_EXPORT entity_t *ent_script_spawn(const char *script, bool destroy)
+{
+	c_item_t *item = mm_precache(script);
+	const char *text = (const char *)ci_get_mem_fix(item);
+
+	if (!text) {
+		item->flags |= CIF_MEM_READY;
+		ci_dec_refs(item);
+		return 0;
+	}
+	entity_t *e = spawn_text(text, item->size);
+	if (destroy)
+		item->flags |= CIF_MEM_READY;
+	ci_unfix(item);
+	ci_dec_refs(item);
+	return e;
+}
 
 entity_t *spawn_text(const char *text, unsigned int size)
 {

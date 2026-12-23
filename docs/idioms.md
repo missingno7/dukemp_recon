@@ -195,6 +195,12 @@ The compiler is not deterministic: the same source and flags gave two results fo
 | `d = -d; x += d * 2.0f;` | `fchs; fadd st, st; fadd [x]`; `x += -d * 2.0f` gives `fsubr` | PROVEN, 0xc19c0 |
 | `float time = (float)server->loc_time - start;` as argument of the next call | the store comes after the pushes; `(float)(loc_time - start)` stores before them | PROVEN, 0xc1ba0 |
 | `game_base_proc_t *game = game_module->game; game_module->f(game->world, name, 0);` | the module is loaded before the pushes | PROVEN, 0xc0d40 |
+| `if (game_module->game->world) { game_base_proc_t *game = game_module->game; ... game->world ...` | the member is read twice; one local before the `if` gives one read | PROVEN, 0xc4da0 |
+| one `unsigned int i;` for two loops against two loop variables | the shared one has more uses and gets the first stack slot | PROVEN, 0xc4a90 |
+| `memset(a, -1, sizeof a)` of 20 bytes | `or ecx, -1` and five stores, first in the block | PROVEN, 0xc4da0 |
+| two equal functions, one of them declared `inline` and used once | the call and the expanded copy of 0xc4a90 | PROVEN, 0xc4a90 |
+| `static const double x = FLT_MAX;` of the file | loaded from `.rdata` in two words; the constant itself becomes two immediates | STRONG, 0xc5990 (these bytes agree, the function is a near miss) |
+
 ## Lane G06 (weapons, power-ups)
 
 | Idiom | Effect | Level, tested at |
@@ -206,11 +212,6 @@ The compiler is not deterministic: the same source and flags gave two results fo
 | `v.rotate_yaw_rad(DEG2RAD((float)(rand() % 360)))` | differs from `v.rotate_yaw(...)`: order of the last product | PROVEN, 0x5dc60 |
 | `(float)server->loc_time - x > 30.0`, also assigned to a `double` | time loaded first (`fld qword; fsub`); without the cast `fld x; fsubr qword` | PROVEN, 0x5ed00, 0x5d640 |
 | `dy = t * v; dy -= a; dy -= 16.0f;` | one store of a dead component moves in front of the last `fsub`, against one expression | PROVEN, 0x5d640 |
-| `if (game_module->game->world) { game_base_proc_t *game = game_module->game; ... game->world ...` | the member is read twice; one local before the `if` gives one read | PROVEN, 0xc4da0 |
-| one `unsigned int i;` for two loops against two loop variables | the shared one has more uses and gets the first stack slot | PROVEN, 0xc4a90 |
-| `memset(a, -1, sizeof a)` of 20 bytes | `or ecx, -1` and five stores, first in the block | PROVEN, 0xc4da0 |
-| two equal functions, one of them declared `inline` and used once | the call and the expanded copy of 0xc4a90 | PROVEN, 0xc4a90 |
-| `static const double x = FLT_MAX;` of the file | loaded from `.rdata` in two words; the constant itself becomes two immediates | PROVEN by component, 0xc5990 |
 
 ## Lane G15 (ui views)
 

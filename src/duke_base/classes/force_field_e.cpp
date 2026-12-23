@@ -14,8 +14,8 @@
 
 static vec3_t generator_offset(-10.0f, 15.0f, 5.0f);	// of the generator model
 
-// Order for qsort: along x, then y, then z
-static int compare_vertices(const void *a, const void *b)
+// Order for qsort in init (0xbca70, passed at 0xbcd8f): along x, then y; z is not compared. Not static only because init is not in this file yet.
+int compare_vertices(const void *a, const void *b)
 {
 	const vec3_t &v = *(const vec3_t *)a;
 	const vec3_t &w = *(const vec3_t *)b;
@@ -24,14 +24,14 @@ static int compare_vertices(const void *a, const void *b)
 	if (v[0] == w[0]) {
 		if (v[1] < w[1])
 			return -1;
-		if (v[1] == w[1]) {
-			if (v[2] < w[2])
-				return -1;
-			if (v[2] == w[2])
-				return 0;
-		}
+		if (v[1] == w[1])
+			return 0;
+		if (v[1] > w[1])
+			return 1;
+	} else if (v[0] > w[0]) {
+		return 1;
 	}
-	return 1;
+	return 0;
 }
 
 const char *classname_force_field = "force_field";

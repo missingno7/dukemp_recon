@@ -90,6 +90,11 @@ struct rpl_data_t {  // size 0x40, CV 0x1512
     char script_name[64];  // 0x0
 };
 
+struct latch_t {  // inferred; data waiting for the next network packet
+    unsigned short size;
+    char data[64];
+};
+
 class entity_t : public entity_base_t {  // size 0xe4, CV 0x151e
 public:
     P3_API virtual evalue_def_t *get_evalue_root();

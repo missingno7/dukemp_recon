@@ -32,7 +32,7 @@ public:
 	virtual void remove(entity_t *e);                 // vslot 16
 	virtual void insert(entity_t *e);                 // vslot 17
 	virtual void make_root(entity_t *e, int);         // vslot 18
-	virtual void vf_19(int, int);
+	virtual void draw(const vec3_t *eye, const vec3_t *);  // vslot 19
 	virtual void list_insert(entity_t *e);            // vslot 20
 	virtual void list_remove(entity_t *e);            // vslot 21
 	void set_sid(int id);
@@ -51,7 +51,7 @@ public:
 	int sid;                    // 0xd4
 	uid_sys_t *uids;            // 0xd8
 	sys_var_t **vars;           // 0xdc, null-terminated
-	int unk_e0;
+	entity_proc_t *next;         // 0xe0, list of the spawner
 	vptrlist_t types[32];       // 0xe4, by bit of entity_base_t::type
 	vptrlist_t entities;        // 0x364
 	bmem_manager data_mm;       // 0x378

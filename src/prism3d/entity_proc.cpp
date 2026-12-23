@@ -132,7 +132,7 @@ void entity_proc_t::handler()
 	}
 }
 
-void entity_proc_t::vf_19(int, int)
+void entity_proc_t::draw(const vec3_t *, const vec3_t *)
 {
 }
 

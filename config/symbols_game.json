@@ -1654,6 +1654,7 @@
 "?collide_stop@particle_system_t@@QAEXPAUpsys_particle_t@@@Z": {"evidence": "STRONG: called at 0xc6b42 in 0xc6a60; name ours", "rva": "0xc6d90"},
 "?compare_hits@@YAHPBX0@Z": {"evidence": "comparison function passed to qsort at 0x3aca4 in 0x3a9c0", "rva": "0x3ad70"},
 "?compare_tabs@@YAHPBX0@Z": {"evidence": "direct call target in the original, name ours; called from 0x1162b0", "rva": "0x116270"},
+"?compare_vertices@@YAHPBX0@Z": {"evidence": "PROVEN place: its address is passed to qsort with 4 elements of 12 bytes at 0xbcd8f in force_field_e::init 0xbca70; name ours", "rva": "0xbc480"},
 "?compute_shard_size@decal_wrap_e@@UAEXXZ": {"evidence": "vtable slot 99 at 0x149e2c; class and member names: see tools/classgen.py", "rva": "0x10b2c0"},
 "?copy_mesh@particle_system_t@@QAEXPAUpsys_mesh_t@@@Z": {"evidence": "STRONG: called at 0xc7688 in 0xc7650; name ours", "rva": "0xc76a0"},
 "?copy_meshes@particle_system_t@@QAEXXZ": {"evidence": "STRONG: called at 0x62de5 in 0x62c90; name ours", "rva": "0xc7650"},
