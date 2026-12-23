@@ -23,8 +23,8 @@
 /* The list holds (place << 2) | kind: kind 0 and 2 are groups of four places, 1 a group of three such groups, 3 one place */
 void read_residue(signed char *block, struct bit_stream *stream, unsigned int limit)
 {
-	struct bit_stream stream_copy;
-	unsigned int word, bit, done;
+	struct bit_stream input;
+	unsigned int bit, done;
 	int found_count, i;
 	unsigned char *list_start, *list_end, *entry;
 	unsigned char found[68];
@@ -32,7 +32,7 @@ void read_residue(signed char *block, struct bit_stream *stream, unsigned int li
 	unsigned char planes, code, left;
 	signed char mask;
 
-	stream_copy = *stream;
+	input = *stream;
 	done = 0;
 	memset(block, 0, 64);
 	GET_BITS(planes, 3);
@@ -97,7 +97,7 @@ void read_residue(signed char *block, struct bit_stream *stream, unsigned int li
 		mask >>= 1;
 	}
 out:
-	*stream = stream_copy;
+	*stream = input;
 }
 
 /* 0x49ba0: adds the difference to the block of the picture before, both as they lie in memory: the values of a block are read in another order */

@@ -72,8 +72,8 @@
 /* Fills to[1] to to[63]; to[0] comes from the bundle of those values. The values are copied to their places two at a time */
 void __stdcall read_coefficients(short *to, struct bit_stream *stream)
 {
-	struct bit_stream stream_copy;
-	unsigned int word, bit, width;
+	struct bit_stream input;
+	unsigned int bit, width;
 	unsigned short value;
 	unsigned char *list_start, *list_end, *entry;
 	short coeffs[64];
@@ -81,7 +81,7 @@ void __stdcall read_coefficients(short *to, struct bit_stream *stream)
 	unsigned char planes, code, left;
 	short mask;
 
-	stream_copy = *stream;
+	input = *stream;
 	coeffs[1] = 0;
 	memset(&coeffs[2], 0, 62 * sizeof(short));
 	GET_BITS(planes, 4);
@@ -103,7 +103,7 @@ void __stdcall read_coefficients(short *to, struct bit_stream *stream)
 	if (planes) {
 		PLANE(ONE)
 	}
-	*stream = stream_copy;
+	*stream = input;
 	to[1] = coeffs[1];
 	((int *)to)[1] = ((int *)coeffs)[2];
 	((int *)to)[2] = ((int *)coeffs)[4];

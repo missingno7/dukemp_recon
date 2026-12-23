@@ -10,17 +10,8 @@ unsigned int bundle_memory(unsigned int total, unsigned int width, unsigned int 
 void read_tree(struct bit_stream *stream, unsigned char const **codes, unsigned int *code_bits, unsigned char *symbols);    /* 0x44c70 */
 void merge_symbols(struct bit_stream *stream, unsigned char *out, unsigned char *first, unsigned char *second, unsigned int count);      /* 0x450f0 */
 
-static unsigned char const bit_lengths[129] = {
-	0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4,
-	5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-	6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-	6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
-	7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
-	7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
-	7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
-	7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
-	8,
-};
+extern unsigned char const bit_lengths[129];                                                      /* 0x60d30, bink_bit_tables.c */
+
 static unsigned char const codes_0[16] = {
 	64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
 };
@@ -201,12 +192,12 @@ void open_bundle(struct bundle *bundle, struct bit_stream *stream)
 
 void read_tree(struct bit_stream *stream, unsigned char const **codes, unsigned int *code_bits, unsigned char *symbols)
 {
-	struct bit_stream stream_copy;
-	unsigned int word, tree, bit, levels, mask, value, i, count;
+	struct bit_stream input;
+	unsigned int tree, bit, levels, mask, value, i, count;
 	unsigned char pairs[16];
 	unsigned char fours[16];
 
-	stream_copy = *stream;
+	input = *stream;
 	GET_BITS(tree, 4);
 	*codes = code_tables[tree];
 	*code_bits = code_lengths[tree];
@@ -241,22 +232,22 @@ void read_tree(struct bit_stream *stream, unsigned char const **codes, unsigned 
 					}
 				}
 				if (levels == 1) {
-					merge_symbols(&stream_copy, symbols, pairs, pairs + 2, 2);
-					merge_symbols(&stream_copy, symbols + 4, pairs + 4, pairs + 6, 2);
-					merge_symbols(&stream_copy, symbols + 8, pairs + 8, pairs + 10, 2);
-					merge_symbols(&stream_copy, symbols + 12, pairs + 12, pairs + 14, 2);
+					merge_symbols(&input, symbols, pairs, pairs + 2, 2);
+					merge_symbols(&input, symbols + 4, pairs + 4, pairs + 6, 2);
+					merge_symbols(&input, symbols + 8, pairs + 8, pairs + 10, 2);
+					merge_symbols(&input, symbols + 12, pairs + 12, pairs + 14, 2);
 				} else {
-					merge_symbols(&stream_copy, fours, pairs, pairs + 2, 2);
-					merge_symbols(&stream_copy, fours + 4, pairs + 4, pairs + 6, 2);
-					merge_symbols(&stream_copy, fours + 8, pairs + 8, pairs + 10, 2);
-					merge_symbols(&stream_copy, fours + 12, pairs + 12, pairs + 14, 2);
+					merge_symbols(&input, fours, pairs, pairs + 2, 2);
+					merge_symbols(&input, fours + 4, pairs + 4, pairs + 6, 2);
+					merge_symbols(&input, fours + 8, pairs + 8, pairs + 10, 2);
+					merge_symbols(&input, fours + 12, pairs + 12, pairs + 14, 2);
 					if (levels == 2) {
-						merge_symbols(&stream_copy, symbols, fours, fours + 4, 4);
-						merge_symbols(&stream_copy, symbols + 8, fours + 8, fours + 12, 4);
+						merge_symbols(&input, symbols, fours, fours + 4, 4);
+						merge_symbols(&input, symbols + 8, fours + 8, fours + 12, 4);
 					} else {
-						merge_symbols(&stream_copy, pairs, fours, fours + 4, 4);
-						merge_symbols(&stream_copy, pairs + 8, fours + 8, fours + 12, 4);
-						merge_symbols(&stream_copy, symbols, pairs, pairs + 8, 8);
+						merge_symbols(&input, pairs, fours, fours + 4, 4);
+						merge_symbols(&input, pairs + 8, fours + 8, fours + 12, 4);
+						merge_symbols(&input, symbols, pairs, pairs + 8, 8);
 					}
 				}
 			}
@@ -280,7 +271,7 @@ void read_tree(struct bit_stream *stream, unsigned char const **codes, unsigned 
 			} while (mask);
 		}
 	}
-	*stream = stream_copy;
+	*stream = input;
 }
 
 static __inline unsigned int next_bit(struct bit_stream *stream)
@@ -339,15 +330,15 @@ void read_color_trees(struct bundle *bundle, struct bit_stream *stream, struct c
 
 void read_block_types(struct bundle *bundle, struct bit_stream *stream)
 {
-	struct bit_stream stream_copy;
-	unsigned int word, code, bit, count, value;
+	struct bit_stream input;
+	unsigned int code, bit, count, value;
 	unsigned char const *codes;
 	unsigned char *to;
 	unsigned char symbol, last;
 	unsigned char number;                                            /* the length of a code, or the one type of all blocks */
 
 	if (bundle->read == bundle->end) {
-		stream_copy = *stream;
+		input = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
 			bundle->read = bundle->data;
@@ -384,6 +375,6 @@ void read_block_types(struct bundle *bundle, struct bit_stream *stream)
 			bundle->read = bundle->data + 4;
 			bundle->end = bundle->data;
 		}
-		*stream = stream_copy;
+		*stream = input;
 	}
 }

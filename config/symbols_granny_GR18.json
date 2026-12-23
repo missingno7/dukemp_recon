@@ -231,6 +231,10 @@
   "_blit_clamp_high_shifted": {
    "rva": "0x811dc",
    "evidence": "table of 768 values written by 0x46c30"
+  },
+  "_bit_lengths": {
+   "rva": "0x60d30",
+   "evidence": "table of 0x44ba0"
   }
  }
 }

@@ -28,52 +28,52 @@ struct color_trees {                                             /* 0x184 bytes:
 	unsigned int last;                                               /* 0x180 */
 };
 
-/* The readers copy the stream to a local stream_copy and have a local word. The next width bits, the lowest first: */
+/* The readers copy the stream to a local input. The next width bits, the lowest first: */
 #define GET_BITS(value, width)                                                  \
-	if (stream_copy.count >= (width)) {                                     \
-		value = stream_copy.bits & (0xffffffff >> (32 - (width)));      \
-		stream_copy.bits >>= (width);                                   \
-		stream_copy.count -= (width);                                   \
+	if (input.count >= (width)) {                                           \
+		value = input.bits & (0xffffffff >> (32 - (width)));            \
+		input.bits >>= (width);                                         \
+		input.count -= (width);                                         \
 	} else {                                                                \
-		word = *stream_copy.next;                                       \
-		value = ((word << stream_copy.count) | stream_copy.bits) & (0xffffffff >> (32 - (width))); \
-		stream_copy.bits = word >> ((width) - stream_copy.count);       \
-		stream_copy.count += 32 - (width);                              \
-		stream_copy.next++;                                             \
+		unsigned int word = *input.next;                                \
+		value = ((word << input.count) | input.bits) & (0xffffffff >> (32 - (width))); \
+		input.bits = word >> ((width) - input.count);                   \
+		input.count += 32 - (width);                                    \
+		input.next++;                                                   \
 	}
 
 #define GET_BIT(value)                                                          \
-	if (stream_copy.count) {                                                \
-		value = stream_copy.bits & 1;                                   \
-		stream_copy.bits >>= 1;                                         \
-		stream_copy.count--;                                            \
+	if (input.count) {                                                      \
+		value = input.bits & 1;                                         \
+		input.bits >>= 1;                                               \
+		input.count--;                                                  \
 	} else {                                                                \
-		word = *stream_copy.next++;                                     \
-		stream_copy.bits = word >> 1;                                   \
-		stream_copy.count = 31;                                         \
+		unsigned int word = *input.next++;                              \
+		input.bits = word >> 1;                                         \
+		input.count = 31;                                               \
 		value = word & 1;                                               \
 	}
 
-/* one symbol of a code (local code): the next max_bits bits select an entry, its low half is the index of the symbol, its high half the bits used */
+/* one symbol of a code: the next max_bits bits select an entry, its low half is the index of the symbol, its high half the bits used */
 #define GET_SYMBOL(symbol, codes, max_bits, symbols)                            \
-	if (stream_copy.count >= (max_bits)) {                                  \
-		code = (codes)[stream_copy.bits & (0xffffffff >> (32 - (max_bits)))]; \
+	if (input.count >= (max_bits)) {                                        \
+		unsigned int code = (codes)[input.bits & (0xffffffff >> (32 - (max_bits)))]; \
 		symbol = (symbols)[code & 0xf];                                 \
 		code >>= 4;                                                     \
-		stream_copy.bits >>= code;                                      \
-		stream_copy.count -= code;                                      \
+		input.bits >>= code;                                            \
+		input.count -= code;                                            \
 	} else {                                                                \
-		word = *stream_copy.next;                                       \
-		code = (codes)[((word << stream_copy.count) | stream_copy.bits) & (0xffffffff >> (32 - (max_bits)))]; \
+		unsigned int word = *input.next;                                \
+		unsigned int code = (codes)[((word << input.count) | input.bits) & (0xffffffff >> (32 - (max_bits)))]; \
 		symbol = (symbols)[code & 0xf];                                 \
 		code >>= 4;                                                     \
-		if (stream_copy.count >= code) {                                \
-			stream_copy.bits >>= code;                              \
-			stream_copy.count -= code;                              \
+		if (input.count >= code) {                                      \
+			input.bits >>= code;                                    \
+			input.count -= code;                                    \
 		} else {                                                        \
-			stream_copy.bits = word >> (code - stream_copy.count);  \
-			stream_copy.count += 32 - code;                         \
-			stream_copy.next++;                                     \
+			input.bits = word >> (code - input.count);              \
+			input.count += 32 - code;                               \
+			input.next++;                                           \
 		}                                                               \
 	}
 

@@ -1,4 +1,6 @@
-/* granny.dll 0x43830: the expansion of one plane of a frame of the video decompression. All names are ours. */
+/* granny.dll 0x43830: the expansion of one plane of a frame of the video decompression. All names are ours. Near: the original copies the blocks of 8 x 8 pixels
+   with inline assembler (COPY_BLOCK, PUT_LOCAL_BLOCK, GET_LOCAL_BLOCK, PUT_PACKED). With those four macros in assembler the function is equal in all its 4972 bytes;
+   here they are C and do the same. */
 #include <string.h>
 
 #include "granny/bink/bink_expand.h"
@@ -15,11 +17,11 @@ void read_runs(struct bundle *bundle, struct bit_stream *stream);               
 void read_patterns(struct bundle *bundle, struct bit_stream *stream);                                /* 0x45c80 */
 void read_motion_values(struct bundle *bundle, struct bit_stream *stream);                           /* 0x45e70 */
 void read_dc_values(struct bundle *bundle, struct bit_stream *stream);                               /* 0x460d0 */
-void read_coefficients(short *coefficients, struct bit_stream *stream);                              /* 0x48c90 */
-void add_residue(unsigned char *to, unsigned int pitch, struct bit_stream *stream, unsigned int masks, unsigned char *predicted);  /* 0x49ba0 */
-void put_block(unsigned char *to, unsigned int pitch, short *coefficients, unsigned int quantizer);  /* 0x4a2a0 */
-void put_scaled_block(unsigned char *to, unsigned int pitch, short *coefficients, unsigned int quantizer);  /* 0x4a2d0 */
-void add_block(unsigned char *to, unsigned int pitch, short *coefficients, unsigned int quantizer, unsigned char *predicted);  /* 0x4a770 */
+void __stdcall read_coefficients(short *coefficients, struct bit_stream *stream);                              /* 0x48c90 */
+void __stdcall add_residue(unsigned char *to, unsigned int pitch, struct bit_stream *stream, unsigned int masks, unsigned char *predicted);  /* 0x49ba0 */
+void __stdcall put_block(unsigned char *to, unsigned int pitch, short *coefficients, unsigned int quantizer);  /* 0x4a2a0 */
+void __stdcall put_scaled_block(unsigned char *to, unsigned int pitch, short *coefficients, unsigned int quantizer);  /* 0x4a2d0 */
+void __stdcall add_block(unsigned char *to, unsigned int pitch, short *coefficients, unsigned int quantizer, unsigned char *predicted);  /* 0x4a770 */
 
 static unsigned char const scan_patterns[1024] = {
 	0, 8, 16, 24, 32, 40, 48, 56, 57, 49, 41, 33, 25, 17, 9, 1,
@@ -106,31 +108,6 @@ static unsigned int const double_mask_first[4] = {
 	0xffffffff, 0xffff0000, 0x0000ffff, 0x00000000,
 };
 
-#define GET_BITS(value, width)                                                  \
-	if (stream.count >= (width)) {                                          \
-		value = stream.bits & (0xffffffff >> (32 - (width)));           \
-		stream.bits >>= (width);                                        \
-		stream.count -= (width);                                        \
-	} else {                                                                \
-		word = *stream.next;                                            \
-		value = ((word << stream.count) | stream.bits) & (0xffffffff >> (32 - (width))); \
-		stream.bits = word >> ((width) - stream.count);                 \
-		stream.count += 32 - (width);                                   \
-		stream.next++;                                                  \
-	}
-
-#define GET_BIT(value)                                                          \
-	if (stream.count) {                                                     \
-		value = stream.bits & 1;                                        \
-		stream.bits >>= 1;                                              \
-		stream.count--;                                                 \
-	} else {                                                                \
-		word = *stream.next++;                                          \
-		stream.bits = word >> 1;                                        \
-		stream.count = 31;                                              \
-		value = word & 1;                                               \
-	}
-
 /* 8 rows of 8 bytes, two rows at a time: as the original, four dwords are loaded before the first of them is stored (it matters where source and target overlap) */
 static __inline void copy_block(unsigned char *to, unsigned int to_step, unsigned char const *from, unsigned int from_step)
 {
@@ -151,7 +128,12 @@ static __inline void copy_block(unsigned char *to, unsigned int to_step, unsigne
 	}
 }
 
-/* the 8 pixels of a row from 4: every byte twice */
+#define COPY_BLOCK(to, from, pitch) copy_block(to, pitch, from, pitch)
+#define PUT_LOCAL_BLOCK(to, block, pitch) copy_block(to, pitch, block, 8)
+#define GET_LOCAL_BLOCK(block, from, pitch) copy_block(block, 8, from, pitch)
+#define PUT_PACKED(to, from, pitch) copy_block(to, pitch, from, 8)
+
+/* 4 pixels from 2: every byte twice */
 static __inline unsigned int double_pixels(unsigned short pair)
 {
 	unsigned int value;
@@ -160,66 +142,77 @@ static __inline unsigned int double_pixels(unsigned short pair)
 	return ((((value & 0xffffff00) << 8) | value) << 8) | (value & 0xff);
 }
 
-static __inline unsigned int spread_color(unsigned int color)
-{
-	color |= color << 8;
-	color |= color << 16;
-	return color;
-}
-
-/* one block of 64 bytes in the order of a scan pattern: runs of one colour or of single colours */
-static __inline void read_pattern_block(unsigned char *block, struct bit_stream *stream_pointer, struct bundle *colors, struct bundle *runs)
-{
-	struct bit_stream stream;
-	unsigned char const *scan;
-	unsigned int word, value, bit, i, count;
-	unsigned char color;
-
-	stream = *stream_pointer;
-	GET_BITS(value, 4);
-	scan = scan_patterns + value * 64;
-	i = 0;
-	do {
-		GET_BIT(bit);
-		if (bit) {
-			color = *colors->read++;
-			count = *runs->read++ + 1;
-			do {
-				block[scan[i++]] = color;
-			} while (--count);
-		} else {
-			count = *runs->read++ + 1;
-			do {
-				block[scan[i++]] = *colors->read++;
-			} while (--count);
-		}
-	} while ((int)i < 63);
-	if (i == 63) {
-		block[scan[63]] = *colors->read++;
+/* 64 pixels in the order of a scan pattern: runs of one colour or of single colours */
+#define READ_PATTERN_BLOCK                                                      \
+	i = 0;                                                                  \
+	do {                                                                    \
+		GET_BIT(value);                                                 \
+		if (value) {                                                    \
+			color = *colors.read++;                                 \
+			count = *runs.read++ + 1;                               \
+			while (count--) {                                       \
+				block[scan[i++]] = color;                       \
+			}                                                       \
+		} else {                                                        \
+			count = *runs.read++ + 1;                               \
+			while (count--) {                                       \
+				block[scan[i++]] = *colors.read++;              \
+			}                                                       \
+		}                                                               \
+	} while (i < 63);                                                       \
+	if (i == 63) {                                                          \
+		block[scan[63]] = *colors.read++;                               \
 	}
-	*stream_pointer = stream;
-}
+
+#define FILL_ROW(to, value)                                                     \
+	((unsigned int *)(to))[0] = value;                                      \
+	((unsigned int *)(to))[1] = value
+
+#define FILL_WIDE_ROW(to, value)                                                \
+	((unsigned int *)(to))[0] = value;                                      \
+	((unsigned int *)(to))[1] = value;                                      \
+	((unsigned int *)(to))[2] = value;                                      \
+	((unsigned int *)(to))[3] = value
+
+/* 8 pixels of two colours: a clear bit of the pattern takes the first */
+#define PATTERN_ROW(to)                                                         \
+	((unsigned int *)(to))[0] = (mask_second[pattern & 0xf] & second) | (mask_first[pattern & 0xf] & first); \
+	((unsigned int *)(to))[1] = (mask_second[pattern >> 4] & second) | (mask_first[pattern >> 4] & first)
+
+/* the same with doubled pixels, 4 pixels of two rows */
+#define DOUBLE_PATTERN(k, two)                                                  \
+	value = (double_mask_first[two] & first) | (double_mask_second[two] & second); \
+	((unsigned int *)row)[k] = value;                                       \
+	((unsigned int *)next_row)[k] = value
+
+#define DOUBLE_PAIR(k)                                                          \
+	value = double_pixels(pairs[k]);                                        \
+	((unsigned int *)row)[k] = value;                                       \
+	((unsigned int *)next_row)[k] = value
 
 unsigned char *expand_plane(unsigned char *to, unsigned char *old, unsigned int width, unsigned int height, unsigned int pitch, unsigned char *from, unsigned int key_frame,
 	unsigned char *dirty, unsigned int plane, unsigned int *state, unsigned int open_flags)
 {
-	struct bit_stream stream;
+	struct bit_stream input;
 	struct bundle block_types, sub_block_types, colors, patterns, x_motion, y_motion, intra_dc, inter_dc, runs;
 	struct color_trees trees;
 	unsigned char block[64];
 	short coefficients[64];
 	read_colors_function colors_reader;
-	unsigned int dirty_step, column, y, left, row_advance, word, value, i, first, second, pattern;
-	unsigned char *source, *row, *next_row;
+	unsigned int dirty_step, column, y, left, row_advance;
+	unsigned char *dest, *previous, *row_dirty;
 
 	row_advance = pitch * 8 - width;
+	dest = to;
+	row_dirty = dirty;
+	previous = old;
 	column = 0;
-	stream.bits = 0;
-	stream.count = 0;
-	colors_reader = read_colors;
 	dirty_step = pitch / (16 / plane);
-	stream.next = (unsigned int const *)from;
-	stream.start = (unsigned int const *)from;
+	input.count = 0;
+	input.bits = 0;
+	colors_reader = read_colors;
+	input.start = (unsigned int const *)from;
+	input.next = (unsigned int const *)from;
 	if (!(open_flags & 0x8000)) {
 		colors_reader = read_colors_old;
 	}
@@ -232,188 +225,291 @@ unsigned char *expand_plane(unsigned char *to, unsigned char *old, unsigned int 
 	init_bundle((unsigned char *)state[6], &intra_dc, 0x200, width, 0xb, 1, 0);
 	init_bundle((unsigned char *)state[7], &inter_dc, 0x200, width, 0xb, 1, 1);
 	init_bundle((unsigned char *)state[8], &runs, 0x200, width, 4, 0x30, 0);
-	open_bundle(&block_types, &stream);
-	open_bundle(&sub_block_types, &stream);
-	read_color_trees(&colors, &stream, &trees);
-	open_bundle(&patterns, &stream);
-	open_bundle(&x_motion, &stream);
-	open_bundle(&y_motion, &stream);
-	open_bundle(&runs, &stream);
+	open_bundle(&block_types, &input);
+	open_bundle(&sub_block_types, &input);
+	read_color_trees(&colors, &input, &trees);
+	open_bundle(&patterns, &input);
+	open_bundle(&x_motion, &input);
+	open_bundle(&y_motion, &input);
+	open_bundle(&runs, &input);
 
 	for (y = 0; y < height; y += 8) {
-		read_block_types(&block_types, &stream);
-		read_block_types(&sub_block_types, &stream);
-		colors_reader(&colors, &stream, &trees);
-		read_patterns(&patterns, &stream);
-		read_motion_values(&x_motion, &stream);
-		read_motion_values(&y_motion, &stream);
-		read_dc_values(&intra_dc, &stream);
-		read_dc_values(&inter_dc, &stream);
-		read_runs(&runs, &stream);
+		read_block_types(&block_types, &input);
+		read_block_types(&sub_block_types, &input);
+		colors_reader(&colors, &input, &trees);
+		read_patterns(&patterns, &input);
+		read_motion_values(&x_motion, &input);
+		read_motion_values(&y_motion, &input);
+		read_dc_values(&intra_dc, &input);
+		read_dc_values(&inter_dc, &input);
+		read_runs(&runs, &input);
 
 		for (left = width; left; left -= 8) {
 			switch (*block_types.read++) {
-			case 0:                                                  /* unchanged */
-				copy_block(to, pitch, old, pitch);
+			case 0: {                                                /* unchanged */
+				unsigned char *source;
+
+				source = previous;
+				COPY_BLOCK(dest, source, pitch);
+				break;
+			}
+			case 3: {                                                /* runs along a scan pattern */
+				unsigned int value, count;
+				int i;
+				unsigned char const *scan;
+				unsigned char color;
+
+				GET_BITS(value, 4);
+				scan = scan_patterns + value * 64;
+				row_dirty[column >> 1] = 1;
+				READ_PATTERN_BLOCK;
+				PUT_LOCAL_BLOCK(dest, block, pitch);
+				break;
+			}
+			case 5: {                                                /* transformed */
+				unsigned int value;
+
+				row_dirty[column >> 1] = 1;
+				coefficients[0] = *(short *)intra_dc.read;
+				intra_dc.read += 2;
+				read_coefficients(coefficients, &input);
+				GET_BITS(value, 4);
+				put_block(dest, pitch, coefficients, value);
+				break;
+			}
+			case 4: {                                                /* moved, with a residue */
+				unsigned int value;
+				unsigned char *source;
+
+				row_dirty[column >> 1] = 1;
+				source = previous + (signed char)*y_motion.read * (int)pitch + (signed char)*x_motion.read;
+				x_motion.read++;
+				y_motion.read++;
+				GET_LOCAL_BLOCK(block, source, pitch);
+				GET_BITS(value, 7);
+				add_residue(dest, pitch, &input, value, block);
+				break;
+			}
+			case 7: {                                                /* moved, with a transformed difference */
+				unsigned int value;
+				unsigned char *source;
+
+				row_dirty[column >> 1] = 1;
+				source = previous + (signed char)*y_motion.read * (int)pitch + (signed char)*x_motion.read;
+				x_motion.read++;
+				y_motion.read++;
+				GET_LOCAL_BLOCK(block, source, pitch);
+				coefficients[0] = *(short *)inter_dc.read;
+				inter_dc.read += 2;
+				read_coefficients(coefficients, &input);
+				GET_BITS(value, 4);
+				add_block(dest, pitch, coefficients, value, block);
+				break;
+			}
+			case 6: {                                                /* one colour */
+				unsigned int value;
+				unsigned char *row, *next_row;
+
+				value = *colors.read++;
+				row_dirty[column >> 1] = 1;
+				value |= value << 8;
+				value |= value << 16;
+				row = dest;
+				next_row = row + pitch;
+				FILL_ROW(row, value);
+				row = next_row + pitch;
+				FILL_ROW(next_row, value);
+				next_row = row + pitch;
+				FILL_ROW(row, value);
+				row = next_row + pitch;
+				FILL_ROW(next_row, value);
+				next_row = row + pitch;
+				FILL_ROW(row, value);
+				row = next_row + pitch;
+				FILL_ROW(next_row, value);
+				next_row = row + pitch;
+				FILL_ROW(row, value);
+				FILL_ROW(next_row, value);
+				break;
+			}
+			case 8: {                                                /* two colours, one bit for each pixel */
+				unsigned int first, second, pattern;
+				unsigned char *row, *next_row;
+
+				first = *colors.read++;
+				second = *colors.read++;
+				row_dirty[column >> 1] = 1;
+				first |= first << 8;
+				first |= first << 16;
+				second |= second << 8;
+				second |= second << 16;
+				row = dest;
+				pattern = *patterns.read++;
+				next_row = row + pitch;
+				PATTERN_ROW(row);
+				pattern = *patterns.read++;
+				row = next_row + pitch;
+				PATTERN_ROW(next_row);
+				pattern = *patterns.read++;
+				next_row = row + pitch;
+				PATTERN_ROW(row);
+				pattern = *patterns.read++;
+				row = next_row + pitch;
+				PATTERN_ROW(next_row);
+				pattern = *patterns.read++;
+				next_row = row + pitch;
+				PATTERN_ROW(row);
+				pattern = *patterns.read++;
+				row = next_row + pitch;
+				PATTERN_ROW(next_row);
+				pattern = *patterns.read++;
+				next_row = row + pitch;
+				PATTERN_ROW(row);
+				pattern = *patterns.read++;
+				PATTERN_ROW(next_row);
+				break;
+			}
+			case 2: {                                                /* moved */
+				unsigned char *source;
+
+				row_dirty[column >> 1] = 1;
+				source = previous + (signed char)*y_motion.read * (int)pitch + (signed char)*x_motion.read;
+				x_motion.read++;
+				y_motion.read++;
+				COPY_BLOCK(dest, source, pitch);
+				break;
+			}
+			case 9:                                                  /* 64 pixels as they are */
+				row_dirty[column >> 1] = 1;
+				PUT_PACKED(dest, colors.read, pitch);
+				colors.read += 64;
 				break;
 			case 1:                                                  /* a block of 16 x 16; the row of blocks below it is already written */
 				if (!(y & 8)) {
 					switch (*sub_block_types.read++) {
-					case 3:
-						read_pattern_block(block, &stream, &colors, &runs);
-						row = to;
-						next_row = to + pitch;
-						for (i = 0; i < 8; i++) {
-							unsigned short *pairs = (unsigned short *)(block + i * 8);
-							unsigned int k;
+					case 6: {
+						unsigned int value;
+						int i;
+						unsigned char *row, *next_row;
 
-							for (k = 0; k < 4; k++) {
-								value = double_pixels(pairs[k]);
-								((unsigned int *)row)[k] = value;
-								((unsigned int *)next_row)[k] = value;
-							}
+						value = *colors.read++;
+						value |= value << 8;
+						value |= value << 16;
+						row = dest;
+						next_row = row + pitch;
+						FILL_WIDE_ROW(row, value);
+						for (i = 7; i; i--) {
+							row = next_row + pitch;
+							FILL_WIDE_ROW(next_row, value);
+							next_row = row + pitch;
+							FILL_WIDE_ROW(row, value);
+						}
+						FILL_WIDE_ROW(next_row, value);
+						break;
+					}
+					case 8: {
+						unsigned int value, first, second, pattern;
+						int i;
+						unsigned char *row, *next_row;
+
+						second = *colors.read++;
+						first = *colors.read++;
+						second |= second << 8;
+						first |= first << 8;
+						second |= second << 16;
+						first |= first << 16;
+						row = dest;
+						next_row = row + pitch;
+						for (i = 8; i; i--) {
+							pattern = *patterns.read++;
+							DOUBLE_PATTERN(0, pattern & 3);
+							DOUBLE_PATTERN(1, (pattern >> 2) & 3);
+							DOUBLE_PATTERN(2, (pattern >> 4) & 3);
+							DOUBLE_PATTERN(3, pattern >> 6);
 							row = next_row + pitch;
 							next_row = row + pitch;
 						}
 						break;
-					case 5:
+					}
+					case 3: {
+						unsigned int value, count;
+						int i;
+						unsigned char *row, *next_row;
+						unsigned short *pairs;
+						unsigned char const *scan;
+						unsigned char color;
+
+						GET_BITS(value, 4);
+						scan = scan_patterns + value * 64;
+						READ_PATTERN_BLOCK;
+						row = dest;
+						next_row = row + pitch;
+						pairs = (unsigned short *)block;
+						for (i = 8; i; i--) {
+							DOUBLE_PAIR(0);
+							DOUBLE_PAIR(1);
+							DOUBLE_PAIR(2);
+							DOUBLE_PAIR(3);
+							pairs += 4;
+							row = next_row + pitch;
+							next_row = row + pitch;
+						}
+						break;
+					}
+					case 5: {
+						unsigned int value;
+
 						coefficients[0] = *(short *)intra_dc.read;
 						intra_dc.read += 2;
-						read_coefficients(coefficients, &stream);
+						read_coefficients(coefficients, &input);
 						GET_BITS(value, 4);
-						put_scaled_block(to, pitch, coefficients, value);
+						put_scaled_block(dest, pitch, coefficients, value);
 						break;
-					case 6:
-						value = spread_color(*colors.read++);
-						row = to;
-						for (i = 0; i < 16; i++) {
-							((unsigned int *)row)[0] = value;
-							((unsigned int *)row)[1] = value;
-							((unsigned int *)row)[2] = value;
-							((unsigned int *)row)[3] = value;
-							row += pitch;
-						}
-						break;
-					case 8:
-						first = spread_color(colors.read[0]);
-						second = spread_color(colors.read[1]);
-						colors.read += 2;
-						row = to;
-						next_row = to + pitch;
-						for (i = 0; i < 8; i++) {
-							unsigned int k;
+					}
+					case 9: {
+						unsigned int value;
+						int i;
+						unsigned char *row, *next_row;
+						unsigned short *pairs;
 
-							pattern = *patterns.read++;
-							for (k = 0; k < 4; k++) {
-								unsigned int two = (pattern >> (k * 2)) & 3;
-
-								value = (double_mask_first[two] & first) | (double_mask_second[two] & second);
-								((unsigned int *)row)[k] = value;
-								((unsigned int *)next_row)[k] = value;
-							}
-							row = next_row + pitch;
+						row = dest;
+						for (i = 8; i; i--) {
 							next_row = row + pitch;
-						}
-						break;
-					case 9:
-						row = to;
-						for (i = 0; i < 8; i++) {
-							unsigned short *pairs = (unsigned short *)colors.read;
-							unsigned int k;
-
+							pairs = (unsigned short *)colors.read;
+							DOUBLE_PAIR(0);
+							DOUBLE_PAIR(1);
+							DOUBLE_PAIR(2);
+							DOUBLE_PAIR(3);
 							colors.read += 8;
-							for (k = 0; k < 4; k++) {
-								value = double_pixels(pairs[k]);
-								((unsigned int *)row)[k] = value;
-								((unsigned int *)(row + pitch))[k] = value;
-							}
 							row += pitch * 2;
 						}
 						break;
 					}
+					}
 				}
-				to += 8;
-				old += 8;
+				dest += 8;
+				previous += 8;
 				left -= 8;
-				dirty[column >> 1] = 1;
+				row_dirty[column >> 1] = 1;
 				column += plane;
-				dirty[column >> 1] = 1;
-				break;
-			case 2:                                                  /* moved */
-				dirty[column >> 1] = 1;
-				source = old + (signed char)*y_motion.read++ * (int)pitch + (signed char)*x_motion.read++;
-				copy_block(to, pitch, source, pitch);
-				break;
-			case 3:                                                  /* runs along a scan pattern */
-				dirty[column >> 1] = 1;
-				read_pattern_block(block, &stream, &colors, &runs);
-				copy_block(to, pitch, block, 8);
-				break;
-			case 4:                                                  /* moved, with a residue */
-				dirty[column >> 1] = 1;
-				source = old + (signed char)*y_motion.read++ * (int)pitch + (signed char)*x_motion.read++;
-				copy_block(block, 8, source, pitch);
-				GET_BITS(value, 7);
-				add_residue(to, pitch, &stream, value, block);
-				break;
-			case 5:                                                  /* transformed */
-				dirty[column >> 1] = 1;
-				coefficients[0] = *(short *)intra_dc.read;
-				intra_dc.read += 2;
-				read_coefficients(coefficients, &stream);
-				GET_BITS(value, 4);
-				put_block(to, pitch, coefficients, value);
-				break;
-			case 6:                                                  /* one colour */
-				dirty[column >> 1] = 1;
-				value = spread_color(*colors.read++);
-				row = to;
-				for (i = 0; i < 8; i++) {
-					((unsigned int *)row)[0] = value;
-					((unsigned int *)row)[1] = value;
-					row += pitch;
-				}
-				break;
-			case 7:                                                  /* moved, with a transformed difference */
-				dirty[column >> 1] = 1;
-				source = old + (signed char)*y_motion.read++ * (int)pitch + (signed char)*x_motion.read++;
-				copy_block(block, 8, source, pitch);
-				coefficients[0] = *(short *)inter_dc.read;
-				inter_dc.read += 2;
-				read_coefficients(coefficients, &stream);
-				GET_BITS(value, 4);
-				add_block(to, pitch, coefficients, value, block);
-				break;
-			case 8:                                                  /* two colours, one bit for each pixel */
-				first = spread_color(colors.read[0]);
-				second = spread_color(colors.read[1]);
-				colors.read += 2;
-				dirty[column >> 1] = 1;
-				row = to;
-				for (i = 0; i < 8; i++) {
-					pattern = *patterns.read++;
-					((unsigned int *)row)[0] = (mask_second[pattern & 0xf] & second) | (mask_first[pattern & 0xf] & first);
-					((unsigned int *)row)[1] = (mask_second[pattern >> 4] & second) | (mask_first[pattern >> 4] & first);
-					row += pitch;
-				}
-				break;
-			case 9:                                                  /* 64 pixels as they are */
-				dirty[column >> 1] = 1;
-				copy_block(to, pitch, colors.read, 8);
-				colors.read += 64;
+				row_dirty[column >> 1] = 1;
 				break;
 			}
-			to += 8;
-			old += 8;
 			column += plane;
+			dest += 8;
+			previous += 8;
 		}
 
-		if (plane != 1 || (y & 8)) {
-			dirty += dirty_step;
+		if (plane == 1) {
+			if (y & 8) {
+				row_dirty += dirty_step;
+			}
+		} else {
+			row_dirty += dirty_step;
 		}
-		to += row_advance;
-		old += row_advance;
 		column = 0;
+		dest += row_advance;
+		previous += row_advance;
 	}
-	return (unsigned char *)stream.next;
+	return (unsigned char *)input.next;
 }

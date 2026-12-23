@@ -8938,6 +8938,7 @@
 "granny:0x435b0": {"name": "_expand_memory@8", "size": 192, "unit": "src/granny/bink/expand.c"},
 "granny:0x43670": {"name": "_bundle_memory", "size": 64, "unit": "src/granny/bink/expand.c"},
 "granny:0x436b0": {"name": "_expand_frame@56", "size": 384, "unit": "src/granny/bink/expand.c"},
+"granny:0x44ba0": {"name": "_init_bundle", "size": 176, "unit": "src/granny/bink/expand.c"},
 "granny:0x44c50": {"name": "_open_bundle", "size": 32, "unit": "src/granny/bink/expand.c"},
 "granny:0x44c70": {"name": "_read_tree", "size": 1152, "unit": "src/granny/bink/expand.c", "self": 1},
 "granny:0x44f0": {"name": "_GrannyLockNextRenderingState@12", "size": 512, "unit": "src/granny/granny.cpp", "self": 1, "asm": "lock_decrement", "cleanup": {"0x5b110": 8, "0x5b118": 11, "0x5b123": 10}},

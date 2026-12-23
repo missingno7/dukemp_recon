@@ -4,8 +4,8 @@
 
 void read_colors(struct bundle *bundle, struct bit_stream *stream, struct color_trees *colors)
 {
-	struct bit_stream stream_copy;
-	unsigned int word, code, bit, max_bits, last;
+	struct bit_stream input;
+	unsigned int bit, max_bits, last;
 	unsigned char const *codes;
 	unsigned char *to;
 	unsigned char high, low, color;
@@ -13,7 +13,7 @@ void read_colors(struct bundle *bundle, struct bit_stream *stream, struct color_
 	int count;
 
 	if (bundle->read == bundle->end) {
-		stream_copy = *stream;
+		input = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
 			bundle->read = bundle->data;
@@ -46,21 +46,21 @@ void read_colors(struct bundle *bundle, struct bit_stream *stream, struct color_
 			bundle->read = bundle->data + 4;
 			bundle->end = bundle->data;
 		}
-		*stream = stream_copy;
+		*stream = input;
 	}
 }
 
 void read_colors_old(struct bundle *bundle, struct bit_stream *stream, struct color_trees *colors)
 {
-	struct bit_stream stream_copy;
-	unsigned int word, code, bit, max_bits, last;
+	struct bit_stream input;
+	unsigned int bit, max_bits, last;
 	unsigned char const *codes;
 	unsigned char *to;
 	unsigned char high, low;
 	int count;
 
 	if (bundle->read == bundle->end) {
-		stream_copy = *stream;
+		input = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
 			bundle->read = bundle->data;
@@ -87,19 +87,19 @@ void read_colors_old(struct bundle *bundle, struct bit_stream *stream, struct co
 			bundle->read = bundle->data + 4;
 			bundle->end = bundle->data;
 		}
-		*stream = stream_copy;
+		*stream = input;
 	}
 }
 
 void read_runs(struct bundle *bundle, struct bit_stream *stream)
 {
-	struct bit_stream stream_copy;
-	unsigned int word, code, bit, max_bits, count, left, value;
+	struct bit_stream input;
+	unsigned int bit, max_bits, count, left, value;
 	unsigned char const *codes;
 	unsigned char *to;
 
 	if (bundle->read == bundle->end) {
-		stream_copy = *stream;
+		input = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
 			bundle->read = bundle->data;
@@ -121,20 +121,20 @@ void read_runs(struct bundle *bundle, struct bit_stream *stream)
 			bundle->read = bundle->data + 4;
 			bundle->end = bundle->data;
 		}
-		*stream = stream_copy;
+		*stream = input;
 	}
 }
 
 void read_patterns(struct bundle *bundle, struct bit_stream *stream)
 {
-	struct bit_stream stream_copy;
-	unsigned int word, code, count, left;
+	struct bit_stream input;
+	unsigned int count, left;
 	unsigned char const *codes;
 	unsigned char *to;
 	unsigned char low, high;
 
 	if (bundle->read == bundle->end) {
-		stream_copy = *stream;
+		input = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
 			bundle->read = bundle->data;
@@ -151,20 +151,20 @@ void read_patterns(struct bundle *bundle, struct bit_stream *stream)
 			bundle->read = bundle->data + 4;
 			bundle->end = bundle->data;
 		}
-		*stream = stream_copy;
+		*stream = input;
 	}
 }
 
 void read_motion_values(struct bundle *bundle, struct bit_stream *stream)
 {
-	struct bit_stream stream_copy;
-	unsigned int word, code, bit, max_bits, count, left;
+	struct bit_stream input;
+	unsigned int bit, max_bits, count, left;
 	unsigned char const *codes;
 	signed char *to;
 	signed char value;
 
 	if (bundle->read == bundle->end) {
-		stream_copy = *stream;
+		input = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
 			bundle->read = bundle->data;
@@ -199,11 +199,11 @@ void read_motion_values(struct bundle *bundle, struct bit_stream *stream)
 			bundle->read = bundle->data + 4;
 			bundle->end = bundle->data;
 		}
-		*stream = stream_copy;
+		*stream = input;
 	}
 }
 
-/* The original does this with inline assembly (cld, rep stosd, rep stosw), which has no entry in config/assembly.json yet. */
+/* count words with one value; inline assembler in the original (cld, rep stosd, rep stosw) */
 static __inline void fill_words(short *to, short value, unsigned int count)
 {
 	while (count--) {
@@ -211,22 +211,17 @@ static __inline void fill_words(short *to, short value, unsigned int count)
 	}
 }
 
-/* 0x460d0: values of 16 bits, each the one before plus a difference; the differences come in runs of up to 8 with their own number of bits */
+/* 0x460d0: values of 16 bits, each the one before plus a difference; the differences come in runs of up to 8 with their own number of bits.
+   Near: the original fills the words with inline assembler; with it the function is equal in all its 805 bytes, here fill_words does the same. */
 void read_dc_values(struct bundle *bundle, struct bit_stream *stream)
 {
-	unsigned int left;
-	unsigned int width;
-	unsigned int run;
-	unsigned int word;
-	unsigned int bit;
-	struct bit_stream stream_copy;
-	short value;
-	unsigned int count;
-	short delta;
+	struct bit_stream input;
+	unsigned int bit, width, count, run, left, words;
 	short *to;
+	short value, delta;
 
 	if (bundle->read == bundle->end) {
-		stream_copy = *stream;
+		input = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
 			to = (short *)bundle->data;
@@ -265,7 +260,8 @@ void read_dc_values(struct bundle *bundle, struct bit_stream *stream)
 						}
 					} else {
 						/* run * 2 values are written although only run are counted: what follows is overwritten by the next run */
-						fill_words(to, value, run * 2);
+						words = run * 2;
+						fill_words(to, value, words);
 						to += run;
 					}
 					count -= run;
@@ -275,6 +271,6 @@ void read_dc_values(struct bundle *bundle, struct bit_stream *stream)
 			bundle->read = bundle->data + 4;
 			bundle->end = bundle->data;
 		}
-		*stream = stream_copy;
+		*stream = input;
 	}
 }

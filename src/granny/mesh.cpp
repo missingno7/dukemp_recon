@@ -214,6 +214,31 @@ void mesh::CopyPoints(uint32 Count, uint32 const *Copy, vector3 *Point)
 	}
 }
 
+// Rows of A times B.
+inline void MultiplyRows(vector3 const *A, matrix3 const &B, vector3 *Result)
+{
+	for (uint32 Row = 0; Row < 3; ++Row) {
+		(*Result)[0] = ((*A)[0] * B[0][0] + (*A)[1] * B[1][0] + (*A)[2] * B[2][0]);
+		(*Result)[1] = ((*A)[0] * B[0][1] + (*A)[1] * B[1][1] + (*A)[2] * B[2][1]);
+		(*Result)[2] = ((*A)[0] * B[0][2] + (*A)[1] * B[1][2] + (*A)[2] * B[2][2]);
+		++A;
+		++Result;
+	}
+}
+
+inline void MultiplyColumn(real32 const *A, real32 const *B, real32 *Result)
+{
+	real32 X = B[0];
+	real32 Y = B[1];
+	real32 Z = B[2];
+	for (uint32 Row = 0; Row < 3; ++Row) {
+		*Result++ = A[0] * X + A[1] * Y + A[2] * Z;
+		A += 3;
+	}
+}
+
+// Near: 5 of 856 bytes differ. In the third column of the product the original multiplies B[2][2] by A[2], ours A[2] by B[2][2], one addition
+// earlier. The order of terms and factors in the text has no effect; about 32,000 spellings of the product and of the lines around it.
 void mesh::Deform(mesh_binding const &Binding, array<mesh_point> &NewPoints, bool PointsWanted, array<mesh_point> &NewNormals, bool NormalsWanted, bool Normalized)
 {
 	skeleton *Skeleton = Binding.Skeleton;
@@ -245,11 +270,14 @@ void mesh::Deform(mesh_binding const &Binding, array<mesh_point> &NewPoints, boo
 	uint32 const *BoneIndex = Binding.BoneIndices.Begin();
 	vector3 Nowhere(0.0f, 0.0f, 0.0f);
 	for (mesh_bone *Bone = Bones.Begin(); Bone != Bones.End(); ++Bone, ++BoneIndex) {
-		matrix_transform const &Current = Skeleton->GetBone(*BoneIndex)->CurrentMatrix;
-		uint32 Size = Bone->Weights.GetCount();
-		weight_word const *Weight = Bone->Weights.Begin();
-		Multiply(Current.Matrix, Bone->FromRest.Matrix, Bone->Matrix);
-		Multiply(Bone->Matrix, Bone->FromRest.Position, Bone->Position);
+		bone *Source = Skeleton->GetBone(*BoneIndex);
+		array<weight_word> const &List = Bone->Weights;
+		uint32 Size = List.GetCount();
+		matrix_transform const &FromRest = Bone->FromRest;
+		weight_word const *Weight = List.Begin();
+		matrix_transform const &Current = Source->CurrentMatrix;
+		MultiplyRows((vector3 const *)&Current.Matrix, FromRest.Matrix, (vector3 *)&Bone->Matrix);
+		MultiplyColumn(Bone->Matrix[0], &FromRest.Position[0], &Bone->Position[0]);
 		Bone->Position[0] += Current.Position[0];
 		Bone->Position[1] += Current.Position[1];
 		Bone->Position[2] += Current.Position[2];
