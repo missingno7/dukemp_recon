@@ -87,6 +87,36 @@ void ui_hdl_options_controls_e::vf_70()
 	update_lines();
 }
 
+int ui_hdl_options_controls_e::add_action(impulse_t *impulse)
+{
+	int i;
+
+	for (i = 0; hidden_actions[i]; i++) {
+		if (!stricmp(impulse->alias, hidden_actions[i])) {
+			return -1;
+		}
+	}
+	for (i = 0; i < 255; i++) {
+		if (!actions[i].used) {
+			const char *key;
+			actions[i].used = true;
+			strcpy(actions[i].alias, impulse->alias);
+			sprintf(actions[i].title, "@@a_%s@@", impulse->alias);
+			key = game_module->sub_e8480(impulse->alias, false);
+			if (key) {
+				strcpy(actions[i].key, key);
+			}
+			key = game_module->sub_e8480(impulse->alias, true);
+			if (key) {
+				strcpy(actions[i].joystick_key, key);
+			}
+			count++;
+			break;
+		}
+	}
+	return i;
+}
+
 bool ui_hdl_options_controls_e::vf_64(int id, int message, void *a3, void *a4)
 {
 	int i;

@@ -145,10 +145,12 @@ inline int read_archive(zip_archive_t *a, long pos, void *buf, int size)
 
 	EnterCriticalSection(&a->lock);
 	if (pos != a->pos && _lseek(a->fd, pos, SEEK_SET) < 0)
-		return -1;
-	r = _read(a->fd, buf, size);
-	a->pos = pos + (r < 0 ? 0 : r);
-	LeaveCriticalSection(&a->lock);
+		r = -1;  // sic: the lock is kept
+	else {
+		r = _read(a->fd, buf, size);
+		a->pos = pos + (r < 0 ? 0 : r);
+		LeaveCriticalSection(&a->lock);
+	}
 	return r;
 }
 
@@ -205,6 +207,137 @@ static int zip_close(vfs_file *f)
 	vfs_put_inode(f->inode, 1);
 	vfs_free_file(f);
 	return 0;
+}
+
+long zip_read(vfs_file *f, void *buf, unsigned int size, long *pos)
+{
+	zip_entry_t *e = (zip_entry_t *)f->inode->priv;
+	zip_archive_t *a = (zip_archive_t *)f->inode->mount->priv;
+	int r;
+
+	if (!size)
+		return 0;
+	if (*pos + size > e->size) {
+		size = e->size - *pos;
+		if (!size)
+			return 0;
+	}
+	if (e->method == ZIP_STORED)
+		size = read_archive(a, e->data + *pos, buf, size);
+	else {
+		zip_stream_t *s = f->stream;
+		bool whole = *pos == 0 && size == e->size;
+
+		if (whole) {
+			// Unpack straight into the buffer of the caller.
+			z_inflate_destroy(&s->z);
+			s->z.window = (unsigned char *)buf;
+			s->window_size = size;
+			zip_reset(s, e->data);
+			r = zip_inflate(f, s);
+			z_inflate_destroy(&s->z);
+			s->z.window = s->buffer;
+			s->window_size = ZIP_WINDOW_SIZE;
+			zip_reset(s, e->data);
+			if (r < 0)
+				return r;
+		} else {
+			unsigned int left;
+			long at;
+
+			if (*pos < s->window_pos) {
+				z_inflate_destroy(&s->z);
+				zip_reset(s, e->data);
+				while (*pos < s->window_pos) {
+					r = zip_inflate(f, s);
+					if (r < 0)
+						return r;
+				}
+			}
+			while (*pos >= s->window_pos + s->window_size) {
+				r = zip_inflate(f, s);
+				if (r < 0)
+					return r;
+			}
+			left = size;
+			at = *pos;
+			for (;;) {
+				unsigned char *src = s->z.window + (at - s->window_pos);
+				unsigned int n = s->z.next_out - src;
+
+				if (n > left)
+					n = left;
+				mm_memcpy(buf, src, n);
+				buf = (char *)buf + n;
+				at += n;
+				left -= n;
+				if (!left)
+					break;
+				r = zip_inflate(f, s);
+				if (r < 0)
+					return r;
+			}
+		}
+	}
+	*pos += size;
+	return size;
+}
+
+// Position in the unpacked file.
+#define UNPACKED(s) ((s)->window_pos + ((s)->z.next_out - (s)->z.window))
+
+// Unpacks until the window is full or the file ends. Returns the number of new bytes.
+int zip_inflate(vfs_file *f, zip_stream_t *s)
+{
+	zip_archive_t *a = (zip_archive_t *)f->inode->mount->priv;
+	zip_entry_t *e = (zip_entry_t *)f->inode->priv;
+	int total = 0;
+
+	for (;;) {
+		unsigned char *old;
+		int r;
+
+		if (s->z.next_out - s->z.window == s->window_size) {
+			int n = s->window_size - ZIP_DICT_SIZE;
+
+			memmove(s->z.window, s->z.window + n, ZIP_DICT_SIZE);
+			s->window_pos += n;
+			s->z.next_out -= n;
+			s->z.avail_out = s->window_size - ZIP_DICT_SIZE;
+			if ((int)s->z.avail_out > e->size - UNPACKED(s))
+				s->z.avail_out = e->size - UNPACKED(s);
+		}
+		if (!s->z.avail_in) {
+			int n = e->data + e->packed_size - s->file_pos;
+
+			if (n > ZIP_IN_SIZE)
+				n = ZIP_IN_SIZE;
+			if (read_archive(a, s->file_pos, s->in, n) != n)
+				return -errno;
+			s->file_pos += n;
+			s->z.next_in = s->in;
+			s->z.avail_in = n;
+		}
+		old = s->z.next_out;
+		r = z_inflate_block(&s->z);
+		total += s->z.next_out - old;
+		if (r == -EAGAIN) {
+			if (s->file_pos != e->data + e->packed_size)
+				continue;
+			if (!(s->z.last & 1) || UNPACKED(s) != e->size)
+				return -EIO;
+		} else if (r == -ENOSPC) {
+			if (UNPACKED(s) != e->size)
+				return total;
+			return -EIO;
+		} else if (r)
+			continue;
+		if (s->z.last & 1) {
+			if (UNPACKED(s) != e->size)
+				return -EIO;
+			return total;
+		}
+	}
 }
 
 static long zip_seek(vfs_file *f, long offset, int whence)
@@ -280,6 +413,85 @@ inline unsigned long rotate_left(unsigned long v, int n)
 inline void add_to_sum(unsigned long *sum, const zip_central_t *h)
 {
 	*sum ^= rotate_left(h->time * h->date, h->method + h->offset) ^ h->crc;
+}
+
+int zip_mount(vfs_inode *dir, vfs_mount *m, int order)
+{
+	zip_archive_t *a = (zip_archive_t *)m->priv;
+	unsigned long sum = 0;
+	zip_central_t h;
+	zip_end_t end;
+	unsigned int count, length, i;
+	long pos;
+
+	if (_lseek(a->fd, -(long)sizeof(end), SEEK_END) < 0)
+		return -EIO;
+	if (_read(a->fd, &end, sizeof(end)) != sizeof(end)) {
+		error("<zipfs> failed to read end");
+		return -EIO;
+	}
+	if (end.signature != ZIP_END_SIG) {
+		error("<zipfs> invalid end signature");
+		return -EIO;
+	}
+	count = end.entries;
+	pos = end.offset;
+	if (_lseek(a->fd, pos, SEEK_SET) != pos)
+		return -EIO;
+	for (i = 0; i < count; i++) {
+		char name[256];
+
+		if (_read(a->fd, &h, sizeof(h)) != sizeof(h)) {
+			error("<zipfs> failed to read entry");
+			if (i)
+				break;
+			return -EIO;
+		}
+		if (h.signature != ZIP_CENTRAL_SIG) {
+			error("<zipfs> invalid entry signature");
+			if (i)
+				break;
+			return -EIO;
+		}
+		length = h.name_length;
+		if (length >= sizeof(name)) {
+			error("<zipfs> too long entry");
+			if (i)
+				break;
+			return -EIO;
+		}
+		if (_read(a->fd, name, length) != length) {
+			error("<zipfs> failed to read filename");
+			if (i)
+				break;
+			return -EIO;
+		}
+		name[length] = '\0';
+		if (_lseek(a->fd, h.extra_length + h.comment_length, SEEK_CUR) < 0) {
+			error("<zipfs> failed to seek extra and comment");
+			if (i)
+				break;
+			return -EIO;
+		}
+		if (length && name[length - 1] != '/' && !(h.ext_attr & 0x10)) {
+			switch (GET16(h.method)) {
+			case ZIP_STORED:
+			case ZIP_DEFLATED: {
+				vfs_dirent *e = vfs_create_path(dir, m, name, order);
+
+				e->inode = zip_new_inode(&h);
+				vfs_mount_add(m, e->inode);
+				add_to_sum(&sum, &h);
+				break;
+			}
+			default:
+				error("<zipfs> unknown compression method used: %d", h.method);
+			}
+		}
+	}
+	message("<zipfs> %s [crc32_%#x]", m->name, sum);
+	a->pos = _lseek(a->fd, 0, SEEK_CUR);
+	return 0;
 }
 
 static vfs_inode *zip_new_inode(const zip_central_t *h)

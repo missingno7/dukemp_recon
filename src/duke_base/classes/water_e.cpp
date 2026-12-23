@@ -114,6 +114,43 @@ void water_e::handler()
 	}
 }
 
+// Sets the box of a node from its triangles or from the boxes of its two children; without a node it starts at the root.
+void water_e::update_boxes(box_node_t *node)
+{
+	if (!node) {
+		if (box_item) {
+			node = (box_node_t *)box_item->get_mem_fix();
+			if (node) {
+				update_boxes(node);
+				box_item->unfix(1);
+			}
+		}
+		return;
+	}
+	if (!node->front) {
+		node->min.set(KDOP_MAX, KDOP_MAX, KDOP_MAX);
+		node->max.set(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
+		const unsigned int *triangles = node->triangles;
+		unsigned int count = node->count;
+		for (unsigned int i = 0; i < count; i++) {
+			const vec3_t *points[3];
+			int material;
+			get_triangle(triangles[i], &points[0], &points[1], &points[2], &material);
+			for (int j = 0; j < 3; j++) {
+				node->min.minimum(*points[j]);
+				node->max.maximum(*points[j]);
+			}
+		}
+	} else {
+		update_boxes(node->front);
+		update_boxes(node->back);
+		node->min = node->front->min;
+		node->min.minimum(node->back->min);
+		node->max = node->front->max;
+		node->max.maximum(node->back->max);
+	}
+}
+
 void water_e::vf_103(mesh_t *mesh, rpacket_t *packet)
 {
 	packet->desc = mesh->copy_lmap ? &vertex_lmap_desc : &vertex_desc;

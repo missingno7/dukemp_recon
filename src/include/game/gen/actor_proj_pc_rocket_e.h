@@ -7,18 +7,22 @@ extern const char *classname_actor_explo;
 extern const char *classname_actor_proj_pc_rocket;
 
 class boss_porkchopper_e;
+class jet_exhaust_e;
 
 class actor_proj_pc_rocket_e : public class_12da78 {	// size 0xc20
 public:
 	snd_element_t *field_bd4;	// 0xbd4
-	double field_bd8;	// 0xbd8
-	char unk_be0[8];
-	double field_be8;	// 0xbe8
-	char unk_bf0[32];
-	int field_c10;	// 0xc10
-	bool field_c14;	// 0xc14
-	bool field_c15;	// 0xc15
-	char unk_c16[1];
+	double explode_time;	// 0xbd8
+	float rise_distance_squared;	// 0xbe0
+	float fall_speed;	// 0xbe4
+	double death_time;	// 0xbe8
+	vec3_t fall_start;	// 0xbf0
+	vec3_t launch_position;	// 0xbfc
+	double fall_time;	// 0xc08
+	jet_exhaust_e *exhaust;	// 0xc10
+	bool hit;	// 0xc14
+	bool falling;	// 0xc15, sub_4c3f0 was called
+	bool hidden;	// 0xc16, between the climb and the fall
 	bool last;	// 0xc17, drops ammunition
 	boss_porkchopper_e *chopper;	// 0xc18
 	char unk_c1c[4];

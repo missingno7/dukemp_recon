@@ -31,7 +31,7 @@ public:
 	virtual void get_fire_dir(actor_player_e *p, vec3_t *dir);	// slot 10
 	virtual void get_fire_origin(actor_player_e *p, vec3_t *pos);	// slot 11
 	virtual bool start_anim(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 12
-	virtual void start_transition(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 13
+	virtual bool start_transition(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 13
 	virtual bool start_additive(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 14
 	virtual bool start_pain(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 15
 	virtual void vf_16(actor_player_e *p) {}	// slot 16
@@ -45,6 +45,7 @@ public:
 	bool sub_89a40(actor_player_e *p, vec3_t *pos, object_e **edge);
 	bool sub_8a2b0(actor_player_e *p, unsigned int *type, unsigned int *type_user);	// room to stand up
 	bool sub_8a390(actor_player_e *p);	// nothing in front
+	float sub_89320(actor_player_e *p, float value, float target, float rate);	// moves the value to the target
 };
 
 // State 0: no control.
@@ -196,10 +197,10 @@ public:
 	int sub_85190(float t, const float *y, const float *x, int count);
 };
 
-// State 11: death.
+// State 11: use a switch or an item.
 class player_state_11_t : public player_state_t {	// size 0x8, vtable 0x136738
 public:
-	int field_4;	// 0x4
+	bool field_4;	// 0x4: used, waits for the end of the animation
 	virtual void enter(actor_player_e *p, int previous);
 	virtual void leave(actor_player_e *p, int next);
 	virtual void think(actor_player_e *p);
@@ -208,6 +209,7 @@ public:
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
 	virtual void vf_16(actor_player_e *p);
+	bool sub_87b70(actor_player_e *p);	// the switch is of animation type 1
 };
 
 // State 12: jetpack.

@@ -402,23 +402,6 @@ void spawner_entity_e::edit_set_initial(evalue_def_t *a1, int a2)
 	}
 }
 
-int spawner_entity_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &view)
-{
-	int count = 0;
-	if (spawn_type == 2 && (state == DSE_SELECTED || state == DSE_GHOST)) {
-		vec3_t tangents[2], dir;
-		sub_b69d0(&tangents[0], &tangents[1]);
-		for (int i = 0; i <= 16; i++)
-			smooth_curve(mass.r_position, tangents[0], spawn_dest, tangents[1], i * 0.0625f, &points[i], &dir);
-		commands->type = DTE_LINE_STRIP;
-		commands->offset = 0;
-		commands->count = 17;
-		commands->color = 0xff2000af;
-		count = 1;
-	}
-	return count;
-}
-
 void spawner_entity_e::store_user_state(void *file)
 {
 	int version = 1;

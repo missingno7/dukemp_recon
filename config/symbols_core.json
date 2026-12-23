@@ -463,6 +463,66 @@
   "src/p3shared/inflate.cpp|?inflate_trees_dynamic@@YAHIIPAI00PAPAUz_huft_t@@1PAU1@@Z": {
    "rva": "0x2f390",
    "evidence": "called at 0x2eeac in z_inflate_block (0x2e900) with nine and six bits"
+  },
+  "?free_components@@YAXXZ": {
+   "rva": "0x12770",
+   "evidence": "called at 0x1283f; frees the arrays of the components"
+  },
+  "?read_quant@@YA_NPBE@Z": {
+   "rva": "0x12850",
+   "evidence": "called at 0x12bed; marker 0xdb"
+  },
+  "?read_huffman@@YA_NPBE@Z": {
+   "rva": "0x128d0",
+   "evidence": "called at 0x12bd5; marker 0xc4"
+  },
+  "?read_frame@@YA_NPBE@Z": {
+   "rva": "0x12990",
+   "evidence": "called at 0x12bc1; marker 0xc0"
+  },
+  "?read_scan@@YA_NPBE@Z": {
+   "rva": "0x12a70",
+   "evidence": "called at 0x12be1; marker 0xda"
+  },
+  "?read_restart@@YA_NPBE@Z": {
+   "rva": "0x12b40",
+   "evidence": "called at 0x12c18; marker 0xdd"
+  },
+  "?read_marker@@YA_NPBEPAH@Z": {
+   "rva": "0x12b80",
+   "evidence": "called at 0x12d29; 0xff and the marker"
+  },
+  "?read_segment@@YA_NPBEH@Z": {
+   "rva": "0x12ba0",
+   "evidence": "called at 0x12d46; switch over the markers"
+  },
+  "?build_table@@YAPAGPBE0@Z": {
+   "rva": "0x12dc0",
+   "evidence": "called at 0x1306b; table of 64K entries made from a Huffman table"
+  },
+  "?skip_bits@@YAXPBEPAH1H@Z": {
+   "rva": "0x12eb0",
+   "evidence": "called at 0x1326a; moves the position in the scan"
+  },
+  "?peek_bits@@YAGPBEHHH@Z": {
+   "rva": "0x12f00",
+   "evidence": "called at 0x13248; next bits of the scan"
+  },
+  "?decode_scan@@YA_NPBE@Z": {
+   "rva": "0x12fa0",
+   "evidence": "called at 0x12d7d; first of the three steps"
+  },
+  "?transform_blocks@@YA_NXZ": {
+   "rva": "0x13400",
+   "evidence": "called at 0x12d89; second step, inverse DCT"
+  },
+  "?enlarge_block@@YAXPBHPAE@Z": {
+   "rva": "0x139e0",
+   "evidence": "called at 0x13b46; 8x8 to 16x16 for the colour planes"
+  },
+  "?convert_colors@@YA_NPAE@Z": {
+   "rva": "0x13ab0",
+   "evidence": "called at 0x12d97; third step, YCbCr to RGB"
   }
  }
 }

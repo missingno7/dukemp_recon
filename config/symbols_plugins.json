@@ -1694,6 +1694,14 @@
    "rva": "0x6cb0",
    "evidence": "STRONG: called by 0x2b80"
   },
+  "?parse_layer@@YAXPAVtext_parser_t@@PAVlayer_t@@PAPAVinst_t@@PAPAPAVc_item_t@@PBD@Z": {
+   "rva": "0x5800",
+   "evidence": "STRONG: name inferred; called in 0x6110 for the token \"layer\""
+  },
+  "?parse_pass@@YAXPAVtext_parser_t@@PAVpass_t@@PAPAVlayer_t@@PAPAVinst_t@@PAPAPAVc_item_t@@PBD@Z": {
+   "rva": "0x6110",
+   "evidence": "STRONG: name inferred; called at 0x6e1e in 0x6cb0 (shd_parse) for the token \"pass\""
+  },
   "?shd_parse@@YA_NPAVc_item_t@@PBDH1@Z": {
    "rva": "0x6cb0",
    "evidence": "STRONG: called by 0x2b80"

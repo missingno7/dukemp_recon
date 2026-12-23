@@ -786,9 +786,9 @@ void boss_queenroach_e::spit()
 			mult_point_matrix(&acid->mass.r_position, &acid->mass.r_position, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			cartes_2_ypr(&acid->mass.c_rotation, direction);
 			float range = sqrt_rgh(get_world_pos().dist_squared(player->get_world_pos())) + 20.0f;
-			acid->field_c38 = range;
-			acid->field_c34 = 0.0f;
-			acid->field_c3c = range;
+			acid->min_speed = range;
+			acid->spread = 0.0f;
+			acid->max_speed = range;
 			acid->queen = this;
 			acid->init();
 			acid->damage = spit_damage;
@@ -901,9 +901,9 @@ void boss_queenroach_e::run_spit()
 			float range = sqrt_rgh(get_world_pos().dist_squared(player->get_world_pos())) - 100.0f;
 			if (range > 900.0f)
 				range -= 80.0f;
-			acid->field_c38 = range;
-			acid->field_c34 = 0.0f;
-			acid->field_c3c = range;
+			acid->min_speed = range;
+			acid->spread = 0.0f;
+			acid->max_speed = range;
 			acid->queen = this;
 			acid->init();
 			acid->damage = spit_damage;

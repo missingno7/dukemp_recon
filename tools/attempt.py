@@ -32,7 +32,7 @@ def measure(obj, module, rva, sub):
     if len(fs) > 1: fs = [f for f in fs if f.rva == rva] or [f for f in fs if f.name == f'_{sub}' or f.name.startswith(f'?{sub}@')] or fs
     f = fs[0]; size = match.extents(module)[rva]; m = pelib.mod(module); d = f.data; n = len(d)
     while n > size and d[n - 1] in (0x90, 0xcc): n -= 1
-    d = d[:n]; raw = m.read(rva, size); rel = {q: y.name for q, y, t in f.relocs if q < n}; names = odis.names(module); orel = {}
+    d = d[:n]; raw, edited = match.compiled(module, rva, size); raw = bytes(raw); rel = {q: y.name for q, y, t in f.relocs if q < n}; names = odis.names(module); orel = {}
     at = lambda t: names.get(t, f'{t:#x}')
     for r in m.relocs_in(rva, rva + size): orel[r - rva] = at(m.u32(r) - m.base)
     for i in MD.disasm(raw, 0):
@@ -47,7 +47,7 @@ def measure(obj, module, rva, sub):
     for q in orel: a[q:q + 4] = bytes(4)
     for q in rel: b[q:q + 4] = bytes(4)
     diff = sum(x != y for x, y in zip(a, b)) + abs(len(a) - len(b)); same = sum(x.size for x in sm.get_matching_blocks()) / max(len(A), len(B), 1)
-    return dict(name=f.name, size=size, ours=n, diff=diff, agree=same, equal=len(a) == len(b) and not diff and set(orel) == set(rel)), sm, A, B
+    return dict(name=f.name + (' (bytes before the edit of GOG)' if edited else ''), size=size, ours=n, diff=diff, agree=same, equal=len(a) == len(b) and not diff and set(orel) == set(rel)), sm, A, B
 
 
 def show(res, ctx=2):

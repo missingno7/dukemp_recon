@@ -36,6 +36,46 @@ static void dir_release(vfs_inode *n)
 	vfs_free_inode(n);
 }
 
+// The names of the entries one after another, each once: the same name can come from several devices.
+vfs_file *dir_open(vfs_inode *n, int flags, unsigned short mode)
+{
+	vfs_file *f;
+	int size, i;
+	char *d;
+
+	if (VFS_ACCESS(flags) != _O_RDONLY)
+		return (vfs_file *)-EISDIR;
+	f = vfs_new_file(n);
+	size = 1;
+	for (i = 0; i <= n->hash_mask; i++)
+		if (n->hash[i]) {
+			int last = -1;
+
+			for (vfs_dirent **p = n->hash[i]; *p; p++)
+				if ((*p)->length != last || memcmp((*p)->name, p[-1]->name, (*p)->length)) {
+					last = (*p)->length;
+					size += (*p)->length + 1;
+				}
+		}
+	d = f->names = (char *)mem_sys_alloc(size);
+	for (i = 0; i <= n->hash_mask; i++)
+		if (n->hash[i]) {
+			int last = -1;
+
+			for (vfs_dirent **p = n->hash[i]; *p; p++)
+				if ((*p)->length != last || memcmp((*p)->name, p[-1]->name, (*p)->length)) {
+					last = (*p)->length;
+					memcpy(d, (*p)->name, (*p)->length);
+					d += (*p)->length;
+					*d++ = '\0';
+				}
+		}
+	f->inode = n;
+	n->refs++;
+	*d = '\0';
+	return f;
+}
+
 static int dir_close(vfs_file *f)
 {
 	vfs_put_inode(f->inode, 1);

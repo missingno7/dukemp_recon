@@ -218,6 +218,53 @@ void actor_weap_base_e::vf_133(vec3_t *out, const vec3_t &offset)
 	}
 }
 
+void actor_weap_base_e::sub_53f00()
+{
+	vec3_t pos, dir;
+
+	vf_133(&pos, launch_offset);
+	vf_132(&dir);
+	entity_t *entity = game_module->sub_e9120(server, classname_actor_proj_base, 0);
+	if (entity) {
+		entity->init();
+		if (entity->type & 2 && entity->type_user & 0x400) {
+			class_12d858 *projectile = (class_12d858 *)entity;
+			vec3_t up;
+			up[0] = 0.0f;
+			up[1] = 0.0f;
+			up[2] = 1.0f;
+			vec3_t rotation;
+			rotation = vec3_t(0.0f, 0.0f, rand() % 360);
+			vec3_t velocity;
+
+			up.rotate(rotation);
+			cartes_2_ypr(&rotation, dir);
+			up.rotate(rotation);
+			projectile->mass.r_position = pos + dir * launch_dir_offset;
+			sub_516b0(&velocity);
+			velocity[1] = 0.0f;
+			dir = dir.rotate_delta(vec3_t(-5.0f, 0.0f, 0.0f));
+			float spread = 5 - rand() % 10;
+			dir = dir.rotate_delta(vec3_t(spread, 0.0f, 0.0f));
+			velocity += dir * (600.0f - rand() % 300);
+			projectile->apply_acceleration(velocity);
+			projectile->sub_39000((entity_t *)owner, 0.2f, true, false);
+			if (game_module->state->stats.power[2] > 0.0f)
+				projectile->vf_131("proj_damage", proj_damage * power_scale);
+			else
+				projectile->vf_131("proj_damage", proj_damage);
+			projectile->sub_39980((class_137000 *)sub_510f0());
+		}
+	}
+	if (smoke) {
+		smoke->activate.send(sid, uid, 1);
+		vf_132(&dir);
+		vf_133(&smoke->mass.r_position, smoke_offset);
+		smoke->mass.r_position += dir * smoke_dir_offset;
+		mass.axial.inverse.mult_point(&smoke->mass.r_position, smoke->mass.r_position);
+	}
+}
+
 void actor_weap_base_e::draw(const vec3_t &a1)
 {
 	class_131598::draw(a1);

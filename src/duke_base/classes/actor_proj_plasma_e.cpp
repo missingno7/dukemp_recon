@@ -8,7 +8,7 @@
 const char *classname_actor_proj_plasma = "actor_proj_plasma";
 
 // Moves the sparks of the trail and starts new ones at the position of the projectile.
-#define PACK_COLOR(r, g, b, a) (((((((a) << 8) | (r)) << 8) | (g)) << 8) | (b))	// name ours; every argument is evaluated once per use, as in monst_ratoid3_e
+#include "game/pack_color.h"
 
 void actor_proj_plasma_e::sub_4de20()
 {

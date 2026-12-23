@@ -8,33 +8,26 @@ extern const char *classname_actor_proj_hover_grenade;
 
 class actor_proj_hover_grenade_e : public class_12da78 {	// size 0xc50
 public:
-	char unk_bd4[4];
-	float field_bd8;	// 0xbd8
-	int field_bdc;	// 0xbdc
-	int field_be0;	// 0xbe0
-	int field_be4;	// 0xbe4
-	char unk_be8[12];
-	bool field_bf4;	// 0xbf4
-	char unk_bf5[15];
-	bool field_c04;	// 0xc04
-	int field_c08;	// 0xc08
-	int field_c0c;	// 0xc0c
-	int field_c10;	// 0xc10
-	bool field_c14;	// 0xc14
-	float field_c18;	// 0xc18
-	float field_c1c;	// 0xc1c
-	int field_c20;	// 0xc20
-	int field_c24;	// 0xc24
-	int field_c28;	// 0xc28
-	char unk_c2c[4];
-	int field_c30;	// 0xc30
-	float field_c34;	// 0xc34
-	int field_c38;	// 0xc38
-	bool field_c3c;	// 0xc3c
-	snd_element_t *field_c40;	// 0xc40
-	snd_element_t *field_c44;	// 0xc44
-	snd_element_t *field_c48;	// 0xc48
-	float field_c4c;	// 0xc4c
+	// all names ours; the common part is the same as in actor_proj_incend_grenade_e
+	int state;	// 0xbd4, 0 flying, 1 spin, 2 rise, 3 shoot, 4 explode
+	float explode_time;	// 0xbd8, end of the state
+	vec3_t burn_point;	// 0xbdc
+	vec3_t bounce_velocity;	// 0xbe8
+	bool bounced;	// 0xbf4
+	vec3_t hit_velocity;	// 0xbf8
+	bool resting;	// 0xc04, lies on something: the spin ends in a level position
+	vec3_t rest_rotation;	// 0xc08, of the ground
+	bool falling;	// 0xc14, gravity acts in the next frame
+	float bounce_fast;	// 0xc18, part of the speed that is left
+	float bounce_slow;	// 0xc1c
+	vec3_t spin;	// 0xc20
+	float yaw;	// 0xc2c
+	vec3_t spin_speed;	// 0xc30, degrees per second
+	bool triggered;	// 0xc3c
+	snd_element_t *bounce_sound;	// 0xc40
+	snd_element_t *spin_sound;	// 0xc44
+	snd_element_t *shoot_sound;	// 0xc48
+	float fuse_time;	// 0xc4c, end of the flight
 	actor_proj_hover_grenade_e();
 	virtual ~actor_proj_hover_grenade_e();
 	virtual const char *get_classname() { return classname_actor_proj_hover_grenade; }
@@ -51,6 +44,8 @@ public:
 	virtual void vf_134(const vec3_t &a1);
 	virtual void vf_136(int a1);	// slot 136
 	virtual void vf_137();	// slot 137
+	void set_spin();	// 0x44420, name ours
+	bool find_plane(entity_t *entity, vec3_t *pos, vec4_t *plane, float *dist);	// 0x460d0, name ours
 };
 
 #endif

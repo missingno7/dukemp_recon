@@ -983,6 +983,7 @@ def run(key, rvas, offsets=False):
 def main(a):
     if '--check' in a: return check([x for x in a if x != '--check'])
     key = a.pop(a.index('-m') + 1) if '-m' in a else 'duke_base'; a = [x for x in a if x != '-m']
+    if len(a) > 2 and a[1] in ('--type', '--slots'): key = a.pop(0)                 # MODULE --slots CLASS works as well
     if a[0] in ('--type', '--slots'):
         w = World(key); n = a[1]
         if not w.cls(n):

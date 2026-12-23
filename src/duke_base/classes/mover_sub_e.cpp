@@ -120,6 +120,29 @@ void mover_sub_e::init()
 	}
 }
 
+float mover_sub_e::vf_122()
+{
+	float distance = field_fa0;
+	if (distance == 0.0f && !field_fa4) {
+		field_fa4 = true;
+		spawn_search("s=%d?n=%s", sid, parent.get_text());
+		mover_sub_e *mover = (mover_sub_e *)spawn_search_get();
+		spawn_search_stop();
+		if (mover && mover->entity_t::type & 0x200000 && mover->type_user & 8) {
+			if (mover->type_user & 0x10) {
+				distance = mover->mass.r_position.dist(mass.r_position) + mover->vf_122();
+			} else {
+				float squared = (mover->mass.r_position[2] - mass.r_position[2]) * (mover->mass.r_position[2] - mass.r_position[2]);
+				squared += (mover->mass.r_position[0] - mass.r_position[0]) * (mover->mass.r_position[0] - mass.r_position[0])
+					+ (mover->mass.r_position[1] - mass.r_position[1]) * (mover->mass.r_position[1] - mass.r_position[1]);
+				distance = (float)sqrt(squared);
+			}
+		}
+		field_fa4 = false;
+	}
+	return distance;
+}
+
 void mover_sub_e::vf_108()
 {
 	mover_e::vf_108();

@@ -52,9 +52,9 @@ void monst_ratoid3_e::sub_27d00()
 				actor_proj_glopp_e *glopp = (actor_proj_glopp_e *)spawned;
 				glopp->mass.r_position = get_world_pos();
 				set_direction(glopp, direction);
-				glopp->field_c38 = (rand() & 0x80) + 150.0f;
-				glopp->field_c3c = (rand() & 0x80) + 150.0f;
-				glopp->field_c34 = 10.0f;
+				glopp->min_speed = (rand() & 0x80) + 150.0f;
+				glopp->max_speed = (rand() & 0x80) + 150.0f;
+				glopp->spread = 10.0f;
 				glopp->init();
 				glopp->damage = damage_ranged;
 				glopp->sub_39000(this, 10.0f, true, false);

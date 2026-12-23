@@ -50,3 +50,81 @@ P3_EXPORT void lcl_callback(lcl_func_t func)
 	lcl_func = func;
 }
 
+// Without a buffer the result goes to our own, which grows. A text without tags is returned itself.
+P3_EXPORT const char *lcl_translate(const char *text, char *buf, int size)
+{
+	char *out, *d;
+	const char *s, *p, *e, *t;
+	int left, n;
+	bool own, plain;
+	char tag[256];
+
+	if (buf) {
+		out = buf;
+		left = size;
+		own = false;
+	} else {
+		out = lcl_buf;
+		left = lcl_size;
+		own = true;
+	}
+restart:
+	d = out;
+	s = text;
+	plain = true;
+	while (1) {
+		p = strstr(s, "@@");
+		if (!p) {
+			if (plain)
+				break;
+			if (v_snprintf0(d, left, "%s", s) != -1)
+				return out;
+			if (own && grow_buffer(lcl_size)) {
+				out = lcl_buf;
+				left = lcl_size;
+				goto restart;
+			}
+			goto fail;
+		}
+		plain = false;
+		if (p - s >= left) {
+			if (own && grow_buffer(lcl_size)) {
+				out = lcl_buf;
+				left = lcl_size;
+				goto restart;
+			}
+			*d = '\0';
+			goto fail;
+		}
+		d = v_stpncpy(d, s, p - s);
+		*d = '\0';
+		left -= p - s;
+		e = strstr(p + 2, "@@");
+		if (!e) {
+			warning("<localize> cannot find end of tag '%s'", p + 2);
+			return out;
+		}
+		s = e + 2;
+		v_strncpy0(tag, p + 2, V_MIN(sizeof(tag), e - p - 1));
+		t = lcl_func(tag);
+		if (!t) {
+			warning("<localize> tag '%s' translated to NULL", tag);
+			t = "NULL";
+		}
+		n = v_snprintf0(d, left, "%s", t);
+		if (n == -1) {
+			if (own && grow_buffer(lcl_size)) {
+				out = lcl_buf;
+				left = lcl_size;
+				goto restart;
+			}
+			goto fail;
+		}
+		d += n;
+		left -= n;
+	}
+	return text;
+fail:
+	warning("<localize> supplied buffer too small");
+	return out;
+}

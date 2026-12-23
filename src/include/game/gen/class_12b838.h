@@ -7,7 +7,7 @@
 class actor_player_e;
 class particles_e;
 class monst_talker_mgr_e;
-extern const char *classname_actor_gibs;
+extern const char *classname_actor_gibs, *classname_monst_gatoroid3;
 
 // Base of all monsters. Values from the .def file have its names.
 class class_12b838 : public class_137378 {	// size 0xee0
@@ -56,7 +56,7 @@ public:
 	float fade_time;	// 0xc1c
 	float fade_rate;	// 0xc20
 	vec3_t *path_point;	// 0xc24
-	int path_point_count;	// 0xc28
+	unsigned int path_point_count;	// 0xc28
 	int path_type;	// 0xc2c
 	int path_index;	// 0xc30
 	int path_step;	// 0xc34, 1 or -1
@@ -147,7 +147,7 @@ public:
 	virtual bool vf_160(object_e *a1);	// slot 160
 	virtual bool vf_161(object_e *a1);	// slot 161
 	virtual bool vf_162();	// slot 162
-	virtual void vf_163();	// slot 163
+	virtual bool vf_163();	// slot 163
 	virtual bool vf_164();	// slot 164
 	virtual void vf_165();	// slot 165
 	virtual void vf_166();	// slot 166
@@ -205,6 +205,8 @@ public:
 	// Existence and name inferred: vec3_t::set is called in 0x2ebb0, which needs a call one level deeper.
 	void stop() { field_c38 = 0.0f; velocity.set(0.0f, 0.0f, 0.0f); }
 
+	// The animation of standing alert. Existence and name inferred: seven times in 0x33730.
+	int get_ready_anim() { return get_classname() == classname_monst_gatoroid3 ? 7 : 6; }
 	float get_scale() const { return scale; }	// existence and name inferred: 0x23920
 	void sub_2ea30(float time, bool set);
 	void sub_305b0();
@@ -223,6 +225,7 @@ public:
 	void sub_35120(int count, vec3_t position);
 	void sub_35330(int count, vec3_t position);
 	float sub_35420(float time);
+	void random_on_sphere(vec3_t *position, float radius);	// 0xcc040, folded with that of electric_effect_t
 	static evalue_def_t evd_rotation, evd_always_awake, evd_specify_path, evd_path_type, evd_spawnscript, evd_path_point;
 	static evalue_def_t *last_evalue_def() { return &evd_path_point; }
 };

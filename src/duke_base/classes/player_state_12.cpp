@@ -74,6 +74,77 @@ void player_state_12_t::physics(actor_player_e *p)
 
 // Lift that keeps the jetpack above the ground; -1: too high.
 
+void player_state_12_t::vf_16(actor_player_e *p)
+{
+	vec3_t dir;
+	dir[2] = dir[1] = dir[0] = 0.0f;
+	float gravity = 1.0f;
+	unsigned int input = p->field_e00;
+	unsigned int old_input = p->field_e04;
+	p->sub_77610(17);
+	p->sub_77620(1);
+	vec3_t view;
+	dir = sub_87fd0(p, false, &view);
+	vec3_t speed;
+	speed = vec3_t(p->mass.position_velocity[0], 0.0f, p->mass.position_velocity[2]);
+	float length = speed.length();
+	ypr_2_cartes(&speed, view);
+	speed *= length;
+	if (jetpack)
+		jetpack->thrust = 0;
+	dir.normalize();
+	if (dir.length_squared() > 0.001) {
+		p->force_insert(dir * p->mass.weight * p->sub_775b0(17), p->get_tdelta());
+		if (jetpack)
+			jetpack->thrust |= 2;
+		cartes_2_ypr(&p->mass.c_rotation, dir);
+	} else {
+		vec3_t brake(p->mass.position_velocity[0], 0.0f, p->mass.position_velocity[2]);
+		if (brake.length_squared() > 2500.0f) {
+			brake.negate();
+			p->force_insert(brake * 0.4f * p->mass.weight, p->get_tdelta());
+		}
+	}
+	if (game_module->sub_e7020(p->server))
+		gravity = game_module->sub_e7020(p->server)->gravity_scale * 0.01f;
+	if (!(input & PI_LOOK) && (input & PI_UP) && !(input & PI_DOWN)) {
+		p->force_insert(vec3_t(0.0f, p->sub_775b0(16), 0.0f) * p->mass.weight * gravity, p->get_tdelta());
+		if (jetpack)
+			jetpack->thrust |= 1;
+	} else {
+		float lift = sub_82340(p);
+		if (lift > -1.0f)
+			p->force_insert(vec3_t(0.0f, lift, 0.0f) * gravity, p->get_tdelta());
+		else
+			p->force_insert(vec3_t(0.0f, p->sub_775b0(15), 0.0f) * p->mass.weight * gravity, p->get_tdelta());
+	}
+	if (p->field_df0) {
+		p->field_df0->command &= ~WPF_FIRE;
+		bool fire = (input & PI_FIRE) != 0;
+		if (p->field_df0->weapon == 1)
+			fire |= (input & PI_FIRE2) != 0;
+		if (fire && !p->field_df4)
+			p->field_df0->command |= WPF_FIRE;
+	}
+	vec3_t part[2];
+	part[0].set(p->mass.position_velocity[0], 0.0f, p->mass.position_velocity[2]);
+	part[1].set(0.0f, p->mass.position_velocity[1], 0.0f);
+	for (int i = 0; i < 2; i++) {
+		float limit = p->sub_775b0(18);
+		if (part[i].length() >= limit) {
+			part[i].normalize();
+			part[i] *= p->sub_775b0(18);
+		}
+	}
+	p->mass.position_velocity.set(part[0][0], part[1][1], part[0][2]);
+	if (fabs(part[1][1]) >= p->sub_775b0(18) * 0.95f)
+		p->field_1118->add(p, p->mass.position_velocity[1] * 0.8f);
+	if ((input & PI_JUMP) && !(old_input & PI_JUMP)) {
+		p->field_111c->power[0] = 0.0f;
+		p->sub_775d0(3);
+	}
+}
+
 float player_state_12_t::sub_82340(actor_player_e *p)
 {
 	float lift = -1.0f;

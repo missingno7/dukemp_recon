@@ -135,6 +135,80 @@ void area_switch_e::s_handler()
 	}
 }
 
+void area_switch_e::vf_111(actor_player_e *a1)
+{
+	unsigned char old_state = field_af4;
+	bool state = field_af4;
+	bool force = false;
+	if ((!(a1->type_user & 0x100) || trigger_type == 0 || trigger_type == 1) && area_active.value && (server->flags & 8)) {
+		bool inside = vf_110(a1);
+		bool was_inside = users.find_ptr_try(a1, 0) != 0;
+		if (inside) {
+			if (!was_inside)
+				users.append(a1);
+		} else if (users.find_ptr_try(a1, 0)) {
+			users.remove_pos(users.find_ptr(a1, 0));
+			on_exit.send(sid, uid, 1);
+		}
+		switch (switch_type) {
+		case 0:
+			if (state) {
+				if (!inside || !field_c64)
+					state = false;
+			} else if (inside && field_c64)
+				state = true;
+			break;
+		case 1:
+			if (!state) {
+				if (inside && field_c64 && !field_c68)
+					state = true;
+			} else if (inside && field_c64 && !field_c68)
+				state = false;
+			break;
+		case 2:
+			if (!state && inside && field_c64)
+				state = true;
+			break;
+		case 3:
+			if (inside && field_c64 && !field_c68) {
+				state = true;
+				force = true;
+			}
+			break;
+		case 4:
+			if (!state) {
+				if (inside)
+					state = true;
+			} else if (!inside)
+				state = false;
+			break;
+		case 5:
+			if (inside && !was_inside)
+				state ^= 1;
+			break;
+		case 6:
+			if (!state && inside)
+				state = true;
+			break;
+		case 7:
+			if (inside && !was_inside) {
+				state = true;
+				force = true;
+			}
+			break;
+		}
+		if (old_state != state || force) {
+			if (force) {
+				unsigned char msg = state + 2;
+				net_send(&msg, 1, true);
+			} else {
+				unsigned char msg = state;
+				net_send(&msg, 1, true);
+			}
+		}
+	}
+}
+
 void area_switch_e::vf_116(snd_element_t *a1)
 {
 	vec3_t pos(0.0f, 0.0f, 0.0f);

@@ -258,10 +258,10 @@ void actor_explo_e::sub_67090()
 		glopp->mass.r_position = get_world_pos();
 		glopp->sub_39000(this, 0.2f, true, false);
 		glopp->sub_39000((entity_t *)owner, 0.2f, true, false);
-		glopp->field_c30 = 1;
-		glopp->field_c38 = 150.0f;
-		glopp->field_c3c = 200.0f;
-		glopp->field_c34 = 10.0f;
+		glopp->amount = 1;
+		glopp->min_speed = 150.0f;
+		glopp->max_speed = 200.0f;
+		glopp->spread = 10.0f;
 		glopp->puddle.used = puddle.used;
 		glopp->puddle.size = puddle.size;
 		str_copy(glopp->name, "perm_glopp_puddle");

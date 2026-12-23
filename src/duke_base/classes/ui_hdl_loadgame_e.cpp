@@ -12,8 +12,6 @@
 #include "game/game_process.h"
 #include "game/game_state.h"
 #include "p3/p3_system.h"
-#include "plugins/p3_inl.h"
-#include "p3/if_mm.h"
 #include "game/api.h"
 #include "game/gen/game_module_t.h"
 

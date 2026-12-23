@@ -12,7 +12,7 @@
 #include "game/gen/actor_debris_e.h"
 #include "game/gen/game_module_t.h"
 
-#define PACK_COLOR(r, g, b, a) (((((((a) << 8) | (r)) << 8) | (g)) << 8) | (b))	// name ours
+#include "game/pack_color.h"
 
 const char *classname_actor_proj_laser_bolt = "actor_proj_laser_bolt";
 

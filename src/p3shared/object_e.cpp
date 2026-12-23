@@ -1,0 +1,381 @@
+// Base of the entities that have a place in the world. File name ours.
+#define P3_API __declspec(dllexport)
+#include <math.h>
+#include <string.h>
+#include <malloc.h>
+#include "p3/p3_entities.h"
+#include "p3/p3_system.h"
+#include "p3/p3_collide.h"
+#include "p3/if_phys.h"
+#include "p3/if_spawn.h"
+#include "p3/if_srv.h"
+#include "p3/if_sys.h"
+#include "heap.h"
+#include "server.h"
+
+extern bmem_manager *force_mm;
+extern bmem_manager *accel_mm;
+
+typedef void (__cdecl *spawn_search_t)(const char *, ...);
+typedef entity_t *(__cdecl *spawn_search_get_t)();
+typedef void (__cdecl *spawn_search_stop_t)();
+typedef float (__cdecl *sys_rand_t)();
+typedef void (__cdecl *srv_vis_t)(entity_proc_t *, object_e *);
+typedef bool (__cdecl *phys_ray_collide_t)(entity_proc_t *, const vec3_t &, const vec3_t &, vec3_t *, tmatcher_t *, tmatcher_t *);
+
+// Declared in the header without a body; this is the only unit of the module that needs it.
+inline bmem_manager *vptrlist_t::get_mm(void) { return imem; }
+
+static bool def_use_vis;  // name ours
+
+// The destructor is empty; the original registers it with atexit (0x18c60). Names ours.
+struct vis_point_t {
+	vec3_t pos;
+	vis_point_t() : pos(0.0f, 0.0f, 0.0f) {}
+	~vis_point_t() {}
+};
+
+object_e::object_e()
+{
+	useable = 0;
+	use_vis = def_use_vis;
+	inside_vis = 0;
+	vis_frame = 0xffffffff;
+	use_custom_lights = 0;
+	custom_light_count = 3;
+	run_level = 3;
+	mass.weight = 75.0f;
+	mass.volume = 1.0f;
+	type |= 1;
+	client_link = NULL;
+	time_stamp = 0.0f;
+	forward_speed = 240.0f;
+	backward_speed = 60.0f;
+	strafe_speed = 60.0f;
+	yaw_speed = 120.0f;
+	pitch_speed = 120.0f;
+	mass.physics = false;
+	rotate_speed = 120.0f;
+	world = NULL;
+	t_frame = 0;
+	p_frame = 0;
+	t_dirty = 1;
+	w_pos_dirty = 1;
+	collision_data = NULL;
+	cdisp_axial.unify();
+	cdisp_active = 0;
+	force_table.init_mm(force_mm);
+	accel_table.init_mm(accel_mm);
+	have_physics_correction = false;
+}
+
+evalue_def_t *object_e::get_evalue_root()
+{
+	return &evd_useable;
+}
+
+object_e::~object_e()
+{
+	force_table.remove_all();
+	if (collision_data)
+		mem_sys_free(collision_data);
+	collision_data = NULL;
+}
+
+void object_e::set_delta(const vec3_t &delta)
+{
+	accel_t accel;
+	accel.movement_delta = delta;
+	accel.rotation = mass.c_rotation;
+	accel.duration = (float)server->loc_tdelta;
+	accel_table.set(&accel);
+}
+
+void object_e::set_transforms_dirty()
+{
+	t_dirty = 1;
+	w_pos_dirty = 1;
+}
+
+void object_e::copy_parent_transforms()
+{
+	if (owner) {
+		mass.axial.matrix = ((object_e *)owner)->mass.axial.matrix;
+		mass.axial.inverse = ((object_e *)owner)->mass.axial.inverse;
+	} else {
+		mass.axial.matrix.unify();
+		mass.axial.inverse.unify();
+	}
+}
+
+void object_e::update_local_transforms()
+{
+	mass.axial.translate(mass.r_position);
+}
+
+unsigned int object_e::update_transforms()
+{
+	if (owner) {
+		unsigned int frame = ((object_e *)owner)->update_transforms();
+		if (!t_dirty && frame == p_frame)
+			return t_frame;
+		p_frame = frame;
+	} else if (!t_dirty) {
+		return t_frame;
+	}
+	copy_parent_transforms();
+	update_local_transforms();
+	w_pos_dirty = 1;
+	t_dirty = 0;
+	t_frame++;
+	return t_frame;
+}
+
+const vec3_t &object_e::get_world_pos()
+{
+	unsigned int frame = t_frame;
+	if (frame != update_transforms() || w_pos_dirty) {
+		mult_zero_matrix(&mass.w_position, mass.axial.matrix);
+		w_pos_dirty = 0;
+	}
+	return mass.w_position;
+}
+
+void object_e::pre_init()
+{
+	entity_t::pre_init();
+	mass.acked_position = mass.r_position;
+}
+
+void object_e::init()
+{
+	entity_t::init();
+	build_collision_data();
+	compute_bbox();
+	compute_bsphere();
+}
+
+void object_e::post_init()
+{
+	entity_t::post_init();
+	if (use_vis)
+		((srv_vis_t)srv_vis_insert)(server, this);
+	if (!use_custom_lights)
+		return;
+	custom_light_list.init_mm(inventory.get_mm());
+	unsigned int count = 0;
+	object_e **lights = (object_e **)_alloca(1024 * sizeof(object_e *));
+	float *values = (float *)_alloca(1024 * sizeof(float));
+	vec3_t pos = get_world_pos();
+	((spawn_search_t)spawn_search)("s=%d?t=%d", sid, 0x40);
+	object_e *light;
+	while ((light = (object_e *)((spawn_search_get_t)spawn_search_get)()) != NULL) {
+		if (light->owner != server->world)
+			continue;
+		vec3_t hit;
+		if (((phys_ray_collide_t)phys_ray_collide)(server, pos, light->get_world_pos(), &hit, NULL, NULL))
+			continue;
+		vec3_t light_pos;
+		light_pos = light->get_world_pos();
+		if ((light_pos - pos).length_squared() < (light->mass.bound_radius + mass.bound_radius) * (light->mass.bound_radius + mass.bound_radius)) {
+			values[count] = light->mass.get_luminance(vec3_dist(pos, light_pos));
+			lights[count] = light;
+			count++;
+		}
+	}
+	((spawn_search_stop_t)spawn_search_stop)();
+	unsigned int best = 0;
+	for (unsigned int i = 0; i < custom_light_count; i++) {
+		bool found = false;
+		for (unsigned int j = 0; j < count; j++) {
+			if (values[j] > 0.0f) {
+				best = j;
+				found = true;
+			}
+		}
+		if (!found)
+			break;
+		object_e *chosen = lights[best];
+		chosen->refs++;
+		custom_light_list.insert(chosen);
+		values[best] = -1.0f;
+	}
+}
+
+void object_e::pre_destroy()
+{
+	if (use_vis)
+		((srv_vis_t)srv_vis_remove)(server, this);
+	if (use_custom_lights) {
+		vptrlist_t::node_t *node = custom_light_list.get_first();
+		while (node) {
+			entity_t *light = (entity_t *)vptrlist_t::get_ptr(node);
+			vptrlist_t::node_t *next = custom_light_list.get_next(node);
+			light->refs--;
+			custom_light_list.remove_pos(node);
+			node = next;
+		}
+	}
+	entity_t::pre_destroy();
+}
+
+cdata_t *object_e::link_clist(const vec3_t &, const vec3_t &, const vec3_t &)
+{
+	return collision_data;
+}
+
+void object_e::build_collision_data()
+{
+	if (collision_data)
+		mem_sys_free(collision_data);
+	collision_data = (cdata_t *)mem_sys_alloc(sizeof(cdata_t) + 6 * sizeof(vec4_t));
+	collision_data->count = 6;
+	collision_data->next = NULL;
+	collision_data->material_idx = 0;
+	collision_data->planes[0].set(0.0f, 1.0f, 0.0f, 0.0f);
+	collision_data->planes[1].set(0.0f, -1.0f, 0.0f, 0.0f);
+	collision_data->planes[2].set(1.0f, 0.0f, 0.0f, 0.0f);
+	collision_data->planes[3].set(-1.0f, 0.0f, 0.0f, 0.0f);
+	collision_data->planes[4].set(0.0f, 0.0f, 1.0f, 0.0f);
+	collision_data->planes[5].set(0.0f, 0.0f, -1.0f, 0.0f);
+}
+
+void object_e::compute_bbox()
+{
+	mass.bbox.set(mass.dimensions * -1.0f, mass.dimensions);
+	mass.bbox.expand();
+}
+
+void object_e::compute_bsphere()
+{
+	mass.bsphere.set(mass.dimensions * -1.0f, 0.0f);
+	mass.bsphere.resize(mass.dimensions);
+	mass.bsphere.expand();
+}
+
+void object_e::to_spawn_point()
+{
+	int count = 0;
+	((spawn_search_t)spawn_search)("s=%d?t=%d", sid, 0x400);
+	object_e *start;
+	while ((start = (object_e *)((spawn_search_get_t)spawn_search_get)()) != NULL) {
+		if (!stricmp(start->get_classname(), "player_start"))
+			count++;
+	}
+	((spawn_search_stop_t)spawn_search_stop)();
+	if (count) {
+		int n = (int)floor(((sys_rand_t)sys_rand)() * count);
+		((spawn_search_t)spawn_search)("s=%d?t=%d", sid, 0x400);
+		while ((start = (object_e *)((spawn_search_get_t)spawn_search_get)()) != NULL) {
+			if (!stricmp(start->get_classname(), "player_start")) {
+				if (!n)
+					break;
+				n--;
+			}
+		}
+		((spawn_search_stop_t)spawn_search_stop)();
+		mass.r_position = start->mass.r_position;
+		mass.c_rotation = start->mass.q_rotation;
+	} else {
+		error("no startposition found !!!");
+		mass.r_position.reset();
+	}
+}
+
+void object_e::build_camera_matrices(matrix_t *matrix, matrix_t *inverse)
+{
+	axial_t view;
+	view.unify();
+	update_transforms();
+	view.translate(get_world_pos());
+	view.rotate(mass.c_rotation);
+	if (cdisp_active) {
+		view.mult(&cdisp_axial.matrix, &cdisp_axial.inverse);
+		cdisp_axial.unify();
+		cdisp_active = 0;
+	}
+	*matrix = view.matrix;
+	*inverse = view.inverse;
+}
+
+void object_e::add_camera_displacement(axial_t *displacement)
+{
+	if (!displacement) {
+		cdisp_axial.unify();
+		cdisp_active = 0;
+		return;
+	}
+	cdisp_axial.mult(&displacement->matrix, &displacement->inverse);
+	cdisp_active = 1;
+}
+
+bool object_e::exact_collision(object_e *, const vec3_t &from, const vec3_t &, const vec3_t &, vec3_t *hit, vec4_t *, void **)
+{
+	*hit = from;
+	return true;
+}
+
+bool object_e::ray_test(const vec3_t &from, const vec3_t &to)
+{
+	vec3_t hit;
+	return ray_collide(from, to, &hit, NULL, NULL, NULL);
+}
+
+bool object_e::clip_vector(object_e *e, cdata_t *cdata, const vec3_t &from, const vec3_t &to, const vec3_t &dim, vec3_t *out, vec4_t *plane, void **)
+{
+	vec3_t size;
+	size = dim;
+	vec3_t a;
+	a = from;
+	vec3_t b;
+	b = to;
+	float yred = mass.dimensions_yred - (e ? e->mass.dimensions_yred : 0.0f);
+	if (e)
+		size[1] -= (float)fabs(e->mass.dimensions_yred);
+	a[1] += yred;
+	b[1] += yred;
+	vec3_t total;
+	total = mass.dimensions;
+	total[1] -= (float)fabs(mass.dimensions_yred);
+	total += size;
+	bool result = cdata_clip_vector(cdata, a, b, total, out, plane);
+	(*out)[1] -= yred;
+	return result;
+}
+
+bool object_e::clip_point(object_e *e, cdata_t *cdata, const vec3_t &point, const vec3_t &dim)
+{
+	vec3_t size;
+	size = dim;
+	vec3_t p;
+	p = point;
+	float yred = mass.dimensions_yred - (e ? e->mass.dimensions_yred : 0.0f);
+	if (e)
+		size[1] -= (float)fabs(e->mass.dimensions_yred);
+	p[1] += yred;
+	vec3_t total;
+	total = mass.dimensions;
+	total[1] -= (float)fabs(mass.dimensions_yred);
+	total += size;
+	return cdata_clip_point(cdata, p, total);
+}
+
+void object_e::draw_portals(const vec3_t &pos, bool mirrored)
+{
+	draw_child_portals(pos, mirrored);
+}
+
+void object_e::draw_child_portals(const vec3_t &pos, bool mirrored)
+{
+	for (entity_base_t *child = child_list; child; child = child->next_in_context) {
+		if (child->parent_type(0x10000))
+			((object_e *)child)->draw_portals(pos, mirrored);
+	}
+}
+
+unsigned int object_e::vis_samplepoints(const vec3_t **points)
+{
+	static vis_point_t point;
+	*points = &point.pos;
+	return 1;
+}

@@ -44,6 +44,92 @@ warn_light_e::~warn_light_e()
 {
 }
 
+inline float fast_inverse(float f)
+{
+	int i = 0x7f000000 - *(int *)&f;
+	float y = *(float *)&i;
+	return y * (2.0f - y * f);
+}
+unsigned long pack_light_color(float r, float g, float b);
+
+inline void scale_vector(vec3_t &out, const vec3_t &v, float s)
+{
+	out[0] = s * v[0];
+	out[1] = s * v[1];
+	out[2] = s * v[2];
+}
+
+void warn_light_e::luminate(unsigned long *out, const unsigned long *in, const vec3_t *verts, const vec3_t *normals, int count, const matrix_t &matrix, const vec3_t &, light_qual_t)
+{
+	if (activate.value) {
+		vec3_t axis[3];
+		axis[0].set(1.0f, 0.0f, 0.0f);
+		axis[1].set(0.0f, 1.0f, 0.0f);
+		axis[2].set(0.0f, 0.0f, 1.0f);
+		mult_vector_matrixf(axis, axis, &matrix, 3, sizeof(vec3_t), sizeof(vec3_t));
+		vec3_t scale;
+		scale.set(1.0f / axis[0].length(), 1.0f / axis[1].length(), 1.0f / axis[2].length());
+		unsigned long *colors = 0;
+		unsigned long *p;
+		if (!in) {
+			p = out;
+		} else {
+			colors = (unsigned long *)_alloca(count * sizeof(unsigned long));
+			p = colors;
+		}
+		vec3_t dir, d, color;
+		quat_t q;
+		matrix_t m;
+		vec3_t v;
+		switch (rot_axis) {
+		case 0:
+			q.set(vec3_t(1.0f, 0.0f, 0.0f), field_a94);
+			dir = q.get_cartes();
+			break;
+		case 1:
+			q.set(vec3_t(0.0f, 1.0f, 0.0f), field_a94);
+			dir = q.get_cartes();
+			break;
+		case 2:
+			q.set(vec3_t(0.0f, 0.0f, 1.0f), field_a94);
+			v = vec3_t(1.0f, 0.0f, 0.0f);
+			q.get_matrix(&m);
+			mult_vector_matrixf(&dir, &v, &m, 1, sizeof(vec3_t), sizeof(vec3_t));
+			break;
+		}
+		mult_vector_matrixf(&dir, &dir, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		mult_vector_matrixf(&dir, &dir, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		vec3_t pos;
+		pos = get_world_pos();
+		mult_point_matrixf(&pos, &pos, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		if (normals) {
+			for (int i = count; i != 0; i--, normals++) {
+				d.subm(pos, *verts++);
+				d *= scale;
+				float inv = fast_inverse(d.length_squared());
+				float f = inv * mass.intensity * (1.0f / 255.0f);
+				float facing = vec3_dot(d, *normals);
+				float lit = -vec3_dot(dir, d);
+				float k = v_max(0.0f, facing) * v_max(0.0f, lit) * f * inv;
+				scale_vector(color, mass.color, k);
+				*p++ = pack_light_color(color[0], color[1], color[2]) | 0xff000000;
+			}
+		} else {
+			for (int i = count; i != 0; i--) {
+				d.subm(pos, *verts++);
+				d *= scale;
+				float len = d.length_squared();
+				float f = fast_inverse(len) * mass.intensity * (1.0f / 255.0f);
+				float k = -(vec3_dot(d, dir) * fast_inverse(sqrt_rgh(len)));
+				scale_vector(color, mass.color, v_max(0.0f, k) * f);
+				*p++ = pack_light_color(color[0], color[1], color[2]) | 0xff000000;
+			}
+		}
+		if (in)
+			rgb_stream_add(out, colors, in, count);
+	}
+}
+
 void warn_light_e::pre_draw()
 {
 	if (activate.value) {
@@ -182,11 +268,4 @@ void warn_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *lightm
 		map_add_map_scaled_patch((unsigned char *)bitmap->surface, (const unsigned char *)lightmap->surface, levels, bitmap->x_size, bitmap->y_size, width, rows, x_orig, y_orig);
 		bitmap->set_change(lightmap->x_orig, lightmap->y_orig, lightmap->x_orig + lightmap->x_size, lightmap->y_orig + lightmap->y_size);
 	}
-}
-
-void scale_vector(vec3_t &out, const vec3_t &v, float s)
-{
-	out[0] = s * v[0];
-	out[1] = s * v[1];
-	out[2] = s * v[2];
 }

@@ -6,7 +6,7 @@
 class ui_view_e;
 class ui_hdl_security_cam_e : public ui_handler_default_e {	// size 0x214
 public:
-	char unk_1d4[64];
+	int buttons[16];	// 0x1d4, name ours
 	ui_hdl_security_cam_e();
 	virtual ~ui_hdl_security_cam_e();
 	virtual void handler();

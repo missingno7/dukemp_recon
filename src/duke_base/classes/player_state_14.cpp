@@ -123,3 +123,118 @@ void player_state_14_t::touch(actor_player_e *p, colldesc_t *desc)
 }
 
 // The hit of the kick; `wall': pushes the player back from a wall.
+
+void player_state_14_t::sub_82b70(actor_player_e *p, bool wall)
+{
+	tmatcher_t matcher, ignore;
+	vec3_t size = p->mass.dimensions;
+	bool hit = false;
+	entity_t *enemy = 0;
+	vec3_t from = p->get_world_pos();
+	vec3_t to, point;
+	p->mass.axial.matrix.mult_vector(&to, vec3_t(0.0f, 0.0f, 1.0f));
+	to *= p->mass.dimensions[2] * 3.0f;
+	to += from;
+	if (p->field_c1c == 4)
+		to[1] -= p->mass.dimensions[2];
+	if (target && !wall) {
+		spawn_search("s=%d?u=%d?t=%d", p->sid, target, 2);
+		entity_t *e = spawn_search_get();
+		if (e) {
+			if (!(e->type_user & 0x20) || !((class_12b838 *)e)->morph || !((class_12b838 *)e)->morph->active) {
+				((class_137000 *)e)->vf_102(1, sub_7dfe0(), to - from, p, p);
+				enemy = e;
+				hit = true;
+				point = ((object_e *)e)->get_world_pos();
+			}
+		}
+		spawn_search_stop();
+	} else {
+		ignore.reset_rules(false);
+		matcher.reset_rules(false);
+		matcher.accept_superset(0x100, 0, true);
+		matcher.deny_superset(0x100, 0x10000, false);
+		matcher.deny_superset(0x100, 0x20000, false);
+		matcher.deny_superset(2, 0x80, false);
+		matcher.accept_superset(2, 0x20, true);
+		matcher.accept_superset(2, 0x4000000, true);
+		matcher.accept_superset(2, 0x10000000, true);
+		if (p->field_c1c != 4)
+			size[1] -= 25.0f;
+		else
+			size[1] -= 15.0f;
+		colldesc_t *desc = phys_bound_test(p->server, from, to, size, &matcher, &ignore);
+		if (desc) {
+			if (wall) {
+				if ((desc->entity->type & 0x100) && !(desc->entity->type_user & 0x2000)) {
+					float length = to.dist(from);
+					float distance = desc->local_pos.dist(from);
+					vec3_t dir;
+					ypr_2_cartes(&dir, p->mass.c_rotation);
+					dir.negate();
+					p->sub_7acb0(dir, (int)(1.0f - distance / length) * 400);
+					p->sub_77620(0);
+					p->sub_775d0(3);
+				}
+			} else {
+				vdatalist_t *history = phys_collide_history(p->server);
+				if (history) {
+					for (vdatalist_t::node_t *node = history->get_first(); node; node = history->get_next(node)) {
+						colldesc_t *d = (colldesc_t *)vdatalist_t::get_data(node);
+						if (d && d->entity && d->entity->uid != target) {
+							entity_t *e = d->entity;
+							if (e->type & 2) {
+								if (!((e->type_user & 0x20) && ((class_12b838 *)e)->health <= 0.0f)) {
+									float damage = sub_7dfe0();
+									if (p->field_dc0[2].field_0 == e->uid && p->field_dc0[1].field_0 == e->uid && (float)p->server->loc_time - p->field_dc0[1].field_4 < 1.5f) {
+										damage *= 5.0f;
+										p->sub_7b9a0("@@p_combo@@", 0xffcc99, -1.0f);
+										memset(p->field_dc0, 0, sizeof(p->field_dc0));
+									}
+									if (p->field_c1c == 4)
+										damage *= 2.0f;
+									((class_137000 *)e)->vf_102(1, damage, to - from, p, p);
+									p->sub_7e3a0(e->uid, p->server->loc_time, 1);
+									enemy = e;
+									hit = true;
+								}
+							} else {
+								((object_e *)e)->damage(p, sub_7dfe0());
+								hit = true;
+							}
+							point.set(0.0f, 0.0f, 70.0f);
+							p->mass.axial.matrix.mult_point(&point);
+						}
+					}
+				}
+			}
+		}
+	}
+	if (hit) {
+		if (game_module->get_state()->field_1bc > 0.0f) {
+			actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(p->server, classname_actor_debris, 0);
+			if (debris) {
+				if (!strcmp("actor_debris", debris->get_classname())) {
+					debris->sub_655b0("sparks");
+					debris->sub_65780("amount_min", 3.0f);
+					debris->sub_65780("amount_max", 5.0f);
+					debris->sub_65780("scale_min", 0.5f);
+					debris->sub_65780("scale_max", 0.5f);
+					debris->sub_65780("flare_deg", 30.0f);
+					debris->mass.r_position.set(0.0f, 0.0f, 70.0f);
+					p->mass.axial.matrix.mult_point(&debris->mass.r_position);
+					debris->field_c18 = 3;
+				}
+				debris->init();
+			}
+		}
+		punch_flash_e *flash = (punch_flash_e *)game_module->sub_e9120(p->server, classname_punch_flash, 0);
+		if (flash) {
+			flash->mass.r_position = point;
+			flash->init();
+		}
+		if (enemy)
+			game_module->sub_e8be0(enemy, point, from - to);
+	}
+	target = 0;
+}

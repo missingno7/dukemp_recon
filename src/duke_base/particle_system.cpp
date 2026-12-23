@@ -2,6 +2,7 @@
 #include "game/menu_command.h"
 #include <math.h>
 #include "game/particle_system.h"
+#include "game/skmod_instance.h"
 #include "game/gen/game_module_t.h"
 #include "pmd/engine_inline.h"
 #include "p3/p3_collide.h"
@@ -531,20 +532,6 @@ void particle_system_t::copy_meshes()
 	}
 }
 
-// Memory of a model instance of skmod.dll as this module reads it; names ours.
-class model_inst_t {
-public:
-	char unk_0[256];
-	int part_count;	// 0x100
-	char unk_104[16];
-	int *vertex_counts;	// 0x114
-	int *index_counts;	// 0x118
-	char unk_11c[8];
-	vec2_t **texcoords;	// 0x124
-	char unk_128[8];
-	c_item_t **shaders;	// 0x130
-};
-
 // Copies the geometry of all parts of a model
 void particle_system_t::copy_mesh(psys_mesh_t *mesh)
 {
@@ -879,6 +866,98 @@ void particle_system_t::debris_rest(psys_debris_t *d)
 					d->velocity.set(0.0f, 0.0f, 0.0f);
 					d->collision = 0;
 					d->gravity = false;
+				}
+			}
+		}
+	}
+}
+
+// The debris bounces, leaves a decal and throws off a few drops.
+void particle_system_t::debris_splash(psys_debris_t *d)
+{
+	if (d) {
+		vec3_t start = d->position;
+		vec3_t end = start + d->velocity * frame_time;
+		vec3_t behind = d->velocity;
+		vec3_t normal;
+		vec3_t hit;
+		if (phys_ray_collide(server, start, end, &hit, &stop_matcher, &coll_matcher)) {
+			get_hit_normal(&normal);
+			if ((int)normal.length_squared()) {
+				vec3_t v = d->velocity;
+				float dot = vec3_dot(normal, v * -1.0f);
+				d->velocity = normal * 2.0f * dot + v;
+				if (d->velocity.length() > 200.0f)
+					d->velocity *= 0.5f;
+				else
+					d->velocity *= 0.4f;
+				float speed = d->velocity.length();
+				if (speed < 70.0f) {
+					end = start;
+					float drop = d->velocity.length() * frame_time * -3.0f;
+					end[1] += drop;
+					if (phys_ray_collide(server, start, end, &hit, &stop_matcher, &coll_matcher)) {
+						d->velocity.set(0.0f, 0.0f, 0.0f);
+						d->life += 2.0f;
+						d->shrink = 0.0f;
+						d->collision = 0;
+						d->gravity = false;
+						if (normal[1] > 0.0f)
+							d->trail = 0;
+						return;
+					}
+				}
+				if (speed > 200.0f)
+					d->spin.set((float)(rand() % 720), (float)(rand() % 720), 0.0f);
+				else
+					d->spin.set((float)(rand() % 360), (float)(rand() % 360), 0.0f);
+				if (d->decal_count < 2) {
+					d->decal_count++;
+					tmatcher_t matcher;
+					decal_params_t params;
+					game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+					matcher.reset_rules(false);
+					matcher.deny_superset(0x100, 0x10000, false);
+					matcher.deny_superset(0x100, 0x20000, false);
+					matcher.accept_superset(0x100, 0, true);
+					behind += d->position;
+					switch (d->decal_type) {
+					case 1:
+						decal_place(server, d->position, behind, &matcher, decal_1.get_text(), &params, 0, -1.0f);
+						break;
+					case 2:
+						decal_place(server, d->position, behind, &matcher, decal_2.get_text(), &params, 0, -1.0f);
+						break;
+					case 3:
+						decal_place(server, d->position, behind, &matcher, decal_3.get_text(), &params, 0, -1.0f);
+						break;
+					}
+				}
+				for (int i = 0; i < 3; i++) {
+					psys_particle_t *q = add_particle();
+					if (q) {
+						q->pos = d->position;
+						q->velocity = d->velocity;
+						q->velocity.normalize();
+						vec3_t forward(0.0f, 0.0f, 1.0f);
+						vec3_t angles;
+						angles.set(rand() % 31 - 15.0f, rand() % 31 - 15.0f, 0.0f);
+						forward.rotate(angles);
+						cartes_2_ypr(&angles, q->velocity);
+						forward.rotate(angles);
+						q->velocity = forward;
+						q->velocity *= speed * 1.25f;
+						q->life = 2.0f;
+						q->size = d->size;
+						q->shrink = 0.0f;
+						q->gravity = true;
+						q->additive = 0;
+						q->alpha = 1.0f;
+						q->fade = 0.5f;
+						q->set_collision(PSYS_COLLIDE_GROUND);
+						q->is_trail = 1;
+						q->rotation = (float)(rand() % 360);
+					}
 				}
 			}
 		}

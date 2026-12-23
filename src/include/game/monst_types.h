@@ -254,6 +254,7 @@ public:
 	virtual ~damage_effect_t();	// 0xcc310
 	static bool sub_cc360(int type);	// 0xcc360, whether bodies show this kind of damage
 	void sub_cc420(entity_t *owner, int type, float time);	// 0xcc420
+	float get_time() const { return time; }	// existence and name inferred: the value goes through the FPU in 0x31be0
 	int sub_cc770();	// 0xcc770
 	bool sub_cc780();	// 0xcc780, active or fading out
 	void sub_cc7b0(entity_proc_t *server);	// 0xcc7b0

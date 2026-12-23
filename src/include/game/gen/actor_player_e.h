@@ -40,7 +40,7 @@ class actor_player_e : public class_137378 {	// size 0x1120
 public:
 	int field_b7c;	// 0xb7c: current state
 	player_state_t *states[18];	// 0xb80
-	entity_t *field_bc8;	// 0xbc8: used by state 11
+	object_e *field_bc8;	// 0xbc8: switch or item, state 11
 	area_ladder_e *field_bcc;	// 0xbcc: ladder, states 5 and 6
 	monkey_bar_e *field_bd0;	// 0xbd0: state 10
 	object_e *field_bd4;	// 0xbd4: object with the edge, states 8 and 9
@@ -64,7 +64,7 @@ public:
 	skmod_anim_t *field_c60[12];	// 0xc60
 	float field_c90;	// 0xc90
 	skmod_anim_t *field_c94[12];	// 0xc94
-	skmod_anim_t *field_cc4[12];	// 0xcc4
+	const char *field_cc4[12];	// 0xcc4: names of the animations c94
 	skmod_anim_t *field_cf4[12];	// 0xcf4
 	skmod_anim_t *field_d24[12];	// 0xd24
 	const char *field_d54[12];	// 0xd54: names of the animations d24, name of the list ours

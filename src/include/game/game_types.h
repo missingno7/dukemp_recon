@@ -59,23 +59,43 @@ struct pickup_desc_t {	// size 0xe1
 
 // The strongest input of every interval of 1/320 s, for the last 32 intervals. Filled by 0x8ae80.
 struct camera_shot_t;
-class input_history_t {
+class actor_player_e;
+class input_history_t {	// size 0x120. Names ours: moves the camera ahead of the player ("g_off_*")
 public:
-	char unk_4[4];
-	int field_8;	// 0x8
-	int field_c;	// 0xc
-	char unk_10[120];
+	float *side;	// 0x8: pressed direction left (-1) or right (1) of the last intervals
+	float *up;	// 0xc: the same for down and up
+	float side_average;	// 0x10
+	float up_average;	// 0x14
+	float old_side_average;	// 0x18
+	float old_up_average;	// 0x1c
+	double left_time;	// 0x20: last time that the key was down
+	double right_time;	// 0x28
+	double up_time;	// 0x30
+	double down_time;	// 0x38
+	float speed;	// 0x40
+	int count;	// 0x44
+	int side_index;	// 0x48
+	double next_time;	// 0x50
+	vec3_t offset;	// 0x58
+	vec3_t wanted;	// 0x64
+	vec3_t old_wanted;	// 0x70
+	vec3_t view;	// 0x7c
 	float history[32];	// 0x88
 	float last_time;	// 0x108
 	int index;	// 0x10c
 	float peak;	// 0x110
-	char unk_114[12];
+	float move;	// 0x114
+	float old_move;	// 0x118
+	int frames;	// 0x11c
 	input_history_t();	// 0x8a490
 	virtual ~input_history_t();	// vtable 0x136e34, slot 0
-	void sub_8a510(bool a1, bool a2);
-	void sub_8a700(entity_t *owner);
-	void sub_8ab90(entity_t *owner, double dt, vec3_t *a3, camera_shot_t *shot);
+	void sub_8a510(bool resize, bool all);
+	void sub_8a650();
+	void sub_8a700(actor_player_e *p);
+	void sub_8ab90(actor_player_e *p, double dt, vec3_t *a3, camera_shot_t *shot);
+	void sub_8ac10(actor_player_e *p, vec3_t *a2);
 	void add(entity_t *owner, float value);
+	float sub_8af30();
 };
 
 // Particle of the engine class particle_e, see src/p3shared/particle_e.cpp

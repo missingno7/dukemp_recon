@@ -24,9 +24,6 @@ evalue_def_t utility_track_e::evd_route_speed = { &utility_track_e::evd_route_or
 evalue_def_t utility_track_e::evd_track = { &utility_track_e::evd_route_speed, "track", 0, 0, ET_STRUCT, 0x100, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"route_point route_dir route_orient route_speed" };
 evalue_def_t utility_track_e::evd_end_link_name = { &utility_track_e::evd_track, "end_link_name", 0, "", ET_STRING, 0x0, 1024, -1, offsetof(utility_track_e, end_link_name), -1, -1, 0, ME_STRING, 0 };
 
-static const int curve_steps = 128;	// name ours
-static float curve_step = 1.0f / curve_steps;	// name ours
-
 // Derivative of the curve with the control points p0, p1, p2, p3 at t. The name is ours.
 static void curve_tangent(const vec3_t &p0, const vec3_t &p1, const vec3_t &p2, const vec3_t &p3, float t, vec3_t *out)
 {
@@ -38,21 +35,6 @@ static void curve_tangent(const vec3_t &p0, const vec3_t &p1, const vec3_t &p2, 
 	out->set(a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0],
 		a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1],
 		a * p0[2] + b * p1[2] + c * p2[2] + d * p3[2]);
-}
-
-// Point of the curve with the control points p0, p1, p2, p3 at t. The name is ours.
-static inline void curve_point(const vec3_t &p0, const vec3_t &p1, const vec3_t &p2, const vec3_t &p3, float t, vec3_t *out)
-{
-	float t2 = t * t;
-	float t3 = t2 * t;
-	float s = 1.0f - t;
-	float s2 = s * s;
-	float a = s2 * s;
-	float b = s2 * t * 3.0f;
-	float c = s * t2 * 3.0f;
-	out->set(a * p0[0] + b * p1[0] + c * p2[0] + t3 * p3[0],
-		a * p0[1] + b * p1[1] + c * p2[1] + t3 * p3[1],
-		a * p0[2] + b * p1[2] + c * p2[2] + t3 * p3[2]);
 }
 
 utility_track_e::utility_track_e()
@@ -133,7 +115,8 @@ bool utility_track_e::sub_b7c90(object_e *object, int *point, float *time, int *
 		return false;
 	float t, dist, length;
 	int next;
-	*time += (float)server->loc_tdelta;
+	float delta = (float)server->loc_tdelta;
+	*time += delta;
 	do {
 		if (flags & 4) {
 			if (*step == 1 && *point == route_point_count - 1)
@@ -150,10 +133,10 @@ bool utility_track_e::sub_b7c90(object_e *object, int *point, float *time, int *
 			float from_speed = route_speed[*point];
 			float to_speed = route_speed[next];
 			float diff = to_speed * to_speed - from_speed * from_speed;
-			dist = diff / (length * 4.0f) * *time * *time;
+			dist = *time * *time * (diff / (length * 4.0f));
 			dist += from_speed * *time;
 			float accel = diff / (length * 2.0f);
-			if ((accel < 0.0f && *time > from_speed / (float)fabs(accel) && dist < length) || dist < 0.0f)
+			if ((accel < 0.0f && *time > from_speed / fabs(accel) && dist < length) || dist < 0.0f)
 				dist = length;
 		} else {
 			dist = *time * *speed;
@@ -189,13 +172,8 @@ bool utility_track_e::sub_b7c90(object_e *object, int *point, float *time, int *
 		}
 	} while (t > 1.0f);
 	int advance = *step;
-	int section = *point;
 	int i = advance == 1 ? 0 : 127;
-	if (advance != 1) {
-		if (section == 0)
-			section = route_point_count;
-		section--;
-	}
+	int section = advance == 1 ? *point : *point == 0 ? route_point_count - 1 : *point - 1;
 	float rest = dist;
 	while (rest > curve_lengths[section][i]) {
 		rest -= curve_lengths[section][i];
@@ -257,24 +235,6 @@ void utility_track_e::sub_b8240(object_e *object, int from, int to, int step, in
 		if (direction)
 			ypr_2_cartes(direction, object->mass.c_rotation);
 	}
-}
-
-float utility_track_e::vf_94(int from, int to)
-{
-	double length = 0.0;
-	vec3_t offset;
-	offset = route_dir[to] - route_point[to];
-	vec3_t to_control = route_point[to] - offset;
-	curve_points[from][0] = route_point[from];
-	for (int i = 1; i < 128; i++) {
-		curve_point(route_point[from], route_dir[from], to_control, route_point[to], i * curve_step, &curve_points[from][i]);
-		curve_lengths[from][i - 1] = curve_points[from][i].dist(curve_points[from][i - 1]);
-		length += curve_lengths[from][i - 1];
-	}
-	curve_points[from][128] = route_point[to];
-	curve_lengths[from][127] = curve_points[from][128].dist(curve_points[from][127]);
-	double total = length + curve_lengths[from][127];
-	return (float)total;
 }
 
 float utility_track_e::vf_95(int from, int to)
@@ -360,17 +320,22 @@ void utility_track_e::edit_set_initial(evalue_def_t *def, int index)
 
 int utility_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &view)
 {
+	int i, j;
 	int total = 0;
 	if (route_point_count == 0)
 		return 0;
 	vec3_t from_dir, to_dir, dir;
-	for (int i = 0; i < route_point_count - 1; i++) {
-		vec3_t *point = &points[total];
+	for (i = 0; i < route_point_count - 1; i++) {
+		j = 0;
 		from_dir = route_dir[i] - route_point[i];
 		to_dir = route_dir[i + 1] - route_point[i + 1];
+		vec3_t *point = &points[total];
 		total += 33;
-		for (int j = 0; j <= 32; j++)
-			smooth_curve(route_point[i], from_dir, route_point[i + 1], to_dir, j * 0.03125f, &point[j], &dir);
+		while (j <= 32) {
+			smooth_curve(route_point[i], from_dir, route_point[i + 1], to_dir, j * 0.03125f, point, &dir);
+			point++;
+			j++;
+		}
 	}
 	int count = 1;
 	commands[0].type = DTE_LINE_STRIP;
@@ -378,11 +343,15 @@ int utility_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, ed
 	commands[0].count = total;
 	commands[0].color = 0xffafaf00;
 	if (draw_loop) {
-		vec3_t *point = &points[total];
 		from_dir = route_dir[route_point_count - 1] - route_point[route_point_count - 1];
 		to_dir = route_dir[0] - route_point[0];
-		for (int j = 0; j <= 32; j++)
-			smooth_curve(route_point[route_point_count - 1], from_dir, route_point[0], to_dir, j * 0.03125f, &point[j], &dir);
+		vec3_t *point = &points[total];
+		j = 0;
+		while (j <= 32) {
+			smooth_curve(route_point[route_point_count - 1], from_dir, route_point[0], to_dir, j * 0.03125f, point, &dir);
+			point++;
+			j++;
+		}
 		commands[1].type = DTE_LINE_STRIP;
 		commands[1].offset = total;
 		commands[1].count = 33;

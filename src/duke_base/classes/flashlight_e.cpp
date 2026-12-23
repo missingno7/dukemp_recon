@@ -17,7 +17,7 @@ flashlight_e::flashlight_e()
 flashlight_e::~flashlight_e()
 {
 	if (glopp) {
-		glopp->field_c44 = 0;
+		glopp->light = 0;
 		glopp = 0;
 	}
 	if (explosion) {
@@ -30,7 +30,7 @@ void flashlight_e::destroy()
 {
 	light_e::destroy();
 	if (glopp) {
-		glopp->field_c44 = 0;
+		glopp->light = 0;
 		glopp = 0;
 	}
 	if (explosion) {

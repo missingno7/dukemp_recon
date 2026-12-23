@@ -1175,6 +1175,31 @@ void actor_player_e::sub_79530(int amount, bool show)
 	}
 }
 
+void actor_player_e::sub_796e0(int amount, int sub, bool show)
+{
+	char text[64];
+	int previous = field_111c->ammo[sub];
+	int limit = (int)field_111c->max_ammo[sub];
+	field_111c->ammo[sub] = limit < field_111c->ammo[sub] + amount ? limit : field_111c->ammo[sub] + amount;
+	if (amount > 0) {
+		if (show && field_111c->ammo[sub] > previous) {
+			const char *name;
+			if (sub == 0)
+				name = "@@p_ammo@@";
+			else if (sub == 1 && amount <= 1)
+				name = "@@p_pipebomb@@";
+			else if (sub == 1 && amount >= 2)
+				name = "@@p_pipebombs@@";
+			else
+				name = "@@p_glopp@@";
+			sprintf(text, "%d %s", field_111c->ammo[sub] - previous, name);
+			sub_7b9a0(text, 0xffff, -1.0f);
+		}
+		if (sub == 1)
+			field_111c->have_weapon[1] = true;
+	}
+}
+
 void actor_player_e::sub_797b0(int sub, bool show)
 {
 	bool change = sub_775b0(26) > 0.0f;
@@ -2795,7 +2820,7 @@ void actor_player_e::vf_106(unsigned char a1)
 	case 7:
 		net_receive(&id, 4);
 		spawn_search("s=%d?t=%d?u=%d", sid, 1, id);
-		field_bc8 = spawn_search_get();
+		field_bc8 = (object_e *)spawn_search_get();
 		spawn_search_stop();
 		sub_775d0(11);
 		break;
@@ -2894,6 +2919,57 @@ void actor_player_e::vf_131()
 	if (field_b7c == 15) {
 		sub_775d0(3);
 	}
+}
+
+bool actor_player_e::sub_7f090()
+{
+	vptrlist_t list;
+	actor_proj_pbomb_e *first = 0;
+	bool found = false;
+	list.init_mm(16, &game_module->mm);
+	spawn_search("s=%d?t=%d?Y=%d", sid, 1, 0x400);
+	for (entity_t *e = spawn_search_get(); e; e = spawn_search_get()) {
+		if (e->get_classname() == classname_actor_proj_pbomb)
+			list.append(e);
+	}
+	spawn_search_stop();
+	for (vptrlist_t::node_t *n = list.get_first(); n; n = n->next) {
+		actor_proj_pbomb_e *bomb = (actor_proj_pbomb_e *)n->ptr;
+		if (!first) {
+			first = bomb;
+			bomb->field_c40++;
+		} else {
+			actor_proj_pbomb_e *group = first;
+			bool merge = false;
+			while (group) {
+				if (group->get_world_pos().dist(bomb->get_world_pos()) < group->damage_radius + bomb->damage_radius && group->field_c40 < 3) {
+					merge = true;
+					break;
+				}
+				if (!group->field_c3c) {
+					group->field_c3c = bomb;
+					bomb->field_c40++;
+					break;
+				}
+				group = group->field_c3c;
+			}
+			if (merge) {
+				group->field_c40++;
+				group->mass.r_position = (group->get_world_pos() + bomb->get_world_pos()) * 0.5f;
+				group->damage_radius += bomb->damage_radius * 0.5f;
+				group->damage += bomb->damage;
+				srv_kill(bomb->server, bomb);
+			}
+		}
+	}
+	for (actor_proj_pbomb_e *group = first; group; group = group->field_c3c) {
+		group->vf_132();
+		found = true;
+		if (group->field_c3c == group)
+			break;
+	}
+	list.remove_all();
+	return found;
 }
 
 void actor_player_e::sub_7f2f0(area_teleport_e *a1)

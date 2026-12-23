@@ -12,7 +12,7 @@
 #include "p3/if_rend.h"
 #include "p3/p3_system.h"
 
-#define PACK_COLOR(r, g, b, a) (((((((a) << 8) | (r)) << 8) | (g)) << 8) | (b))	// name ours
+#include "game/pack_color.h"
 
 static pickup_desc_t pickup_descs[32];	// models and skins of all kinds seen so far
 

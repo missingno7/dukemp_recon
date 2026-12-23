@@ -96,7 +96,7 @@ void monst_roachoidB_e::vf_186()
 	if (!glopp && vf_157() && right_spawner && left_spawner) {
 		glopp = shot;
 		shot->refs++;
-		glopp->field_c40 = true;
+		glopp->held = true;
 		glopp->model_scale.set(3.0f, 3.0f, 3.0f);
 		glopp_time = server->loc_time;
 		vec3_t right = right_spawner->get_world_pos();

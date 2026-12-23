@@ -152,6 +152,7 @@ bool ui_hdl_episode_e::vf_64(int id, int message, void *a3, void *a4)
 
 void ui_hdl_episode_e::sub_a04c0(int *episode, int *part)
 {
+	int parts = 0;
 	int n = choice - 10;
 	int i = 0;
 	def_pool_t *pool = game_module->sub_e6d10(DEF_EPISODES);
@@ -159,7 +160,7 @@ void ui_hdl_episode_e::sub_a04c0(int *episode, int *part)
 	if (pool) {
 		def_obj_t *def = pool->find("episode", i);
 		while (def) {
-			int parts = def->get_int("partcount", -1);
+			parts = def->get_int("partcount", -1);
 			n -= parts;
 			if (n < 0) {
 				*episode = i;

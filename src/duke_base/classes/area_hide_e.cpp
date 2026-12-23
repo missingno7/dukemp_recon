@@ -5,6 +5,7 @@
 #include "game/gen/game_module_t.h"
 #include "game/api.h"
 #include "game/gen/actor_player_e.h"
+#include "game/player_states.h"
 #include <stddef.h>
 
 const char *classname_area_hide = "area_hide";
@@ -21,4 +22,24 @@ area_hide_e::area_hide_e()
 
 area_hide_e::~area_hide_e()
 {
+}
+
+void area_hide_e::vf_111(actor_player_e *player)
+{
+	if (area_active.value && vf_110(player) && (player->type & 2) && (player->type_user & 0x100)) {
+		switch (hide_type) {
+		case 0:
+			if (player->field_c10 == 4)
+				player->field_a64 = 0;
+			break;
+		case 1:
+			if (!(player->field_e00 & PI_LEFT) && !(player->field_e00 & PI_RIGHT) && !(player->field_e00 & PI_JUMP)
+				&& !(player->field_e00 & PI_FIRE) && !(player->field_e00 & PI_KICK) && !(player->field_e00 & PI_FIRE2))
+				player->field_a64 = 0;
+			break;
+		case 2:
+			player->field_a64 = 0;
+			break;
+		}
+	}
 }

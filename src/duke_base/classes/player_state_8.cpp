@@ -65,6 +65,42 @@ void player_state_8_t::physics(actor_player_e *p)
 
 // Whether the player fell far to the side before the edge and hangs high above the ground.
 
+void player_state_8_t::vf_16(actor_player_e *p)
+{
+	vec3_t dir, view;
+	dir[2] = dir[1] = dir[0] = 0.0f;
+	unsigned int input = p->field_e00;
+	unsigned int old_input = p->field_e04;
+	p->sub_77610(15);
+	p->sub_77620(1);
+	p->sub_77800(true);
+	if (p->field_df0)
+		p->field_df0->command &= ~WPF_FIRE;
+	if (!(input & PI_LOOK) && (input & PI_DOWN) && !(input & PI_UP))
+		p->sub_775d0(3);
+	if (!(old_input & PI_JUMP) && (input & PI_JUMP) && (float)p->server->loc_time - time > (double)0.1f)
+		sub_88210(p);
+	if (!(input & PI_LOOK) && (input & PI_UP)) {
+		vec3_t line[3];	// the third one is never used, the stack frame has room for it
+		line[0] = vec3_t(0.0f, p->mass.dimensions[1] + 0.1f, p->mass.dimensions[2] + 0.1f);
+		line[1] = line[0] + vec3_t(0.0f, p->mass.dimensions[1] + 0.1f, 0.0f);
+		p->mass.axial.matrix.mult_point(&line[0]);
+		p->mass.axial.matrix.mult_point(&line[1]);
+		if (!phys_ray_test(p->server, line[0], line[1], &p->mass.stop_matcher, &p->mass.stop_matcher))
+			p->sub_775d0(9);
+	}
+	dir = sub_87fd0(p, false, &view);
+	if (dir.length_squared() > 0.001f) {
+		dir.normalize();
+		ypr_2_cartes(&view, p->mass.c_rotation);
+		dir = dir + view;
+		if (dir.length_squared() < 0.1f) {
+			p->sub_775d0(3);
+			p->field_d8d = true;
+		}
+	}
+}
+
 bool player_state_8_t::sub_803a0(actor_player_e *p)
 {
 	vec3_t line[2];

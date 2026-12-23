@@ -303,7 +303,7 @@
 {"module": "duke_base", "src": "src/duke_base/classes/monst_gloppoidB_e.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/monst_ratoidB_e.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/monst_roachoidB_e.cpp", "flags": ["-GX"]},
-{"module": "duke_base", "src": "src/duke_base/unknown/8ae80.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/input_history_t.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/particle_system.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/game_module.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/game_material.cpp", "flags": ["-GX"]},
@@ -317,7 +317,7 @@
 {"module": "duke_base", "src": "src/duke_base/classes/player_state_0.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/player_state_1.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/player_state_2.cpp", "flags": ["-GX"]},
-{"module": "duke_base", "src": "src/duke_base/classes/player_state_3.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/player_state_3.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/player_state_4.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/player_state_5.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/player_state_6.cpp", "flags": ["-GX"]},
@@ -336,5 +336,8 @@
 {"module": "duke_base", "src": "src/duke_base/wave_set.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/game_process.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/game_callbacks.cpp", "flags": ["-GX"]},
-{"module": "duke_base", "src": "src/duke_base/game_dll.cpp", "flags": ["-GX"]}
+{"module": "duke_base", "src": "src/duke_base/game_dll.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/player_state_11.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/player_state_7.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/player_state.cpp", "flags": ["-GX"]}
 ]}

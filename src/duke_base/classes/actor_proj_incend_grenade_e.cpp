@@ -17,6 +17,25 @@ const char *classname_actor_proj_incend_grenade = "actor_proj_incend_grenade";
 
 #include "game/gravity.h"	// here: its variables stand behind the class name in the original (0x15e94c)
 
+actor_proj_incend_grenade_e::actor_proj_incend_grenade_e()
+{
+	gravity_disabled = false;
+	bounced = false;
+	field_c04 = false;
+	field_c14 = true;
+	rest_rotation.set(0.0f, 0.0f, 0.0f);
+	field_c18 = 0.5f;
+	field_c1c = 0.4f;
+	spin.set(0.0f, 0.0f, 0.0f);
+	burn_point.set(0.0f, 0.0f, 0.0f);
+	type_user |= 0x400000;
+	field_c30.set(0.0f, 360.0f, 0.0f);
+	damage_radius = 150.0f;
+	first_velocity.set(0.0f, 0.0f, 0.0f);
+	bounce_sound = 0;
+	explode_sound = 0;
+}
+
 actor_proj_incend_grenade_e::~actor_proj_incend_grenade_e()
 {
 }

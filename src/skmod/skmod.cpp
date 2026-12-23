@@ -281,14 +281,15 @@ bool skmod_init()
 
 void skmod_shutdown()
 {
-	while (skmod_anims->get_count()) {
-		skmod_anim_t *anim = (skmod_anim_t *)vptrlist_t::get_ptr(skmod_anims->get_first());
+	vptrlist_t *&list = skmod_anims;
+	while (list->get_count()) {
+		skmod_anim_t *anim = (skmod_anim_t *)vptrlist_t::get_ptr(list->get_first());
 		GrannyCloseAnimation(anim->anim);
 		delete anim;
-		skmod_anims->remove_first();
+		list->remove_first();
 	}
-	delete skmod_anims;
-	skmod_anims = 0;
+	delete list;
+	list = 0;
 	for (int i = 0; i < 256; i++) {
 		while (skmod_models[i]->get_count()) {
 			skmod_model_t *model = (skmod_model_t *)vptrlist_t::get_ptr(skmod_models[i]->get_first());

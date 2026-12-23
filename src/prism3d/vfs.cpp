@@ -115,6 +115,51 @@ int vfs_hash(const char *name, int length)
 	return hash;
 }
 
+inline int compare_names(const vfs_dirent *a, const vfs_dirent *b)
+{
+	int r = memcmp(a->name, b->name, a->length < b->length ? a->length : b->length);
+
+	if (r)
+		return r;
+	if (a->length > b->length)
+		return 1;
+	if (a->length < b->length)
+		return -1;
+	return 0;
+}
+
+// The lists are sorted by name; entries of the same name are sorted by falling mount order.
+void vfs_add_dirent(vfs_inode *dir, vfs_dirent *e)
+{
+	vfs_dirent **list = dir->hash[e->hash & dir->hash_mask];
+	int pos = 0;
+	int count = 0;
+
+	if (list) {
+		while (list[pos]) {
+			int r = compare_names(list[pos], e);
+
+			if (r < 0 || (r == 0 && list[pos]->order > e->order))
+				pos++;
+			else
+				break;
+		}
+		count = pos;
+		while (list[count])
+			count++;
+		count++;
+	}
+	if (!(count & 15)) {
+		list = (vfs_dirent **)mem_sys_realloc(list, (count + 16) * sizeof(vfs_dirent *));
+		dir->hash[e->hash & dir->hash_mask] = list;
+		if (!count)
+			list[1] = 0;
+	}
+	for (; count > pos; count--)
+		list[count] = list[count - 1];
+	list[pos] = e;
+}
+
 void vfs_free_dirent(vfs_dirent *e)
 {
 	mem_sys_free(e);

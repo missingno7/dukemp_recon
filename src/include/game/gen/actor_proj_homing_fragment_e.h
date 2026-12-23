@@ -7,7 +7,7 @@ extern const char *classname_actor_proj_homing_fragment;
 
 class actor_proj_homing_fragment_e : public actor_proj_prpg_e {	// size 0xc0c
 public:
-	snd_element_t *field_c08;	// 0xc08
+	snd_element_t *engine_sound;	// 0xc08, name ours
 	actor_proj_homing_fragment_e();
 	virtual ~actor_proj_homing_fragment_e();
 	virtual const char *get_classname() { return classname_actor_proj_homing_fragment; }

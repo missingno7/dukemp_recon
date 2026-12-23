@@ -52,3 +52,49 @@ void key_hole_e::destroy()
 	}
 	field_e14 = 0;
 }
+
+void key_hole_e::vf_129(entity_t *a1)
+{
+	const char *key_name = "";
+	bool unlocked = false;
+	if (field_d5c)
+		return;
+	if (!(a1->type & 2) || !(a1->type_user & 0x100))
+		return;
+	actor_player_e *player = (actor_player_e *)a1;
+	if (!player->field_111c->keys[key_type]) {
+		char text[256];
+		player->sub_77fb0("find_key", 0.5f, false, false);
+		switch (key_type) {
+		case 0:
+			key_name = "@@p_blue@@";
+			break;
+		case 1:
+			key_name = "@@p_yellow@@";
+			break;
+		case 2:
+			key_name = "@@p_red@@";
+			break;
+		}
+		sprintf(text, "@@p_you_need_the@@ %s @@p_key@@!", key_name);
+		game_module->game->sub_e52a0(text, 2.0f, false);
+	} else if ((float)bombs_required > player->field_111c->bombs) {
+		player->sub_77fb0("find_bomb", 0.5f, false, false);
+		game_module->game->sub_e52a0("@@p_need_diffuse@@", 2.0f, false);
+	} else {
+		unlocked = true;
+	}
+	if (unlocked) {
+		if (field_e14) {
+			snd_position(field_e14, get_world_pos());
+			snd_play(field_e14);
+		}
+		activated_item_e::vf_129(a1);
+		output.send(sid, uid, 0);
+	} else {
+		if (field_e10) {
+			snd_position(field_e10, get_world_pos());
+			snd_play(field_e10);
+		}
+	}
+}

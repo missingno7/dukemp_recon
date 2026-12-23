@@ -175,16 +175,16 @@ actor_proj_glopp_e *class_12aab0::sub_28b70()
 		if (straight) {
 			turn[0] = 8.0f;
 			direction = direction.rotate_delta(turn);
-			glopp->field_c38 = 1200.0f;
-			glopp->field_c3c = 1200.0f;
+			glopp->min_speed = 1200.0f;
+			glopp->max_speed = 1200.0f;
 		} else {
 			turn[0] = pitch + 45.0f;
 			direction = direction.rotate_delta(turn);
-			glopp->field_c38 = 500.0f;
-			glopp->field_c3c = 500.0f;
+			glopp->min_speed = 500.0f;
+			glopp->max_speed = 500.0f;
 		}
 		cartes_2_ypr(&glopp->mass.c_rotation, direction);
-		glopp->field_c34 = 0.0f;
+		glopp->spread = 0.0f;
 		strcpy(glopp->name, "roachoid_shot");
 		glopp->init();
 		glopp->damage = damage_ranged;

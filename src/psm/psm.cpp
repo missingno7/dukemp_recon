@@ -370,6 +370,77 @@ PSM_API c_item_t *psm_alloc_simple(const char *name, const char **shaders, unsig
 	return psm_alloc(name, shaders, num_shaders, 1);
 }
 
+// Makes an instance: one block with the descriptors, the tables and the matrices and vertices of all parts.
+PSM_API c_item_t *psm_alloc_inst(psm_info_t *info, const char **shaders, unsigned int num_shaders, unsigned int max_adescs)
+{
+	unsigned int i;
+
+	info->refs++;
+	psm_data_t *data = (psm_data_t *)ci_get_mem_fix(info->model);
+	c_item_t *item = mm_get_new_anitem();
+	item->ci_ops = &psm_inst_ops;
+	psm_dll_lock();
+
+	unsigned int size = 0x30 + ALIGN4(data->part_count * sizeof(c_item_t *))
+		+ ALIGN4(data->part_count * sizeof(vec3_t *))
+		+ ALIGN4(data->part_count * sizeof(vec3_t *))
+		+ ALIGN4(data->skeleton_count * sizeof(matrix_t *))
+		+ ALIGN4(data->skeleton_count)
+		+ ALIGN4(data->part_count)
+		+ ALIGN4(max_adescs * sizeof(psm_adesc_t));
+	for (i = 0; i < data->skeleton_count; i++)
+		size += ALIGN4(data->skeletons[i].bone_count * sizeof(matrix_t));
+	for (i = 0; i < data->part_count; i++)
+		size += ALIGN4(data->parts[i].num_vertices * sizeof(vec3_t)) * 2;
+
+	char *mptr = (char *)ci_alloc_mem(item, size);
+	ci_fix(item);
+	item->flags |= CIF_MEM_VALID | CIF_MEM_FIXED;
+	psm_inst_t *inst = (psm_inst_t *)mptr;
+	mptr += sizeof(psm_inst_t) - sizeof(inst->adescs) + ALIGN4(max_adescs * sizeof(psm_adesc_t));
+
+	inst->skeleton_count = data->skeleton_count;
+	inst->part_count = data->part_count;
+	inst->info = info;
+	inst->skeleton_flags = (unsigned char *)mptr;
+	mptr += ALIGN4(data->skeleton_count);
+	inst->matrices = (matrix_t **)mptr;
+	mptr += ALIGN4(data->skeleton_count * sizeof(matrix_t *));
+	inst->shaders = (c_item_t **)mptr;
+	mptr += ALIGN4(data->part_count * sizeof(c_item_t *));
+	inst->vertices = (vec3_t **)mptr;
+	mptr += ALIGN4(data->part_count * sizeof(vec3_t *));
+	inst->normals = (vec3_t **)mptr;
+	mptr += ALIGN4(data->part_count * sizeof(vec3_t *));
+	inst->part_flags = (unsigned char *)mptr;
+	mptr += ALIGN4(data->part_count);
+
+	for (i = 0; i < data->skeleton_count; i++) {
+		psm_skeleton_t *skel = &data->skeletons[i];
+		inst->matrices[i] = (matrix_t *)mptr;
+		mptr += ALIGN4(skel->bone_count * sizeof(matrix_t));
+		inst->skeleton_flags[i] = PSMIS_DIRTY;
+	}
+	for (i = 0; i < data->part_count; i++) {
+		psm_part_t *part = &data->parts[i];
+		inst->shaders[i] = mm_precache(i < num_shaders ? shaders[i] : "specials/notfound.shd");
+		inst->vertices[i] = (vec3_t *)mptr;
+		mptr += ALIGN4(part->num_vertices * sizeof(vec3_t));
+		inst->normals[i] = (vec3_t *)mptr;
+		mptr += ALIGN4(part->num_vertices * sizeof(vec3_t));
+		inst->part_flags[i] = (part->flags & PSMPF_VISIBLE) | PSMIP_DIRTY;
+	}
+	inst->max_adescs = max_adescs;
+	for (i = 0; i < max_adescs; i++)
+		inst->adescs[i].used = 0;
+	inst->first_adesc = -1;
+
+	ci_unfix(info->model);
+	ci_lock(item);
+	ci_unfix(item);
+	return item;
+}
+
 PSM_API c_item_t *psm_alloc_inst_simple(psm_info_t *info, const char **shaders, unsigned int num_shaders)
 {
 	return psm_alloc_inst(info, shaders, num_shaders, 1);
@@ -619,6 +690,19 @@ PSM_API float psm_adesc_get_wspeed(c_item_t *item, int adesc, int index)
 	float speed = desc->wspeeds[index];
 	ci_unfix(item);
 	return speed;
+}
+
+PSM_API void psm_adesc_set_cur_weight(c_item_t *item, int adesc, float weight)
+{
+	ci_fix(item);
+	psm_inst_t *inst = (psm_inst_t *)item->mem_data;
+	psm_adesc_t *desc = &inst->adescs[adesc];
+	c_item_t *anim_item;
+	psm_animation_t *anim = psm_get_anim_fix(inst->info, inst->adescs[adesc].anim, &anim_item);
+	psm_mark_dirty(inst, anim, PSMIS_DIRTY);
+	desc->cur_weight = weight;
+	ci_unfix(anim_item);
+	ci_unfix(item);
 }
 
 PSM_API float psm_adesc_get_cur_weight(c_item_t *item, int adesc)

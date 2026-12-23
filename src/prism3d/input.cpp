@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-void process_events(inp_event_t *events, int count, inp_event_t *later, int *num_later);  // 0x7290, does not match yet
+void process_events(inp_event_t *events, int count, inp_event_t *later, int *num_later);  // 0x7290
 
 enum { MAX_EVENTS = 256, MAX_DELAYED = 16 };
 
@@ -390,11 +390,283 @@ P3_EXPORT trigger_t *inp_trigger_command(const char *command, trigger_t *after)
 	return found;
 }
 
-#define TRIGGER_PRESS(t) do { (t).frame = frame; (t).down = true; } while (0)
-#define TRIGGER_CLEAR(t) do { (t).down = false; (t).amount = 0; (t).handled = false; } while (0)
 #define TRIGGER_MOVE(t, v) do { (t).down = false; (t).handled = true; (t).amount = (v); } while (0)
 
-#define DELAY(e) do { if (*num_later < MAX_DELAYED) later[(*num_later)++] = *(e); goto next; } while (0)
+
+inline void press_trigger(trigger_t *t)
+{
+	t->frame = frame;
+	t->down = true;
+}
+
+inline void clear_trigger(trigger_t *t)
+{
+	t->down = false;
+	t->amount = 0;
+	t->handled = false;
+}
+
+inline void delay_event(inp_event_t *later, int *num_later, const inp_event_t *e)
+{
+	if (*num_later < MAX_DELAYED) {
+		inp_event_t *l = &later[(*num_later)++];
+
+		*l = *e;
+	}
+}
+
+// A key that was pressed and released in the same frame stays down until the next one: its release goes to `later'.
+void process_events(inp_event_t *events, int count, inp_event_t *later, int *num_later)
+{
+	trigger_t *t;
+	inp_message_t *m;
+	int width, height, depth, first;
+
+	for (int i = 0; i < count; i++, events++) {
+		switch (events->type) {
+		case IE_KEY_DOWN:
+			if (!inp_active)
+				break;
+			t = &triggers[events->key.code];
+			if (!t->bind || (!inp_game_keys && !t->bind->always)) {
+				if (message_count < MAX_EVENTS) {
+					m = &messages[message_count++];
+					m->type = IM_KEY;
+					m->key.code = events->key.code;
+					m->key.text = events->key.text[0];
+					m->key.flags = events->key.flags;
+					m->down = true;
+				}
+			}
+			t->frame = frame;
+			t->down = true;
+			break;
+		case IE_KEY_UP:
+			t = &triggers[events->key.code];
+			if (frame == t->frame) {
+				delay_event(later, num_later, events);
+				break;
+			}
+			if (!t->bind || (!inp_game_keys && !t->bind->always)) {
+				if (message_count < MAX_EVENTS) {
+					m = &messages[message_count++];
+					m->type = IM_KEY;
+					m->key.code = events->key.code;
+					m->key.text = events->key.text[0];
+					m->key.flags = events->key.flags;
+					m->down = false;
+				}
+			}
+			t->down = false;
+			t->handled = false;
+			t->amount = 0;
+			break;
+		case IE_WHEEL_UP:
+			if (frame == triggers[TR_WHEEL_UP].frame) {
+				delay_event(later, num_later, events);
+				break;
+			}
+			triggers[TR_WHEEL_UP].frame = frame;
+			triggers[TR_WHEEL_UP].down = !triggers[TR_WHEEL_UP].down;
+			break;
+		case IE_WHEEL_DOWN:
+			if (frame == triggers[TR_WHEEL_DOWN].frame) {
+				delay_event(later, num_later, events);
+				break;
+			}
+			triggers[TR_WHEEL_DOWN].frame = frame;
+			triggers[TR_WHEEL_DOWN].down = !triggers[TR_WHEEL_DOWN].down;
+			break;
+		case IE_BUTTON_DOWN:
+			t = &triggers[TR_MOUSE_BUTTON + events->button.button];
+			t->frame = frame;
+			t->down = true;
+			if (message_count < MAX_EVENTS) {
+				m = &messages[message_count++];
+				m->type = IM_MOUSE;
+				m->buttons = 1 << events->button.button;
+				m->down = true;
+			}
+			break;
+		case IE_BUTTON_UP:
+			t = &triggers[TR_MOUSE_BUTTON + events->button.button];
+			if (frame == t->frame) {
+				delay_event(later, num_later, events);
+				break;
+			}
+			t->down = false;
+			t->amount = 0;
+			t->handled = false;
+			if (message_count < MAX_EVENTS) {
+				m = &messages[message_count++];
+				m->type = IM_MOUSE;
+				m->buttons = 1 << events->button.button;
+				m->down = false;
+			}
+			break;
+		case IE_MOUSE_POS:
+			inp_cursor_set(events->mouse.x, events->mouse.y);
+			mouse_x = events->mouse.x;
+			mouse_y = events->mouse.y;
+			break;
+		case IE_MOUSE_MOVE:
+			mouse_x += events->mouse.x;
+			mouse_y += events->mouse.y;
+			rend_get_params(&width, &height, &depth);
+			if (mouse_x > (float)width)
+				mouse_x = (float)width;
+			if (mouse_y > (float)height)
+				mouse_y = (float)height;
+			if (mouse_x < 0)
+				mouse_x = 0;
+			if (mouse_y < 0)
+				mouse_y = 0;
+			inp_cursor_set(mouse_x, mouse_y);
+			if (filter) {
+				float dx = events->mouse.x;
+				float dy = events->mouse.y;
+
+				events->mouse.x = (last_dx + dx) / 2.0f;
+				events->mouse.y = (last_dy + dy) / 2.0f;
+				last_dx = dx;
+				last_dy = dy;
+			}
+			if (events->mouse.x > 0)
+				TRIGGER_MOVE(triggers[TR_MOUSE_RIGHT], sensitivity * events->mouse.x);
+			if (events->mouse.x < 0)
+				TRIGGER_MOVE(triggers[TR_MOUSE_LEFT], -(sensitivity * events->mouse.x));
+			if (invert) {
+				if (events->mouse.y > 0)
+					TRIGGER_MOVE(triggers[TR_MOUSE_DOWN], sensitivity * events->mouse.y);
+				if (events->mouse.y < 0)
+					TRIGGER_MOVE(triggers[TR_MOUSE_UP], -(sensitivity * events->mouse.y));
+			} else {
+				if (events->mouse.y > 0)
+					TRIGGER_MOVE(triggers[TR_MOUSE_UP], sensitivity * events->mouse.y);
+				if (events->mouse.y < 0)
+					TRIGGER_MOVE(triggers[TR_MOUSE_DOWN], -(sensitivity * events->mouse.y));
+			}
+			break;
+		case IE_JOY_BUTTON_DOWN:
+			triggers[TR_JOYSTICK + events->joy.device].button[events->joy.button] = 1;
+			if (events->joy.device != joy1 && events->joy.device != joy2)
+				break;
+			first = 0;
+			if (events->joy.device == joy2)
+				first = TR_JOY2;
+			t = &triggers[TR_JOY_BUTTON + first + events->joy.button];
+			t->frame = frame;
+			t->down = true;
+			if (message_count < MAX_EVENTS) {
+				m = &messages[message_count++];
+				m->type = IM_JOY;
+				m->joy.buttons = 1 << events->joy.button;
+				m->joy.left = false;
+				m->joy.right = false;
+				m->joy.up = false;
+				m->joy.down = false;
+				m->down = true;
+			}
+			break;
+		case IE_JOY_BUTTON_UP:
+			triggers[TR_JOYSTICK + events->joy.device].button[events->joy.button] = 0;
+			if (events->joy.device != joy1 && events->joy.device != joy2)
+				break;
+			first = 0;
+			if (events->joy.device == joy2)
+				first = TR_JOY2;
+			t = &triggers[TR_JOY_BUTTON + first + events->joy.button];
+			if (frame == t->frame) {
+				delay_event(later, num_later, events);
+				break;
+			}
+			t->down = false;
+			t->amount = 0;
+			t->handled = false;
+			if (message_count < MAX_EVENTS) {
+				m = &messages[message_count++];
+				m->type = IM_JOY;
+				m->joy.buttons = 1 << events->joy.button;
+				m->joy.left = false;
+				m->joy.right = false;
+				m->joy.up = false;
+				m->joy.down = false;
+				m->down = false;
+			}
+			break;
+		case IE_JOY_MOVE:
+			triggers[TR_JOYSTICK + events->joy.device].axis[0] = events->joy.x / 65535.0f;
+			triggers[TR_JOYSTICK + events->joy.device].axis[1] = events->joy.y / 65535.0f;
+			triggers[TR_JOYSTICK + events->joy.device].axis[2] = events->joy.z / 65535.0f;
+			triggers[TR_JOYSTICK + events->joy.device].axis[3] = events->joy.rx / 65535.0f;
+			triggers[TR_JOYSTICK + events->joy.device].axis[4] = events->joy.ry / 65535.0f;
+			triggers[TR_JOYSTICK + events->joy.device].axis[5] = events->joy.rz / 65535.0f;
+			triggers[TR_JOYSTICK + events->joy.device].axis[6] = events->joy.slider[0] / 65535.0f;
+			triggers[TR_JOYSTICK + events->joy.device].axis[7] = events->joy.slider[1] / 65535.0f;
+			triggers[TR_JOYSTICK + events->joy.device].pov = events->joy.pov;
+			if (events->joy.device != joy1 && events->joy.device != joy2)
+				break;
+			first = 0;
+			if (events->joy.device == joy2)
+				first = TR_JOY2;
+			clear_trigger(&triggers[first + TR_JOY_RIGHT]);
+			clear_trigger(&triggers[first + TR_JOY_LEFT]);
+			clear_trigger(&triggers[first + TR_JOY_UP]);
+			clear_trigger(&triggers[first + TR_JOY_DOWN]);
+			if (events->joy.x > 32768.0f)
+				press_trigger(&triggers[first + TR_JOY_RIGHT]);
+			else if (events->joy.x < -32768.0f)
+				press_trigger(&triggers[first + TR_JOY_LEFT]);
+			if (events->joy.y < -32768.0f)
+				press_trigger(&triggers[first + TR_JOY_UP]);
+			else if (events->joy.y > 32768.0f)
+				press_trigger(&triggers[first + TR_JOY_DOWN]);
+			if (events->joy.pov != 10) {
+				switch (events->joy.pov) {
+				case 0:
+					press_trigger(&triggers[first + TR_JOY_UP]);
+					break;
+				case 4500:
+					press_trigger(&triggers[first + TR_JOY_RIGHT]);
+					press_trigger(&triggers[first + TR_JOY_UP]);
+					break;
+				case 9000:
+					press_trigger(&triggers[first + TR_JOY_RIGHT]);
+					break;
+				case 13500:
+					press_trigger(&triggers[first + TR_JOY_RIGHT]);
+					press_trigger(&triggers[first + TR_JOY_DOWN]);
+					break;
+				case 18000:
+					press_trigger(&triggers[first + TR_JOY_DOWN]);
+					break;
+				case 22500:
+					press_trigger(&triggers[first + TR_JOY_LEFT]);
+					press_trigger(&triggers[first + TR_JOY_DOWN]);
+					break;
+				case 27000:
+					press_trigger(&triggers[first + TR_JOY_LEFT]);
+					break;
+				case 31500:
+					press_trigger(&triggers[first + TR_JOY_LEFT]);
+					press_trigger(&triggers[first + TR_JOY_UP]);
+					break;
+				}
+			}
+			if (message_count < MAX_EVENTS) {
+				m = &messages[message_count++];
+				m->type = IM_JOY;
+				m->joy.buttons = 0;
+				m->joy.left = triggers[first + TR_JOY_LEFT].down;
+				m->joy.right = triggers[first + TR_JOY_RIGHT].down;
+				m->joy.up = triggers[first + TR_JOY_UP].down;
+				m->joy.down = triggers[first + TR_JOY_DOWN].down;
+				m->down = false;
+			}
+			break;
+		}
+	}
+}
 
 P3_EXPORT void inp_process()
 {
@@ -616,10 +888,10 @@ P3_EXPORT bool inp_joy_switch(int code, int code2)
 	trigger_t *t = triggers;
 
 	for (int i = 0; i < 2; i++, t += TR_JOY2) {
-		TRIGGER_CLEAR(t[TR_JOY_RIGHT]);
-		TRIGGER_CLEAR(t[TR_JOY_LEFT]);
-		TRIGGER_CLEAR(t[TR_JOY_UP]);
-		TRIGGER_CLEAR(t[TR_JOY_DOWN]);
+		clear_trigger(&t[TR_JOY_RIGHT]);
+		clear_trigger(&t[TR_JOY_LEFT]);
+		clear_trigger(&t[TR_JOY_UP]);
+		clear_trigger(&t[TR_JOY_DOWN]);
 	}
 	return true;
 }

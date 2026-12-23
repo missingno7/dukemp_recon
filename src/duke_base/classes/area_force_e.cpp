@@ -254,7 +254,7 @@ void area_force_e::push_object(object_e *object)
 		if (vec3_dot(force, force) > 0.0001) {
 			if (!object->mass.physics) {
 				if (object->get_classname() == classname_actor_proj_glopp) {
-					glopp_hit_t *glopp = ((actor_proj_glopp_e *)object)->field_c70;
+					glopp_glob_t *glopp = ((actor_proj_glopp_e *)object)->first;
 					if (glopp) {
 						glopp->position += force * (float)server->loc_tdelta;
 					}

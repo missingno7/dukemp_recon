@@ -8,24 +8,17 @@ extern const char *classname_actor_proj_pbomb;
 
 class actor_proj_pbomb_e : public class_12da78 {	// size 0xc44
 public:
-	char unk_bd4[12];
-	bool field_be0;	// 0xbe0
-	int field_be4;	// 0xbe4
-	int field_be8;	// 0xbe8
-	int field_bec;	// 0xbec
-	float field_bf0;	// 0xbf0
-	int field_bf4;	// 0xbf4
-	int field_bf8;	// 0xbf8
+	vec3_t bounce_velocity;	// 0xbd4
+	bool bounced;	// 0xbe0
+	vec3_t angles;	// 0xbe4
+	vec3_t spin;	// 0xbf0
 	bool field_bfc;	// 0xbfc
-	float field_c00;	// 0xc00
-	float field_c04;	// 0xc04
-	float field_c08;	// 0xc08
+	vec3_t gravity_force;	// 0xc00
 	bool field_c0c;	// 0xc0c
-	bool field_c0d;	// 0xc0d
-	char unk_c0e[18];
-	int field_c20;	// 0xc20
-	int field_c24;	// 0xc24
-	int field_c28;	// 0xc28
+	bool landed;	// 0xc0d
+	vec3_t probe;	// 0xc10
+	float rest_yaw;	// 0xc1c
+	vec3_t rest_rotation;	// 0xc20
 	float field_c2c;	// 0xc2c
 	float field_c30;	// 0xc30
 	bool field_c34;	// 0xc34

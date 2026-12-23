@@ -113,6 +113,44 @@ void ui_hdl_options_graphics_e::update_device()
 	}
 }
 
+void ui_hdl_options_graphics_e::update_renderer()
+{
+	char name[256], str[256];
+
+	if (renderer) {
+		int i, n;
+		int count = rend_mode_count(renderer);
+		mem_sys_free(modes);
+		mode_count = 0;
+		for (i = 0; i < count; i++) {
+			if (is_mode_shown(rend_mode_get(renderer, i))) {
+				mode_count++;
+			}
+		}
+		int size = mode_count * sizeof(int);
+		modes = (int *)mem_sys_alloc(size);
+		n = 0;
+		for (i = 0; i < count; i++) {
+			if (is_mode_shown(rend_mode_get(renderer, i))) {
+				modes[n++] = i;
+			}
+		}
+		fullscreen = v_atoi(cvar_get("r_fullscreen")->get_value());
+		update_fullscreen();
+		ui_button_e *button = (ui_button_e *)window->vf_74(6);
+		if (button) {
+			strcpy(name, renderer->name);
+			strupr(name);
+			sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5>%s</FONT>", name);
+			button->s_pml = str;
+			sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5 TYPE=1>%s</FONT>", name);
+			button->s2_pml = str;
+			button->d_pml = str;
+			button->vf_83(1);
+		}
+	}
+}
+
 void ui_hdl_options_graphics_e::update_fullscreen()
 {
 	char normal[256], selected[256];

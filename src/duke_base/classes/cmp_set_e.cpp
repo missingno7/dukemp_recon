@@ -40,6 +40,34 @@ cmp_set_e::~cmp_set_e()
 {
 }
 
+void cmp_set_e::init()
+{
+	char *p;
+
+	entity_t::init();
+	char *str = (char *)mem_sys_alloc(values.get_length() + 1);
+	strcpy(str, values.get_text());
+	count = 0;
+	p = strtok(str, ",");
+	while (p) {
+		p = strtok(0, ",");
+		count++;
+	}
+	set = (int *)mem_sys_alloc(count * sizeof(int));
+	int *value = set;
+	strcpy(str, values.get_text());
+	for (p = strtok(str, ","); p; p = strtok(0, ",")) {
+		*value++ = v_atoi(p);
+	}
+	mem_sys_free(str);
+}
+
+void cmp_set_e::destroy()
+{
+	entity_t::destroy();
+	mem_sys_free(set);
+}
+
 void cmp_set_e::handler()
 {
 	if (input.changed) {
@@ -52,4 +80,20 @@ void cmp_set_e::handler()
 				output.send(sid, uid, result);
 		}
 	}
+}
+
+bool cmp_set_e::sub_abf40()
+{
+	for (int i = 0; i < count; i++) {
+		if (def_compare_type == 0) {
+			if (input.value == set[i]) {
+				return true;
+			}
+		} else if (def_compare_type == 1) {
+			if (input.value == set[i]) {
+				return false;
+			}
+		}
+	}
+	return def_compare_type == 0 ? false : true;
 }

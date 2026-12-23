@@ -106,5 +106,6 @@
 {"at": "duke_base:0xc0330", "old": "?vf_121@mover_sub_e@@UAEXH@Z", "new": "?vf_121@mover_sub_e@@UAEXPAVobject_e@@@Z", "why": "the only caller 0x8b9e0 passes the blocked object"},
 {"at": "duke_base:0x98af0", "old": "?vf_122@game_track_e@@UAE_NPAVactor_player_e@@PAM1PA_N@Z", "new": "?vf_122@game_track_e@@UAE_NPAVclass_137378@@PAM1PA_N@Z", "why": "class_137378::vf_132 (0x8e0f0) passes itself"},
 {"at": "duke_base:0x4a80", "old": "?sub_4a80@boss_mechnukem_head_e@@QAEXPAVmover_elect_e@@@Z", "new": "?set_platform@boss_mechnukem_head_e@@QAEXPAVmover_elect_e@@@Z", "why": "descriptive name instead of the address, both ours; called when the player steps on the platform"},
-{"at": "duke_base:0xa4f70", "old": "?sub_a4f70@@YAXXZ", "new": "?sub_a4f70@ui_hdl_newgame_e@@QAEXXZ", "why": "0xa4d20 calls it with ecx = this: a member function"}
+{"at": "duke_base:0xa4f70", "old": "?sub_a4f70@@YAXXZ", "new": "?sub_a4f70@ui_hdl_newgame_e@@QAEXXZ", "why": "0xa4d20 calls it with ecx = this: a member function"},
+{"at": "duke_base:0x3faa0", "old": "?sub_3faa0@actor_proj_glopp_e@@QAEXPBUglopp_hit_t@@@Z", "new": "?damage_touching@actor_proj_glopp_e@@QAEXPBUglopp_glob_t@@@Z", "why": "descriptive names instead of the address and of a wrong guess (the argument is a blob of glopp), all ours"}
 ]

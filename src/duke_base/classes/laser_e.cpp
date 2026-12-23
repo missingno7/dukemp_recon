@@ -116,40 +116,6 @@ void laser_e::c_handler()
 	}
 }
 
-void laser_e::draw(const vec3_t &view)
-{
-	vec3_t origin(0.0f, 0.0f, 0.0f);
-	axial_t axial;
-	entity_t::draw(view);
-	visible = rend_sphere_visible(get_world_pos(), mass.bsphere.radius);
-	if (visible && active.value && material) {
-		float length = end.dist(get_world_pos());
-		float half = width * 0.5f;
-		points[0].set(-half, 0.0f, 0.0f);
-		points[1].set(half, 0.0f, 0.0f);
-		points[2].set(half, 0.0f, length);
-		points[3].set(-half, 0.0f, length);
-		texcoords[0].set(0.0f, 0.0f);
-		texcoords[1].set(1.0f, 0.0f);
-		texcoords[2].set(0.0f, length / 32.0f);
-		texcoords[3].set(1.0f, length / 32.0f);
-		vec3_t ypr, camera;
-		cartes_2_ypr(&ypr, end - get_world_pos());
-		axial.unify();
-		axial.translate(get_world_pos());
-		axial.rotate(ypr);
-		rend_get_camera(&camera);
-		axial.inverse.mult_point(&camera, camera);
-		ypr[2] = 90.0f - (float)RAD2DEG(atan2(camera[1], camera[0]));
-		axial.unify();
-		axial.translate(get_world_pos());
-		axial.rotate(ypr);
-		rend_push_mult(&axial.matrix, &axial.inverse);
-		rend_cache_render(0x8005, 1, 0, 0.0f, G_TRIANGLE_LIST, material, 4, 6, &points, 0, &texcoords, 0, 0, indices, &origin, length, 0xffffffff);
-		rend_pop();
-	}
-}
-
 void laser_e::edit_set_initial(evalue_def_t *def, int index)
 {
 	if (stricmp(def->name, "target") == 0)
