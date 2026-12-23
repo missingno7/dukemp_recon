@@ -5,8 +5,11 @@
 #include "p3/if_rend.h"
 #include "p3/p3_color.h"
 #include "p3/p3_image.h"
+#include "p3/p3_cpu.h"
+#include "p3/p3_render.h"
 #include <stddef.h>
 #include <malloc.h>
+#include <math.h>
 
 static const bool def_start_on = true;
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
@@ -88,6 +91,95 @@ inline float fast_inverse(float f)
 	int i = 0x7f000000 - *(int *)&f;
 	float y = *(float *)&i;
 	return y * (2.0f - y * f);
+}
+
+inline void scale_vector(vec3_t &out, const vec3_t &v, float s)
+{
+	out[0] = s * v[0];
+	out[1] = s * v[1];
+	out[2] = s * v[2];
+}
+
+inline int clamp_range(int v, int min, int max)
+{
+	if (v < min)
+		return min;
+	else if (v > max)
+		return max;
+	else
+		return v;
+}
+
+// Control points and plane of the first packet of a surface.
+inline const vec3_t *proto_points(r_proto_t *proto) { return proto->packet[0]->driver->control_points(proto->packet[0]); }
+inline const vec4_t *proto_equation(r_proto_t *proto) { return proto->packet[0]->driver->equation(proto->packet[0]); }
+
+// Lights the part of the light map that the cone can reach.
+void spot_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *, const matrix_t &)
+{
+	vec3_t direction;
+	direction = vec3_t(0.0f, 0.0f, 1.0f);
+	if (activate.value) {
+		update_transforms();
+		((object_e *)owner)->mass.axial.matrix.mult_vector(&direction);
+		mult_vector_matrix(&direction, &direction, rend_get_inverse(), 1, sizeof(vec3_t), sizeof(vec3_t));
+		vec3_t pos;
+		pos = get_world_pos();
+		mult_point_matrixf(&pos, &pos, rend_get_inverse(), 1, sizeof(vec3_t), sizeof(vec3_t));
+		if (bitmap) {
+			const vec3_t *points = proto_points(proto);
+			const vec4_t *equation = proto_equation(proto);
+			vec3_t foot, delta, row, point, color;
+			get_plane_normal_point(pos, *equation, &foot, 0);
+			float dist = vec3_dist(foot, pos) + 1.0f;
+			if (!(mass.get_luminance(dist) <= 10.0f)) {
+				float radius = sqrtf(v_max(0.0, sqrt(mass.intensity * 0.1f) - dist)) + 1.0f;
+				int cols = (int)(radius / points[1].length() + 1.0f);
+				int rows = (int)(radius / points[2].length() + 1.0f);
+				float s, t, depth;
+				delta.subm(pos, points[0]);
+				solve_formulas(points[1], points[2], *equation, delta, &s, &t, &depth);
+				int center_x = (int)s;
+				int center_y = (int)t;
+				int left = clamp_range(center_x - cols, 0, (int)bitmap->x_size);
+				int top = clamp_range(center_y - rows, 0, (int)bitmap->y_size);
+				int right = clamp_range(center_x + cols, 0, (int)bitmap->x_size);
+				int bottom = clamp_range(center_y + rows, 0, (int)bitmap->y_size);
+				cols = right - left;
+				rows = bottom - top;
+				if (cols && rows) {
+					row = points[0] + points[1] * (float)left + points[2] * (float)top;
+					row -= pos;
+					unsigned long *colors = (unsigned long *)_alloca(cols * rows * sizeof(unsigned long));
+					unsigned long *p = colors;
+					for (int y = 0; y < rows; y++) {
+						point = row;
+						for (int x = 0; x < cols; x++) {
+							float spot = vec3_dot(point, direction);
+							spot /= sqrt_rgh(vec3_dot(point, point));
+							spot = v_max(0.0f, spot);
+							spot *= spot;
+							spot *= spot;
+							spot *= spot;
+							spot *= spot;
+							if (spot > 0.0f) {
+								float len = point.length_squared();
+								scale_vector(color, mass.color, fast_inverse(len * len) * mass.intensity * spot * (1.0f / 255.0f));
+								*p = rgba_clamp(color[0], color[1], color[2]);
+							} else {
+								*p = 0;
+							}
+							p++;
+							point += points[1];
+						}
+						row += points[2];
+					}
+					map_add_patch((unsigned char *)bitmap->surface, (const unsigned char *)colors, bitmap->x_size, bitmap->y_size, cols, rows, left, top);
+					bitmap->set_change(left, top, left + cols, top + rows);
+				}
+			}
+		}
+	}
 }
 
 void spot_light_e::luminate(unsigned long *out, const unsigned long *in, const vec3_t *points, const vec3_t *, int count, const matrix_t &matrix, const vec3_t &, light_qual_t)

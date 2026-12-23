@@ -687,6 +687,64 @@ void game_track_e::vf_117(vec3_t *a1, class_137378 *a2)
 		vf_124(a1, a2->mass.r_position, a2->field_b58, a2->field_b5c);
 }
 
+// Distance of two points. Not vec3_t::dist(): the bytes need the squares as floats of their own. Name ours, no copy of its own.
+static inline float get_dist(const vec3_t &a, const vec3_t &b)
+{
+	float x = (a[0] - b[0]) * (a[0] - b[0]);
+	float y = (a[1] - b[1]) * (a[1] - b[1]);
+	float z = (a[2] - b[2]) * (a[2] - b[2]);
+	float dist = (float)sqrt(x + y + z);
+	return dist;
+}
+
+void game_track_e::vf_124(vec3_t *a1, const vec3_t &a2, int a3, int a4)
+{
+	if (route_point_count > 1) {
+		if (a3 == -1) {
+			*a1 = camera_offset[0] - route_point[0];
+		} else if (a3 == -2) {
+			*a1 = camera_offset[route_point_count - 1] - route_point[route_point_count - 1];
+		} else if (a3 >= 0 && (a3 < route_point_count - 1 || (looped && a3 == route_point_count - 1)) && a4 >= 0 && a4 < step_count[a3]) {
+			vec3_t line[2];
+			
+			vec3_t dir[2], point[2], tangent;
+			int end;
+			int next;
+			get_line(a3, a4, &line[0], &line[1]);
+			vec3_t pos;
+			pos = a2;
+			pos[1] = 0.0f;
+			int start;
+			float length;
+			if (a3 == route_point_count - 1) {
+				start = stride * a3;
+				end = start + step_count[a3];
+				length = curve[end][3] - curve[start][3];
+			} else {
+				start = stride * a3;
+				end = stride * (a3 + 1);
+				length = curve[end][3] - curve[start][3];
+			}
+			float distance = pos.dist(line[0]) + (curve[start + a4][3] - curve[start][3]);
+			if (length > 0.001f) {
+				if (looped && a3 == route_point_count - 1)
+					next = 0;
+				else
+					next = a3 + 1;
+				float scale = get_dist(camera_offset[next], camera_offset[a3]);
+				scale /= get_dist(route_point[next], route_point[a3]);
+				dir[0] = route_dir[a3] - route_point[a3];
+				dir[1] = route_dir[next] - route_point[next];
+				smooth_curve(camera_offset[a3], dir[0] * scale, camera_offset[next], dir[1] * scale, distance / length, &point[0], &tangent);
+				smooth_curve(route_point[a3], dir[0], route_point[next], dir[1], distance / length, &point[1], &tangent);
+				*a1 = point[0] - point[1];
+			} else {
+				*a1 = camera_offset[a3];
+			}
+		}
+	}
+}
+
 void game_track_e::vf_125(vec3_t *a1, const vec3_t &a2, int a3, int a4)
 {
 	*a1 = vec3_t(0.0f, 0.0f, 0.0f);
@@ -890,6 +948,33 @@ void game_track_e::edit_set_initial(evalue_def_t *a1, int a2)
 			camera_offset[a2] = route_point[a2] + camera_offset[a2];
 		}
 	}
+}
+
+bool game_track_e::edit_val_changed(const char *a1, int a2, const char *a3, const char *a4)
+{
+	float scale = 1.0f;
+	if (sync_cameras && ready && !stricmp(a1, "camera_offset")) {
+		vec3_t pos;
+		vec3_t delta;
+		char bracket;
+		sscanf(a4, "%c %f %f %f %c", &bracket, &pos[0], &pos[1], &pos[2], &bracket);
+		delta = camera_offset[a2] - pos;
+		if ((pos - route_point[a2]).length() > 0.001)
+			scale = (camera_offset[a2] - route_point[a2]).length() / (pos - route_point[a2]).length();
+		for (unsigned int i = 0; i < camera_offset_count; i++) {
+			if (i != a2) {
+				if (sync_cameras == 1) {
+					camera_offset[i] += delta;
+				} else if (sync_cameras == 2) {
+					float length = (camera_offset[i] - route_point[i]).length();
+					camera_offset[i] = camera_offset[i] - route_point[i];
+					vec3_normalize(&camera_offset[i]);
+					camera_offset[i] = route_point[i] + camera_offset[i] * length * scale;
+				}
+			}
+		}
+	}
+	return false;
 }
 
 int game_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &a4)

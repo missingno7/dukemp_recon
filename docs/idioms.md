@@ -1046,3 +1046,43 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 - PROVEN (0x9ad00): `static inline bool f() { if (!a) return true; return !(b & 2); }` gives `not dl; shr dl,1; and dl,1`; `return !a || !b;`, `?:` and bit fields do not.
 - PROVEN (0x9e1f0): `for (int i = 0; i < 1; i++) cached[i] = false;` over a one-element array is stored after the other members of the constructor.
 - STRONG (0xa2a90, near): `int k = n++; a[i][k] = v;` or an inline accessor keeps n a counter; `a[i][n++] = v;` turns it into a moving pointer.
+
+## Lane P3 (rest of p3shared, loaders, dx8)
+
+| original | source | evidence |
+|---|---|---|
+| header bytes `v & 0xff`, `v >> 8` stored in another order than two assignments give | inline function `put_word(p, v)`; the value then is a parameter copy | PROVEN, 0x26560 |
+| pointer set right after an allocation, registers of two later locals exchanged | allocation and `image->surface = image + 1` in an inline function that returns the pointer | PROVEN, loaders 0x25e0 |
+| registers of `offset` and `data` exchanged in a bit reader | `read_value(data, &offset, &bit, n)` and `read_code(..)` as inline functions, not written out | PROVEN, 0x12fa0 |
+| an index with `shl 3` recomputed in the loop | `k = y << 3;` with `y * 8` it becomes a running pointer | PROVEN, 0x139e0 |
+| a float store that does not pass others | `w` of a `vec4_t` stored through `operator[]`/`set`, not a member of its own | PROVEN, 0x249a0 |
+| vector copied with `fld`/`fstp` | `a = tmp.divm(b, f);` (method that returns a reference); `operator/` by value copies through integers | PROVEN, 0x10560 |
+| unwind states of functions behind an inline `~vptrlist_t` | place of `<math.h>` in front of the list header | PROVEN, 0x24a70, 0x25550 |
+| same text, other registers | place in the unit: behind a function it calls (`compile_rs`) 36 bytes differ, in front of it 451 | STRONG, 0x206a0 (near) |
+| members loaded again after an early return | the pointer is fetched a second time (`get_data(node)`) | STRONG, 0x25af0 (near) |
+## Lane R3 (duke_base, drafts that were nearly right; each PROVEN by a strict function unless marked)
+
+| Shape in the original | Source form | Evidence |
+|---|---|---|
+| `mov ecx, eax; push ecx` for one argument of a function with `...` | the string object itself (`dstring_t`, one pointer) is passed through `...`; `get_text()` pushes the register directly | 0xe3660 |
+| `or eax, edx` against `or edx, eax` while a color is widened to four bytes | the calculation stands on the member itself: `s.color = c; s.color \|= ((((s.color << 8) \| s.color) << 8) \| s.color) << 8;`; a local gives the other order | 0x60f50 |
+| ebx and edi exchanged between two pointers to the same memory | `colors = p = (T *)_alloca(..)` against `p = colors` in a statement of its own | 0x108700 |
+| fstp and loads some places too early or too late in a long float sequence | hidden conversions are missing: `float half = (((float)width) * 0.5f); float left = (-half);`. `tools/ties.py` names the region and the number of tuples; the exact original spelling stays open | 0xaf0d0 |
+| the constant 3 stays in ebx over two tests; slots of vectors shared between blocks | two separate `if (type == 3)` instead of `else if`; a vector at function scope that the later block uses again | 0x109b60 |
+| a float member is read into the FPU before an int member, the sum goes through a stack slot (`fst [local]; mov ecx, [local]; mov [member], ecx`) | `float &timer = member; float time = timer + (float)delta; int state = other; timer = time;` then `switch (state)`: reference, named state, and the state read between the sum and its store. `member += delta` gives `fst [member]` | 0x105a00 |
+| STRONG (0xc9760, near): the calls of inline functions begin too late in a row of equal blocks | `if (test) flag = true; else flag = false;` costs more than `flag = test;`, a named pointer for a cast and `vec3_t d(a - b)` against `vec3_t d = a - b` also count. Test these before assuming assertions | six equal blocks, all calls right |
+| STRONG (0x41940, near): order of the zeros of a vector argument and of the load of another argument | `vec3_t zero(0.0f, 0.0f, 0.0f);` as a named vector in front of the other local, not a temporary in the call | component |
+## Lane R4 (hidden conversions and inline budget as tools; tools/evo.py found each of these)
+
+- PROVEN (0x966c0, 0xd5260): one hidden float conversion is added by: parentheses around a float product or quotient, a `(float)` cast around it, a float parameter or a `float x = ..; return x;` of a small inline helper, a named float for each square. So count the missing ones (ties.py `--nodes`), then look for the helper that has that many floats.
+- PROVEN (0x966c0): 6 missing = two calls of an own distance helper with `float x = (a[0] - b[0]) * (a[0] - b[0]); float y ..; float z ..; float dist = (float)sqrt(x + y + z); return dist;` and `scale = f(..); scale /= f(..);`. `vec3_t::dist()` gives the same code without them.
+- PROVEN (0xd5260): random number in hundredths: helper `float fraction = (float)((rand() % (high - low) + low) * 0.01f); return fraction;` and `float size = helper(75, 150);`. Written in place it needs three pairs of parentheses.
+- STRONG (0x966c0): an inline helper of about 31 units or less (operator[] 31, normalize 28, a quotient 25) costs nothing of the budget. An unused array `quat_t f[2];` costs 49 and makes no code: use it only as a probe, to separate "wrong budget" from "wrong code"; never leave it in.
+- PROVEN (0xf3670): three quaternions are one array `quat_t rot[3]`: right slots, and the 49 units of its constructor loop leave the last `vec3_t` multiplication a call.
+- PROVEN (0x6bbf0): an argument passed as unnamed `vec3_t(1.0f, 1.0f, 1.0f)` in the call: its first store moves to the top of the function, the others stand in front of the call. With a named vector all three stay together.
+- PROVEN (0x6bbf0): `float tdelta = get_tdelta(); time_step = tdelta;` against `time_step = get_tdelta();`: two loads of the next statement change places.
+- PROVEN (0x3fe00): the parts of a mesh are drawn by the same inline helper as in particle_system.cpp (pointers declared at its start); `vec3_t *data = part->data; xyz = data; normals = data + n;` gives eax for data; with `normals = xyz + n` ecx and eax are exchanged.
+- PROVEN (0x114010): list neighbours: `before->next = view->next; before->prev = view; after = before->next;` against `after = view->next` first: the one use less of `view` exchanges two registers of the branch. `if (x) { .. } else return false; .. return true;` against `return true` inside: which copy of the function end a `je` takes.
+- PROVEN (0x114870): the place of 1 and -1 among the zero stores of a constructor decides their registers although the stores are sorted later; `screen_area.set(..)` against four assignments: order of the last stores.
+- PROVEN (0x117300): `x += a; while (x >= rate) { x -= rate; flag ^= 1; }` on the members themselves; local copies of time and rate, or `flag = !flag`, do not give the loop.
+- PROVEN (0x74bb0, 0x74ff0): maximum of four absolute values: `__max((float)fabs(d), (float)__max(fabs(c), (float)__max(fabs(a), (float)fabs(b))))`: the new value is the first operand, the inner maximum is cast to float; the casts decide which copies are float and which double.

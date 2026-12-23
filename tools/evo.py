@@ -2,7 +2,7 @@
 
   python -I tools/evo.py MODULE RVA SPEC.txt [-f NAME] [--seconds 60] [--jobs 5] [--seed 1] [--top 12] [--unit src/x.cpp] [--flags "-YX"] [--from DIR]
 
-SPEC is the function with its own static helpers (or a whole unit with its #includes); `// src/...cpp` in its first lines names the unit that gives the rest. The unit's functions of the same name and
+SPEC is the function with its own static helpers (or a whole unit with its #includes; any file name); `// src/...cpp` in its first lines names the unit that gives the rest. The unit's functions of the same name and
 number of parameters are left out. The text that all first alternatives give must compile. Marks, nested as you like, also around helpers and declarations:
   [[a||b||c]]          one choice; an alternative may be empty or have many lines. `||` inside ( ) or [ ] is the operator; with `|||` in a mark only that separates (needed if an alternative leaves a `(` open)
   [[name: a||b]]       marks with the same name choose together (same number of alternatives); a name also gives readable tables. `name:` = lower-case word in front of the first alternative
@@ -144,7 +144,7 @@ def main():
             if not isinstance(tree[0], str) or S.INC.search(default[cut:]) or not tree[0].startswith(default[:cut]): raise S.Fail('marks must stand behind the #include lines')
             tree = [tree[0][cut:], *tree[1:]]; part = default[cut:]
         if a.flags: old = S.match.PROFILES; S.match.PROFILES = {k: [*v, *a.flags.split()] for k, v in old.items()}
-        with ProcessPoolExecutor(a.jobs, initializer=S.calm) as ex: search(a, rva, spec, tree, genes, first, Whole(a.module, rva, path, name, top, text, part, everything(tree)), ex, rng)
+        with ProcessPoolExecutor(a.jobs, initializer=S.calm) as ex: search(a, rva, spec, tree, genes, first, Whole(a.module, rva, path if path.suffix.lower() in ('.cpp', '.c', '.cxx') else path.with_name(path.name + '.cpp'), name, top, text, part, everything(tree)), ex, rng)
     except S.Fail as e: print('ERROR', e); return 2
     finally: shutil.rmtree(top, ignore_errors=True)
     return 0

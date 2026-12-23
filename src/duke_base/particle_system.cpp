@@ -896,6 +896,45 @@ void particle_system_t::debris_stop(psys_debris_t *d)
 	}
 }
 
+void particle_system_t::debris_bounce(psys_debris_t *d)
+{
+	if (d) {
+		vec3_t start = d->position;
+		vec3_t end = start + d->velocity * frame_time;
+		vec3_t normal;
+		vec3_t offset;
+		offset = start - end;
+		if ((float)sqrt(offset.length_squared()) < 0.01f)
+			offset.normalize();
+		offset.normalize();
+		start += offset;
+		vec3_t hit;
+		if (!phys_ray_collide(server, start, end, &hit, &stop_matcher, &coll_matcher))
+			return;
+		get_hit_normal(&normal);
+		if (!(int)normal.length_squared())
+			return;
+		vec3_t v = d->velocity;
+		float dot = vec3_dot(normal, v * -1.0f);
+		d->velocity = normal * 2.0f * dot + v;
+		if (d->velocity.length() > 200.0f)
+			d->velocity *= 0.4f;
+		else
+			d->velocity *= 0.3f;
+		if (d->gravity == true && d->velocity.length() < 50.0f) {
+			d->velocity.set(0.0f, 0.0f, 0.0f);
+			d->spin.set(0.0f, 0.0f, 0.0f);
+			d->life += 2.0f;
+			d->collision = 1;
+			d->field_3d = true;
+			d->stopped = true;
+			d->shrink = 1.0f;
+		} else {
+			d->stopped = false;
+		}
+	}
+}
+
 void particle_system_t::debris_rest(psys_debris_t *d)
 {
 	if (d) {
