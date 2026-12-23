@@ -101,6 +101,8 @@ static uint32 __stdcall ReadDefaultFile(void *Context, void *File, uint32 Size, 
 uint32 LastHandle = 0x82ca5e28;
 uint32 const HandleSteps[8] = {5, 13, 2, 17, 1, 7, 11, 3};
 
+inline bool IsPositive(real64 Value) { return Value > 0.00001; }
+
 granny_result session::OpenModel(granny_model *Model, char const *FileName, call_log_entry &Call)
 {
 	owned_pointer<skeleton> Skeleton(true, false, new skeleton);
@@ -459,7 +461,7 @@ granny_result session::AddControlledPose(granny_sequence Sequence, granny_pose P
 	control_entry *Entry = new control_entry(Affector.GetPointer());
 	if (AddHandle(Controls, Control->Control, Entry)) {
 		Affector.GetPointer()->SetUncontrolled(false);
-		Control->Sequence = Sequence.Sequence;
+		SetSequence(*Control, Sequence);
 		return Call.End(GrannyOK);
 	} else {
 		delete Entry;
@@ -618,7 +620,7 @@ granny_result session::AddControlledAnimation(granny_control *Control, granny_se
 		control_entry *Entry = new control_entry(Affector);
 		if (AddHandle(Controls, Control->Control, Entry)) {
 			Affector->SetUncontrolled(false);
-			Control->Sequence = Sequence.Sequence;
+			SetSequence(*Control, Sequence);
 			return Call.End(GrannyOK);
 		}
 		delete Entry;
@@ -719,22 +721,22 @@ granny_result session::SetAnimationParameter(real64 Value, uint32 Parameter, gra
 	if (!Controls.Get(Control.Control, Entry)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	cas::animation_affector *Affector = Entry->Affector;
+	cas::animation_affector *Affector = Entry->GetAffector();
 	switch (Parameter) {
 		case StartTimeParameter:
 			Affector->SetStartTime(Value);
-			break;
+			return Call.End(GrannyOK);
 		case EndTimeParameter:
 			Affector->SetEndTime(Value);
-			break;
+			return Call.End(GrannyOK);
 		case SpeedParameter: {
 			real64 OldSpeed = Affector->GetSpeed();
 			real64 Start = Affector->GetStartTime();
 			real64 OldDuration = Affector->GetTotalDuration();
 			real64 Now = Controller.GetPointer()->GetTime();
 			Affector->SetSpeed(Value);
-			bool WasMoving = OldDuration > 0.0 && OldSpeed > 0.0;
-			if (Value > 0.0) {
+			bool WasMoving = IsPositive(OldDuration) && IsPositive(OldSpeed);
+			if (IsPositive(Value)) {
 				real64 NewDuration = Affector->GetTotalDuration();
 				if (WasMoving) {
 					Affector->SetStartTime((Now - Start) / OldDuration * (OldDuration - NewDuration) + Start);
@@ -743,30 +745,29 @@ granny_result session::SetAnimationParameter(real64 Value, uint32 Parameter, gra
 					Affector->SetStartTime(Affector->GetStartTime() - (Last - Now));
 				}
 			}
-			break;
+			return Call.End(GrannyOK);
 		}
 		case LoopCountParameter:
 			Affector->SetLoopCount(Value);
-			break;
+			return Call.End(GrannyOK);
 		case WeightParameter:
 			Affector->SetWeight((real32)Value);
-			break;
+			return Call.End(GrannyOK);
 		case StartWeightParameter:
 			Affector->SetStartWeight((real32)Value);
-			break;
+			return Call.End(GrannyOK);
 		case EaseInParameter:
 			Affector->SetEaseIn(Value);
-			break;
+			return Call.End(GrannyOK);
 		case EndWeightParameter:
 			Affector->SetEndWeight((real32)Value);
-			break;
+			return Call.End(GrannyOK);
 		case EaseOutParameter:
 			Affector->SetEaseOut(Value);
-			break;
+			return Call.End(GrannyOK);
 		default:
 			return Call.End(GrannyInvalidIndex);
 	}
-	return Call.End(GrannyOK);
 }
 
 granny_result session::SetControlPriority(granny_control const &Control, real32 Priority, call_log_entry &Call)

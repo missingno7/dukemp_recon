@@ -319,6 +319,26 @@
    ],
    "level": "STRONG",
    "evidence": "mov ecx, address of a variable; rdtsc; mov [ecx], eax. VC6 has no intrinsic for rdtsc; the compiler stores to a variable directly, not through a register that holds its address."
+  },
+  {
+   "file": "src/granny/bink/bink_blit_assembly.c",
+   "function": "measure_lead",
+   "blocks": [
+    {
+     "size": 2,
+     "sites": [
+      "granny:0x47f61"
+     ]
+    },
+    {
+     "size": 6,
+     "sites": [
+      "granny:0x47f68"
+     ]
+    }
+   ],
+   "level": "STRONG",
+   "evidence": "rdtsc; mov ecx, address of a variable; mov edx, eax; sub eax, [ecx]; mov [ecx], eax. VC6 has no intrinsic for rdtsc; the copy in edx is never read, and the variable is read again from memory right behind."
   }
  ]
 }

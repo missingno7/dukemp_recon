@@ -236,9 +236,21 @@ enum {                                                           // the numbers 
 extern uint32 LastHandle;                                        // 0x6f1d4
 extern uint32 const HandleSteps[8];                              // 0x6f1d8
 
+inline void SetSequence(granny_control &Control, granny_sequence const &Sequence) { Control.Sequence = Sequence.Sequence; }
+
+// HYPOTHESIS: the division into AdvanceHandle and IsFreeHandle, and the spelling of the step, are inferred from the
+// inline decisions of the Open* and AddControlled* methods; the machine code is the same without the helper.
+inline void AdvanceHandle(void const *Object)
+{
+	uint32 Address = (uint32)Object;
+	uint32 Index = Address >> 2;
+	Index &= 7;
+	LastHandle = LastHandle + HandleSteps[Index];
+}
+
 template <class V> inline bool IsFreeHandle(splay_tree<uint32, V> &Tree, uint32 const &Handle)
 {
-	return Tree.Search(Handle).Node == 0;
+	return Tree.Search(Handle) == Tree.End();
 }
 
 // Gives the object a number that no other object of the tree has; the step depends on where the object lies.
@@ -246,7 +258,7 @@ template <class V> inline bool AddHandle(splay_tree<uint32, V> &Tree, uint32 &Ha
 {
 	bool Free = false;
 	for (uint32 Try = 0; !Free && Try < 0x1000; ++Try) {
-		LastHandle += HandleSteps[((uint32)Object >> 2) & 7];
+		AdvanceHandle(Object);
 		Free = IsFreeHandle(Tree, LastHandle);
 	}
 	if (Free) {

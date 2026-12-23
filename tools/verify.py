@@ -100,9 +100,10 @@ def judge(units, asm, fns, a):
     for x in wrong: print('RENAME', *x); ok = False
     if len({(u['module'], u['src']) for u in units}) != len(units): print('UNIT LISTED TWICE'); ok = False
     for x in asmlist.scan(): print('FORBIDDEN', *x); ok = False
-    for n, w in asmlist.mark(fns):
+    files = nasm.check(fns, asm)
+    for x in files: print('ASSEMBLER FILE', *x); ok = False
+    for n, w in asmlist.mark(fns, None, units, {x for y in files for x in y}):
         print('ASSEMBLY', n, w); ok &= w.startswith('no matching')
-    for x in nasm.check(fns, asm): print('ASSEMBLER FILE', *x); ok = False
     for k in lost: print('LOST', k, acc[k]['name'])
     c = Counter((f.module, f.state) for f in best.values()); bad = [f for f in fns if f.state == 'MISMATCH']
     print('strict', len(have), 'of which new', len(set(have) - set(acc)), '| reloc-normalized', sum(v for (m, s), v in c.items() if s != 'STRICT'), '| mismatch', len(bad))

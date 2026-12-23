@@ -273,7 +273,7 @@ Drafts (all COMPLETE, read statement by statement from this DLL); bytes differin
 - near/bink/bink_idct.c: 0x49ee0, 0x4a300, 0x4a770 (register allocation and frame size).
 - near/bink/blit_tables.c: 0x46c30 (constant stores of the second loop become rep stos; 1744 vs 1736).
 - near/bink/draw_picture.c: 0x47880 (566 of 1056).
-- near/bink/blit_assembly.c: 0x47300 (layout of filter/handler), 0x47cb0 (bytes equal), 0x47f00, 0x47f50 (strict once allowed).
+- near/bink/blit_assembly.c: 0x47300 (layout of filter/handler), 0x47cb0 (bytes equal).
 
 Rest of B1/B2 (GR11): all have complete bodies
 0x3c460 (5), 0x3c510 (3): near/bink/bink_texture_handler_layouts.cpp.
@@ -281,7 +281,7 @@ Rest of B1/B2 (GR11): all have complete bodies
 0x3e620 (9, now reads sound_buffered back like the original): near/bink/bink_decode_with_assembly.c. 0x3e950 (10), 0x3eda0, 0x3f070: near/bink/fft_with_near.c
 (number of loads/stores/negations checked: the conjugate has the same, 0x3eda0 has six more loads and stores only because the original copies one float as an integer).
 0x42010 (552, two slots swapped): near/bink/fft_transform_16_2.c.
-- `measure_lead` 0x47f50 is equal but not accepted (reason beside it in near/bink/blit_assembly.c); `choose_lead` 0x47f00 is in src.
+- `choose_lead` 0x47f00 and `measure_lead` 0x47f50 are in src.
 - HYPOTHESIS: the object of 0x49660-0x49ee0 was built with -Ow (0x49ba0 then differs only in the names of two registers).
 
 ## What the game's own Granny files use (GOG, all 760 .grn files of the archives; PROVEN by reading them)

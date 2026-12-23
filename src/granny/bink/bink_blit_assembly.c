@@ -1,6 +1,5 @@
-/* granny.dll 0x47f00-0x47f4c: measuring which of two places in the output is faster for the blitters, with the time stamp of the processor.
-   Inline assembly of the original (config/assembly.json has the evidence). measure_lead 0x47f50 is in
-   near/bink/blit_assembly.c. All names are ours. */
+/* granny.dll 0x47f00-0x47ff6: measuring which of two places in the output is faster for the blitters, with the time stamp of the processor.
+   Inline assembly of the original (config/assembly.json has the evidence). All names are ours. */
 #include "granny/bink/bink_blit.h"
 
 unsigned int choose_lead(unsigned int head, unsigned int odd)    /* 0x47f00 */
@@ -21,4 +20,36 @@ unsigned int choose_lead(unsigned int head, unsigned int odd)    /* 0x47f00 */
 		}
 	}
 	return state & 2 ? odd : head;
+}
+
+void measure_lead(void)                                          /* 0x47f50 */
+{
+	unsigned int state = *blit_state;
+	unsigned int count;
+
+	if (state & 4) {
+		__asm {
+			rdtsc
+			mov ecx, offset blit_stamp
+			mov edx, eax
+			sub eax, [ecx]
+			mov [ecx], eax
+		}
+		if (state & 2) {
+			count = (state >> 3) & 31;
+			if (blit_stamp < state >> 8) {
+				if (!count) {
+					*blit_state = 3;
+				} else {
+					*blit_state = (count * 8 - 1) & 0xf8;
+				}
+			} else if (count == 31) {
+				*blit_state = 1;
+			} else {
+				*blit_state = (count * 8 + 8) & 0xf8;
+			}
+		} else {
+			*blit_state = (blit_stamp << 8) | (state & 0xfd) | 2;
+		}
+	}
 }

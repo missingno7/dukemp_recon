@@ -28,6 +28,10 @@ inside data (vtable slots, record members) need the same proof as targets in cod
 - Sources are scanned: no `_emit`, `naked` or byte data, and no `__asm` outside the functions listed in `config/assembly.json`. For those the gate checks that the original has the same
   instructions at every cited address, that only operand moves surround them, and that the compiler never produces them from any of our C++ units.
   A unit may be listed once; an original object may be claimed by one source object only.
+- The compiler must not make the same instructions elsewhere. Where assembly stands in the compiled code is asked of the compiler: a second build has a marker (`test eax, NUMBER`)
+  around every approved block, and without the markers it must be the same instructions as the real build. An occurrence is excused only inside such a block; if the builds differ,
+  nothing is excused. Occurrences are compared as whole instructions in any stack slot, never as bytes: `xorps` (0f57c0) also lies inside `xorpd` (660f57c0). An entry that fails excuses
+  nothing, two entries cannot cite the same original bytes, and each needs a matching function with its own block at a cited address.
 - What bytes cannot decide is flagged, not hidden: `self` (a variable or helper known only under our name, proven by consistent use or bound by hand with the evidence cited), `folded` (the linker merged identical functions under several names).
 - `tools/attacks.py` (46 attacks, part of the gate) and `tools/negctl.py` must be repelled on every run. They come from an independent review that broke the first version of the comparator in 24 ways.
 

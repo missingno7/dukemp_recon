@@ -340,6 +340,77 @@ def q8(): return sc(TWO.replace('cpuid', 'inc eax'), E2(B1, {'size': 2, 'sites':
 @attack('assembly blocks: extra work between proven blocks', 'an add stands between the two')
 def q9(): return sc(TWO.replace('mov r, eax', 'add eax, 7\n\t\tmov r, eax'), E2(B1, B2))
 
+# where the assembly is in the compiled code: every occurrence of a core outside the approved blocks counts as the compiler's
+import itertools
+TSC = {'size': 2, 'sites': ['prism3d:0x2c84']}, {'size': 2, 'sites': ['granny:0x47f61']}
+def ent(name, block): return {'file': 'x.cpp', 'function': name, **block}
+def own(name, text='rdtsc\n\t\tmov t, eax'): return f'unsigned int {name}()\n{{\n\tunsigned int t;\n\t__asm {{\n\t\t{text}\n\t}}\n\treturn t;\n}}\n'
+def placed(t, e, good=None):
+    """the functions of t, and the blocks of the approved entries in them, as asmlist.mark finds them"""
+    if good is None: bad = {x[0] for x in asmlist.scan({'x.cpp': t}, e)}; good = [n for n, x in enumerate(e) if 'x.cpp' not in bad and 'x.cpp:' + x['function'] not in bad]
+    m = t
+    for n in good: m = asmlist.marked(m, [e[n]], n)
+    f, g = [list(M.functions(Obj(cc.build(x, DLL)), 'p3shared', 'x.cpp')) for x in (t, m)]; g = {x.name: x for x in g}
+    return f, {id(x): asmlist.attribute(x, g[x.name]) for x in f}, good
+def makes(t, e, good=None, order=None):
+    """names of the entries whose core counts as the compiler's, for every order of the list"""
+    r = set()
+    for o in itertools.permutations(e):
+        f, S, ok = placed(t, list(o), good and list(range(len(o)))); r.add(tuple(sorted({n.split(':')[1] for n, w in asmlist.judge(f, list(o), S, ok) if 'compiler produces' in w})))
+    return r
+def verdict(got, want, control=False): return [(('STRICT (control)' if control else 'REJECTED') if got == {tuple(want)} else 'ERROR' if control else 'STRICT', 'x.cpp', str(got))]
+
+@attack('assembly attribution (positive control)', 'the same instruction in two independently approved blocks, in any order of the list')
+def r0(): return verdict(makes(own('one') + own('two'), [ent('one', TSC[0]), ent('two', TSC[1])]), (), True)
+@attack('assembly attribution, inlined (positive control)', 'approved blocks are found in the functions into which they are inlined, twice in one')
+def r1(): return verdict(makes('inline ' + own('one') + 'inline ' + own('two') + 'int f() { int a = one(), b = two(); return a * 3 + b * one(); }\n', [ent('one', TSC[0]), ent('two', TSC[1])]), (), True)
+@attack('assembly attribution: unapproved occurrence', 'a function that is not listed has the same instruction; seen without the source scan')
+def r2(): return verdict(makes(own('one') + own('two') + own('three'), [ent('one', TSC[0]), ent('two', TSC[1])], True), ('one', 'two'))
+@attack('assembly attribution: compiler code in the same file', 'the file of an approved block also has compiled code with the same instructions')
+def r3():
+    t = (ROOT / 'src/p3shared/quat.cpp').read_text(encoding='latin1'); f = get(list(M.functions(Obj(cc.build(ROOT / 'src/p3shared/quat.cpp', DLL)), 'p3shared', 'x.cpp')), '?invert@quat_t@'); r = M.known('p3shared')[f.name][0]; n, w = 0, []
+    from odis import MD
+    for i in MD.disasm(bytes(f.data), 0):
+        n += i.size; w.append(f'{i.mnemonic} {i.op_str}')
+        if n >= 8: break
+    return verdict(makes(t + 'void g()\n{\n\t__asm {\n\t\t' + '\n\t\t'.join(w) + '\n\t}\n}\n', [ent('g', {'size': n, 'sites': [f'p3shared:{r:#x}']})], True), ('g',))
+LEAD = {'size': 4, 'sites': ['granny:0x47f3b']}                              # rdtsc; mov [ecx], eax
+SPLIT = 'unsigned int stamp;\nvoid one()\n{\n\t__asm {\n\t\tmov ecx, offset stamp\n\t\trdtsc\n\t}\n\t__asm mov [ecx], eax\n}\n'
+WHOLE = 'void two()\n{\n\t__asm {\n\t\tmov ecx, offset stamp\n\t\trdtsc\n\t\tmov [ecx], eax\n\t}\n}\n'
+@attack('assembly attribution: overlap', 'a core that begins inside an approved block and ends in another block; rejected, it does not excuse the first entry either')
+def r4(): return verdict(makes(SPLIT + WHOLE, [ent('one', TSC[0]), ent('two', LEAD)], True), ('one', 'two'))
+@attack('assembly attribution: no overlap (positive control)', 'the same core inside one block')
+def r5(): return verdict(makes('unsigned int stamp;\n' + WHOLE, [ent('two', LEAD)]), (), True)
+@attack('assembly attribution: entries that excuse each other', 'an entry whose core the compiler makes excuses nothing, so the other one, which is found only in its block, falls too')
+def r6():
+    t = own('one', 'mov eax, dword ptr [ecx]\n\t\tmov edx, dword ptr [ecx + 4]\n\t\trdtsc\n\t\tmov t, eax') + own('two') + 'struct s { int a, b; int sum(); };\nint s::sum() { return a + b; }\n'
+    old = asmlist.cores; asmlist.cores = lambda e: [bytes.fromhex(e['hex'])]
+    try:
+        f = get(list(M.functions(Obj(cc.build(t, DLL)), 'p3shared', 'x.cpp')), '?sum@s@'); n = next(k for k in range(2, 9) if t and sum(1 for a in asmlist.decode(f)[0] if a < k) == 1 and k in asmlist.decode(f)[0])
+        first = bytes(f.data[:n]); text = asmlist.decode(f)[0][0]; t = t.replace('mov eax, dword ptr [ecx]', f'{text.mnemonic} {text.op_str}', 1).replace('mov edx, dword ptr [ecx + 4]\n\t\t', '')
+        return verdict(makes(t, [{'file': 'x.cpp', 'function': 'one', 'hex': first.hex()}, {'file': 'x.cpp', 'function': 'two', 'hex': '0f31'}], True), ('one', 'two'))
+    finally: asmlist.cores = old
+@attack('assembly: two entries for the same original bytes', 'one place of the original is cited as evidence twice')
+def r7(): return sc(own('one') + own('two'), [ent('one', TSC[0]), ent('two', TSC[0])])
+@attack('assembly at another address than cited', 'the block is genuine and its function equal, but the entry cites a place that no function of the build has')
+def r8():
+    b = 'src/granny/bink/bink_decode.c'; e = [{'file': 'src/granny/lock_counter.h', 'function': 'lock_increment', 'size': 3, 'sites': [x]} for x in ('granny:0x3d4df', 'granny:0x17f2')]
+    us = [{'src': b, 'module': 'granny', 'profile': 'bink'}]; fs = M.settle(list(M.functions(Obj(cc.build(ROOT / b, M.PROFILES['bink'])), 'granny', b)))
+    for f in fs: f.state = 'STRICT' if f.name == '_feed_sound@4' or f.name.endswith('|_feed_sound') else f.state     # alone, its targets in other files are not proven; its bytes are
+    r = []
+    for x in e: r.append([w for _, w in asmlist.judge(fs, [x], asmlist.spans(fs, us, [x], [0]), [0])])
+    return [('REJECTED' if r[0] == [] and any('other addresses' in w for w in r[1]) else 'STRICT', b, str(r))]
+def inside(t, core): f = list(M.functions(Obj(cc.build(t, DLL)), 'p3shared', 'x.cpp'))[0]; return core in f.data, asmlist.places(f, core)
+@attack('bytes of a core inside other instructions (positive control)', 'xorps in xorpd, rdtsc in a number, lock inc across two instructions: the bytes are there, the instruction is not')
+def r9():
+    r = [inside('void f() { __asm xorpd xmm0, xmm0 }', bytes.fromhex('0f57c0')), inside('unsigned int f() { return 0xc0310fc0; }', bytes.fromhex('0f31')),
+         inside('void f() { __asm { mov eax, 0f0000000h\n inc byte ptr [eax] } }', bytes.fromhex('f0fe00'))]
+    return [('STRICT (control)' if all(a and not b for a, b in r) else 'ERROR', 'x.cpp', str(r))]
+@attack('core with another stack slot', 'the same instructions, but the operand lies elsewhere in the frame: a search for bytes would miss it')
+def r10(): a, b = inside('int f(int a, int b, int c, int d) { int r; __asm { mov eax, d\n mul ecx\n mov ecx, d\n div ecx\n mov r, eax } return r; }', bytes.fromhex('f7e18b4d08f7f1')); return [('REJECTED' if not a and len(b) == 1 else 'STRICT', 'x.cpp', str((a, b)))]
+@attack('attribution from another function', 'the marked build is not the same code: nothing may be attributed')
+def r11(): f, g = [list(M.functions(Obj(cc.build(x, DLL)), 'p3shared', 'x.cpp'))[0] for x in (own('f'), asmlist.marked('int k;\n' + own('f').replace('unsigned int t;', 'unsigned int t; k *= 5;'), [ent('f', TSC[0])], 0))]; r = asmlist.attribute(f, g); return [('REJECTED' if not r else 'STRICT', 'x.cpp', str(r))]
+
 
 # --- assembler files (tools/nasm.py) ------------------------------------------------------------------------------------
 import nasm
