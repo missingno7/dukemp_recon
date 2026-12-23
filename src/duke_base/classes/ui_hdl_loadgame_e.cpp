@@ -14,6 +14,8 @@
 #include "p3/p3_system.h"
 #include "game/api.h"
 #include "game/gen/game_module_t.h"
+#include "p3/p3_render.h"
+#include "plugins/p3_inl.h"
 
 // Identifiers of the buttons in the first of the four lines; names ours.
 const unsigned int LOAD_BUTTON = 200;
@@ -420,3 +422,158 @@ int ui_hdl_loadgame_e::get_selected()
 	}
 	return line;
 }
+static inline void reload_shader(const char *name)
+{
+	c_item_t *item = mm_precache(name);
+	shader_t *shader = (shader_t *)ci_get_mem_fix(item);
+	if (shader) {
+		for (int i = 0; i < shader->resource_count; i++) {
+			if (shader->resource_table[i]) {
+				if (shader->resource_table[i]->flags & CIF_MEM_VALID) {
+					shader->resource_table[i]->ci_ops->free(shader->resource_table[i]);
+				}
+				if (shader->resource_table[i]->flags & CIF_HW_VALID) {
+					shader->resource_table[i]->ci_ops->hw_free(shader->resource_table[i]);
+				}
+			}
+		}
+		ci_unfix(item);
+		ci_dec_refs(item);
+	}
+}
+
+void ui_hdl_loadgame_e::update_games()
+{
+	for (int i = 0; i < 4; i++) {
+		char str[1024];
+		if (first + i < count) {
+			int episode, part;
+			ui_view_e *view;
+			ui_text_e *text;
+			char name[256], episode_text[256], part_text[256], powers[256];
+			char awards[256];
+
+			games[first + i].get_next_part(&episode, &part, -1, -1);
+			view = window->vf_74(i + 200);
+			if (view) {
+				view->set_active(true);
+			}
+			view = window->vf_74(i + 500);
+			if (view) {
+				view->vf_77(true);
+			}
+			view = window->vf_74(i + 600);
+			if (view) {
+				view->vf_77(true);
+			}
+			view = window->vf_74(i + 700);
+			if (view) {
+				view->vf_77(true);
+			}
+			view = window->vf_74(i + 800);
+			if (view) {
+				view->vf_77(true);
+			}
+			text = (ui_text_e *)window->vf_74(i + 300);
+			if (text) {
+				text->vf_77(true);
+				strcpy(name, games[first + i].name);
+				strupr(name);
+				strcat(name, "<br>");
+				if (games[first + i].is_finished(games[first + i].difficulty)) {
+					sprintf(episode_text, "@@i_complete@@<br>");
+				} else {
+					sprintf(episode_text, "@@i_episode@@ %d<br>", episode + 1);
+				}
+				const int &difficulty = games[first + i].difficulty;
+				if (games[first + i].finished[difficulty][0][0]) {
+					sprintf(str, "<FONT FACE=smallhud.font XSCALE=0.625 YSCALE=0.625><COLOR VALUE=%08X>%s%s<COLOR VALUE=%08X>%s%s%s%s</FONT>", 0xffffcc99, name, episode_text, 0xff5eb6e0, "@@i_time@@:<br>", "@@i_kills@@:<br>", "@@i_secrets@@:<br>", "@@i_nukes@@:<br>");
+				} else {
+					sprintf(str, "<FONT FACE=smallhud.font XSCALE=0.625 YSCALE=0.625><COLOR VALUE=%08X>%s%s</FONT>", 0xffffcc99, name, episode_text);
+				}
+				text->text = str;
+				text->vf_83(1);
+			}
+			text = (ui_text_e *)window->vf_74(i + 400);
+			if (text) {
+				get_powers_text(first + i, powers, sizeof(powers));
+				text->vf_77(true);
+				if (games[first + i].is_finished(games[first + i].difficulty)) {
+					sprintf(part_text, " <br>");
+				} else {
+					sprintf(part_text, "@@i_part@@ %d<br>", part + 1);
+				}
+				const int &difficulty = games[first + i].difficulty;
+				if (games[first + i].finished[difficulty][0][0]) {
+					char lines[8][256];	// four are used; the size follows from the stack frame
+					float total, possible;
+					int seconds = (int)games[first + i].get_total(RESULT_TIME, difficulty, &possible);
+					int hours = seconds / 3600;
+					seconds -= hours * 3600;
+					int minutes = seconds / 60;
+					seconds -= minutes * 60;
+					sprintf(lines[0], "%02d:%02d:%02d<br>", hours, minutes, seconds);
+					total = games[first + i].get_total(RESULT_KILLS, games[first + i].difficulty, &possible);
+					sprintf(lines[1], "%d/%d<br>", (int)total, (int)__max(possible, total));
+					total = games[first + i].get_total(RESULT_1, games[first + i].difficulty, &possible);
+					sprintf(lines[2], "%d/%d<br>", (int)total, (int)__max(possible, total));
+					total = games[first + i].get_total(RESULT_NUKES, games[first + i].difficulty, &possible);
+					sprintf(lines[3], "%d/%d<br>", (int)total, (int)__max(possible, total));
+					sprintf(str, "<FONT FACE=smallhud.font XSCALE=0.625 YSCALE=0.625><RIGHT> <br><COLOR VALUE=%08X>%s<COLOR VALUE=%08X>%s%s%s%s</FONT></RIGHT><COLOR VALUE=FFFFFFFF>%s", 0xffffcc99, part_text, 0xff5eb6e0, lines[0], lines[1], lines[2], lines[3], powers);
+				} else {
+					sprintf(str, "<FONT FACE=smallhud.font XSCALE=0.625 YSCALE=0.625><RIGHT> <br><COLOR VALUE=%08X>%s<COLOR VALUE=%08X><br> <br><CENTER>@@i_no_parts_comp@@<br><COLOR VALUE=FFFFFFFF>%s</CENTER>", 0xffffcc99, part_text, 0xff5eb6e0, powers);
+				}
+				text->text = str;
+				text->vf_83(1);
+			}
+			get_awards_text(first + i, awards, sizeof(awards));
+			text = (ui_text_e *)window->vf_74(i + 800);
+			if (text) {
+				text->text = awards;
+				text->vf_83(1);
+			}
+			sprintf(games[first + i].picture, "%s/game%02d.bmp", map_dir, i + 1);
+			games[first + i].load(SAVE_PICTURE);
+			sprintf(str, "ui/shd_loadgame/game%02d.shd", i + 1);
+			reload_shader(str);
+		} else {
+			ui_view_e *view;
+			ui_text_e *text = (ui_text_e *)window->vf_74(i + 300);
+			if (text) {
+				sprintf(str, "<FONT FACE=smallhud.font XSCALE=0.625 YSCALE=0.625><COLOR VALUE=A0A0A0A0>@@i_empty@@</FONT>");
+				text->text = str;
+				text->vf_83(1);
+			}
+			view = window->vf_74(i + 400);
+			if (view) {
+				view->vf_77(false);
+			}
+			view = window->vf_74(i + 200);
+			if (view) {
+				view->set_active(false);
+			}
+			view = window->vf_74(i + 500);
+			if (view) {
+				view->vf_77(false);
+			}
+			view = window->vf_74(i + 600);
+			if (view) {
+				view->vf_77(false);
+			}
+			view = window->vf_74(i + 100);
+			if (view) {
+				view->vf_77(false);
+			}
+			view = window->vf_74(i + 700);
+			if (view) {
+				view->vf_77(false);
+			}
+			view = window->vf_74(i + 800);
+			if (view) {
+				view->vf_77(false);
+			}
+		}
+	}
+}
+
+

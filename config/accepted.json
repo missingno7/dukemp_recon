@@ -4024,6 +4024,7 @@
 "duke_base:0xa33b0": {"name": "?vf_69@ui_hdl_loadgame_e@@UAEXXZ", "size": 16, "unit": "src/duke_base/classes/ui_hdl_loadgame_e.cpp"},
 "duke_base:0xa33c0": {"name": "?read_games@ui_hdl_loadgame_e@@QAEXXZ", "size": 640, "unit": "src/duke_base/classes/ui_hdl_loadgame_e.cpp", "folded": 1},
 "duke_base:0xa3640": {"name": "?sub_a3640@ui_hdl_loadgame_e@@QAEXXZ", "size": 48, "unit": "src/duke_base/classes/ui_hdl_loadgame_e.cpp"},
+"duke_base:0xa3670": {"name": "?update_games@ui_hdl_loadgame_e@@QAEXXZ", "size": 2144, "unit": "src/duke_base/classes/ui_hdl_loadgame_e.cpp", "self": 1, "folded": 1},
 "duke_base:0xa3ed0": {"name": "?sub_a3ed0@ui_hdl_loadgame_e@@QAEX_N@Z", "size": 512, "unit": "src/duke_base/classes/ui_hdl_loadgame_e.cpp"},
 "duke_base:0xa40d0": {"name": "?get_awards_text@ui_hdl_loadgame_e@@QAEXHPADH@Z", "size": 672, "unit": "src/duke_base/classes/ui_hdl_loadgame_e.cpp"},
 "duke_base:0xa4370": {"name": "?get_powers_text@ui_hdl_loadgame_e@@QAEXHPADH@Z", "size": 336, "unit": "src/duke_base/classes/ui_hdl_loadgame_e.cpp"},

@@ -800,3 +800,18 @@ So when only such an order differs, change the variables of the function, not th
 | `float time = (float)server->loc_time; spawn_time = time;` against the direct assignment | loads `ecx` for the next member call one instruction later (PROVEN) | duke_base 0x41210 |
 | a count read again from memory after a pointer was stored | the pointer is a local at function scope whose address is taken; declared in the block VC6 keeps the count in a register (STRONG) | duke_base 0x3fe00 |
 | a packed color computed twice from the same `c` | `int color = c; x = PACK_COLOR(c, c, c, 255); color = PACK_COLOR(color, color, color, 255);`, otherwise VC6 joins the two (STRONG) | duke_base 0x3f7d0 |
+
+## Lane RW5 (duke_base drafts rewritten; each PROVEN by a strict function unless marked)
+
+| Seen in the original | Source | Where |
+|---|---|---|
+| a copy `member = local` is not mixed with the code after it | the `vec3_t` locals are declared outside the `if`, in the case block, and filled with `from.set(..)`; declared inside the `if` the stores are scheduled differently (58 bytes) | 0x17910 |
+| inlined yaw rotation with other operand order than `rotate_yaw` | `v.rotatem_yaw(v, angle)` of p3/p3_rotatem.h (12 bytes) | 0x43af0 |
+| a constant 0 lives in a register although few uses are left | the statement stands in both branches of an `if`; the uses are counted before the tails are merged. Dead stores and unused zero locals do not count | 0x26120 |
+| `mov ecx, reg` for a member call behind the `fstp` of the argument | the member is used through a local reference: `vec3_t &rotation = dust->mass.c_rotation;` | 0x66e50 |
+| 12 unused bytes behind two vectors | an array with an unused element: `vec3_t line[3]`. Unused separate locals take no space | 0x7d4d0 |
+| 1024 unused bytes behind four text buffers | one array `char lines[8][256]` of which four are used. The size is proven, the form of the array is STRONG | 0xa3670 |
+| a member stays in `edx` for a later call while the index is computed in a copy (`mov ebp, edx; imul ebp, ..`) | `const int &difficulty = games[i].difficulty;` used for the index and for the call. With `int difficulty` 3 bytes shorter, without a local the member is read twice | 0xa3670 |
+| two variables set to the same value in both arms | `if (c) a = b = n - 1; else a = b = 0;`, not `b = a = c ? n - 1 : 0` | 0xbfe20 |
+| 0x10bb60, 0x10c810, 0x10cdb0, 0x10ce10 | they stand in one original source file (STRONG: adjacent addresses, 0x10cdb0 is used only by 0x10c810) | decal code |
+| the constant -1 kept in `ecx` for a comparison and later stores | OPEN: more tests of the variable do not give it; perhaps `move = -1` stood in more branches (HYPOTHESIS) | 0x10f640 |
