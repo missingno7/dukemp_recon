@@ -1016,6 +1016,22 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 | variables in `.bss` in the order of the source, behind the hashed ones | every one has an initializer (`= 0`, `= { 0 }`, `= ""`) | PROVEN, input, skmod, script_proc |
 | two interface pointers exchanged in `.bss` | same hash bucket: the header included first has the higher address | PROVEN, pmd_dll, loaders_dll |
 
+## Lane R2 (duke_base: plasma projectile, mover_curve_e, light and mover near misses)
+
+| Sign | Cause in the source | Evidence |
+|---|---|---|
+| a value is loaded again after a store to a member of `this` | the struct is reached through a pointer (`plasma_flash_t *flash = &core; flash->size += growth;`); direct member access keeps it on the FPU | PROVEN, 0x4dfe0, 0x4c630 |
+| same group of members several times in a class | one flat struct used several times; flat (S 79) its vector constructor loops are inlined, nested they are called | PROVEN, 0x4c630 |
+| `lea` of a table behind the `jle` that guards the loop | `if (count > 0) { char *s = names; while (s - names < count) .. }` | PROVEN, 0xea6d0 |
+| a parameter is loaded at the function entry although its first use is late | references to its members declared at the top; the first one in the entry block decides, the number of uses does not | PROVEN, 0x4d0a0 |
+| counter with float conversion kept in memory beside a register counter | a second counter `i` of the whole function beside `n`, both counted in the body | PROVEN, 0xfd810 |
+| `nop`, `lea r,[r]` or `mov edi,edi` that aligns code which is no loop top | a switched-off `V_ASSERT` (`do { } while (0)`) stood there. The place is proven, the condition is not | PROVEN, 0xfd810; STRONG, 0xf4130 (two places, 2385 to 581 bytes) |
+| two scalars of the middle of a function in one home, first in the list of slots | one variable with two meanings: the reach of a light on both axes becomes the size of the patch (`cols = right - left`) | STRONG, 0x1081a0 (all scalar slots right at once); PROVEN sibling `free_light_e::update` |
+| inline budget too large by 100 to 200 with a clamp used four times | an integer clamp with two `if` has S 45 and is charged, the `?:` template `v_clamp` has S 36 and is free | STRONG, 0x1081a0 |
+| `fld`/`fstp` copy of a float where ours uses `mov` | a sum whose other operand is a known zero: `from = vec3_t(0, 0, 0); to = from + vec3_t(0, 0, r)` | STRONG by component, 0x89a40 |
+
+- `evo.py` calls a choice "free" while the other choices hold. Going back to the plain spelling with several at once can leave the budget again (0x1081a0: any single one or getters kept is fine, getters and packing together cost 436 bytes). Take them back one by one.
+- A spec for `evo.py` that has its own `#include` lines is compiled as a unit and must be named `.cpp`; `x[[a||b[0]]]` needs a blank in front of the closing `]]`.
 ## Lane R1 (game_track_e and neighbours)
 
 - PROVEN (0xba240): two scalars computed one after the other and finished later are an array: `float wave[2]; wave[0] = sin(..); wave[1] = cos(..); wave[0] *= a; wave[1] *= a * 0.25f;` gives order and slot; 700 spellings with separate floats do not.

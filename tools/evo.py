@@ -4,9 +4,9 @@
 
 SPEC is the function with its own static helpers (or a whole unit with its #includes); `// src/...cpp` in its first lines names the unit that gives the rest. The unit's functions of the same name and
 number of parameters are left out. The text that all first alternatives give must compile. Marks, nested as you like, also around helpers and declarations:
-  [[a||b||c]]          one choice; an alternative may be empty or have many lines. `||` inside ( ) or [ ] is the operator; if the mark contains `|||`, only that separates
+  [[a||b||c]]          one choice; an alternative may be empty or have many lines. `||` inside ( ) or [ ] is the operator; with `|||` in a mark only that separates (needed if an alternative leaves a `(` open)
   [[name: a||b]]       marks with the same name choose together (same number of alternatives); a name also gives readable tables. `name:` = lower-case word in front of the first alternative
-  [[order: L1 (newline) L2 ...]]   lines in any order; a line that starts with `+` stays behind the line above; `L1 < L2` is not known, so keep lines that need each other in one item (`+`)
+  [[order: L1 (newline) L2 ...]]   lines in any order; a line that starts with `+` stays behind the line above; a mark inside counts as one line; keep lines that need each other together (`+`)
 Results: build/x/evo_<module>_<rva>/NN.cpp (text, key, score), unit.txt (whole unit with the best text), then for every mark the best score that each alternative reached ("needed" = the others are worse) and the share among the best
 texts. Variants that do not compile are counted with the message and the alternative that never compiled; nothing is dropped silently. Score 0 = equal code; tools/lane.py check decides.
 Spaces up to --all (default 4000) are compiled completely. --from DIR starts from the keys of an earlier run (same marks). A choice without influence must go back to the plain spelling.
@@ -27,17 +27,19 @@ def parse(t):
     """[text or Mark ...] and {gene: number of alternatives or ('order', n)}"""
     genes = {}; count = itertools.count(1)
     def body(i, inside):
-        parts, seps, cur, start, depth = [], [], [], i, 0
+        parts, seps, cur, start, depth, sq = [], [], [], i, 0, 0
         def flush(k):
             if k > start: cur.append(t[start:k])
         while i < len(t):
             if t.startswith('[[', i) and not len(re.compile(r'\[+').match(t, i)[0]) % 2:   # `in[[[a||b]]]`: the first of three is the operator
                 flush(i); m, i = mark(i + 2, t.count('\n', 0, i) + 1); cur.append(m); start = i; continue
-            if inside and not depth and t.startswith(']]', i): flush(i); parts.append(cur); return parts, seps, i + 2
-            if t[i] in '([': depth += 1
-            elif t[i] in ')]': depth = max(0, depth - 1)
-            elif inside and re.compile(r'\|{3}(?!\|)').match(t, i): flush(i); parts.append(cur); seps.append(3); cur = []; i += 3; start = i; depth = 0; continue
-            elif inside and not depth and t.startswith('||', i): flush(i); parts.append(cur); seps.append(2); cur = []; i += 2; start = i; continue
+            if inside and not sq and t.startswith(']]', i): flush(i); parts.append(cur); return parts, seps, i + 2
+            if t[i] == '(': depth += 1
+            elif t[i] == ')': depth = max(0, depth - 1)
+            elif t[i] == '[': sq += 1
+            elif t[i] == ']': sq = max(0, sq - 1)
+            elif inside and re.compile(r'\|{3}(?!\|)').match(t, i): flush(i); parts.append(cur); seps.append(3); cur = []; i += 3; start = i; depth = sq = 0; continue
+            elif inside and not depth and not sq and t.startswith('||', i): flush(i); parts.append(cur); seps.append(2); cur = []; i += 2; start = i; continue
             i += 1
         if inside: raise S.Fail('a mark [[ is not closed')
         flush(i); return [cur], seps, i
@@ -108,7 +110,8 @@ def unit(module, rva, spec, tree, default, a):
     d = [q for q in S.items(u) if q[0]]; gone = [q for q in d if (S.title(q[3]), params(q[3])) in mine]; own = [q for q in gone if where.get(S.title(q[3])) == rva]
     if own: at = own[0][1]
     else:
-        later = [q for q in d if q not in gone and where.get(S.title(q[3]), 0) > rva]; at = later[0][1] if later else len(u)
+        before = [(where[S.title(q[3])], q[2]) for q in d if q not in gone and where.get(S.title(q[3]), rva) < rva]; at = max(before)[1] if before else 0   # behind its neighbour in the original
+        if not before: later = [q for q in d if q not in gone and where.get(S.title(q[3]), 0) > rva]; at = later[0][1] if later else len(u)
     for q in reversed(gone): u = u[:q[1]] + u[q[2]:]; at -= q[2] - q[1] if q[1] < at else 0
     return base / m[0], u[:at] + '\n' + default + '\n' + u[at:]
 

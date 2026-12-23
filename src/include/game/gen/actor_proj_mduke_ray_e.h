@@ -34,7 +34,7 @@ public:
 	float next_damage_time;	// 0xc5c
 	c_item_t *flash_shader;	// 0xc60
 	vec3_t flash_pos[6];	// 0xc64
-	float flash_uv[6][2];	// 0xcac
+	vec2_t flash_uv[6];	// 0xcac
 	bool field_cdc;	// 0xcdc
 	wave_set_t waves;	// 0xce0
 	snd_element_t *loop_sound;	// 0xea8

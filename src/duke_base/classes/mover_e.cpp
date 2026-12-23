@@ -229,6 +229,46 @@ void mover_e::pre_destroy()
 	lengths = 0;
 }
 
+void mover_e::vf_111(int from, int to, float dist)
+{
+	vec3_t end;
+	vec3_t start;
+	vec3_t tangent;
+	double length = vf_115(from, to);
+	double t = 0.0;
+	if (length > 0.0)
+		t = dist / length;
+	if (path->path_type && !ascending) {
+		int point = from;
+		from = to;
+		to = point;
+		t = 1.0 - t;
+	}
+	if (path->path_type == 0)
+		vec3_lerp(&way_position, &path->way_point[from], &path->way_point[to], (float)t);
+	else {
+		start = (path->way_curve[from] - path->way_point[from]) * path->way_factor[from];
+		end = path->way_curve[to] - path->way_point[to];
+		smooth_curve(path->way_point[from], start, path->way_point[to], end, (float)t, &way_position, &tangent);
+	}
+	if (orientation == 1) {
+		quat_t rot[3];	// end, start and between: one array (inline budget), in this order (stack)
+		rot[1].set_ypr(path->way_rot[from]);
+		rot[0].set_ypr(path->way_rot[to]);		rot[2].slerp(rot[1], rot[0], (float)t);
+		way_rotation = rot[2].get_ypr();
+	} else if (orientation == 2) {
+		if (path_type == 1)
+			cartes_2_ypr(&way_rotation, tangent);
+		else {
+			vec3_t dir;
+			dir = path->way_point[to] - path->way_point[from];
+			way_rotation = dir;
+			way_rotation.normalize();
+			cartes_2_ypr(&way_rotation, way_rotation);
+		}
+	}
+}
+
 // The linker folded this copy with mover_lin_e::draw (0xfbca0).
 void mover_e::draw(const vec3_t &pos)
 {

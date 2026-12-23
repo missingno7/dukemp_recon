@@ -69,6 +69,35 @@ void actor_proj_mduke_ray_e::destroy()
 	fire_sound = 0;
 }
 
+void actor_proj_mduke_ray_e::init()
+{
+	class_12da78::init();
+	float time = get_time();
+	spawn_time = time;
+	mass.physics = 0;
+	loop_sound = snd_new("sounds/e08/weap/mduke_ray_loop.ogg", 5, server);
+	fire_sound = snd_new("sounds/e08/weap/mduke_ray_fire.ogg", 1, server);
+	if (loop_sound && fire_sound) {
+		snd_distances(loop_sound, 1000.0f, 10000.0f);
+		snd_distances(fire_sound, 1000.0f, 10000.0f);
+	}
+	sub_49650();
+	field_cdc = true;
+	flash_shader = mm_precache("models/e08/monst/mechnukem_ray_flash.shd");
+	flash_pos[0].set(150.0f, -150.0f, 0.0f);
+	flash_pos[1].set(150.0f, 150.0f, 0.0f);
+	flash_pos[2].set(-150.0f, -150.0f, 0.0f);
+	flash_pos[3].set(150.0f, 150.0f, 0.0f);
+	flash_pos[4].set(-150.0f, 150.0f, 0.0f);
+	flash_pos[5].set(-150.0f, -150.0f, 0.0f);
+	flash_uv[0].set(0.0f, 0.0f);
+	flash_uv[1].set(1.0f, 0.0f);
+	flash_uv[2].set(0.0f, 1.0f);
+	flash_uv[3].set(1.0f, 0.0f);
+	flash_uv[4].set(1.0f, 1.0f);
+	flash_uv[5].set(0.0f, 1.0f);
+}
+
 void actor_proj_mduke_ray_e::c_handler()
 {
 	class_12da78::c_handler();
@@ -203,7 +232,7 @@ void actor_proj_mduke_ray_e::draw(const vec3_t &a1)
 		axial.scale(vec3_t(ray_scale, ray_scale, ray_scale));
 		rend_push_mult(&axial.matrix, &axial.inverse);
 		vec3_t *pos = flash_pos;
-		vec2_t *uv = (vec2_t *)flash_uv;
+		vec2_t *uv = flash_uv;
 		rend_cache_render(5, 0, 0, 0.0f, (g_type)0, flash_shader, 6, 0, &pos, 0, &uv, 0, 0, 0, 0, 0.0f, 0);
 		rend_pop();
 	}
@@ -225,7 +254,7 @@ void actor_proj_mduke_ray_e::draw(const vec3_t &a1)
 			axial.scale(vec3_t(0.5f, 0.5f, 0.5f));
 		rend_push_mult(&axial.matrix, &axial.inverse);
 		vec3_t *pos = flash_pos;
-		vec2_t *uv = (vec2_t *)flash_uv;
+		vec2_t *uv = flash_uv;
 		rend_cache_render(5, 0, 0, 0.0f, (g_type)0, flash_shader, 6, 0, &pos, 0, &uv, 0, 0, 0, 0, 0.0f, 0);
 		rend_pop();
 	}

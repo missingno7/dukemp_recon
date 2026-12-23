@@ -280,6 +280,11 @@ def pack(T,ctx,bodies,force=None,sums=True,sched=False,desc=True,more=None):
                 Dbg().go(args,d,X['include'],{0x10719150:reset,0x1076e0e0:begin}); force_at={n:force[i]['burn'] for n,i in enumerate(order) if i is not None and force[i].get('burn')}; order.clear(); F.clear()
             if more: bps.update(more(cur,F))
             log=Dbg().go(args,d,X['include'],bps); bad={int(x) for x in re.findall(r'(?m)^zz(\d+)\.q\(\d+\) : (?:fatal )?error',log)}
+            if not bad and ('INTERNAL COMPILER ERROR' in log or (d/'v.obj').exists() and (d/'v.obj').stat().st_size<20):      # CL died on one of the forced orders: halve until it stands alone
+                if len(live)>1:
+                    for part in (live[:len(live)//2],live[len(live)//2:]):
+                        for i,x in zip(part,pack(T,ctx,[bodies[i] for i in part],[force[i] for i in part],sums,sched,desc,more)): R[i]=x
+                return R
             if (d/'v.obj').exists():
                 o=Obj((d/'v.obj').read_bytes()); c=search.codes(o)
                 for n in c:
@@ -509,6 +514,60 @@ def walk(T,ex,minutes=1,jobs=6,sched=False,slack=0,seed=1,log=print,kinds=None,e
                 if j['score']<=z+slack and sig not in sigs: st[1]+=1; add(t,p,j['score'],sig)
         if time.time()>end+2: break
     return best,n,nodes,stat
+def match_paren(s,i,d=1):
+    o,c=('(',')') if d==1 else (')','('); o2,c2=('[',']') if d==1 else (']','['); n=0
+    while 0<=i<len(s):
+        if s[i] in (o,o2): n+=1
+        elif s[i] in (c,c2):
+            n-=1
+            if n==0: return i
+        i+=d
+    return None
+def prim_left(s,i):
+    """start of the postfix expression that ends before i"""
+    while i>0 and s[i-1]==' ': i-=1
+    while i>0:
+        if s[i-1] in ')]':
+            j=match_paren(s,i-1,-1)
+            if j is None: return None
+            i=j; continue
+        if s[i-1].isalnum() or s[i-1] in '_.': i-=1; continue
+        if s[i-2:i]=='->': i-=2; continue
+        if s[i-2:i]=='::': i-=2; continue
+        break
+    return i
+def prim_right(s,i):
+    while i<len(s) and s[i]==' ': i+=1
+    if s[i] in '-!&*': i+=1
+    if s[i]=='(' :
+        j=match_paren(s,i); 
+        if j is None: return None
+        i=j+1
+        if i<len(s) and (s[i].isalnum() or s[i]=='('): return prim_right(s,i)      # cast
+    while i<len(s):
+        if s[i].isalnum() or s[i] in '_.': i+=1; continue
+        if s[i:i+2] in('->','::'): i+=2; continue
+        if s[i] in '([':
+            j=match_paren(s,i)
+            if j is None: return None
+            i=j+1; continue
+        break
+    return i
+def products(b):
+    """(a,z) of every product a * b [* c] or quotient that is not in parentheses of its own"""
+    R=[]
+    i=0
+    while True:
+        m=re.compile(r' [*/] ').search(b,i)
+        if not m: break
+        a=prim_left(b,m.start()); z=prim_right(b,m.end())
+        while z and re.match(r' [*/] ',b[z:]): z=prim_right(b,z+3)
+        i=max(m.end(),z or 0)
+        if a is None or z is None or a==m.start(): continue
+        if a and z<len(b) and b[a-1]=='(' and b[z]==')': continue
+        if re.match(r'(return|int|float|vec3_t|class_\w+|char|const)\b',b[a:m.start()].strip()): continue
+        R.append((a,z))
+    return R
 def more_edits(t):
     """edits tools/search.py does not have: a vector element through dp(), a component copy as macro, a whole right side in parentheses or with a cast"""
     out=[]; seen=collections.defaultdict(list)
@@ -524,6 +583,8 @@ def more_edits(t):
         e=m[2]
         if e[0]!='(' or e[-1]!=')': out.append(('whole',t[:m.start(2)]+'('+e+')'+t[m.end(2):]))
         if not e.startswith('(float)'): out.append(('floats',t[:m.start(2)]+'(float)('+e+')'+t[m.end(2):]))
+    for a,z in products(t):
+        if a>t.index('{'): out.append(('product',t[:a]+'('+t[a:z]+')'+t[z:]))
     for m in re.finditer(r'(\d)\.0f\b',t): out.append(('double',t[:m.end()-1]+t[m.end():]))
     return out
 def run(m,r,f,minutes,jobs,sched=False,slack=0):
