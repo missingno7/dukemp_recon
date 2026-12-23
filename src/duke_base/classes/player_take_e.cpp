@@ -5,12 +5,13 @@
 #include "game/gen/player_take_e.h"
 #include "game/gen/actor_player_e.h"
 #include "game/player_stats.h"
+#include "game/give_types.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
 const char *classname_player_take = "player_take";
 
-static const char *enum_take[7] = { "Weapons & Ammo" };	// the kinds of keys are added at 0xb1830
+static const char *enum_take[] = { "Weapons & Ammo", (const char *)GIVE_WEAPON, "Keys", (const char *)GIVE_KEY, "Jetpack", (const char *)GIVE_JETPACK, 0 };
 static int def_take = 3;
 
 evalue_def_t player_take_e::evd_take = { &object_e::evd_useable, "take", 0, &def_take, ET_ENUM, 0x0, sizeof(int), -1, offsetof(player_take_e, take), -1, -1, 0, ME_INT, (void *)enum_take };

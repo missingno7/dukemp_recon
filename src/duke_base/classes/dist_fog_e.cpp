@@ -5,7 +5,7 @@
 #include "p3/if_rend.h"
 #include "p3/p3_asm.h"
 
-static vec4_t def_color(128.0f, 128.0f, 128.0f, 0.0f);
+static vec3_t def_color(128.0f, 128.0f, 128.0f);
 static const float def_density = 0.1f;
 
 evalue_def_t dist_fog_e::evd_color = { &area_e::evd_resource, "color", 0, &def_color, ET_COLOR, 0x0, 16, -1, offsetof(dist_fog_e, color), -1, -1, 0, ME_POINT, 0 };

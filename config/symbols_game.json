@@ -1,5 +1,7 @@
 {
 "duke_base": {
+"src/duke_base/classes/utility_track_e.cpp|_$E59": {"rva": "0xb7480", "evidence": "name inferred; address in the table at 0x1595d4"},
+"?model_unit@@3MB": {"rva": "0x145b94", "evidence": "read at 0xe66e6 in 0xe66e0 and at 0xe6716 in 0xe6710; float 0.1; name ours"},
 "??0_1of10_e@@QAE@XZ": {"evidence": "stores the vtable of the class after the base constructor", "rva": "0x101c60"},
 "??0_1of16_e@@QAE@XZ": {"evidence": "stores the vtable of the class after the base constructor", "rva": "0x1023d0"},
 "??0_1of4_e@@QAE@XZ": {"evidence": "stores the vtable of the class after the base constructor", "rva": "0x101850"},

@@ -12,6 +12,8 @@
 #include "p3/if_sys.h"
 #include "heap.h"
 #include "server.h"
+#include <stddef.h>
+#include "me_ops.h"
 
 extern bmem_manager *force_mm;
 extern bmem_manager *accel_mm;
@@ -23,7 +25,43 @@ typedef float (__cdecl *sys_rand_t)();
 typedef void (__cdecl *srv_vis_t)(entity_proc_t *, object_e *);
 typedef bool (__cdecl *phys_ray_collide_t)(entity_proc_t *, const vec3_t &, const vec3_t &, vec3_t *, tmatcher_t *, tmatcher_t *);
 
+static const float def_volume = 1.0f;
+static const float def_weight = 75.0f;
+static vec3_t def_dimensions(2.0f, 2.0f, 2.0f);
+static vec3_t def_position(0.0f, 0.0f, 0.0f);
+static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
+static bool def_useable;
 static bool def_use_vis;  // name ours
+
+evalue_def_t object_e::evd_volume = {
+	entity_t::last_evalue_def(), "volume", 0, &def_volume, ET_REAL, 1, sizeof(float), -1, offsetof(object_e, mass.volume), -1, -1, NULL,
+	ME_REAL, NULL
+};
+
+evalue_def_t object_e::evd_weight = {
+	&evd_volume, "weight", 0, &def_weight, ET_REAL, 1, sizeof(float), -1, offsetof(object_e, mass.weight), -1, -1, NULL,
+	ME_REAL, NULL
+};
+
+evalue_def_t object_e::evd_dimensions = {
+	&evd_weight, "dimensions", 0, &def_dimensions, ET_POINT, 1, sizeof(vec3_t), -1, offsetof(object_e, mass.dimensions), -1, -1, NULL,
+	ME_POINT, NULL
+};
+
+evalue_def_t object_e::evd_position = {
+	&evd_dimensions, "position", 0, &def_position, ET_POINT, 8, sizeof(vec3_t), -1, offsetof(object_e, mass.r_position), -1, -1, NULL,
+	ME_POINT, NULL
+};
+
+evalue_def_t object_e::evd_rotation = {
+	&evd_position, "rotation", 0, &def_rotation, ET_POINT, 1, sizeof(vec3_t), -1, offsetof(object_e, mass.q_rotation), -1, -1, NULL,
+	ME_POINT, NULL
+};
+
+evalue_def_t object_e::evd_useable = {
+	&evd_rotation, "useable", 0, &def_useable, ET_BOOL, 1, sizeof(bool), -1, offsetof(object_e, useable), -1, -1, NULL,
+	ME_BOOL, NULL
+};
 
 // The destructor is empty; the original registers it with atexit (0x18c60). Names ours.
 struct vis_point_t {

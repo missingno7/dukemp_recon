@@ -7,23 +7,19 @@
 
 class object_e;
 
-// A square of two triangles that faces the camera. Name ours; laid out as glopp_quad_t.
-struct plasma_quad_t {	// size 0xdc
+// A glow that grows and fades: a square of two triangles that faces the camera. All names are ours.
+struct plasma_flash_t {	// size 0x100 (both members of the projectile have 8 more bytes that nothing uses)
 	vec3_t shape[6];	// 0x0
 	vec3_t pos[6];	// 0x48, the shape in its present size
 	vec2_t uv[6];	// 0x90
 	unsigned long color[6];	// 0xc0
 	c_item_t *shader;	// 0xd8
-};
-
-// A glow that grows and fades. Name ours.
-struct plasma_flash_t {	// size 0xf8
-	plasma_quad_t quad;	// 0x0
 	vec3_t position;	// 0xdc
 	float size;	// 0xe8
 	float field_ec;	// 0xec
 	float field_f0;	// 0xf0
 	float alpha;	// 0xf4
+	char unk_f8[8];
 };
 
 extern const char *classname_actor_proj_plasma;
@@ -32,7 +28,7 @@ extern const char *classname_actor_proj_plasma;
 struct plasma_finger_t {	// size 0x4e0
 	electric_finger_t finger;	// 0x0
 	plasma_flash_t flash;	// 0x394
-	char unk_48c[20];
+	char unk_494[12];
 	vec3_t hit_point;	// 0x4a0
 	vec3_t hit_angles;	// 0x4ac, the way the flash faces
 	bool active;	// 0x4b8
@@ -49,24 +45,12 @@ public:
 	bool exploded;	// 0xbdc
 	int stage;	// 0xbe0: 0 flying, 1 exploding, 2 the heat fades, 3 done
 	c_item_t *particle_shader;	// 0xbe4
-	plasma_quad_t core;	// 0xbe8, of the explosion
-	vec3_t core_position;	// 0xcc4
-	float core_size;	// 0xcd0
-	float field_cd4;	// 0xcd4
-	float field_cd8;	// 0xcd8
-	float core_alpha;	// 0xcdc
-	char unk_ce0[8];
+	plasma_flash_t core;	// 0xbe8, of the explosion
 	vec3_t hit_angles;	// 0xce8
 	sprite_t particles[64];	// 0xcf4
 	c_item_t *trail_shader;	// 0x17f4
 	float trail_time;	// 0x17f8, until the next particle
-	plasma_quad_t heat;	// 0x17fc
-	vec3_t heat_position;	// 0x18d8
-	float heat_size;	// 0x18e4
-	float field_18e8;	// 0x18e8
-	float field_18ec;	// 0x18ec
-	float heat_alpha;	// 0x18f0
-	char unk_18f4[8];
+	plasma_flash_t heat;	// 0x17fc
 	bool decal_done;	// 0x18fc
 	vec3_t hit_direction;	// 0x1900
 	vec3_t hit_position;	// 0x190c

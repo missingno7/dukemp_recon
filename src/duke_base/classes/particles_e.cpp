@@ -44,12 +44,12 @@ static const float def_weight = 0.05f;
 static const char *enum_alpha_type[] = { "Alpha (===A)", (const char *)0, "Color (RGB=)", (const char *)1, "Both  (RGBA)", (const char *)2, 0 };
 static const char *def_scale_delta_graph = "0";
 static const char *def_alpha_delta_graph = "0";
+static vec3_t def_dimensions(0.0f, 0.0f, 0.0f);
+static vec3_t def_acceleration_min(0.0f, 0.0f, 0.0f);
+static vec3_t def_acceleration_max(0.0f, 0.0f, 0.0f);
+static vec3_t def_velocity_dir(0.0f, 0.0f, 0.0f);
 static vec3_t def_color_min(255.0f, 255.0f, 255.0f);
 static vec3_t def_color_max(255.0f, 255.0f, 255.0f);
-static vec3_t def_dimensions(0.0f, 0.0f, 0.0f);
-static vec3_t def_acceleration_max(0.0f, 0.0f, 0.0f);
-static vec3_t def_acceleration_min(0.0f, 0.0f, 0.0f);
-static vec3_t def_velocity_dir(0.0f, 0.0f, 0.0f);
 static vec3_t def_bounds(0.0f, 0.0f, 0.0f);
 
 evalue_def_t particles_e::evd_start_active = { &particle_e::evd_max_particles, "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(particles_e, start_active), -1, -1, 0, ME_BOOL, 0 };

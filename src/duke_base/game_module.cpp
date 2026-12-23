@@ -30,6 +30,21 @@ enum {
 	INPUT_JOYSTICK = 0x142	// number of the first joystick - 1 among the input devices; name ours
 };
 
+extern const int version_major, version_minor, version_build, state_version, scramble_key[12];
+extern const float units_per_meter, model_unit;
+
+const int version_major = 1;
+const int version_minor = 0;
+const int version_build = 1;
+const int state_version = 36;
+const int scramble_key[12] = { 0x29, 0x6b, 0xd6, 0xeb, 0x2c, 0xa9, 0x3f, 0x21, 0xbb, 0xef, 0x5f, 0x4c };	// read at 0xe7c94 in 0xe7c10 only; name ours
+const float units_per_meter = 52.0f;
+const float model_unit = 0.1f;	// name ours
+float meters_per_unit = 1.0f / units_per_meter;	// 0x1869d8, not used; name ours
+float model_unit_inverse = 1.0f / model_unit;	// 0x1869c4, not used; name ours
+float model_scale = model_unit * units_per_meter;
+float model_scale_inverse = 1.0f / model_scale;	// 0x1869c0, not used; name ours
+
 const char *module_var_name = "game_globals";
 void delete_game_process(vprocess_t *process);	// 0xe5dd0
 int sub_e96e0(const char *path, struct _stat *st);

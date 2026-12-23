@@ -36,7 +36,7 @@ static const float fade_start = effect_time * 0.3f;
 static const float fade_end = effect_time * 0.8f;
 static const float fade_time = fade_end - fade_start;
 static const float sprite_start = effect_time * 0.5f;
-static const float sprite_end = effect_time;
+static const float sprite_end = (float)(effect_time * 1.0);
 static const float sprite_time = sprite_end - sprite_start;
 
 actor_teleffect_e::actor_teleffect_e()

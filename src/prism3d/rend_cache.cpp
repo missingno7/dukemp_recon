@@ -8,8 +8,6 @@
 #include "plugins/p3_inl.h"
 #include "p3/p3_entities.h"
 
-inline rect_t::rect_t(float _l, float _r, float _t, float _b) { l = _l; r = _r; t = _t; b = _b; }
-
 // Vertex flags: number of streams, as bit masks.
 #define VF_POINTS(f) bit_count((f) & 1)
 #define VF_NORMALS(f) bit_count(((f) >> 1) & 1)

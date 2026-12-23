@@ -19,23 +19,4 @@ inline void ui_set_pml_ref(ui_view_e *view)
 	}
 }
 
-// bounding rectangle of both, y up; the name is rect_t's, the body ours
-inline void rect_t::unite(rect_t *other)
-{
-	l = __min(l, other->l);
-	b = __min(b, other->b);
-	r = __max(r, other->r);
-	t = __max(t, other->t);
-}
-
-inline float rect_t::width(void) const
-{
-	return (float)fabs(l - r);
-}
-
-inline float rect_t::height(void) const
-{
-	return (float)fabs(b - t);
-}
-
 #endif

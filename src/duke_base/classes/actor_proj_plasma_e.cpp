@@ -21,6 +21,48 @@ const char *classname_actor_proj_plasma = "actor_proj_plasma";
 // Moves the sparks of the trail and starts new ones at the position of the projectile.
 #include "game/pack_color.h"
 
+actor_proj_plasma_e::actor_proj_plasma_e()
+{
+	rand();
+	particle_shader = 0;
+	damage = 5.0f;
+	scale = 0.0f;
+	stage = 0;
+	core.shader = 0;
+	heat.shader = 0;
+	decal_done = false;
+	sound = 0;
+	for (int j = 0; j < 1; j++)
+		hit_entities[j] = 0;
+	hit_count = 0;
+	vec3_t angle;
+	angle[1] = 0.0f;
+	memset(particles, 0, sizeof(particles));
+	trail_shader = 0;
+	trail_time = 0.0f;
+	light = 0;
+	heat_visible = true;
+	for (int i = 0; i < 3; i++) {
+		fingers[i].active = false;
+		fingers[i].flash.shader = 0;
+		fingers[i].angles.set(rand() % 80 - 40.0f, rand() % 80 - 40.0f, rand() % 80 - 40.0f);
+		angle[1] += 100.0f;
+		fingers[i].next_spark_time = 0.0;
+		fingers[i].finger.fixed_end = true;
+		fingers[i].finger.width = 9.0f;
+		fingers[i].finger.face_camera = true;
+		fingers[i].finger.waves.reset();
+		float speed = rand() % 50 * 0.1f + 1.0f;
+		fingers[i].finger.waves.add(10.0f, speed, 80.0f, 0.0f);
+		fingers[i].finger.waves.add(2.0f, 10.0f, 20.0f, 0.0f);
+		fingers[i].finger.init(20);
+	}
+	finger_count = 0;
+	hit_sound = 0;
+	exploded = false;
+	kill_pending = 0;
+}
+
 actor_proj_plasma_e::~actor_proj_plasma_e()
 {
 }
@@ -75,21 +117,21 @@ void actor_proj_plasma_e::init()
 	mass.stop_matcher.deny_superset(2, 0x20000000, false);
 	hit_sound = snd_new("sounds/e01/weap/plasma_hit.ogg", 1, server);
 	core.shader = (c_item_t *)mm_precache("shaders/particles/proj_plasma_explo.shd");
-	core_size = 20.0f;
-	core_alpha = 1.0f;
-	core_position.set(0.0f, 0.0f, 0.0f);
+	core.size = 20.0f;
+	core.alpha = 1.0f;
+	core.position.set(0.0f, 0.0f, 0.0f);
 	SET_QUAD(core.shape, core.uv, core.color)
 	heat.shader = (c_item_t *)mm_precache("shaders/particles/proj_plasma_heat.shd");
-	heat_size = 20.0f;
-	heat_alpha = 1.0f;
-	heat_position.set(0.0f, 0.0f, 0.0f);
+	heat.size = 20.0f;
+	heat.alpha = 1.0f;
+	heat.position.set(0.0f, 0.0f, 0.0f);
 	SET_QUAD(heat.shape, heat.uv, heat.color)
 	for (int i = 0; i < 3; i++) {
-		fingers[i].flash.quad.shader = (c_item_t *)mm_precache("shaders/particles/proj_plasma_explo.shd");
+		fingers[i].flash.shader = (c_item_t *)mm_precache("shaders/particles/proj_plasma_explo.shd");
 		fingers[i].flash.size = 15.0f;
 		fingers[i].flash.alpha = 1.0f;
 		fingers[i].flash.position.set(0.0f, 0.0f, 0.0f);
-		SET_QUAD(fingers[i].flash.quad.shape, fingers[i].flash.quad.uv, fingers[i].flash.quad.color)
+		SET_QUAD(fingers[i].flash.shape, fingers[i].flash.uv, fingers[i].flash.color)
 	}
 	for (entity_base_t *child = child_list; child; child = child->next_in_context) {
 		if ((child->type & 0x40) && stricmp(child->name, "light") == 0) {
@@ -124,9 +166,9 @@ void actor_proj_plasma_e::destroy()
 	if (trail_shader)
 		ci_dec_refs(trail_shader);
 	for (int i = 0; i < 3; i++) {
-		if (fingers[i].flash.quad.shader)
-			ci_dec_refs(fingers[i].flash.quad.shader);
-		fingers[i].flash.quad.shader = 0;
+		if (fingers[i].flash.shader)
+			ci_dec_refs(fingers[i].flash.shader);
+		fingers[i].flash.shader = 0;
 		fingers[i].finger.release();
 	}
 	if (sound)
@@ -229,11 +271,52 @@ void actor_proj_plasma_e::draw(const vec3_t &a1)
 	}
 }
 
+void actor_proj_plasma_e::sub_4dfe0()
+{
+	plasma_flash_t *flash = &core;
+	float dt = (float)server->loc_tdelta;
+	flash->alpha -= 3.0f * dt;
+	float alpha = flash->alpha;
+	if (alpha < 0.0f)
+		alpha = 0.0f;
+	int c = (int)(alpha * 255.0f);
+	unsigned long color = PACK_COLOR(c, c, c, -1);
+	flash->color[0] = color;
+	flash->color[1] = color;
+	flash->color[2] = color;
+	flash->color[3] = color;
+	flash->color[4] = color;
+	flash->color[5] = color;
+	float growth = dt * 200.0f;
+	flash->size += growth;
+	if (flash->size >= 75.0f)
+		stage = 2;
+	float size = flash->size;
+	flash->pos[0][0] = -size;
+	flash->pos[0][1] = size;
+	flash->pos[0][2] = 0.0f;
+	flash->pos[1][0] = size;
+	flash->pos[1][1] = size;
+	flash->pos[1][2] = 0.0f;
+	flash->pos[2][0] = -size;
+	flash->pos[2][1] = -size;
+	flash->pos[2][2] = 0.0f;
+	flash->pos[3][0] = size;
+	flash->pos[3][1] = size;
+	flash->pos[3][2] = 0.0f;
+	flash->pos[4][0] = size;
+	flash->pos[4][1] = -size;
+	flash->pos[4][2] = 0.0f;
+	flash->pos[5][0] = -size;
+	flash->pos[5][1] = -size;
+	flash->pos[5][2] = 0.0f;
+}
+
 void actor_proj_plasma_e::sub_4e110()
 {
 	float dt = (float)server->loc_tdelta;
-	heat_alpha -= 0.25f * dt;
-	float alpha = heat_alpha;
+	heat.alpha -= 0.25f * dt;
+	float alpha = heat.alpha;
 	if (alpha < 0.0f) {
 		stage = 3;
 		alpha = 0.0f;
@@ -246,10 +329,10 @@ void actor_proj_plasma_e::sub_4e110()
 		heat.color[3] = heat.color[2] = color;
 		heat.color[5] = heat.color[4] = color;
 		float growth = dt * 50.0f;
-		heat_size += growth;
-		if (heat_size > 25.0f)
-			heat_size = 25.0f;
-		float size = heat_size;
+		heat.size += growth;
+		if (heat.size > 25.0f)
+			heat.size = 25.0f;
+		float size = heat.size;
 		heat.pos[0][0] = -size;
 		heat.pos[0][1] = size;
 		heat.pos[0][2] = 0.0f;
@@ -365,46 +448,46 @@ void actor_proj_plasma_e::sub_4e6b0()
 
 void actor_proj_plasma_e::sub_4e750(plasma_finger_t *f)
 {
-	if (f->flash.quad.shader) {
+	if (f->flash.shader) {
 		float alpha = f->flash.alpha;
 		if (alpha < 0.0f)
 			alpha = 0.0f;
 		int c = (int)(alpha * 255.0f);
 		unsigned long color = PACK_COLOR(c, c, c, -1);
-		f->flash.quad.color[0] = color;
-		f->flash.quad.color[1] = color;
-		f->flash.quad.color[2] = color;
-		f->flash.quad.color[3] = color;
-		f->flash.quad.color[4] = color;
-		f->flash.quad.color[5] = color;
+		f->flash.color[0] = color;
+		f->flash.color[1] = color;
+		f->flash.color[2] = color;
+		f->flash.color[3] = color;
+		f->flash.color[4] = color;
+		f->flash.color[5] = color;
 		float size = f->flash.size;
-		f->flash.quad.pos[0][0] = -size;
-		f->flash.quad.pos[0][1] = size;
-		f->flash.quad.pos[0][2] = 0.0f;
-		f->flash.quad.pos[1][0] = size;
-		f->flash.quad.pos[1][1] = size;
-		f->flash.quad.pos[1][2] = 0.0f;
-		f->flash.quad.pos[2][0] = -size;
-		f->flash.quad.pos[2][1] = -size;
-		f->flash.quad.pos[2][2] = 0.0f;
-		f->flash.quad.pos[3][0] = size;
-		f->flash.quad.pos[3][1] = size;
-		f->flash.quad.pos[3][2] = 0.0f;
-		f->flash.quad.pos[4][0] = size;
-		f->flash.quad.pos[4][1] = -size;
-		f->flash.quad.pos[4][2] = 0.0f;
-		f->flash.quad.pos[5][0] = -size;
-		f->flash.quad.pos[5][1] = -size;
-		f->flash.quad.pos[5][2] = 0.0f;
+		f->flash.pos[0][0] = -size;
+		f->flash.pos[0][1] = size;
+		f->flash.pos[0][2] = 0.0f;
+		f->flash.pos[1][0] = size;
+		f->flash.pos[1][1] = size;
+		f->flash.pos[1][2] = 0.0f;
+		f->flash.pos[2][0] = -size;
+		f->flash.pos[2][1] = -size;
+		f->flash.pos[2][2] = 0.0f;
+		f->flash.pos[3][0] = size;
+		f->flash.pos[3][1] = size;
+		f->flash.pos[3][2] = 0.0f;
+		f->flash.pos[4][0] = size;
+		f->flash.pos[4][1] = -size;
+		f->flash.pos[4][2] = 0.0f;
+		f->flash.pos[5][0] = -size;
+		f->flash.pos[5][1] = -size;
+		f->flash.pos[5][2] = 0.0f;
 		matrix_t m;
 		m.unify();
 		m.translate(f->finger.start);
 		m.rotate(f->hit_angles);
 		rend_push_mult(&m, &m);
-		vec3_t *verts = f->flash.quad.pos;
-		unsigned long *colors = f->flash.quad.color;
-		vec2_t *uv = f->flash.quad.uv;
-		rend_cache_render(0x45, 0, 0, 0.0f, (g_type)0, f->flash.quad.shader, 6, 0, &verts, &colors, &uv, 0, 0, 0, 0, 0.0f, 0);
+		vec3_t *verts = f->flash.pos;
+		unsigned long *colors = f->flash.color;
+		vec2_t *uv = f->flash.uv;
+		rend_cache_render(0x45, 0, 0, 0.0f, (g_type)0, f->flash.shader, 6, 0, &verts, &colors, &uv, 0, 0, 0, 0, 0.0f, 0);
 		rend_pop();
 	}
 }

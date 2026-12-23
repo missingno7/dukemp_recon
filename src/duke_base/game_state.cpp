@@ -210,6 +210,113 @@ bool game_state_t::load(int what)
 	return ok;
 }
 
+bool game_state_t::write(void *file, int what)
+{
+	int i, j, k;
+	game_state_t copy;
+	unsigned int size = 0;
+	const char *skipped[] = { "sky", "stat", "intro", 0 };
+
+	memcpy(&copy, this, sizeof(copy));
+	vfs_write(file, &save_version, sizeof(save_version));
+	scramble(&copy, 0x2b8);
+	scramble(&copy.field_22278, 0x148);
+	scramble(&copy.stats, 0x148);
+	scramble(&copy.field_22530, 0x148);
+	for (i = 0; i < SKILL_COUNT; i++)
+		for (j = 0; j < EPISODE_COUNT; j++)
+			for (k = 0; k < PART_COUNT; k++)
+				scramble(&copy.results[i][j][k], 0x148);
+	vfs_write(file, &copy, 0x2b8);
+	vfs_write(file, &copy.field_22278, 0x148);
+	vfs_write(file, &copy.stats, 0x148);
+	vfs_write(file, &copy.field_22530, 0x148);
+	for (i = 0; i < SKILL_COUNT; i++)
+		for (j = 0; j < EPISODE_COUNT; j++)
+			for (k = 0; k < PART_COUNT; k++)
+				vfs_write(file, &copy.results[i][j][k], 0x148);
+
+	if (what & SAVE_PICTURE) {
+		vfs_seek(file, SAVE_POS_PICTURE, 0);
+		void *source = vfs_open(picture, 0, 0666);
+		if (source) {
+			struct _stat st;
+			char block[V_FILE_BLOCK];
+			vfs_fstat(source, &st);
+			size = st.st_size;
+			vfs_write(file, &size, sizeof(size));
+			while (size > 0) {
+				int n = vfs_read(source, block, size < V_FILE_BLOCK ? size : V_FILE_BLOCK);
+				size -= n;
+				vfs_write(file, block, n);
+			}
+			vfs_close(source);
+		} else {
+			size = 0;
+			vfs_write(file, &size, size);
+		}
+	}
+	if (what & SAVE_SLOT1) {
+		vfs_seek(file, SAVE_POS_SLOT1, 0);
+	} else if (what & SAVE_SLOT2) {
+		vfs_seek(file, SAVE_POS_SLOT2, 0);
+		unk_2a778 = true;
+	}
+	if (what & (SAVE_SLOT1 | SAVE_SLOT2)) {
+		vfs_write(file, save_magic, sizeof(save_magic));
+		vfs_write(file, &state_version, sizeof(state_version));
+		vfs_write(file, checkpoint_map, sizeof(checkpoint_map));
+		vfs_write(file, checkpoint_name, sizeof(checkpoint_name));
+		vfs_write(file, &checkpoint_track, sizeof(checkpoint_track));
+		vfs_write(file, &difficulty, sizeof(difficulty));
+		vfs_write(file, &copy.field_22278, 0x148);
+
+		game_base_proc_t *game = game_module->game;
+		size = game->maps.get_count();
+		vfs_write(file, &size, sizeof(size));
+		for (vptrlist_t::node_t *node = game_module->get_game()->maps.get_first(); node; node = game_module->game->maps.get_next(node)) {
+			const char *map = ((entity_proc_t *)vptrlist_t::get_ptr(node))->name;
+			size = strlen(map) + 1;
+			for (const char **skip = skipped; skip && *skip; skip++) {
+				if (strstr(map, *skip))
+					size = 0;
+			}
+			vfs_write(file, &size, sizeof(size));
+			vfs_write(file, map, size);
+		}
+
+		void *dir = vfs_open(map_dir, 0, 0666);
+		if (dir) {
+			char names[5000];
+			char path[256];
+			int count = vfs_read(dir, names, sizeof(names) - 1);
+			vfs_close(dir);
+			if (count > 0) {
+				char *s = names;
+				while (s - names < count) {
+					int j = strlen(s);
+					if (j >= 4 && !stricmp(s + j - 4, ".msv")) {
+						sprintf(path, "%s/%s", map_dir, s);
+						void *map = vfs_open(path, 0, 0666);
+						if (map) {
+							write_map(file, map, s);
+							vfs_close(map);
+						}
+					}
+					s += j + 1;
+				}
+			}
+		}
+		size = 0;
+		vfs_write(file, &size, sizeof(size));
+	}
+	if (what) {
+		vfs_seek(file, SAVE_POS_FLAG, 0);
+		vfs_write(file, &unk_2a778, sizeof(unk_2a778));
+	}
+	return true;
+}
+
 bool game_state_t::read(void *file, int what)
 {
 	int i, j, k;

@@ -1,7 +1,7 @@
 // Decoder of baseline JPEG images (0x12610-0x13fb7). File name and the names of everything that is not exported: ours.
 // The two passes of the inverse DCT and the tables made by jpeg_init are the text of jidctint.c, jdmaster.c and jdcolor.c of the Independent JPEG
 // Group's library, release 6a, changed to use the plain arrays of this file; the reading of the headers, the decoding of the scan and the colour
-// conversion around them are not from that library (docs/sources.md). Functions still missing here: near/0x12fa0, 0x139e0.
+// conversion around them are not from that library (docs/sources.md). Functions still missing here: near/0x12fa0.
 // This software is based in part on the work of the Independent JPEG Group.
 /*
   The authors make NO WARRANTY or representation, either express or implied,
@@ -771,7 +771,37 @@ bool transform_blocks() {
 	return true;
 }
 
-void enlarge_block(const int *in, unsigned char *out);  // 0x139e0, not here yet
+// A block of a colour plane at half resolution, enlarged to 16 x 16; the values between are the mean of their neighbours.
+void enlarge_block(const int *in, unsigned char *out) {
+	int x, y, k;
+
+	for (y = 0; y < 8; y++) {
+		unsigned char *to = out + y * 32;
+		k = y << 3;
+		for (x = 0; x < 8; x++) {
+			*to = in[k + x];
+			to += 2;
+		}
+	}
+	for (y = 0; y < 16; y += 2) {
+		for (x = 1; x < 16; x += 2) {
+			k = y * 16 + x;
+			if (x == 15)
+				out[k] = out[k - 1];
+			else
+				out[k] = (out[k - 1] + out[k + 1]) >> 1;
+		}
+	}
+	for (x = 0; x < 16; x++) {
+		for (y = 1; y < 16; y += 2) {
+			k = y * 16 + x;
+			if (y == 15)
+				out[k] = out[k - 16];
+			else
+				out[k] = (out[(y - 1) * 16 + x] + out[(y + 1) * 16 + x]) >> 1;
+		}
+	}
+}
 
 bool convert_colors(unsigned char *out) {
 	int blocks = comp[0].h * comp[0].v;

@@ -16,16 +16,6 @@
 
 inline void *operator new(size_t, void *p) { return p; }
 
-inline float rect_t::width() const { return r - l; }
-inline float rect_t::height() const { return b - t; }
-inline void rect_t::set(float left, float right, float top, float bottom)
-{
-	l = left;
-	r = right;
-	t = top;
-	b = bottom;
-}
-
 P3_EXPORT void mm_hw_free_all(int type);
 P3_EXPORT r_bucket_t *rend_alloc_bucket(r_proto_t *const proto);
 P3_EXPORT void rend_free_bucket(r_bucket_t *const bucket);
@@ -68,15 +58,18 @@ static r_pool_ops semitranslucent_pool = { "Semi-translucent non-sortable geomet
 static r_pool_ops translucent_pool = { "Translucent sortable geometry pool", "translucent", 40, rend_translucent_insert };
 static r_pool_ops ortho_pool = { "Ortho [2D] geometry pool", "ortho", 50, rend_ortho_insert };
 
-static vdatalist_t rend_packets;
-static bmem_manager packet_mm;
-static vptrlist_t rend_pools;
+// In the order of their initializers (0x1ddb0-0x1e0bf).
+static bmem_manager unused_mm;
 static bmem_manager pool_mm;
-static vdatalist_t rend_protos;
-static bmem_manager proto_mm;
-static vdatalist_t rend_buckets;
-static bmem_manager bucket_queue_mm;
+static bmem_manager packet_mm;
 static bmem_manager bucket_mm;
+static bmem_manager proto_mm;
+static bmem_manager bucket_queue_mm;
+static vptrlist_t rend_pools;
+static vdatalist_t rend_protos;
+static vdatalist_t unused_list;
+static vdatalist_t rend_packets;
+static vdatalist_t rend_buckets;
 
 static bool rend_active;
 static bool was_fullscreen;
@@ -609,8 +602,8 @@ bool rend_open()
 	r_mode_t *mode = rend_eval_modestring(r, r_mode.get_string());
 	if (cvar_get("HOST")) {
 		windowed = true;
-		mode->x_res = (int)client_rect.width();
-		mode->y_res = (int)client_rect.height();
+		mode->x_res = (int)(client_rect.r - client_rect.l);
+		mode->y_res = (int)(client_rect.b - client_rect.t);
 	}
 	rend_set_renderer(r);
 	if (rend_init_renderer()) {

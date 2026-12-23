@@ -20,8 +20,8 @@ public:
 	virtual bool is_loop();
 };
 
-static bmem_manager addr_mm;
 static vdatalist_t addrs;
+static bmem_manager addr_mm;
 static const char *loop_name = "loop";
 
 int net_loop_t::set_addr(net_addr_t *a, const char *host, unsigned short port)

@@ -5,6 +5,7 @@
 #include "game/gen/player_give_e.h"
 #include "game/gen/actor_player_e.h"
 #include "game/game_state.h"
+#include "game/give_types.h"
 #include <string.h>
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
@@ -13,7 +14,19 @@ const char *classname_player_give = "player_give";
 
 extern const char **get_gun_type_enum();
 extern const char **denum_index(void *);
-static const char *enum_statistic[21] = { "Health" };	// the rest is added at 0xb10d0
+static const char *enum_statistic[] = {
+	"Health", (const char *)GIVE_HEALTH,
+	"Ammo", (const char *)GIVE_AMMO,
+	"Weapon", (const char *)GIVE_WEAPON,
+	"Berserk", (const char *)GIVE_BERSERK,
+	"Diffuse Bomb", (const char *)GIVE_BOMB,
+	"Nuke", (const char *)GIVE_NUKE,
+	"Key", (const char *)GIVE_KEY,
+	"Forcefield", (const char *)GIVE_FORCEFIELD,
+	"Jetpack", (const char *)GIVE_JETPACK,
+	"Powerup", (const char *)GIVE_POWERUP,
+	0
+};
 static const char *enum_index_none[] = { "[NA]", (const char *)0, 0 };
 static const char *enum_index_ammo[] = { "Bullets", (const char *)0, "C5", (const char *)1, "Glopp", (const char *)2, 0 };
 static const char *enum_index_keys[] = { "Blue", (const char *)0, "Yellow", (const char *)1, "Red", (const char *)2, 0 };

@@ -14,14 +14,6 @@ void rend_screen_capture(void (*func)(const hbmp_t *))
 	capture_list[capture_count++] = func;
 }
 
-inline rect_t::rect_t(float _l, float _r, float _t, float _b)
-{
-	l = _l;
-	r = _r;
-	t = _t;
-	b = _b;
-}
-
 void rend_do_screen_capture()
 {
 	int x, y;

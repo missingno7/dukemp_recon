@@ -12,8 +12,8 @@ P3_EXPORT colldesc_t *phys_ray_test(entity_proc_t *w, const vec3_t &from, const 
 static vptrlist_t *decals[DECAL_TYPES + 1];
 static unsigned int limits[DECAL_TYPES + 1];
 static vptrhash_t *decal_hash;  // key: world|script
-static tmatcher_t decal_matcher;
 static bmem_manager decal_mm;
+static tmatcher_t decal_matcher;
 static int users;
 
 P3_EXPORT void decal_api_request(int limit)

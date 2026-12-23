@@ -1,14 +1,6 @@
 // Viewport stack. File name: ours.
 #include "prism3d/rend.h"
 
-inline rect_t::rect_t(float _l, float _r, float _t, float _b)
-{
-	l = _l;
-	r = _r;
-	t = _t;
-	b = _b;
-}
-
 static int depth;
 static rect_t workspace;
 static rect_t stack[16];

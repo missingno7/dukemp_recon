@@ -36,17 +36,22 @@ cvar_t s_device = { "s_device", "ds8", 2, 0, true };
 static cmd_t restart_cmd = { "s_restart", snd_restart };
 static cmd_t info_cmd = { "s_info", snd_device_info };
 
-static vdatalist_t free_list;
-static vec3_t listener_position;
-static matrix_t listener_matrix;
-static vec3_t listener_velocity;
-static float absorption;
-static float distance_factor;
-static float def_min_distance;
-static float def_max_distance;
+// One object: its members stand behind each other (0xa1be0-0xa1c47) and there is one initializer (0x20fe0). All names: ours.
+struct snd_listener_t {  // size 0x68
+	vec3_t position;           // 0x0
+	matrix_t matrix;           // 0xc
+	vec3_t velocity;           // 0x4c
+	float absorption;          // 0x58
+	float distance_factor;     // 0x5c
+	float min_distance;        // 0x60
+	float max_distance;        // 0x64
+};
+
 static bmem_manager sound_mm;
 static bmem_manager element_mm;
+static snd_listener_t listener;
 static vdatalist_t play_list;
+static vdatalist_t free_list;
 static int current_tag = -1;
 
 static void *sound_load(c_item_t *item)
@@ -102,13 +107,13 @@ void snd_sys_init()
 	cvar_register_variable(&s_mix_depth, 0);
 	cvar_register_variable(&s_mix_channels, 0);
 	snd_device = 0;
-	listener_position.set(0.0f, 0.0f, 0.0f);
-	listener_matrix.unify();
-	listener_velocity.set(0.0f, 0.0f, 0.0f);
-	absorption = 1.0f;
-	distance_factor = 1.0f;
-	def_min_distance = 6.666f;
-	def_max_distance = 666.666f;
+	listener.position.set(0.0f, 0.0f, 0.0f);
+	listener.matrix.unify();
+	listener.velocity.set(0.0f, 0.0f, 0.0f);
+	listener.absorption = 1.0f;
+	listener.distance_factor = 1.0f;
+	listener.min_distance = 6.666f;
+	listener.max_distance = 666.666f;
 	vdatalist_t::init_mm_only(sizeof(snd_element_t), 32, &sound_mm);
 	vdatalist_t::init_mm_only(sizeof(snd_element_t), 32, &sound_mm);
 	free_list.init_mm(&sound_mm);
@@ -140,9 +145,9 @@ P3_EXPORT vdatalist_t *snd_sys_get_play_list()
 
 P3_EXPORT void snd_sys_fill_sounds()
 {
-	snd_device->snd_listener(listener_position, listener_matrix, listener_velocity);
-	snd_device->snd_absorption(absorption);
-	snd_device->snd_distance_factor(distance_factor);
+	snd_device->snd_listener(listener.position, listener.matrix, listener.velocity);
+	snd_device->snd_absorption(listener.absorption);
+	snd_device->snd_distance_factor(listener.distance_factor);
 	for (vdatalist_t::node_t *n = play_list.get_first(); n; n = play_list.get_next(n)) {
 		snd_element_t *e = (snd_element_t *)play_list.get_data(n);
 		if (snd_enabled(e) && snd_device->snd_add_sound(e) >= 0)
@@ -203,29 +208,29 @@ P3_EXPORT void snd_listener(const vec3_t &position, const matrix_t &matrix, cons
 {
 	if (snd_device)
 		snd_device->snd_listener(position, matrix, velocity);
-	listener_position = position;
-	listener_matrix = matrix;
-	listener_velocity = velocity;
+	listener.position = position;
+	listener.matrix = matrix;
+	listener.velocity = velocity;
 }
 
 P3_EXPORT void snd_absorption(float f)
 {
 	if (snd_device)
 		snd_device->snd_absorption(f);
-	absorption = f;
+	listener.absorption = f;
 }
 
 P3_EXPORT void snd_distance_factor(float f)
 {
 	if (snd_device)
 		snd_device->snd_distance_factor(f);
-	distance_factor = f;
+	listener.distance_factor = f;
 }
 
 P3_EXPORT void snd_def_mm_distances(float min_distance, float max_distance)
 {
-	def_min_distance = min_distance;
-	def_max_distance = max_distance;
+	listener.min_distance = min_distance;
+	listener.max_distance = max_distance;
 }
 
 snd_element_t *snd_new(const char *name, unsigned int flags, int tag)
@@ -269,8 +274,8 @@ snd_element_t *snd_alloc()
 	e->velocity.set(0, 0, 0);
 	e->direction.set(0, 0, 0);
 	e->volume = 1.0f;
-	e->min_distance = def_min_distance;
-	e->max_distance = def_max_distance;
+	e->min_distance = listener.min_distance;
+	e->max_distance = listener.max_distance;
 	e->rate = 1.0f;
 	e->unk_4c = 0;
 	e->occlusion = 0;

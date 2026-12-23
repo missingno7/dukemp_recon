@@ -32,11 +32,7 @@ inline double entity_t::get_tdelta() const { return server->loc_tdelta; }
 typedef unsigned int uint;
 
 // Inline in the original: the defaults of rect properties are stored member by member in the initialisers.
-inline rect_t::rect_t(float _l, float _r, float _t, float _b) { l = _l; r = _r; t = _t; b = _b; }
-
 // Bodies inferred from the inlined copies.
-inline rect_t &rect_t::offset(float x, float y) { l += x; r += x; t += y; b += y; return *this; }
-
 // Class property records: the chain continues with the last record of the base class.
 #define ME_OPS(T, C, D) me_##T##_get, me_##T##_set, me_gen_remove, me_gen_insert, me_gen_realloc, me_##T##_diff_orig, me_##C##_constr, me_##D##_destr, me_##T##_bstore, me_##T##_brestore
 #define ME_GROUP \

@@ -709,6 +709,9 @@ So when only such an order differs, change the variables of the function, not th
 | `if (a) { f(); q->set_change(..); } else { g(); q->set_change(..); }` with an inline method against one call behind the `if` | the copies are merged completely; `esi` and `edi` of the whole function are exchanged | PROVEN, 0x14850 |
 | `for (i..) glyph[i].clear();` (inline method of the element) in the constructor of the owner, against a constructor of the element | pointer biased to the third member, `[eax - 8]` | PROVEN, p3shared 0x10030 |
 | the same first statement in both branches (`T *own = find(name);`) against one in front of the `if` | the call is hoisted in front of the test either way; `push esi` and `mov ecx, ebx` of its arguments are exchanged | PROVEN, p3shared 0xbac0 |
+| two small inline helpers expanded inside a third one, against two expanded in the function itself | `set()`, `vec3_dot()` and `mul()` stay calls: 458 bytes different became 47 | STRONG, p3shared 0x23a60 (near, 4 bytes) |
+| `const float &t` as parameter of the inline helper against `float t` | the locals of the next helper take other parameter homes | STRONG, p3shared 0x23a60 (near) |
+| one `vec3_t d, c;` for the whole function and another vector `v` in its block, against vectors declared in every loop | the slots of all vectors: 1703 bytes different became 52 | STRONG, p3shared 0x14c70 (near, 4 bytes) |
 | `V_ASSERT` as first statement of an `else` block, or before the `return` behind a loop | the block is aligned to 16; elsewhere in the function it changes nothing | PROVEN, 0x6300, 0x22f40 |
 ## Lane RW2 (prism3d.exe: drafts written anew; each PROVEN by an exact match)
 
@@ -934,6 +937,17 @@ High half: cost of the operand. Low 16 bits: a hash, which decides between opera
 - Scope: this is the order in the expression tree. Register pressure can still exchange `fld`/`fmul` later.
 - No match rests on this second part yet. It tells which condition is missing; the near files of the lane give it for each function.
 
+## Lane E4 (prism3d.exe find_contacts 0xf790, simulate 0x10290, find_slides 0xda40)
+
+- PROVEN: a test both branches run into (`if (inside <= 0) continue;`) stands behind the `if/else`, not inside one branch; inside, the `else` block moves and the whole layout differs (0xf790).
+- PROVEN: `eps > vec3_dot(a, b)` instead of `vec3_dot(a, b) < eps` exchanges the operand order of the expanded dot product (0xf790).
+- STRONG: `if (a) x->touch(); else if (b) x->touch();` keeps two copies that are merged late: the load stands before the jump and `add ecx, imm` appears; `if (a || b) x->touch();` gives `lea` (0x10290).
+- STRONG: `bool more = x > 0;` tested twice gives `setg; test al, al`; `ok &= cond;` with `ok` known to be true gives `and al, 1`. Where such a `bool` is initialised counts: at the top of the loop body, not before its first use, removed a zero register that was loaded too early (0x10290: 1032 -> 672 bytes).
+- STRONG: `a.length() > b.length() * k` against `b.length() * k < a.length()` decides which side is on the stack first (`fcompp`) (0x10290).
+- STRONG: a small function that is called although the budget is not used up sits one expansion level deeper (a loop in an inline helper, inside it another helper that calls it). `tools/inl.py` shows it.
+- STRONG: measured on 0x10290, agrees with "Lane TIES" (symbol numbers): inserting n used scalar locals rotates the terms of `x*x + y*y + z*z` over local vectors; int, pointer, bool and float locals gave the same result for each n, a vec3_t counts about 2, `v = vec3_t(0, 0, 0)` one more than `v.set(0, 0, 0)`, `a = b - c` one more than `a.subm(b, c)`. So a wrong rotation points to a wrong number of locals. Test (diagnosis only, never in src/ or near/): `int p0 = 0, p1 = 1, ...;` at the top, then see at which n every place is right. In 0x10290 no n up to 96 makes all places right. NEGATIVE: in 0xda40, products over pointers, 1-33 such locals did not give the original order.
+- STRONG: stack slots of equal rank (1000 * uses / size) change their order when two vectors share one variable; if all other slots agree, nothing is shared (0x10290).
+- STRONG: the first copy of a large function in a test unit can compile differently from all later ones; compare candidates only from the second copy on, and measure the final text in the real unit.
 ## Lane PCH (automatic precompiled headers, order of deferred inline bodies)
 
 - PROVEN (controlled experiments, CL 12.00.8804): `/YX` uses an existing .pch only if ALL its header lines (and the preprocessor lines between them) are the first ones of the unit; the rest is compiled normally and the file stays as it is.

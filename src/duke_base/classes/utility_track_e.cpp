@@ -10,6 +10,8 @@
 
 const char *classname_utility_track = "utility_track";
 
+static const int route_steps = 128;	// a curve is drawn in so many parts; names ours
+static const float route_step = 1.0f / (float)route_steps;	// read at 0xb8514
 static const float def_route_speed = 100.0f;
 static vec3_t def_route_point_value(0.0f, 0.0f, 0.0f);
 static vec3_t def_route_dir_value(0.0f, 0.0f, 0.0f);

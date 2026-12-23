@@ -25,6 +25,7 @@ public:
 };
 
 static vdatalist_t addrs;
+static bmem_manager addr_mm;  // not used
 static char addr_text[32];
 
 int net_udp_t::set_addr(net_addr_t *a, const char *host, unsigned short port)

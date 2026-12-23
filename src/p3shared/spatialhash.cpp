@@ -2,10 +2,11 @@
 // entered into every cell it covers, of its own level and of the levels below. File name ours.
 #define P3_API __declspec(dllexport)
 #define P3_SPATIALHASH_LAYOUT
-#include "p3/p3_list.h"
 #include <string.h>
 #include <malloc.h>
+#include <math.h>
 #include <new.h>
+#include "p3/p3_list.h"
 #include "p3/p3_math.h"
 #include "p3/p3_containers.h"
 #include "p3/p3_asm.h"
@@ -24,12 +25,14 @@ struct spatialhash_object_t {
 
 typedef unsigned long (*hash_func_t)(const void *, unsigned int);
 
+static hash_func_t hash_funcs[] = { crc16, crc14, crc12, crc10, crc8 };
+static int hash_bits[] = { 16, 14, 12, 10, 8 };
+
 // One grid: the buckets are runs of one common list, each sorted by key and closed by a NULL entry. Names ours.
 class spatialhash_level_t {  // size 0x3c
 public:
 	float limit;       // 0x0; a box fits if its largest side is at most this many cells
-	vec3_t origin;     // 0x4
-	float scale;       // 0x10; 1 / cell size
+	vec4_t origin;     // 0x4; the fourth value is the scale, 1 / cell size
 	float fit_scale;   // 0x14; the same
 	hash_func_t hash;  // 0x18
 	vptrlist_t list;   // 0x1c
@@ -50,9 +53,9 @@ public:
 	{
 		const float *o = origin.dp();
 		const float *p = v.dp();
-		cell[0] = round_int((o[0] + p[0]) * scale);
-		cell[1] = round_int((o[1] + p[1]) * scale);
-		cell[2] = round_int((o[2] + p[2]) * scale);
+		cell[0] = round_int((o[0] + p[0]) * o[3]);
+		cell[1] = round_int((o[1] + p[1]) * o[3]);
+		cell[2] = round_int((o[2] + p[2]) * o[3]);
 	}
 
 	void insert_cell(unsigned int h, spatialhash_object_t *obj)
@@ -102,6 +105,20 @@ public:
 		} while (vptrlist_t::get_ptr(node));
 	}
 };
+
+spatialhash_level_t::spatialhash_level_t(bmem_manager *mm, float cell_size, float max_cells, int level, int hash_kind)
+{
+	index = level;
+	hash = hash_funcs[hash_kind];
+	origin.set(0.0f, 0.0f, 0.0f, 1.0f / cell_size);
+	fit_scale = 1.0f / cell_size;
+	limit = max_cells;
+	size = 1 << hash_bits[hash_kind];
+	table = (vptrlist_t::node_t **)mem_sys_alloc(size * sizeof(*table));
+	for (unsigned int i = 0; i < size; i++)
+		table[i] = NULL;
+	list.init_mm(mm);
+}
 
 spatialhash_level_t::~spatialhash_level_t()
 {

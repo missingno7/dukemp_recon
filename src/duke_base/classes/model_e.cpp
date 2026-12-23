@@ -21,8 +21,8 @@ static const bool def_anim_looped = true;
 static const int def_max_lights = -1;
 static const float def_vis_radius = -1.0f;
 static vec3_t def_model_scale_value(1.0f, 1.0f, 1.0f);
-static vec4_t def_model_color_value(255.0f, 255.0f, 255.0f, 0.0f);
 static vec3_t def_rotation_value(0.0f, 0.0f, 0.0f);
+static vec3_t def_model_color_value(255.0f, 255.0f, 255.0f);
 
 
 evalue_def_t model_e::evd_model_path = { &object_e::evd_useable, "model_path", 0, "", ET_SKMOD, 0x0, 64, -1, offsetof(model_e, model_path), -1, -1, 0, ME_STRING, 0 };
@@ -61,7 +61,7 @@ model_e::model_e()
 	start_alt_skins = false;
 	anim_looped = true;
 	max_lights = -1;
-	model_color = *(vec3_t *)&def_model_color_value;
+	model_color = def_model_color_value;
 	vis_radius = def_vis_radius;
 	drop_ = false;
 	edit_drawn = false;

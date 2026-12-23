@@ -297,7 +297,7 @@ P3_EXPORT void pml_scissor_pop()
 static unsigned long escape_color(char c);
 
 // Executes the tag at s. Returns what follows it, s when it is no tag, null at the end of the text.
-// Static in the original as far as known; not here, because pml_render does not match yet.
+// Not static: only then the first instructions of pml_render are those of the original.
 const char *parse_tag(const char *s, bool *in_word)
 {
 	arg_t args, sub;
@@ -554,6 +554,311 @@ P3_EXPORT void pml_localized(bool on)
 	localized = on;
 }
 
+static inline bool is_blank(char c)
+{
+	return c == ' ' || c == '\t';
+}
+
+void pml_render(const char *text)
+{
+	char face[64];
+	bool in_word = false;
+	int letters = 0;
+	char prev = 0;
+	char *start = buffer->position;
+	const char *s;
+	pml_item_t *item;
+	float dx, dy, shift, low;
+	float width, height;
+	int pixels_x, pixels_y;
+
+	face[0] = 0;
+	c_item_t *res = 0;
+	saved_x = pos_x;
+	saved_y = pos_y;
+	align.count = 0;
+	s = localized ? lcl_translate(text, 0, 0) : text;
+	for (; *s; s++) {
+		if (*s == '\r' || *s == '\n')
+			continue;
+		while (*s == '<' || *s == '\\') {
+			const char *tag = s;
+			s = parse_tag(s, &in_word);
+			if (!s)
+				return;
+			if (s == tag)
+				break;
+			prev = 0;
+			if (!img_pending)
+				continue;
+			if (!_stricmp(img_name, face)) {
+				item = buffer->insert(0);
+				if (!item) {
+					message("<pml> buffer to small, dropping pml item.");
+					goto done;
+				}
+			} else {
+				item = buffer->insert(sizeof(pml_face_t));
+				if (!item) {
+					message("<pml> buffer to small, dropping pml item.");
+					goto done;
+				}
+				pml_face_t *f = (pml_face_t *)item->text;
+				PML_COPY(f->name, img_name);
+				f->hash = hash_name(img_name);
+				PML_COPY(face, img_name);
+				unsigned short hash = f->hash;
+				res = get_resource(face, hash);
+			}
+			pixels_x = 64;
+			pixels_y = 64;
+			shader_t *shader = (shader_t *)ci_get_mem_fix(res);
+			if (shader) {
+				shader->layer_sizes(&pixels_x, &pixels_y);
+				ci_unfix(res);
+			} else
+				message("<pml> shader '%s/%s' not found !!", img_name, res->name);
+			dx = (float)pixels_x * img_uv.width() * xunit;
+			dy = (float)pixels_y * img_uv.height() * yunit;
+			item->type = 0;
+			item->bounds.l = pos_x;
+			item->bounds.t = pos_y;
+			item->bounds.r = pos_x + dx;
+			item->bounds.b = pos_y - dy;
+			item->color = img_color;
+			item->uv = img_uv;
+			item->flags = 0;
+			if (!img_flags) {
+				pos_x += dx;
+				align.count++;
+				align_line();
+				pos_y -= dy;
+				if (pos_y < lowest)
+					lowest = pos_y;
+				pos_x = -1.0f;
+			} else {
+				item->flags = 0;
+				if (img_flags & IMG_STRETCH_X) {
+					item->bounds.r = 1.0f;
+					pos_y -= dy;
+					if (pos_y < lowest)
+						lowest = pos_y;
+					pos_x = -1.0f;
+					align.count = 0;
+				}
+				if (img_flags & IMG_STRETCH_Y)
+					item->bounds.b = -1.0f;
+				if (img_flags & IMG_REPEAT_X) {
+					item->flags |= ITEM_REPEAT_X;
+					pos_y -= dy;
+					if (pos_y < lowest)
+						lowest = pos_y;
+					pos_x = -1.0f;
+					align.count = 0;
+				}
+				if (img_flags & IMG_REPEAT_Y)
+					item->flags |= ITEM_REPEAT_Y;
+				if (img_flags & (IMG_STRETCH_Y | IMG_REPEAT_Y)) {
+					pos_y = -1.0f;
+					if (pos_y < lowest)
+						lowest = pos_y;
+					if (!(img_flags & (IMG_STRETCH_X | IMG_REPEAT_X))) {
+						pos_x += dx;
+						align.count++;
+						align_line();
+					}
+				}
+			}
+			img_pending = false;
+			if (!*s || pos_y < -1.0f)
+				break;
+		}
+		if (!*s || pos_y < -1.0f)
+			break;
+		if (is_blank(*s))
+			in_word = false;
+		else if (in_word) {
+			if (is_blank(*s))
+				in_word = false;
+		} else if (!is_blank(*s)) {
+			in_word = true;
+			letters = 0;
+		}
+		if (!_stricmp(font.face, face)) {
+			item = buffer->insert(0);
+			if (!item) {
+				message("<pml> buffer to small, dropping pml item.");
+				goto done;
+			}
+		} else {
+			item = buffer->insert(sizeof(pml_face_t));
+			if (!item) {
+				message("<pml> buffer to small, dropping pml item.");
+				goto done;
+			}
+			pml_face_t *f = (pml_face_t *)item->text;
+			PML_COPY(f->name, font.face);
+			f->hash = font.hash;
+			PML_COPY(face, font.face);
+			unsigned short hash = f->hash;
+			res = get_resource(face, hash);
+		}
+		align.count++;
+		letters++;
+		font_data_t *data = (font_data_t *)ci_get_mem_fix(res);
+		if (!data) {
+			message("<pml> cannot load font %s. Character '%c' skipped.", res->name, *s);
+			continue;
+		}
+		data->char_info(*s, &item->uv, &width, &height);
+		dx = font.xscale * xunit * width;
+		dy = font.yscale * yunit * height;
+		item->type = font.type;
+		item->bounds.l = pos_x;
+		item->bounds.t = pos_y;
+		item->bounds.r = pos_x + dx;
+		item->bounds.b = pos_y - dy;
+		item->color = color;
+		item->flags = is_blank(*s) ? ITEM_BLANK : 0;
+		pos_x += dx;
+		low = pos_y - font.yscale * data->height * yunit;
+		if (low < lowest)
+			lowest = low;
+		if (prev) {
+			shift = (float)data->char_kern(prev, *s) * font.xscale * xunit;
+			item->bounds.l += shift;
+			item->bounds.r += shift;
+			pos_x += shift;
+		}
+		prev = *s;
+		if (s[1] && font.spacing > 0.0f) {
+			if (font.blanks) {
+				item = buffer->insert(0);
+				if (!item) {
+					ci_unfix(res);
+					message("<pml> buffer to small, dropping pml item.");
+					goto done;
+				}
+				align.count++;
+				letters++;
+				data->char_info(' ', &item->uv, &width, &height);
+				dx = font.xscale * xunit * width;
+				dy = font.yscale * yunit * height;
+				item->type = font.type;
+				item->bounds.l = pos_x;
+				item->bounds.t = pos_y;
+				item->bounds.r = pos_x + dx;
+				item->bounds.b = pos_y - dy;
+				item->uv.r = font.spacing / dx * item->uv.width() + item->uv.l;
+				item->color = color;
+				item->flags = ITEM_BLANK;
+			}
+			pos_x += font.spacing;
+			low = pos_y - font.yscale * data->height * yunit;
+			if (low < lowest)
+				lowest = low;
+		}
+		if (pos_x > 1.0f) {
+			int count = in_word && letters ? letters : 1;
+			float line = (data->height + 1.0f) * font.yscale * yunit;
+			for (int i = count; i; i--)
+				item = buffer->unget();
+			float right = pos_x;
+			pos_x = item->bounds.l;
+			if (pos_x <= -0.999f) {
+				for (; count; count--)
+					buffer->get();
+				pos_x = buffer->unget()->bounds.l;
+				count = 1;
+				letters = 1;
+			}
+			align.count -= count;
+			align_line();
+			align.count = count;
+			shift = pos_x + 1.0f;
+			for (; count; count--) {
+				item = buffer->get();
+				if (item->flags & ITEM_BLANK) {
+					shift += item->bounds.width();
+					item->flags |= ITEM_HIDDEN;
+				} else {
+					item->bounds.offset(-shift, -line);
+					float bottom = item->bounds.b;
+					lowest = PML_MIN(lowest, bottom);
+				}
+			}
+			pos_x = right - shift;
+			pos_y -= line;
+			if (pos_y < lowest)
+				lowest = pos_y;
+		}
+		ci_unfix(res);
+	}
+done:
+	align_line();
+	align_block();
+	buffer->set_position(2, start);
+	face[0] = 0;
+	res = 0;
+	while ((item = buffer->get()) != 0) {
+		if (item->length) {
+			pml_face_t *f = (pml_face_t *)item->text;
+			PML_COPY(face, f->name);
+			unsigned short hash = f->hash;
+			res = get_resource(face, hash);
+		}
+		float w = bounds.r - bounds.l;
+		float h = bounds.t - bounds.b;
+		item->bounds.l = (item->bounds.l + 1.0f) * w * 0.5f + bounds.l;
+		item->bounds.r = (item->bounds.r + 1.0f) * w * 0.5f + bounds.l;
+		item->bounds.t = (item->bounds.t + 1.0f) * h * 0.5f + bounds.b;
+		item->bounds.b = (item->bounds.b + 1.0f) * h * 0.5f + bounds.b;
+		if (!res->size)
+			item->flags |= ITEM_HIDDEN;
+		else {
+			switch (*(int *)res->user_p) {
+			case USER_SHADER:
+				if ((item->flags & ITEM_REPEAT_X) && (item->uv.l != 0.0f || item->uv.r != 1.0))
+					break;
+				if ((item->flags & ITEM_REPEAT_Y) && (item->uv.t != 0.0f || item->uv.b != 1.0))
+					break;
+				float part;
+				if (item->bounds.r > bounds.r) {
+					part = (item->bounds.r - bounds.r) / item->bounds.width();
+					item->bounds.r = bounds.r;
+					item->uv.r -= item->uv.width() * part;
+				}
+				if (item->bounds.b < bounds.b) {
+					part = (bounds.b - item->bounds.b) / item->bounds.height();
+					item->bounds.b = bounds.b;
+					item->uv.b -= item->uv.height() * part;
+				}
+				if ((item->flags & ITEM_REPEAT_X) && item->bounds.r < bounds.r) {
+					part = bounds.r - item->bounds.l;
+					item->uv.r = part / item->bounds.width();
+					item->bounds.r = bounds.r;
+					item->flags &= ~ITEM_REPEAT_X;
+				}
+				if ((item->flags & ITEM_REPEAT_Y) && item->bounds.b > bounds.b) {
+					part = item->bounds.t - bounds.b;
+					item->uv.b = part / item->bounds.height();
+					item->bounds.b = bounds.b;
+					item->flags &= ~ITEM_REPEAT_Y;
+				}
+				break;
+			case USER_FONT:
+				if (bounds.r + 0.001f < item->bounds.r)
+					item->flags |= ITEM_HIDDEN;
+				if (bounds.b - 0.001f > item->bounds.b)
+					item->flags |= ITEM_HIDDEN;
+				break;
+			}
+		}
+		item->clip_b = bounds.b;
+		item->clip_r = bounds.r;
+	}
+}
+
 static inline r_pool_t *get_pool()
 {
 	if (!pool)
@@ -605,26 +910,6 @@ static inline void draw_image(c_item_t *item, const rect_t &r, const rect_t &uv,
 		g.index_count = 0;
 		rend_cache_data(&g, get_pool());
 	}
-}
-
-// Bodies inferred; the same as in game/ui_draw.h
-inline float rect_t::width(void) const
-{
-	return (float)fabs(l - r);
-}
-
-inline float rect_t::height(void) const
-{
-	return (float)fabs(b - t);
-}
-
-inline rect_t &rect_t::offset(float x, float y)
-{
-	l += x;
-	r += x;
-	t += y;
-	b += y;
-	return *this;
 }
 
 static inline bool outside(const rect_t &r)
@@ -799,14 +1084,6 @@ P3_EXPORT void pml_buffer_flush(pml_buffer_t *b, float x, float y)
 {
 	draw(b, x, y);
 	pml_reset();
-}
-
-inline void rect_t::unite(rect_t *other)  // body inferred; the same as in game/ui_draw.h
-{
-	l = PML_MIN(l, other->l);
-	b = PML_MIN(b, other->b);
-	r = PML_MAX(r, other->r);
-	t = PML_MAX(t, other->t);
 }
 
 P3_EXPORT void pml_get_bounds(const char *text, rect_t *r)

@@ -32,8 +32,8 @@ public:
 	float frame_time;    // 0x44
 };
 
-static bmem_manager addr_mm;
 static vdatalist_t addrs;
+static bmem_manager addr_mm;
 static char addr_text[32];
 
 int net_file_t::set_addr(net_addr_t *a, const char *host, unsigned short port)
