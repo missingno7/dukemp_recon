@@ -94,6 +94,17 @@ def a10(): return res(client(lambda t: t, ()), '?create@client_proc_t')
 @attack('EH: extra try/catch', 'client_proc_t::create wrapped in try { } catch (...)')
 def a11(): return res(client(lambda t: t.replace('\tcview_t *view = new cview_t;\n\tif (!parent)', '\tcview_t *view = 0;\n\ttry { view = new cview_t; } catch (...) { }\n\tif (!parent)')), '?create@client_proc_t')
 
+@attack('EH: clean-up calls another function', 'cview_t gets its own operator delete: the body of client_proc_t::create stays the same, only its unwind funclet calls something else')
+def a11b():
+    own = (FZ / 'plugins/cview.h').read_text().replace('\tcview_t();\n', '\tcview_t();\n\tstatic void operator delete(void *p);\n')
+    f = get(client(lambda t: t.replace('#include "plugins/cview.h"', own)), '?create@client_proc_t'); return [st(f) if not verify.cleanup(f) else ('STRICT', f.name, 'clean-up code counted')]
+
+@attack('EH: clean-up code counted (positive control)', 'client_proc_t::create is STRICT: exactly the census extents inside its compared exception code count with it')
+def a11c():
+    f = get(client(lambda t: t), '?create@client_proc_t'); c = verify.cleanup(f); whole = sum(c.values()) == sum(f.extra.values()) > 0
+    base, n = next(iter(f.extra.items())); f.extra[base] = n - 1; less = verify.cleanup(f); f.state = 'MISMATCH'
+    return [('STRICT (control)' if whole and len(less) == len(c) - 1 and not verify.cleanup(f) else 'STRICT', f.name, f'{c} {less}')]
+
 EV = (FZ / 'area_damage_e.cpp').read_text()
 def ev(t): return [st(f) for f in settle('duke_base', (t, DLL, 'ev')) if '_$E' in f.name]
 @attack('table without its terminator', 'enum_damage_target loses the final 0: owned data is compared only over the candidate length')

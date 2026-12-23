@@ -208,7 +208,7 @@ void spatialhash_level_t::update(const vec3_t *min, const vec3_t *max, const vec
 	}
 }
 
-// Does not match yet (0x25270, 38 bytes).
+// Does not match yet (0x25270, 29 bytes).
 void spatialhash_level_t::query(const vec3_t *min, const vec3_t *max, vptrlist_t *result, bool check_level)
 {
 	int cell0[3], cell1[3];
@@ -229,15 +229,14 @@ void spatialhash_level_t::query(const vec3_t *min, const vec3_t *max, vptrlist_t
 					do {
 						if (!check_level || ((spatialhash_object_t *)vptrlist_t::get_ptr(node))->level == index) {
 							spatialhash_object_t *obj = (spatialhash_object_t *)vptrlist_t::get_ptr(node);
-							void *here = vptrlist_t::get_ptr(pos);
-							if (obj->key < here) {
+							if (obj->key < vptrlist_t::get_ptr(pos)) {
 								vec3_t obj_min, obj_max;
 								obj_min = obj->min;
 								obj_max = obj->max;
 								if (!(obj_min[0] > (*max)[0] || obj_min[2] > (*max)[2] || obj_max[0] < (*min)[0]
 										|| obj_max[2] < (*min)[2] || obj_min[1] > (*max)[1] || obj_max[1] < (*min)[1]))
 									result->insert(pos, obj->key);
-							} else if (obj->key > here) {
+							} else if (obj->key > vptrlist_t::get_ptr(pos)) {
 								pos = result->get_next(pos);
 								continue;
 							}

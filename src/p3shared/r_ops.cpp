@@ -18,7 +18,7 @@
 
 #define PI2 6.283185307f
 
-bool uvmod_matrix(ireg_t *);    // 0x22a70, not matched yet
+static bool uvmod_matrix(ireg_t *);  // 0x22a70, below
 static bool uv_environment(ireg_t *);  // 0x22ad0, below
 bool color_center(ireg_t *);    // 0x21f20, not matched yet
 
@@ -470,6 +470,25 @@ static bool uvmod_turb(ireg_t *r)
 		src += 2;
 		dst += 2;
 	}
+	return true;
+}
+
+static bool uvmod_matrix(ireg_t *r)
+{
+	r_stream_t *s = r->c_stream[r->layer];
+	float *src, *dst;
+	unsigned int i;
+	dst = (float *)s->dst;
+	src = (float *)s->src;
+	i = s->count;
+	matrix_t &m = s->matrix.m;
+	while (i--) {
+		dst[0] = src[0] * m(0, 0) + src[1] * m(1, 0) + m(3, 0);
+		dst[1] = src[0] * m(0, 1) + src[1] * m(1, 1) + m(3, 1);
+		dst += 2;
+		src += 2;
+	}
+	s->matrix.identity = true;
 	return true;
 }
 

@@ -4,7 +4,7 @@
   python -I tools/verify.py --accept   additionally record new STRICT functions (integrator only)
   python -I tools/verify.py --report   coverage table
 """
-import json, os, re, subprocess, sys
+import bisect, json, os, re, subprocess, sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -77,6 +77,14 @@ def overlaps(best):
     return out
 
 
+def cleanup(f):
+    """{address: size} of the census extents that hold the exception code (unwind funclets, handler) of a function. match.check has compared these bytes and their targets as part of
+    the function, at the place the original's own tables give. Only a STRICT function has any; an extent counts only if it lies completely inside what was compared."""
+    if f.state != 'STRICT' or not f.extra: return {}
+    e = extents(f.module, True); at = sorted(e)
+    return {r: e[r] for base, n in f.extra.items() for r in at[bisect.bisect_left(at, base):bisect.bisect_left(at, base + n)] if r + e[r] <= base + n}
+
+
 def judge(units, asm, fns, a):
     """(passed, {address: function} of the strict ones). tools/lane.py uses the same judgement."""
     ok = True; best = rows(fns)
@@ -86,6 +94,8 @@ def judge(units, asm, fns, a):
     names = defaultdict(dict)
     for f in fns:
         if f.state == 'STRICT': names[f'{f.module}:{f.rva:#x}'][plain(f.name)] = len(f.data)
+    for k, f in have.items():
+        if both := [hex(r) for r in cleanup(f) if f'{f.module}:{r:#x}' in have]: print('COUNTED TWICE', k, both); ok = False
     acc, wrong = renamed(acc, names); lost = lost_from(acc, names)
     for x in wrong: print('RENAME', *x); ok = False
     if len({(u['module'], u['src']) for u in units}) != len(units): print('UNIT LISTED TWICE'); ok = False
@@ -108,7 +118,7 @@ def judge(units, asm, fns, a):
     for f in best.values():
         if f.edited: print('  EDITED BY GOG (compared with unedited 1.0.1)', f.module, hex(f.rva), f.name, f.state)
     if '--accept' in a and ok and not lost:
-        acc.update({k: {'name': f.name, 'size': len(f.data), 'unit': f.unit, **({'self': 1} if f.self else {}), **({'folded': 1} if f.folded else {}), **({'asm': f.asm} if getattr(f, 'asm', '') else {})} for k, f in have.items()})
+        acc.update({k: {'name': f.name, 'size': len(f.data), 'unit': f.unit, **({'self': 1} if f.self else {}), **({'folded': 1} if f.folded else {}), **({'asm': f.asm} if getattr(f, 'asm', '') else {}), **({'cleanup': {hex(r): n for r, n in sorted(cleanup(f).items())}} if f.extra else {})} for k, f in have.items()})
         ACC.write_text('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(acc[k])}' for k in sorted(acc)) + '\n}\n'); print('accepted', len(acc))
     return ok and not lost, have
 

@@ -800,6 +800,9 @@ So when only such an order differs, change the variables of the function, not th
 | `float time = (float)server->loc_time; spawn_time = time;` against the direct assignment | loads `ecx` for the next member call one instruction later (PROVEN) | duke_base 0x41210 |
 | a count read again from memory after a pointer was stored | the pointer is a local at function scope whose address is taken; declared in the block VC6 keeps the count in a register (STRONG) | duke_base 0x3fe00 |
 | a packed color computed twice from the same `c` | `int color = c; x = PACK_COLOR(c, c, c, 255); color = PACK_COLOR(color, color, color, 255);`, otherwise VC6 joins the two (STRONG) | duke_base 0x3f7d0 |
+| `if (a) { if (!b) x = y; else if (b->p < c) x = y; }` against `if (a && (!b \|\| b->p < c)) x = y;` | same tests and one store, but the load of `a` stays behind the FPU block of the statement before | PROVEN, p3shared 0x17d10 |
+| an extra local for a value used once (`float other_yred = e ? .. : 0`) and an own vector instead of reusing `size` | operand order of a dot product 40 lines later (`fld plane; fmul dir`) | PROVEN, 0x18a30 |
+| pointers declared first and assigned `dst`, `src`, `i`; reference to the matrix after them; `dst += 2;` before `src += 2;` | operand order of all four products in the loop and order of the first loads | PROVEN, 0x22a70; the operand order written in the products has no effect |
 
 ## Lane RW5 (duke_base drafts rewritten; each PROVEN by a strict function unless marked)
 

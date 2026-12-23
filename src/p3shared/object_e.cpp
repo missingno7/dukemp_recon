@@ -91,6 +91,17 @@ void object_e::set_delta(const vec3_t &delta)
 	accel_table.set(&accel);
 }
 
+void object_e::set_delta_external(const vec3_t &delta, object_e *source)
+{
+	mass.external_delta += delta;
+	if (source) {
+		if (!mass.external_object)
+			mass.external_object = source;
+		else if (mass.external_object->mass.priority < source->mass.priority)
+			mass.external_object = source;
+	}
+}
+
 void object_e::set_transforms_dirty()
 {
 	t_dirty = 1;
@@ -358,6 +369,37 @@ bool object_e::clip_point(object_e *e, cdata_t *cdata, const vec3_t &point, cons
 	total[1] -= (float)fabs(mass.dimensions_yred);
 	total += size;
 	return cdata_clip_point(cdata, p, total);
+}
+
+int object_e::refl_planes(object_e *e, cdata_t *cdata, const vec3_t &from, const vec3_t &dir, const vec3_t &dim, vec4_t *planes, int max)
+{
+	vec3_t size;
+	size = dim;
+	float other_yred = e ? e->mass.dimensions_yred : 0.0f;
+	float yred = mass.dimensions_yred - other_yred;
+	if (e)
+		size[1] -= (float)fabs(e->mass.dimensions_yred);
+	vec3_t total;
+	total = mass.dimensions;
+	total[1] = total[1] - (float)fabs(mass.dimensions_yred);
+	total += size;
+	vec3_t offset(0.0f, yred, 0.0f);
+	matrix_t matrix, inverse;
+	create_translation_matrix(&matrix, &inverse, offset);
+	int num = cdata->count;
+	int count = 0;
+	vec4_t *p = cdata->planes;
+	while (num--) {
+		if (point_right(from, *p, total, 1.0f)) {
+			if (vec3_dot(*p, dir) <= 0.0f) {
+				if (count >= max)
+					return -1;
+				planes[count++] = *p;
+			}
+		}
+		p++;
+	}
+	return count;
 }
 
 void object_e::draw_portals(const vec3_t &pos, bool mirrored)

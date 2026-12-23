@@ -17,16 +17,16 @@ still in progress.
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
 | Game code (duke_base.dll) | `██████████████████████████░░░░` 89.9% | 6,393 / 8,697 | 1,027,640 / 1,141,844 |
-| Shared engine library (p3shared.dll) | `███████████████████████████░░░` 91.3% | 1,405 / 1,605 | 177,483 / 194,346 |
+| Shared engine library (p3shared.dll) | `███████████████████████████░░░` 91.6% | 1,408 / 1,605 | 178,025 / 194,346 |
 | Engine and main program (prism3d.exe) | `██████████████████████████░░░░` 87.2% | 1,106 / 1,279 | 127,155 / 145,774 |
 | OpenGL renderer (gl.dll) | `█████████████████████████░░░░░` 85.8% | 63 / 67 | 20,418 / 23,785 |
 | Direct3D 8 renderer (dx8.dll) | `████████████████████████████░░` 94.1% | 103 / 135 | 21,548 / 22,888 |
 | Model code (pmd.dll, psm.dll, skmod.dll) | `████████████████████████████░░` 96.1% | 310 / 314 | 61,570 / 64,006 |
 | Image, sound and other loaders (loaders.dll) | `█████████████████████████████░` 97.7% | 73 / 74 | 23,579 / 24,131 |
 | Sound, input and client (ds8.dll, input.dll, client.dll) | `█████████████████████████████░` 97.3% | 151 / 166 | 26,675 / 27,412 |
-| **Total** | `███████████████████████████░░░` 90.3% | 9,604 / 12,337 | 1,486,068 / 1,644,186 |
+| **Total** | `███████████████████████████░░░` 90.4% | 9,607 / 12,337 | 1,486,610 / 1,644,186 |
 
-Of this, 105 functions (38,807 bytes) come from source that our tools generate: the functions that connect the modules. The game classes were first drafted by a tool and are now written and maintained by hand. 1,090 matched functions still have a placeholder name such as `sub_e1930` or `vf_94`, and many members one such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.
+Of this, 105 functions (38,807 bytes) come from source that our tools generate: the functions that connect the modules. The game classes were first drafted by a tool and are now written and maintained by hand. 1,090 matched functions still have a placeholder name such as `sub_e1930` or `vf_94`, and many members one such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers. 0 of the matched ones are clean-up code for exceptions; the checker compares it together with the function it belongs to.
 
 3,223 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
 
