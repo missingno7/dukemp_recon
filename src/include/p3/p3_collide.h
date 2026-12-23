@@ -10,9 +10,10 @@ static __inline float kdop_min(float a, float b) { return a < b ? a : b; }  // n
 static __inline float kdop_max(float a, float b) { return a > b ? a : b; }
 
 // Statements on a volume. They were macros: with a member as first argument, the pointer is read again for every line.
+// KDOP_RESET counts with the `int i' of the function that uses it.
 #define KDOP_RESET(k) \
 	do { \
-		for (int i = 0; i < 5; i++) { \
+		for (i = 0; i < 5; i++) { \
 			(k).min[i] = KDOP_MAX; \
 			(k).max[i] = -KDOP_MAX; \
 		} \

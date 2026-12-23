@@ -6,33 +6,33 @@
 typedef bool uchar_or_bool;  // CodeView of VC6 does not separate bool from unsigned char
 #endif
 
-P3_IF_UNPROVEN(snd_new);  // 3 argument words (call sites)
+P3_IF(snd_element_t *, snd_new, (const char *, int, entity_proc_t *));
 P3_IF_UNPROVEN(snd_new_i);  // at least 3 argument words (callee)
 P3_IF_UNPROVEN(snd_precache);  // at least 2 argument words (callee)
-P3_IF_UNPROVEN(snd_delete);  // 1 argument words (call sites)
-P3_IF_UNPROVEN(snd_play);  // 1 argument words (call sites)
-P3_IF_UNPROVEN(snd_pause);  // 1 argument words (call sites)
-P3_IF_UNPROVEN(snd_paused);  // 1 argument words (call sites)
-P3_IF_UNPROVEN(snd_resume);  // 1 argument words (call sites)
-P3_IF_UNPROVEN(snd_stop);  // 1 argument words (call sites)
-P3_IF_UNPROVEN(snd_volume);  // 2 argument words (call sites)
+P3_IF(void, snd_delete, (snd_element_t *));
+P3_IF(void, snd_play, (snd_element_t *));
+P3_IF(void, snd_pause, (snd_element_t *));
+P3_IF(bool, snd_paused, (snd_element_t *));
+P3_IF(void, snd_resume, (snd_element_t *));
+P3_IF(void, snd_stop, (snd_element_t *));
+P3_IF(void, snd_volume, (snd_element_t *, float));
 P3_IF_UNPROVEN(snd_priofactor);  // nothing known  // dead: requested by the glue, exported by no module
-P3_IF_UNPROVEN(snd_position);  // 2 argument words (call sites)
-P3_IF_UNPROVEN(snd_distances);  // 3 argument words (call sites)
+P3_IF(void, snd_position, (snd_element_t *, const vec3_t &));
+P3_IF(void, snd_distances, (snd_element_t *, float, float));
 P3_IF_UNPROVEN(snd_velocity);  // at least 2 argument words (callee)
 P3_IF_UNPROVEN(snd_direction);  // at least 2 argument words (callee)
-P3_IF_UNPROVEN(snd_playing);  // 1 argument words (call sites)
+P3_IF(bool, snd_playing, (snd_element_t *));
 P3_IF_UNPROVEN(snd_eplaying);  // 1 argument words (call sites)
 P3_IF_UNPROVEN(snd_dplaying);  // at least 1 argument words (callee)
-P3_IF_UNPROVEN(snd_rate);  // 2 argument words (call sites)
-P3_IF_UNPROVEN(snd_distance_factor);  // at least 1 argument words (callee)
+P3_IF(void, snd_rate, (snd_element_t *, float));
+P3_IF(void, snd_distance_factor, (float));
 P3_IF_UNPROVEN(snd_occlusion);  // at least 2 argument words (callee)
 P3_IF(void, snd_obstruction, (void *, float));  // misspelled export ?snd_obstrucion@@YAXPAXM@Z  // dead: requested by the glue, exported by no module
 P3_IF_UNPROVEN(snd_room_type);  // at least 2 argument words (callee)
 P3_IF_UNPROVEN(snd_get_msnd_mgr);  // 0 argument words (call sites and callee)
 P3_IF_UNPROVEN(snd_listener);  // at least 3 argument words (callee)
 P3_IF_UNPROVEN(snd_absorption);  // at least 1 argument words (callee)
-P3_IF_UNPROVEN(snd_def_mm_distances);  // at least 2 argument words (callee)
+P3_IF(void, snd_def_mm_distances, (float, float));
 P3_IF_UNPROVEN(snd_cd_play);  // nothing known  // dead: requested by the glue, exported by no module
 P3_IF_UNPROVEN(snd_cd_stop);  // nothing known  // dead: requested by the glue, exported by no module
 P3_IF_UNPROVEN(snd_cd_volume);  // nothing known  // dead: requested by the glue, exported by no module
@@ -42,9 +42,9 @@ P3_IF_UNPROVEN(snd_device_count);  // at least 0 argument words (callee)
 P3_IF_UNPROVEN(snd_device_get);  // at least 1 argument words (callee)
 P3_IF_UNPROVEN(snd_eval_devicestring);  // at least 1 argument words (callee)
 P3_IF_UNPROVEN(snd_restart);  // at least 0 argument words (callee)
-P3_IF_UNPROVEN(snd_apply);  // at least 0 argument words (callee)
-P3_IF_UNPROVEN(snd_set_current_tag);  // at least 1 argument words (callee)
-P3_IF_UNPROVEN(snd_enable_tag);  // at least 2 argument words (callee)
+P3_IF(void, snd_apply, ());
+P3_IF(void, snd_set_current_tag, (entity_proc_t *));
+P3_IF(void, snd_enable_tag, (entity_proc_t *, int));
 P3_IF_UNPROVEN(snd_disable_tag);  // at least 1 argument words (callee)
 P3_IF_UNPROVEN(snd_set_tag);  // at least 2 argument words (callee)
 P3_IF_UNPROVEN(snd_get_tag);  // at least 1 argument words (callee)

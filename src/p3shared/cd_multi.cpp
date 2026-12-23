@@ -248,6 +248,7 @@ kdop_node_t *cd_multi_t::make_tree(vdatalist_t *items, const cd_split_t *s, char
 		if (!node->right) {
 			kdop_leaf_t *leaf = (kdop_leaf_t *)*memory;
 			*memory += 0x38;
+			int i;
 			KDOP_RESET(*leaf);
 			leaf->left = NULL;
 			leaf->right = NULL;

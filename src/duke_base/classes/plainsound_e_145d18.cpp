@@ -8,6 +8,11 @@ plainsound_e_145d18::plainsound_e_145d18()
 {
 }
 
+const char *plainsound_e_145d18::get_classname()
+{
+	return "plainsound";
+}
+
 bool plainsound_e_145d18::edit_val_changed(const char *name, int, const char *value, const char *)
 {
 	if (!stricmp(name, "min_dist")) {

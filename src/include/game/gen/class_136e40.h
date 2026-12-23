@@ -8,7 +8,7 @@ public:
 	int field_a64;	// 0xa64
 	class_136e40();
 	virtual ~class_136e40();
-	virtual void vf_107(double a1, unsigned char a2);	// slot 107
+	virtual void vf_107(double a1, unsigned char a2) {}	// slot 107
 	virtual void vf_108(unsigned char a1, unsigned int a2);	// slot 108
 	virtual void vf_109(double a1, unsigned char a2);	// slot 109
 	virtual void vf_110();	// slot 110

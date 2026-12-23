@@ -24,6 +24,16 @@ skylink_e::skylink_e()
 	have_pre_draw = 1;
 }
 
+evalue_def_t *skylink_e::get_evalue_root()
+{
+	return &evd_start_active;
+}
+
+const char *skylink_e::get_classname()
+{
+	return "skylink";
+}
+
 void skylink_e::destroy()
 {
 	if (world_server) {

@@ -1,3 +1,5 @@
+
+
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include <math.h>
 #include "p3/if_rend.h"
@@ -13,11 +15,6 @@
 #include "game/gen/class_138490.h"
 #include "game/gen/game_module_t.h"
 #include "plugins/p3_inl.h"
-
-int class_137378::vf_137(int a1, int a2)
-{
-	return a2;
-}
 
 class_137378::class_137378()
 {
@@ -386,11 +383,6 @@ void class_137378::vf_96()
 {
 	field_b1c = field_b1d;
 	actor_mover_e::vf_96();
-}
-
-int class_137378::vf_138(int a1)
-{
-	return 0;
 }
 
 void class_137378::sub_8e900(const vec3_t &pos, const vec3_t &dir, colldesc_t *desc)

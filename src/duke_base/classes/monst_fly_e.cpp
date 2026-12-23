@@ -1,3 +1,5 @@
+
+
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
@@ -19,10 +21,6 @@ monst_anim_set_t monst_fly_e::anims;
 static int def_morph_target_level = 1;
 
 evalue_def_t monst_fly_e::evd_morph_target_level = { class_12b838::last_evalue_def(), "morph_target_level", 0, &def_morph_target_level, ET_INT, 0x0, sizeof(int), -1, offsetof(monst_fly_e, morph_target_level), -1, -1, 0, ME_INT, 0 };
-
-void monst_fly_e::vf_197(const vec3_t &a1)
-{
-}
 
 void monst_fly_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
 {

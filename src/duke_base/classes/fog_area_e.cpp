@@ -35,39 +35,19 @@ void fog_area_e::draw(const vec3_t &a1)
 {
 }
 
+evalue_def_t *fog_area_e::get_evalue_root()
+{
+	return &evd_max_fog;
+}
+
+const char *fog_area_e::get_classname()
+{
+	return "fog_area";
+}
+
 void fog_area_e::init()
 {
 	object_e::init();
-}
-
-float fog_area_e::inside_dist(const vec3_t &a1, const vec3_t &a2)
-{
-	if (field_a94) {
-		return area_dist(field_a94, a1, a2);
-	} else {
-		return 0.0f;
-	}
-}
-
-unsigned long fog_area_e::inside_color(float a1)
-{
-	return field_a8c;
-}
-
-float fog_area_e::inside_intensity(float a1)
-{
-	if (0.0f > (a1 * field_ac8)) {
-		return 0.0f;
-	} else {
-		return (a1 * field_ac8);
-	}
-}
-
-void fog_area_e::transform(matrix_t *a1)
-{
-	if (field_a94) {
-		area_transform(field_a94, a1);
-	}
 }
 
 // name ours
@@ -96,6 +76,29 @@ void fog_area_e::handler()
 	field_a90 = pack_color(color[0], color[1], color[2]);
 }
 
+float fog_area_e::inside_dist(const vec3_t &a1, const vec3_t &a2)
+{
+	if (field_a94) {
+		return area_dist(field_a94, a1, a2);
+	} else {
+		return 0.0f;
+	}
+}
+
+unsigned long fog_area_e::inside_color(float a1)
+{
+	return field_a8c;
+}
+
+float fog_area_e::inside_intensity(float a1)
+{
+	if (0.0f > (a1 * field_ac8)) {
+		return 0.0f;
+	} else {
+		return (a1 * field_ac8);
+	}
+}
+
 float fog_area_e::vf_110(const vec3_t &pos, const vec4_t &plane)
 {
 	float d = vec3_dot(pos, field_a98) - field_a98[3];
@@ -107,4 +110,11 @@ float fog_area_e::vf_110(const vec3_t &pos, const vec4_t &plane)
 float fog_area_e::vf_111(const vec3_t &pos, const vec4_t &plane)
 {
 	return (vec3_dot(pos, plane) - plane[3]) * 0.002f + 0.3f;
+}
+
+void fog_area_e::transform(matrix_t *a1)
+{
+	if (field_a94) {
+		area_transform(field_a94, a1);
+	}
 }

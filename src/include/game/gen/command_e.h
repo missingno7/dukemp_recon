@@ -11,10 +11,10 @@ public:
 	pin_t execute;	// 0xa18
 	command_e();
 	virtual ~command_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_command; }
 	virtual const char *get_classname() { return classname_command; }
 	virtual const char *get_default_name() { return classname_command; }
 	virtual void c_handler();
+	virtual evalue_def_t *get_evalue_root() { return &evd_command; }
 	static evalue_def_t evd_command;
 	static evalue_def_t *last_evalue_def() { return &evd_command; }
 };

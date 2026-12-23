@@ -29,7 +29,6 @@ public:
 	bool field_1108;	// 0x1108
 	breakable_obstacle_e();
 	virtual ~breakable_obstacle_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_respawn_time; }
 	virtual const char *get_classname() { return classname_breakable_obstacle; }
 	virtual const char *get_default_name() { return classname_breakable_obstacle; }
 	virtual void handler();
@@ -42,6 +41,7 @@ public:
 	virtual void touch(colldesc_t *);
 	virtual void damage(object_e *, float);
 	virtual void vf_111();
+	virtual evalue_def_t *get_evalue_root() { return &evd_respawn_time; }
 	static evalue_def_t evd_manager_name, evd_break_on_touch, evd_damage, evd_sound, evd_speed, evd_respawn_time;
 	static evalue_def_t *last_evalue_def() { return &evd_respawn_time; }
 };

@@ -104,6 +104,16 @@ void waves_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *light
 	}
 }
 
+evalue_def_t *waves_light_e::get_evalue_root()
+{
+	return &evd_max;
+}
+
+const char *waves_light_e::get_classname()
+{
+	return "waves_light";
+}
+
 void waves_light_e::handler()
 {
 	float delta = server->loc_tdelta;

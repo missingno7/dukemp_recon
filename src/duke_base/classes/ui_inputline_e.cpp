@@ -11,6 +11,7 @@
 
 // string copy and append written out as loops; names ours
 inline void str_copy(char *d, const char *s) { while ((*d++ = *s++) != 0) { } }
+
 inline void str_append(char *d, const char *s) { str_copy(d + strlen(d), s); }
 
 static const int def_limit = 255;
@@ -38,6 +39,16 @@ ui_inputline_e::ui_inputline_e()
 	limit = 255;
 	insert_mode = true;
 	keep_input = true;
+}
+
+evalue_def_t *ui_inputline_e::get_evalue_root()
+{
+	return &evd_keep_input;
+}
+
+const char *ui_inputline_e::get_classname()
+{
+	return "ui_inputline";
 }
 
 void ui_inputline_e::init()

@@ -265,17 +265,6 @@ void precache_damage_effect(entity_proc_t *server, int type);	// 0xcc390
 const int MONST_ANIM_COUNT = 66;
 extern const char *monst_anim_names[];
 
-class monst_anim_set_t : public anim_set_t {	// size 0x20
-public:
-	virtual int find_id(const char *name)
-	{
-		int i = 0;
-		while (i < MONST_ANIM_COUNT) {
-			if (_stricmp(name, monst_anim_names[i++]) == 0)
-				return i - 1;
-		}
-		return -1;
-	}
-};
+class monst_anim_set_t;	// class_12b838.h
 
 #endif

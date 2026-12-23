@@ -37,6 +37,16 @@ pendulum_e::~pendulum_e()
 {
 }
 
+evalue_def_t *pendulum_e::get_evalue_root()
+{
+	return &evd_collision;
+}
+
+const char *pendulum_e::get_classname()
+{
+	return "pendulum";
+}
+
 void pendulum_e::init()
 {
 	object_e::init();

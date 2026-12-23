@@ -22,11 +22,6 @@ key_e::key_e()
 	gravity_disabled = true;
 }
 
-unsigned long key_e::get_edit_color()
-{
-	return 0xffaa6666;
-}
-
 key_e::~key_e()
 {
 }

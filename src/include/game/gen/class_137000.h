@@ -48,15 +48,19 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void possessed();
 	virtual void dropped();
-	virtual void net_send_user_state(void *);
-	virtual void net_receive_user_state(void *);
+	virtual void net_send_user_state(void *a1) { store_user_state(a1); }
+	virtual void net_receive_user_state(void *a1) { restore_user_state(a1); }
 	virtual void net_recv_update(bool);
 	virtual bool clip_vector(object_e *, cdata_t *, const vec3_t &, const vec3_t &, const vec3_t &, vec3_t *, vec4_t *, void **);
 	virtual bool clip_point(object_e *, cdata_t *, const vec3_t &, const vec3_t &);
 	virtual int refl_planes(object_e *, cdata_t *, const vec3_t &, const vec3_t &, const vec3_t &, vec4_t *, int);
 	virtual void update_local_transforms();
 	virtual void block(object_e *, object_e *);
-	virtual vec3_t vf_94(float *radius);	// slot 94
+	virtual vec3_t vf_94(float *radius)
+	{
+		*radius = mass.bsphere.radius;
+		return get_world_pos();
+	}	// slot 94
 	virtual void vf_95();	// slot 95
 	virtual void vf_96();	// slot 96
 	virtual void vf_97(entity_proc_t *a1);	// slot 97: moves it to another server
@@ -64,11 +68,11 @@ public:
 	virtual void vf_99(camera_shot_t *a1);	// slot 99
 	virtual vec3_t vf_100();	// slot 100
 	virtual void vf_101(int type, float damage, const damage_source_t *source);	// slot 101
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);	// slot 102; a3 is a const vec3_t &
-	virtual const char *vf_103(float *a1);	// slot 103
-	virtual void vf_104(entity_t *a1);	// slot 104
+	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5) {}	// slot 102; a3 is a const vec3_t &
+	virtual const char *vf_103(float *a1) { return 0; }	// slot 103
+	virtual void vf_104(entity_t *a1) {}	// slot 104
 	virtual void vf_105(vec3_t *a1, vec3_t a2);	// slot 105
-	virtual void vf_106(unsigned char a1);	// slot 106
+	virtual void vf_106(unsigned char a1) {}	// slot 106
 	void sub_8ba80(class_12d858 *projectile);
 	void sub_8bab0(class_12d858 *projectile);
 	bool sub_8bae0(class_12d858 *projectile);	// known already

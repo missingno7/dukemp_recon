@@ -2106,3 +2106,8 @@ void boss_porkchopper_e::drop_ammo(vec3_t position, float duration, bool from_do
 		}
 	}
 }
+
+const char *boss_porkchopper_e::vf_103(float *)
+{
+	return "scripts/particles/damage_sparks.sc";
+}

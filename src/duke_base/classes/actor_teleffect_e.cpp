@@ -407,3 +407,35 @@ void actor_teleffect_e::sub_76130(c_item_t *a1)
 		ci_lock(a1);
 	}
 }
+
+// Rising and falling sprites of the effect: colour from the time, movement by their speed.
+void actor_teleffect_e::sub_75f80()
+{
+	int i;
+	unsigned char alpha;
+	double now = server->loc_time;
+	double t = now - start_time;
+	float f = 1.0f - (t_cos_r((float)((t - sprite_start) / sprite_time) * 6.28318530718f) + 1.0f) * 0.5f;
+	alpha = t <= sprite_start || t >= sprite_end ? 0 : (unsigned char)(int)(f * 255.0f);
+	for (i = 0; i < rising_count; i++) {
+		float speed = (0.2f + 0.8f * (rising[i].rotation / 360.0f));
+		speed *= sprite_speed;
+		rising[i].color = ((((alpha << 8) | alpha) << 8 | alpha) << 8) | alpha;
+		if (alpha > 0) {
+			if (reverse)
+				rising[i].pos[1] -= (float)(speed * get_tdelta());
+			else
+				rising[i].pos[1] += speed * get_tdelta();
+		}
+	}
+	for (i = 0; i < falling_count; i++) {
+		float speed = (0.2f + 0.8f * (falling[i].rotation / 360.0f)) * sprite_speed;
+		falling[i].color = ((((alpha << 8) | alpha) << 8 | alpha) << 8) | alpha;
+		if (alpha > 0) {
+			if (reverse)
+				falling[i].pos[1] += speed * get_tdelta();
+			else
+				falling[i].pos[1] -= (float)(speed * get_tdelta());
+		}
+	}
+}

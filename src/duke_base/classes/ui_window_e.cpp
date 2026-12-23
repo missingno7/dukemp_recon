@@ -7,10 +7,10 @@
 #include "game/gen/ui_handler_e.h"
 #include "p3/if_process.h"
 
-evalue_def_t ui_window_e::evd_wclass = { ui_group_e::last_evalue_def(), "wclass", 0, "", ET_STRING, 0x0, 32, -1, offsetof(ui_window_e, wclass), -1, -1, 0, ME_STRING, 0 };
-
 static bmem_manager tab_mm;	// nodes of the lists of all windows
 static bool tab_mm_ready;
+
+evalue_def_t ui_window_e::evd_wclass = { ui_group_e::last_evalue_def(), "wclass", 0, "", ET_STRING, 0x0, 32, -1, offsetof(ui_window_e, wclass), -1, -1, 0, ME_STRING, 0 };
 
 ui_window_e::ui_window_e()
 {
@@ -32,6 +32,16 @@ ui_window_e::ui_window_e()
 		tab_mm_ready = true;
 	}
 	tabs.init_mm(&tab_mm);
+}
+
+evalue_def_t *ui_window_e::get_evalue_root()
+{
+	return &evd_wclass;
+}
+
+const char *ui_window_e::get_classname()
+{
+	return "ui_window";
 }
 
 void ui_window_e::set_selected_view(ui_view_e *view)

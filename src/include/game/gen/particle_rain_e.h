@@ -21,7 +21,7 @@ public:
 	int speed;	// 0xb14, name ours
 	particle_rain_e();
 	virtual ~particle_rain_e();
-	virtual const char *get_classname() { return classname_particle_rain; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return classname_particle_rain; }
 	virtual void handler();
 	virtual void init();

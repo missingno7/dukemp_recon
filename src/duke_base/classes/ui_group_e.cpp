@@ -17,6 +17,16 @@ ui_group_e::ui_group_e()
 	type_user |= 0x100;
 }
 
+evalue_def_t *ui_group_e::get_evalue_root()
+{
+	return &evd_clip;
+}
+
+const char *ui_group_e::get_classname()
+{
+	return "ui_group";
+}
+
 void ui_group_e::insert(ui_view_e *view, ui_view_e *before)
 {
 	if (before) {

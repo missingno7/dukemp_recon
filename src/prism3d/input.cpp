@@ -8,7 +8,7 @@
 #include "prism3d/process.h"
 #include "prism3d/rend.h"
 #include "prism3d/sys.h"
-#include "prism3d/ui.h"  // not needed here; inp_open depends on the number of declarations in front of it, the original header is not known
+#include "prism3d/spawn.h"  // not needed here; inp_open depends on the number of declarations in front of it, the original header is not known
 #include "prism3d/vfs.h"
 #include "prism3d/window.h"
 #include <fcntl.h>

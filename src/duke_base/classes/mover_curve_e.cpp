@@ -11,8 +11,8 @@ static const bool def_start_running = true;
 static const bool def_stop_at_point = false;
 static const char *enum_loop_type[] = { "loop", (const char *)0, "bounce", (const char *)1, "once", (const char *)2, 0 };
 static vec3_t def_way_point(0.0f, 0.0f, 0.0f);
-static vec3_t def_way_curve(0.0f, 0.0f, 0.0f);
 static vec3_t def_way_rot(0.0f, 0.0f, 0.0f);
+static vec3_t def_way_curve(0.0f, 0.0f, 0.0f);
 
 evalue_def_t mover_curve_e::evd_start_running = { class_145ea0::last_evalue_def(), "start_running", 0, &def_start_running, ET_BOOL, 0x0, 1, -1, offsetof(mover_curve_e, start_running), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t mover_curve_e::evd_stop_at_point = { &mover_curve_e::evd_start_running, "stop_at_point", 0, &def_stop_at_point, ET_BOOL, 0x0, 1, -1, offsetof(mover_curve_e, stop_at_point), -1, -1, 0, ME_BOOL, 0 };

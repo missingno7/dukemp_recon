@@ -34,6 +34,16 @@ void timer_e::system()
 	entity_t::system();
 }
 
+evalue_def_t *timer_e::get_evalue_root()
+{
+	return &evd_trigger_once;
+}
+
+const char *timer_e::get_classname()
+{
+	return "timer";
+}
+
 void timer_e::handler()
 {
 	entity_t::handler();

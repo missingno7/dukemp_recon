@@ -144,7 +144,7 @@ public:
 	player_stats_t *field_111c;	// 0x111c
 	actor_player_e();
 	virtual ~actor_player_e();
-	virtual const char *get_classname() { return classname_actor_player; }
+	virtual const char *get_classname();
 	virtual void c_handler();
 	virtual void s_handler();
 	virtual void init();

@@ -35,6 +35,16 @@ flip_flop_e::~flip_flop_e()
 {
 }
 
+void flip_flop_e::system()
+{
+	entity_t::system();
+}
+
+const char *flip_flop_e::get_classname()
+{
+	return "flip-flop";
+}
+
 void flip_flop_e::handler()
 {
 	if (reset.changed) {
@@ -48,9 +58,4 @@ void flip_flop_e::handler()
 		output.send(sid, uid, !output.value);
 		input.reset();
 	}
-}
-
-void flip_flop_e::system()
-{
-	entity_t::system();
 }

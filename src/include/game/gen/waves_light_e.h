@@ -16,8 +16,8 @@ public:
 	pin_t activate;	// 0xa9c
 	waves_light_e();
 	virtual ~waves_light_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_max; }
-	virtual const char *get_classname() { return "waves_light"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "waves_light"; }
 	virtual void handler();
 	virtual void system();

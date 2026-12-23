@@ -32,6 +32,16 @@ ui_menuitem_e::ui_menuitem_e()
 	select_mode |= 4;
 }
 
+evalue_def_t *ui_menuitem_e::get_evalue_root()
+{
+	return &evd_commands;
+}
+
+const char *ui_menuitem_e::get_classname()
+{
+	return "ui_menuitem";
+}
+
 ui_menuitem_e::~ui_menuitem_e()
 {
 }

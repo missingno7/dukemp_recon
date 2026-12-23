@@ -12,8 +12,8 @@ public:
 	int field_4ac;	// 0x4ac
 	ui_modelview_e();
 	virtual ~ui_modelview_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_skins; }
-	virtual const char *get_classname() { return "ui_modelview"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void handler();
 	virtual void init();
 	virtual void vf_70();

@@ -69,6 +69,7 @@ P3_IF(void, skmod_update_time, (double));
 
 // The time goes through the FPU in 0xe33e0, see entity_t::get_time().
 inline double get_server_time(entity_proc_t *server) { return server->loc_time; }
+
 inline double get_server_tdelta(entity_proc_t *server) { return server->loc_tdelta; }
 
 // The process of a map with its own virtual functions, see prism3d/srv.h; names ours.
@@ -259,6 +260,73 @@ game_base_proc_t::game_base_proc_t()
 	hide_panel();
 }
 
+inline vdatalist_t::node_t *get_first(vdatalist_t *list) { return list ? list->get_first() : 0; }
+
+inline vptrlist_t::node_t *get_first(vptrlist_t *list) { return list ? list->get_first() : 0; }
+
+game_base_proc_t::~game_base_proc_t()
+{
+	spawn_set_game_proc(0);
+	process_get("__snd_proc")->unlock();
+	process_get("__rend_proc")->unlock();
+	process_get("__inp_proc")->unlock();
+	process_get("__ui_proc")->unlock();
+	sub_e35c0();
+	decal_api_release();
+	maps.remove_all();
+	old_maps.remove_all();
+	while (requests.get_first()) {
+		delete (map_request_t *)requests.get_first()->ptr;
+		requests.remove_first();
+	}
+	if (ai_server) {
+		ai_server->free_sounds();
+		delete ai_server;
+		ai_server = 0;
+	}
+}
+
+void game_base_proc_t::sub_e0ae0(int a1)
+{
+	next_mode = a1;
+	set_mode_after(a1);
+}
+
+void game_base_proc_t::set_mode_after(int mode)
+{
+	mode_after = mode;
+}
+
+void game_base_proc_t::set_world(entity_proc_t *map)
+{
+	world = map;
+	help_fade = 0;
+	help_time = 0;
+}
+
+void game_base_proc_t::create_windows()
+{
+	ui_winsert_src("system_01", "console", 0x49, "hdl_console", "ui/scripts/itm_console.sc");
+	cmd_execute("bind_cmd ` \"ui t console:system_01\" 1");
+	ui_window_e *pointer = (ui_window_e *)srv_spawn_script((entity_proc_t *)process_get("__ui_proc"), "ui/scripts/itm_mouse_ptr.sc", 0);
+	if (pointer) {
+		ui_pinsert(0, pointer);
+		ui_pshow(0);
+		pointer_coords = pointer->coords;
+	}
+	ui_window_e *window = ui_winsert_src("system_02", "black", 0x24, "ui_hdl_black", "ui/scripts/scr_black.sc");
+	ui_wshow(window, 0);
+	window = ui_winsert_src("system_03", "letterbox", 0x24, "ui_hdl_letterbox", "ui/scripts/scr_letterbox.sc");
+	ui_whide(window);
+	window = ui_winsert_src("system_game2", "area_help", 0x24, "ui_handler_default", "ui/scripts/scr_area_help.sc");
+	ui_whide(window);
+	window = ui_winsert_src("system_game2", "partend", 4, "ui_hdl_part_end", "ui/scripts/scr_part_end.sc");
+	ui_whide(window);
+	window = ui_winsert_src("system_shortcuts", "shortcuts", 0x6c, "ui_hdl_shortcuts", "ui/scripts/scr_shortcuts.sc");
+	ui_wshow(window, 0);
+	ui_set_ctrlcallback(control_flags);
+}
+
 void game_base_proc_t::handler()
 {
 	bool visible, ready, started;
@@ -425,8 +493,294 @@ void game_base_proc_t::handler()
 		enter_map();
 }
 
-inline vptrlist_t::node_t *get_first(vptrlist_t *list) { return list ? list->get_first() : 0; }
-inline vdatalist_t::node_t *get_first(vdatalist_t *list) { return list ? list->get_first() : 0; }
+void game_base_proc_t::check_cheats()
+{
+	for (cvar_t *v = cvar_get_list(); v; v = (cvar_t *)v->unk_c4) {
+		if (!game_module || game_module->state->unk_24[game_module->state->difficulty])
+			return;
+		if (v->unk_6a && strcmp(v->value, v->def_value)) {
+			game_module->state->unk_24[game_module->state->difficulty] = true;
+			cheat_message();
+		}
+	}
+}
+
+void game_base_proc_t::cheat_message()
+{
+	switch (rand() % 3) {
+	case 0:
+		message("@@cheat001@@");
+		break;
+	case 1:
+		message("@@cheat002@@");
+		break;
+	case 2:
+		message("@@cheat003@@");
+		break;
+	}
+}
+
+void game_base_proc_t::vf_6()
+{
+	static cvar_t *minicon = 0;
+	if (!minicon)
+		minicon = cvar_get("g_minicon");
+	int rows = v_atoi(minicon->get_value());
+	if (rows != unk_e8) {
+		unk_e8 = rows % 10;
+		if (!unk_e8) {
+			ui_window_e *window = ui_wget("system_01", "minicon", 0);
+			if (window)
+				ui_wremove(window);
+			message("mini console disabled");
+		} else {
+			ui_window_e *window = ui_wget("system_01", "minicon", 0);
+			if (!window) {
+				window = ui_winsert_src("system_01", "minicon", 0x2c, 0, "ui/scripts/itm_console_mini.sc");
+				ui_wshow(window, 0);
+			}
+			if (window) {
+				ui_view_e *view = window->vf_74(1);
+				view->coords.b = view->coords.t + unk_e8 * 8;
+				view->vf_83(1);
+			}
+			message("mini console enabled [%d row(s)]", unk_e8);
+		}
+	}
+}
+
+void game_base_proc_t::vf_8(float dt)
+{
+	ui_window_e *pointer = (ui_window_e *)ui_pget(0);
+	if (pointer) {
+		rect_t coords = pointer->coords;
+		bool moved = pointer_coords.l != coords.l || pointer_coords.t != coords.t;
+		if (moved)
+			pointer_time = 3.0f;
+		else
+			pointer_time = V_MAX(0, pointer_time - dt);
+		ui_text_e *text = (ui_text_e *)pointer->window->vf_74(1);
+		if (text) {
+			char pml[256];
+			int c = V_MIN(1, pointer_time) * 255.0f;
+			sprintf(pml, "<COLOR VALUE=%08X><IMG SRC=ui/shd_global/cursor_pointer.shd>", (((((c << 8) | c) << 8) | c) << 8) | c);
+			text->text.set(pml);
+			text->vf_83(1);
+		}
+		pointer_coords = pointer->coords;
+	}
+}
+
+void game_base_proc_t::system()
+{
+	if (mode == 12) {
+		stop_theme();
+		vf_10(0);
+		if (spawn_get_master_world_list()->get_count() == 0)
+			finish();
+	}
+	vprocess_t::system();
+}
+
+void game_base_proc_t::finish()
+{
+	if (game_module && game_module->sub_e6cf0(0))
+		game_module->sub_e6cf0(0)->unload_anim_sets(true);
+	if (game_module)
+		game_module->free_materials();
+	process_delete_all();
+	signal(GSIG_term);
+}
+
+void game_base_proc_t::quit()
+{
+	sub_e0ae0(8);
+	set_mode_after(12);
+	cmd_execute("ui h console:system_01");
+}
+
+// Name for a new game that no file has yet.
+const char *game_base_proc_t::sub_e1810()
+{
+	static char name[32];
+	static char file[32];
+	char path[64];
+	int n = 1;
+	for (;;) {
+		if (n == 1)
+			sprintf(name, "My Game", n++);
+		else
+			sprintf(name, "My Game %d", n++);
+		strcpy(file, name);
+		strlwr(file);
+		sprintf(path, "save/%s.sav", file);
+		void *f = vfs_open(path, 0, 0666);
+		if (!f)
+			return name;
+		vfs_close(f);
+	}
+}
+
+bool game_base_proc_t::store_progress()
+{
+	bool stored = true;
+	if (game_module->state->field_2a770) {
+		if (game_module->state->name[0] && !name_asked) {
+			stored = sub_e1930(false);
+			sub_e0ae0(mode_after);
+		} else {
+			cmd_execute("ui s:mt name:dialog:ui_hdl_newgame ui/scripts/scr_name.sc");
+			stored = false;
+		}
+	} else {
+		sub_e0ae0(mode_after);
+	}
+	name_asked = false;
+	return stored;
+}
+
+bool game_base_proc_t::sub_e1930(bool force)
+{
+	game_state_t *state = game_module->state;
+	bool stored = true;
+	int part = 0;
+	int episode = game_module->sub_e9240(world, &part, 0);
+	if (world) {
+		if (state->finished[state->difficulty][episode][part] && !force) {
+			stored = state->save(1);
+		} else {
+			char map[7];
+			v_strncpy(map, world->name, 6);
+			map[6] = 0;
+			state->remove_maps(map);
+			if (force)
+				stored = state->save(5);
+			else
+				stored = state->save(3);
+		}
+	}
+	return stored;
+}
+
+void game_base_proc_t::sub_e1a00(entity_proc_t *map, void *file)
+{
+	void *f = file;
+	if (!map) {
+		for (vptrlist_t::node_t *node = maps.get_first(); node; node = node->next)
+			sub_e1a00((entity_proc_t *)node->ptr, file);
+		return;
+	}
+	message("saving %s state...", map->name);
+	if (!file) {
+		char path[64];
+		void *dir = vfs_open(map_dir, 0, 0666);
+		if (!dir)
+			vfs_mkdir(map_dir, 0777);
+		else
+			vfs_close(dir);
+		sprintf(path, "%s/%s.msv", map_dir, map->name);
+		strlwr(path);
+		f = vfs_open(path, 0x101, 0666);
+	}
+	if (f)
+		srv_gs_store(map, f);
+	if (!file)
+		vfs_close(f);
+}
+
+entity_proc_t *game_base_proc_t::server_load(const char *name, void *file)
+{
+	entity_proc_t *map = 0;
+	if (file) {
+		message("server_load('%s', 0x%x) : restoring from provided file...", name, file);
+		map = spawn_allocate_server();
+		if (map) {
+			srv_gs_restore(map, file);
+			if (!paused)
+				map->flags |= 8;
+			message("server_load('%s', 0x%x) : restored from provided file. [n: '%s' w: '%s']", name, file, map->name, map->unk_3f8);
+		}
+	} else if (name) {
+		char path[64];
+		sprintf(path, "%s/%s.msv", map_dir, name);
+		strlwr(path);
+		void *f = vfs_open(path, 0, 0666);
+		if (f) {
+			message("server_load('%s', 0x%x) : restoring from saved file...", name, file);
+			map = spawn_allocate_server();
+			if (map) {
+				srv_gs_restore(map, f);
+				if (!paused)
+					map->flags |= 8;
+				message("server_load('%s', 0x%x) : restored from saved file. [n: '%s' w: '%s']", name, file, map->name, map->unk_3f8);
+			}
+			vfs_close(f);
+		} else {
+			message("server_load('%s', 0x%x) : loading.", name, file);
+			map = spawn_allocate_world(name);
+			if (map)
+				message("server_load('%s', 0x%x) : loaded. [n: '%s' w: '%s']", name, file, map->name, map->unk_3f8);
+			else
+				message("server_load('%s', 0x%x) : unable to load!", name, file);
+		}
+	}
+	if (map) {
+		maps.append(map);
+		spawn_update_master_list();
+		((map_proc_t *)map)->add_user();
+		lock();
+	}
+	return map;
+}
+
+void game_base_proc_t::reload_map()
+{
+	dstring_t name;
+	if (world) {
+		message("restoring '%s'...", world->name);
+		name.set(world->name);
+		if (wm_get_object(0)) {
+			wm_hide(0);
+			wm_close(0);
+		}
+		for (vptrlist_t::node_t *node = maps.get_first(); node; node = node->next) {
+			if (world == node->ptr) {
+				maps.remove_pos(node);
+				entity_proc_t *map = world;
+				spawn_deallocate_world(map);
+				unlock();
+				break;
+			}
+		}
+		set_world((entity_proc_t *)world_alloc(name.get_text()));
+		if (world) {
+			field_534 = 0;
+			sub_e4a20(true);
+		}
+	}
+}
+
+entity_proc_t *game_base_proc_t::spawn_map(int a1, const char *name)
+{
+	vf_10(0);
+	rend_hw_flush();
+	cmd_execute("ui h game_view");
+	cmd_execute("ui h menu_nuke:back");
+	stop_theme();
+	nuke_start();
+	entity_proc_t *map = (entity_proc_t *)world_alloc(name);
+	if (map) {
+		set_world(map);
+		field_534 = 0;
+		sub_e0ae0(7);
+		sub_e4a20(true);
+		game_module->sub_e8ef0(false);
+		game_module->sub_e8da0("@@i_f1help@@", 20.0f);
+	} else {
+		error("error spawning map %s:%d", name, a1);
+	}
+	return world;
+}
 
 void game_base_proc_t::enter_map()
 {
@@ -584,745 +938,6 @@ void game_base_proc_t::enter_map()
 	}
 }
 
-void game_base_proc_t::sub_e0ae0(int a1)
-{
-	next_mode = a1;
-	set_mode_after(a1);
-}
-
-void game_base_proc_t::set_mode_after(int mode)
-{
-	mode_after = mode;
-}
-
-void game_base_proc_t::set_world(entity_proc_t *map)
-{
-	world = map;
-	help_fade = 0;
-	help_time = 0;
-}
-
-void game_base_proc_t::create_windows()
-{
-	ui_winsert_src("system_01", "console", 0x49, "hdl_console", "ui/scripts/itm_console.sc");
-	cmd_execute("bind_cmd ` \"ui t console:system_01\" 1");
-	ui_window_e *pointer = (ui_window_e *)srv_spawn_script((entity_proc_t *)process_get("__ui_proc"), "ui/scripts/itm_mouse_ptr.sc", 0);
-	if (pointer) {
-		ui_pinsert(0, pointer);
-		ui_pshow(0);
-		pointer_coords = pointer->coords;
-	}
-	ui_window_e *window = ui_winsert_src("system_02", "black", 0x24, "ui_hdl_black", "ui/scripts/scr_black.sc");
-	ui_wshow(window, 0);
-	window = ui_winsert_src("system_03", "letterbox", 0x24, "ui_hdl_letterbox", "ui/scripts/scr_letterbox.sc");
-	ui_whide(window);
-	window = ui_winsert_src("system_game2", "area_help", 0x24, "ui_handler_default", "ui/scripts/scr_area_help.sc");
-	ui_whide(window);
-	window = ui_winsert_src("system_game2", "partend", 4, "ui_hdl_part_end", "ui/scripts/scr_part_end.sc");
-	ui_whide(window);
-	window = ui_winsert_src("system_shortcuts", "shortcuts", 0x6c, "ui_hdl_shortcuts", "ui/scripts/scr_shortcuts.sc");
-	ui_wshow(window, 0);
-	ui_set_ctrlcallback(control_flags);
-}
-
-void game_base_proc_t::check_cheats()
-{
-	for (cvar_t *v = cvar_get_list(); v; v = (cvar_t *)v->unk_c4) {
-		if (!game_module || game_module->state->unk_24[game_module->state->difficulty])
-			return;
-		if (v->unk_6a && strcmp(v->value, v->def_value)) {
-			game_module->state->unk_24[game_module->state->difficulty] = true;
-			cheat_message();
-		}
-	}
-}
-
-void game_base_proc_t::cheat_message()
-{
-	switch (rand() % 3) {
-	case 0:
-		message("@@cheat001@@");
-		break;
-	case 1:
-		message("@@cheat002@@");
-		break;
-	case 2:
-		message("@@cheat003@@");
-		break;
-	}
-}
-
-void game_base_proc_t::system()
-{
-	if (mode == 12) {
-		stop_theme();
-		vf_10(0);
-		if (spawn_get_master_world_list()->get_count() == 0)
-			finish();
-	}
-	vprocess_t::system();
-}
-
-void game_base_proc_t::finish()
-{
-	if (game_module && game_module->sub_e6cf0(0))
-		game_module->sub_e6cf0(0)->unload_anim_sets(true);
-	if (game_module)
-		game_module->free_materials();
-	process_delete_all();
-	signal(GSIG_term);
-}
-
-void game_base_proc_t::quit()
-{
-	sub_e0ae0(8);
-	set_mode_after(12);
-	cmd_execute("ui h console:system_01");
-}
-
-// Name for a new game that no file has yet.
-const char *game_base_proc_t::sub_e1810()
-{
-	static char name[32];
-	static char file[32];
-	char path[64];
-	int n = 1;
-	for (;;) {
-		if (n == 1)
-			sprintf(name, "My Game", n++);
-		else
-			sprintf(name, "My Game %d", n++);
-		strcpy(file, name);
-		strlwr(file);
-		sprintf(path, "save/%s.sav", file);
-		void *f = vfs_open(path, 0, 0666);
-		if (!f)
-			return name;
-		vfs_close(f);
-	}
-}
-
-bool game_base_proc_t::store_progress()
-{
-	bool stored = true;
-	if (game_module->state->field_2a770) {
-		if (game_module->state->name[0] && !name_asked) {
-			stored = sub_e1930(false);
-			sub_e0ae0(mode_after);
-		} else {
-			cmd_execute("ui s:mt name:dialog:ui_hdl_newgame ui/scripts/scr_name.sc");
-			stored = false;
-		}
-	} else {
-		sub_e0ae0(mode_after);
-	}
-	name_asked = false;
-	return stored;
-}
-
-void game_base_proc_t::sub_e35c0()
-{
-	if (field_568) {
-		message("demo complete.");
-		if (world && (srv_dm_play_gethandle(world) || srv_dm_store_gethandle(world))) {
-			if (paused)
-				srv_dm_play_sethandle(world, 0);
-			else
-				srv_dm_store_sethandle(world, 0);
-		}
-		vfs_close(field_568);
-	}
-	field_568 = 0;
-	paused = false;
-}
-
-void game_base_proc_t::vf_10(entity_proc_t *keep)
-{
-	if (!keep)
-		sub_e35c0();
-	vptrlist_t::node_t *node = maps.get_first();
-	while (node) {
-		entity_proc_t *map = (entity_proc_t *)node->ptr;
-		node = node->next;
-		if (map != keep && !(map->flags & 0x10))
-			world_free((server_t *)map);
-	}
-	if (!keep && wm_get_object(0))
-		wm_close(0);
-	set_world(keep);
-}
-
-void game_base_proc_t::sub_e3970(entity_proc_t *map, bool a2)
-{
-	if (a2) {
-		for (vptrlist_t::node_t *node = maps.get_first(); node; node = node->next) {
-			entity_proc_t *m = (entity_proc_t *)node->ptr;
-			if (!(m->flags & 0x10) && m != map)
-				old_maps.append(m);
-		}
-	} else {
-		old_maps.append(map);
-	}
-}
-
-void game_base_proc_t::leave_map(int a1)
-{
-	if (world) {
-		field_5b4 = 0.0f;
-		if (field_568) {
-			sub_e0ae0(6);
-			sub_e35c0();
-			vf_10(0);
-		} else {
-			sub_e0ae0(8);
-			set_mode_after(6);
-		}
-	} else {
-		message("no server to exit");
-	}
-}
-
-void game_base_proc_t::cmd_new()
-{
-	int difficulty = 1;
-	int argc = cmd_argc();
-	const char **argv = cmd_argv();
-	if (argc > 2) {
-		error("usage: new [difficulty = 1]");
-		return;
-	}
-	if (argc >= 2) {
-		difficulty = v_atoi(argv[1]);
-		if (difficulty > 2)
-			difficulty = 2;
-		else if (difficulty < 0)
-			difficulty = 0;
-		else
-			difficulty = __min(2, difficulty);
-	}
-	start_game(3, 0, true, false, "", difficulty, -1, -1, 0, 0);
-}
-
-void game_base_proc_t::cmd_play()
-{
-	bool no_screen = false;
-	bool wait = false;
-	int argc = cmd_argc();
-	const char **argv = cmd_argv();
-	if (argc > 2)
-		no_screen = v_atoi(argv[2]) != 0;
-	if (argc > 3)
-		wait = v_atoi(argv[3]) != 0;
-	if (argc >= 2 && argc <= 4) {
-		start_game(2, 0, !no_screen, wait, argv[1], -1, -1, -1, 0, 0);
-		if (argc == 2)
-			cmd_execute("ui h console:system_01");
-	} else {
-		error("usage: play demoname [no-load-screen?] [paused?]");
-	}
-}
-
-void game_base_proc_t::cmd_exit()
-{
-	int argc = cmd_argc();
-	const char **argv = cmd_argv();
-	int a = 0;
-	if (argc >= 1 && argc <= 2) {
-		if (argc == 2)
-			a = v_atoi(argv[1]);
-		leave_map(a);
-	} else {
-		error("exit: wrong parameter count");
-	}
-}
-
-void game_base_proc_t::cmd_give()
-{
-	entity_t *player;
-	if (world && (spawn_search("s=%d?t=%d?Y=%d", world->sid, 2, 0x100), player = spawn_search_get(), spawn_search_stop(), player)) {
-		int argc = cmd_argc();
-		const char **argv = cmd_argv();
-		if (argc > 2)
-			((actor_player_e *)player)->vf_148(argv[1], argv[2]);
-		else if (argc > 1)
-			((actor_player_e *)player)->vf_148(argv[1], 0);
-		else
-			error("give: expects item name");
-	} else {
-		message("give: no player to give to");
-	}
-	if (!game_module->state->unk_24[game_module->state->difficulty]) {
-		game_module->state->unk_24[game_module->state->difficulty] = true;
-		game_module->game->cheat_message();
-	}
-}
-
-void game_base_proc_t::cmd_pause()
-{
-	actor_camera_e *camera = game_module->sub_e70e0(world);
-	if (!maps_asleep) {
-		sub_e4a20(true);
-		if (wm_get_object(0) == camera && camera) {
-			object_e *target = (object_e *)camera->field_b34;
-			if (target && (target->type & 2) && (target->type_user & 0x100))
-				cmd_execute("camera camera");
-		}
-	} else {
-		sub_e4a20(false);
-		if (wm_get_object(0) == camera && camera && (object_e *)camera->field_b34 == camera)
-			cmd_execute("camera player");
-	}
-}
-
-void game_base_proc_t::cmd_skip()
-{
-	if (mode == 7 && !field_568 && world) {
-		if (skipable_script)
-			skipable_script->send_skip();
-		skipable_script = 0;
-	}
-}
-
-void game_base_proc_t::cmd_help()
-{
-	if (mode == 7) {
-		menu_command.set("ui s menu_help:screen:ui_hdl_help ui/scripts/scr_help.sc");
-		sub_e0ae0(10);
-	} else if (mode == 10) {
-		cmd_execute("ui h menu_help:screen");
-		sub_e0ae0(7);
-		sub_e4a20(false);
-		show_view(false);
-	}
-}
-
-void game_base_proc_t::cmd_screenshot()
-{
-	int argc = cmd_argc();
-	const char **argv = cmd_argv();
-	shot_name.set("");
-	shot_width = -1;
-	shot_height = -1;
-	if (argc > 1) {
-		if (argc > 2)
-			shot_width = v_atoi(argv[1]);
-		if (argc > 3)
-			shot_height = v_atoi(argv[2]);
-		shot_name.set(argv[3]);
-	}
-	rend_screen_capture(picture_taken);
-}
-
-void game_base_proc_t::cmd_credits()
-{
-	if (mode == 7) {
-		cmd_execute("ui s menu_credits2:screen:ui_hdl_credits ui/scripts/scr_credits2.sc");
-		field_5b4 = sys_get_time();
-	}
-}
-
-void game_base_proc_t::cmd_nuke_crash()
-{
-	ui_window_e *window = ui_wget("back", "menu_nuke", 0);
-	if (window && window->handler_entity)
-		((ui_hdl_nuke_e *)window->handler_entity)->start();
-}
-
-void game_base_proc_t::sub_e4a20(bool a1)
-{
-	for (vptrlist_t::node_t *node = maps.get_first(); node; node = node->next) {
-		if (a1)
-			process_sleep((vprocess_t *)node->ptr);
-		else
-			process_wakeup((vprocess_t *)node->ptr);
-	}
-	if (maps.get_count() > 0 || !a1)
-		maps_asleep = a1;
-}
-
-void game_base_proc_t::show_panel()
-{
-	ui_process_t *ui = (ui_process_t *)process_get("__ui_proc");
-	if (ui)
-		ui->show_panel(0);
-}
-
-void game_base_proc_t::hide_panel()
-{
-	ui_process_t *ui = (ui_process_t *)process_get("__ui_proc");
-	if (ui)
-		ui->hide_panel(0);
-}
-
-void game_base_proc_t::cmd_letterbox()
-{
-	int argc = cmd_argc();
-	const char **argv = cmd_argv();
-	if (argc >= 2) {
-		if (v_atoi(argv[1]) > 0)
-			game_module->sub_e7d00();
-		else
-			game_module->sub_e7d70();
-	}
-}
-
-void game_base_proc_t::cmd_overkill()
-{
-	game_state_t *state = game_module->state;
-	if (world && !paused) {
-		spawn_search("s=%d?t=%d?g=%d", world->sid, 2, 0x20);
-		for (entity_t *e = spawn_search_get(); e; e = spawn_search_get())
-			srv_kill(e->server, e);
-		spawn_search_stop();
-		if (!state->unk_24[game_module->state->difficulty]) {
-			state->unk_24[game_module->state->difficulty] = true;
-			cheat_message();
-		}
-		message("all monsters killed off.");
-	} else {
-		message("cannot kill any monsters now.");
-	}
-}
-
-void game_base_proc_t::show_view(bool always)
-{
-	if (!field_568) {
-		cmd_execute("ui h menu_main:screen");
-		cmd_execute("ui h menu_nuke:back");
-		if (restore_view || always) {
-			cmd_execute("ui s:l game_view:screen:ui_hdl_hud ui/scripts/scr_hud.sc");
-			show_map_info();
-			restore_view = false;
-		}
-	}
-}
-
-void game_base_proc_t::show_nuke()
-{
-	cmd_execute("ui s:f menu_nuke:back:ui_hdl_nuke ui/scripts/scr_nuke.sc");
-}
-
-void game_base_proc_t::show_menu(bool always)
-{
-	ui_window_e *screen = ui_wget("screen", 0, 1);
-	show_nuke();
-	if (mode == 7) {
-		ui_window_e *view = ui_wget("screen", "game_view", 0);
-		restore_view = view ? view->is_visible() : false;
-	}
-	if (always || !screen || !screen->is_visible() || field_5b4 > 0.0f || (screen->is_visible() && !strcmp(screen->name, "game_view")))
-		cmd_execute(menu_command.get_text());
-	else if (mode == 6)
-		ui_worder(screen, 0);
-	inp_set_mouse_state(0);
-	show_panel();
-}
-
-void game_base_proc_t::save_picture()
-{
-	char command[1024];
-	sprintf(command, "screenshot 128 64 \"%s\"", game_module->state->picture);
-	cmd_execute(command);
-}
-
-int game_base_proc_t::nuke_state(bool *visible, bool *ready)
-{
-	ui_window_e *window = ui_wget("back", "menu_nuke", 0);
-	if (window) {
-		ui_hdl_nuke_e *nuke = (ui_hdl_nuke_e *)window->handler_entity;
-		if (visible)
-			*visible = window->is_visible();
-		if (nuke) {
-			if (ready)
-				*ready = nuke->started;
-			return nuke->state;
-		}
-	}
-	return -1;
-}
-
-void game_base_proc_t::nuke_done()
-{
-	ui_window_e *window = ui_wget("back", "menu_nuke", 0);
-	if (window && window->handler_entity)
-		((ui_hdl_nuke_e *)window->handler_entity)->close();
-}
-
-void game_base_proc_t::nuke_start()
-{
-	ui_window_e *window = ui_wget("back", "menu_nuke", 0);
-	if (window && window->handler_entity)
-		((ui_hdl_nuke_e *)window->handler_entity)->stop();
-}
-
-void game_base_proc_t::show_map_info()
-{
-	ui_window_e *view = ui_wget("screen", "game_view", 0);
-	map_settings_e *settings = game_module->sub_e7020(world);
-	if (view) {
-		((ui_hdl_hud_e *)view->handler_entity)->sub_a1350();
-		((ui_hdl_hud_e *)view->handler_entity)->sub_a12e0(world->name, 0);
-		if (settings) {
-			for (unsigned int i = 0; i < settings->map_info_count; i++)
-				((ui_hdl_hud_e *)view->handler_entity)->sub_a12e0(settings->map_info[i].get_text(), i + 1);
-		}
-	}
-}
-
-void game_base_proc_t::play_theme()
-{
-	if (mode != 12) {
-		if (!theme)
-			theme = snd_new("music/e01/duke_theme.ogg", 14, (entity_proc_t *)-1);
-		if (theme && !snd_playing(theme))
-			snd_play(theme);
-	}
-}
-
-void game_base_proc_t::stop_theme()
-{
-	if (theme)
-		snd_delete(theme);
-	theme = 0;
-}
-
-void game_base_proc_t::sub_e52a0(const char *text, float time, bool pause)
-{
-	help_message.set(text);
-	help_time = time;
-	help_pause = pause;
-}
-
-void game_base_proc_t::sub_e52d0()
-{
-	help_time = 0;
-	help_fade = 0;
-	vf_7();
-}
-
-void game_base_proc_t::sub_e55d0(object_e *a1)
-{
-	snd_set_current_tag(a1->server);
-	snd_enable_tag(a1->server, 1);
-	wm_object(0, a1);
-}
-
-bool game_base_proc_t::sub_e1930(bool force)
-{
-	game_state_t *state = game_module->state;
-	bool stored = true;
-	int part = 0;
-	int episode = game_module->sub_e9240(world, &part, 0);
-	if (world) {
-		if (state->finished[state->difficulty][episode][part] && !force) {
-			stored = state->save(1);
-		} else {
-			char map[7];
-			v_strncpy(map, world->name, 6);
-			map[6] = 0;
-			state->remove_maps(map);
-			if (force)
-				stored = state->save(5);
-			else
-				stored = state->save(3);
-		}
-	}
-	return stored;
-}
-
-void game_base_proc_t::sub_e1a00(entity_proc_t *map, void *file)
-{
-	void *f = file;
-	if (!map) {
-		for (vptrlist_t::node_t *node = maps.get_first(); node; node = node->next)
-			sub_e1a00((entity_proc_t *)node->ptr, file);
-		return;
-	}
-	message("saving %s state...", map->name);
-	if (!file) {
-		char path[64];
-		void *dir = vfs_open(map_dir, 0, 0666);
-		if (!dir)
-			vfs_mkdir(map_dir, 0777);
-		else
-			vfs_close(dir);
-		sprintf(path, "%s/%s.msv", map_dir, map->name);
-		strlwr(path);
-		f = vfs_open(path, 0x101, 0666);
-	}
-	if (f)
-		srv_gs_store(map, f);
-	if (!file)
-		vfs_close(f);
-}
-
-game_base_proc_t::~game_base_proc_t()
-{
-	spawn_set_game_proc(0);
-	process_get("__snd_proc")->unlock();
-	process_get("__rend_proc")->unlock();
-	process_get("__inp_proc")->unlock();
-	process_get("__ui_proc")->unlock();
-	sub_e35c0();
-	decal_api_release();
-	maps.remove_all();
-	old_maps.remove_all();
-	while (requests.get_first()) {
-		delete (map_request_t *)requests.get_first()->ptr;
-		requests.remove_first();
-	}
-	if (ai_server) {
-		ai_server->free_sounds();
-		delete ai_server;
-		ai_server = 0;
-	}
-}
-
-void game_base_proc_t::vf_6()
-{
-	static cvar_t *minicon = 0;
-	if (!minicon)
-		minicon = cvar_get("g_minicon");
-	int rows = v_atoi(minicon->get_value());
-	if (rows != unk_e8) {
-		unk_e8 = rows % 10;
-		if (!unk_e8) {
-			ui_window_e *window = ui_wget("system_01", "minicon", 0);
-			if (window)
-				ui_wremove(window);
-			message("mini console disabled");
-		} else {
-			ui_window_e *window = ui_wget("system_01", "minicon", 0);
-			if (!window) {
-				window = ui_winsert_src("system_01", "minicon", 0x2c, 0, "ui/scripts/itm_console_mini.sc");
-				ui_wshow(window, 0);
-			}
-			if (window) {
-				ui_view_e *view = window->vf_74(1);
-				view->coords.b = view->coords.t + unk_e8 * 8;
-				view->vf_83(1);
-			}
-			message("mini console enabled [%d row(s)]", unk_e8);
-		}
-	}
-}
-
-void game_base_proc_t::vf_8(float dt)
-{
-	ui_window_e *pointer = (ui_window_e *)ui_pget(0);
-	if (pointer) {
-		rect_t coords = pointer->coords;
-		bool moved = pointer_coords.l != coords.l || pointer_coords.t != coords.t;
-		if (moved)
-			pointer_time = 3.0f;
-		else
-			pointer_time = V_MAX(0, pointer_time - dt);
-		ui_text_e *text = (ui_text_e *)pointer->window->vf_74(1);
-		if (text) {
-			char pml[256];
-			int c = V_MIN(1, pointer_time) * 255.0f;
-			sprintf(pml, "<COLOR VALUE=%08X><IMG SRC=ui/shd_global/cursor_pointer.shd>", (((((c << 8) | c) << 8) | c) << 8) | c);
-			text->text.set(pml);
-			text->vf_83(1);
-		}
-		pointer_coords = pointer->coords;
-	}
-}
-
-entity_proc_t *game_base_proc_t::server_load(const char *name, void *file)
-{
-	entity_proc_t *map = 0;
-	if (file) {
-		message("server_load('%s', 0x%x) : restoring from provided file...", name, file);
-		map = spawn_allocate_server();
-		if (map) {
-			srv_gs_restore(map, file);
-			if (!paused)
-				map->flags |= 8;
-			message("server_load('%s', 0x%x) : restored from provided file. [n: '%s' w: '%s']", name, file, map->name, map->unk_3f8);
-		}
-	} else if (name) {
-		char path[64];
-		sprintf(path, "%s/%s.msv", map_dir, name);
-		strlwr(path);
-		void *f = vfs_open(path, 0, 0666);
-		if (f) {
-			message("server_load('%s', 0x%x) : restoring from saved file...", name, file);
-			map = spawn_allocate_server();
-			if (map) {
-				srv_gs_restore(map, f);
-				if (!paused)
-					map->flags |= 8;
-				message("server_load('%s', 0x%x) : restored from saved file. [n: '%s' w: '%s']", name, file, map->name, map->unk_3f8);
-			}
-			vfs_close(f);
-		} else {
-			message("server_load('%s', 0x%x) : loading.", name, file);
-			map = spawn_allocate_world(name);
-			if (map)
-				message("server_load('%s', 0x%x) : loaded. [n: '%s' w: '%s']", name, file, map->name, map->unk_3f8);
-			else
-				message("server_load('%s', 0x%x) : unable to load!", name, file);
-		}
-	}
-	if (map) {
-		maps.append(map);
-		spawn_update_master_list();
-		((map_proc_t *)map)->add_user();
-		lock();
-	}
-	return map;
-}
-
-void game_base_proc_t::reload_map()
-{
-	dstring_t name;
-	if (world) {
-		message("restoring '%s'...", world->name);
-		name.set(world->name);
-		if (wm_get_object(0)) {
-			wm_hide(0);
-			wm_close(0);
-		}
-		for (vptrlist_t::node_t *node = maps.get_first(); node; node = node->next) {
-			if (world == node->ptr) {
-				maps.remove_pos(node);
-				entity_proc_t *map = world;
-				spawn_deallocate_world(map);
-				unlock();
-				break;
-			}
-		}
-		set_world((entity_proc_t *)world_alloc(name.get_text()));
-		if (world) {
-			field_534 = 0;
-			sub_e4a20(true);
-		}
-	}
-}
-
-entity_proc_t *game_base_proc_t::spawn_map(int a1, const char *name)
-{
-	vf_10(0);
-	rend_hw_flush();
-	cmd_execute("ui h game_view");
-	cmd_execute("ui h menu_nuke:back");
-	stop_theme();
-	nuke_start();
-	entity_proc_t *map = (entity_proc_t *)world_alloc(name);
-	if (map) {
-		set_world(map);
-		field_534 = 0;
-		sub_e0ae0(7);
-		sub_e4a20(true);
-		game_module->sub_e8ef0(false);
-		game_module->sub_e8da0("@@i_f1help@@", 20.0f);
-	} else {
-		error("error spawning map %s:%d", name, a1);
-	}
-	return world;
-}
-
 entity_proc_t *game_base_proc_t::sub_e2520(int a1, const char *name)
 {
 	entity_proc_t *map = 0;
@@ -1352,35 +967,6 @@ entity_proc_t *game_base_proc_t::sub_e2520(int a1, const char *name)
 		field_534 = 0;
 	}
 	return map;
-}
-
-void game_base_proc_t::world_free(server_t *world)
-{
-	entity_proc_t *map = (entity_proc_t *)world;
-	if (map == unk_f0) {
-		spawn_disconnect_world(map);
-		unk_f0 = 0;
-	}
-	((map_proc_t *)map)->remove_user();
-	for (vptrlist_t::node_t *node = maps.get_first(); node; node = node->next) {
-		entity_proc_t *m = (entity_proc_t *)node->ptr;
-		if (!strcmp(m->name, map->name)) {
-			if (*((map_proc_t *)m)->get_users() <= 0) {
-				if (next_mode != 6 && !paused)
-					sub_e1a00(m, 0);
-				if (wm_get_object(0) && ((entity_t *)wm_get_object(0))->server == m) {
-					wm_hide(0);
-					wm_close(0);
-				}
-				process_wakeup(m);
-				spawn_deallocate_world(m);
-				maps.remove_pos(node);
-				spawn_update_master_list();
-			}
-			break;
-		}
-	}
-	unlock();
 }
 
 entity_proc_t *game_base_proc_t::load_game(int a1, const char *name, int episode, int part, int difficulty, bool restart, bool quick)
@@ -1561,6 +1147,23 @@ entity_proc_t *game_base_proc_t::play(int a1, const char *name)
 	return 0;
 }
 
+void game_base_proc_t::leave_map(int a1)
+{
+	if (world) {
+		field_5b4 = 0.0f;
+		if (field_568) {
+			sub_e0ae0(6);
+			sub_e35c0();
+			vf_10(0);
+		} else {
+			sub_e0ae0(8);
+			set_mode_after(6);
+		}
+	} else {
+		message("no server to exit");
+	}
+}
+
 void game_base_proc_t::sub_e33e0(const hbmp_t *picture)
 {
 	map_settings_e *settings = game_module->sub_e7020(world);
@@ -1593,6 +1196,112 @@ void game_base_proc_t::sub_e33e0(const hbmp_t *picture)
 			set_mode_after(mode);
 		}
 	}
+}
+
+void game_base_proc_t::sub_e35c0()
+{
+	if (field_568) {
+		message("demo complete.");
+		if (world && (srv_dm_play_gethandle(world) || srv_dm_store_gethandle(world))) {
+			if (paused)
+				srv_dm_play_sethandle(world, 0);
+			else
+				srv_dm_store_sethandle(world, 0);
+		}
+		vfs_close(field_568);
+	}
+	field_568 = 0;
+	paused = false;
+}
+
+server_t *game_base_proc_t::world_alloc(const char *name)
+{
+	entity_proc_t *map = 0;
+	message("world_alloc('%s') : begin", name);
+	vptrlist_t::node_t *node = maps.get_first();
+	if (node) {
+		while (1) {
+			entity_proc_t *m = (entity_proc_t *)node->ptr;
+			message("world_alloc('%s') : checking '%s'", name, m->name);
+			if (!stricmp(m->name, name)) {
+				map = m;
+				break;
+			}
+			node = node->next;
+			if (!node)
+				break;
+		}
+	}
+	if (!map) {
+		map = server_load(name, 0);
+	} else {
+		message("world_alloc('%s') : referencing existing instance.", name);
+		((map_proc_t *)map)->add_user();
+		lock();
+	}
+	if (map)
+		message("world_alloc('%s') : allocated. [n:'%s' w:'%s']", name, map->name, map->unk_3f8);
+	else
+		message("world_alloc('%s') : not allocated!", name);
+	return (server_t *)map;
+}
+
+void game_base_proc_t::sub_e3970(entity_proc_t *map, bool a2)
+{
+	if (a2) {
+		for (vptrlist_t::node_t *node = maps.get_first(); node; node = node->next) {
+			entity_proc_t *m = (entity_proc_t *)node->ptr;
+			if (!(m->flags & 0x10) && m != map)
+				old_maps.append(m);
+		}
+	} else {
+		old_maps.append(map);
+	}
+}
+
+void game_base_proc_t::world_free(server_t *world)
+{
+	entity_proc_t *map = (entity_proc_t *)world;
+	if (map == unk_f0) {
+		spawn_disconnect_world(map);
+		unk_f0 = 0;
+	}
+	((map_proc_t *)map)->remove_user();
+	for (vptrlist_t::node_t *node = maps.get_first(); node; node = node->next) {
+		entity_proc_t *m = (entity_proc_t *)node->ptr;
+		if (!strcmp(m->name, map->name)) {
+			if (*((map_proc_t *)m)->get_users() <= 0) {
+				if (next_mode != 6 && !paused)
+					sub_e1a00(m, 0);
+				if (wm_get_object(0) && ((entity_t *)wm_get_object(0))->server == m) {
+					wm_hide(0);
+					wm_close(0);
+				}
+				process_wakeup(m);
+				spawn_deallocate_world(m);
+				maps.remove_pos(node);
+				spawn_update_master_list();
+			}
+			break;
+		}
+	}
+	unlock();
+}
+
+void game_base_proc_t::vf_10(entity_proc_t *keep)
+{
+	if (!keep)
+		sub_e35c0();
+	vptrlist_t::node_t *node = maps.get_first();
+	while (node) {
+		entity_proc_t *map = (entity_proc_t *)node->ptr;
+		node = node->next;
+		if (map != keep && !(map->flags & 0x10))
+			world_free((server_t *)map);
+	}
+	if (!keep && wm_get_object(0))
+		wm_close(0);
+	set_world(keep);
 }
 
 void game_base_proc_t::cmd_map()
@@ -1653,6 +1362,27 @@ void game_base_proc_t::cmd_load()
 	}
 }
 
+void game_base_proc_t::cmd_new()
+{
+	int difficulty = 1;
+	int argc = cmd_argc();
+	const char **argv = cmd_argv();
+	if (argc > 2) {
+		error("usage: new [difficulty = 1]");
+		return;
+	}
+	if (argc >= 2) {
+		difficulty = v_atoi(argv[1]);
+		if (difficulty > 2)
+			difficulty = 2;
+		else if (difficulty < 0)
+			difficulty = 0;
+		else
+			difficulty = __min(2, difficulty);
+	}
+	start_game(3, 0, true, false, "", difficulty, -1, -1, 0, 0);
+}
+
 void game_base_proc_t::cmd_record()
 {
 	int argc = cmd_argc();
@@ -1666,6 +1396,77 @@ void game_base_proc_t::cmd_record()
 		return;
 	}
 	record(0, argv[1]);
+}
+
+void game_base_proc_t::cmd_play()
+{
+	bool no_screen = false;
+	bool wait = false;
+	int argc = cmd_argc();
+	const char **argv = cmd_argv();
+	if (argc > 2)
+		no_screen = v_atoi(argv[2]) != 0;
+	if (argc > 3)
+		wait = v_atoi(argv[3]) != 0;
+	if (argc >= 2 && argc <= 4) {
+		start_game(2, 0, !no_screen, wait, argv[1], -1, -1, -1, 0, 0);
+		if (argc == 2)
+			cmd_execute("ui h console:system_01");
+	} else {
+		error("usage: play demoname [no-load-screen?] [paused?]");
+	}
+}
+
+void game_base_proc_t::cmd_exit()
+{
+	int argc = cmd_argc();
+	const char **argv = cmd_argv();
+	int a = 0;
+	if (argc >= 1 && argc <= 2) {
+		if (argc == 2)
+			a = v_atoi(argv[1]);
+		leave_map(a);
+	} else {
+		error("exit: wrong parameter count");
+	}
+}
+
+void game_base_proc_t::cmd_give()
+{
+	entity_t *player;
+	if (world && (spawn_search("s=%d?t=%d?Y=%d", world->sid, 2, 0x100), player = spawn_search_get(), spawn_search_stop(), player)) {
+		int argc = cmd_argc();
+		const char **argv = cmd_argv();
+		if (argc > 2)
+			((actor_player_e *)player)->vf_148(argv[1], argv[2]);
+		else if (argc > 1)
+			((actor_player_e *)player)->vf_148(argv[1], 0);
+		else
+			error("give: expects item name");
+	} else {
+		message("give: no player to give to");
+	}
+	if (!game_module->state->unk_24[game_module->state->difficulty]) {
+		game_module->state->unk_24[game_module->state->difficulty] = true;
+		game_module->game->cheat_message();
+	}
+}
+
+void game_base_proc_t::cmd_pause()
+{
+	actor_camera_e *camera = game_module->sub_e70e0(world);
+	if (!maps_asleep) {
+		sub_e4a20(true);
+		if (wm_get_object(0) == camera && camera) {
+			object_e *target = (object_e *)camera->field_b34;
+			if (target && (target->type & 2) && (target->type_user & 0x100))
+				cmd_execute("camera camera");
+		}
+	} else {
+		sub_e4a20(false);
+		if (wm_get_object(0) == camera && camera && (object_e *)camera->field_b34 == camera)
+			cmd_execute("camera player");
+	}
 }
 
 void game_base_proc_t::cmd_escape()
@@ -1689,6 +1490,28 @@ void game_base_proc_t::cmd_escape()
 			menu_command.set(main_menu_command);
 			sub_e0ae0(10);
 		}
+	}
+}
+
+void game_base_proc_t::cmd_skip()
+{
+	if (mode == 7 && !field_568 && world) {
+		if (skipable_script)
+			skipable_script->send_skip();
+		skipable_script = 0;
+	}
+}
+
+void game_base_proc_t::cmd_help()
+{
+	if (mode == 7) {
+		menu_command.set("ui s menu_help:screen:ui_hdl_help ui/scripts/scr_help.sc");
+		sub_e0ae0(10);
+	} else if (mode == 10) {
+		cmd_execute("ui h menu_help:screen");
+		sub_e0ae0(7);
+		sub_e4a20(false);
+		show_view(false);
 	}
 }
 
@@ -1785,6 +1608,38 @@ void game_base_proc_t::cmd_restart()
 	}
 }
 
+void game_base_proc_t::cmd_screenshot()
+{
+	int argc = cmd_argc();
+	const char **argv = cmd_argv();
+	shot_name.set("");
+	shot_width = -1;
+	shot_height = -1;
+	if (argc > 1) {
+		if (argc > 2)
+			shot_width = v_atoi(argv[1]);
+		if (argc > 3)
+			shot_height = v_atoi(argv[2]);
+		shot_name.set(argv[3]);
+	}
+	rend_screen_capture(picture_taken);
+}
+
+void game_base_proc_t::cmd_credits()
+{
+	if (mode == 7) {
+		cmd_execute("ui s menu_credits2:screen:ui_hdl_credits ui/scripts/scr_credits2.sc");
+		field_5b4 = sys_get_time();
+	}
+}
+
+void game_base_proc_t::cmd_nuke_crash()
+{
+	ui_window_e *window = ui_wget("back", "menu_nuke", 0);
+	if (window && window->handler_entity)
+		((ui_hdl_nuke_e *)window->handler_entity)->start();
+}
+
 void game_base_proc_t::cmd_camera()
 {
 	int argc = cmd_argc();
@@ -1826,6 +1681,164 @@ void game_base_proc_t::cmd_camera()
 	}
 }
 
+void game_base_proc_t::sub_e4a20(bool a1)
+{
+	for (vptrlist_t::node_t *node = maps.get_first(); node; node = node->next) {
+		if (a1)
+			process_sleep((vprocess_t *)node->ptr);
+		else
+			process_wakeup((vprocess_t *)node->ptr);
+	}
+	if (maps.get_count() > 0 || !a1)
+		maps_asleep = a1;
+}
+
+void game_base_proc_t::show_panel()
+{
+	ui_process_t *ui = (ui_process_t *)process_get("__ui_proc");
+	if (ui)
+		ui->show_panel(0);
+}
+
+void game_base_proc_t::hide_panel()
+{
+	ui_process_t *ui = (ui_process_t *)process_get("__ui_proc");
+	if (ui)
+		ui->hide_panel(0);
+}
+
+void game_base_proc_t::cmd_letterbox()
+{
+	int argc = cmd_argc();
+	const char **argv = cmd_argv();
+	if (argc >= 2) {
+		if (v_atoi(argv[1]) > 0)
+			game_module->sub_e7d00();
+		else
+			game_module->sub_e7d70();
+	}
+}
+
+void game_base_proc_t::cmd_overkill()
+{
+	game_state_t *state = game_module->state;
+	if (world && !paused) {
+		spawn_search("s=%d?t=%d?g=%d", world->sid, 2, 0x20);
+		for (entity_t *e = spawn_search_get(); e; e = spawn_search_get())
+			srv_kill(e->server, e);
+		spawn_search_stop();
+		if (!state->unk_24[game_module->state->difficulty]) {
+			state->unk_24[game_module->state->difficulty] = true;
+			cheat_message();
+		}
+		message("all monsters killed off.");
+	} else {
+		message("cannot kill any monsters now.");
+	}
+}
+
+void game_base_proc_t::show_view(bool always)
+{
+	if (!field_568) {
+		cmd_execute("ui h menu_main:screen");
+		cmd_execute("ui h menu_nuke:back");
+		if (restore_view || always) {
+			cmd_execute("ui s:l game_view:screen:ui_hdl_hud ui/scripts/scr_hud.sc");
+			show_map_info();
+			restore_view = false;
+		}
+	}
+}
+
+void game_base_proc_t::show_nuke()
+{
+	cmd_execute("ui s:f menu_nuke:back:ui_hdl_nuke ui/scripts/scr_nuke.sc");
+}
+
+void game_base_proc_t::show_menu(bool always)
+{
+	ui_window_e *screen = ui_wget("screen", 0, 1);
+	show_nuke();
+	if (mode == 7) {
+		ui_window_e *view = ui_wget("screen", "game_view", 0);
+		restore_view = view ? view->is_visible() : false;
+	}
+	if (always || !screen || !screen->is_visible() || field_5b4 > 0.0f || (screen->is_visible() && !strcmp(screen->name, "game_view")))
+		cmd_execute(menu_command.get_text());
+	else if (mode == 6)
+		ui_worder(screen, 0);
+	inp_set_mouse_state(0);
+	show_panel();
+}
+
+void game_base_proc_t::save_picture()
+{
+	char command[1024];
+	sprintf(command, "screenshot 128 64 \"%s\"", game_module->state->picture);
+	cmd_execute(command);
+}
+
+int game_base_proc_t::nuke_state(bool *visible, bool *ready)
+{
+	ui_window_e *window = ui_wget("back", "menu_nuke", 0);
+	if (window) {
+		ui_hdl_nuke_e *nuke = (ui_hdl_nuke_e *)window->handler_entity;
+		if (visible)
+			*visible = window->is_visible();
+		if (nuke) {
+			if (ready)
+				*ready = nuke->started;
+			return nuke->state;
+		}
+	}
+	return -1;
+}
+
+void game_base_proc_t::nuke_done()
+{
+	ui_window_e *window = ui_wget("back", "menu_nuke", 0);
+	if (window && window->handler_entity)
+		((ui_hdl_nuke_e *)window->handler_entity)->close();
+}
+
+void game_base_proc_t::nuke_start()
+{
+	ui_window_e *window = ui_wget("back", "menu_nuke", 0);
+	if (window && window->handler_entity)
+		((ui_hdl_nuke_e *)window->handler_entity)->stop();
+}
+
+void game_base_proc_t::show_map_info()
+{
+	ui_window_e *view = ui_wget("screen", "game_view", 0);
+	map_settings_e *settings = game_module->sub_e7020(world);
+	if (view) {
+		((ui_hdl_hud_e *)view->handler_entity)->sub_a1350();
+		((ui_hdl_hud_e *)view->handler_entity)->sub_a12e0(world->name, 0);
+		if (settings) {
+			for (unsigned int i = 0; i < settings->map_info_count; i++)
+				((ui_hdl_hud_e *)view->handler_entity)->sub_a12e0(settings->map_info[i].get_text(), i + 1);
+		}
+	}
+}
+
+void game_base_proc_t::play_theme()
+{
+	if (mode != 12) {
+		if (!theme)
+			theme = snd_new("music/e01/duke_theme.ogg", 14, (entity_proc_t *)-1);
+		if (theme && !snd_playing(theme))
+			snd_play(theme);
+	}
+}
+
+void game_base_proc_t::stop_theme()
+{
+	if (theme)
+		snd_delete(theme);
+	theme = 0;
+}
+
 void game_base_proc_t::ask(const char *text, const char *yes, const char *no, const char *yes_command, const char *no_command, const char *key, int next)
 {
 	message_text.set(text);
@@ -1837,6 +1850,27 @@ void game_base_proc_t::ask(const char *text, const char *yes, const char *no, co
 	sub_e4a20(true);
 	sub_e0ae0(9);
 	set_mode_after(next);
+}
+
+void game_base_proc_t::sub_e52a0(const char *text, float time, bool pause)
+{
+	help_message.set(text);
+	help_time = time;
+	help_pause = pause;
+}
+
+void game_base_proc_t::sub_e52d0()
+{
+	help_time = 0;
+	help_fade = 0;
+	vf_7();
+}
+
+void game_base_proc_t::sub_e55d0(object_e *a1)
+{
+	snd_set_current_tag(a1->server);
+	snd_enable_tag(a1->server, 1);
+	wm_object(0, a1);
 }
 
 bool game_base_proc_t::close_top()
@@ -2138,4 +2172,73 @@ void unlock_process()
 {
 	if (game_module->process)
 		game_module->process->unlock();
+}
+
+bool write_bmp(void *file, const hbmp_t *bitmap);	// bitmap_file.cpp
+
+P3_IF(entity_proc_t *, spawn_allocate_server, ());
+P3_IF(entity_proc_t *, spawn_allocate_world, (const char *));
+P3_IF(void, spawn_deallocate_world, (entity_proc_t *));
+P3_IF(void, spawn_disconnect_world, (entity_proc_t *));
+P3_IF(void, spawn_update_master_list, ());
+P3_IF(void, spawn_set_game_proc, (vprocess_t *));
+P3_IF(void, srv_gs_restore, (entity_proc_t *, void *));
+P3_IF(void, wm_hide, (int));
+P3_IF(void, wm_input, (int, entity_t *));
+P3_IF(void, decal_api_release, ());
+
+extern const int version_major, version_minor, version_build;	// 0x145b50, names ours
+
+int control_flags(ui_event_t *event);	// 0xe60b0
+void picture_taken(const hbmp_t *picture);	// 0xe5e40
+
+void game_base_proc_t::vf_7()
+{
+	rect_t r;
+	float top = 0;
+	ui_window_e *window = ui_wget("system_game2", "area_help", 0);
+	if (help_fade > 0.0f && mode == 7 && world)
+		ui_wshow(window, 0);
+	else
+		ui_whide(window);
+	if (world && window) {
+		if (help_time > 0.0f)
+			help_time = V_MAX(0, help_time - (float)get_server_tdelta(world));
+		if (help_time != 0.0f)
+			help_fade = V_MIN(1, help_fade + (float)get_server_tdelta(world) * 5.0f);
+		else
+			help_fade = V_MAX(0, help_fade - (float)get_server_tdelta(world) * 5.0f);
+		if (help_fade > 0.0f) {
+			char *pml = (char *)mem_sys_alloc(strlen(help_message.get_text()) + 1024);
+			int c = help_fade * 255.0f;
+			char key[256];
+			if (help_pause)
+				sprintf(key, "<br><COLOR VALUE=%08X>@@i_press_key@@", (c << 24) | 0xffcc99);
+			else
+				key[0] = 0;
+			ui_text_e *text = (ui_text_e *)window->vf_74(1);
+			if (text) {
+				sprintf(pml, "<FONT FACE=help.font><ALIGN VSTYLE=CENTER><COLOR VALUE=%08X><CENTER>%s%s</CENTER></ALIGN>", (c << 24) | 0xffffff, help_message.get_text(), key);
+				r = text->coords;
+				r.t = 0;
+				r.b = text->csystem.b;
+				pml_set_ref(text->csystem.r, text->csystem.b);
+				text->to_screen(&r);
+				pml_set_bounds(&r);
+				pml_get_bounds(pml, &r);
+				text->to_csystem(&r);
+				top = text->coords.b - (r.b - r.t) - 30.0f;
+				text->text.set(pml);
+				text->coords.t = top;
+				text->vf_83(1);
+			}
+			ui_frame_e *frame = (ui_frame_e *)window->vf_74(2);
+			if (frame) {
+				frame->color = (((((c << 8) | c) << 8) | c) << 8) | c;
+				frame->coords.t = top;
+				frame->vf_83(1);
+			}
+			mem_sys_free(pml);
+		}
+	}
 }

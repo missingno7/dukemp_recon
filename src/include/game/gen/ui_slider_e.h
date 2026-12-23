@@ -31,8 +31,8 @@ public:
 	int field_2d8;	// 0x2d8: notify once the window is gone
 	bool field_2dc;	// 0x2dc
 	ui_slider_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_action_on_drag; }
-	virtual const char *get_classname() { return "ui_slider"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void handler();
 	virtual void vf_70();
 	virtual bool vf_72(const char *a1);

@@ -14,8 +14,8 @@ public:
 	bool was_active;	// 0x210: field_1d0 of the frame before, name ours
 	ui_button_group_e();
 	virtual ~ui_button_group_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_text; }
-	virtual const char *get_classname() { return "ui_button_group"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void handler();
 	virtual void init();
 	virtual void vf_70();

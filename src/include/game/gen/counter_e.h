@@ -22,8 +22,8 @@ public:
 	int field_2a8;	// 0x2a8
 	counter_e();
 	virtual ~counter_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_bounce; }
-	virtual const char *get_classname() { return "counter"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "counter"; }
 	virtual void handler();
 	virtual void system();

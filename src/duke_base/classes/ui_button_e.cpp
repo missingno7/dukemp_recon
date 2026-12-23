@@ -37,6 +37,16 @@ ui_button_e::ui_button_e()
 	type_user |= 2;
 }
 
+evalue_def_t *ui_button_e::get_evalue_root()
+{
+	return &evd_type;
+}
+
+const char *ui_button_e::get_classname()
+{
+	return "ui_button";
+}
+
 ui_button_e::~ui_button_e()
 {
 }

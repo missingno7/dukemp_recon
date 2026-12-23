@@ -14,8 +14,8 @@ public:
 	vec3_t *start_point;	// 0xb48: copy of route_point, name ours
 	game_track_auto_e();
 	virtual ~game_track_auto_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_arrow_dist_end; }
-	virtual const char *get_classname() { return classname_game_track_auto; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "auto_track"; }
 	virtual void pre_init();
 	virtual void destroy();

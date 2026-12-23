@@ -12,7 +12,7 @@ public:
 	unsigned int browse_line;	// 0x1c60
 	char unk_1c64[4];
 	ui_historyline_e();
-	virtual const char *get_classname() { return "ui_historyline"; }
+	virtual const char *get_classname();
 	virtual void vf_78(ui_event_t *event);
 	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);
 	void add_line(const char *s);	// 0x119300, names of the helpers are ours

@@ -11,9 +11,9 @@
 const char *classname_utility_track = "utility_track";
 
 static const float def_route_speed = 100.0f;
-static vec3_t def_route_orient(0.0f, 0.0f, 0.0f);
-static vec3_t def_route_dir(0.0f, 0.0f, 0.0f);
 static vec3_t def_route_point(0.0f, 0.0f, 0.0f);
+static vec3_t def_route_dir(0.0f, 0.0f, 0.0f);
+static vec3_t def_route_orient(0.0f, 0.0f, 0.0f);
 static bool def_draw_loop = false;
 
 evalue_def_t utility_track_e::evd_draw_loop = { &object_e::evd_useable, "draw_loop", 0, &def_draw_loop, ET_BOOL, 0x0, 1, -1, offsetof(utility_track_e, draw_loop), -1, -1, 0, ME_BOOL, 0 };
@@ -24,18 +24,7 @@ evalue_def_t utility_track_e::evd_route_speed = { &utility_track_e::evd_route_or
 evalue_def_t utility_track_e::evd_track = { &utility_track_e::evd_route_speed, "track", 0, 0, ET_STRUCT, 0x100, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"route_point route_dir route_orient route_speed" };
 evalue_def_t utility_track_e::evd_end_link_name = { &utility_track_e::evd_track, "end_link_name", 0, "", ET_STRING, 0x0, 1024, -1, offsetof(utility_track_e, end_link_name), -1, -1, 0, ME_STRING, 0 };
 
-// Derivative of the curve with the control points p0, p1, p2, p3 at t. The name is ours.
-static void curve_tangent(const vec3_t &p0, const vec3_t &p1, const vec3_t &p2, const vec3_t &p3, float t, vec3_t *out)
-{
-	float t2 = t * t;
-	float a = 6.0f * t - 3.0f * t2 - 3.0f;
-	float b = 9.0f * t2 - 12.0f * t + 3.0f;
-	float c = 6.0f * t - 9.0f * t2;
-	float d = 3.0f * t2;
-	out->set(a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0],
-		a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1],
-		a * p0[2] + b * p1[2] + c * p2[2] + d * p3[2]);
-}
+static void curve_tangent(const vec3_t &p0, const vec3_t &p1, const vec3_t &p2, const vec3_t &p3, float t, vec3_t *out);
 
 utility_track_e::utility_track_e()
 {
@@ -318,6 +307,14 @@ void utility_track_e::edit_set_initial(evalue_def_t *def, int index)
 	}
 }
 
+void utility_track_e::edit_init()
+{
+	entity_base_t::edit_init();
+	if ((unsigned int)route_orient_count < route_point_count) {
+		set_value_size("route_orient", route_point_count);
+	}
+}
+
 int utility_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &view)
 {
 	int i, j;
@@ -361,10 +358,30 @@ int utility_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, ed
 	return count;
 }
 
-void utility_track_e::edit_init()
+evalue_def_t *utility_track_e::get_evalue_root()
 {
-	entity_base_t::edit_init();
-	if ((unsigned int)route_orient_count < route_point_count) {
-		set_value_size("route_orient", route_point_count);
-	}
+	return &evd_end_link_name;
+}
+
+const char *utility_track_e::get_classname()
+{
+	return classname_utility_track;
+}
+
+const char *utility_track_e::get_default_name()
+{
+	return classname_utility_track;
+}
+
+// Derivative of the curve with the control points p0, p1, p2, p3 at t. The name is ours.
+static void curve_tangent(const vec3_t &p0, const vec3_t &p1, const vec3_t &p2, const vec3_t &p3, float t, vec3_t *out)
+{
+	float t2 = t * t;
+	float a = 6.0f * t - 3.0f * t2 - 3.0f;
+	float b = 9.0f * t2 - 12.0f * t + 3.0f;
+	float c = 6.0f * t - 9.0f * t2;
+	float d = 3.0f * t2;
+	out->set(a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0],
+		a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1],
+		a * p0[2] + b * p1[2] + c * p2[2] + d * p3[2]);
 }

@@ -17,7 +17,6 @@ public:
 	static monst_anim_set_t anims;	// 0x17f798
 	monst_fly_e();
 	virtual ~monst_fly_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_morph_target_level; }
 	virtual const char *get_classname() { return classname_monst_fly; }
 	virtual const char *get_default_name() { return classname_monst_fly; }
 	virtual void c_handler();
@@ -36,11 +35,12 @@ public:
 	virtual void vf_190(const monst_alert_t *a1);
 	virtual void vf_192(bool a1, bool a2, int a3, int a4);
 	virtual void vf_194(bool a1);
-	virtual void vf_197(const vec3_t &a1);
+	virtual void vf_197(const vec3_t &a1) {}
 	virtual const char *vf_204() { return "fly_anims"; }
 	virtual void vf_205();
 	virtual monst_anim_set_t *vf_206() { return &anims; }
 	void draw_sprite();	// 0x36ad0
+	virtual evalue_def_t *get_evalue_root() { return &evd_morph_target_level; }
 	static evalue_def_t evd_morph_target_level;
 	static evalue_def_t *last_evalue_def() { return &evd_morph_target_level; }
 };

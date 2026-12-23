@@ -11,8 +11,8 @@ public:
 	ui_view_e *get_next_child(ui_view_e *child);	// 0x114230, name ours
 	ui_view_e *get_last_child();	// 0x114250, name ours
 	ui_view_e *get_first_child();	// 0x114270, name ours
-	virtual evalue_def_t *get_evalue_root() { return &evd_clip; }
-	virtual const char *get_classname() { return "ui_group"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void handler();
 	virtual void vf_70();
 	virtual bool vf_72(const char *a1);

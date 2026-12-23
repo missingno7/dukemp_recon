@@ -20,12 +20,12 @@ public:
 	float life_time;	// 0xaa8
 	particle_dust_gen_e();
 	virtual ~particle_dust_gen_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_life_time; }
 	virtual const char *get_classname() { return classname_particle_dust_gen; }
 	virtual const char *get_default_name() { return classname_particle_dust_gen; }
 	virtual void handler();
 	virtual void init();
 	virtual void destroy();
+	virtual evalue_def_t *get_evalue_root() { return &evd_life_time; }
 	static evalue_def_t evd_particles, evd_vel_min, evd_vel_max, evd_scale, evd_yaw_cone, evd_gravity_scale, evd_part_random, evd_face_velocity, evd_growth, evd_alpha_mask, evd_life_time;
 	static evalue_def_t *last_evalue_def() { return &evd_life_time; }
 };

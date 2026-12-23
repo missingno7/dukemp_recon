@@ -6,12 +6,12 @@
 typedef bool uchar_or_bool;  // CodeView of VC6 does not separate bool from unsigned char
 #endif
 
-P3_IF_UNPROVEN(material_idx2name);  // 1 argument words (call sites)
+P3_IF(const char *, material_idx2name, (unsigned short));
 P3_IF(unsigned short, material_name2idx, (const char *));  // signature: definition in p3shared and call sites
-P3_IF_UNPROVEN(material_get_data);  // 1 argument words (call sites)
-P3_IF_UNPROVEN(material_set_data);  // 2 argument words (call sites)
-P3_IF_UNPROVEN(material_set_default_data);  // 1 argument words (call sites)
-P3_IF_UNPROVEN(material_db_request);  // 0 argument words (call sites and callee)
-P3_IF_UNPROVEN(material_db_release);  // 0 argument words (call sites and callee)
+P3_IF(material_t *, material_get_data, (unsigned short));
+P3_IF(void, material_set_data, (int, material_t *));
+P3_IF(void, material_set_default_data, (material_t *));
+P3_IF(void, material_db_request, ());
+P3_IF(void, material_db_release, ());
 
 #endif

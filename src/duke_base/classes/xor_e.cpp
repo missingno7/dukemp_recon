@@ -14,6 +14,11 @@ xor_e::~xor_e()
 {
 }
 
+const char *xor_e::get_classname()
+{
+	return "xor";
+}
+
 void xor_e::handler()
 {
 	if (input1.changed || input2.changed) {

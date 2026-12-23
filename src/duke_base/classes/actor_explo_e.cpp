@@ -387,3 +387,42 @@ void actor_explo_e::sub_675e0()
 		}
 	}
 }
+void actor_explo_e::sub_66e50()
+{
+	tmatcher_t matcher;
+	matcher.reset_rules(false);
+	matcher.accept_superset(0x100, 0x400, true);
+	vec3_t offset(0.0f, 0.0f, 20.0f);
+	vec3_t top, bottom;
+	top = get_world_pos() + vec3_t(0.0f, 50.0f, 0.0f);
+	bottom = get_world_pos() - vec3_t(0.0f, 50.0f, 0.0f);
+	colldesc_t *hit = phys_ray_test(server, top, bottom, &matcher, &matcher);
+	if (hit) {
+		material_t *data = material_get_data(hit->material_idx);
+		if (data) {
+			game_material_t *material = (game_material_t *)data;
+			if (material) {
+				for (int i = 0; i < 5; i++) {
+					object_e *dust = (object_e *)game_module->sub_e90e0(server, material->dust_script.get_text(), 0);
+					if (dust) {
+						if (dust->get_classname() == classname_particle_dust_gen) {
+							particle_dust_gen_e *gen = (particle_dust_gen_e *)dust;
+							gen->life_time *= 3.0f;
+							gen->gravity_scale *= 0.5f;
+							gen->growth *= 0.25f;
+						}
+						dust->mass.r_position = hit->local_pos;
+						vec3_t &rotation = dust->mass.c_rotation;
+						rotation = offset;
+						rotation.rotate_yaw(i * 72.0f);
+						dust->mass.r_position += dust->mass.c_rotation;
+						dust->mass.c_rotation[1] += 10.0f;
+						cartes_2_ypr(&dust->mass.c_rotation, dust->mass.c_rotation);
+					}
+				}
+			}
+		}
+	}
+}
+
+

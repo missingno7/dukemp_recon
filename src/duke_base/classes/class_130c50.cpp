@@ -531,14 +531,6 @@ void class_130c50::destroy()
 	actor_model_e::destroy();
 }
 
-void class_130c50::vf_128()
-{
-}
-
-void class_130c50::vf_131(int a1)
-{
-}
-
 void class_130c50::vf_140(const char *key, def_obj_t *def)
 {
 }

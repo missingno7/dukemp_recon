@@ -14,10 +14,6 @@ void class_12d858::destroy()
 	actor_model_e::destroy();
 }
 
-void class_12d858::vf_132()
-{
-}
-
 class_12d858::class_12d858()
 {
 	type_user |= 0x400;
@@ -336,6 +332,3 @@ void class_12d858::restore_user_state(void *a1)
 	vfs_read(a1, &field_bc8, 4);
 }
 
-void class_12d858::vf_131(const char *key, float value)
-{
-}

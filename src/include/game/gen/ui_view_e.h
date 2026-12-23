@@ -39,8 +39,8 @@ public:
 	bool area_set;	// 0x1e3: area is not a copy of coords
 	ui_view_e();
 	virtual ~ui_view_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_tab; }
-	virtual const char *get_classname() { return "ui_view"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void handler();
 	virtual void init();
 	virtual void to_csystem(rect_t *rect);	// slot 64

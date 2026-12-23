@@ -165,7 +165,6 @@ public:
 	bool done;	// 0x103d
 	actor_proj_glopp_e();
 	virtual ~actor_proj_glopp_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_replicate; }
 	virtual const char *get_classname() { return classname_actor_proj_glopp; }
 	virtual void c_handler();
 	virtual void init();
@@ -202,6 +201,7 @@ public:
 	void shape_glob(glopp_glob_t *glob);	// 0x403d0
 	bool spread_glob(glopp_glob_t *glob);	// 0x407a0
 	void splatter(const glopp_glob_t *glob, int count);	// 0x409f0
+	virtual evalue_def_t *get_evalue_root() { return &evd_replicate; }
 	static evalue_def_t evd_type, evd_silent, evd_replicate;
 	static evalue_def_t *last_evalue_def() { return &evd_replicate; }
 };

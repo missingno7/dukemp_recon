@@ -18,10 +18,9 @@
 
 #define PI2 6.283185307f
 
-// Not matched yet.
-bool uvmod_matrix(ireg_t *);    // 0x22a70
+bool uvmod_matrix(ireg_t *);    // 0x22a70, not matched yet
 static bool uv_environment(ireg_t *);  // 0x22ad0, below
-bool color_center(ireg_t *);    // 0x21f20
+bool color_center(ireg_t *);    // 0x21f20, not matched yet
 
 static r_stream_t streams[32];
 static r_op_t *ops[128];
@@ -639,6 +638,17 @@ static r_op_t op_vertex_alloc = {"vertex", "alloc", OPS_VERTEX, 0, 1, 1, vertex_
 static r_op_t op_vertex_select = {"vertex", "select", OPS_VERTEX, 0, 0, 0, vertex_select};
 static r_op_t op_normal_alloc = {"normal", "alloc", OPS_NORMAL, 0, 1, 1, normal_alloc};
 static r_op_t op_normal_select = {"normal", "select", OPS_NORMAL, 0, 0, 0, normal_select};
+
+r_op_t *r_op_find(const char *name, const char *modifier, int variant)
+{
+	for (unsigned int i = 0; i < op_count; i++) {
+		r_op_t *op = ops[i];
+		if (!stricmp(op->name, name) && (!modifier || !stricmp(op->modifier, modifier)) && op->variant == variant)
+			return op;
+	}
+	V_ASSERT(0);  // a check that is compiled out; its condition is unknown
+	return NULL;
+}
 
 void r_ops_init()
 {

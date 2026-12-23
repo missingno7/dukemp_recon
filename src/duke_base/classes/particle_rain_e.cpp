@@ -103,3 +103,8 @@ void particle_rain_e::sub_d6c70()
 			free_particle(p);
 	}
 }
+
+const char *particle_rain_e::get_classname()
+{
+	return classname_particle_rain;
+}

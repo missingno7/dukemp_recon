@@ -219,3 +219,86 @@ void mover_sub_e::restore_user_state(void *a1)
 	vfs_read(a1, &field_fa5, 1);
 	vfs_read(a1, &field_fa6, 1);
 }
+bool mover_sub_e::vf_110()
+{
+	int old_point = cur_point;
+	int old_next = next_point;
+	bool moved = false;
+	if (path && !(path->type_user & 0x10)) {
+		velocity = path->velocity;
+		if (type != 0 && path != this) {
+			if (path->ramp > 0.0f || field_fa5 || field_fa6) {
+				field_fa5 = false;
+				int parent_point = path->cur_point;
+				int point = parent_point;
+				int parent_next = path->next_point;
+				int next = parent_next;
+				float parent_distance = vf_112(parent_point, parent_next, path->move_time);
+				float distance = parent_distance;
+				if (path->ascending && precede) {
+					distance = parent_distance + field_fa0;
+					while (path->vf_115(point, next) < distance) {
+						distance -= path->vf_115(point, next);
+						point = next;
+						vf_117(&point, &next, 1);
+					}
+				} else if (!path->ascending && precede) {
+					distance = parent_distance - field_fa0;
+					while (distance < 0.0f) {
+						next = point;
+						vf_117(&next, &point, 1);
+						distance += vf_115(point, next);
+					}
+				} else if (path->ascending && !precede) {
+					distance = parent_distance - field_fa0;
+					while (distance < 0.0f) {
+						next = point;
+						vf_117(&next, &point, -1);
+						distance += vf_115(point, next);
+					}
+				} else if (!path->ascending && !precede) {
+					distance = parent_distance + field_fa0;
+					while (path->vf_115(point, next) < distance) {
+						distance -= path->vf_115(point, next);
+						point = next;
+						vf_117(&point, &next, -1);
+					}
+				}
+				field_fa6 = false;
+				if (path->movement == 2 && parent_point == point && parent_next == next && fabs(parent_distance - distance) < 0.01f && fabs(field_fa0 - path->total_length) < 0.01f) {
+					if (parent_distance == 0.0f) {
+						if (path->ascending)
+							point = next = path->way_point_count - 1;
+						else
+							point = next = 0;
+						distance = 0.0f;
+					} else {
+						field_fa6 = true;
+						mass.physics = false;
+					}
+				}
+				vf_111(point, next, distance);
+				jumped = false;
+				if (old_point != point || old_next != next) {
+					vf_118(point);
+					moved = true;
+					if (path->movement == 2) {
+						if ((old_next == 0 && point == path->way_point_count - 1) || (point == 0 && old_next == path->way_point_count - 1))
+							jumped = true;
+					}
+				}
+				cur_point = point;
+				next_point = next;
+				if (path->ramp > 0.0f)
+					field_fa5 = true;
+			}
+		} else {
+			moved = mover_e::vf_110();
+		}
+		return moved;
+	}
+	message("invalid parent! [%s]", parent.get_text());
+	return false;
+}
+
+

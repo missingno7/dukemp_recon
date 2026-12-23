@@ -13,7 +13,7 @@ public:
 	int morph_target_level;	// 0xeec
 	class_12c940();
 	virtual ~class_12c940();
-	virtual evalue_def_t *get_evalue_root() { return &evd_morph_target_level; }
+	virtual evalue_def_t *get_evalue_root();
 	virtual void init();
 	virtual void destroy();
 	virtual void touch(colldesc_t *);

@@ -135,7 +135,3 @@ void ui_handler_default_e::vf_69()
 	}
 }
 
-bool ui_handler_default_e::vf_75()
-{
-	return false;
-}

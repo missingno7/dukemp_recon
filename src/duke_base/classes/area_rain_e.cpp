@@ -74,3 +74,13 @@ void area_rain_e::c_handler()
 {
 	entity_t::c_handler();
 }
+
+evalue_def_t *area_rain_e::get_evalue_root()
+{
+	return &evd_speed;
+}
+
+const char *area_rain_e::get_classname()
+{
+	return classname_area_rain;
+}

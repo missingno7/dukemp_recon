@@ -16,8 +16,8 @@ public:
 	pin_t running;	// 0xba0
 	pendulum_e();
 	virtual ~pendulum_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_collision; }
-	virtual const char *get_classname() { return "pendulum"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "pendulum"; }
 	virtual void handler();
 	virtual void system();

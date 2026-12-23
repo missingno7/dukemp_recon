@@ -27,7 +27,6 @@ public:
 	char trun_sound[64];	// 0x1084
 	mover_sub_train_car_e();
 	virtual ~mover_sub_train_car_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_derail_track_name; }
 	virtual const char *get_classname() { return classname_mover_sub_train_car; }
 	virtual const char *get_default_name() { return classname_mover_sub_train_car; }
 	virtual void handler();
@@ -36,6 +35,7 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void physics();
 	void derail();	// 0xc0d40
+	virtual evalue_def_t *get_evalue_root() { return &evd_derail_track_name; }
 	static evalue_def_t evd_car_number, evd_tstart_sound, evd_trun_sound, evd_derail_track_name;
 	static evalue_def_t *last_evalue_def() { return &evd_derail_track_name; }
 };

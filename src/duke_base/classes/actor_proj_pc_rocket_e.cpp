@@ -112,6 +112,26 @@ void actor_proj_pc_rocket_e::sub_4c250()
 	}
 }
 
+// Squared distance of two points; name ours.
+static __inline float point_dist_squared(const vec3_t &a, const vec3_t &b)
+{
+	float d = a.dist_squared(b);
+	return d;
+}
+
+// The rocket starts to fall on the target; it notes how far from here the start of the fall lies.
+void actor_proj_pc_rocket_e::sub_4c3f0(vec3_t start, vec3_t target, float time, float speed)
+{
+	hidden = false;
+	fall_time = time;
+	fall_start = target;
+	launch_position = mass.r_position;
+	float distance = point_dist_squared(launch_position, start);
+	rise_distance_squared = distance;
+	fall_speed = speed;
+	falling = true;
+}
+
 void actor_proj_pc_rocket_e::touch(colldesc_t *c)
 {
 	class_12da78::touch(c);

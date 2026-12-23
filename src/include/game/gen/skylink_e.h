@@ -12,8 +12,8 @@ public:
 	bool start_active;	// 0x1390
 	pin_t active;	// 0x1394
 	skylink_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_start_active; }
-	virtual const char *get_classname() { return "skylink"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "sky_link"; }
 	virtual void pre_init();
 	virtual void destroy();

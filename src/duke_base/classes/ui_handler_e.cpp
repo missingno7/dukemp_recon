@@ -1,18 +1,10 @@
+
+
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/menu_command.h"
 #include "game/gen/ui_handler_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/ui_window_e.h"
-
-ui_view_e *ui_handler_e::vf_66(ui_view_e *view)
-{
-	return 0;
-}
-
-ui_view_e *ui_handler_e::vf_67(ui_view_e *view)
-{
-	return 0;
-}
 
 void ui_handler_e::init()
 {
@@ -59,6 +51,11 @@ bool ui_handler_e::vf_65(ui_view_e *view, int message, void *a3, void *a4)
 ui_handler_e::ui_handler_e()
 {
 	window = 0;
+}
+
+const char *ui_handler_e::get_classname()
+{
+	return "ui_handler";
 }
 
 void ui_handler_e::sig_system()

@@ -199,6 +199,25 @@ void light_e::destroy()
 		ci_dec_refs(flare_shader);
 }
 
+void light_e::update(r_proto_t *const proto, hbmp_t *dst, hbmp_t *src, const matrix_t &)
+{
+	for (unsigned int i = 0; i < proto->packet_count; i++) {
+		if ((proto->packet[i]->flags & 8) && src) {
+			if (mass.scale < 0xffff) {
+				if (mass.scale > 0)
+					map_add_scaled_patch((unsigned char *)dst->surface, (unsigned char *)src->surface, dst->x_size, dst->y_size, src->x_size, src->y_size,
+						src->x_offset, src->y_offset, mass.scale >> 8);
+			dst->set_change(src->x_offset, src->y_offset, src->x_offset + src->x_size, src->y_offset + src->y_size);
+			} else {
+				map_add_patch((unsigned char *)dst->surface, (unsigned char *)src->surface, dst->x_size, dst->y_size, src->x_size, src->y_size,
+					src->x_offset, src->y_offset);
+			dst->set_change(src->x_offset, src->y_offset, src->x_offset + src->x_size, src->y_offset + src->y_size);
+			}
+			return;
+		}
+	}
+}
+
 void light_e::init()
 {
 	object_e::init();

@@ -127,6 +127,16 @@ void warn_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *lightm
 	}
 }
 
+evalue_def_t *warn_light_e::get_evalue_root()
+{
+	return &evd_rot_axis;
+}
+
+const char *warn_light_e::get_classname()
+{
+	return "warn_light";
+}
+
 void warn_light_e::handler()
 {
 	float delta = server->loc_tdelta;

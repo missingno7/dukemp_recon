@@ -106,6 +106,77 @@ void actor_proj_laser_bolt_e::c_handler()
 		vf_136();
 }
 
+void actor_proj_laser_bolt_e::touch(colldesc_t *c)
+{
+	if (stage >= 3 || !draw_enabled || hit_state > 0)
+		return;
+	class_12da78::touch(c);
+	vec3_t n;
+	sub_398b0(c, &n);
+	vec3_t point = -n;
+	point *= mass.dimensions[2];
+	point += c->local_pos;
+	entity_t *entity = c->entity;
+	if (entity->type & 2) {
+		if (sub_39860(entity) == true)
+			return;
+		((class_137000 *)entity)->vf_102(0, damage, mass.position_velocity, this, sub_398a0());
+		game_module->sub_e8be0(entity, c->local_pos, mass.position_velocity);
+	} else {
+		vec3_t dir = mass.position_velocity;
+		dir.normalize();
+		decal_from = c->local_pos - dir;
+		decal_to = dir * 2.0f + decal_from;
+		decal_pending = true;
+		entity_t *debris = game_module->sub_e9120(server, classname_actor_debris, 0);
+		if (debris) {
+			if (strcmp("actor_debris", debris->get_classname()) == 0) {
+				actor_debris_e *d = (actor_debris_e *)debris;
+				d->sub_655b0("smoke");
+				d->sub_65780("amount_min", 2.0f);
+				d->sub_65780("amount_max", 5.0f);
+				d->sub_65780("scale_min", 1.5f);
+				d->sub_65780("scale_max", 2.0f);
+				d->sub_65780("flare_deg", 30.0f);
+				d->mass.r_position = c->local_pos;
+			}
+			debris->init();
+		}
+		debris = game_module->sub_e9120(server, classname_actor_debris, 0);
+		if (debris) {
+			if (strcmp("actor_debris", debris->get_classname()) == 0) {
+				actor_debris_e *d = (actor_debris_e *)debris;
+				d->sub_655b0("sparks");
+				d->sub_65780("amount_min", 6.0f);
+				d->sub_65780("amount_max", 12.0f);
+				d->sub_65780("scale_min", 0.5f);
+				d->sub_65780("scale_max", 0.5f);
+				d->sub_65780("flare_deg", 30.0f);
+				d->mass.r_position = c->local_pos;
+				d->field_c18 = 3;
+			}
+			debris->init();
+		}
+		if (hit_sound) {
+			snd_position(hit_sound, get_world_pos());
+			snd_play(hit_sound);
+		}
+		hit_velocity = mass.position_velocity;
+		hit_velocity.normalize();
+		hit_point = point;
+		double time = server->loc_time;
+		expire_time = (float)time + 10.0f;
+		hit_rotation = dir;
+		cartes_2_ypr(&hit_rotation, hit_rotation);
+		hit_state = 2;
+	}
+	start_pos = get_world_pos();
+	saved_velocity = mass.position_velocity;
+	mass.position_velocity.set(0.0f, 0.0f, 0.0f);
+	stage = 3;
+	end_length = length;
+}
+
 void actor_proj_laser_bolt_e::vf_136()
 {
 	draw_enabled = false;

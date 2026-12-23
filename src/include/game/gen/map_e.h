@@ -21,7 +21,7 @@ public:
 	char unk_ae0[36];
 	map_e();
 	virtual ~map_e();
-	virtual const char *get_classname() { return "map"; }
+	virtual const char *get_classname();
 	virtual void handler();
 	virtual void pre_init();
 	virtual void destroy();

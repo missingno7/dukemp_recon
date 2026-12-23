@@ -20,6 +20,11 @@ void class_12c940::touch(colldesc_t *a1)
 	class_137378::touch(a1);
 }
 
+evalue_def_t *class_12c940::get_evalue_root()
+{
+	return &evd_morph_target_level;
+}
+
 class_12c940::class_12c940()
 {
 	type_user |= 64;

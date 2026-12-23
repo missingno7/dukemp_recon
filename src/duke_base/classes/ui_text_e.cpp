@@ -16,6 +16,16 @@ ui_text_e::ui_text_e()
 	type_user |= 0x10;
 }
 
+evalue_def_t *ui_text_e::get_evalue_root()
+{
+	return &evd_text;
+}
+
+const char *ui_text_e::get_classname()
+{
+	return "ui_text";
+}
+
 ui_text_e::~ui_text_e()
 {
 }

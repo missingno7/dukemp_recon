@@ -18,12 +18,12 @@ public:
 	snd_element_t *element;	// 0xad4
 	voice_over_e();
 	virtual ~voice_over_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_bad_language; }
 	virtual const char *get_classname() { return classname_voice_over; }
 	virtual const char *get_default_name() { return classname_voice_over; }
 	virtual void handler();
 	virtual void init();
 	virtual void destroy();
+	virtual evalue_def_t *get_evalue_root() { return &evd_bad_language; }
 	static evalue_def_t evd_sound, evd_delay, evd_subtitle, evd_subtitle_time, evd_force, evd_character, evd_bad_language;
 	static evalue_def_t *last_evalue_def() { return &evd_bad_language; }
 };

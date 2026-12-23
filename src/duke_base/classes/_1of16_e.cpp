@@ -45,6 +45,11 @@ _1of16_e::_1of16_e()
 	field_7cc = -1;
 }
 
+const char *_1of16_e::get_classname()
+{
+	return "1of16";
+}
+
 _1of16_e::~_1of16_e()
 {
 }

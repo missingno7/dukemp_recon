@@ -37,6 +37,21 @@ scale_e::~scale_e()
 {
 }
 
+void scale_e::system()
+{
+	entity_t::system();
+}
+
+evalue_def_t *scale_e::get_evalue_root()
+{
+	return &evd_wrap_input;
+}
+
+const char *scale_e::get_classname()
+{
+	return "scale";
+}
+
 void scale_e::store_user_state(void *a1)
 {
 	vfs_write(a1, &input.value, 4);
@@ -47,9 +62,4 @@ void scale_e::restore_user_state(void *a1)
 {
 	vfs_read(a1, &input.value, 4);
 	vfs_read(a1, &output.value, 4);
-}
-
-void scale_e::system()
-{
-	entity_t::system();
 }

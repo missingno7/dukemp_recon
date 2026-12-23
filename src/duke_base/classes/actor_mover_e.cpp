@@ -87,6 +87,38 @@ void actor_mover_e::apply_friction()
 	}
 }
 
+// On a floor that is not too steep the horizontal step follows the slope: the same length, along the ground.
+void actor_mover_e::move_along_ground(const vec3_t &delta)
+{
+	vec3_t line[2];
+	vec3_t ground[2];
+	vec3_t move;
+	move = delta;
+	if (on_ground && mass.position_velocity[1] <= 0.0f) {
+		vec3_t normal(ground_plane[0], ground_plane[1], ground_plane[2]);
+		mass.axial.inverse.mult_vector(&normal);
+		if (normal[1] != 0.0f) {
+			normal[0] = 0.0f;
+			normal.normalize();
+			if (vec3_dot(normal, vec3_t(0.0f, 1.0f, 0.0f)) >= 0.7f) {
+				line[0].reset();
+				line[1].set(delta[0], 0.0f, delta[2]);
+				get_plane_normal_point(line[0], ground_plane, &ground[0], 0);
+				get_plane_normal_point(line[1], ground_plane, &ground[1], 0);
+				line[0] = ground[1] - ground[0];
+				line[0].normalize();
+				line[0].mulm(line[0], line[1].length());
+				move[0] = line[0][0];
+				move[1] += line[0][1];
+				move[2] = line[0][2];
+			} else if (normal[2] < 0.0f) {
+				move.set(0.0f, 0.0f, 0.0f);
+			}
+		}
+	}
+	set_delta(move);
+}
+
 void actor_mover_e::apply_acceleration(const vec3_t &acceleration)
 {
 	vec3_t force = acceleration * mass.weight * 1000.0f;

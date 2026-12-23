@@ -225,6 +225,7 @@ bool cd_object_t::kdop_report(cd_trinfo_t *info, int *index)
 		if (hits->list.count <= 1)
 			break;
 		kdop_node_t volume;
+		int i;
 		KDOP_RESET(volume);
 		KDOP_ADD_POINT(volume, *info->point[0]);
 		KDOP_ADD_POINT(volume, *info->point[1]);
@@ -368,4 +369,31 @@ bool cd_object_t::ray_report(cd_trinfo_t *info, float *t, int *index)
 		*index = list[hit_index];
 	hit_index++;
 	return true;
+}
+
+// Computes the volumes of the tree again, for example after its triangles were moved.
+void cd_object_t::recomp_tree(kdop_node_t *node)
+{
+	int i;
+	if (!node) {
+		recomp_tree(get_tree());
+		return;
+	}
+	if (!node->left) {
+		cd_trinfo_t info;
+		info.request = cd_trinfo_t::POINTS;
+		kdop_leaf_t *leaf = (kdop_leaf_t *)node;
+		kdop_list_t *list = &leaf->list;
+		KDOP_RESET(*leaf);
+		for (i = 0; i < list->count; i++) {
+			get_trinfo(list->index[i], &info, true);
+			KDOP_ADD_POINT(*leaf, *info.point[0]);
+			KDOP_ADD_POINT(*leaf, *info.point[1]);
+			KDOP_ADD_POINT(*leaf, *info.point[2]);
+		}
+	} else {
+		recomp_tree(node->left);
+		recomp_tree(node->right);
+		node->unite();
+	}
 }

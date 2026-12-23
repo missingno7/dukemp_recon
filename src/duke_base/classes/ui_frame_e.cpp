@@ -49,6 +49,16 @@ ui_frame_e::ui_frame_e()
 	field_485 = true;
 }
 
+evalue_def_t *ui_frame_e::get_evalue_root()
+{
+	return &evd_tile;
+}
+
+const char *ui_frame_e::get_classname()
+{
+	return "ui_frame";
+}
+
 ui_frame_e::~ui_frame_e()
 {
 	release_image(parts[0].item);

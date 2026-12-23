@@ -10,6 +10,7 @@
 #include "game/ai_server.h"
 #include "game/pack_color.h"
 #include "game/skmod_instance.h"
+#include "game/vec3_mult.h"
 #include "p3/if_ci.h"
 #include "p3/if_rend.h"
 #include "p3/p3_collide.h"
@@ -381,6 +382,37 @@ void actor_proj_glopp_e::draw_shadow(glopp_glob_t *glob)
 	}
 }
 
+void actor_proj_glopp_e::find_ground(glopp_glob_t *glob)
+{
+	vec3_t start, end, normal, point;
+	start = glob->position + vec3_t(0.0f, 1.0f, 0.0f);
+	tmatcher_t coll, stop;
+	coll.reset_rules(false);
+	coll.accept_superset(0x100, 0, true);
+	coll.deny_superset(0x100, 0x10000, false);
+	coll.deny_superset(0x100, 0x20000, false);
+	stop.reset_rules(false);
+	end = start - vec3_t(0.0f, 20.0f, 0.0f);
+	vec3_t direction;
+	direction = end - start;	// never used. Assumption: only a dead store and the inlining show that a vector expression stood here
+	const colldesc_t *desc = phys_ray_test(server, start, end, &coll, &stop);
+	if (desc && desc->entity) {
+		game_module->sub_e7780((object_e *)desc->entity, &normal);
+		vec3_t to = desc->local_pos - start;
+		if (to.length() < 40.0f) {
+			float distance = to.length();	// never used; the original calls length a second time and drops the result
+			point = desc->local_pos;
+			glob->direction = normal;
+		}
+		glob->ground = true;
+		glob->point = point;
+		cartes_2_ypr(&glob->direction, glob->direction);
+	} else {
+		glob->shadow_scale = 0.1f;
+		glob->ground = false;
+	}
+}
+
 void actor_proj_glopp_e::random_position(vec3_t *position)
 {
 	vec3_t corner;
@@ -524,6 +556,40 @@ void actor_proj_glopp_e::damage_touching(const glopp_glob_t *glob)
 float actor_proj_glopp_e::get_radius(const glopp_glob_t *glob)
 {
 	return glob->size[0] * 0.9f;
+}
+
+void actor_proj_glopp_e::draw_globs()
+{
+	glopp_glob_t *glob = first;
+	axial_t axial;
+	vec3_t scale;
+	for (int i = 0; i < 6; i++) {
+		psys_mesh_t *mesh = &meshes[i];
+		if (mesh->used && mesh->item) {
+			skmod_set_model_enabled(mesh->item, true);
+			break;
+		}
+	}
+	while (glob) {
+		if (glob->model) {
+			axial.unify();
+			axial.translate(glob->position + vec3_t(0.0f, 2.0f, 0.0f));
+			axial.rotate(glob->rotation);
+			scale = glob->scale;
+			scale *= vec3_t(t_sin_r((float)get_time() * 3.0f) * 0.01f + 1.0f, 1.0f, t_sin_r((float)get_time() * 4.0f) * 0.01f + 1.0f);
+			if (glob->scale[1] * 3.0f > glob->scale[0])
+				axial.scale(scale * model_scale);
+			else
+				axial.scale(scale);
+			rend_push_mult(&axial.matrix, &axial.inverse);
+			draw_glob_mesh(glob);
+			rend_pop();
+		}
+		draw_shadow(glob);
+		if (glob->scale[1] * 3.0f > glob->scale[0])
+			draw_halo(glob);
+		glob = glob->next;
+	}
 }
 
 void actor_proj_glopp_e::move_glob(glopp_glob_t *glob)

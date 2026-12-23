@@ -12,16 +12,16 @@ public:
 	bool full_told;	// 0xd1c
 	ammo_e();
 	virtual ~ammo_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_ammo_type; }
 	virtual const char *get_classname() { return classname_ammo; }
 	virtual const char *get_default_name() { return classname_ammo; }
 	virtual void c_handler();
 	virtual void init();
 	virtual void destroy();
 	virtual const char *get_model_name();
-	virtual unsigned long get_edit_color();
+	virtual unsigned long get_edit_color() { return 0xff3366ff; }
 	virtual int pick_up(actor_player_e *player);
 	void precache();
+	virtual evalue_def_t *get_evalue_root() { return &evd_ammo_type; }
 	static evalue_def_t evd_ammo_type;
 	static evalue_def_t *last_evalue_def() { return &evd_ammo_type; }
 };

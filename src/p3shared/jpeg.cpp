@@ -1,8 +1,8 @@
 // Decoder of baseline JPEG images (0x12610-0x13fb7). File name and the names of everything that is not exported: ours.
 // The two passes of the inverse DCT and the tables made by jpeg_init are the text of jidctint.c, jdmaster.c and jdcolor.c of the Independent JPEG
 // Group's library, release 6a, changed to use the plain arrays of this file; the reading of the headers, the decoding of the scan and the colour
-// conversion around them are not from that library (docs/sources.md). Functions still missing here: near/0x128d0, 0x12990, 0x12fa0, 0x13400,
-// 0x139e0, 0x13ab0; the inverse DCT is among them. This software is based in part on the work of the Independent JPEG Group.
+// conversion around them are not from that library (docs/sources.md). Functions still missing here: near/0x12fa0, 0x139e0.
+// This software is based in part on the work of the Independent JPEG Group.
 /*
   The authors make NO WARRANTY or representation, either express or implied,
   with respect to this software, its quality, accuracy, merchantability, or
@@ -246,6 +246,73 @@ bool read_quant(const unsigned char *data) {
 	return true;
 }
 
+bool read_huffman(const unsigned char *data) {
+	int i = 2;
+	int length = get_word(data);
+
+	while (i < length) {
+		int tables = next_byte(data, i);
+		int id = tables & 0xf;
+		int k;
+		if (tables & 0xf0) {
+			int count = 0;
+			for (k = 0; k < 16; k++) {
+				int n = next_byte(data, i);
+				count += n;
+				frame.ac[id].bits[k] = n;
+			}
+			for (k = 0; k < count; k++)
+				frame.ac[id].values[k] = next_byte(data, i);
+		} else {
+			int count = 0;
+			for (k = 0; k < 16; k++) {
+				int n = next_byte(data, i);
+				count += n;
+				frame.dc[id].bits[k] = n;
+			}
+			for (k = 0; k < count; k++)
+				frame.dc[id].values[k] = next_byte(data, i);
+		}
+	}
+	if (i != length)
+		return false;
+	pos += length;
+	return true;
+}
+
+// The frame header: only 8-bit images with three components are read.
+bool read_frame(const unsigned char *data) {
+	int i = 2;
+	int length = get_word(data);
+
+	frame.precision = next_byte(data, i);
+	frame.height = (data[i] << 8) + data[i + 1];
+	i += 2;
+	frame.width = (data[i] << 8) + data[i + 1];
+	i += 2;
+	frame.components = data[i++];
+	if (frame.precision != 8)
+		return false;
+	if (frame.components != 3)
+		return false;
+	for (int k = 0; k < frame.components; k++) {
+		frame.comp[k].id = next_byte(data, i);
+		int factors = next_byte(data, i);
+		frame.comp[k].h = (factors >> 4) & 0xf;
+		frame.comp[k].v = factors & 0xf;
+		int h = frame.comp[k].h;
+		if (h > frame.h_max)
+			frame.h_max = h;
+		if (frame.comp[k].v > frame.v_max)
+			frame.v_max = frame.comp[k].v;
+		frame.comp[k].quant = next_byte(data, i);
+	}
+	if (i != length)
+		return false;
+	pos += length;
+	return true;
+}
+
 bool read_scan(const unsigned char *data) {
 	int i = 2;
 	int length = get_word(data);
@@ -287,9 +354,6 @@ bool read_marker(const unsigned char *data, int *marker) {
 	*marker = data[1];
 	return true;
 }
-
-bool read_huffman(const unsigned char *data);  // 0x128d0, not here yet
-bool read_frame(const unsigned char *data);    // 0x12990, not here yet
 
 bool read_segment(const unsigned char *data, int marker) {
 	switch (marker) {
@@ -357,7 +421,7 @@ bool read_jpeg_header(const unsigned char *data, int size) {
 	return false;
 }
 
-bool decode_scan(const unsigned char *data);
+bool decode_scan(const unsigned char *data);  // 0x12fa0, not here yet
 bool transform_blocks();
 bool convert_colors(unsigned char *out);
 
@@ -440,4 +504,361 @@ unsigned short peek_bits(const unsigned char *data, int offset, int bit, int cou
 	value += data[offset + k + 3];
 	value <<= bit;
 	return value >> (32 - count);
+}
+
+#define CONST_BITS  13
+#define PASS1_BITS  2
+#define RANGE_MASK  (MAXJSAMPLE * 4 + 3) /* 2 bits wider than legal samples */
+
+#define FIX_0_298631336  ((INT32)  2446)	/* FIX(0.298631336) */
+#define FIX_0_390180644  ((INT32)  3196)	/* FIX(0.390180644) */
+#define FIX_0_541196100  ((INT32)  4433)	/* FIX(0.541196100) */
+#define FIX_0_765366865  ((INT32)  6270)	/* FIX(0.765366865) */
+#define FIX_0_899976223  ((INT32)  7373)	/* FIX(0.899976223) */
+#define FIX_1_175875602  ((INT32)  9633)	/* FIX(1.175875602) */
+#define FIX_1_501321110  ((INT32)  12299)	/* FIX(1.501321110) */
+#define FIX_1_847759065  ((INT32)  15137)	/* FIX(1.847759065) */
+#define FIX_1_961570560  ((INT32)  16069)	/* FIX(1.961570560) */
+#define FIX_2_053119869  ((INT32)  16819)	/* FIX(2.053119869) */
+#define FIX_2_562915447  ((INT32)  20995)	/* FIX(2.562915447) */
+#define FIX_3_072711026  ((INT32)  25172)	/* FIX(3.072711026) */
+
+#define ONE	((INT32) 1)
+#define DESCALE(x,n)  RIGHT_SHIFT((x) + (ONE << ((n)-1)), n)
+#define MULTIPLY(var,const)  ((var) * (const))
+#define DEQUANTIZE(coef,quantval)  (((INT32) (coef)) * (quantval))
+
+bool transform_blocks() {
+	for (int i = 0; i < scan.components; i++) {
+		jpeg_comp_t *c = comp + i;
+		c->pixels = (int *)mem_sys_alloc(c->h * c->v * mcu_count * DCTSIZE2 * sizeof(int));
+		for (int j = 0; j < c->h * c->v * mcu_count; j++) {
+			int *out = c->pixels + j * DCTSIZE2;
+			INT32 tmp0, tmp1, tmp2, tmp3;
+			INT32 tmp10, tmp11, tmp12, tmp13;
+			INT32 z1, z2, z3, z4, z5;
+			int *inptr;
+			unsigned short *quantptr;
+			int *wsptr;
+			int *outptr;
+			JSAMPLE *range_limit = sample_range_limit + CENTERJSAMPLE;
+			int ctr;
+			int workspace[DCTSIZE2];	/* buffers data between passes */
+
+		  /* Pass 1: process columns from input, store into work array. */
+		  /* Note results are scaled up by sqrt(8) compared to a true IDCT; */
+		  /* furthermore, we scale the results by 2**PASS1_BITS. */
+
+		  inptr = c->coef + j * DCTSIZE2;
+		  quantptr = c->quant;
+		  wsptr = workspace;
+		  for (ctr = DCTSIZE; ctr > 0; ctr--) {
+		    /* Due to quantization, we will usually find that many of the input
+		     * coefficients are zero, especially the AC terms.  We can exploit this
+		     * by short-circuiting the IDCT calculation for any column in which all
+		     * the AC terms are zero.  In that case each output is equal to the
+		     * DC coefficient (with scale factor as needed).
+		     * With typical images and quantization tables, half or more of the
+		     * column DCT calculations can be simplified this way.
+		     */
+
+		    if ((inptr[DCTSIZE*1] | inptr[DCTSIZE*2] | inptr[DCTSIZE*3] |
+			 inptr[DCTSIZE*4] | inptr[DCTSIZE*5] | inptr[DCTSIZE*6] |
+			 inptr[DCTSIZE*7]) == 0) {
+		      /* AC terms all zero */
+		      int dcval = inptr[DCTSIZE*0] * (quantptr[DCTSIZE*0] << PASS1_BITS);
+
+		      wsptr[DCTSIZE*0] = dcval;
+		      wsptr[DCTSIZE*1] = dcval;
+		      wsptr[DCTSIZE*2] = dcval;
+		      wsptr[DCTSIZE*3] = dcval;
+		      wsptr[DCTSIZE*4] = dcval;
+		      wsptr[DCTSIZE*5] = dcval;
+		      wsptr[DCTSIZE*6] = dcval;
+		      wsptr[DCTSIZE*7] = dcval;
+
+		      inptr++;			/* advance pointers to next column */
+		      quantptr++;
+		      wsptr++;
+		      continue;
+		    }
+
+		    /* Even part: reverse the even part of the forward DCT. */
+		    /* The rotator is sqrt(2)*c(-6). */
+
+		    z2 = DEQUANTIZE(inptr[DCTSIZE*2], quantptr[DCTSIZE*2]);
+		    z3 = DEQUANTIZE(inptr[DCTSIZE*6], quantptr[DCTSIZE*6]);
+
+		    z1 = MULTIPLY(z2 + z3, FIX_0_541196100);
+		    tmp2 = z1 + MULTIPLY(z3, - FIX_1_847759065);
+		    tmp3 = z1 + MULTIPLY(z2, FIX_0_765366865);
+
+		    z2 = DEQUANTIZE(inptr[DCTSIZE*0], quantptr[DCTSIZE*0]);
+		    z3 = DEQUANTIZE(inptr[DCTSIZE*4], quantptr[DCTSIZE*4]);
+
+		    tmp0 = (z2 + z3) << CONST_BITS;
+		    tmp1 = (z2 - z3) << CONST_BITS;
+
+		    tmp10 = tmp0 + tmp3;
+		    tmp13 = tmp0 - tmp3;
+		    tmp11 = tmp1 + tmp2;
+		    tmp12 = tmp1 - tmp2;
+
+		    /* Odd part per figure 8; the matrix is unitary and hence its
+		     * transpose is its inverse.  i0..i3 are y7,y5,y3,y1 respectively.
+		     */
+
+		    tmp0 = DEQUANTIZE(inptr[DCTSIZE*7], quantptr[DCTSIZE*7]);
+		    tmp1 = DEQUANTIZE(inptr[DCTSIZE*5], quantptr[DCTSIZE*5]);
+		    tmp2 = DEQUANTIZE(inptr[DCTSIZE*3], quantptr[DCTSIZE*3]);
+		    tmp3 = DEQUANTIZE(inptr[DCTSIZE*1], quantptr[DCTSIZE*1]);
+
+		    z1 = tmp0 + tmp3;
+		    z2 = tmp1 + tmp2;
+		    z3 = tmp0 + tmp2;
+		    z4 = tmp1 + tmp3;
+		    z5 = MULTIPLY(z3 + z4, FIX_1_175875602); /* sqrt(2) * c3 */
+
+		    tmp0 = MULTIPLY(tmp0, FIX_0_298631336); /* sqrt(2) * (-c1+c3+c5-c7) */
+		    tmp1 = MULTIPLY(tmp1, FIX_2_053119869); /* sqrt(2) * ( c1+c3-c5+c7) */
+		    tmp2 = MULTIPLY(tmp2, FIX_3_072711026); /* sqrt(2) * ( c1+c3+c5-c7) */
+		    tmp3 = MULTIPLY(tmp3, FIX_1_501321110); /* sqrt(2) * ( c1+c3-c5-c7) */
+		    z1 = MULTIPLY(z1, - FIX_0_899976223); /* sqrt(2) * (c7-c3) */
+		    z2 = MULTIPLY(z2, - FIX_2_562915447); /* sqrt(2) * (-c1-c3) */
+		    z3 = MULTIPLY(z3, - FIX_1_961570560); /* sqrt(2) * (-c3-c5) */
+		    z4 = MULTIPLY(z4, - FIX_0_390180644); /* sqrt(2) * (c5-c3) */
+
+		    z3 += z5;
+		    z4 += z5;
+
+		    tmp0 += z1 + z3;
+		    tmp1 += z2 + z4;
+		    tmp2 += z2 + z3;
+		    tmp3 += z1 + z4;
+
+		    /* Final output stage: inputs are tmp10..tmp13, tmp0..tmp3 */
+
+		    wsptr[DCTSIZE*0] = (int) DESCALE(tmp10 + tmp3, CONST_BITS-PASS1_BITS);
+		    wsptr[DCTSIZE*7] = (int) DESCALE(tmp10 - tmp3, CONST_BITS-PASS1_BITS);
+		    wsptr[DCTSIZE*1] = (int) DESCALE(tmp11 + tmp2, CONST_BITS-PASS1_BITS);
+		    wsptr[DCTSIZE*6] = (int) DESCALE(tmp11 - tmp2, CONST_BITS-PASS1_BITS);
+		    wsptr[DCTSIZE*2] = (int) DESCALE(tmp12 + tmp1, CONST_BITS-PASS1_BITS);
+		    wsptr[DCTSIZE*5] = (int) DESCALE(tmp12 - tmp1, CONST_BITS-PASS1_BITS);
+		    wsptr[DCTSIZE*3] = (int) DESCALE(tmp13 + tmp0, CONST_BITS-PASS1_BITS);
+		    wsptr[DCTSIZE*4] = (int) DESCALE(tmp13 - tmp0, CONST_BITS-PASS1_BITS);
+
+		    inptr++;			/* advance pointers to next column */
+		    quantptr++;
+		    wsptr++;
+		  }
+
+		  /* Pass 2: process rows from work array, store into output array. */
+		  /* Note that we must descale the results by a factor of 8 == 2**3, */
+		  /* and also undo the PASS1_BITS scaling. */
+
+		  wsptr = workspace;
+		  for (ctr = 0; ctr < DCTSIZE; ctr++) {
+		    outptr = out + ctr * DCTSIZE;
+		    /* Rows of zeroes can be exploited in the same way as we did with columns.
+		     * However, the column calculation has created many nonzero AC terms, so
+		     * the simplification applies less often (typically 5% to 10% of the time).
+		     * On machines with very fast multiplication, it's possible that the
+		     * test takes more time than it's worth.  In that case this section
+		     * may be commented out.
+		     */
+
+		    if ((wsptr[1] | wsptr[2] | wsptr[3] | wsptr[4] | wsptr[5] | wsptr[6] |
+			 wsptr[7]) == 0) {
+		      /* AC terms all zero */
+		      int dcval = range_limit[(int) DESCALE((INT32) wsptr[0], PASS1_BITS+3)
+						  & RANGE_MASK];
+
+		      outptr[0] = dcval;
+		      outptr[1] = dcval;
+		      outptr[2] = dcval;
+		      outptr[3] = dcval;
+		      outptr[4] = dcval;
+		      outptr[5] = dcval;
+		      outptr[6] = dcval;
+		      outptr[7] = dcval;
+
+		      wsptr += DCTSIZE;		/* advance pointer to next row */
+		      continue;
+		    }
+
+		    /* Even part: reverse the even part of the forward DCT. */
+		    /* The rotator is sqrt(2)*c(-6). */
+
+		    z2 = (INT32) wsptr[2];
+		    z3 = (INT32) wsptr[6];
+
+		    z1 = MULTIPLY(z2 + z3, FIX_0_541196100);
+		    tmp2 = z1 + MULTIPLY(z3, - FIX_1_847759065);
+		    tmp3 = z1 + MULTIPLY(z2, FIX_0_765366865);
+
+		    tmp0 = ((INT32) wsptr[0] + (INT32) wsptr[4]) << CONST_BITS;
+		    tmp1 = ((INT32) wsptr[0] - (INT32) wsptr[4]) << CONST_BITS;
+
+		    tmp10 = tmp0 + tmp3;
+		    tmp13 = tmp0 - tmp3;
+		    tmp11 = tmp1 + tmp2;
+		    tmp12 = tmp1 - tmp2;
+
+		    /* Odd part per figure 8; the matrix is unitary and hence its
+		     * transpose is its inverse.  i0..i3 are y7,y5,y3,y1 respectively.
+		     */
+
+		    tmp0 = (INT32) wsptr[7];
+		    tmp1 = (INT32) wsptr[5];
+		    tmp2 = (INT32) wsptr[3];
+		    tmp3 = (INT32) wsptr[1];
+
+		    z1 = tmp0 + tmp3;
+		    z2 = tmp1 + tmp2;
+		    z3 = tmp0 + tmp2;
+		    z4 = tmp1 + tmp3;
+		    z5 = MULTIPLY(z3 + z4, FIX_1_175875602); /* sqrt(2) * c3 */
+
+		    tmp0 = MULTIPLY(tmp0, FIX_0_298631336); /* sqrt(2) * (-c1+c3+c5-c7) */
+		    tmp1 = MULTIPLY(tmp1, FIX_2_053119869); /* sqrt(2) * ( c1+c3-c5+c7) */
+		    tmp2 = MULTIPLY(tmp2, FIX_3_072711026); /* sqrt(2) * ( c1+c3+c5-c7) */
+		    tmp3 = MULTIPLY(tmp3, FIX_1_501321110); /* sqrt(2) * ( c1+c3-c5-c7) */
+		    z1 = MULTIPLY(z1, - FIX_0_899976223); /* sqrt(2) * (c7-c3) */
+		    z2 = MULTIPLY(z2, - FIX_2_562915447); /* sqrt(2) * (-c1-c3) */
+		    z3 = MULTIPLY(z3, - FIX_1_961570560); /* sqrt(2) * (-c3-c5) */
+		    z4 = MULTIPLY(z4, - FIX_0_390180644); /* sqrt(2) * (c5-c3) */
+
+		    z3 += z5;
+		    z4 += z5;
+
+		    tmp0 += z1 + z3;
+		    tmp1 += z2 + z4;
+		    tmp2 += z2 + z3;
+		    tmp3 += z1 + z4;
+
+		    /* Final output stage: inputs are tmp10..tmp13, tmp0..tmp3 */
+
+		    outptr[0] = range_limit[(int) DESCALE(tmp10 + tmp3,
+							  CONST_BITS+PASS1_BITS+3)
+					    & RANGE_MASK];
+		    outptr[7] = range_limit[(int) DESCALE(tmp10 - tmp3,
+							  CONST_BITS+PASS1_BITS+3)
+					    & RANGE_MASK];
+		    outptr[1] = range_limit[(int) DESCALE(tmp11 + tmp2,
+							  CONST_BITS+PASS1_BITS+3)
+					    & RANGE_MASK];
+		    outptr[6] = range_limit[(int) DESCALE(tmp11 - tmp2,
+							  CONST_BITS+PASS1_BITS+3)
+					    & RANGE_MASK];
+		    outptr[2] = range_limit[(int) DESCALE(tmp12 + tmp1,
+							  CONST_BITS+PASS1_BITS+3)
+					    & RANGE_MASK];
+		    outptr[5] = range_limit[(int) DESCALE(tmp12 - tmp1,
+							  CONST_BITS+PASS1_BITS+3)
+					    & RANGE_MASK];
+		    outptr[3] = range_limit[(int) DESCALE(tmp13 + tmp0,
+							  CONST_BITS+PASS1_BITS+3)
+					    & RANGE_MASK];
+		    outptr[4] = range_limit[(int) DESCALE(tmp13 - tmp0,
+							  CONST_BITS+PASS1_BITS+3)
+					    & RANGE_MASK];
+
+		    wsptr += DCTSIZE;		/* advance pointer to next row */
+		  }
+		}
+	}
+	return true;
+}
+
+void enlarge_block(const int *in, unsigned char *out);  // 0x139e0, not here yet
+
+bool convert_colors(unsigned char *out) {
+	int blocks = comp[0].h * comp[0].v;
+
+	for (int i = 0; i < mcu_count; i++) {
+		unsigned char cb_large[256];
+		unsigned char cr_large[256];
+		int *lum = comp[0].pixels + i * blocks * DCTSIZE2;
+		int *cb = comp[1].pixels + i * DCTSIZE2;
+		int *cr = comp[2].pixels + i * DCTSIZE2;
+		if (blocks != 1) {
+			enlarge_block(cb, cb_large);
+			enlarge_block(cr, cr_large);
+		}
+		int row = i / mcus_per_row;
+		int column = i % mcus_per_row;
+		int width = frame.width;
+		int x0 = column * frame.h_max * 8;
+		int y0 = row * frame.v_max * 8;
+		int x, y, l, b, r;
+
+		for (y = 0; y < 8; y++) {
+			for (x = 0; x < 8; x++) {
+				int k = ((y0 + y) * width + x0 + x) * 3;
+				l = lum[y * 8 + x];
+				if (blocks == 1) {
+					int m = y * 8 + x;
+					b = cb[m];
+					r = cr[m];
+				} else {
+					int m = y * 16 + x;
+					b = cb_large[m];
+					r = cr_large[m];
+				}
+				out[k] = sample_range_limit[l + Cr_r_tab[r]];
+				out[k + 1] = sample_range_limit[l + ((Cb_g_tab[b] + Cr_g_tab[r]) >> SCALEBITS)];
+				out[k + 2] = sample_range_limit[l + Cb_b_tab[b]];
+			}
+		}
+		if (blocks != 1) {
+			lum = comp[0].pixels + (i * 4 + 1) * DCTSIZE2;
+			x0 = column * 16 + 8;
+			y0 = row * 16;
+			for (y = 0; y < 8; y++) {
+				for (x = 0; x < 8; x++) {
+					int k = ((y0 + y) * width + x0 + x) * 3;
+					int m = y * 16 + x + 8;
+					l = lum[y * 8 + x];
+					b = cb_large[m];
+					r = cr_large[m];
+					out[k] = sample_range_limit[l + Cr_r_tab[r]];
+					out[k + 1] = sample_range_limit[l + ((Cb_g_tab[b] + Cr_g_tab[r]) >> SCALEBITS)];
+					out[k + 2] = sample_range_limit[l + Cb_b_tab[b]];
+				}
+			}
+
+			lum = comp[0].pixels + (i * 4 + 2) * DCTSIZE2;
+			x0 = column * 16;
+			y0 = row * 16 + 8;
+			for (y = 0; y < 8; y++) {
+				for (x = 0; x < 8; x++) {
+					int k = ((y0 + y) * width + x0 + x) * 3;
+					int m = (y + 8) * 16 + x;
+					l = lum[y * 8 + x];
+					b = cb_large[m];
+					r = cr_large[m];
+					out[k] = sample_range_limit[l + Cr_r_tab[r]];
+					out[k + 1] = sample_range_limit[l + ((Cb_g_tab[b] + Cr_g_tab[r]) >> SCALEBITS)];
+					out[k + 2] = sample_range_limit[l + Cb_b_tab[b]];
+				}
+			}
+
+			lum = comp[0].pixels + (i * 4 + 3) * DCTSIZE2;
+			x0 = column * 16 + 8;
+			y0 = row * 16 + 8;
+			for (y = 0; y < 8; y++) {
+				for (x = 0; x < 8; x++) {
+					int k = ((y0 + y) * width + x0 + x) * 3;
+					int m = (y + 8) * 16 + x + 8;
+					l = lum[y * 8 + x];
+					b = cb_large[m];
+					r = cr_large[m];
+					out[k] = sample_range_limit[l + Cr_r_tab[r]];
+					out[k + 1] = sample_range_limit[l + ((Cb_g_tab[b] + Cr_g_tab[r]) >> SCALEBITS)];
+					out[k + 2] = sample_range_limit[l + Cb_b_tab[b]];
+				}
+			}
+		}
+	}
+	return true;
 }

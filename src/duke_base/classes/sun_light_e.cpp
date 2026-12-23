@@ -11,19 +11,9 @@ sun_light_e::sun_light_e()
 	mass.light_envelope = 2;
 }
 
-int sun_light_e::edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4)
+const char *sun_light_e::get_classname()
 {
-	return 0;
-}
-
-void sun_light_e::store_user_state(void *a1)
-{
-	entity_t::store_user_state(a1);
-}
-
-void sun_light_e::restore_user_state(void *a1)
-{
-	entity_t::restore_user_state(a1);
+	return "sun_light";
 }
 
 inline unsigned long rgb_pack(float r, float g, float b)
@@ -78,4 +68,19 @@ void sun_light_e::luminate(unsigned long *out, const unsigned long *in, const ve
 	}
 	if (in)
 		rgb_stream_add(out, colors, in, count);
+}
+
+int sun_light_e::edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4)
+{
+	return 0;
+}
+
+void sun_light_e::store_user_state(void *a1)
+{
+	entity_t::store_user_state(a1);
+}
+
+void sun_light_e::restore_user_state(void *a1)
+{
+	entity_t::restore_user_state(a1);
 }

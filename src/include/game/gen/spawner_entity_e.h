@@ -44,7 +44,6 @@ public:
 	boss_porkchopper_e *chopper;	// 0xae8: helicopter for pigoids that ride, name ours
 	spawner_entity_e();
 	virtual ~spawner_entity_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_monst_spawnscr; }
 	virtual const char *get_classname() { return classname_spawner_entity; }
 	virtual bool edit_evalue_valid(evalue_def_t *);
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
@@ -63,6 +62,7 @@ public:
 	void sub_b6450(spawned_t *info);	// lets it go
 	void sub_b66e0(spawned_t *info);	// it has arrived
 	void sub_b69d0(vec3_t *start, vec3_t *end);	// tangents of the curve
+	virtual evalue_def_t *get_evalue_root() { return &evd_monst_spawnscr; }
 	static evalue_def_t evd_spawn_dir, evd_spawn_dest, evd_spawn_type, evd_spawn_speed, evd_spawn_on_start, evd_teleport, evd_spawnscript, evd_monst_spawnscr;
 	static evalue_def_t *last_evalue_def() { return &evd_monst_spawnscr; }
 };

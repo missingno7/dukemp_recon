@@ -13,10 +13,10 @@ public:
 	pin_t get_value;	// 0xae8
 	cvar_e();
 	virtual ~cvar_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_cvar; }
 	virtual const char *get_classname() { return classname_cvar; }
 	virtual const char *get_default_name() { return classname_cvar; }
 	virtual void c_handler();
+	virtual evalue_def_t *get_evalue_root() { return &evd_cvar; }
 	static evalue_def_t evd_cvar;
 	static evalue_def_t *last_evalue_def() { return &evd_cvar; }
 };

@@ -124,7 +124,156 @@ extern const pdesc_t map_mesh_desc = { { { 1, map_index }, { 1, map_vertex }, { 
 extern const pdesc_t map_mesh_light_desc = { { { 1, map_index }, { 1, map_vertex }, { 1, map_normal }, { 1, map_light_color }, { 1, map_coord } } };
 extern const pdesc_t map_mesh_lmap_desc = { { { 1, map_index }, { 1, map_vertex }, { 1, map_normal }, { 1, map_color }, { 2, map_coord } } };
 
-void *lightmap_load(c_item_t *item);	// 0xec950: not matching yet, see near
+void *lightmap_load(c_item_t *item);
+
+void *lightmap_load(c_item_t *item)
+{
+	char *mem = 0;
+	mbio_t in, out;
+	struct _stat st;
+
+	if (item->parent) {
+		char *base = (char *)ci_get_mem_nofail(item->parent);
+		if (!base)
+			return 0;
+		item->mem_offset += (unsigned long)base;
+		mem = (char *)item->mem_data;
+		if (item->parent->first_child != item && !(item->group.prev->flags & CIF_MEM_VALID)) {
+			item->group.prev->group.next = item->group.next;
+			if (item->group.prev->group.next)
+				item->group.next->group.prev = item->group.prev;
+			item->group.next = item->parent->first_child;
+			item->group.next->group.prev = item;
+			item->group.prev = 0;
+			item->parent->first_child = item;
+		}
+	} else {
+		void *file = vfs_open(item->name, 0, 0666);
+		if (!file)
+			return 0;
+		if (vfs_fstat(file, &st) > 0)
+			return 0;
+		void *source = mm_alloc_mem(st.st_size);
+		if (!source) {
+			error("unable to allocate lmap source block");
+			return 0;
+		}
+		vfs_read(file, source, st.st_size);
+		vfs_close(file);
+
+		in.open(source, st.st_size);
+		unsigned int size = 0;
+		unsigned int count = 0;
+		unsigned short index;
+		while (in.read(&index, sizeof(index))) {
+			unsigned char *p = (unsigned char *)in.read(2);
+			unsigned short layers = GET_WORD(p);
+			for (unsigned short i = 0; i != layers; i++) {
+				p = (unsigned char *)in.read(2);
+				unsigned short x_size = GET_WORD(p);
+				p = (unsigned char *)in.read(2);
+				unsigned short y_size = GET_WORD(p);
+				in.seek(8, 1);
+				unsigned int pixels = x_size * y_size;
+				in.seek(pixels * 3, 1);
+				size = ALIGN4(size + sizeof(hbmp_t) + pixels * 4);
+			}
+			count++;
+			size = ALIGN4(size);
+		}
+		char *data = (char *)ci_alloc_mem(item, size);
+		in.seek(0, 0);
+		out.open(data, size);
+
+		map_e *map = (map_e *)item->user_p;
+		int sid = map->server->sid;
+		mesh_table_t *table = (mesh_table_t *)ci_get_mem_nofail(map->mesh_item);
+		for (unsigned int n = count; n != 0; n--) {
+			unsigned char *p = (unsigned char *)in.read(2);
+			index = GET_WORD(p);
+			p = (unsigned char *)in.read(2);
+			unsigned short i = 0;
+			unsigned short bitmaps = GET_WORD(p);
+			unsigned int layers = bitmaps;
+			hbmp_t *last = 0;
+			hbmp_t *first = 0;
+			for (; i != bitmaps; i++) {
+				p = (unsigned char *)in.read(2);
+				unsigned short x_size = GET_WORD(p);
+				p = (unsigned char *)in.read(2);
+				unsigned short y_size = GET_WORD(p);
+				p = (unsigned char *)in.read(2);
+				unsigned short x_offset = GET_WORD(p);
+				p = (unsigned char *)in.read(2);
+				unsigned short y_offset = GET_WORD(p);
+				p = (unsigned char *)in.read(4);
+				int light_index = GET_LONG(p);
+				hbmp_t *bitmap = (hbmp_t *)out.write(sizeof(hbmp_t));
+				bitmap->x_size = x_size;
+				bitmap->y_size = y_size;
+				bitmap->x_offset = x_offset;
+				bitmap->y_offset = y_offset;
+				bitmap->type = (hbmp_type)2;
+				bitmap->mip_count = 1;
+				bitmap->flags = 5;
+				memset(&bitmap->change, 0, sizeof(bitmap->change));
+				out.align(4);
+				bitmap->surface = out.write(bitmap->y_size * bitmap->x_size * 4);
+				unsigned int pixels = bitmap->y_size * bitmap->x_size;
+				rgb_rgba((unsigned char *)bitmap->surface, (const unsigned char *)in.read(pixels * 3), pixels);
+				if (light_index == -1) {
+					bitmap->l.ctrl = 0;
+					bitmap->l.stamp = 0;
+				} else {
+					spawn_search("s=%d?t=%d", sid, 0x40);
+					light_e *light;
+					while ((light = (light_e *)spawn_search_get()) != 0) {
+						if (light->mass.resource_idx == light_index) {
+							bitmap->l.ctrl = light;
+							bitmap->l.stamp = 0;
+							break;
+						}
+					}
+					spawn_search_stop();
+					if (!light) {
+						bitmap->l.ctrl = 0;
+						bitmap->l.stamp = 0;
+						error("can't map light controller %ld", light_index);
+					}
+				}
+				if (!first)
+					first = bitmap;
+				if (last)
+					last->next = bitmap;
+				bitmap->next = 0;
+				last = bitmap;
+				out.align(4);
+			}
+			mesh_t *mesh = table->meshes[index];
+			first->change.l = first->x_size;
+			first->change.r = 0;
+			first->change.t = first->y_size;
+			first->change.b = 0;
+			c_item_t *child = mm_get_new_anitem();
+			process_lock();
+			child->ci_ops = &lightmap_child_ops;
+			child->size = first->y_size * first->x_size * 4;
+			child->mem_offset = (char *)first - data;
+			child->flags |= CIF_MEM_FIXED;
+			child->im_data = 0;
+			child->user_p = (void *)layers;
+			ci_add_child(item, child);
+			ci_dec_refs(child);
+			mesh->lmap = child;
+			if (!mesh->copy_lmap)
+				mm_memcpy(mesh->colors, first->surface, mesh->vertex_count * 4);
+		}
+		mm_free_mem(source);
+		item->flags |= CIF_MEM_VALID | CIF_MEM_READY;
+		ci_mlru_add(item);
+	}
+	return mem;	// 0 after the first load, the caller reads mem_data
+}
 
 void lightmap_move(c_item_t *item, void *mem)
 {

@@ -35,6 +35,16 @@ dist_fog_e::dist_fog_e()
 	field_a8c = 0;
 }
 
+evalue_def_t *dist_fog_e::get_evalue_root()
+{
+	return &evd_density;
+}
+
+const char *dist_fog_e::get_classname()
+{
+	return "dist_fog";
+}
+
 void dist_fog_e::init()
 {
 	object_e::init();

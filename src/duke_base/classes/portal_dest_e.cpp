@@ -18,6 +18,16 @@ portal_dest_e::portal_dest_e()
 	field_b04.unify();
 }
 
+evalue_def_t *portal_dest_e::get_evalue_root()
+{
+	return &evd_dest_rotation;
+}
+
+const char *portal_dest_e::get_classname()
+{
+	return "portal_dest";
+}
+
 void portal_dest_e::retransform(axial_t *a1)
 {
 	a1->mult(&field_b04.matrix, &field_b04.inverse);

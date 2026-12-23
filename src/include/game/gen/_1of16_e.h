@@ -25,7 +25,7 @@ public:
 	int field_7cc;	// 0x7cc
 	_1of16_e();
 	virtual ~_1of16_e();
-	virtual const char *get_classname() { return "1of16"; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "one_sixteen"; }
 	virtual void handler();
 	virtual void system();

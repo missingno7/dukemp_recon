@@ -13,7 +13,7 @@ public:
 	int field_2ec;	// 0x2ec
 	_1of4_e();
 	virtual ~_1of4_e();
-	virtual const char *get_classname() { return "1of4"; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "one_four"; }
 	virtual void handler();
 	virtual void system();

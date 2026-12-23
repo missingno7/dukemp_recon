@@ -38,6 +38,16 @@ ramp_light_e::~ramp_light_e()
 {
 }
 
+evalue_def_t *ramp_light_e::get_evalue_root()
+{
+	return &evd_start_on;
+}
+
+const char *ramp_light_e::get_classname()
+{
+	return "ramp_light";
+}
+
 void ramp_light_e::init()
 {
 	light_e::init();

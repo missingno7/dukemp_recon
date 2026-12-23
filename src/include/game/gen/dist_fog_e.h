@@ -10,8 +10,8 @@ public:
 	vec3_t color;	// 0xa90
 	float density;	// 0xa9c
 	dist_fog_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_density; }
-	virtual const char *get_classname() { return "dist_fog"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "dist_fog"; }
 	virtual void handler();
 	virtual void init();

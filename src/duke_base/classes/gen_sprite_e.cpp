@@ -78,3 +78,13 @@ void gen_sprite_e::init()
 		corners2[3] += depth;
 	}
 }
+
+evalue_def_t *gen_sprite_e::get_evalue_root()
+{
+	return &evd_sprite_type;
+}
+
+const char *gen_sprite_e::get_classname()
+{
+	return "gen_sprite";
+}

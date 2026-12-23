@@ -14,6 +14,7 @@ struct decal_shard_t {	// size 0x24
 	object_e *parent;	// 0x18, the decal moves with it
 	float radius;	// 0x1c
 	bool permanent;	// 0x20
+	vec3_t &new_point(int i) { return points[point_count + i]; }	// name ours: its call sites decide what the compiler expands in new_at
 };
 
 // What new_at gets for a decal_wrap and a decal; decal_scaled gets a decal_params_t. Names ours.
@@ -45,7 +46,7 @@ public:
 	bmem_manager shard_mm;	// 0xad8
 	c_item_t *shader_item;	// 0xaec
 	decal_wrap_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_wrap_type; }
+	virtual evalue_def_t *get_evalue_root();
 	virtual const char *get_classname() { return "decal_wrap"; }
 	virtual const char *get_default_name() { return "decal_wrap"; }
 	virtual void init();

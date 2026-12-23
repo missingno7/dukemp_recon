@@ -30,7 +30,6 @@ public:
 	bool shown;	// 0xbac
 	platform_entity_e();
 	virtual ~platform_entity_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_outside_lit; }
 	virtual const char *get_classname() { return classname_platform_entity; }
 	virtual const char *get_default_name() { return classname_platform_entity; }
 	virtual void handler();
@@ -47,6 +46,7 @@ public:
 	void shake(float amount);	// 0xc19c0
 	void drop();	// 0xc1a50
 	void reset();	// 0xc1b40
+	virtual evalue_def_t *get_evalue_root() { return &evd_outside_lit; }
 	static evalue_def_t evd_start_active, evd_destroy_time, evd_fade_to, evd_drop, evd_disappear, evd_repair_time, evd_outside_lit;
 	static evalue_def_t *last_evalue_def() { return &evd_outside_lit; }
 };

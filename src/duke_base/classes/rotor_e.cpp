@@ -67,6 +67,16 @@ static inline float clamp_spin(float value, float low, float high)
 	return value;
 }
 
+evalue_def_t *rotor_e::get_evalue_root()
+{
+	return &evd_stop_at_start;
+}
+
+const char *rotor_e::get_classname()
+{
+	return "rotor";
+}
+
 void rotor_e::handler()
 {
 	float delta = server->loc_tdelta;

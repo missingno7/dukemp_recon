@@ -12,7 +12,7 @@ public:
 	and_e();
 	virtual ~and_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_signal_type; }
-	virtual const char *get_classname() { return "and"; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "and"; }
 	virtual void handler();
 	virtual void system();

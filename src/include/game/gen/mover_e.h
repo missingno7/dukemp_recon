@@ -58,7 +58,6 @@ public:
 	bool jumped;	// 0xe9c: movement "teleport" went to the other end
 	mover_e();
 	virtual ~mover_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_path_struct; }
 	virtual const char *get_classname() { return "mover"; }
 	virtual bool edit_evalue_valid(evalue_def_t *);
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
@@ -88,6 +87,7 @@ public:
 	virtual void vf_118(int point);	// slot 118
 	virtual void vf_119();	// slot 119: reverse
 	virtual float vf_120(int point);	// slot 120: ramp time
+	virtual evalue_def_t *get_evalue_root() { return &evd_path_struct; }
 	static evalue_def_t evd_start_point, evd_orientation, evd_rotation, evd_no_push, evd_start_running, evd_way_stop_only, evd_speed, evd_active_ramp_time, evd_way_point, evd_way_rot, evd_way_curve, evd_way_factor, evd_way_pause, evd_way_speed, evd_way_loop, evd_way_loop_on, evd_way_ramp_time, evd_movement, evd_path_type, evd_start_direction, evd_path_struct;
 	static evalue_def_t *last_evalue_def() { return &evd_path_struct; }
 };

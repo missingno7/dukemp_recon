@@ -13,7 +13,6 @@ public:
 	bool activate_once;	// 0xd9d
 	activated_item_e();
 	virtual ~activated_item_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_activate_animation; }
 	virtual const char *get_classname() { return classname_activated_item; }
 	virtual const char *get_default_name() { return classname_activated_item; }
 	virtual void init();
@@ -22,6 +21,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void vf_129(entity_t *a1);	// slot 129
+	virtual evalue_def_t *get_evalue_root() { return &evd_activate_animation; }
 	static evalue_def_t evd_activate_once, evd_activate_animation;
 	static evalue_def_t *last_evalue_def() { return &evd_activate_animation; }
 };

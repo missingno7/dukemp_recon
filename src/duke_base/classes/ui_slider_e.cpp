@@ -38,6 +38,16 @@ ui_slider_e::ui_slider_e()
 	max_value = 100;
 }
 
+evalue_def_t *ui_slider_e::get_evalue_root()
+{
+	return &evd_action_on_drag;
+}
+
+const char *ui_slider_e::get_classname()
+{
+	return "ui_slider";
+}
+
 void ui_slider_e::vf_70()
 {
 	ui_view_e::vf_70();

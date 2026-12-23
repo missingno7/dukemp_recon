@@ -25,8 +25,8 @@ public:
 	pin_t explode;	// 0xc1c
 	class_134af0();
 	virtual ~class_134af0();
-	virtual evalue_def_t *get_evalue_root() { return &evd_ambient; }
-	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
+	virtual evalue_def_t *get_evalue_root();
+	virtual int edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4) { return 0; }
 	virtual void c_handler();
 	virtual void init();
 	virtual void post_init();
@@ -34,7 +34,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
-	virtual const char *vf_103(float *) { return "scripts/particles/damage_metal.sc"; }
+	virtual const char *vf_103(float *);
 	virtual void vf_106(unsigned char a1);
 	virtual void vf_143(int a1);	// slot 143
 	virtual void vf_144();	// slot 144

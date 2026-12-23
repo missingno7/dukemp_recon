@@ -9,15 +9,16 @@
 #include "p3/p3_collide.h"
 #include "p3/p3_defs.h"
 #include "p3/p3_system.h"
+#include "p3/if_rend.h"
 #include <stddef.h>
 #include <stdio.h>
 
 const char *classname_game_track = "game_track";
 
 static const char *enum_sync_cameras[] = { "Don't Edit Sync", (const char *)0, "Literal Offset", (const char *)1, "Length Scale", (const char *)2, 0 };
-static vec3_t def_camera_offset(300.0f, 0.0f, 0.0f);
-static vec3_t def_route_dir(0.0f, 0.0f, 0.0f);
 static vec3_t def_route_point(0.0f, 0.0f, 0.0f);
+static vec3_t def_route_dir(0.0f, 0.0f, 0.0f);
+static vec3_t def_camera_offset(300.0f, 0.0f, 0.0f);
 static vec3_t def_add_offset(0.0f, 0.0f, 0.0f);
 static bool def_no_offset = false;
 static bool def_sync_cameras = false;
@@ -173,6 +174,31 @@ bool game_track_e::on_step(const vec3_t &pos, int segment, int step)
 	point[1] = 0.0f;
 	get_line(segment, step, &line[0], &line[1]);
 	return point_on_line_xz(line[0], line[1], point) == 2;
+}
+
+// Whether the point lies beside the segment: in front of both ends, each looking at the other.
+bool game_track_e::is_beside(const vec3_t &pos, const vec3_t &a, const vec3_t &b)
+{
+	bool result = false;
+	vec3_t dir;
+	vec3_t to;
+	dir = b - a;
+	vec3_normalize_fast(&dir, dir);
+	cartes_2_ypr(&dir, dir);
+	to = pos - a;
+	vec3_normalize_fast(&to, to);
+	to.rotate_yaw(-dir[1]);
+	if (to[2] >= 0.0f) {
+		dir = a - b;
+		vec3_normalize_fast(&dir, dir);
+		cartes_2_ypr(&dir, dir);
+		to = pos - b;
+		vec3_normalize_fast(&to, to);
+		to.rotate_yaw(-dir[1]);
+		if (to[2] >= 0.0f)
+			result = true;
+	}
+	return result;
 }
 
 void game_track_e::find_nearest(const vec3_t &pos, int segment, float *best, int *best_segment, int *best_step)

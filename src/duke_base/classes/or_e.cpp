@@ -14,15 +14,6 @@ or_e::~or_e()
 {
 }
 
-void or_e::handler()
-{
-	if (input1.changed || input2.changed) {
-		output.send(sid, uid, (input1.value || input2.value));
-		input1.reset();
-		input2.reset();
-	}
-}
-
 void or_e::store_user_state(void *a1)
 {
 	char v1 = input1.value;
@@ -47,4 +38,18 @@ void or_e::restore_user_state(void *a1)
 void or_e::system()
 {
 	entity_t::system();
+}
+
+const char *or_e::get_classname()
+{
+	return "or";
+}
+
+void or_e::handler()
+{
+	if (input1.changed || input2.changed) {
+		output.send(sid, uid, (input1.value || input2.value));
+		input1.reset();
+		input2.reset();
+	}
 }

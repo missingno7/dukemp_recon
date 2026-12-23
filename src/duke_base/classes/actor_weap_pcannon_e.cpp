@@ -382,7 +382,7 @@ void actor_weap_pcannon_e::launch(const vec3_t &pos, const vec3_t &dir)
 		skmod_set_anim_parm(model, cur_anim, 4, 1.0);
 	ball->vf_133(0);
 	ball->vf_131("destroy_time", (float)server->loc_time + 5.0f);
-	ball->field_bdc = false;
+	ball->exploded = false;
 	if (discharged) {
 		if (discharge_sound)
 			snd_play(discharge_sound);
@@ -467,7 +467,7 @@ actor_proj_plasma_e *actor_weap_pcannon_e::new_projectile()
 		ball->sub_39980(sub_510f0());
 		sub_51000(ball);
 		if (ball->get_classname() == classname_actor_proj_plasma)
-			ball->field_bdc = true;
+			ball->exploded = true;
 	}
 	return ball;
 }

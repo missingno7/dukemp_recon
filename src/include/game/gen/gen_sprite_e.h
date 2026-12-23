@@ -18,8 +18,8 @@ public:
 	vec3_t corners2[4];	// 0xacc, the second quad of sprite_type 4
 	float radius;	// 0xafc
 	gen_sprite_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_sprite_type; }
-	virtual const char *get_classname() { return "gen_sprite"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "sprite"; }
 	virtual void init();
 	virtual void destroy();

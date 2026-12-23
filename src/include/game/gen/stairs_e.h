@@ -9,11 +9,11 @@ class stairs_e : public class_145ea0 {	// size 0xb08
 public:
 	stairs_e();
 	virtual ~stairs_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_outside_lit; }
 	virtual const char *get_classname() { return classname_stairs; }
 	virtual const char *get_default_name() { return classname_stairs; }
 	virtual void init();
 	void sub_c2c40();
+	virtual evalue_def_t *get_evalue_root() { return &evd_outside_lit; }
 	static evalue_def_t evd_outside_lit;
 	static evalue_def_t *last_evalue_def() { return &evd_outside_lit; }
 };

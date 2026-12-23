@@ -8,7 +8,7 @@ public:
 	entity_proc_t *world_server;	// 0xb00, world of its own
 	class_14af50();
 	virtual ~class_14af50();
-	virtual evalue_def_t *get_evalue_root() { return &evd_position; }
+	virtual evalue_def_t *get_evalue_root();
 	virtual void pre_init();
 	static evalue_def_t evd_position;
 	static evalue_def_t *last_evalue_def() { return &evd_position; }

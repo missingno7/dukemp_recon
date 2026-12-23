@@ -23,6 +23,11 @@ and_4_e::~and_4_e()
 {
 }
 
+const char *and_4_e::get_classname()
+{
+	return "and_4";
+}
+
 void and_4_e::handler()
 {
 	if (input1.changed || input2.changed || input3.changed || input4.changed) {

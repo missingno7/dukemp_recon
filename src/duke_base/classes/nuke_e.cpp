@@ -17,16 +17,6 @@ nuke_e::nuke_e()
 	gravity_disabled = true;
 }
 
-const char *nuke_e::get_model_name()
-{
-	return "nuke";
-}
-
-unsigned long nuke_e::get_edit_color()
-{
-	return 0xff00ffff;
-}
-
 nuke_e::~nuke_e()
 {
 }

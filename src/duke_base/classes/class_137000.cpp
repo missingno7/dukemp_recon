@@ -1,3 +1,5 @@
+
+
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "p3/p3_collide.h"
 #include "game/menu_command.h"
@@ -10,28 +12,6 @@
 #include "game/gen/mover_sub_e.h"
 #include "game/gen/ui_handler_default_e.h"
 #include "plugins/p3_inl.h"
-
-void class_137000::net_send_user_state(void *a1)
-{
-	store_user_state(a1);
-}
-
-void class_137000::net_receive_user_state(void *a1)
-{
-	restore_user_state(a1);
-}
-
-void class_137000::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
-{
-}
-
-void class_137000::vf_104(entity_t *a1)
-{
-}
-
-void class_137000::vf_106(unsigned char a1)
-{
-}
 
 class_137000::class_137000()
 {
@@ -430,13 +410,25 @@ void class_137000::sub_8c030(popup_text_t *a1)
 	}
 }
 
-void class_137000::vf_99(camera_shot_t *a1)
+// The popup texts: each one a quad of its width and height at its position, which may be local to the model.
+void class_137000::draw(const vec3_t &a1)
 {
+	object_e::draw(a1);
+	for (vptrlist_t::node_t *node = popups.get_first(); node; node = popups.get_next(node)) {
+		popup_text_t *popup = (popup_text_t *)popups.get_ptr(node);
+		vec3_t axis[2];
+		vec3_t pos;
+		pos = popup->pos;
+		if (popup->local)
+			mass.axial.matrix.mult_point(&pos);
+		axis[0].set(popup->width, 0.0f, 0.0f);
+		axis[1].set(0.0f, popup->height, 0.0f);
+		ui_wdraw3d(popup->window, pos, axis[0], axis[1], 1);
+	}
 }
 
-const char *class_137000::vf_103(float *a1)
+void class_137000::vf_99(camera_shot_t *a1)
 {
-	return 0;
 }
 
 void class_137000::update_local_transforms()
@@ -445,8 +437,3 @@ void class_137000::update_local_transforms()
 	mass.axial.rotate(mass.c_rotation);
 }
 
-vec3_t class_137000::vf_94(float *radius)
-{
-	*radius = mass.bsphere.radius;
-	return get_world_pos();
-}

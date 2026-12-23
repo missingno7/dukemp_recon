@@ -270,7 +270,7 @@ public:
 	virtual void touch(colldesc_t *);
 	virtual vec3_t vf_100();
 	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
-	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
+	virtual const char *vf_103(float *);
 	virtual void load_model();
 	virtual void vf_131(matrix_t *m);	// slot 131, looks along the track
 	void set_flash(bool on_wing, bool on_engine);	// 0x8c10

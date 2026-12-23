@@ -152,6 +152,49 @@ cd_8hedr_t::~cd_8hedr_t()
 	}
 }
 
+void cd_8hedr_t::rotate_tree(const quat_t &q)
+{
+	int i;
+	vec3_t c;
+	c[0] = (lo[0] + hi[0]);
+	c[1] = (lo[1] + hi[1]);
+	c[2] = (lo[2] + hi[2]);
+	c *= 0.5f;
+	points[0].set(c[0], lo[1], c[2]);
+	points[1].set(lo[0], c[1], lo[2]);
+	points[2].set(hi[0], c[1], lo[2]);
+	points[3].set(hi[0], c[1], hi[2]);
+	points[4].set(lo[0], c[1], hi[2]);
+	points[5].set(c[0], hi[1], c[2]);
+	for (i = 0; i < 8; i++) {
+		int *t = octahedron_triangles[i];
+		points_compute_equation(points[t[0]], points[t[2]], points[t[1]], &planes[i], 0.0f);
+	}
+	KDOP_RESET(*tree);
+	if (!(q[3] >= 0.9999999999)) {
+		matrix_t m;
+		q.get_matrix(&m);
+		for (i = 0; i < 6; i++) {
+			mult_point_matrix(&points[i], &points[i], &m, 1, sizeof(vec3_t), sizeof(vec3_t));
+			KDOP_ADD_POINT(*tree, points[i]);
+		}
+		for (i = 0; i < 8; i++)
+			transform_plane(&planes[i], m);
+	} else {
+		vec3_t a, b;
+		V_ASSERT(1);  // a check that is compiled out; its condition is unknown
+		a = lo;
+		a.minimum(hi);
+		b = lo;
+		b.maximum(hi);
+		KDOP_SET_BOX(*tree, a, b);
+	}
+	for (i = 0; i < 5; i++) {
+		tree->min[i] -= 1.0f;
+		tree->max[i] += 1.0f;
+	}
+}
+
 void cd_8hedr_t::set_shape(const vec3_t &a, const vec3_t &b, int mat, quat_t *q)
 {
 	lo = a;

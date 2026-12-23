@@ -16,18 +16,8 @@ forcefield_e::forcefield_e()
 	stays = 1;
 }
 
-const char *forcefield_e::get_model_name()
-{
-	return "shieldbelt";
-}
-
 forcefield_e::~forcefield_e()
 {
-}
-
-unsigned long forcefield_e::get_edit_color()
-{
-	return 0xff663333;
 }
 
 void forcefield_e::init()

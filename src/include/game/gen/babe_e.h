@@ -31,7 +31,6 @@ public:
 	float field_e5c;	// 0xe5c
 	babe_e();
 	virtual ~babe_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_skin; }
 	virtual const char *get_classname() { return classname_babe; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual const char *get_default_name() { return classname_babe; }
@@ -46,6 +45,7 @@ public:
 	void sub_60b80(int index, bool positional);
 	void sub_60c30(skmod_anim_data_t *data, bool loop);
 	void sub_60de0(bool a1);
+	virtual evalue_def_t *get_evalue_root() { return &evd_skin; }
 	static evalue_def_t evd_rotation, evd_model, evd_skin;
 	static evalue_def_t *last_evalue_def() { return &evd_skin; }
 };

@@ -12,8 +12,8 @@ public:
 	int max_range;	// 0x1bc
 	rnd_e();
 	virtual ~rnd_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_max_range; }
-	virtual const char *get_classname() { return "rnd"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "rnd"; }
 	virtual void handler();
 	virtual void system();

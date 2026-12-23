@@ -56,27 +56,6 @@ evalue_def_t class_12b838::evd_path_type = { &class_12b838::evd_specify_path, "p
 evalue_def_t class_12b838::evd_spawnscript = { &class_12b838::evd_path_type, "spawnscript", 0, "", ET_FILE, 0x2, 64, 1, 0xca0, -1, 0xca4, 0, ME_STRING, (void *)".sc|/scripts/" };
 evalue_def_t class_12b838::evd_path_point = { &class_12b838::evd_spawnscript, "path_point", 0, &def_path_point, ET_POINT, 0x82, sizeof(vec3_t), 1, 0xc24, -1, 0xc28, 0, ME_POINT, 0 };
 
-bool class_12b838::vf_146()
-{
-	if (anim && anim != 1 && anim != 13 && anim != 15) {
-		return false;
-	} else {
-		return true;
-	}
-}
-
-void class_12b838::vf_186()
-{
-}
-
-void class_12b838::vf_187()
-{
-}
-
-void class_12b838::vf_188()
-{
-}
-
 class_12b838::class_12b838()
 {
 	type_user |= 0x20;
@@ -1008,6 +987,34 @@ void class_12b838::vf_168()
 	}
 }
 
+void class_12b838::vf_170()
+{
+	if (next_anim == 5 && anim != 5)
+		return;
+	if (anim != 0) {
+		if (state == 1) {
+			next_anim = 1;
+		} else if (state == 2) {
+			if (anim != 2 && anim != 3 && anim != 4) {
+				int r = rand() % 99;
+				if (r < 33)
+					next_anim = 2;
+				else
+					next_anim = r < 66 ? 3 : 4;
+				if (!vf_206()->get_anim(next_anim, 0))
+					next_anim = 1;
+			} else {
+				next_anim = 1;
+			}
+		} else if (state == 3) {
+			if (next_anim != 41)
+				next_anim = 6;
+		}
+	} else {
+		next_anim = 1;
+	}
+}
+
 void class_12b838::vf_171()
 {
 	next_anim = 15;
@@ -1112,6 +1119,71 @@ void class_12b838::sub_2ea30(float time, bool set)
 	}
 }
 
+void class_12b838::touch(colldesc_t *a1)
+{
+	class_137378::touch(a1);
+	class_137000 *other = (class_137000 *)a1->entity;
+	if (vf_145() && (other->type & 2) && (other->type_user & 0x100)) {
+		actor_player_e *who = (actor_player_e *)other;
+		if (flags.dead)
+			return;
+		if (morph && morph->active)
+			return;
+		if (who->field_111c->health <= 0)
+			return;
+		sub_2ea30(20.0f, false);
+		if (hyper_mode && hyper_mode->active == true) {
+			if (vf_158(who->mass.r_position))
+				flags.want_turn = true;
+			who->vf_102(2, 5.0f, who->mass.r_position - mass.r_position, this, this);
+		} else if (!vf_156() && !vf_157()) {
+			state = 3;
+			vf_182(mass.r_position);
+			stop();
+			next_state_time = (float)server->loc_time + 1.0f;
+			if (!damage_effect) {
+				vptrlist_t::node_t *node = who->field_eb4->get_first();
+				while (node) {
+					vptrlist_t::node_t *p = node;
+					node = node->next;
+					if (((damage_effect_t *)p->ptr)->sub_cc770() == 8) {
+						vf_102(8, 5.0f, vec3_t(0.0f, 0.0f, 0.0f), who, who);
+						break;
+					}
+				}
+			}
+		}
+	}
+	if (!(other->type & 0x100))
+		return;
+	game_material_t *material = (game_material_t *)material_get_data(a1->material_idx);
+	if ((other->type & 0x200000) && (other->type_user & 0x400)) {
+		double now = server->loc_time;
+		if (now - field_b78 > (double)0.33f) {
+			vec3_t point;
+			if (vf_100()[1] < -5.0f) {
+				if (material)
+					material->play_footland(get_world_pos());
+				mass.axial.inverse.mult_point(&point, a1->local_pos);
+				sub_8e900(point + vec3_t(-mass.dimensions[0], 0.0f, 0.0f), vec3_t(-1.0f, 0.0f, 0.0f), a1);
+				sub_8e900(point + vec3_t(mass.dimensions[0], 0.0f, 0.0f), vec3_t(1.0f, 0.0f, 0.0f), a1);
+				sub_8e900(point + vec3_t(0.0f, 0.0f, -mass.dimensions[2]), vec3_t(0.0f, 0.0f, -1.0f), a1);
+				sub_8e900(point + vec3_t(0.0f, 0.0f, mass.dimensions[2]), vec3_t(0.0f, 0.0f, 1.0f), a1);
+			} else if (vf_100().length_squared() > 0.001f) {
+				tmatcher_t matcher;
+				matcher.reset_rules(false);
+				matcher.accept_superset(0x200000, 0x400, true);
+				vec3_t hit;
+				if (phys_ray_collide(server, mass.r_position + vec3_t(0.0f, mass.dimensions[1], 0.0f), mass.r_position - vec3_t(0.0f, mass.dimensions[1] * 2.0f, 0.0f), &hit, &matcher, &matcher)) {
+					mass.axial.inverse.mult_point(&hit);
+					sub_8e900(hit + vec3_t(0.0f, 0.0f, mass.dimensions[2] * 0.5f), vec3_t(0.0f, 0.0f, -1.0f), a1);
+				}
+			}
+			field_b78 = server->loc_time;
+		}
+	}
+}
+
 void class_12b838::sub_2f1b0(vec3_t direction, int speed)
 {
 	knock_back = direction;
@@ -1158,7 +1230,7 @@ void class_12b838::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, enti
 				n |= 4;
 			if (a4->get_classname() == classname_actor_proj_pbomb)
 				n |= 8;
-			if (a4->get_classname() == classname_actor_proj_plasma && ((actor_proj_plasma_e *)a4)->field_27b8 > 0)
+			if (a4->get_classname() == classname_actor_proj_plasma && ((actor_proj_plasma_e *)a4)->finger_count > 0)
 				n |= 2;
 		}
 		net_send(&n, sizeof(n), true);

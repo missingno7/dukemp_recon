@@ -580,6 +580,64 @@ const char *game_module_t::sub_e8480(const char *impulse, bool joystick)
 	return "??";
 }
 
+// How far a ray runs before it leaves the view: it is cut at the left and at the right side plane of the camera.
+float game_module_t::sub_e8540(const vec3_t &pos, const vec3_t &dir, float distance)
+{
+	object_e *camera = (object_e *)wm_get_object(0);
+	vec3_t eye(0.0f, 0.0f, 0.0f);
+	matrix_t view;
+	matrix_t inverse;
+	float znear, zfar, fov;
+
+	view.unify();
+	inverse.unify();
+	rend_projection_get(&znear, &zfar, &fov);
+	if (camera) {
+		camera->build_camera_matrices(&view, &inverse);
+		view.mult_point(&eye, vec3_t(0.0f, 0.0f, 0.0f));
+	}
+	fov *= 0.52f;
+	vec3_t rot;
+	vec3_t corner[4];
+
+	corner[0].set(0.0f, 0.0f, 1.0f);
+	rot.set(fov, fov, 0.0f);
+	corner[0].rotate(rot);
+	view.mult_vector(&corner[0]);
+	corner[1].set(0.0f, 0.0f, 1.0f);
+	rot.set(fov, -fov, 0.0f);
+	corner[1].rotate(rot);
+	view.mult_vector(&corner[1]);
+	corner[2].set(0.0f, 0.0f, 1.0f);
+	rot.set(-fov, -fov, 0.0f);
+	corner[2].rotate(rot);
+	view.mult_vector(&corner[2]);
+	corner[3].set(0.0f, 0.0f, 1.0f);
+	rot.set(-fov, fov, 0.0f);
+	corner[3].rotate(rot);
+	view.mult_vector(&corner[3]);
+	corner[0] *= 1500.0f;
+	corner[1] *= 1500.0f;
+	corner[2] *= 1500.0f;
+	corner[3] *= 1500.0f;
+
+	vec4_t left, right;
+	compute_equation(eye, corner[0], corner[3], &left, 100000.0f);
+	compute_equation(eye, corner[1], corner[2], &right, 100000.0f);
+
+	vec3_t end = pos + dir * distance;
+	vec3_t hit;
+	if (compute_limited_plane_intersection(pos, end, left, &hit, 0.0f) == true) {
+		end = hit - pos;
+		return end.length();
+	}
+	if (compute_limited_plane_intersection(pos, end, right, &hit, 0.0f) == true) {
+		end = hit - pos;
+		return end.length();
+	}
+	return distance;
+}
+
 void game_module_t::sub_e89a0(float a1, float a2, float duration)
 {
 	static cvar_t *joystick = cvar_get("i_joystick1");

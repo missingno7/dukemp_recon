@@ -34,7 +34,6 @@ public:
 	const vec3_t *to;	// 0xe8c
 	seesaw_e();
 	virtual ~seesaw_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_outside_lit; }
 	virtual const char *get_classname() { return classname_seesaw; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual const char *get_default_name() { return classname_seesaw; }
@@ -45,6 +44,7 @@ public:
 	void set_rotation(const vec3_t &rotation);	// 0xc2530
 	void start(int target);	// 0xc2590
 	void arrived();	// 0xc2720
+	virtual evalue_def_t *get_evalue_root() { return &evd_outside_lit; }
 	static evalue_def_t evd_rot_begin, evd_rot_end, evd_cycle_time, evd_rot_type, evd_start_active, evd_outside_lit;
 	static evalue_def_t *last_evalue_def() { return &evd_outside_lit; }
 };

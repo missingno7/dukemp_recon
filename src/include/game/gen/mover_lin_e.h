@@ -35,7 +35,6 @@ public:
 	}
 	mover_lin_e();
 	virtual ~mover_lin_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_way_path; }
 	virtual const char *get_classname() { return "mover_lin"; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual void edit_set_initial(evalue_def_t *, int);
@@ -53,6 +52,7 @@ public:
 	void wrap_point(int &index);
 	void sub_fbce0();
 	void sub_fbf00();
+	virtual evalue_def_t *get_evalue_root() { return &evd_way_path; }
 	static evalue_def_t evd_start_running, evd_stop_at_point, evd_speed, evd_loop_type, evd_way_point, evd_way_rot, evd_way_path;
 	static evalue_def_t *last_evalue_def() { return &evd_way_path; }
 };

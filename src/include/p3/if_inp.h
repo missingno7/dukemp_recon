@@ -7,33 +7,36 @@ struct inp_event_t;
 typedef bool uchar_or_bool;  // CodeView of VC6 does not separate bool from unsigned char
 #endif
 
+struct impulse_t;
+struct trigger_t;
+
 P3_IF_UNPROVEN(inp_register);  // nothing known  // dead: requested by the glue, exported by no module
 P3_IF_UNPROVEN(inp_set_active);  // 1 argument words (call sites)
 P3_IF_UNPROVEN(inp_process);  // at least 0 argument words (callee)
 P3_IF_UNPROVEN(inp_get_mouse_state);  // 0 argument words (call sites and callee)
-P3_IF_UNPROVEN(inp_set_mouse_state);  // 1 argument words (call sites)
+P3_IF(void, inp_set_mouse_state, (int));
 P3_IF_UNPROVEN(inp_cursor_reset);  // 0 argument words (call sites and callee)
 P3_IF_UNPROVEN(inp_cursor_reset_lazy);  // 0 argument words (call sites and callee)
 P3_IF_UNPROVEN(inp_get_mouse_sensitivity);  // at least 0 argument words (callee)
 P3_IF_UNPROVEN(inp_set_mouse_sensitivity);  // at least 2 argument words (callee)
 P3_IF_UNPROVEN(inp_trigger_name);  // 1 argument words (call sites)
 P3_IF_UNPROVEN(inp_trigger_ptr2code);  // at least 1 argument words (callee)
-P3_IF_UNPROVEN(inp_trigger_impulsealias);  // 3 argument words (call sites)
+P3_IF(trigger_t *, inp_trigger_impulsealias, (const char *, int, trigger_t *));
 P3_IF_UNPROVEN(inp_trigger_command);  // 2 argument words (call sites and callee)
-P3_IF_UNPROVEN(inp_trigger);  // 1 argument words (call sites)
+P3_IF(trigger_t *, inp_trigger, (int));
 P3_IF_UNPROVEN(inp_cursor_info);  // 2 argument words (call sites)
-P3_IF_UNPROVEN(inp_add_constant_force);  // 4 argument words (call sites and callee)
+P3_IF(void, inp_add_constant_force, (int, int, int, float));
 P3_IF_UNPROVEN(inp_force_feedback_playing);  // at least 1 argument words (callee)
 P3_IF_UNPROVEN(inp_force_feedback_stop);  // at least 1 argument words (callee)
 P3_IF_UNPROVEN(inp_process_force_feedback);  // at least 1 argument words (callee)
 P3_IF_UNPROVEN(inp_joy_switch);  // 2 argument words (call sites)
-P3_IF_UNPROVEN(inp_joy_get_name);  // at least 3 argument words (callee)
-P3_IF_UNPROVEN(inp_joy_get_count);  // at least 0 argument words (callee)
+P3_IF(bool, inp_joy_get_name, (int, char *, int));
+P3_IF(int, inp_joy_get_count, ());
 P3_IF_UNPROVEN(inp_reset_impulses);  // 0 argument words (call sites and callee)
 P3_IF_UNPROVEN(inp_init_impulses);  // 0 argument words (call sites and callee)
-P3_IF_UNPROVEN(inp_impulse_value);  // 2 argument words (call sites)
+P3_IF(float, inp_impulse_value, (int, int));
 P3_IF_UNPROVEN(inp_impulse_getaliased);  // 1 argument words (call sites)
-P3_IF_UNPROVEN(inp_impulse_get);  // 1 argument words (call sites)
+P3_IF(impulse_t *, inp_impulse_get, (int));
 P3_IF_UNPROVEN(inp_impulse_set);  // at least 3 argument words (callee)
 P3_IF(void, inp_event, (struct inp_event_t *));  // signature: host source and call sites, ours
 P3_IF_UNPROVEN(inp_cursor_set);  // 2 argument words (call sites)

@@ -6,7 +6,7 @@
 class sun_light_e : public light_e {	// size 0xa80
 public:
 	sun_light_e();
-	virtual const char *get_classname() { return "sun_light"; }
+	virtual const char *get_classname();
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual const char *get_default_name() { return "sun"; }
 	virtual void store_user_state(void *);

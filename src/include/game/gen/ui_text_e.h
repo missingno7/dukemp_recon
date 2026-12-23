@@ -12,8 +12,8 @@ public:
 	pml_buffer_t buffer[1];	// 0x1ec
 	ui_text_e();
 	virtual ~ui_text_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_text; }
-	virtual const char *get_classname() { return "ui_text"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void handler();
 	virtual void init();
 	virtual void vf_70();

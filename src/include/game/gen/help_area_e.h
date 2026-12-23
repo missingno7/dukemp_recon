@@ -21,7 +21,6 @@ public:
 	float start_time;	// 0x1008, name ours
 	help_area_e();
 	virtual ~help_area_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_pause_game; }
 	virtual const char *get_classname() { return classname_help_area; }
 	virtual const char *get_default_name() { return classname_help_area; }
 	virtual void handler();
@@ -32,6 +31,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void vf_111(actor_player_e *a1);
 	void sub_99c20();
+	virtual evalue_def_t *get_evalue_root() { return &evd_pause_game; }
 	static evalue_def_t evd_message, evd_hint_level, evd_show_multiple, evd_display_time, evd_pause_game;
 	static evalue_def_t *last_evalue_def() { return &evd_pause_game; }
 };

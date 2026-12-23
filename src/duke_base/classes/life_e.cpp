@@ -15,16 +15,6 @@ life_e::life_e()
 	vf_98(vec3_t(24.0f, 24.0f, 24.0f));
 }
 
-const char *life_e::get_model_name()
-{
-	return "life";
-}
-
-unsigned long life_e::get_edit_color()
-{
-	return 0xff663333;
-}
-
 life_e::~life_e()
 {
 }

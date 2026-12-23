@@ -72,6 +72,16 @@ slide_door_e::~slide_door_e()
 {
 }
 
+evalue_def_t *slide_door_e::get_evalue_root()
+{
+	return &evd_direction;
+}
+
+const char *slide_door_e::get_classname()
+{
+	return "slide_door";
+}
+
 void slide_door_e::init()
 {
 	object_e::init();

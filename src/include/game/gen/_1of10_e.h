@@ -19,7 +19,7 @@ public:
 	int field_55c;	// 0x55c
 	_1of10_e();
 	virtual ~_1of10_e();
-	virtual const char *get_classname() { return "1of10"; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "one_ten"; }
 	virtual void handler();
 	virtual void system();

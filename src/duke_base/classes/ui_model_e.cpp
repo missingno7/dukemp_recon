@@ -6,8 +6,8 @@
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
-static vec3_t def_scale(1.0f, 1.0f, 1.0f);
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
+static vec3_t def_scale(1.0f, 1.0f, 1.0f);
 
 evalue_def_t ui_model_e::evd_rotation = { ui_view_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_POINT, 0x1, sizeof(vec3_t), -1, offsetof(ui_model_e, rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t ui_model_e::evd_scale = { &ui_model_e::evd_rotation, "scale", 0, &def_scale, ET_POINT, 0x1, sizeof(vec3_t), -1, offsetof(ui_model_e, scale), -1, -1, 0, ME_POINT, 0 };

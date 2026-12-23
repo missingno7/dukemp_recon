@@ -16,6 +16,11 @@ nand_4_e::~nand_4_e()
 {
 }
 
+const char *nand_4_e::get_classname()
+{
+	return "nand_4";
+}
+
 void nand_4_e::handler()
 {
 	if (input1.changed || input2.changed || input3.changed || field_21c.changed) {

@@ -14,15 +14,6 @@ nand_e::~nand_e()
 {
 }
 
-void nand_e::handler()
-{
-	if (input1.changed || input2.changed) {
-		output.send(sid, uid, (!input1.value || !input2.value));
-		input1.reset();
-		input2.reset();
-	}
-}
-
 void nand_e::store_user_state(void *a1)
 {
 	char v1 = input1.value;
@@ -47,4 +38,18 @@ void nand_e::restore_user_state(void *a1)
 void nand_e::system()
 {
 	entity_t::system();
+}
+
+const char *nand_e::get_classname()
+{
+	return "nand";
+}
+
+void nand_e::handler()
+{
+	if (input1.changed || input2.changed) {
+		output.send(sid, uid, (!input1.value || !input2.value));
+		input1.reset();
+		input2.reset();
+	}
 }

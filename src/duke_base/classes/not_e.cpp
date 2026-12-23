@@ -13,6 +13,11 @@ not_e::~not_e()
 {
 }
 
+const char *not_e::get_classname()
+{
+	return "not";
+}
+
 void not_e::handler()
 {
 	if (input.changed) {

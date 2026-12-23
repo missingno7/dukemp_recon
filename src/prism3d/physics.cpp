@@ -274,6 +274,115 @@ bool physics_t::ray_blocked(const vec3_t &from, const vec3_t &to)
 	return rc;
 }
 
+// The corner of a box in the direction of the signs.
+static inline void set_corner(vec3_t *r, const vec3_t &center, const vec3_t &dim, const vec3_t &sign)
+{
+	(*r)[0] = center[0] + dim[0] * sign[0];
+	(*r)[1] = center[1] + dim[1] * sign[1];
+	(*r)[2] = center[2] + dim[2] * sign[2];
+}
+
+// Notes the planes that the movement from-to presses against. pos: where the object stopped, size: of its box, a little enlarged.
+// Collects the planes that a box of the given size touches on its way, one entry for each direction: the entries of the list "contacts".
+void physics_t::find_contacts(const vec3_t &from, const vec3_t &to, const vec3_t &pos, const vec3_t &size)
+{
+	contacts->remove_all();
+
+	vec3_t delta, rpos, box, rfrom;
+	vec3_t corners[8];
+
+	delta.subm(to, from);
+	{
+		vec3_t center, dim;
+		center = pos;
+		dim = current->mass.dimensions;
+		float offset = current ? -current->mass.dimensions_yred : 0.0f;
+		if (current)
+			dim[1] -= (float)fabs(current->mass.dimensions_yred);
+		center[1] += offset;
+		set_corner(&corners[0], center, dim, vec3_t(-1.0f, -1.0f, 1.0f));
+		set_corner(&corners[1], center, dim, vec3_t(1.0f, -1.0f, 1.0f));
+		set_corner(&corners[2], center, dim, vec3_t(1.0f, -1.0f, -1.0f));
+		set_corner(&corners[3], center, dim, vec3_t(-1.0f, -1.0f, -1.0f));
+		set_corner(&corners[4], center, dim, vec3_t(-1.0f, 1.0f, 1.0f));
+		set_corner(&corners[5], center, dim, vec3_t(1.0f, 1.0f, 1.0f));
+		set_corner(&corners[6], center, dim, vec3_t(1.0f, 1.0f, -1.0f));
+		set_corner(&corners[7], center, dim, vec3_t(-1.0f, 1.0f, -1.0f));
+	}
+	for (vdatalist_t::node_t *n = links->get_first(); n; n = links->get_next(n)) {
+		phys_link_t *l = (phys_link_t *)vdatalist_t::get_data(n);
+		object_e *object = l->object;
+		if (!l->hit || !l->stop)
+			continue;
+		rpos.subm(pos, object->get_world_pos());
+		cdata_t *clist = l->clist;
+		box.addm(size, vec3_t(5.0f, 5.0f, 5.0f));
+		for (; clist; clist = clist->next) {
+			if (!object->clip_point(current, clist, rpos, box))
+				continue;
+			vec4_t planes[64];
+			int count;
+			rfrom.subm(from, object->get_world_pos());
+			if (object->type & 0x100)
+				count = object->refl_planes(current, clist, rpos, delta, box, planes, 64);
+			else
+				count = object->refl_planes(current, clist, rfrom, delta, size, planes, 64);
+			if (count == 0)
+				continue;
+			if (count < 0) {
+				message("reflection buffer overflow");
+				continue;
+			}
+			while (count--) {
+				int inside = 0;
+				vec4_t plane;
+				translate_plane(&plane, planes[count], object->get_world_pos());
+				if (object->type & 0x100) {
+					for (int i = 0; i < 8; i++)
+						inside += point_right(corners[i], plane) ? 1 : 0;
+				} else {
+					inside = 8;
+				}
+				if (inside <= 0)
+					continue;
+				material_t *m = material_get_data(clist->material_idx);
+				phys_contact_t *c;
+				vdatalist_t::node_t *q;
+				bool known = false;
+				for (q = contacts->get_first(); q; q = contacts->get_next(q)) {
+					c = (phys_contact_t *)vdatalist_t::get_data(q);
+					if (vec3_dist_squared(plane, c->plane) <= 0.001f * 0.001f) {
+						known = true;
+						break;
+					}
+				}
+				if (known) {
+					c->steep |= current->mass.walkable_epsi > vec3_dot(current->mass.walkable_norm, c->plane);
+					c->edge |= inside != 8;
+					c->friction = V_MAX(c->friction, m ? m->unk_0 : 1.0f);
+					c->object = c->object->mass.priority >= object->mass.priority ? c->object : object;
+					if (m && c->priority < m->unk_4 && c->object->mass.priority <= object->mass.priority) {
+						c->material_idx = clist->material_idx;
+						c->priority = m->unk_4;
+						c->plane = plane;
+						c->object = object;
+					}
+				} else {
+					c = (phys_contact_t *)vdatalist_t::get_data(contacts->append());
+					c->plane = plane;
+					c->edge = inside != 8;
+					c->friction = m ? m->unk_0 : 1.0f;
+					c->object = object;
+					c->used = false;
+					c->material_idx = clist->material_idx;
+					c->priority = m ? m->unk_4 : -1;
+					c->steep = current->mass.walkable_epsi > vec3_dot(c->plane, current->mass.walkable_norm);
+				}
+			}
+		}
+	}
+}
+
 bool physics_t::clear_bound(const vec3_t &from, const vec3_t &to, const vec3_t &size, vec3_t *hit, vec4_t *plane)
 {
 	bool rc = true;
@@ -564,4 +673,88 @@ void physics_t::reassure_touch(object_e *object, object_e *other)
 		t->object = other;
 		t->other = object;
 	}
+}
+
+// Traces a box; false when nothing is hit. Stands at the end because find_slides (0xda40), which comes before it in the original, is not here yet:
+// at its address position 6 bytes differ.
+bool physics_t::trace_bound(const vec3_t &from, const vec3_t &to, const vec3_t &size, vec3_t *end)
+{
+	void *mat = 0;
+	colldesc_t nearest, desc;
+	vec3_t hit;
+	vec4_t plane;
+	float best = vec3_dist_squared(from, to) + 5.0f;
+	bool rc = false;
+	unsigned __int64 start = tmr_get_cycles();
+
+	history->clear();
+	vec3_t delta = to - from;
+	vec3_t dir = delta;
+	vec3_t box = size;
+	if (!delta.length_squared())
+		return false;
+	vec3_normalize_fast(&dir, dir);
+	for (vdatalist_t::node_t *n = links->get_first(); n; n = links->get_next(n)) {
+		phys_link_t *l = (phys_link_t *)vdatalist_t::get_data(n);
+		object_e *object = l->object;
+		l->hit = false;
+		for (cdata_t *clist = l->clist; clist; clist = clist->next) {
+			if (clip(object, clist, from, to, box, &hit, &plane, &mat)) {
+				if (l->stop) {
+					if (object->mass.coll_exact) {
+						vec3_t pos = object->get_world_pos();
+						vec3_t rfrom, rto;
+						rfrom.subm(hit, pos);
+						rto.subm(to, pos);
+						if (!object->exact_collision(current, rfrom, rto, box, &rfrom, &plane, &mat))
+							continue;
+						hit.addm(rfrom, object->get_world_pos());
+					}
+					float d = vec3_dist_squared(hit, from);
+					l->hit = true;
+					if (d < best) {
+						*end = hit;
+						nearest.local_pos = hit;
+						nearest.plane = plane;
+						nearest.field_20 = dir;
+						nearest.field_30 = mat;
+						nearest.entity = object;
+						nearest.material_idx = clist->material_idx;
+						nearest.field_38 = from;
+						nearest.field_44 = to;
+						rc = true;
+						best = d;
+					}
+				} else {
+					if (object->mass.coll_exact) {
+						vec3_t pos = object->get_world_pos();
+						vec3_t rfrom, rto;
+						rfrom.subm(hit, pos);
+						rto.subm(to, pos);
+						if (!object->exact_collision(current, rfrom, rto, box, &rfrom, &plane, &mat))
+							continue;
+						hit.addm(rfrom, object->get_world_pos());
+					}
+					desc.local_pos = hit;
+					desc.plane = plane;
+					desc.field_20 = dir;
+					desc.field_20.normalize();
+					desc.entity = object;
+					desc.field_30 = mat;
+					desc.time = vec3_dist(hit, from);
+					desc.material_idx = clist->material_idx;
+					desc.field_38 = from;
+					desc.field_44 = to;
+					history->add(&desc, false);
+				}
+			}
+		}
+	}
+	if (rc) {
+		nearest.time = sqrt_rgh(best);
+		vec3_normalize(&nearest.field_20);
+		history->add(&nearest, true);
+	}
+	trace_cycles[current == 0] += tmr_get_cycles() - start;
+	return rc;
 }

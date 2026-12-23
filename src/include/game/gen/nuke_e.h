@@ -14,8 +14,8 @@ public:
 	virtual void c_handler();
 	virtual void init();
 	virtual void destroy();
-	virtual const char *get_model_name();
-	virtual unsigned long get_edit_color();
+	virtual const char *get_model_name() { return "nuke"; }
+	virtual unsigned long get_edit_color() { return 0xff00ffff; }
 	virtual int pick_up(actor_player_e *player);
 	virtual void set_alpha(unsigned char alpha);
 };

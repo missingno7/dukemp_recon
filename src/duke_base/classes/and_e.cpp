@@ -21,6 +21,11 @@ and_e::~and_e()
 {
 }
 
+const char *and_e::get_classname()
+{
+	return "and";
+}
+
 void and_e::handler()
 {
 	if (input1.changed || input2.changed) {

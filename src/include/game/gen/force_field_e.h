@@ -25,7 +25,6 @@ public:
 	int key_type;	// 0xcc0
 	force_field_e();
 	virtual ~force_field_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_generator; }
 	virtual const char *get_classname() { return classname_force_field; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual void edit_draw_3d(edit_draw_state_t, const vec3_t &, const vec3_t &);
@@ -43,6 +42,7 @@ public:
 	void sub_bd290();
 	void sub_bd2b0();
 	void sub_bd2e0();
+	virtual evalue_def_t *get_evalue_root() { return &evd_generator; }
 	static evalue_def_t evd_rotation, evd_key_type, evd_start_active, evd_visible, evd_projection, evd_generator;
 	static evalue_def_t *last_evalue_def() { return &evd_generator; }
 };

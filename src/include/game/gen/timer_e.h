@@ -14,8 +14,8 @@ public:
 	bool trigger_once;	// 0x228
 	timer_e();
 	virtual ~timer_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_trigger_once; }
-	virtual const char *get_classname() { return "timer"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "timer"; }
 	virtual void handler();
 	virtual void system();

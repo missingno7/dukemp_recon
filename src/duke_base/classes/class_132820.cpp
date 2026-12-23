@@ -2,7 +2,6 @@
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/loop_forever.h"
-#include "game/gen/class_132820.h"
 #include "p3/if_ci.h"
 #include <float.h>
 #include "game/gen/game_module_t.h"
@@ -13,6 +12,8 @@
 #include "p3/p3_system.h"
 
 #include "game/pack_color.h"
+#pragma hdrstop
+#include "game/gen/class_132820.h"
 
 static pickup_desc_t pickup_descs[32];	// models and skins of all kinds seen so far
 
@@ -67,16 +68,6 @@ class_132820::class_132820()
 	c_role = NET_simulated;
 	field_b1c = false;
 	kill_countdown = -1;
-}
-
-const char *class_132820::get_model_name()
-{
-	return "";
-}
-
-unsigned long class_132820::get_edit_color()
-{
-	return 0xffc000c0;
 }
 
 class_132820::~class_132820()

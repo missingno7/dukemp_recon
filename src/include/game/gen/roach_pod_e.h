@@ -25,7 +25,6 @@ public:
 	int field_c58;	// 0xc58
 	roach_pod_e();
 	virtual ~roach_pod_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_rotation; }
 	virtual const char *get_classname() { return classname_roach_pod; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual const char *get_default_name() { return classname_roach_pod; }
@@ -42,6 +41,7 @@ public:
 	void sub_727e0();
 	void sub_728b0();
 	void sub_72950(vec3_t a1, bool a2);
+	virtual evalue_def_t *get_evalue_root() { return &evd_rotation; }
 	static evalue_def_t evd_rotation;
 	static evalue_def_t *last_evalue_def() { return &evd_rotation; }
 };

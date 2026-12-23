@@ -11,18 +11,18 @@ extern "C" { void (*sys_get_system_string)(); }
 extern "C" { void (*sys_detect_caps)(); }
 extern "C" { void (*sys_query_cap)(); }
 extern "C" { void (*sys_set_time)(); }
-extern "C" { void (*sys_get_time)(); }
-extern "C" { void (*sys_get_timedelta)(); }
+extern "C" { float (*sys_get_time)(); }
+extern "C" { float (*sys_get_timedelta)(void *); }
 extern "C" { void (*sys_get_lastdelta)(); }
-extern "C" { void (*sys_rand)(); }
-extern "C" { void (*sys_get_random_seed)(); }
-extern "C" { void (*sys_library)(); }
+extern "C" { float (*sys_rand)(); }
+extern "C" { unsigned int (*sys_get_random_seed)(); }
+extern "C" { dlguard_proc_t * (*sys_library)(const char *, bool); }
 extern "C" { void (*sys_unload_library)(); }
 extern "C" { void (*sys_unload_libs)(); }
-extern "C" { void (*sys_register_var_ptr)(); }
+extern "C" { void (*sys_register_var_ptr)(const char *, void *); }
 extern "C" { void (*sys_register_var_data)(); }
-extern "C" { void (*sys_unregister_var)(); }
-extern "C" { void (*sys_get_var)(); }
+extern "C" { void (*sys_unregister_var)(const char *); }
+extern "C" { void * (*sys_get_var)(const char *, void *, int *); }
 extern "C" { void (*sys_version)(int *, int *, int *); }
 extern "C" { unsigned __int64 (*tmr_read)(); }
 extern "C" { void (*tmr_get_cycles)(); }
@@ -37,18 +37,18 @@ void sys_if_init(void *handle)
 	sys_detect_caps = (void (*)())GetProcAddress((HMODULE)handle, "sys_detect_caps");
 	sys_query_cap = (void (*)())GetProcAddress((HMODULE)handle, "sys_query_cap");
 	sys_set_time = (void (*)())GetProcAddress((HMODULE)handle, "sys_set_time");
-	sys_get_time = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_time");
-	sys_get_timedelta = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_timedelta");
+	sys_get_time = (float (*)())GetProcAddress((HMODULE)handle, "sys_get_time");
+	sys_get_timedelta = (float (*)(void *))GetProcAddress((HMODULE)handle, "sys_get_timedelta");
 	sys_get_lastdelta = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_lastdelta");
-	sys_rand = (void (*)())GetProcAddress((HMODULE)handle, "sys_rand");
-	sys_get_random_seed = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_random_seed");
-	sys_library = (void (*)())GetProcAddress((HMODULE)handle, "sys_library");
+	sys_rand = (float (*)())GetProcAddress((HMODULE)handle, "sys_rand");
+	sys_get_random_seed = (unsigned int (*)())GetProcAddress((HMODULE)handle, "sys_get_random_seed");
+	sys_library = (dlguard_proc_t * (*)(const char *, bool))GetProcAddress((HMODULE)handle, "sys_library");
 	sys_unload_library = (void (*)())GetProcAddress((HMODULE)handle, "sys_unload_library");
 	sys_unload_libs = (void (*)())GetProcAddress((HMODULE)handle, "sys_unload_libs");
-	sys_register_var_ptr = (void (*)())GetProcAddress((HMODULE)handle, "sys_register_var_ptr");
+	sys_register_var_ptr = (void (*)(const char *, void *))GetProcAddress((HMODULE)handle, "sys_register_var_ptr");
 	sys_register_var_data = (void (*)())GetProcAddress((HMODULE)handle, "sys_register_var_data");
-	sys_unregister_var = (void (*)())GetProcAddress((HMODULE)handle, "sys_unregister_var");
-	sys_get_var = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_var");
+	sys_unregister_var = (void (*)(const char *))GetProcAddress((HMODULE)handle, "sys_unregister_var");
+	sys_get_var = (void * (*)(const char *, void *, int *))GetProcAddress((HMODULE)handle, "sys_get_var");
 	sys_version = (void (*)(int *, int *, int *))GetProcAddress((HMODULE)handle, "sys_version");
 	tmr_read = (unsigned __int64 (*)())GetProcAddress((HMODULE)handle, "tmr_read");
 	tmr_get_cycles = (void (*)())GetProcAddress((HMODULE)handle, "tmr_get_cycles");

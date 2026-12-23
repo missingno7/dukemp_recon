@@ -16,21 +16,21 @@ still in progress.
 
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| Game code (duke_base.dll) | `██████████████████████████░░░░` 87.0% | 6,335 / 8,697 | 994,157 / 1,141,844 |
-| Shared engine library (p3shared.dll) | `█████████████████████████░░░░░` 85.1% | 1,369 / 1,605 | 165,452 / 194,346 |
-| Engine and main program (prism3d.exe) | `█████████████████████████░░░░░` 85.0% | 1,103 / 1,279 | 124,036 / 145,774 |
+| Game code (duke_base.dll) | `██████████████████████████░░░░` 89.7% | 6,391 / 8,697 | 1,025,034 / 1,141,844 |
+| Shared engine library (p3shared.dll) | `███████████████████████████░░░` 91.1% | 1,404 / 1,605 | 177,211 / 194,346 |
+| Engine and main program (prism3d.exe) | `██████████████████████████░░░░` 87.2% | 1,106 / 1,279 | 127,155 / 145,774 |
 | OpenGL renderer (gl.dll) | `█████████████████████████░░░░░` 85.8% | 63 / 67 | 20,418 / 23,785 |
-| Direct3D 8 renderer (dx8.dll) | `█████████████████████████░░░░░` 83.8% | 101 / 135 | 19,196 / 22,888 |
+| Direct3D 8 renderer (dx8.dll) | `████████████████████████████░░` 94.1% | 103 / 135 | 21,548 / 22,888 |
 | Model code (pmd.dll, psm.dll, skmod.dll) | `████████████████████████████░░` 96.1% | 310 / 314 | 61,570 / 64,006 |
 | Image, sound and other loaders (loaders.dll) | `█████████████████████████████░` 97.7% | 73 / 74 | 23,579 / 24,131 |
 | Sound, input and client (ds8.dll, input.dll, client.dll) | `█████████████████████████████░` 97.3% | 151 / 166 | 26,675 / 27,412 |
-| **Total** | `██████████████████████████░░░░` 87.2% | 9,505 / 12,337 | 1,435,083 / 1,644,186 |
+| **Total** | `███████████████████████████░░░` 90.2% | 9,601 / 12,337 | 1,483,190 / 1,644,186 |
 
-Of this, 105 functions (38,807 bytes) come from source that our tools generate: the functions that connect the modules. The game classes were first drafted by a tool and are now written and maintained by hand. 1,066 matched functions still have a placeholder name such as `sub_e1930` or `vf_94`, and many members one such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.
+Of this, 105 functions (38,807 bytes) come from source that our tools generate: the functions that connect the modules. The game classes were first drafted by a tool and are now written and maintained by hand. 1,089 matched functions still have a placeholder name such as `sub_e1930` or `vf_94`, and many members one such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.
 
-3,176 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
+3,220 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
 
-54 of the matched functions (29,535 bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). A further 88 functions (12,628 bytes) come from separate assembler files, which the original had for the fast versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.
+57 of the matched functions (31,471 bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). A further 88 functions (12,628 bytes) come from separate assembler files, which the original had for the fast versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.
 
 <!-- progress:end -->
 

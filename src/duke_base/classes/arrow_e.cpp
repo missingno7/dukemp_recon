@@ -45,6 +45,55 @@ arrow_e::~arrow_e()
 {
 }
 
+void arrow_e::init()
+{
+	tmatcher_t matcher;
+	object_e::init();
+	shader = mm_precache("shaders/effects/arrow.shd");
+	if (on_ground) {
+		ground_shader = mm_precache("shaders/effects/arrow_ground.shd");
+		ground_vertices = (vec3_t *)mem_sys_alloc(6 * (sizeof(vec3_t) + sizeof(vec2_t)));
+		vec3_t *v = ground_vertices;
+		vec2_t *uv = (vec2_t *)(v + 6);
+		v[0].set(-1.0f, 0.0f, -1.0f);
+		v[1].set(-1.0f, 0.0f, 1.0f);
+		v[2].set(1.0f, 0.0f, 1.0f);
+		v[3].set(1.0f, 0.0f, 1.0f);
+		v[4].set(1.0f, 0.0f, -1.0f);
+		v[5].set(-1.0f, 0.0f, -1.0f);
+		uv[0].set(0.0f, 0.0f);
+		uv[1].set(0.0f, 1.0f);
+		uv[2].set(1.0f, 1.0f);
+		uv[3].set(1.0f, 1.0f);
+		uv[4].set(1.0f, 0.0f);
+		uv[5].set(0.0f, 0.0f);
+		matcher.reset_rules(false);
+		matcher.accept_superset(0x100, 0, true);
+		matcher.deny_any(0x200000, 0x40, false);
+		vec3_t points[2];
+		vec3_t to = ground_pos + vec3_t(0.0f, -100.0f, 0.0f);
+		colldesc_t *hit = phys_ray_test(server, ground_pos + vec3_t(0.0f, 48.0f, 0.0f), to, &matcher, &matcher);
+		if (hit) {
+			ground_pos = hit->local_pos + vec3_t(0.0f, 8.0f, 0.0f);
+			points[0].set(0.0f, 0.0f, 0.0f);
+			points[1].set(0.0f, ground_yaw, 0.0f);
+			ypr_2_cartes(&points[1], points[1]);
+			get_plane_normal_point(points[0], hit->plane, &points[0], 0);
+			get_plane_normal_point(points[1], hit->plane, &points[1], 0);
+			points[0] = points[1] - points[0];
+			vec3_normalize(&points[0]);
+			cartes_2_ypr(&points[0], points[0]);
+			matrix_t matrix;
+			matrix.unify();
+			matrix.translate(ground_pos);
+			matrix.rotate(points[0][0], ground_yaw, 0.0f);
+			matrix.scale(40.0f, 40.0f, 40.0f);
+			for (int i = 0; i < 6; i++)
+				matrix.mult_point(&v[i]);
+		}
+	}
+}
+
 void arrow_e::destroy()
 {
 	entity_t::destroy();

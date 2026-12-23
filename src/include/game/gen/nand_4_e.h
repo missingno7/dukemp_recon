@@ -12,7 +12,7 @@ public:
 	pin_t output;	// 0x284
 	nand_4_e();
 	virtual ~nand_4_e();
-	virtual const char *get_classname() { return "nand_4"; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "nand_four"; }
 	virtual void handler();
 	virtual void system();

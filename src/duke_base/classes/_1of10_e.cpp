@@ -37,6 +37,11 @@ _1of10_e::~_1of10_e()
 {
 }
 
+const char *_1of10_e::get_classname()
+{
+	return "1of10";
+}
+
 void _1of10_e::handler()
 {
 	if (input.changed) {

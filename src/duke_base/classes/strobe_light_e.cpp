@@ -34,6 +34,16 @@ void strobe_light_e::system()
 	entity_t::system();
 }
 
+evalue_def_t *strobe_light_e::get_evalue_root()
+{
+	return &evd_start_on;
+}
+
+const char *strobe_light_e::get_classname()
+{
+	return "strobe_light";
+}
+
 void strobe_light_e::handler()
 {
 	light_e::handler();

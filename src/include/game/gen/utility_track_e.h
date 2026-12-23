@@ -26,12 +26,12 @@ public:
 	virtual ~utility_track_e();
 	bool sub_b7c90(object_e *object, int *point, float *time, int *step, int flags, float *distance, vec3_t *direction);
 	void sub_b8240(object_e *object, int from, int to, int step, int flags, float t, vec3_t *direction);	// orients the object
-	virtual evalue_def_t *get_evalue_root() { return &evd_end_link_name; }
-	virtual const char *get_classname() { return classname_utility_track; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual void edit_set_initial(evalue_def_t *, int);
 	virtual void edit_init();
-	virtual const char *get_default_name() { return classname_utility_track; }
+	virtual const char *get_default_name();
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);

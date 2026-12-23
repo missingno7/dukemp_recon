@@ -21,8 +21,8 @@ public:
 	pml_buffer_t buffers[3];	// 0x240
 	ui_menuitem_e();
 	virtual ~ui_menuitem_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_commands; }
-	virtual const char *get_classname() { return "ui_menuitem"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void handler();
 	virtual void vf_70();
 	virtual bool vf_72(const char *a1);

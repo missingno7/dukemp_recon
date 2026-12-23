@@ -30,8 +30,8 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void apply_acceleration(const vec3_t &a1);
-	virtual void vf_131(const char *key, float value);	// slot 131, sets a property by its name
-	virtual void vf_132();	// slot 132
+	virtual void vf_131(const char *key, float value) {}	// slot 131, sets a property by its name
+	virtual void vf_132() {}	// slot 132
 	virtual void vf_133(class_130c50 *a1);	// slot 133
 	virtual void vf_134(const vec3_t &a1);	// slot 134
 	virtual void vf_135(float radius, float amount, entity_t *skip);	// slot 135, damages everything around

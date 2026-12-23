@@ -25,8 +25,8 @@ public:
 	ui_inputline_e();
 	void clear();	// 0x117410, name ours
 	const char *get_text();	// 0x117480, name ours
-	virtual evalue_def_t *get_evalue_root() { return &evd_keep_input; }
-	virtual const char *get_classname() { return "ui_inputline"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void handler();
 	virtual void init();
 	virtual void vf_70();

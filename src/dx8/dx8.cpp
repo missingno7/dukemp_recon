@@ -870,7 +870,7 @@ void dx8_device_t::begin_frame()
 				message("<dx8> reset failed!");
 		}
 	}
-	do { } while (0);  // a compiled-out check of the original
+	do { } while (0);  // Assumption: a disabled check like those proven in p3builder.exe. Here only the code order shows it
 	if (device_valid) {
 		if (FAILED(d3d_device->BeginScene()))
 			error("<dx8> beginscene");
@@ -971,6 +971,147 @@ void dx8_device_t::modelview_set(const matrix_t *matrix)
 	d3d_device->SetTransform(D3DTS_VIEW, (const D3DMATRIX *)rend_camera_matrix());
 }
 
+// Environment map: camera space normal to texture coordinate, x / 2 + 1 / 2. The name is ours.
+static const float envmap_matrix_data[16] = {
+	0.5f, 0.0f, 0.0f, 0.0f,
+	0.0f, 0.5f, 0.0f, 0.0f,
+	0.0f, 0.0f, 1.0f, 0.0f,
+	0.5f, 0.5f, 0.0f, 1.0f,
+};
+#define envmap_matrix (*(const matrix_t *)&envmap_matrix_data)
+
+// Sets one value of the texture environment if it differs from the current one. The macros are ours.
+#define SET_STAGE(field, value, state, dx8_value) \
+	if (current->texenv.field != value) { \
+		d3d_device->SetTextureStageState(unit, state, dx8_value); \
+		current->texenv.field = value; \
+	}
+#define SET_OP(op, dx8_op) \
+	SET_STAGE(rgb_op, op, D3DTSS_COLOROP, dx8_op) \
+	SET_STAGE(alpha_op, op, D3DTSS_ALPHAOP, dx8_op)
+#define SET_ARG1(src, dx8_arg) \
+	SET_STAGE(rgb_src[0], src, D3DTSS_COLORARG1, dx8_arg) \
+	SET_STAGE(alpha_src[0], src, D3DTSS_ALPHAARG1, dx8_arg)
+#define SET_ARG2(src, dx8_arg) \
+	SET_STAGE(rgb_src[1], src, D3DTSS_COLORARG2, dx8_arg) \
+	SET_STAGE(alpha_src[1], src, D3DTSS_ALPHAARG2, dx8_arg)
+
+// Texture stage states of the three coordinates of obj.addr.
+static int address_states[] = {
+	D3DTSS_ADDRESSU, D3DTSS_ADDRESSV, D3DTSS_ADDRESSW,
+};
+
+// Indexed by p_st from P_CLAMP.
+static int address_modes[] = {
+	D3DTADDRESS_CLAMP, D3DTADDRESS_WRAP,
+};
+
+void dx8_device_t::update_render_state(r_state_t *state)
+{
+	for (unsigned int unit = 0; unit < 4; unit++) {
+		r_state_t::t_state_s *current = &reg.current.t_state[unit];
+		r_state_t::t_state_s *t = &state->t_state[unit];
+		if (t->enabled != current->enabled) {
+			if (!t->enabled) {
+				d3d_device->SetTexture(unit, 0);
+				d3d_device->SetTextureStageState(unit, D3DTSS_COLOROP, D3DTOP_DISABLE);
+				d3d_device->SetTextureStageState(unit, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+				current->texenv.alpha_op = P_DEFAULT;
+				current->texenv.rgb_op = P_DEFAULT;
+				current->obj.handle = 0;
+			}
+			current->enabled = t->enabled;
+		}
+		if (t->enabled) {
+			if (t->obj.handle != current->obj.handle || !t->obj.handle) {
+				reg.current.s_state.unit = unit;
+				current->obj.map[0] = t->obj.map[0];
+				current->obj.quality = t->obj.quality;
+				current->obj.flags = t->obj.flags;
+				current->obj.handle = ci_get_hw(t->obj.map[0]);
+				if (current->obj.handle)
+					d3d_device->SetTexture(unit, (IDirect3DBaseTexture8 *)current->obj.handle);
+			}
+
+			set_min_filter(unit, t->obj.filter.min);
+			set_mag_filter(unit, t->obj.filter.mag);
+			for (unsigned int k = 0; k < 3; k++) {
+				if (t->obj.addr[k] != current->obj.addr[k]) {
+					d3d_device->SetTextureStageState(unit, (D3DTEXTURESTAGESTATETYPE)address_states[k], address_modes[t->obj.addr[k] - P_CLAMP]);
+					current->obj.addr[k] = t->obj.addr[k];
+				}
+			}
+
+			if (t->texgen[0].enabled != current->texgen[0].enabled) {
+				if (t->texgen[0].enabled) {
+					d3d_device->SetTextureStageState(unit, D3DTSS_TEXCOORDINDEX, D3DTSS_TCI_CAMERASPACENORMAL | unit);
+					if (t->matrix.identity) {
+						t->matrix.m = envmap_matrix;
+						t->matrix.identity = false;
+					} else
+						t->matrix.m.mult_left(envmap_matrix);
+				} else
+					d3d_device->SetTextureStageState(unit, D3DTSS_TEXCOORDINDEX, unit);
+				current->texgen[0].enabled = t->texgen[0].enabled;
+			}
+
+			if (current->matrix.identity != t->matrix.identity) {
+				if (t->matrix.identity)
+					d3d_device->SetTextureStageState(unit, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
+				else
+					d3d_device->SetTextureStageState(unit, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_COUNT2);
+				current->matrix.identity = t->matrix.identity;
+			}
+
+			if (!t->matrix.identity) {
+				// Direct3D takes the translation of 2D coordinates from the third row.
+				t->matrix.m.data[8] = t->matrix.m.data[12];
+				t->matrix.m.data[9] = t->matrix.m.data[13];
+				t->matrix.m.data[12] = 0.0f;
+				t->matrix.m.data[13] = 0.0f;
+				d3d_device->SetTransform((D3DTRANSFORMSTATETYPE)(D3DTS_TEXTURE0 + unit), (const D3DMATRIX *)&t->matrix.m);
+			}
+
+			if (t->texenv.lod_bias != current->texenv.lod_bias) {
+				if (dx8_lod_bias.get_value()[0] != '0')
+					d3d_device->SetTextureStageState(unit, D3DTSS_MIPMAPLODBIAS, *(DWORD *)&t->texenv.lod_bias);
+				current->texenv.lod_bias = t->texenv.lod_bias;
+			}
+
+			switch (t->texenv.mode) {
+			case EN_REPLACE:
+				SET_OP(CO_REPLACE, D3DTOP_SELECTARG1)
+				SET_ARG1(CA_TEXTURE, D3DTA_TEXTURE)
+				current->texenv.mode = t->texenv.mode;
+				break;
+			case EN_MODULATE:
+				SET_OP(CO_MODULATE, D3DTOP_MODULATE)
+				SET_ARG1(CA_TEXTURE, D3DTA_TEXTURE)
+				if (unit == 0 && !state->s_state.diffuse_state) {
+					SET_ARG2(CA_PRIMARY, D3DTA_TFACTOR)
+				} else {
+					SET_ARG2(CA_PREVIOUS, D3DTA_CURRENT)
+				}
+				current->texenv.mode = t->texenv.mode;
+				break;
+			case EN_ADD:
+				SET_OP(CO_ADD, D3DTOP_ADD)
+				SET_ARG1(CA_TEXTURE, D3DTA_TEXTURE)
+				if (unit == 0 && !state->s_state.diffuse_state) {
+					SET_ARG2(CA_PRIMARY, D3DTA_TFACTOR)
+				} else {
+					SET_ARG2(CA_PREVIOUS, D3DTA_CURRENT)
+				}
+				current->texenv.mode = t->texenv.mode;
+				break;
+			default:
+				error("unknown texenv mode");
+				break;
+			}
+		}
+	}
+}
+
 void dx8_device_t::modelview_get(matrix_t *matrix)
 {
 }
@@ -1039,6 +1180,129 @@ void dx8_device_t::ortho(rect_t *rect, float near_plane, float far_plane, float 
 bool dx8_device_t::check_format(UINT adapter, D3DFORMAT adapter_format, D3DFORMAT format)
 {
 	return SUCCEEDED(d3d->CheckDeviceFormat(adapter, D3DDEVTYPE_HAL, adapter_format, 0, D3DRTYPE_TEXTURE, format));
+}
+
+// Texture format for an image; what the card supports decides.
+D3DFORMAT dx8_device_t::choose_format(const hbmp_t *bmp, p_st quality)
+{
+	dx8_renderer_t *renderer = (dx8_renderer_t *)current_renderer;
+	D3DFORMAT adapter_format = (D3DFORMAT)(int)renderer->current_mode->user;
+	hbmp_type type;
+	if (bmp->flags & 1) {
+		switch (bmp->type) {
+		case RGBA:
+			type = RGB;
+			break;
+		case BGRA:
+			type = BGR;
+			break;
+		default:
+			type = bmp->type;
+			break;
+		}
+	} else
+		type = bmp->type;
+	int deep;
+	switch (quality) {
+	case P_AUTO:
+		switch (dx8_tex_quality.get_value()[0]) {
+		case '0':
+			deep = (bool)(renderer->current_mode->color_bits == 32);
+			break;
+		case '1':
+			deep = false;
+			break;
+		case '3':
+			deep = true;
+			break;
+		}
+		break;
+	case P_LOW:
+		deep = false;
+		break;
+	case P_HIGH:
+		deep = true;
+		break;
+	}
+	D3DFORMAT format;
+	switch (type) {
+	case RGB:
+	case BGR:
+		if (deep) {
+			format = D3DFMT_R8G8B8;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_X8R8G8B8;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_R5G6B5;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_X1R5G5B5;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_X4R4G4B4;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+		} else {
+			format = D3DFMT_R5G6B5;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_X1R5G5B5;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_R8G8B8;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_X8R8G8B8;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_X4R4G4B4;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+		}
+		error("<dx8> no textureformat found");
+		break;
+	case RGBA:
+	case BGRA:
+		if (deep) {
+			format = D3DFMT_A8R8G8B8;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_A4R4G4B4;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_A1R5G5B5;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_X1R5G5B5;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_A4R4G4B4;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+		} else {
+			format = D3DFMT_A4R4G4B4;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_A8R8G8B8;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_A1R5G5B5;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_X1R5G5B5;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+			format = D3DFMT_A4R4G4B4;
+			if (check_format(renderer->adapter, adapter_format, format))
+				goto done;
+		}
+		error("<dx8> no textureformat found");
+		break;
+	}
+done:
+	return format;
 }
 
 void dx8_device_t::get_format_masks(D3DFORMAT format, unsigned int *r, unsigned int *g, unsigned int *b, unsigned int *a, int *bits)

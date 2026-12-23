@@ -111,6 +111,61 @@ bool cd_mesh_t::build_mesh(vec3_t *points, unsigned int count, unsigned long *in
 	return true;
 }
 
+void cd_mesh_t::build_end()
+{
+	if (built)
+		return;
+	unsigned __int64 start = tmr_read();
+	bmem_manager item_mm;
+	bmem_manager node_mm;
+	vdatalist_t items;
+	vdatalist_t nodes;
+	vec3_t lo(KDOP_MAX, KDOP_MAX, KDOP_MAX);
+	vec3_t hi(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
+	items.init_mm(sizeof(cd_item_t), 0x200, &item_mm);
+	nodes.init_mm(sizeof(cd_split_t), 0x40, &node_mm);
+	for (unsigned int i = 0; i < mesh_count; i++) {
+		cd_mesh_entry_t *m = meshes;
+		vec3_t *points = meshes[i].points;
+		unsigned long *indices = m[i].indices;
+		unsigned int num_indices = m[i].num_indices;
+		for (unsigned int j = 0; j < num_indices; j += 3) {
+			vdatalist_t::node_t *n = items.append();
+			cd_item_t *item = (cd_item_t *)vdatalist_t::get_data(n);
+			item->mesh = (unsigned short)i;
+			item->first = j;
+			vec3_t &center = item->center;
+			center.addm(points[indices[0]], points[indices[1]]);
+			center += points[indices[2]];
+			center *= 1.0f / 3.0f;
+			item->lo.set(KDOP_MAX, KDOP_MAX, KDOP_MAX);
+			item->hi.set(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
+			for (int k = 0; k < 3; k++) {
+				item->lo.minimum(points[*indices]);
+				item->hi.maximum(points[*indices]);
+				indices++;
+			}
+			lo.minimum(item->lo);
+			hi.maximum(item->hi);
+		}
+	}
+	int count = items.get_count();
+	cd_split_t *root = split(&nodes, &items, items.insert(), items.append(), count, lo, hi, 0, false);
+	int node_count = 0;
+	int min_depth = 0x7fffffff;
+	int max_depth = -0x7fffffff;
+	int total_depth = 0;
+	int leaves = 0;
+	int size = measure(root, &node_count);
+	char *memory = (char *)mem_sys_alloc(size);
+	tree = make_tree(&items, root, &memory, memory + size, 0, &min_depth, &max_depth, &total_depth, &leaves);
+	items.remove_all();
+	nodes.remove_all();
+	message("<cd_mesh_t> build %d-dop %d trigs in %d ms [%d nodes %d leaves depth (%d->%d ~ %.1f) size %.1f kB]", 10, count, (int)((tmr_read() - start) / 1000),
+		node_count, leaves, min_depth, max_depth, (float)total_depth / leaves, size * (1.0f / 1024.0f));
+	built = true;
+}
+
 // Divides the triangles between first and last at their mean position, along the axis in which they vary most.
 cd_split_t *cd_mesh_t::split(vdatalist_t *nodes, vdatalist_t *items, vdatalist_t::node_t *first, vdatalist_t::node_t *last,
 	int count, const vec3_t &lo, const vec3_t &hi, int depth, bool leaf)
@@ -260,4 +315,51 @@ void cd_mesh_t::rotate_tree(const quat_t &q)
 		recomp_tree(tree);
 	} else
 		message("WARNING: cd_mesh_t collision data rotation not supported");
+}
+
+// Writes a node of the built tree and its children to the memory of the mesh.
+kdop_node_t *cd_mesh_t::make_tree(vdatalist_t *items, const cd_split_t *s, char **memory, char *end, int depth,
+	int *min_depth, int *max_depth, int *total_depth, int *leaves)
+{
+	kdop_node_t *node = (kdop_node_t *)*memory;
+	if (!s->left) {
+		++*leaves;
+		*total_depth += depth;
+		*min_depth = *min_depth < depth ? *min_depth : depth;
+		*max_depth = *max_depth > depth ? *max_depth : depth;
+		*memory += s->count * sizeof(int) + 0x38;
+		node->left = NULL;
+		node->right = NULL;
+		int i;
+		KDOP_RESET(*node);
+		kdop_leaf_t *leaf = (kdop_leaf_t *)node;
+		kdop_list_t *list = &leaf->list;
+		list->count = s->count;
+		if (s->count) {
+			vdatalist_t::node_t *n = items->get_next(s->first);
+			cd_trinfo_t info;
+			info.request = cd_trinfo_t::POINTS;
+			unsigned int *index = list->index;
+			do {
+				cd_item_t *item = (cd_item_t *)vdatalist_t::get_data(n);
+				int triangle = (item->mesh << 20) | item->first;
+				*index++ = triangle;
+				n = items->get_next(n);
+				get_trinfo(triangle, &info, true);
+				KDOP_ADD_POINT(*node, *info.point[0]);
+				KDOP_ADD_POINT(*node, *info.point[1]);
+				KDOP_ADD_POINT(*node, *info.point[2]);
+			} while (n != s->last);
+		}
+		for (i = 0; i < 5; i++) {
+			node->min[i] -= 1.0f;
+			node->max[i] += 1.0f;
+		}
+	} else {
+		*memory += sizeof(kdop_node_t);
+		node->left = make_tree(items, s->left, memory, end, depth + 1, min_depth, max_depth, total_depth, leaves);
+		node->right = make_tree(items, s->right, memory, end, depth + 1, min_depth, max_depth, total_depth, leaves);
+		node->unite();
+	}
+	return node;
 }

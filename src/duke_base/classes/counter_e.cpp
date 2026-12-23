@@ -46,6 +46,16 @@ void counter_e::system()
 	entity_t::system();
 }
 
+evalue_def_t *counter_e::get_evalue_root()
+{
+	return &evd_bounce;
+}
+
+const char *counter_e::get_classname()
+{
+	return "counter";
+}
+
 void counter_e::init()
 {
 	entity_t::init();

@@ -17,6 +17,16 @@ ui_logview_e::ui_logview_e()
 	refresh_time = 0.0f;
 }
 
+evalue_def_t *ui_logview_e::get_evalue_root()
+{
+	return &evd_offset;
+}
+
+const char *ui_logview_e::get_classname()
+{
+	return "ui_logview";
+}
+
 void ui_logview_e::vf_70()
 {
 	ui_view_e::vf_70();

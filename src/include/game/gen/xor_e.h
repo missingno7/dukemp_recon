@@ -10,7 +10,7 @@ public:
 	pin_t output;	// 0x1b4
 	xor_e();
 	virtual ~xor_e();
-	virtual const char *get_classname() { return "xor"; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "xor"; }
 	virtual void handler();
 	virtual void system();

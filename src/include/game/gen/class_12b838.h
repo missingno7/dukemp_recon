@@ -103,7 +103,6 @@ public:
 	damage_effect_t *damage_effect;	// 0xedc
 	class_12b838();
 	virtual ~class_12b838();
-	virtual evalue_def_t *get_evalue_root() { return &evd_path_point; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual void edit_set_initial(evalue_def_t *, int);
 	virtual void edit_init();
@@ -130,7 +129,14 @@ public:
 	virtual void vf_143();	// slot 143
 	virtual void vf_144();	// slot 144
 	virtual bool vf_145() { return health > 0.0f; }	// slot 145
-	virtual bool vf_146();	// slot 146
+	virtual bool vf_146()
+	{
+		if (anim && anim != 1 && anim != 13 && anim != 15) {
+			return false;
+		} else {
+			return true;
+		}
+	}	// slot 146
 	virtual void vf_147();	// slot 147
 	virtual void vf_148();	// slot 148
 	virtual void vf_149();	// slot 149
@@ -170,9 +176,9 @@ public:
 	virtual void vf_183(float a1) = 0;	// slot 183
 	virtual vec3_t vf_184(int a1) = 0;	// slot 184
 	virtual void vf_185();	// slot 185
-	virtual void vf_186();	// slot 186
-	virtual void vf_187();	// slot 187
-	virtual void vf_188();	// slot 188
+	virtual void vf_186() {}	// slot 186
+	virtual void vf_187() {}	// slot 187
+	virtual void vf_188() {}	// slot 188
 	virtual void vf_189();	// slot 189
 	virtual void vf_190(const monst_alert_t *a1);	// slot 190
 	virtual void vf_191(int a1, float a2, const vec3_t &a3, int a4, entity_t *a5);	// slot 191
@@ -203,7 +209,7 @@ public:
 	// The one-byte message code lies in a slot of four bytes, like an inlined parameter (0x2d420, 0x2f3f0). Name ours.
 	void send_byte(unsigned char n) { net_send(&n, sizeof(n), true); }
 	// Existence and name inferred: vec3_t::set is called in 0x2ebb0, which needs a call one level deeper.
-	void stop() { field_c38 = 0.0f; velocity.set(0.0f, 0.0f, 0.0f); }
+	void stop() { vec3_t &v = velocity; field_c38 = 0.0f; v.set(0.0f, 0.0f, 0.0f); }
 
 	// The animation of standing alert. Existence and name inferred: seven times in 0x33730.
 	int get_ready_anim() { return get_classname() == classname_monst_gatoroid3 ? 7 : 6; }
@@ -226,8 +232,22 @@ public:
 	void sub_35330(int count, vec3_t position);
 	float sub_35420(float time);
 	void random_on_sphere(vec3_t *position, float radius);	// 0xcc040, folded with that of electric_effect_t
+	virtual evalue_def_t *get_evalue_root() { return &evd_path_point; }
 	static evalue_def_t evd_rotation, evd_always_awake, evd_specify_path, evd_path_type, evd_spawnscript, evd_path_point;
 	static evalue_def_t *last_evalue_def() { return &evd_path_point; }
+};
+
+class monst_anim_set_t : public anim_set_t {	// size 0x20
+public:
+	virtual int find_id(const char *name)
+	{
+		int i = 0;
+		while (i < MONST_ANIM_COUNT) {
+			if (_stricmp(name, monst_anim_names[i++]) == 0)
+				return i - 1;
+		}
+		return -1;
+	}
 };
 
 #endif

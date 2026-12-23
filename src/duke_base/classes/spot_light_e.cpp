@@ -45,6 +45,16 @@ void spot_light_e::system()
 	entity_t::system();
 }
 
+evalue_def_t *spot_light_e::get_evalue_root()
+{
+	return &evd_start_on;
+}
+
+const char *spot_light_e::get_classname()
+{
+	return "spot_light";
+}
+
 void spot_light_e::init()
 {
 	light_e::init();
@@ -69,7 +79,7 @@ void spot_light_e::handler()
 }
 
 // Called by luminate (near/108700.cpp); p3shared has the same body (r_ops.cpp).
-unsigned long pack_light_color(float r, float g, float b)
+inline unsigned long pack_light_color(float r, float g, float b)
 {
 	unsigned int ir = round_int(r);
 	unsigned int ig = round_int(g);

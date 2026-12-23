@@ -31,8 +31,8 @@ public:
 	char unk_486[2];
 	ui_frame_e();
 	virtual ~ui_frame_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_tile; }
-	virtual const char *get_classname() { return "ui_frame"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void handler();
 	virtual void init();
 	virtual void vf_70();

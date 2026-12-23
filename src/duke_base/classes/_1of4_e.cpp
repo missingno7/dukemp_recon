@@ -21,6 +21,11 @@ _1of4_e::~_1of4_e()
 {
 }
 
+const char *_1of4_e::get_classname()
+{
+	return "1of4";
+}
+
 void _1of4_e::handler()
 {
 	if (input.changed) {

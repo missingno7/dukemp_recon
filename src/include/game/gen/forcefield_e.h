@@ -14,8 +14,8 @@ public:
 	virtual void c_handler();
 	virtual void init();
 	virtual void set_desc(pickup_desc_t *desc);
-	virtual const char *get_model_name();
-	virtual unsigned long get_edit_color();
+	virtual const char *get_model_name() { return "shieldbelt"; }
+	virtual unsigned long get_edit_color() { return 0xff663333; }
 	virtual int pick_up(actor_player_e *player);
 };
 

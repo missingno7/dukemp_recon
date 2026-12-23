@@ -27,7 +27,7 @@ public:
 	unsigned char rand_axes;	// 0x12e0: 1 x, 2 y, 4 z
 	c_item_t *model;	// 0x12e4
 	decal_pmd_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_clip2plane; }
+	virtual evalue_def_t *get_evalue_root();
 	virtual const char *get_classname() { return "decal_pmd"; }
 	virtual const char *get_default_name() { return "decal_pmd"; }
 	virtual void handler();

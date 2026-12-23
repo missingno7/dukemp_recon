@@ -14,8 +14,8 @@ public:
 	bool wrap_input;	// 0x1c4
 	scale_e();
 	virtual ~scale_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_wrap_input; }
-	virtual const char *get_classname() { return "scale"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "scale"; }
 	virtual void handler();
 	virtual void system();

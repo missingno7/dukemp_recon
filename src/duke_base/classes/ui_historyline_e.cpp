@@ -15,6 +15,11 @@ ui_historyline_e::ui_historyline_e()
 	next_line = 0;
 }
 
+const char *ui_historyline_e::get_classname()
+{
+	return "ui_historyline";
+}
+
 void ui_historyline_e::vf_78(ui_event_t *event)
 {
 	ui_inputline_e::vf_78(event);

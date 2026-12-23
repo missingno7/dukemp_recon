@@ -11,7 +11,7 @@ public:
 	pin_t output;	// 0x21c
 	nand_3_e();
 	virtual ~nand_3_e();
-	virtual const char *get_classname() { return "nand_3"; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "nand_three"; }
 	virtual void handler();
 	virtual void system();

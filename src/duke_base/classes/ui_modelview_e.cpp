@@ -45,6 +45,16 @@ void ui_modelview_e::vf_85(const char *name)
 	field_4a8 = pmd_alloc(model, skins[field_4ac]);
 }
 
+evalue_def_t *ui_modelview_e::get_evalue_root()
+{
+	return &evd_skins;
+}
+
+const char *ui_modelview_e::get_classname()
+{
+	return "ui_modelview";
+}
+
 void ui_modelview_e::vf_86(int index, const char *skin)
 {
 	if (index < 0) {

@@ -1,5 +1,5 @@
 {"units": [
-{"module": "duke_base", "src": "src/duke_base/register.cpp", "flags": ["-GX", "-YX"]},
+{"module": "duke_base", "src": "src/duke_base/game_dll.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/trigger_porkchopper_e.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/trigger_queenroach_e.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/map_settings_e.cpp", "flags": ["-GX", "-YX"]},
@@ -307,7 +307,6 @@
 {"module": "duke_base", "src": "src/duke_base/wave_set.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/game_process.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/game_callbacks.cpp", "flags": ["-GX", "-YX"]},
-{"module": "duke_base", "src": "src/duke_base/game_dll.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/player_state_11.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/player_state_7.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/player_state.cpp", "flags": ["-GX", "-YX"]}

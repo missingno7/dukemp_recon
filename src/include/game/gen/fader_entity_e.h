@@ -17,7 +17,6 @@ public:
 	int fading;	// 0xb88
 	fader_entity_e();
 	virtual ~fader_entity_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_outside_lit; }
 	virtual const char *get_classname() { return classname_fader_entity; }
 	virtual const char *get_default_name() { return classname_fader_entity; }
 	virtual void handler();
@@ -26,6 +25,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void vf_103(mesh_t *mesh, rpacket_t *packet);
 	virtual void vf_105(unsigned int index, mesh_t *mesh, c_item_t *shader_item);
+	virtual evalue_def_t *get_evalue_root() { return &evd_outside_lit; }
 	static evalue_def_t evd_fade_time, evd_min_trans, evd_max_trans, evd_start_active, evd_alpha_mask, evd_outside_lit;
 	static evalue_def_t *last_evalue_def() { return &evd_outside_lit; }
 };

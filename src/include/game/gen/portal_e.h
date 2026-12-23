@@ -16,8 +16,8 @@ public:
 	axial_t field_13b4;	// 0x13b4
 	char unk_1434[12];
 	portal_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_portal_name; }
-	virtual const char *get_classname() { return "portal"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void pre_init();
 	virtual void draw(const vec3_t &);
 	virtual void draw_portals(const vec3_t &, bool);

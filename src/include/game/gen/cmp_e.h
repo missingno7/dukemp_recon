@@ -14,8 +14,8 @@ public:
 	pin_t output;	// 0x1c4
 	cmp_e();
 	virtual ~cmp_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_default_B; }
-	virtual const char *get_classname() { return "cmp"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "cmp"; }
 	virtual void handler();
 	virtual void system();

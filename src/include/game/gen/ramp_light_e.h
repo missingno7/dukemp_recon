@@ -17,8 +17,8 @@ public:
 	int field_b08;	// 0xb08
 	ramp_light_e();
 	virtual ~ramp_light_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_start_on; }
-	virtual const char *get_classname() { return "ramp_light"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "light_rmp"; }
 	virtual void handler();
 	virtual void system();

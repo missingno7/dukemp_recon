@@ -20,8 +20,8 @@ public:
 	float field_224;	// 0x224
 	vptrlist_t tabs;	// 0x228: views with a tab number, in their order
 	ui_window_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_wclass; }
-	virtual const char *get_classname() { return "ui_window"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void sig_system();
 	virtual void init();
 	virtual void post_init();

@@ -33,7 +33,6 @@ public:
 	sprite_t *blocked_sprite;	// 0xb20
 	lens_flare_e();
 	virtual ~lens_flare_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_start_active; }
 	virtual const char *get_classname() { return classname_lens_flare; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual const char *get_default_name() { return classname_lens_flare; }
@@ -50,6 +49,7 @@ public:
 		mass.axial.matrix.mult_point(&v);
 		return v;
 	}
+	virtual evalue_def_t *get_evalue_root() { return &evd_start_active; }
 	static evalue_def_t evd_shader, evd_blockedshader, evd_rotation, evd_infinite, evd_directional, evd_fov, evd_radius, evd_start_active;
 	static evalue_def_t *last_evalue_def() { return &evd_start_active; }
 };

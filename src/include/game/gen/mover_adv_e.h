@@ -26,7 +26,6 @@ public:
 	float touch_time;	// 0xf90
 	mover_adv_e();
 	virtual ~mover_adv_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_path_struct; }
 	virtual const char *get_classname() { return classname_mover_adv; }
 	virtual bool edit_evalue_valid(evalue_def_t *);
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
@@ -41,6 +40,7 @@ public:
 	virtual void vf_116();
 	virtual void vf_118(int a1);
 	void update_sound(snd_element_t **element, int point);	// 0xbe5d0
+	virtual evalue_def_t *get_evalue_root() { return &evd_path_struct; }
 	static evalue_def_t evd_stop_sound, evd_run_sound, evd_start_sound, evd_min_dist, evd_max_dist, evd_always_collide, evd_no_grab, evd_damage, evd_damage_type, evd_when_blocked, evd_way_sound, evd_path_struct;
 	static evalue_def_t *last_evalue_def() { return &evd_path_struct; }
 };

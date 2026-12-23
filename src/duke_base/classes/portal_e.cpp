@@ -4,8 +4,8 @@
 #include <stddef.h>
 
 static vec3_t def_z_axis(0.0f, 0.0f, 1.0f);
-static vec3_t def_x_axis(1.0f, 0.0f, 0.0f);
 static vec3_t def_y_axis(0.0f, 1.0f, 0.0f);
+static vec3_t def_x_axis(1.0f, 0.0f, 0.0f);
 
 evalue_def_t portal_e::evd_z_axis = { class_14af50::last_evalue_def(), "z_axis", 0, &def_z_axis, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(portal_e, z_axis), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t portal_e::evd_y_axis = { &portal_e::evd_z_axis, "y_axis", 0, &def_y_axis, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(portal_e, y_axis), -1, -1, 0, ME_POINT, 0 };
@@ -24,12 +24,6 @@ portal_e::portal_e()
 	field_b28.set(0.0f, 0.0f, 0.0f);
 }
 
-void portal_e::retransform(axial_t *axial)
-{
-	axial->mult(&field_13b4.matrix, &field_13b4.inverse);
-	axial->mult(&field_1374, &field_1334);
-}
-
 void portal_e::draw(const vec3_t &a1)
 {
 }
@@ -42,7 +36,23 @@ void portal_e::draw_portals(const vec3_t &a1, bool a2)
 {
 }
 
+evalue_def_t *portal_e::get_evalue_root()
+{
+	return &evd_portal_name;
+}
+
+const char *portal_e::get_classname()
+{
+	return "portal";
+}
+
 void portal_e::update_local_transforms()
 {
 	object_e::update_local_transforms();
+}
+
+void portal_e::retransform(axial_t *axial)
+{
+	axial->mult(&field_13b4.matrix, &field_13b4.inverse);
+	axial->mult(&field_1374, &field_1334);
 }

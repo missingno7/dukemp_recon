@@ -342,6 +342,11 @@ void class_134af0::sub_68a50()
 	}
 }
 
+const char *class_134af0::vf_103(float *)
+{
+	return "scripts/particles/damage_metal.sc";
+}
+
 void class_134af0::store_user_state(void *a1)
 {
 	int v1 = 1;
@@ -360,7 +365,8 @@ void class_134af0::restore_user_state(void *a1)
 	vfs_read(a1, &field_bfc, 4);
 }
 
-int class_134af0::edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4)
+evalue_def_t *class_134af0::get_evalue_root()
 {
-	return 0;
+	return &evd_ambient;
 }
+

@@ -11,7 +11,7 @@ public:
 	virtual const char *get_default_name() { return classname_monst_hovermech1; }
 	virtual void init();
 	virtual void touch(colldesc_t *);
-	virtual bool vf_145();
+	virtual bool vf_145() { return false; }
 	virtual bool vf_156();
 	virtual bool vf_157();
 	virtual void vf_186();

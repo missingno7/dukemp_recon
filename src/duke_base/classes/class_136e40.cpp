@@ -1,12 +1,10 @@
+
+
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/ai_server.h"
 #include "game/menu_command.h"
 #include "game/gen/class_136e40.h"
 #include "game/gen/game_module_t.h"
-
-void class_136e40::vf_107(double a1, unsigned char a2)
-{
-}
 
 class_136e40::class_136e40()
 {

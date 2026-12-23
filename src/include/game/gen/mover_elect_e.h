@@ -18,7 +18,6 @@ public:
 	snd_element_t *sound;	// 0x100c
 	mover_elect_e();
 	virtual ~mover_elect_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_damage_per_diff; }
 	virtual const char *get_classname() { return classname_mover_elect; }
 	virtual const char *get_default_name() { return classname_mover_elect; }
 	virtual void handler();
@@ -28,6 +27,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void touch(colldesc_t *);
+	virtual evalue_def_t *get_evalue_root() { return &evd_damage_per_diff; }
 	static evalue_def_t evd_mechnukem, evd_outside_lit, evd_damage_per_diff;
 	static evalue_def_t *last_evalue_def() { return &evd_damage_per_diff; }
 };

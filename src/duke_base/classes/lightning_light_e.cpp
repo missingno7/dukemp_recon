@@ -57,6 +57,16 @@ void lightning_light_e::system()
 	entity_t::system();
 }
 
+evalue_def_t *lightning_light_e::get_evalue_root()
+{
+	return &evd_start_on;
+}
+
+const char *lightning_light_e::get_classname()
+{
+	return "lightning_light";
+}
+
 void lightning_light_e::init()
 {
 	light_e::init();

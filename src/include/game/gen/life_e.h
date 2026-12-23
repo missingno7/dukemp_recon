@@ -12,8 +12,8 @@ public:
 	virtual const char *get_classname() { return classname_life; }
 	virtual const char *get_default_name() { return classname_life; }
 	virtual void init();
-	virtual const char *get_model_name();
-	virtual unsigned long get_edit_color();
+	virtual const char *get_model_name() { return "life"; }
+	virtual unsigned long get_edit_color() { return 0xff663333; }
 	virtual int pick_up(actor_player_e *player);
 };
 

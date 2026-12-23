@@ -24,6 +24,16 @@ evalue_def_t ui_view_e::evd_id = { &ui_view_e::evd_tooltip, "id", 0, &def_id, ET
 evalue_def_t ui_view_e::evd_dynamic_csystem = { &ui_view_e::evd_id, "dynamic_csystem", 0, &def_dynamic_csystem, ET_BOOL, 0x0, 1, -1, offsetof(ui_view_e, dynamic_csystem), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t ui_view_e::evd_tab = { &ui_view_e::evd_dynamic_csystem, "tab", 0, &def_tab, ET_INT, 0x0, sizeof(int), -1, 0x114, 0x19c, -1, 0, ME_INT, 0 };
 
+evalue_def_t *ui_view_e::get_evalue_root()
+{
+	return &evd_tab;
+}
+
+const char *ui_view_e::get_classname()
+{
+	return "ui_view";
+}
+
 ui_view_e::~ui_view_e()
 {
 }

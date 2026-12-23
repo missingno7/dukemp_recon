@@ -9,8 +9,8 @@ public:
 	pin_t activate;	// 0xa84
 	spot_light_e();
 	virtual ~spot_light_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_start_on; }
-	virtual const char *get_classname() { return "spot_light"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "spot_light"; }
 	virtual void handler();
 	virtual void system();

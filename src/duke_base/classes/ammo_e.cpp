@@ -25,11 +25,6 @@ ammo_e::ammo_e()
 	full_told = false;
 }
 
-unsigned long ammo_e::get_edit_color()
-{
-	return 0xff3366ff;
-}
-
 ammo_e::~ammo_e()
 {
 }

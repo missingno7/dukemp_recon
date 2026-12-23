@@ -31,7 +31,7 @@ public:
 	virtual void vf_69();
 	virtual void vf_70();
 	virtual void vf_71();
-	virtual bool vf_75();	// slot 75
+	virtual bool vf_75() { return false; }	// slot 75
 };
 
 #endif

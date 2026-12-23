@@ -27,6 +27,7 @@
 "??1ui_mgr_t@@UAE@XZ": {"rva": "0x226d0", "evidence": "name inferred; called at 0x226b3 in 0x226b0"},
 "??3@YAXPAX@Z": {"rva": "0x1cbe0", "evidence": "name inferred; called at 0x19a4 in 0x1840; called at 0x1af7 in 0x1ae0; tail call at 0x2e90 in 0x2e90; tail call at 0x8b10 in 0x8b10"},
 "??4vec3_t@@QAEAAV0@ABV0@@Z": {"rva": "0xe4d0", "evidence": "name inferred; called at 0xda80 in 0xda40; called at 0xedfc in 0xeb00"},
+"??4vec4_t@@QAEAAV0@ABV0@@Z": {"rva": "0xfda0", "evidence": "name inferred; called at 0xfcb6 in 0xf790; called at 0xfcde in 0xf790"},
 "??_C@_00A@?$AA@": {"rva": "0x76460", "evidence": "name inferred; empty string literal; address taken at 0x34d7 in 0x3450; address taken at 0x40a2 in 0x4090"},
 "??_C@_02FAFB@ui?$AA@": {"rva": "0x6fc34", "evidence": "string literal 'ui'; the pointer at 0x6fc24 refers to it"},
 "??_C@_02LELH@ps?$AA@": {"rva": "0x716e4", "evidence": "string literal 'ps'; the pointer at 0x71618 refers to it"},

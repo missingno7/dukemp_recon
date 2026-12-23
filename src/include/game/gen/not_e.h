@@ -9,7 +9,7 @@ public:
 	pin_t output;	// 0x14c
 	not_e();
 	virtual ~not_e();
-	virtual const char *get_classname() { return "not"; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "not"; }
 	virtual void handler();
 	virtual void system();

@@ -24,6 +24,16 @@ sprite_e::sprite_e()
 	mass.physics = 0;
 }
 
+evalue_def_t *sprite_e::get_evalue_root()
+{
+	return &evd_y_scale;
+}
+
+const char *sprite_e::get_classname()
+{
+	return "sprite";
+}
+
 void sprite_e::destroy()
 {
 	if (field_a5c) {

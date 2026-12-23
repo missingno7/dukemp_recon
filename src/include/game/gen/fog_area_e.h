@@ -17,8 +17,8 @@ public:
 	float max_fog;	// 0xac4
 	float field_ac8;	// 0xac8
 	fog_area_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_max_fog; }
-	virtual const char *get_classname() { return "fog_area"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "fog_area"; }
 	virtual void handler();
 	virtual void init();

@@ -30,11 +30,6 @@ gun_e::~gun_e()
 {
 }
 
-unsigned long gun_e::get_edit_color()
-{
-	return 0xff0000ff;
-}
-
 const char **get_gun_type_enum()
 {
 	return enum_gun_type;

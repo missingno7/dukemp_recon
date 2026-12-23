@@ -9,8 +9,8 @@ public:
 	vec3_t rel_dest;	// 0xb84
 	vec3_t dest_rotation;	// 0xb90
 	portal_dest_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_dest_rotation; }
-	virtual const char *get_classname() { return "portal_dest"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void pre_init();
 	virtual void retransform(axial_t *);
 	static evalue_def_t evd_rel_dest, evd_dest_rotation;

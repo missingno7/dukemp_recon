@@ -36,6 +36,16 @@ void cmp_e::system()
 	entity_t::system();
 }
 
+evalue_def_t *cmp_e::get_evalue_root()
+{
+	return &evd_default_B;
+}
+
+const char *cmp_e::get_classname()
+{
+	return "cmp";
+}
+
 void cmp_e::init()
 {
 	entity_t::init();

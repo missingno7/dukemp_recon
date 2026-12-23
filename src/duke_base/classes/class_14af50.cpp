@@ -17,6 +17,11 @@ class_14af50::class_14af50()
 	mass.steady = 1;
 }
 
+evalue_def_t *class_14af50::get_evalue_root()
+{
+	return &evd_position;
+}
+
 class_14af50::~class_14af50()
 {
 	if (mesh_item) {

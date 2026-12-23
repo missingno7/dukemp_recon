@@ -11,7 +11,6 @@ public:
 	pin_t broken;	// 0xb78
 	breakable_e();
 	virtual ~breakable_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_health; }
 	virtual const char *get_classname() { return "breakable"; }
 	virtual const char *get_default_name() { return "breakable"; }
 	virtual void handler();
@@ -22,11 +21,12 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void net_recv_update(bool);
 	virtual void damage(object_e *, float);
-	virtual bool vf_108();	// slot 108
+	virtual bool vf_108() { return broken.value; }	// slot 108
 	virtual void vf_109(float a1);	// slot 109
 	virtual void vf_110();	// slot 110
 	virtual void vf_111();	// slot 111
 	void sub_f1400();
+	virtual evalue_def_t *get_evalue_root() { return &evd_health; }
 	static evalue_def_t evd_health;
 	static evalue_def_t *last_evalue_def() { return &evd_health; }
 };

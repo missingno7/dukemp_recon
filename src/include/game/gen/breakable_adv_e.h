@@ -31,7 +31,6 @@ public:
 	bool sound_started;	// 0xc88
 	breakable_adv_e();
 	virtual ~breakable_adv_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_boss_damage; }
 	virtual const char *get_classname() { return classname_breakable_adv; }
 	virtual const char *get_default_name() { return classname_breakable_adv; }
 	virtual void c_handler();
@@ -41,6 +40,7 @@ public:
 	virtual void vf_111();
 	void init_info();	// 0xba8c0
 	void spawn_debris();	// 0xbaf00
+	virtual evalue_def_t *get_evalue_root() { return &evd_boss_damage; }
 	static evalue_def_t evd_start_active, evd_debris, evd_damage_type, evd_outside_lit, evd_boss_damage;
 	static evalue_def_t *last_evalue_def() { return &evd_boss_damage; }
 };

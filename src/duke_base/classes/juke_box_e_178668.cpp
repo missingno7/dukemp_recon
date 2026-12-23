@@ -36,6 +36,16 @@ juke_box_e_178668::juke_box_e_178668()
 	music = 0;
 }
 
+evalue_def_t *juke_box_e_178668::get_evalue_root()
+{
+	return &evd_loop_delay;
+}
+
+const char *juke_box_e_178668::get_classname()
+{
+	return "juke_box";
+}
+
 juke_box_e_178668::~juke_box_e_178668()
 {
 }

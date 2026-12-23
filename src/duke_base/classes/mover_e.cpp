@@ -147,6 +147,65 @@ mover_e::~mover_e()
 	mem_sys_free(way_ramp_time);
 }
 
+void mover_e::pre_init()
+{
+	class_145ea0::pre_init();
+	int i, j;
+	if (speed <= 0)
+		speed = 1;
+	for (i = 0; i < (int)way_speed_count; i++) {
+		if (way_speed[i] <= 0)
+			way_speed[i] = 1;
+	}
+	if (no_push) {
+		mass.coll_matcher.reset_rules(false);
+		mass.stop_matcher.reset_rules(false);
+	} else {
+		mass.coll_matcher.reset_rules(true);
+		mass.coll_matcher.deny_any(0x100, 0, false);
+		mass.stop_matcher.reset_rules(true);
+		mass.stop_matcher.deny_any(0x100, 0, false);
+	}
+	way_position = mass.r_position;
+	if (orientation)
+		way_rotation = mass.c_rotation;
+	start_point = v_clamp<int>(start_point, 0, path->way_point_count - 1);
+	ascending = start_direction == 0;
+	if (path->way_point_count > 1) {
+		next_point = cur_point = start_point;
+		vf_117(&cur_point, &next_point, ascending ? 1 : -1);
+	}
+	if (path->way_point_count > 1) {
+		way_position = path->way_point[cur_point];
+		if (orientation == 2) {
+			if (path_type == 1)
+				way_rotation = path->way_curve[cur_point] - path->way_point[cur_point];
+			else
+				way_rotation = path->way_point[next_point] - path->way_point[cur_point];
+			way_rotation.normalize();
+			cartes_2_ypr(&way_rotation, way_rotation);
+		} else if (orientation == 1)
+			way_rotation = path->way_rot[cur_point];
+	}
+	mass.r_position = way_position;
+	if (orientation)
+		mass.c_rotation = way_rotation;
+	set_transforms_dirty();
+	if (start_running) {
+		active.receive(sid, uid, 1);
+		start_running = false;
+	}
+	mem_sys_free(lengths);
+	lengths = (float *)mem_sys_alloc(way_point_count * way_point_count * sizeof(float));
+	for (int from = 0; from < (int)way_point_count; from++) {
+		for (j = 0; j < (int)way_point_count; j++)
+			lengths[from * way_point_count + j] = vf_114(from, j);
+	}
+	total_length = 0.0f;
+	for (i = 0; i < (int)(way_point_count - 1); i++)
+		total_length += lengths[i * way_point_count + i + 1];
+}
+
 void mover_e::post_init()
 {
 	object_e::post_init();

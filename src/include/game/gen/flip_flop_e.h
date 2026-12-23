@@ -10,7 +10,7 @@ public:
 	pin_t output;	// 0x1b4
 	flip_flop_e();
 	virtual ~flip_flop_e();
-	virtual const char *get_classname() { return "flip-flop"; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "flipflop"; }
 	virtual void handler();
 	virtual void system();

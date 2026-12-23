@@ -15,6 +15,11 @@ evalue_def_t decal_placer_e::evd_rand_seed = { &decal_placer_e::evd_fluctuation,
 evalue_def_t decal_placer_e::evd_decal_count = { &decal_placer_e::evd_rand_seed, "decal_count", 0, &def_decal_count, ET_INT, 0x0, sizeof(int), -1, offsetof(decal_placer_e, decal_count), -1, -1, 0, ME_INT, 0 };
 evalue_def_t decal_placer_e::evd_decal_script = { &decal_placer_e::evd_decal_count, "decal_script", 0, "", ET_FILE, 0x0, 64, -1, offsetof(decal_placer_e, decal_script), -1, -1, 0, ME_STRING, (void *)".sc;.scr|/scripts/" };
 
+evalue_def_t *decal_placer_e::get_evalue_root()
+{
+	return &evd_decal_script;
+}
+
 decal_placer_e::decal_placer_e()
 {
 	project_direction = def_project_direction;

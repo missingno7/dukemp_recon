@@ -20,69 +20,6 @@ bool write_bmp(void *file, const hbmp_t *bitmap);	// bitmap_file.cpp
 void unload_assets();	// register_assets.cpp
 int module_signal = 0;	// 0x1869b0: last signal of the process
 
-int control_flags(ui_event_t *event)
-{
-	int flags = 0;
-	if (event->type == UIE_KEY) {
-		if (!event->key.flags) {
-			if (event->key.down) {
-				if (event->key.code == 0xf)
-					flags = 0x40;
-				else if (event->key.code == 0x1c || event->key.code == 0x9c)
-					flags = 1;
-				if (event->key.code == 0xc8)
-					flags |= 0x80;
-				else if (event->key.code == 0xd0)
-					flags |= 0x40;
-				if (game_module->field_85) {
-					if (event->key.code == 0xcb)
-						flags |= 0x80;
-					else if (event->key.code == 0xcd)
-						flags |= 0x40;
-				}
-			} else {
-				if (event->key.code == 0x1c || event->key.code == 0x9c)
-					flags = 2;
-				else if (event->key.code == 0xcb)
-					flags = 4;
-				else if (event->key.code == 0xcd)
-					flags = 8;
-				else if (event->key.code == 0xc8)
-					flags = 0x10;
-				else if (event->key.code == 0xd0)
-					flags = 0x20;
-			}
-		} else if ((event->key.flags & 3) && event->key.down && event->key.code == 0xf) {
-			flags = 0x80;
-		}
-	}
-	if (event->type == UIE_POINTER) {
-		if (event->pointer.button & 1) {
-			if (event->pointer.down)
-				flags |= 1;
-			else
-				flags |= 2;
-		}
-	}
-	if (event->type == UIE_JOY) {
-		if (event->joy.buttons & 1) {
-			if (event->joy.down)
-				flags |= 1;
-			else
-				flags |= 2;
-		}
-		if (event->joy.dir[0])
-			flags |= 4;
-		else if (event->joy.dir[1])
-			flags |= 8;
-		else if (event->joy.dir[2])
-			flags |= 0x80;
-		else if (event->joy.dir[3])
-			flags |= 0x40;
-	}
-	return flags;
-}
-
 void picture_taken(const hbmp_t *picture)
 {
 	const hbmp_t *bitmap = picture;
@@ -217,6 +154,69 @@ cvar_t g_dval6 = { "g_dval6", "0", 1, 0, true };
 cvar_t g_dval7 = { "g_dval7", "0", 1, 0, true };
 cvar_t g_dval8 = { "g_dval8", "0", 1, 0, true };
 cvar_t g_dval9 = { "g_dval9", "0", 1, 0, true };
+
+int control_flags(ui_event_t *event)
+{
+	int flags = 0;
+	if (event->type == UIE_KEY) {
+		if (!event->key.flags) {
+			if (event->key.down) {
+				if (event->key.code == 0xf)
+					flags = 0x40;
+				else if (event->key.code == 0x1c || event->key.code == 0x9c)
+					flags = 1;
+				if (event->key.code == 0xc8)
+					flags |= 0x80;
+				else if (event->key.code == 0xd0)
+					flags |= 0x40;
+				if (game_module->field_85) {
+					if (event->key.code == 0xcb)
+						flags |= 0x80;
+					else if (event->key.code == 0xcd)
+						flags |= 0x40;
+				}
+			} else {
+				if (event->key.code == 0x1c || event->key.code == 0x9c)
+					flags = 2;
+				else if (event->key.code == 0xcb)
+					flags = 4;
+				else if (event->key.code == 0xcd)
+					flags = 8;
+				else if (event->key.code == 0xc8)
+					flags = 0x10;
+				else if (event->key.code == 0xd0)
+					flags = 0x20;
+			}
+		} else if ((event->key.flags & 3) && event->key.down && event->key.code == 0xf) {
+			flags = 0x80;
+		}
+	}
+	if (event->type == UIE_POINTER) {
+		if (event->pointer.button & 1) {
+			if (event->pointer.down)
+				flags |= 1;
+			else
+				flags |= 2;
+		}
+	}
+	if (event->type == UIE_JOY) {
+		if (event->joy.buttons & 1) {
+			if (event->joy.down)
+				flags |= 1;
+			else
+				flags |= 2;
+		}
+		if (event->joy.dir[0])
+			flags |= 4;
+		else if (event->joy.dir[1])
+			flags |= 8;
+		else if (event->joy.dir[2])
+			flags |= 0x80;
+		else if (event->joy.dir[3])
+			flags |= 0x40;
+	}
+	return flags;
+}
 
 module_proc_t::module_proc_t(void *handle) : dlguard_proc_t(handle)
 {

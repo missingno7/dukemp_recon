@@ -62,7 +62,7 @@ public:
 	virtual void detach_actor(actor_model_e *actor);	// slot 121
 	virtual void get_bounds(bbox_t *bounds);	// slot 122
 	virtual void set_height_scale(float scale);	// slot 123
-	virtual float get_height_scale();	// slot 124
+	virtual float get_height_scale() { return height_scale; }	// slot 124
 	virtual void set_alpha(float alpha);	// slot 125
 	virtual void free_model();	// slot 126
 	virtual bool has_model_owner();	// slot 127

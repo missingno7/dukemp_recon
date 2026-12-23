@@ -616,11 +616,6 @@ void monst_hovermech1_e::init()
 	ranged_dist = 5.0f;
 }
 
-bool monst_hovermech1_e::vf_145()
-{
-	return false;
-}
-
 void monst_hovermech1_e::vf_186()
 {
 }

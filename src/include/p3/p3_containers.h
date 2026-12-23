@@ -4,15 +4,15 @@
 #include <stdlib.h>
 #include "p3_math.h"
 
-// Disabled consistency check. The unoptimized p3builder.exe shows an empty `do { } while (0)` at every use. The DLL build kept a dead
-// statement in it: an inline destructor holding only this check is not treated as empty, so callers keep their unwind states.
-// The checked condition itself is lost. The unit of cd_multi_t has no unwind states for its lists, so they had no destructor there:
-// it defines LIST_NO_CHECK (name ours).
-#ifdef P3_STATIC
+// Disabled consistency check: an empty `do { } while (0)`, as the unoptimized p3builder.exe shows it at every use. An inline destructor
+// that holds only this check needs no unwind state, but the compiler knows that only after it has compiled the body. With precompiled
+// headers (-YX) the bodies of the headers are compiled last, so callers keep their states; without them only the first caller does.
+// The checked condition itself is lost. The unit of cd_multi_t has no unwind states for its lists: it defines LIST_NO_CHECK (name ours).
 #define LIST_CHECK() do { } while (0)
-#else
-#define LIST_CHECK() do { if (0) abort(); } while (0)
-#endif
+
+// The same with the condition kept as an expression without effect; it gives no code either, not even without optimization. Name and
+// conditions are ours.
+#define V_ASSERT_OFF(exp) do { (void)(exp); } while (0)
 
 // Assertion that is compiled out; the block that it leaves behind aligns the code after it. The conditions are ours.
 #ifndef V_ASSERT
@@ -54,7 +54,7 @@ protected:
 public:
     vptrlist_t(void) { header.prev = NULL; header.next = NULL; count = 0; }
     vptrlist_t(bmem_manager *mm) { header.prev = NULL; header.next = NULL; imem = mm; count = 0; }  // body from prism3d 0x1ac20
-    ~vptrlist_t(void) { LIST_CHECK(); }
+    ~vptrlist_t(void) { V_ASSERT_OFF(count == 0); }
     static unsigned int get_node_size(void) { return sizeof(node_t); }
     P3_API void init_mm(unsigned int, bmem_manager *);
     P3_API void init_mm(bmem_manager *mm) { imem = mm; }
@@ -114,7 +114,7 @@ public:
     vdatalist_t(void) { header.next = NULL; header.prev = NULL; count = 0; }
     vdatalist_t(bmem_manager *);
 #ifndef LIST_NO_CHECK
-    ~vdatalist_t(void) { LIST_CHECK(); }
+    ~vdatalist_t(void) { V_ASSERT_OFF(count == 0); }
 #endif
     static unsigned int get_node_size(unsigned int size) { return (sizeof(node_t) + size + 3) & ~3; }
     P3_API void init_mm(unsigned int, unsigned int, bmem_manager *);
@@ -270,7 +270,7 @@ public:
         int height;  // 0x14
         kern_t *kern_first;  // 0x18
         kern_t *kern_last;  // 0x1c
-        glyph_t()
+        void clear()  // name inferred
         {
             uv.l = 0.0f;
             uv.r = 0.0f;
@@ -355,6 +355,7 @@ public:
     P3_API void *write(const void *, unsigned int);
 };
 
+#ifndef P3_SPATIALHASH_LAYOUT  // spatialhash.cpp declares the class with its members (src/p3shared/spatialhash.h)
 class spatialhash_t {  // layout unknown; class key unknown
 public:
     P3_API spatialhash_t(float = 200.0f, float = 8.0f, unsigned int = 4, float = 3.0f);  // default arguments: `default constructor closure'
@@ -366,6 +367,7 @@ public:
     P3_API bool remove(void *);
     P3_API bool update(void *, vec3_t, vec3_t);
 };
+#endif
 
 // Hash tables over byte strings of at most 64 characters. The keys form one list in which equal hash values are neighbours; the table
 // grows with the longest chain. Layout: member code; private names inferred.

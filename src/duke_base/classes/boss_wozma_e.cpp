@@ -183,3 +183,64 @@ void boss_wozma_e::draw(const vec3_t &a1)
 	if (game_module->sub_e6eb0())
 		rend_set_projection_type(PM_FRUSTUM);
 }
+void boss_wozma_e::sub_17910()
+{
+	if (player) {
+		switch (rand() & 7) {
+		case 0:
+		case 4: {
+			actor_proj_qr_barrel_e *barrel = (actor_proj_qr_barrel_e *)game_module->sub_e90e0(server, "scripts/proj/qr_barrel.sc", "qr_barrel");
+			barrel->sub_39000(this, 10.0f, true, false);
+			barrel->field_c44 = false;
+			barrel->damage = 25.0f;
+			barrel->mass.r_position = mass.r_position;
+			barrel->set_transforms_dirty();
+			vec3_t direction = player->mass.r_position - mass.r_position;
+			direction[1] = 0.0f;
+			vec3_normalize_fast(&direction, direction);
+			barrel->vf_134(direction * 600.0f);
+			break;
+		}
+		case 1:
+		case 5: {
+			actor_proj_qr_acid_e *acid = (actor_proj_qr_acid_e *)game_module->sub_e9120(server, classname_actor_proj_qr_acid, "qr_acid");
+			acid->mass.r_position = mass.r_position;
+			acid->mass.c_rotation = mass.c_rotation;
+			float range = sqrt_rgh(get_world_pos().dist_squared(player->get_world_pos())) + 40.0f;
+			acid->min_speed = range;
+			acid->spread = 0.0f;
+			acid->max_speed = range;
+			acid->queen = 0;
+			acid->init();
+			acid->damage = 25.0f;
+			acid->sub_39000(this, 10.0f, true, false);
+			break;
+		}
+		case 2:
+		case 3:
+		case 6:
+		case 7: {
+			static int id;
+			char name[256];
+			sprintf(name, "proj_mduke_r_%d", id++);
+			class_12da78 *rocket = (class_12da78 *)game_module->sub_e90e0(server, "scripts/proj/mduke_r.sc", name);
+			vec3_t from, direction;
+			if (rocket) {
+				from.set(0.0f, -100.0f, mass.dimensions[2] + 20.0f);
+				direction.set(0.0f, 0.0f, 1.0f);
+				mult_point_matrix(&from, &from, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+				mult_vector_matrix(&direction, &direction, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+				if ((rocket->type & 2) && (rocket->type_user & 0x400)) {
+					rocket->mass.r_position = from;
+					rocket->apply_acceleration(direction * 150.0f);
+					rocket->sub_39980(this);
+					rocket->sub_39000(this, 3.0f, true, false);
+					rocket->damage = 25.0f;
+				}
+			}
+			break;
+		}
+		}
+	}
+}
+

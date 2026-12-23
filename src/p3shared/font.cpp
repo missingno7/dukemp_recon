@@ -10,6 +10,19 @@
 #include "heap.h"
 #include "citem.h"
 
+font_data_t::font_data_t()
+{
+	for (int i = 0; i < 256; i++)
+		glyph[i].clear();
+	quad_max = 0;
+	default_kern = 0;
+	shader_count = 0;
+	quad_count = 0;
+	texel_x = 0.0f;
+	texel_y = 0.0f;
+	alloc_buffers();
+}
+
 font_data_t::~font_data_t()
 {
 	free_buffers();

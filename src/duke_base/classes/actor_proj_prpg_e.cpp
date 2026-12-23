@@ -110,7 +110,7 @@ void actor_proj_prpg_e::c_handler()
 	vec3_t from;
 	from = get_world_pos();
 	vec3_t to;
-	to = from + mass.position_velocity * server->loc_tdelta;
+	to = from + mass.position_velocity * get_tdelta();
 	vec3_t step = mass.position_velocity * server->loc_tdelta;
 	if (step.length_squared() > get_world_pos().dist_squared(launch_position))
 		from = launch_position;

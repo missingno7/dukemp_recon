@@ -1,3 +1,5 @@
+
+
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/menu_command.h"
 #include "game/gen/actor_model_e.h"
@@ -19,11 +21,6 @@ evalue_def_t actor_model_e::evd_att_model = { &actor_model_e::evd_att_bone_chld,
 evalue_def_t actor_model_e::evd_att_skin = { &actor_model_e::evd_att_model, "att_skin", 0, "", ET_SKIN, 0x3, 64, 1, 0xadc, -1, 0xae0, 0, ME_STRING, 0 };
 evalue_def_t actor_model_e::evd_attach = { &actor_model_e::evd_att_skin, "attach", 0, 0, ET_STRUCT, 0x1, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"att_bone_prnt att_bone_chld att_model att_skin" };
 evalue_def_t actor_model_e::evd_skins = { &actor_model_e::evd_attach, "skins", 0, 0, ET_STRUCT, 0x1, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"skin_path skin_part" };
-
-float actor_model_e::get_height_scale()
-{
-	return height_scale;
-}
 
 actor_model_e::actor_model_e()
 {

@@ -77,7 +77,6 @@ public:
 	pin_t skip;	// 0xc6c
 	script_entity_e();
 	virtual ~script_entity_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_commandlist; }
 	virtual const char *get_classname() { return classname_script_entity; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual void edit_set_initial(evalue_def_t *, int);
@@ -92,6 +91,7 @@ public:
 	void send_skip();	// 0xb4110
 	void run_script();	// 0xb4140: starts and ends commands
 	void move_entities();	// 0xb4a60
+	virtual evalue_def_t *get_evalue_root() { return &evd_commandlist; }
 	static evalue_def_t evd_letterbox, evd_start_active, evd_skipable, evd_always_play, evd_pointlist, evd_entity_name, evd_target_type, evd_target_track, evd_target_point, evd_target_orient, evd_target_time, evd_animation, evd_ground, evd_anim_loop, evd_wait_type, evd_wait_value, evd_run_for, evd_trigger_value, evd_trigger_delay, evd_commandlist;
 	static evalue_def_t *last_evalue_def() { return &evd_commandlist; }
 };

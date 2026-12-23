@@ -20,6 +20,11 @@ map_e::map_e()
 	mass.priority = 9999;
 }
 
+const char *map_e::get_classname()
+{
+	return "map";
+}
+
 map_e::~map_e()
 {
 	mem_sys_free(cdata);
@@ -140,6 +145,31 @@ inline bool lights_changed(hbmp_t *bitmap)
 			return true;
 	}
 	return false;
+}
+
+// Draws the meshes of a sector tree that can be seen, each mesh once per frame.
+void map_e::vf_104(sector_node_t *node)
+{
+	if (!rend_sphere_visible(node->center, node->radius))
+		return;
+	if (node->back || node->front) {
+		vf_104(node->back);
+		vf_104(node->front);
+		return;
+	}
+	mesh_table_t *table = (mesh_table_t *)ci_get_mem_val(mesh_item);
+	unsigned short *index = node->list.indexes;
+	for (int i = node->list.count; i != 0; i--, index++) {
+		mesh_t *mesh = table->meshes[*index];
+		if (mesh->stamp != stamp) {
+			mesh->stamp = stamp;
+			if (mesh->max_dist) {
+				if (rend_sphere_visible_dist(mesh->center, mesh->radius, mesh->max_dist))
+					vf_105(*index, mesh, mesh->shader);
+			} else if (rend_sphere_visible(mesh->center, mesh->radius))
+				vf_105(*index, mesh, mesh->shader);
+		}
+	}
 }
 
 void map_e::vf_106(const vec3_t &pos)

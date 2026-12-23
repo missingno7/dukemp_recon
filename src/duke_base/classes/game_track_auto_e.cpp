@@ -67,3 +67,13 @@ int game_track_auto_e::vf_112()
 {
 	return 2;
 }
+
+evalue_def_t *game_track_auto_e::get_evalue_root()
+{
+	return &evd_arrow_dist_end;
+}
+
+const char *game_track_auto_e::get_classname()
+{
+	return classname_game_track_auto;
+}

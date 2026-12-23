@@ -15,8 +15,8 @@ public:
 	pin_t activate;	// 0xaa4
 	warn_light_e();
 	virtual ~warn_light_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_rot_axis; }
-	virtual const char *get_classname() { return "warn_light"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "light_warn"; }
 	virtual void handler();
 	virtual void system();

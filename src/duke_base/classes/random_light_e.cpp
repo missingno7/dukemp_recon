@@ -71,6 +71,16 @@ void random_light_e::handler()
 	}
 }
 
+evalue_def_t *random_light_e::get_evalue_root()
+{
+	return &evd_start_on;
+}
+
+const char *random_light_e::get_classname()
+{
+	return "random_light";
+}
+
 void random_light_e::init()
 {
 	light_e::init();

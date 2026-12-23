@@ -11,7 +11,7 @@ public:
 	int decal_count;	// 0xa30
 	char decal_script[64];	// 0xa34
 	decal_placer_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_decal_script; }
+	virtual evalue_def_t *get_evalue_root();
 	virtual const char *get_classname() { return "decal_placer"; }
 	virtual void edit_set_initial(evalue_def_t *, int);
 	virtual const char *get_default_name() { return "decal_placer"; }

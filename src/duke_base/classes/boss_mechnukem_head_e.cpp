@@ -391,6 +391,40 @@ void boss_mechnukem_head_e::update_local_transforms()
 	mass.axial.rotate(sway_rotation);
 }
 
+// Keeps the head on the neck of the torso.
+void boss_mechnukem_head_e::pre_draw()
+{
+	bool on_actor = false;
+	if (owner && owner->type & 2)
+		on_actor = true;
+	if (state >= 5 && !on_actor && model_inst && torso && torso->model_inst) {
+		matrix_t neck;
+		matrix_t bone;
+		int index;
+		torso->update_transforms();
+		update_transforms();
+		index = skmod_get_bone_index(torso->model_inst, head_bone);
+		skmod_get_bone_transform(torso->model_inst, index, &neck);
+		vec3_t pos[2], dir[2];
+		pos[0].set(0.0f, 0.0f, 0.0f);
+		dir[0].set(0.0f, 0.0f, 1.0f);
+		neck.mult_point(&pos[0]);
+		neck.mult_vector(&dir[0]);
+		dir[0].rotate(vec3_t(-90.0f, 0.0f, 0.0f));
+		index = skmod_get_bone_index(model_inst, head_bone);
+		skmod_get_bone_transform(model_inst, index, &bone);
+		pos[1].set(0.0f, 0.0f, 0.0f);
+		bone.mult_point(&pos[1]);
+		pos[1].negate();
+		mass.r_position = pos[1] + pos[0];
+		torso->mass.axial.matrix.mult_point(&mass.r_position);
+		mass.c_rotation = dir[0];
+		torso->mass.axial.matrix.mult_vector(&mass.c_rotation);
+		cartes_2_ypr(&mass.c_rotation, mass.c_rotation);
+		set_transforms_dirty();
+	}
+}
+
 void boss_mechnukem_head_e::charge()
 {
 	if (charge_rays.get_value()) {
@@ -1050,6 +1084,51 @@ void boss_mechnukem_head_e::edit_draw_3d(edit_draw_state_t, const vec3_t &pos, c
 	set_transforms_dirty();
 	update_transforms();
 	draw(get_world_pos());
+}
+
+void boss_mechnukem_head_e::draw(const vec3_t &camera)
+{
+	actor_model_e::draw(camera);
+	if (finger && finger->active)
+		finger->draw();
+	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+	for (int i = 0; i < effect_count; i++) {
+		if (electrified > 0.0f && effects[i] && skmod_get_part_visible(model_inst, parts[i]->index))
+			effects[i]->draw(camera);
+	}
+	rend_pop();
+	if (state != 8 && villain) {
+		axial_t axial;
+		if (owner && owner->type & 2) {
+			matrix_t bone;
+			vec3_t pos;
+			vec3_t rotation;
+			int index = skmod_get_bone_index(model_inst, head_bone);
+			skmod_get_bone_transform(model_inst, index, &bone);
+			bone.mult_point(&pos, vec3_t(-100.0f, 0.0f, 130.0f));
+			bone.mult_vector(&rotation, vec3_t(-1.0f, 0.0f, 0.0f));
+			mass.axial.matrix.mult_point(&pos);
+			mass.axial.matrix.mult_vector(&rotation);
+			cartes_2_ypr(&rotation, rotation);
+			axial.unify();
+			axial.translate(pos);
+			axial.rotate(rotation);
+		} else {
+			axial = mass.axial;
+			vec3_t offset;
+			offset.set(0.0f, 15.0f, 65.0f);
+			axial.translate(offset);
+		}
+		rend_push_mult(&axial.matrix, &axial.inverse);
+		skmod_draw(villain);
+		rend_pop();
+	}
+	if (game_module->sub_e6eb0()) {
+		rend_set_projection_type((projection_mode_t)1);
+		rend_line_plain(0xffffff, goal + vec3_t(0.0f, -10.0f, 0.0f), goal + vec3_t(0.0f, 10.0f, 0.0f));
+		rend_line_plain(0xffffff, goal + vec3_t(-10.0f, 0.0f, 0.0f), goal + vec3_t(10.0f, 0.0f, 0.0f));
+		rend_line_plain(0xffffff, goal + vec3_t(0.0f, 0.0f, -10.0f), goal + vec3_t(0.0f, 0.0f, 10.0f));
+	}
 }
 
 void boss_mechnukem_head_e::touch(colldesc_t *desc)

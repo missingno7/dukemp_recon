@@ -1,3 +1,5 @@
+
+
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
@@ -10,10 +12,6 @@
 static bool def_area_start_active = true;
 
 evalue_def_t class_1379c8::evd_area_start_active = { &area_e::evd_resource, "area_start_active", 0, &def_area_start_active, ET_BOOL, 0x0, 1, -1, offsetof(class_1379c8, area_start_active), -1, -1, 0, ME_BOOL, 0 };
-
-void class_1379c8::vf_111(actor_player_e *a1)
-{
-}
 
 class_1379c8::class_1379c8()
 {

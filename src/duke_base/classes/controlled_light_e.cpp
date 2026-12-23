@@ -41,6 +41,16 @@ void controlled_light_e::handler()
 	flare_power = mass.scale * (1.0f / 65535.0f);
 }
 
+evalue_def_t *controlled_light_e::get_evalue_root()
+{
+	return &evd_start_on;
+}
+
+const char *controlled_light_e::get_classname()
+{
+	return "controlled_light";
+}
+
 void controlled_light_e::init()
 {
 	light_e::init();

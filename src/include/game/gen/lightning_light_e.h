@@ -27,8 +27,8 @@ public:
 	bool field_b91;	// 0xb91
 	lightning_light_e();
 	virtual ~lightning_light_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_start_on; }
-	virtual const char *get_classname() { return "lightning_light"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "lightning"; }
 	virtual void handler();
 	virtual void system();

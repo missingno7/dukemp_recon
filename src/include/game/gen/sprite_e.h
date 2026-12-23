@@ -10,8 +10,8 @@ public:
 	float y_scale;	// 0xa58
 	c_item_t *field_a5c;	// 0xa5c
 	sprite_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_y_scale; }
-	virtual const char *get_classname() { return "sprite"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "sprite"; }
 	virtual void init();
 	virtual void destroy();

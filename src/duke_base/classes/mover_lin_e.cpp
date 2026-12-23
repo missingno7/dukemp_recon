@@ -182,7 +182,7 @@ int mover_lin_e::edit_draw(edit_draw_command_t *cmd, vec3_t *points, edit_draw_s
 	unsigned int i;
 	for (i = 0; i < way_point_count; i++)
 		points[i] = way_point[i];
-	do { } while (0);  // a compiled-out check of the original
+	do { } while (0);  // Assumption: a disabled check like those proven in p3builder.exe. Here only the code order shows it
 	cmd[0].type = DTE_LINE_STRIP;
 	cmd[0].offset = 0;
 	cmd[0].count = way_point_count;

@@ -10,14 +10,14 @@ public:
 	int health_type;	// 0xd14
 	ego_e();
 	virtual ~ego_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_health_type; }
 	virtual const char *get_classname() { return classname_ego; }
 	virtual void edit_init();
 	virtual const char *get_default_name() { return classname_ego; }
 	virtual void init();
 	virtual const char *get_model_name();
-	virtual unsigned long get_edit_color();
+	virtual unsigned long get_edit_color() { return 0xffff9999; }
 	virtual int pick_up(actor_player_e *player);
+	virtual evalue_def_t *get_evalue_root() { return &evd_health_type; }
 	static evalue_def_t evd_health_type;
 	static evalue_def_t *last_evalue_def() { return &evd_health_type; }
 };

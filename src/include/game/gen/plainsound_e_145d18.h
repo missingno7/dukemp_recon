@@ -6,7 +6,7 @@
 class plainsound_e_145d18 : public sound_e {	// size 0xaec
 public:
 	plainsound_e_145d18();
-	virtual const char *get_classname() { return "plainsound"; }
+	virtual const char *get_classname();
 	virtual bool edit_val_changed(const char *, int, const char *, const char *);
 };
 

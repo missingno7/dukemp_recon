@@ -11,8 +11,8 @@ public:
 	pml_buffer_t line_buffer;	// 0x208
 	float refresh_time;	// 0x228
 	ui_logview_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_offset; }
-	virtual const char *get_classname() { return "ui_logview"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual void vf_70();
 	static evalue_def_t evd_offset;
 	static evalue_def_t *last_evalue_def() { return &evd_offset; }

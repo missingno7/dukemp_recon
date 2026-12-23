@@ -50,8 +50,8 @@ public:
 	virtual void touch(colldesc_t *);
 	virtual pickup_desc_t *get_desc();
 	virtual void set_desc(pickup_desc_t *desc);
-	virtual const char *get_model_name();
-	virtual unsigned long get_edit_color();
+	virtual const char *get_model_name() { return ""; }
+	virtual unsigned long get_edit_color() { return 0xffc000c0; }
 	virtual int pick_up(actor_player_e *player);
 	virtual void appear();
 	virtual void disappear();

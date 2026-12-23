@@ -14,8 +14,8 @@ public:
 	bool field_b04;	// 0xb04
 	area_rain_e();
 	virtual ~area_rain_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_speed; }
-	virtual const char *get_classname() { return classname_area_rain; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return classname_area_rain; }
 	virtual void c_handler();
 	virtual void init();

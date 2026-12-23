@@ -25,6 +25,16 @@ rnd_e::~rnd_e()
 {
 }
 
+evalue_def_t *rnd_e::get_evalue_root()
+{
+	return &evd_max_range;
+}
+
+const char *rnd_e::get_classname()
+{
+	return "rnd";
+}
+
 void rnd_e::handler()
 {
 	if (trigger.changed) {

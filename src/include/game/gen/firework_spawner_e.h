@@ -14,12 +14,12 @@ public:
 	char order[5];	// 0xafc
 	firework_spawner_e();
 	virtual ~firework_spawner_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_order; }
 	virtual const char *get_classname() { return classname_firework_spawner; }
 	virtual const char *get_default_name() { return classname_firework_spawner; }
 	virtual void handler();
 	virtual void init();
 	void fire();	// 0xd1f40
+	virtual evalue_def_t *get_evalue_root() { return &evd_order; }
 	static evalue_def_t evd_speed, evd_order;
 	static evalue_def_t *last_evalue_def() { return &evd_order; }
 };

@@ -86,6 +86,29 @@ void barrel_e::handler()
 	}
 }
 
+void barrel_e::vf_144()
+{
+	switch (field_bf8) {
+	case 0:
+		vf_145(-1);
+		class_134af0::vf_144();
+		return;
+	case 1:
+		vf_145(1);
+		break;
+	case 2:
+		vf_145(0);
+		break;
+	case 3:
+		if (type == 1)
+			vf_145(-1);
+		else
+			vf_145(0);
+		break;
+	}
+	class_134af0::vf_144();
+}
+
 void barrel_e::edit_init()
 {
 	entity_base_t::edit_init();

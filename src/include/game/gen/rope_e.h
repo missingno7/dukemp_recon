@@ -24,7 +24,6 @@ public:
 	c_item_t *material;	// 0xacc
 	rope_e();
 	virtual ~rope_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_resolution; }
 	virtual const char *get_classname() { return classname_rope; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual void edit_set_initial(evalue_def_t *, int);
@@ -32,6 +31,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
+	virtual evalue_def_t *get_evalue_root() { return &evd_resolution; }
 	static evalue_def_t evd_target, evd_target_offset, evd_shader, evd_width, evd_lock_type, evd_curve, evd_curve_target, evd_resolution;
 	static evalue_def_t *last_evalue_def() { return &evd_resolution; }
 };

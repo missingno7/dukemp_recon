@@ -19,11 +19,6 @@ jetpack_e::~jetpack_e()
 {
 }
 
-const char *jetpack_e::get_model_name()
-{
-	return "jetpack";
-}
-
 int jetpack_e::pick_up(actor_player_e *player)
 {
 	player->sub_792f0(9, 0, 0, true, true);
@@ -60,10 +55,4 @@ void jetpack_e::init()
 		}
 	}
 }
-
-unsigned long jetpack_e::get_edit_color()
-{
-	return 0xff663333;
-}
-
 

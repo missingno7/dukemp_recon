@@ -51,7 +51,6 @@ public:
 	vec3_t center;	// 0xf8c
 	actor_gibs_e();
 	virtual ~actor_gibs_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_puss; }
 	virtual const char *get_classname() { return classname_actor_gibs; }
 	virtual const char *get_default_name() { return "actor_gibs"; }
 	virtual void c_handler();
@@ -74,6 +73,7 @@ public:
 	void random_position(vec3_t *position);	// 0x6b610
 	void place_puddle();	// 0x6b740
 	skmod_model_t *load_model(const char *skin, const char *path);	// 0x3e3e0
+	virtual evalue_def_t *get_evalue_root() { return &evd_puss; }
 	static evalue_def_t evd_start_active, evd_puss;
 	static evalue_def_t *last_evalue_def() { return &evd_puss; }
 };

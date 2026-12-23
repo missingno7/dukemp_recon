@@ -14,7 +14,7 @@ public:
 	and_4_e();
 	virtual ~and_4_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_signal_type; }
-	virtual const char *get_classname() { return "and_4"; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "and_four"; }
 	virtual void handler();
 	virtual void system();

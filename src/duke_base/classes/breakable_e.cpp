@@ -1,3 +1,5 @@
+
+
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/breakable_e.h"
 #include "game/map_resources.h"
@@ -10,11 +12,6 @@
 static const int def_health = 1;
 
 evalue_def_t breakable_e::evd_health = { class_145ea0::last_evalue_def(), "health", 0, &def_health, ET_INT, 0x0, sizeof(int), -1, offsetof(breakable_e, health), -1, -1, 0, ME_INT, 0 };
-
-bool breakable_e::vf_108()
-{
-	return broken.value;
-}
 
 breakable_e::breakable_e()
 {

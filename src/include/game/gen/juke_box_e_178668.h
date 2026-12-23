@@ -16,8 +16,8 @@ public:
 	int scheme;	// 0x4100: value of s_music_scheme
 	juke_box_e_178668();
 	virtual ~juke_box_e_178668();
-	virtual evalue_def_t *get_evalue_root() { return &evd_loop_delay; }
-	virtual const char *get_classname() { return "juke_box"; }
+	virtual evalue_def_t *get_evalue_root();
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "juke_box"; }
 	virtual void handler();
 	virtual void system();

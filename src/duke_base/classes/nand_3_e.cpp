@@ -15,6 +15,11 @@ nand_3_e::~nand_3_e()
 {
 }
 
+const char *nand_3_e::get_classname()
+{
+	return "nand_3";
+}
+
 void nand_3_e::handler()
 {
 	if (input1.changed || input2.changed || input3.changed) {

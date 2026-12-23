@@ -10,7 +10,7 @@ public:
 	pin_t output;	// 0x1b4
 	or_e();
 	virtual ~or_e();
-	virtual const char *get_classname() { return "or"; }
+	virtual const char *get_classname();
 	virtual const char *get_default_name() { return "or"; }
 	virtual void handler();
 	virtual void system();

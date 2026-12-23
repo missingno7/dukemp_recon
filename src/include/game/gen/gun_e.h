@@ -11,15 +11,15 @@ public:
 	skmod_anim_data_t *pwrup_animation;	// 0xd18
 	gun_e();
 	virtual ~gun_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_gun_type; }
 	virtual const char *get_classname() { return classname_gun; }
 	virtual const char *get_default_name() { return classname_gun; }
 	virtual void init();
 	virtual void destroy();
 	virtual const char *get_model_name();
-	virtual unsigned long get_edit_color();
+	virtual unsigned long get_edit_color() { return 0xff0000ff; }
 	virtual int pick_up(actor_player_e *player);
 	void precache();
+	virtual evalue_def_t *get_evalue_root() { return &evd_gun_type; }
 	static evalue_def_t evd_gun_type;
 	static evalue_def_t *last_evalue_def() { return &evd_gun_type; }
 };

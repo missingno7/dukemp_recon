@@ -3,6 +3,9 @@
 #include "game/gen/particles_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/game_types.h"
+#include "p3/p3_color.h"
+#include "p3/p3_collide.h"
+#include "p3/p3_render.h"
 #include "p3/if_rend.h"
 #include "p3/p3_system.h"
 #include <stddef.h>
@@ -182,6 +185,93 @@ void particles_e::draw(const vec3_t &a1)
 	if (rend_sphere_visible(get_world_pos(), mass.bound_radius)) {
 		particle_e::draw(a1);
 	}
+}
+
+// rgb and alpha, each limited to 255. The name is ours.
+inline unsigned long rgba_clamp(unsigned int r, unsigned int g, unsigned int b, unsigned int a)
+{
+	return __min(a, 255) << 24 | rgb_clamp(r, g, b);
+}
+
+void particles_e::vf_95(vec3_t, float dt)
+{
+	bool bounded = true;
+	if (!(bounds.length_squared() > 0.001))
+		bounded = false;
+	vec3_t top, bottom;
+	top[0] = -99999.0f;
+	top[1] = -99999.0f;
+	top[2] = -99999.0f;
+	bottom[0] = 99999.0f;
+	bottom[1] = 99999.0f;
+	bottom[2] = 99999.0f;
+	tmatcher_t matcher;
+	matcher.reset_rules(false);
+	matcher.accept_superset(0x100, 0, true);
+	particle_t *next;
+	vec3_t end;
+	for (particle_t *p = used; p; p = next) {
+		next = p->next;
+		p->life -= dt;
+		if (p->life > 0.0f) {
+			if (p->acceleration[0] != 0.0f || p->acceleration[1] != 0.0f || p->acceleration[2] != 0.0f)
+				p->velocity += p->acceleration * dt;
+			if (velocity_cap > 0.0f && p->velocity.length() > velocity_cap) {
+				p->velocity.normalize();
+				p->velocity *= velocity_cap;
+			}
+			if (p->velocity[0] != 0.0f || p->velocity[1] != 0.0f || p->velocity[2] != 0.0f) {
+				vec3_t hit;
+				end = p->sprite->pos + p->velocity * dt;
+				if (collide && phys_ray_collide(server, p->sprite->pos, end, &hit, &matcher, &matcher))
+					end = p->sprite->pos;
+				p->sprite->pos = end;
+			}
+			if (scale_graph_count > 1 || scale_graph[0] != 0.0f)
+				p->sprite->size = graph_value(p->size, p->life_span - p->life, p->life_span, scale_graph, scale_graph_count);
+			if (alpha_graph_count > 1 || alpha_graph[0] != 0.0f) {
+				float alpha = graph_value(p->alpha, p->life_span - p->life, p->life_span, alpha_graph, alpha_graph_count) * 255.0f;
+				alpha = v_clamp(alpha, 0.0f, 255.0f);
+				if (alpha_type == 0) {
+					p->sprite->color = rgba_clamp(p->sprite->color & 0xff, (p->sprite->color >> 8) & 0xff, (p->sprite->color >> 16) & 0xff, (int)alpha);
+				} else if (alpha_type == 1) {
+					p->sprite->color = rgba_clamp((int)alpha, (int)alpha, (int)alpha, p->sprite->color >> 24);
+				} else {
+					p->sprite->color = rgba_clamp((int)alpha, (int)alpha, (int)alpha, (int)alpha);
+				}
+			}
+			if (face_velocity) {
+				vec3_t v;
+				mult_vector_matrixf(&v, &p->velocity, rend_camera_matrix(), 1, sizeof(vec3_t), sizeof(vec3_t));
+				p->sprite->rotation = (float)(atan2(v[1], v[0]) * (180.0 / 3.1415927f)) - 90.0f;
+			} else if (p->spin != 0.0f) {
+				p->sprite->rotation += p->spin * dt;
+			}
+			if (bounded) {
+				for (int i = 0; i < 3; i++) {
+					float lower = bounds[i];
+					lower = mass.r_position[i] - lower;
+					if (p->sprite->pos[i] < lower)
+						p->life = 0.0f;
+					else if (p->sprite->pos[i] > mass.r_position[i] + bounds[i])
+						p->life = 0.0f;
+				}
+			}
+		}
+		if (p->life <= 0.0f) {
+			free_particle(p);
+		} else {
+			top[0] = v_max(top[0], p->sprite->pos[0] - mass.r_position[0]);
+			top[1] = v_max(top[1], p->sprite->pos[1] - mass.r_position[1]);
+			top[2] = v_max(top[2], p->sprite->pos[2] - mass.r_position[2]);
+			bottom[0] = v_min(bottom[0], p->sprite->pos[0] - mass.r_position[0]);
+			bottom[1] = v_min(bottom[1], p->sprite->pos[1] - mass.r_position[1]);
+			bottom[2] = v_min(bottom[2], p->sprite->pos[2] - mass.r_position[2]);
+		}
+	}
+	mass.bbox.set(bottom, top);
+	mass.bbox.expand();
+	mass.bound_radius = v_max(bottom.length(), top.length());
 }
 
 void particles_e::system()
