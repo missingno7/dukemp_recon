@@ -109,16 +109,62 @@ void lens_flare_e::destroy()
 	entity_t::destroy();
 }
 
-static inline void normalize_rgh(vec2_t &v)
-{
-	float scale = recip_rgh(sqrt_rgh(v[0] * v[0] + v[1] * v[1]));
-	v[0] *= scale;
-	v[1] *= scale;
-}
-
 void lens_flare_e::c_handler()
 {
 	entity_t::c_handler();
+}
+
+// The parentheses around the products count for the order of the instructions (hidden conversions); both helpers are inferred, names ours.
+static inline float vec2_dot(const vec2_t &a, const vec2_t &b)
+{
+	return ((a.dp()[0] * b.dp()[0]) + (a.dp()[1] * b.dp()[1]));
+}
+
+static inline void vec2_scale(vec2_t &v, float f)
+{
+	v.dp()[0] *= f;
+	v.dp()[1] *= f;
+}
+
+void lens_flare_e::update_line()
+{
+	vec3_t camera, look, dir;
+	rend_get_camera(&camera);
+
+	rend_camera_inverse()->mult_point(&look, vec3_t(0.0f, 0.0f, 1.0f));
+	V3_SUB(look.dp(), look.dp(), camera.dp());
+
+	dir = get_world_pos() - camera;
+	float length = dir.length();
+	vec2_t flat_dir, flat_look;
+	flat_dir.set(dir[0], dir[2]);
+	flat_look.set(look[0], look[2]);
+	dir.normalize_fast();
+	look.normalize_fast();
+	dir.normalize_fast();
+	look.normalize_fast();
+	dir.normalize_fast();
+	look.normalize_fast();
+	view_dot = (float)fabs(vec3_dot(dir, look));
+	float s = recip_rgh(sqrt_rgh(flat_dir[0] * flat_dir[0] + flat_dir[1] * flat_dir[1]));
+	vec2_scale(flat_dir, s);
+	s = recip_rgh(sqrt_rgh(flat_look[0] * flat_look[0] + flat_look[1] * flat_look[1]));
+	vec2_scale(flat_look, s);
+	flat_dot = (float)fabs(vec2_dot(flat_dir, flat_look));
+	dir = look * (length * view_dot);
+	dir += camera;
+	dir = get_world_pos() - dir;
+	dir *= 2.0f;
+	dir = get_world_pos() - dir;
+	start = get_world_pos();
+	end = dir;
+	rend_camera_matrix()->mult_point(&near_start, start);
+	rend_camera_matrix()->mult_point(&near_end, end);
+	mirrored = near_start[0] <= near_end[0] ? true : false;
+	near_start *= (float)fabs(distance / near_start[2]);
+	near_end *= (float)fabs(distance / near_end[2]);
+	rend_camera_inverse()->mult_point(&near_start);
+	rend_camera_inverse()->mult_point(&near_end);
 }
 
 void lens_flare_e::draw(const vec3_t &p)
@@ -184,3 +230,6 @@ int lens_flare_e::edit_draw(edit_draw_command_t *commands, vec3_t *v, edit_draw_
 	commands->color = 0xff0000ff;
 	return 1;
 }
+
+
+

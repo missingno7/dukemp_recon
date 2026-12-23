@@ -439,7 +439,84 @@ void mover_e::physics()
 	}
 }
 
-// Constant acceleration from the speed at the first point to the speed at the second one.
+// Distance after a time: constant acceleration from the speed at the first point to the speed at the second one.
+float mover_e::vf_112(int from, int to, float time)
+{
+	float length = vf_115(from, to);
+	vec2_t speed;
+
+	speed[0] = (float)path->way_speed[from];
+	speed[1] = (float)path->way_speed[to];
+
+	if (speed[0] != speed[1]) {
+		vec2_t square;
+
+		square[0] = speed[0] * speed[0];
+		square[1] = speed[1] * speed[1];
+
+		float diff = square[1] - square[0];
+		float dist = diff / (length * 4.0f) * time * time;
+		dist += speed[0] * time;
+
+		float acc = diff / (length * 2.0f);
+
+		if (acc < 0.0f && time > speed[0] / fabs(acc) && dist < length)
+			dist = length;
+		if (dist < 0.0f)
+			dist = length;
+		return dist;
+	}
+	return speed[0] * time;
+}
+
+// Time for a distance, the inverse of vf_112.
+float mover_e::vf_113(int from, int to, float dist)
+{
+	float length = vf_115(from, to);
+	vec2_t speed;
+
+	speed[0] = (float)path->way_speed[from];
+	speed[1] = (float)path->way_speed[to];
+
+	if (speed[0] != speed[1]) {
+		vec2_t square;
+
+		square[0] = speed[0] * speed[0];
+		square[1] = speed[1] * speed[1];
+
+		float diff = square[1] - square[0];
+		return (float)((sqrt(dist / length * diff + square[0]) - speed[0]) * (2.0f / diff * length));
+	}
+	return dist / speed[0];
+}
+
+// Length of the way between two points: straight, or measured along the curve in 128 steps.
+float mover_e::vf_114(int from, int to)
+{
+	double length;
+
+	if (path_type == 0) {
+		length = vec3_dist(path->way_point[from], path->way_point[to]);
+	} else {
+		vec3_t start, end;
+
+		start = (path->way_curve[from] - path->way_point[from]) * path->way_factor[from];
+		end = (path->way_curve[to] - path->way_point[to]);
+		length = 0.0;
+
+		vec3_t pos[2], tangent;	// pos: this step and the one before
+		pos[0].set(0.0f, 0.0f, 0.0f);
+
+		for (int i = 0; i <= 128; i++) {
+			pos[1] = pos[0];
+			smooth_curve(path->way_point[from], start, path->way_point[to], end, i / 128.0f, &pos[0], &tangent);
+			if (i > 0)
+				length += pos[0].dist(pos[1]);
+		}
+	}
+	return (float)length;
+}
+
 float mover_e::vf_115(int from, int to)
 {
 	if (path->lengths)

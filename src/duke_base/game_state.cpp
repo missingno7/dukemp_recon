@@ -441,6 +441,44 @@ bool game_state_t::read_map(const char *dir, void *file)
 	return true;
 }
 
+// Deletes the saved maps (*.msv) except those whose names begin with keep.
+bool game_state_t::remove_maps(char *keep)
+{
+	bool ok = true;
+	int keep_length = keep ? strlen(keep) : 0;
+
+	if (keep)
+		strlwr(keep);
+
+	void *dir = vfs_open(map_dir, 0, 0666);
+
+	if (dir) {
+		char path[64];
+		char names[1024];
+		int count = vfs_read(dir, names, sizeof(names) - 1);
+
+		vfs_close(dir);
+		if (count > 0) {
+			char *s = names;
+
+			while (s - names < count) {
+				int length = strlen(s);
+
+				strlwr(s);
+				if (length >= 4 && !stricmp(s + length - 4, ".msv")) {
+					if (!keep_length || length < keep_length || strncmp(s, keep, keep_length)) {
+						sprintf(path, "%s/%s", map_dir, s);
+						if (vfs_unlink(path) == -1)
+							ok = false;
+					}
+				}
+				s += length + 1;
+			}
+		}
+	}
+	return ok;
+}
+
 void game_state_t::scramble(void *data, unsigned int size)
 {
 	for (char *p = (char *)data + size - 1; p >= (char *)data; p--)
