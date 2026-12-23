@@ -622,7 +622,7 @@ SKMOD_API void skmod_set_model_position(c_item_t *item, const vec3_t *position)
 	}
 }
 
-// Copies vertices, normals and indices of one part; returns the size of the data.
+// Copies vertices, normals and indices of one part; returns the size of the data. Does not match yet (0x2f80, 4 bytes).
 SKMOD_API unsigned int skmod_copy_mesh(c_item_t *item, int part, void *buffer, unsigned int size)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
@@ -711,7 +711,7 @@ SKMOD_API bool skmod_ray_collide(c_item_t *item, const vec3_t *from, const vec3_
 SKMOD_API void skmod_set_color(c_item_t *item, int part, unsigned long color)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
-	V_ASSERT(part >= 0 && part < inst->part_count);
+	V_ASSERT(part >= 0 && part < inst->part_count);  // condition ours
 	inst->colors[part] = color;
 	ci_unfix(item);
 }
@@ -731,7 +731,7 @@ SKMOD_API void skmod_set_model_bucket(c_item_t *item, int bucket)
 SKMOD_API void skmod_set_model_draw_time(c_item_t *item, int part, float time)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
-	V_ASSERT(part >= 0 && part < inst->part_count);
+	V_ASSERT(part >= 0 && part < inst->part_count);  // condition ours
 	inst->times[part] = time;
 	ci_unfix(item);
 }
@@ -739,7 +739,7 @@ SKMOD_API void skmod_set_model_draw_time(c_item_t *item, int part, float time)
 SKMOD_API unsigned long skmod_get_color(c_item_t *item, int part)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
-	V_ASSERT(part >= 0 && part < inst->part_count);
+	V_ASSERT(part >= 0 && part < inst->part_count);  // condition ours
 	unsigned long color = inst->colors[part];
 	ci_unfix(item);
 	return color;

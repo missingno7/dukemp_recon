@@ -87,8 +87,7 @@ void explo_effect1_e::init()
 	object_e *view = wm_get_object ? (object_e *)wm_get_object(0) : 0;
 	if (view) {
 		// The layers lie behind each other as seen by the player.
-		vec3_t d;
-		d = get_world_pos();
+		vec3_t d = get_world_pos();
 		d -= view->get_world_pos();
 		d.normalize();
 		d *= -20.0f;

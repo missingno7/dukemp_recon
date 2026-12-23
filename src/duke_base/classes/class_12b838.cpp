@@ -1176,7 +1176,7 @@ void class_12b838::touch(colldesc_t *desc)
 	game_material_t *material = (game_material_t *)material_get_data(desc->material_idx);
 	if ((other->type & 0x200000) && (other->type_user & 0x400)) {
 		double now = server->loc_time;
-		if (now - field_b78 > (double)0.33f) {
+		if (now - field_b78 > 0.33f) {
 			vec3_t point;
 			if (vf_100()[1] < -5.0f) {
 				if (material)
@@ -3480,7 +3480,7 @@ int class_12b838::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_
 	if (specify_path && path_point_count) {
 		for (unsigned int i = 0; i < path_point_count; i++)
 			points[i] = path_point[i];
-		V_ASSERT(command_count < 1);
+		V_ASSERT(command_count < 1);  // condition ours
 		commands[command_count].type = DTE_LINE_STRIP;
 		commands[command_count].offset = point_count;
 		commands[command_count].count = path_point_count;

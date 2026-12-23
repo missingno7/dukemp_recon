@@ -78,7 +78,7 @@ void waves_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *light
 		vec3_t offset;
 		offset.subm(pos, points[0]);
 		float s, t, height;
-		solve_formulas(points[1], points[2], *(const vec3_t *)equation, offset, &s, &t, &height);
+		solve_formulas(points[1], points[2], *equation, offset, &s, &t, &height);
 
 		unsigned int width = lightmap->x_size;
 		unsigned int rows = lightmap->y_size;

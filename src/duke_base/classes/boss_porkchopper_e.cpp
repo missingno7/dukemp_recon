@@ -152,7 +152,6 @@ void boss_porkchopper_e::init()
 		max_health = health = def->get_real("health", game_module->get_state()->difficulty);
 		health_part = health / max_health;
 		wing_lost_health = def->get_real("drop_pig_health", game_module->get_state()->difficulty);
-		float wing_health = health - wing_lost_health;
 		wing_bp1_health = (float)((health - wing_lost_health) * 0.8f) + wing_lost_health;
 		wing_bp2_health = (float)((health - wing_lost_health) * 0.6f) + wing_lost_health;
 		wing_bp3_health = (float)((health - wing_lost_health) * 0.4f) + wing_lost_health;
@@ -1318,8 +1317,7 @@ void boss_porkchopper_e::fire_rocket(bool aim, bool from_above, int n, bool last
 					rocket_target[2] += player->vf_100()[2];
 				}
 				rocket_target -= rocket->mass.r_position;
-				vec3_normalize_fast(&rocket_target, rocket_target);
-				rocket_target = rocket_target;
+				rocket_target = rocket_target.normalize_fast();
 			}
 			cartes_2_ypr(&rocket->mass.c_rotation, rocket_target);
 			rocket->apply_acceleration(rocket_target * rocket_speed);

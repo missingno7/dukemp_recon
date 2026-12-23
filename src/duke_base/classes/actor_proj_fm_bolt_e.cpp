@@ -309,8 +309,8 @@ void actor_proj_fm_bolt_e::draw_single(const vec3_t &camera)
 		if (field_a18) {
 			electric_finger_t *finger = &bolt;
 			target_position = field_a18->get_world_pos();
-			bolt.start = target_position + start_offset;
-			bolt.end = target_position + end_offset;
+			finger->start = target_position + start_offset;
+			finger->end = target_position + end_offset;
 		}
 		break;
 	}
@@ -436,7 +436,6 @@ void actor_proj_fm_bolt_e::draw_flash()
 	if (wm_get_object) {
 		object_e *view = (object_e *)wm_get_object(0);
 		if (view && (view->type & 2) && (view->type_user & 0x200)) {
-			vec3_t v4;
 			vec3_t eye;
 			eye = view->get_world_pos();
 			vec3_t angles = position - eye;

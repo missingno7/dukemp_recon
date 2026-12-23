@@ -84,7 +84,6 @@ void player_state_10_t::physics(actor_player_e *p)
 		pos[1] += height;
 		get_line_point_squaredist(line[0], line[1], pos, &pos);
 		if (point_on_line_xz(line[0], line[1], pos) == 2) {
-			vec3_t part;
 			smooth_curve(line[0], dirs[0], line[1], dirs[1], (pos - line[0]).length() / (line[0] - line[1]).length(), &pos, &dir);
 			delta[1] += pos[1] - height - old_y;
 		} else {

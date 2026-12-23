@@ -347,7 +347,7 @@ eof:
 		mem += skel->part_count;
 	}
 
-	V_ASSERT(fptr < end);
+	V_ASSERT(fptr < end);  // condition ours
 	data->adata = psm_read_adata(mem, fptr);
 	if (!data->adata) {
 		error("<psm> error reading animation block (%s)", item->name);

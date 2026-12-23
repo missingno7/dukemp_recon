@@ -90,7 +90,7 @@ static void ps_f()
 
 	spawn_search("%s", "");
 	message("-- name --------------- code -------------- sid ---- uid ----- rlevel -------");
-	while ((e = (entity_t *)spawn_search_get()) != 0)
+	while ((e = spawn_search_get()) != 0)
 		message(" %-21s %-21s %-8d %-10d %-1d", e->name, e->get_classname(), e->sid, e->uid, e->run_level);
 	spawn_search_stop();
 }

@@ -236,7 +236,7 @@ static bool alpha_iwave(ireg_t *r)
 	unsigned long *src = (unsigned long *)s->src;
 	const vec3_t *v = (const vec3_t *)r->v_stream->src;
 	for (unsigned int i = s->count; i; i--) {
-		unsigned int a = (unsigned int)(int)(wave(r->proto->time, r->inst->arg[0].i, r->inst->arg[1].f, r->inst->arg[2].f, r->inst->arg[3].f, r->inst->arg[4].f,
+		unsigned int a = (unsigned int)(wave(r->proto->time, r->inst->arg[0].i, r->inst->arg[1].f, r->inst->arg[2].f, r->inst->arg[3].f, r->inst->arg[4].f,
 			(*v)[0] + (*v)[1] * 0.3f + (*v)[2] * 0.7f) * 255.0f);
 		*dst++ = (*src++ & 0xffffff) | (a << 24);
 		v++;
@@ -568,7 +568,7 @@ static bool uvmod_transform(ireg_t *r)
 		break;
 	case OP_UVMOD_SCROLL:
 		u = value * inst->arg[5].f;
-		value = value * inst->arg[6].f;
+		value *= inst->arg[6].f;
 		u -= (float)round_int(u);
 		value -= (float)round_int(value);
 		m.translate(u, value, 0.0f);

@@ -408,7 +408,7 @@ int clip_polygon(const vec4_t &plane, vec3_t *points, int count, int max_count)
 	} while (i);
 	if (clipped_count + 1 > max_count)
 		return count;
-	V_ASSERT(clipped_count <= count * 2);
+	V_ASSERT(clipped_count <= count * 2);  // condition ours
 	memcpy(points, clipped, clipped_count * sizeof(vec3_t));
 	return clipped_count;
 }

@@ -178,13 +178,13 @@ void spatialhash_level_t::remove(const vec3_t *min, const vec3_t *max, spatialha
 	}
 }
 
-// Does not match yet (0x24eb0, 11 bytes).
 // The second loop walks the cells of the new box again, so that it never removes anything: the original does the same.
 static inline bool outside(int x, int y, int z, const int *lo, const int *hi)
 {
 	return x < lo[0] || x > hi[0] || y < lo[1] || y > hi[1] || z < lo[2] || z > hi[2];
 }
 
+// Does not match yet (0x24eb0, 11 bytes).
 void spatialhash_level_t::update(const vec3_t *min, const vec3_t *max, const vec3_t *old_min, const vec3_t *old_max, spatialhash_object_t *obj)
 {
 	bool changed = false;

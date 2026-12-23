@@ -182,7 +182,6 @@ void actor_proj_fm_bolt2_e::draw_flash()
 	if (wm_get_object) {
 		object_e *view = (object_e *)wm_get_object(0);
 		if (view && (view->type & 2) && (view->type_user & 0x200)) {
-			vec3_t v4;
 			vec3_t eye;
 			eye = view->get_world_pos();
 			vec3_t angles = position - eye;

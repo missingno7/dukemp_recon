@@ -68,7 +68,6 @@ void breakable_adv_e::destroy()
 		game_module->sub_e7f10(0, 0, 0);
 }
 
-// src/duke_base/classes/breakable_adv_e.cpp; 19 bytes: the stores of life_min and life_max and the load of game_module are two instructions later than ours; tried 14 orders of the statements. Suspected cause: scheduling after another form of the sum of the size.
 // The first surface that breaks decides about the material of the pieces.
 void breakable_adv_e::init_info()
 {
@@ -83,8 +82,7 @@ void breakable_adv_e::init_info()
 	info.center.dp()[2] = info.size[2] * 0.5f + mass.bbox.min[2];
 	info.life_min = 1.0f;
 	info.life_max = 1.0f;
-	float size2 = info.size[2];
-	float total = info.size[0] + info.size[1] + size2;
+	float total = info.size[0] + info.size[1] + info.size[2];
 	info.count = (int)(game_module->sub_e7f40() * total * 0.05f);
 	int material = 0;
 	unsigned int count = model->count;

@@ -128,7 +128,7 @@ void game_track_e::build_curve()
 		if (i >= route_point_count - 1 && (!looped || (unsigned int)route_point_count <= 1)) {
 			int n = route_point_count - 1;
 			vec4_t *point = &curve[n * stride];
-			*(vec3_t *)point = route_point[route_point_count - 1];
+			*point = route_point[route_point_count - 1];
 			if (!prev)
 				(*point)[3] = 0.0f;
 			else
@@ -894,10 +894,10 @@ void game_track_e::draw(const vec3_t &camera)
 		line[1] = line[0] + line[1] * 500.0f;
 		vf_124(&offset, line[0], -2, 0);
 		line[0] += offset * 0.5f;
-		line[0][1] = line[0][1] + player->mass.r_position[1];
+		line[0][1] += player->mass.r_position[1];
 		vf_124(&offset, line[1], -2, 0);
 		line[1] += offset * 0.5f;
-		line[1][1] = line[1][1] + player->mass.r_position[1];
+		line[1][1] += player->mass.r_position[1];
 		rend_line_plain(0xafaf, line[0], line[1]);
 	}
 	for (i = 0; i < route_point_count; i++) {
@@ -1007,7 +1007,7 @@ int game_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_
 		camera[0] = camera_offset[i];
 		camera[1] = camera_offset[next];
 		camera[0][1] = camera[0][1] - (route_point[i][1] - route_point[0][1]);
-		camera[1][1] = camera[1][1] - (route_point[next][1] - route_point[0][1]);
+		camera[1][1] -= (route_point[next][1] - route_point[0][1]);
 		point[0] = route_point[i];
 		point[1] = route_point[next];
 		point[0][1] = point[1][1] = route_point[0][1];
@@ -1067,7 +1067,7 @@ int game_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_
 			points[offset + total] = camera_offset[i];
 			total++;
 		}
-		V_ASSERT(total == (int)route_point_count);
+		V_ASSERT(total == (int)route_point_count);  // condition ours
 		commands[2].type = DTE_BOX;
 		commands[2].offset = offset;
 		commands[2].count = total;

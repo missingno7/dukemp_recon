@@ -1331,7 +1331,7 @@ void game_base_proc_t::world_free(server_t *world)
 			if (*((map_proc_t *)m)->get_users() <= 0) {
 				if (next_mode != 6 && !paused)
 					sub_e1a00(m, 0);
-				if (wm_get_object(0) && ((entity_t *)wm_get_object(0))->server == m) {
+				if (wm_get_object(0) && wm_get_object(0)->server == m) {
 					wm_hide(0);
 					wm_close(0);
 				}
@@ -1516,13 +1516,13 @@ void game_base_proc_t::cmd_pause()
 	if (!maps_asleep) {
 		sub_e4a20(true);
 		if (wm_get_object(0) == camera && camera) {
-			object_e *target = (object_e *)camera->field_b34;
+			object_e *target = camera->field_b34;
 			if (target && (target->type & 2) && (target->type_user & 0x100))
 				cmd_execute("camera camera");
 		}
 	} else {
 		sub_e4a20(false);
-		if (wm_get_object(0) == camera && camera && (object_e *)camera->field_b34 == camera)
+		if (wm_get_object(0) == camera && camera && camera->field_b34 == camera)
 			cmd_execute("camera player");
 	}
 }

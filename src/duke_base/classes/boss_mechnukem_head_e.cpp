@@ -951,12 +951,12 @@ void boss_mechnukem_head_e::update_health_bar()
 	float full = def->get_real("health", game_module->get_state()->difficulty);
 	switch (state) {
 	case 1:
-		full = full - stage_health0;
+		full -= stage_health0;
 		value = health - stage_health0;
 		break;
 	case 4:
 		if (last_state == 1) {
-			full = full - stage_health0;
+			full -= stage_health0;
 			value = health - stage_health0;
 			break;
 		}

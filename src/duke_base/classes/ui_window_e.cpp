@@ -244,7 +244,7 @@ int compare_tabs(const void *a, const void *b);
 
 void ui_window_e::vf_88(float x, float y)
 {
-	ui_view_e::vf_73((x - field_220), (y - field_224), 0);
+	ui_view_e::vf_73(x - field_220, y - field_224, 0);
 	field_220 = x;
 	field_224 = y;
 }
@@ -252,8 +252,8 @@ void ui_window_e::vf_88(float x, float y)
 void ui_window_e::vf_73(float dx, float dy, bool a3)
 {
 	ui_view_e::vf_73(dx, dy, 0);
-	field_220 = (dx + field_220);
-	field_224 = (dy + field_224);
+	field_220 += dx;
+	field_224 += dy;
 }
 
 void ui_window_e::collect_tabs(ui_group_e *group)

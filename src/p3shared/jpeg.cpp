@@ -1,7 +1,7 @@
 // Decoder of baseline JPEG images (0x12610-0x13fb7). File name and the names of everything that is not exported: ours.
 // The two passes of the inverse DCT and the tables made by jpeg_init are the text of jidctint.c, jdmaster.c and jdcolor.c of the Independent JPEG
 // Group's library, release 6a, changed to use the plain arrays of this file; the reading of the headers, the decoding of the scan and the colour
-// conversion around them are not from that library (docs/sources.md). Functions still missing here: near/0x12fa0.
+// conversion around them are not from that library (docs/sources.md).
 // This software is based in part on the work of the Independent JPEG Group.
 /*
   The authors make NO WARRANTY or representation, either express or implied,

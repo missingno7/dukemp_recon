@@ -103,7 +103,7 @@ actor_proj_plasma_e::~actor_proj_plasma_e()
 void actor_proj_plasma_e::init()
 {
 	class_12da78::init();
-	particle_shader = (c_item_t *)mm_precache("shaders/particles/proj_plasma.shd");
+	particle_shader = mm_precache("shaders/particles/proj_plasma.shd");
 	expire_time = (float)get_time() + 5.0f;
 	mass.coll_matcher.deny_superset(2, 0x1000, false);
 	mass.stop_matcher.deny_superset(2, 0x1000, false);
@@ -116,18 +116,18 @@ void actor_proj_plasma_e::init()
 	mass.coll_matcher.deny_superset(2, 0x20000000, false);
 	mass.stop_matcher.deny_superset(2, 0x20000000, false);
 	hit_sound = snd_new("sounds/e01/weap/plasma_hit.ogg", 1, server);
-	core.shader = (c_item_t *)mm_precache("shaders/particles/proj_plasma_explo.shd");
+	core.shader = mm_precache("shaders/particles/proj_plasma_explo.shd");
 	core.size = 20.0f;
 	core.alpha = 1.0f;
 	core.position.set(0.0f, 0.0f, 0.0f);
 	SET_QUAD(core.shape, core.uv, core.color)
-	heat.shader = (c_item_t *)mm_precache("shaders/particles/proj_plasma_heat.shd");
+	heat.shader = mm_precache("shaders/particles/proj_plasma_heat.shd");
 	heat.size = 20.0f;
 	heat.alpha = 1.0f;
 	heat.position.set(0.0f, 0.0f, 0.0f);
 	SET_QUAD(heat.shape, heat.uv, heat.color)
 	for (int i = 0; i < 3; i++) {
-		fingers[i].flash.shader = (c_item_t *)mm_precache("shaders/particles/proj_plasma_explo.shd");
+		fingers[i].flash.shader = mm_precache("shaders/particles/proj_plasma_explo.shd");
 		fingers[i].flash.size = 15.0f;
 		fingers[i].flash.alpha = 1.0f;
 		fingers[i].flash.position.set(0.0f, 0.0f, 0.0f);
@@ -145,7 +145,7 @@ void actor_proj_plasma_e::init()
 		snd_volume(sound, 0.0f);
 		snd_play(sound);
 	}
-	trail_shader = (c_item_t *)mm_precache("shaders/particles/proj_plasma_trail.shd");
+	trail_shader = mm_precache("shaders/particles/proj_plasma_trail.shd");
 }
 
 void actor_proj_plasma_e::destroy()

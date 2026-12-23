@@ -50,7 +50,7 @@ void ui_fade_text_e::handler()
 	ui_text_e::handler();
 	switch (state) {
 	case 2: {
-		double t = (sys_get_time() - state_time);
+		double t = sys_get_time() - state_time;
 		if (t > time) {
 			sub_ab8e0();
 		} else {
@@ -85,7 +85,7 @@ void ui_fade_text_e::sub_ab8e0()
 void ui_fade_text_e::vf_84(unsigned char alpha)
 {
 	char pml[256];
-	sprintf((char *)pml, "<FONT FACE=%s XSCALE=%f YSCALE=%f><COLOR VALUE=%X%s>%s</FONT>", font, scale, scale, alpha, color, fade_text);
-	text.set((const char *)pml);
+	sprintf(pml, "<FONT FACE=%s XSCALE=%f YSCALE=%f><COLOR VALUE=%X%s>%s</FONT>", font, scale, scale, alpha, color, fade_text);
+	text.set(pml);
 	vf_83(1);
 }

@@ -167,7 +167,6 @@ void hbmp_convert(void *dst, void *src, hbmp_type dtype, hbmp_type stype, unsign
 	unsigned char *s = (unsigned char *)src;
 	unsigned int ssize = hbmp_pixel_size(stype);
 	unsigned int dsize = hbmp_pixel_size(dtype);
-	unsigned int pitch = w * dsize;
 	while (dmips != mips) {
 		s += w * h * ssize;
 		if (w > 1)

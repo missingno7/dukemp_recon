@@ -71,7 +71,7 @@ void decal_wrap_e::init()
 
 void decal_wrap_e::compute_shard_size()
 {
-	shard_size = ((max_points * 30) + 36);
+	shard_size = max_points * 30 + 36;
 }
 
 decal_shard_t *decal_wrap_e::new_shard()

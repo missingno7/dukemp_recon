@@ -88,7 +88,6 @@ void actor_proj_prpg_e::init()
 	set_transforms_dirty();
 }
 
-// Not matched yet (4 bytes, see near/4f480.cpp); kept because it emits the vec3_t operators at 0x43c0 and 0x44b30.
 void actor_proj_prpg_e::c_handler()
 {
 	class_12da78::c_handler();

@@ -150,7 +150,7 @@ void seesaw_e::handler()
 			}
 		} else {
 			if (rot_type == 0)
-				t = t / cycle_time;
+				t /= cycle_time;
 			else if (rot_type == 1)
 				t = 1.0f - ((float)cos(t / cycle_time * 3.1415927f) + 1.0f) * 0.5f;
 			vec3_t rotation;

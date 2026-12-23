@@ -272,9 +272,9 @@ static __inline void vec3_normalize(vec3_t *r, const vec3_t &v)
 	float l = vec3_dot(*r, *r);
 	if (l != 0.0f) {
 		l = 1.0f / (float)sqrt(l);
-		r->dp()[0] = v.dp()[0] * l;
-		r->dp()[1] = v.dp()[1] * l;
-		r->dp()[2] = v.dp()[2] * l;
+		(*r)[0] = v[0] * l;
+		(*r)[1] = v[1] * l;
+		(*r)[2] = v[2] * l;
 	}
 }
 

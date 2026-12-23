@@ -139,7 +139,7 @@ void breakable_e::vf_110()
 
 void breakable_e::vf_109(float amount)
 {
-	field_b0c = (amount + field_b0c);
+	field_b0c += amount;
 	if (field_b0c > 0.0) {
 		broken.value = 0;
 		broken.send(sid, uid, 0);

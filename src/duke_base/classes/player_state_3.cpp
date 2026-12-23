@@ -218,7 +218,7 @@ void player_state_3_t::vf_19(actor_player_e *p)
 	if (p->field_c10 >= 5 && p->field_c10 <= 7) {
 		vec2_t side(p->vf_100()[0], p->vf_100()[2]);
 		float speed = (float)sqrt(side[0] * side[0] + side[1] * side[1]);
-		speed = speed / p->sub_775b0(0);
+		speed /= p->sub_775b0(0);
 		speed = V_MAX(0.0f, V_MIN(1.0f, speed));
 		for (int i = 0; p->field_d24[i]; i++) {
 			float age = (float)skmod_get_time() - (float)skmod_get_anim_parm(p->model_inst, p->field_d24[i], 0);
@@ -287,8 +287,7 @@ void player_state_3_t::vf_18(actor_player_e *p)
 				}
 			} else if (e->type_user & 0x40) {
 				if (((area_ladder_e *)e)->sub_9a460(p, &level)) {
-					vec3_t target;
-					target = ((area_ladder_e *)e)->get_world_pos();
+					vec3_t target = ((area_ladder_e *)e)->get_world_pos();
 					target[1] = 0.0f;
 					if (!level && p->field_b20)
 						p->field_b20->vf_123(&target);
@@ -495,8 +494,7 @@ void player_state_3_t::touch(actor_player_e *p, colldesc_t *desc)
 			dir.normalize();
 			dir[1] = 1.0f;
 			dir.normalize();
-			vec3_t step;
-			step = dir * 30.0f;
+			vec3_t step = dir * 30.0f;
 			vec3_t to = step + p->get_world_pos();
 			if (phys_bound_test(p->server, p->get_world_pos(), to, p->mass.dimensions, &p->mass.coll_matcher, &p->mass.stop_matcher))
 				dir.rotate_yaw(180.0f);

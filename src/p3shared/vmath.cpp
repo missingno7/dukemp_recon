@@ -37,7 +37,7 @@ float vec3_cos(const vec3_t &a, const vec3_t &b)
 	float c = vec3_dot(a, b);
 	if (fabs(len) < 0.001f)
 		return 1.0f;
-	c = c / len;
+	c /= len;
 	if (fabs(c) > 1)
 		c = (float)_copysign(1.0, c);
 	return c;
@@ -49,7 +49,7 @@ float vec3_cos_rgh(const vec3_t &a, const vec3_t &b)
 	float c = vec3_dot(a, b);
 	if (fabs(len) < 0.001f)
 		return 1.0f;
-	c = c / len;
+	c /= len;
 	if (fabs(c) > 1)
 		c = (float)_copysign(1.0, c);
 	return c;
@@ -186,7 +186,7 @@ float get_edge_squaredist(const vec3_t &a, const vec3_t &b, const vec3_t &p)
 	e.subm(p, a);
 	float t = vec3_dot(e, d);
 	t = t / vec3_dot(d, d) * t;
-	t = t - vec3_dot(e, e);
+	t -= vec3_dot(e, e);
 	return -t;
 }
 
@@ -969,8 +969,7 @@ bool compute_triangle_intersection(const vec3_t &a, const vec3_t &b, const vec3_
 
 float round(float x, int digits)
 {
-	float f;
-	f = (float)pow(10.0, digits);
+	float f = (float)pow(10.0, digits);
 	x *= f;
 	x = (float)(int)x;
 	f = (float)pow(10.0, -digits);

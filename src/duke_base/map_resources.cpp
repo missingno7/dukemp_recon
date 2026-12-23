@@ -294,7 +294,7 @@ void lightmap_move(c_item_t *item, void *mem)
 	item->mem_data = mem;
 	for (c_item_t *child = item->first_child; child && (child->flags & CIF_MEM_VALID); child = child->group.next)
 		child->mem_offset += offset;
-	V_ASSERT(item->mem_data == mem);
+	V_ASSERT(item->mem_data == mem);  // condition ours
 }
 
 void lightmap_destroy(c_item_t *item)

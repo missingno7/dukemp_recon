@@ -1362,13 +1362,13 @@ void ds8_device_t::update_stream(snd_element_t *sound)
 		error("<ds8> failed to get the current play position");
 	if (play < pos) {
 		if (total - pos >= size * 2)
-			size = size * 2;
+			size *= 2;
 	} else {
 		DWORD free = play - pos;
 		if (free < size && free)
 			return;
 		if (free > size * 2)
-			size = size * 2;
+			size *= 2;
 	}
 	if (!(sound->flags & SEF_LOOP)) {
 		DWORD played = play - sound->play_pos;

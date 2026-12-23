@@ -110,7 +110,7 @@ void breakable_obstacle_e::handler()
 			snd_play(loop_sound);
 	}
 	if (!track && manager && manager->track) {
-		track = (utility_track_e *)manager->track;
+		track = manager->track;
 		mass.r_position = *track->route_point;
 	}
 }

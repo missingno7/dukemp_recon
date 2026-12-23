@@ -209,11 +209,11 @@ bool dinput_device_t::mouse_process()
 		inp_event_t event;
 		switch (data[i].dwOfs) {
 		case DIMOFS_X:
-			mouse_x += (float)(int)data[i].dwData;
+			mouse_x += (int)data[i].dwData;
 			moved_x = true;
 			break;
 		case DIMOFS_Y:
-			mouse_y += (float)(int)data[i].dwData;
+			mouse_y += (int)data[i].dwData;
 			moved_y = true;
 			break;
 		case DIMOFS_BUTTON0:

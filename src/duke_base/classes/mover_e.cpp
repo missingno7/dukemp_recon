@@ -645,3 +645,151 @@ void mover_e::system()
 {
 	entity_t::system();
 }
+
+// Lines and circles that the editor draws for the path: the way points, the curve through them, the directions and the loops.
+int mover_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &camera)
+{
+	int count = 0;
+	int offset = 0;
+	int n = 0;
+	unsigned int i;
+	vec3_t tangent, start, end;
+	if ((state == DSE_SELECTED || state == DSE_GHOST) && orientation) {
+		ypr_2_cartes(&points[0], mass.c_rotation);
+		(points[0] *= 100.0f) += mass.r_position;
+		points[1] = vec3_t(4.0f, 0.0f, 0.0f);
+		commands[0].type = DTE_CIRCLE;
+		commands[0].offset = 0;
+		commands[0].count = 1;
+		commands[0].color = 0;
+		count = 1;
+		offset = 2;
+	}
+	if (way_point_count == 0)
+		return count;
+	if (path_type == 0) {
+		for (unsigned int i = 0; i < way_point_count; i++)
+			points[offset + i] = way_point[i];
+		V_ASSERT(way_point_count > 0); // the checks are ours; the alignment behind them shows that a check stood here
+		commands[count].offset = offset;
+		commands[count].type = DTE_LINE_STRIP;
+		commands[count].count = way_point_count;
+		commands[count].color = 0;
+		count++;
+		offset += way_point_count;
+	} else {
+		for (i = 0; i < way_point_count - 1; i++) {
+			start = (way_curve[i] - way_point[i]) * way_factor[i];
+			end = way_curve[i + 1] - way_point[i + 1];
+			for (int j = 0; j <= 16.0f; j++) {
+				smooth_curve(way_point[i], start, way_point[i + 1], end, j / 16.0f, &points[offset + n], &tangent);
+				n++;
+			}
+		}
+		V_ASSERT(n > 0);
+		commands[count].offset = offset;
+		commands[count].type = DTE_LINE_STRIP;
+		commands[count].count = n;
+		commands[count].color = 0;
+		count++;
+		offset += n;
+		n = 0;
+		if (state == DSE_SELECTED || state == DSE_GHOST) {
+			for (i = 0; i < way_point_count; i++) {
+				if (orientation == 2) {
+					points[offset] = way_curve[i] - way_point[i];
+					points[offset].normalize();
+					points[offset] *= 100.0f;
+					points[offset] += way_point[i];
+					points[offset + 1] = vec3_t(4.0f, 0.0f, 0.0f);
+					commands[count].offset = offset;
+					commands[count].type = DTE_CIRCLE;
+					commands[count].count = 1;
+					commands[count].color = 0;
+					count++;
+					offset += 2;
+				}
+				points[offset] = way_point[i];
+				points[offset + 1] = (way_point[i] - way_curve[i]) * way_factor[i];
+				points[offset + 1] += way_point[i];
+				commands[count].offset = offset;
+				commands[count].type = DTE_LINE;
+				commands[count].count = 1;
+				commands[count].color = 0;
+				count++;
+				offset += 2;
+			}
+		}
+	}
+	if (orientation == 1 && (state == DSE_SELECTED || state == DSE_GHOST)) {
+		for (i = 0; i < way_point_count; i++) {
+			points[offset] = way_rot[i];
+			ypr_2_cartes(&points[offset], points[offset]);
+			(points[offset] *= 100.0f) += way_point[i];
+			points[offset + 1] = vec3_t(4.0f, 0.0f, 0.0f);
+			commands[count].offset = offset;
+			commands[count].type = DTE_CIRCLE;
+			commands[count].count = 1;
+			commands[count].color = 0;
+			count++;
+			offset += 2;
+		}
+	}
+	if (movement == 0) {
+		if (path_type == 0) {
+			points[offset] = way_point[way_point_count - 1];
+			points[offset + 1] = way_point[0];
+			commands[count].offset = offset;
+			commands[count].type = DTE_LINE;
+			commands[count].count = 1;
+			commands[count].color = 0xffa0a0a0;
+			count++;
+			offset += 2;
+		} else {
+			start = (way_curve[way_point_count - 1] - way_point[way_point_count - 1]) * way_factor[way_point_count - 1];
+			end = way_curve[0] - way_point[0];
+			for (int j = 0; j <= 16.0f; j++) {
+				smooth_curve(way_point[way_point_count - 1], start, way_point[0], end, j / 16.0f, &points[offset + n], &tangent);
+				n++;
+			}
+			commands[count].offset = offset;
+			commands[count].type = DTE_LINE_STRIP;
+			commands[count].count = n;
+			commands[count].color = 0xffa0a0a0;
+			count++;
+			offset += n;
+			n = 0;
+		}
+	}
+	for (unsigned int k = 0; k < way_loop_count; k++) {
+		int next = way_loop[k];
+		if (next >= 0 && next < (int)way_loop_count) {
+			unsigned int color = way_loop_on_count >= way_loop_count && way_loop_on[k] ? 0xff009000 : 0xff000090;
+			if (path_type == 0) {
+				points[offset] = way_point[k];
+				points[offset + 1] = way_point[way_loop[k]];
+				commands[count].offset = offset;
+				commands[count].type = DTE_LINE;
+				commands[count].count = 1;
+				commands[count].color = color;
+				count++;
+				offset += 2;
+			} else if (path_type == 1) {
+				start = (way_curve[k] - way_point[k]) * way_factor[k];
+				end = way_curve[way_loop[k]] - way_point[way_loop[k]];
+				for (unsigned int j = 0; j <= 16.0f; j++) {
+					smooth_curve(way_point[k], start, way_point[way_loop[k]], end, j / 16.0f, &points[offset + n], &tangent);
+					n++;
+				}
+				commands[count].offset = offset;
+				commands[count].type = DTE_LINE_STRIP;
+				commands[count].count = n;
+				commands[count].color = color;
+				count++;
+				offset += n;
+				n = 0;
+			}
+		}
+	}
+	return count;
+}

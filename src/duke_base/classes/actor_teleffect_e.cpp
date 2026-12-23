@@ -421,7 +421,7 @@ void actor_teleffect_e::sub_75b50()
 	double now = server->loc_time;
 	double t = now - start_time;
 	if (t >= fade_start && t <= fade_start + fade_time) {
-		unsigned char alpha = (unsigned char)(int)((float)((t - fade_start) / fade_time) * 255.0f);
+		unsigned char alpha = (unsigned char)((float)((t - fade_start) / fade_time) * 255.0f);
 		if (alpha > 0) {
 			for (int i = 0; i < part_count; i++) {
 				vec3_t *vertices = part_mesh[i];
@@ -465,7 +465,7 @@ void actor_teleffect_e::sub_75e00()
 		else
 			alpha = 0;
 	} else
-		alpha = (unsigned char)(int)((reverse ? part : 1.0f - part) * 255.0f);
+		alpha = (unsigned char)((reverse ? part : 1.0f - part) * 255.0f);
 	if (alpha < 255)
 		skmod_set_model_bucket((skmod_model_t *)model, 2);
 	else
@@ -484,7 +484,7 @@ void actor_teleffect_e::sub_75f80()
 	double now = server->loc_time;
 	double t = now - start_time;
 	float f = 1.0f - (t_cos_r((float)((t - sprite_start) / sprite_time) * 6.28318530718f) + 1.0f) * 0.5f;
-	alpha = t <= sprite_start || t >= sprite_end ? 0 : (unsigned char)(int)(f * 255.0f);
+	alpha = t <= sprite_start || t >= sprite_end ? 0 : (unsigned char)(f * 255.0f);
 	for (i = 0; i < rising_count; i++) {
 		float speed = (0.2f + 0.8f * (rising[i].rotation / 360.0f));
 		speed *= sprite_speed;

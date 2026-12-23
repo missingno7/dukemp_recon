@@ -244,7 +244,7 @@ void player_state_13_t::sub_81610(actor_player_e *p)
 		p->mass.c_rotation[0] = rotation[0];
 	else
 		p->mass.c_rotation[0] = -rotation[0];
-	hit[0] = hit[0] + p->mass.dimensions[2] + 14.0f;
+	hit[0] += p->mass.dimensions[2] + 14.0f;
 	p->set_delta(hit - p->mass.r_position);
 	p->set_transforms_dirty();
 }

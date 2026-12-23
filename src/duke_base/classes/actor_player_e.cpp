@@ -1832,8 +1832,7 @@ void actor_player_e::sub_7b730()
 			if (delta.length_squared() < range * range) {
 				mass.axial.inverse.mult_vector(&delta);
 				delta.normalize();
-				vec3_t forward;
-				forward = vec3_t(0.0f, 0.0f, 1.0f);
+				vec3_t forward = vec3_t(0.0f, 0.0f, 1.0f);
 				if (vec3_dot(delta, forward) > 0.707f) {
 					colldesc_t *hit = phys_ray_test(server, get_world_pos(), monst->get_world_pos(), &mass.stop_matcher, &mass.stop_matcher);
 					if (hit && hit->entity == monst && !monst->flags.bit_30) {

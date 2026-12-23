@@ -109,8 +109,7 @@ void free_light_e::update(r_proto_t *const proto, hbmp_t *map, hbmp_t *, const m
 				pixels = p = (unsigned long *)alloca(x_extent * y_extent * 4);
 				float scale = mass.scale * (1.0f / 65535.0f / 255.0f);
 				for (int i = 0; i < y_extent; i++) {
-					vec3_t v;
-					v = row;
+					vec3_t v = row;
 					for (int j = 0; j < x_extent; j++) {
 						float l = vec3_dot(v, v) + 1.0f;
 						l = (float)(mass.intensity / (double)(l * l) * scale);

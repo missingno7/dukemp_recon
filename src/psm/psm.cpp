@@ -940,7 +940,7 @@ PSM_API int psm_adesc_set_stop_frame(c_item_t *item, int adesc, int frame)
 		if ((unsigned int)frame < (unsigned int)desc->nw_frame)
 			frame += anim->num_frames;
 		ci_unfix(anim_item);
-		V_ASSERT(frame >= 0);
+		V_ASSERT(frame >= 0);  // condition ours
 	}
 	desc->stop_frame = frame;
 	ci_unfix(item);
@@ -1035,7 +1035,7 @@ PSM_API void psm_update_gdata(c_item_t *item, unsigned int index)
 	psm_inst_t *inst = (psm_inst_t *)item->mem_data;
 	psm_info_t *info = inst->info;
 	psm_data_t *data = (psm_data_t *)ci_get_mem_fix(info->model);
-	V_ASSERT(data);
+	V_ASSERT(data);  // condition ours
 	psm_part_t *part = &data->parts[index];
 	int skeleton = part->skeleton;
 	if (inst->part_flags[index] & PSMIP_DIRTY) {
@@ -1332,8 +1332,8 @@ PSM_API void psm_update_coll_info(c_item_t *item, psm_coll_info_t *coll)
 	psm_inst_t *inst = (psm_inst_t *)item->mem_data;
 	psm_info_t *info = inst->info;
 	psm_data_t *data = (psm_data_t *)ci_get_mem_fix(info->model);
-	V_ASSERT(data);
-	V_ASSERT(coll->part < inst->part_count);
+	V_ASSERT(data);  // condition ours
+	V_ASSERT(coll->part < inst->part_count);  // condition ours
 	if (inst->part_flags[coll->part] & PSMIP_DIRTY)
 		psm_update_gdata(item, coll->part);
 	const vec3_t *vertices = inst->vertices[coll->part];

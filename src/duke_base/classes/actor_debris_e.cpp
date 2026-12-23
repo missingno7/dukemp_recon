@@ -896,9 +896,8 @@ void actor_debris_e::draw(const vec3_t &camera)
 
 void actor_debris_e::sub_655b0(const char *type_name)
 {
-	int v1 = _stricmp("glopp particles", type_name);
-	if (!v1) {
-		type = v1;
+	if (!_stricmp("glopp particles", type_name)) {
+		type = 0;
 	} else {
 		if (!_stricmp("pipe bomb scrap", type_name)) {
 			type = 1;

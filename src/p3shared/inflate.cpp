@@ -385,7 +385,7 @@ int z_inflate_block(z_inflate_state_t *z)
 			z->block_mode = ZB_TABLE;
 			break;
 		default:
-			V_ASSERT(0);
+			V_ASSERT(0);  // condition ours
 		case ZB_TYPE:
 			NEEDBITS(3)
 			z->last = z->hold;

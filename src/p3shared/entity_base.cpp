@@ -239,7 +239,7 @@ void entity_base_t::unregp(pin_t *pin)
 				break;
 			}
 		}
-		V_ASSERT(p);
+		V_ASSERT(p);  // condition ours
 	}
 	pin->next = NULL;
 }

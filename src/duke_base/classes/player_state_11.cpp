@@ -18,8 +18,7 @@ void player_state_11_t::enter(actor_player_e *p, int previous)
 	p->sub_77800(true);
 	field_4 = false;
 	if (p->field_bc8) {
-		vec3_t pos;
-		pos = p->field_bc8->get_world_pos();
+		vec3_t pos = p->field_bc8->get_world_pos();
 		pos[1] = 0.0f;
 		if (p->field_b20)
 			p->field_b20->vf_123(&pos);

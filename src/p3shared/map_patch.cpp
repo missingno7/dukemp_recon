@@ -84,7 +84,6 @@ void map_mov_patch(unsigned char *map, const unsigned char *s, unsigned int map_
 void map_mov_scaled_patch(unsigned char *map, const unsigned char *s, unsigned int map_w, unsigned int map_h,
 	unsigned int w, unsigned int h, unsigned int x, unsigned int y, unsigned char scale)
 {
-	unsigned int row = scale << 8;
 	unsigned int skip = (map_w - w) << 2;
 	unsigned char *d = map + (y * map_w + x) * 4;
 	for (unsigned int j = 0; j < h; j++) {

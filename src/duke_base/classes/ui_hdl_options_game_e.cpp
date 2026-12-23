@@ -189,8 +189,7 @@ void ui_hdl_options_game_e::set_volumes()
 
 void ui_hdl_options_game_e::accept()
 {
-	cvar_t *cvar;
-	cvar = cvar_get("g_demo");
+	cvar_t *cvar = cvar_get("g_demo");
 	cvar->set(demo > -1 ? "0" : "-1");
 	cvar = cvar_get("g_hud");
 	cvar->set(hud == 1 ? "1" : "2");

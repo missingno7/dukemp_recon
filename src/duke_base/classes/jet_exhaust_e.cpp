@@ -132,7 +132,7 @@ void jet_exhaust_e::add_particle()
 				last_pos = get_world_pos();
 				vec3_t screen;
 				mult_vector_matrixf(&screen, &dir, rend_camera_matrix(), 1, 12, 12);
-				float angle = (float)RAD2DEG((float)atan2(screen[1], screen[0])) - 90.0f + 180.0f;
+				float angle = (float)RAD2DEG(atan2(screen[1], screen[0])) - 90.0f + 180.0f;
 				for (int i = 0; i < count; i++) {
 					particle_t *p = get_particle();
 					if (p) {

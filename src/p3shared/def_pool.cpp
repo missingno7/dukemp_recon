@@ -88,6 +88,7 @@ bool def_pool_t::read_from(void *file)
 	return ok;
 }
 
+// Does not match yet (0xc270, 1 byte).
 bool def_pool_t::parse(text_parser_t *parser, bool nested)
 {
 	char line[256];
@@ -281,7 +282,7 @@ static void cipher_index(int key, char *data, int size)
 static void cipher_counter(unsigned char key, unsigned char *data, unsigned int size)
 {
 	for (unsigned int i = 0; i < size; i++, key++)
-		data[i] = data[i] ^ (((key << 2) ^ ~key) << 3) ^ key;
+		data[i] ^= (((key << 2) ^ ~key) << 3) ^ key;
 }
 
 static void cipher_swap(int key, char *data, int size)
