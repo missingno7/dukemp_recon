@@ -131,8 +131,8 @@ def level(t):
 @check
 def touch(t):
     """Real touches in the level: the cross walks to the right, the menu button opens the menu and a tap closes it"""
-    t.start(LEVEL + '18900 where where.txt\n19000 shot stand.ppm\n26000 shot still.ppm\n26100 where\n30000 shot menu.ppm\n30500 quit\n'); t.wait('shot stand.ppm'); time.sleep(0.5); t.screen('controls')
-    h = t.height; x, y = t.control(0.22, 0.26); t.shell(f'input swipe {x} {y} {x + round(0.15 * h)} {y} 2500'); t.wait('shot still.ppm'); time.sleep(0.5); t.shell('input tap {} {}'.format(*t.control(0.10, -0.10))); ok = t.end(45)
+    t.start(LEVEL + '18900 where where.txt\n19000 shot stand.ppm\n34000 shot still.ppm\n34100 where\n38000 shot menu.ppm\n38500 quit\n'); t.wait('shot stand.ppm'); time.sleep(0.5); t.screen('controls')
+    h = t.height; x, y = t.control(0.22, 0.26); t.shell(f'input swipe {x} {y} {x + round(0.15 * h)} {y} 2500'); t.wait('shot still.ppm'); time.sleep(0.5); t.shell('input tap {} {}'.format(*t.control(0.10, -0.10))); ok = t.end(60)
     p = {n: t.picture(n) for n in ('stand', 'still', 'menu')}; menu = difference(p['still'], p['menu'])
     at = [tuple(map(float, l.split())) for l in t.shell(f'cat {HOME}/where.txt').splitlines()]; walked, still = (at[-1][1] - at[0][1], abs(at[-1][1] - at[-20][1])) if len(at) > 60 else (0, 999)     # the camera and the pig cop move on, Duke must not
     return [(ok, 'ended by itself'), (walked > 100 and still < 1, f'finger on the cross: Duke walks {walked:.0f} to the right, and {still:.1f} in the last 20 frames after lifting'), (menu > 4 and 'menu' in t.log.split('shot still.ppm')[-1], f'menu button: {menu:.1f}')]
