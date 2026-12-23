@@ -18,7 +18,7 @@ from pelib import PATHS, ROOT, Module, mod
 from match import PROFILES
 import json, pefile
 
-DX = 'C:/tools/dx8sdk/lib/'          # DirectX 8.0. dx8, input and ds8 were linked with the libraries of 8.1 (compiler builds 9178 and 9210 in the Rich header)
+DX = 'C:/tools/dx81sdk/lib/'         # DirectX 8.1, as in the original (compiler builds 9178 and 9210 in the Rich header)
 # objects: link order. None: an object of which nothing is left, not identified. libs: order of the command line; a module key stands for its import library.
 DLLS = {
     'client': dict(objects=['camera.cpp', 'client.cpp', 'cview.cpp', None], libs=['kernel32.lib', 'p3shared'], complete=True),

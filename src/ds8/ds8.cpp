@@ -14,6 +14,9 @@
 
 #define MAX_STREAMS 16
 
+// An array, not a literal: the original has it in .rdata (0x7138), in front of the vtable. Name ours.
+static const char device_name[] = "ds8";
+
 // Volume 0 to 255 in hundredths of a decibel. The last entry is not used; the place of the next variable allows 257 or 258 of them.
 static int ds8_volume_table[257] = {
 	-10000, -7678, -6830, -6299, -5912, -5607, -5356, -5142,
@@ -61,10 +64,10 @@ static cvar_t ds8_mix_rate = { "ds8_mix_rate", "44100", 0, 0, true };
 static cvar_t ds8_mix_depth = { "ds8_mix_depth", "16", 0, 0, true };
 static cvar_t ds8_mix_channels = { "ds8_mix_channels", "2", 0, 0, true };
 
-static snd_element_t *streams[MAX_STREAMS];
-static HANDLE stream_events[MAX_STREAMS * 2];  // twice the same, so that the wait can start at any stream
-static OggVorbis_File ogg_files[MAX_STREAMS];
-static CRITICAL_SECTION stream_lock;
+static snd_element_t *streams[MAX_STREAMS] = { 0 };
+static HANDLE stream_events[MAX_STREAMS * 2] = { 0 };  // twice the same, so that the wait can start at any stream
+static OggVorbis_File ogg_files[MAX_STREAMS] = { 0 };
+static CRITICAL_SECTION stream_lock = { 0 };
 
 ds8_proc_t::ds8_proc_t(void *handle) : dlguard_proc_t(handle)
 {
@@ -92,7 +95,7 @@ ds8_device_t::ds8_device_t()
 	cvar_register_variable(&ds8_mix_rate, 0);
 	cvar_register_variable(&ds8_mix_depth, 0);
 	cvar_register_variable(&ds8_mix_channels, 0);
-	ref_name = "ds8";
+	ref_name = device_name;
 	samples_size = 0;
 	samples_count = 0;
 	unk_84 = 0;

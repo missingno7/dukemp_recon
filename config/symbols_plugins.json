@@ -588,9 +588,9 @@
    "rva": "0x4280",
    "evidence": "PROVEN: import thunk dsound.dll ordinal 11, DirectSoundCreate8 in the DX8 dsound.lib"
   },
-  "?DXGetErrorString8A@@YGPBDJ@Z": {
+  "_DXGetErrorString8A@4": {
    "rva": "0x4286",
-   "evidence": "STRONG: library identification DX8.1 dxerr8.lib DXGetErrorString8"
+   "evidence": "PROVEN: dxerr8.lib of the DirectX 8.1 SDK (tools/libsrc.py), where the header declares it extern \"C\""
   },
   "?check_distance@ds8_device_t@@QAEXPAUsnd_element_t@@@Z": {
    "rva": "0x2180",

@@ -4,12 +4,12 @@
 
 bone *skeleton::GetFirstBone()
 {
-	return Bones;
+	return Bones.Begin();
 }
 
 bone *skeleton::GetEndBone()
 {
-	return Bones + BoneCount;
+	return Bones.End();
 }
 
 bool skeleton::FindBone(char const *Name, uint32 &Index)
@@ -28,7 +28,7 @@ bool skeleton::FindBone(char const *Name, uint32 &Index)
 
 bone *skeleton::GetBone(uint32 Index)
 {
-	return Bones + Index;
+	return &Bones[Index];
 }
 
 matrix3 Multiply(matrix3 const &A, matrix3 const &B)

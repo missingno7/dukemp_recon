@@ -1,5 +1,5 @@
 // granny.dll 0x1cc80-0x1d020. File and function names are ours.
-#include "granny/mesh_binding.h"
+#include "granny/skeleton.h"
 
 void mesh_binding::Build(mesh &Mesh, skeleton *NewSkeleton)
 {

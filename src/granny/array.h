@@ -9,10 +9,28 @@ void MemorySet(void *To, uint8 Value, uint32 Size);              // 0x2f550
 template <class T> class array {                                 // 8 bytes
 public:
 	array(uint32 NewCount = 0, bool Construct = true) : Count(0), Data(0) { Allocate(NewCount, Construct); }
+	array(array const &Other) : Count(0), Data(0) { *this = Other; }
 	~array() { delete[] Data; }
+	void operator=(array const &Other)
+	{
+		if (this != &Other) {
+			if (Count != Other.Count) {
+				Allocate(Other.Count, false);
+			}
+			MemoryCopy(Data, Other.Data, Other.Count * sizeof(T));
+		}
+	}
 	uint32 GetCount() const { return Count; }
 	T &operator[](uint32 Index) { return Data[Index]; }
 	T const &operator[](uint32 Index) const { return Data[Index]; }
+	void Fill(T const &Value)
+	{
+		uint32 FillCount = Count;
+		T *To = Data;
+		for (uint32 Index = 0; Index < FillCount; ++Index) {
+			To[Index] = Value;
+		}
+	}
 	T *Begin() { return Data; }
 	T const *Begin() const { return Data; }
 	T *End() { return Data + Count; }

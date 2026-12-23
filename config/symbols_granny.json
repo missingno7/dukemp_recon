@@ -1,1576 +1,523 @@
 {
- "granny": {
-  "??0animation_affector@cas@@QAE@XZ": {
-   "rva": "0x1d920",
-   "evidence": "called in 0x1dc60"
-  },
-  "??0arbitrary_texture_converter@cas@@QAE@XZ": {
-   "rva": "0x1d300",
-   "evidence": "called in 0x38540"
-  },
-  "??0bone_binding@@QAE@XZ": {
-   "rva": "0x1e390",
-   "evidence": "called in 0x2dbb0"
-  },
-  "??0call_log@@QAE@IIPBQBD@Z": {
-   "rva": "0x31600",
-   "evidence": "called in 0x16e0"
-  },
-  "??0call_log_entry@@QAE@AAVcall_log@@PBD@Z": {
-   "rva": "0x31a70",
-   "evidence": "called in 0x17c0"
-  },
-  "??0callback_file_system@cas@@QAE@AAPAXP6GIPAXPBDPAPAX@ZP6GI11@ZP6GI11I@ZP6GI11I1@Z@Z": {
-   "rva": "0x18500",
-   "evidence": "called in 0x38bc0"
-  },
-  "??0callback_read_stream@cas@@QAE@AAPAXPAXP6GI11@ZP6GI11I@ZP6GI11I1@Z@Z": {
-   "rva": "0x181d0",
-   "evidence": "called in 0x183c0"
-  },
-  "??0file_system@cas@@QAE@XZ": {
-   "rva": "0x21e90",
-   "evidence": "called in 0x18500"
-  },
-  "??0matrix3@@QAE@ABUidentity_tag@@@Z": {
-   "rva": "0x164e0",
-   "evidence": "called in 0x15600"
-  },
-  "??0mesh@@QAE@XZ": {
-   "rva": "0x2ade0",
-   "evidence": "constructor: three strings, the bones at 0x0c, ten arrays"
-  },
-  "??0mesh_binding@@QAE@XZ": {
-   "rva": "0x1cf20",
-   "evidence": "called in 0x20290"
-  },
-  "??0mesh_bone@@QAE@XZ": {
-   "rva": "0x29f90",
-   "evidence": "constructor: a string at 0x00, the matrix transform 0x274a0 at 0x04, an array at 0x44"
-  },
-  "??0motion_handler_proxy@cas@@QAE@XZ": {
-   "rva": "0x1f1a0",
-   "evidence": "called in 0x38540"
-  },
-  "??0null_affector@cas@@QAE@XZ": {
-   "rva": "0x1dc60",
-   "evidence": "called in 0x174b0"
-  },
-  "??0pose@@QAE@I@Z": {
-   "rva": "0x2ee20",
-   "evidence": "called in 0x33010"
-  },
-  "??0pose_affector@cas@@QAE@PAVpose@@NAAVskeleton@@1PAV3@@Z": {
-   "rva": "0x2e990",
-   "evidence": "called in 0x33c00"
-  },
-  "??0quaternion@@QAE@ABM000@Z": {
-   "rva": "0x13a90",
-   "evidence": "called in 0x11a30"
-  },
-  "??0raw_texture_handler@cas@@QAE@XZ": {
-   "rva": "0x2ded0",
-   "evidence": "called in 0x38540"
-  },
-  "??0s3_texture_handler@cas@@QAE@XZ": {
-   "rva": "0x2b410",
-   "evidence": "called in 0x38540"
-  },
-  "??0section@@QAE@ABV0@_N1@Z": {
-   "rva": "0x20be0",
-   "evidence": "called in 0x20b50"
-  },
-  "??0section@@QAE@PBVsection_file@@PBVstring_table@@_N@Z": {
-   "rva": "0x20bb0",
-   "evidence": "called in 0x113e0"
-  },
-  "??0section_0c00@@QAE@XZ": {
-   "rva": "0xf860",
-   "evidence": "its address is taken in 0x23dd0"
-  },
-  "??0section_0c03@@QAE@XZ": {
-   "rva": "0xf510",
-   "evidence": "its address is taken in 0xfb80"
-  },
-  "??0section_0c08@@QAE@XZ": {
-   "rva": "0xf240",
-   "evidence": "its address is taken in 0xf5f0"
-  },
-  "??0section_0c0a@@QAE@XZ": {
-   "rva": "0xf2e0",
-   "evidence": "its address is taken in 0xf330"
-  },
-  "??0section_0d00@@QAE@XZ": {
-   "rva": "0x1490",
-   "evidence": "its address is taken in 0x22300"
-  },
-  "??0section_0f02@@QAE@XZ": {
-   "rva": "0x21980",
-   "evidence": "its address is taken in 0x10040 for the elements that 0xfff0 reads; folded"
-  },
-  "??0section_0f04@@QAE@XZ": {
-   "rva": "0xfe50",
-   "evidence": "called in 0x217d0"
-  },
-  "??0section_1200@@QAE@XZ": {
-   "rva": "0x10ca0",
-   "evidence": "its address is taken in 0x241c0"
-  },
-  "??0section_1202@@QAE@XZ": {
-   "rva": "0x21980",
-   "evidence": "its address is taken in 0x10e70; folded"
-  },
-  "??0section_1204@@QAE@XZ": {
-   "rva": "0x21980",
-   "evidence": "its address is taken in 0x10f70; folded"
-  },
-  "??0section_file@@QAE@PAVread_stream@cas@@@Z": {
-   "rva": "0x20670",
-   "evidence": "called in 0x2c4e0"
-  },
-  "??0string@@QAE@ABV0@@Z": {
-   "rva": "0xef00",
-   "evidence": "called in 0x13f30"
-  },
-  "??0string@@QAE@PBD@Z": {
-   "rva": "0xeed0",
-   "evidence": "called in 0x28850"
-  },
-  "??0string@@QAE@XZ": {
-   "rva": "0xeeb0",
-   "evidence": "called in 0x15af0"
-  },
-  "??0string_table@@QAE@XZ": {
-   "rva": "0x220a0",
-   "evidence": "called in 0x113e0"
-  },
-  "??0texture_converter_proxy@cas@@QAE@XZ": {
-   "rva": "0x29570",
-   "evidence": "called in 0x38540"
-  },
-  "??0texture_handler_proxy@cas@@QAE@XZ": {
-   "rva": "0x291f0",
-   "evidence": "called in 0x38540"
-  },
-  "??0vector3@@QAE@ABUzero_tag@@@Z": {
-   "rva": "0x13ac0",
-   "evidence": "called in 0x11a30"
-  },
-  "??0win32_system_clock@@QAE@XZ": {
-   "rva": "0x2f3c0",
-   "evidence": "called in 0x38540"
-  },
-  "??1?$array@Vsection_0c08@@@@QAE@XZ": {
-   "rva": "0xf9f0",
-   "evidence": "called in 0x5bbf0"
-  },
-  "??1?$array@Vsection_0c0a@@@@QAE@XZ": {
-   "rva": "0xf9c0",
-   "evidence": "called in 0x5bba0"
-  },
-  "??1?$array@Vstring@@@@QAE@XZ": {
-   "rva": "0x2f050",
-   "evidence": "called in 0x5da6b"
-  },
-  "??1?$growing_array@Umesh_bone@@@@QAE@XZ": {
-   "rva": "0x2b0c0",
-   "evidence": "called in 0x2af70 for the member 0x0c; elements of 0x7c bytes, 0x2a000 for each"
-  },
-  "??1?$growing_array@V?$array@G@@@@QAE@XZ": {
-   "rva": "0x2b110",
-   "evidence": "called in 0x2af70 for the member 0x40; elements of 8 bytes"
-  },
-  "??1?$owned_pointer@Vread_stream@cas@@@@QAE@XZ": {
-   "rva": "0x18600",
-   "evidence": "called in 0x31f00"
-  },
-  "??1animation_affector@cas@@UAE@XZ": {
-   "rva": "0x1d8f0",
-   "evidence": "called in 0x1d900"
-  },
-  "??1arbitrary_texture_converter@cas@@UAE@XZ": {
-   "rva": "0x1d330",
-   "evidence": "called in 0x1d310"
-  },
-  "??1bone_binding@@QAE@XZ": {
-   "rva": "0x1e410",
-   "evidence": "called in 0x2dca0"
-  },
-  "??1call_log@@QAE@XZ": {
-   "rva": "0x31640",
-   "evidence": "called in 0x1710"
-  },
-  "??1call_log_entry@@QAE@XZ": {
-   "rva": "0x14a0",
-   "evidence": "called in 0x13d0"
-  },
-  "??1callback_file_system@cas@@UAE@XZ": {
-   "rva": "0x18560",
-   "evidence": "called in 0x18540"
-  },
-  "??1callback_read_stream@cas@@UAE@XZ": {
-   "rva": "0x18230",
-   "evidence": "called in 0x18210"
-  },
-  "??1file_system@cas@@UAE@XZ": {
-   "rva": "0x21ec0",
-   "evidence": "called in 0x18560"
-  },
-  "??1mesh@@QAE@XZ": {
-   "rva": "0x2af70",
-   "evidence": "destroys the members of 0x2ade0 in reverse order"
-  },
-  "??1mesh_binding@@QAE@XZ": {
-   "rva": "0x1cfc0",
-   "evidence": "called in 0x20300"
-  },
-  "??1mesh_bone@@QAE@XZ": {
-   "rva": "0x2a000",
-   "evidence": "called for each element in 0x2b0c0"
-  },
-  "??1motion_handler@cas@@UAE@XZ": {
-   "rva": "0x1f270",
-   "evidence": "called in 0x5cb00"
-  },
-  "??1motion_handler_proxy@cas@@UAE@XZ": {
-   "rva": "0x1f1e0",
-   "evidence": "called in 0x1f1c0"
-  },
-  "??1null_affector@cas@@UAE@XZ": {
-   "rva": "0x1dcd0",
-   "evidence": "called in 0x1dcb0"
-  },
-  "??1pose@@QAE@XZ": {
-   "rva": "0x2efe0",
-   "evidence": "called in 0x2ee00"
-  },
-  "??1pose_affector@cas@@UAE@XZ": {
-   "rva": "0x2ea50",
-   "evidence": "called in 0x2ea30"
-  },
-  "??1read_stream@cas@@UAE@XZ": {
-   "rva": "0x182a0",
-   "evidence": "called in 0x5c5a0"
-  },
-  "??1s3_texture_handler@cas@@UAE@XZ": {
-   "rva": "0x2b420",
-   "evidence": "called in 0x38c90"
-  },
-  "??1section@@QAE@XZ": {
-   "rva": "0x14a0",
-   "evidence": "called for the iterator at the end of 0xf140 and 0x13d0; empty, folded"
-  },
-  "??1section_0c00@@QAE@XZ": {
-   "rva": "0xf8a0",
-   "evidence": "its address is taken in 0x22f90"
-  },
-  "??1section_0c03@@QAE@XZ": {
-   "rva": "0xf560",
-   "evidence": "its address is taken in 0xf5f0"
-  },
-  "??1section_0c08@@QAE@XZ": {
-   "rva": "0x14a0",
-   "evidence": "given to the vector destructor helper in 0xf9f0; empty, folded"
-  },
-  "??1section_0c0a@@QAE@XZ": {
-   "rva": "0x14a0",
-   "evidence": "given to the vector destructor helper in 0xf9c0; empty, folded"
-  },
-  "??1section_0d00@@QAE@XZ": {
-   "rva": "0x14a0",
-   "evidence": "its address is taken in 0x24d10, together with the constructor 0x1490; empty, folded"
-  },
-  "??1section_0f00@@QAE@XZ": {
-   "rva": "0x10550",
-   "evidence": "its address is taken in 0x24670, together with the constructor 0x10500"
-  },
-  "??1section_0f01@@QAE@XZ": {
-   "rva": "0x10270",
-   "evidence": "its address is taken in 0x10320, together with the constructor 0x10220"
-  },
-  "??1section_0f02@@QAE@XZ": {
-   "rva": "0x14a0",
-   "evidence": "its address is taken in 0x10040, together with the constructor; empty, folded"
-  },
-  "??1section_0f04@@QAE@XZ": {
-   "rva": "0xfeb0",
-   "evidence": "called in the unwind code 0x5cd00 for the object built with 0xfe50"
-  },
-  "??1section_1200@@QAE@XZ": {
-   "rva": "0x10cf0",
-   "evidence": "its address is taken in 0x235d0"
-  },
-  "??1section_1202@@QAE@XZ": {
-   "rva": "0x14a0",
-   "evidence": "its address is taken in 0x10e70; empty, folded"
-  },
-  "??1section_1204@@QAE@XZ": {
-   "rva": "0x14a0",
-   "evidence": "its address is taken in 0x10f70; empty, folded"
-  },
-  "??1section_file@@QAE@XZ": {
-   "rva": "0x20860",
-   "evidence": "called in 0x2c4e0"
-  },
-  "??1string@@QAE@XZ": {
-   "rva": "0xf000",
-   "evidence": "called in 0x15c50"
-  },
-  "??1string_table@@QAE@XZ": {
-   "rva": "0x22120",
-   "evidence": "called in 0x113e0"
-  },
-  "??1system_clock@@UAE@XZ": {
-   "rva": "0x2f430",
-   "evidence": "called in 0x2f410"
-  },
-  "??1texture_converter@cas@@UAE@XZ": {
-   "rva": "0x29640",
-   "evidence": "called in 0x5d570"
-  },
-  "??1texture_converter_proxy@cas@@UAE@XZ": {
-   "rva": "0x295b0",
-   "evidence": "called in 0x29590"
-  },
-  "??1texture_handler@cas@@UAE@XZ": {
-   "rva": "0x292c0",
-   "evidence": "called in 0x5d550"
-  },
-  "??1texture_handler_proxy@cas@@UAE@XZ": {
-   "rva": "0x29230",
-   "evidence": "called in 0x29210"
-  },
-  "??1win32_system_clock@@UAE@XZ": {
-   "rva": "0x2f430",
-   "evidence": "called in 0x2f410"
-  },
-  "??4string@@QAEAAV0@ABV0@@Z": {
-   "rva": "0xef50",
-   "evidence": "called in 0x11a30"
-  },
-  "??4string@@QAEAAV0@PBD@Z": {
-   "rva": "0xef20",
-   "evidence": "called in 0x116f0"
-  },
-  "??D@YA?AUvector3@@ABU0@ABM@Z": {
-   "rva": "0x1e720",
-   "evidence": "called in 0x1e570"
-  },
-  "??Esection@@QAEAAV0@XZ": {
-   "rva": "0x20b30",
-   "evidence": "called in 0x13d0"
-  },
-  "??G@YA?AUvector3@@ABU0@@Z": {
-   "rva": "0x16d00",
-   "evidence": "called in 0x15600"
-  },
-  "??H@YA?AUvector3@@ABU0@0@Z": {
-   "rva": "0x1e6d0",
-   "evidence": "called in 0x1df40"
-  },
-  "??Ystring@@QAEAAV0@PBD@Z": {
-   "rva": "0xef80",
-   "evidence": "called in 0x3ae10"
-  },
-  "??_7animation_affector@cas@@6B@": {
-   "rva": "0x5f684",
-   "evidence": "vtable of animation_affector@cas (RTTI), referred to at 0x1d8f2"
-  },
-  "??_7arbitrary_texture_converter@cas@@6B@": {
-   "rva": "0x5f610",
-   "evidence": "vtable of arbitrary_texture_converter@cas (RTTI), referred to at 0x1d304"
-  },
-  "??_7bspline_motion@cas@@6B@": {
-   "rva": "0x5f574",
-   "evidence": "vtable of bspline_motion@cas (RTTI), referred to at 0x1c77e"
-  },
-  "??_7bspline_motion_handler@cas@@6B@": {
-   "rva": "0x5f54c",
-   "evidence": "vtable of bspline_motion_handler@cas (RTTI), referred to at 0x1b794"
-  },
-  "??_7callback_file_system@cas@@6B@": {
-   "rva": "0x5f464",
-   "evidence": "vtable of callback_file_system@cas (RTTI), referred to at 0x1852d"
-  },
-  "??_7callback_read_stream@cas@@6B@": {
-   "rva": "0x5f408",
-   "evidence": "vtable of callback_read_stream@cas (RTTI), referred to at 0x18205"
-  },
-  "??_7file_system@cas@@6B@": {
-   "rva": "0x5fa28",
-   "evidence": "vtable of file_system@cas (RTTI), referred to at 0x21e94"
-  },
-  "??_7ik_affector@cas@@6B@": {
-   "rva": "0x5f83c",
-   "evidence": "vtable of ik_affector@cas (RTTI), referred to at 0x2003b"
-  },
-  "??_7motion@cas@@6B@": {
-   "rva": "0x5f58c",
-   "evidence": "vtable of motion@cas (RTTI), referred to at 0x1c6e4"
-  },
-  "??_7motion_handler@cas@@6B@": {
-   "rva": "0x5f55c",
-   "evidence": "vtable of motion_handler@cas (RTTI), referred to at 0x1b7aa"
-  },
-  "??_7motion_handler_proxy@cas@@6B@": {
-   "rva": "0x5f790",
-   "evidence": "vtable of motion_handler_proxy@cas (RTTI), referred to at 0x1f1b3"
-  },
-  "??_7null_affector@cas@@6B@": {
-   "rva": "0x5f6c8",
-   "evidence": "vtable of null_affector@cas (RTTI), referred to at 0x1dc93"
-  },
-  "??_7pose_affector@cas@@6B@": {
-   "rva": "0x5ffdc",
-   "evidence": "vtable of pose_affector@cas (RTTI), referred to at 0x2e9ec"
-  },
-  "??_7raw_motion@cas@@6B@": {
-   "rva": "0x5ff7c",
-   "evidence": "vtable of raw_motion@cas (RTTI), referred to at 0x2e4d2"
-  },
-  "??_7raw_motion_handler@cas@@6B@": {
-   "rva": "0x5ff6c",
-   "evidence": "vtable of raw_motion_handler@cas (RTTI), referred to at 0x2e1a4"
-  },
-  "??_7raw_texture_handler@cas@@6B@": {
-   "rva": "0x5ff0c",
-   "evidence": "vtable of raw_texture_handler@cas (RTTI), referred to at 0x2ded4"
-  },
-  "??_7read_stream@cas@@6B@": {
-   "rva": "0x5f424",
-   "evidence": "vtable of read_stream@cas (RTTI), referred to at 0x18285"
-  },
-  "??_7rst_affector@cas@@6B@": {
-   "rva": "0x5fed4",
-   "evidence": "vtable of rst_affector@cas (RTTI), referred to at 0x2dc16"
-  },
-  "??_7rst_controller@cas@@6B@": {
-   "rva": "0x5fe84",
-   "evidence": "vtable of rst_controller@cas (RTTI), referred to at 0x2c381"
-  },
-  "??_7s3_texture_handler@cas@@6B@": {
-   "rva": "0x5fe18",
-   "evidence": "vtable of s3_texture_handler@cas (RTTI), referred to at 0x2b414"
-  },
-  "??_7system_clock@@6B@": {
-   "rva": "0x60098",
-   "evidence": "vtable of system_clock (RTTI), referred to at 0x2f432"
-  },
-  "??_7texture_converter@cas@@6B@": {
-   "rva": "0x5f620",
-   "evidence": "vtable of texture_converter@cas (RTTI), referred to at 0x1d332"
-  },
-  "??_7texture_converter_proxy@cas@@6B@": {
-   "rva": "0x5fd54",
-   "evidence": "vtable of texture_converter_proxy@cas (RTTI), referred to at 0x29583"
-  },
-  "??_7texture_handler@cas@@6B@": {
-   "rva": "0x5fcf4",
-   "evidence": "vtable of texture_handler@cas (RTTI), referred to at 0x292a2"
-  },
-  "??_7texture_handler_proxy@cas@@6B@": {
-   "rva": "0x5fcdc",
-   "evidence": "vtable of texture_handler_proxy@cas (RTTI), referred to at 0x29203"
-  },
-  "??_7type_info@@6B@": {
-   "rva": "0x64ff8",
-   "evidence": "vtable of type_info (RTTI), referred to at 0x505f3"
-  },
-  "??_7win32_system_clock@@6B@": {
-   "rva": "0x60084",
-   "evidence": "vtable of win32_system_clock (RTTI), referred to at 0x2f3cd"
-  },
-  "??_Esection_0c08@@QAEPAXI@Z": {
-   "rva": "0xfa20",
-   "evidence": "called in 0xf5f0"
-  },
-  "??_Estring@@QAEPAXI@Z": {
-   "rva": "0x2f080",
-   "evidence": "called in 0x2ee20"
-  },
-  "??_Ganimation_affector@cas@@UAEPAXI@Z": {
-   "rva": "0x1d900",
-   "evidence": "slot 0 of vtable 0x5f684 (animation_affector@cas, RTTI)"
-  },
-  "??_Garbitrary_texture_converter@cas@@UAEPAXI@Z": {
-   "rva": "0x1d310",
-   "evidence": "slot 2 of vtable 0x5f610 (arbitrary_texture_converter@cas, RTTI)"
-  },
-  "??_Gcallback_file_system@cas@@UAEPAXI@Z": {
-   "rva": "0x18540",
-   "evidence": "slot 1 of vtable 0x5f464 (callback_file_system@cas, RTTI)"
-  },
-  "??_Gcallback_read_stream@cas@@UAEPAXI@Z": {
-   "rva": "0x18210",
-   "evidence": "slot 5 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"
-  },
-  "??_Gfile_system@cas@@UAEPAXI@Z": {
-   "rva": "0x21ea0",
-   "evidence": "slot 1 of vtable 0x5fa28 (file_system@cas, RTTI)"
-  },
-  "??_Gmotion_handler@cas@@UAEPAXI@Z": {
-   "rva": "0x1b7a0",
-   "evidence": "slot 2 of vtable 0x5f55c (motion_handler@cas, RTTI)"
-  },
-  "??_Gmotion_handler_proxy@cas@@UAEPAXI@Z": {
-   "rva": "0x1f1c0",
-   "evidence": "slot 2 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"
-  },
-  "??_Gnull_affector@cas@@UAEPAXI@Z": {
-   "rva": "0x1dcb0",
-   "evidence": "slot 0 of vtable 0x5f6c8 (null_affector@cas, RTTI)"
-  },
-  "??_Gpose_affector@cas@@UAEPAXI@Z": {
-   "rva": "0x2ea30",
-   "evidence": "slot 0 of vtable 0x5ffdc (pose_affector@cas, RTTI)"
-  },
-  "??_Gread_stream@cas@@UAEPAXI@Z": {
-   "rva": "0x182b0",
-   "evidence": "slot 5 of vtable 0x5f424 (read_stream@cas, RTTI)"
-  },
-  "??_Gsystem_clock@@UAEPAXI@Z": {
-   "rva": "0x2f440",
-   "evidence": "slot 3 of vtable 0x60098 (system_clock, RTTI)"
-  },
-  "??_Gtexture_converter@cas@@UAEPAXI@Z": {
-   "rva": "0x1d340",
-   "evidence": "slot 2 of vtable 0x5f620 (texture_converter@cas, RTTI)"
-  },
-  "??_Gtexture_converter_proxy@cas@@UAEPAXI@Z": {
-   "rva": "0x29590",
-   "evidence": "slot 2 of vtable 0x5fd54 (texture_converter_proxy@cas, RTTI)"
-  },
-  "??_Gtexture_handler@cas@@UAEPAXI@Z": {
-   "rva": "0x292d0",
-   "evidence": "slot 4 of vtable 0x5fcf4 (texture_handler@cas, RTTI)"
-  },
-  "??_Gtexture_handler_proxy@cas@@UAEPAXI@Z": {
-   "rva": "0x29210",
-   "evidence": "slot 4 of vtable 0x5fcdc (texture_handler_proxy@cas, RTTI)"
-  },
-  "??_Gwin32_system_clock@@UAEPAXI@Z": {
-   "rva": "0x2f410",
-   "evidence": "slot 3 of vtable 0x60084 (win32_system_clock, RTTI)"
-  },
-  "?AddReference@@YAPAUstring_block@@PAU1@@Z": {
-   "rva": "0xed70",
-   "evidence": "called in 0xedb0"
-  },
-  "?AddReference@pose@@QAEXXZ": {
-   "rva": "0x2edf0",
-   "evidence": "called in 0x2e990"
-  },
-  "?Advance@animation_affector@cas@@QAEXNN@Z": {
-   "rva": "0x1d7d0",
-   "evidence": "called in 0x17910"
-  },
-  "?Affect@null_affector@cas@@UAEXNNNM@Z": {
-   "rva": "0x1dcf0",
-   "evidence": "slot 2 of vtable 0x5f6c8 (null_affector@cas, RTTI)"
-  },
-  "?Affect@pose_affector@cas@@UAEXNNNM@Z": {
-   "rva": "0x2e880",
-   "evidence": "slot 2 of vtable 0x5ffdc (pose_affector@cas, RTTI)"
-  },
-  "?Allocate@?$array@I@@QAEXI_N@Z": {
-   "rva": "0x142c0",
-   "evidence": "called in 0x2ade0 for the arrays 0x58 and 0x68"
-  },
-  "?Allocate@?$array@PATweight_word@@@@QAEXI_N@Z": {
-   "rva": "0x142c0",
-   "evidence": "called in 0x2ade0 for the array 0x60; the same code as for uint32"
-  },
-  "?Append@@YAXAAVstring@@IPBD@Z": {
-   "rva": "0xee70",
-   "evidence": "called in 0xef80"
-  },
-  "?Argument@call_log_entry@@QAEXPBDIPBX_N@Z": {
-   "rva": "0x31900",
-   "evidence": "called in 0x17c0"
-  },
-  "?Blend@transform@@QAEXMABU1@@Z": {
-   "rva": "0x27650",
-   "evidence": "called in 0x2e880 with a weight and a transform"
-  },
-  "?Build@bone_binding@@QAEHAAVskeleton@@00IPBVstring@@@Z": {
-   "rva": "0x1df40",
-   "evidence": "called in 0x2dbb0"
-  },
-  "?Build@mesh_binding@@QAEXAAVmesh@@PAVskeleton@@@Z": {
-   "rva": "0x1ce90",
-   "evidence": "called in 0x11560"
-  },
-  "?Clear@section_0c00@@QAEXXZ": {
-   "rva": "0xf930",
-   "evidence": "called in 0xf5f0"
-  },
-  "?Clear@section_0c03@@QAEXXZ": {
-   "rva": "0x10970",
-   "evidence": "called in 0xf330 and 0xf510; folded"
-  },
-  "?Clear@section_0c08@@QAEXXZ": {
-   "rva": "0xf250",
-   "evidence": "called in 0xf140"
-  },
-  "?Clear@section_0c0a@@QAEXXZ": {
-   "rva": "0xf2f0",
-   "evidence": "called in 0xf2b0"
-  },
-  "?Clear@section_0d00@@QAEXXZ": {
-   "rva": "0x14b0",
-   "evidence": "called in 0x13d0"
-  },
-  "?Clear@section_0f02@@QAEXXZ": {
-   "rva": "0x10970",
-   "evidence": "called in 0xfff0; folded"
-  },
-  "?Clear@section_0f04@@QAEXXZ": {
-   "rva": "0xfec0",
-   "evidence": "called in 0xfda0"
-  },
-  "?Clear@section_1200@@QAEXXZ": {
-   "rva": "0x10d80",
-   "evidence": "called in 0x10a00"
-  },
-  "?Clear@section_1202@@QAEXXZ": {
-   "rva": "0x10970",
-   "evidence": "called in 0x10920"
-  },
-  "?Clear@section_1204@@QAEXXZ": {
-   "rva": "0x10970",
-   "evidence": "called in 0x109b0; folded"
-  },
-  "?Compare@string@@QBEHABV1@@Z": {
-   "rva": "0xefd0",
-   "evidence": "called in 0x162c0"
-  },
-  "?Compare@string@@QBEHPBD@Z": {
-   "rva": "0xefb0",
-   "evidence": "called in 0x154a0"
-  },
-  "?CompareText@@YAHPBD0AA_N1_N@Z": {
-   "rva": "0x2fb50",
-   "evidence": "called in 0x2fc60"
-  },
-  "?CompareText@@YAHPBD0_N@Z": {
-   "rva": "0x2fc90",
-   "evidence": "called in 0xefb0"
-  },
-  "?Concatenate@@YAXAAPAUstring_block@@IPBDI1@Z": {
-   "rva": "0xedb0",
-   "evidence": "called in 0xee70"
-  },
-  "?Convert@arbitrary_texture_converter@cas@@UAEPAVtexture_converter@2@ABUimage_layout@@PBE0PAE@Z": {
-   "rva": "0x1d130",
-   "evidence": "slot 1 of vtable 0x5f610 (arbitrary_texture_converter@cas, RTTI)"
-  },
-  "?Convert@raw_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXABUimage_layout@@PAX@Z": {
-   "rva": "0x2dea0",
-   "evidence": "slot 3 of vtable 0x5ff0c (raw_texture_handler@cas, RTTI)"
-  },
-  "?Convert@s3_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXABUimage_layout@@PAX@Z": {
-   "rva": "0x2b360",
-   "evidence": "slot 3 of vtable 0x5fe18 (s3_texture_handler@cas, RTTI)"
-  },
-  "?Convert@texture_converter_proxy@cas@@UAEPAVtexture_converter@2@ABUimage_layout@@PBE0PAE@Z": {
-   "rva": "0x29530",
-   "evidence": "slot 1 of vtable 0x5fd54 (texture_converter_proxy@cas, RTTI)"
-  },
-  "?Convert@texture_handler_proxy@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXABUimage_layout@@PAX@Z": {
-   "rva": "0x291b0",
-   "evidence": "slot 3 of vtable 0x5fcdc (texture_handler_proxy@cas, RTTI)"
-  },
-  "?ConvertSystemTime@@YAXABU_SYSTEMTIME@@AAUdate_and_time@@@Z": {
-   "rva": "0x2f1d0",
-   "evidence": "called in 0x2f370"
-  },
-  "?CopyPoints@mesh@@QAEXIPBIPAUvector3@@@Z": {
-   "rva": "0x2a9c0",
-   "evidence": "called in 0x2aa80 behind 0x2a340 with the list 0x58"
-  },
-  "?Create@motion_handler_proxy@cas@@UAEPAVmotion@2@PAX@Z": {
-   "rva": "0x1f100",
-   "evidence": "slot 0 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"
-  },
-  "?DecodeS3tc1@@YAXPAXPBUs3_color_block@@II@Z": {
-   "rva": "0x30170",
-   "evidence": "called in 0x2b260 (s3_texture_handler::Convert), kind 8"
-  },
-  "?DecodeS3tc3@@YAXPAXPBUs3_explicit_block@@II@Z": {
-   "rva": "0x304c0",
-   "evidence": "called in 0x2b260, kind 9"
-  },
-  "?DecodeS3tc5@@YAXPAXPBUs3_interpolated_block@@II@Z": {
-   "rva": "0x308f0",
-   "evidence": "called in 0x2b260, kind 10"
-  },
-  "?Deform@mesh@@QAEXABVmesh_binding@@AAV?$array@Umesh_point@@@@_N122@Z": {
-   "rva": "0x2aa80",
-   "evidence": "calls 0x2a260, 0x2a340, 0x2a470, 0x2a500, 0x2a890, 0x2a9c0 and 0x2aa20"
-  },
-  "?DeformNormals@mesh@@QAEXIIPBUvector3@@PAU2@@Z": {
-   "rva": "0x2a500",
-   "evidence": "called in 0x2aa80 for a rigid mesh with bone 0; no position is added"
-  },
-  "?DeformNormals@mesh@@QAEXIPBUvector3@@PBQBTweight_word@@PAU2@@Z": {
-   "rva": "0x2a890",
-   "evidence": "called in 0x2aa80 with the pointers 0x60 into the weight list"
-  },
-  "?DeformPoints@mesh@@QAEXIIPBUvector3@@PAU2@@Z": {
-   "rva": "0x2a470",
-   "evidence": "called in 0x2aa80 for a rigid mesh with bone 0"
-  },
-  "?DeformPoints@mesh@@QAEXIPBUvector3@@PBTweight_word@@PAU2@@Z": {
-   "rva": "0x2a340",
-   "evidence": "called in 0x2aa80 with the weight list 0x50"
-  },
-  "?DigitValue@@YAED@Z": {
-   "rva": "0x2ff40",
-   "evidence": "called in 0x2fdb0"
-  },
-  "?Dot4@@YAMPBM0@Z": {
-   "rva": "0x1efe0",
-   "evidence": "called in 0x1ea80"
-  },
-  "?End@call_log_entry@@QAEII@Z": {
-   "rva": "0x31950",
-   "evidence": "called in 0x17c0"
-  },
-  "?Exchange@?$owned_pointer@Vread_stream@cas@@@@QAE?AV1@PAVread_stream@cas@@_N@Z": {
-   "rva": "0x18570",
-   "evidence": "called in 0x183c0"
-  },
-  "?Find@?$splay_tree@IPAVsession@@@@QAEHABI@Z": {
-   "rva": "0x3bf20",
-   "evidence": "called in 0x1db0"
-  },
-  "?Find@arbitrary_texture_converter@cas@@UAEPAVtexture_converter@2@ABUimage_layout@@0@Z": {
-   "rva": "0x1d110",
-   "evidence": "slot 0 of vtable 0x5f610 (arbitrary_texture_converter@cas, RTTI)"
-  },
-  "?Find@pose@@QBE_NABVstring@@AAI@Z": {
-   "rva": "0x2ecd0",
-   "evidence": "called in 0x333d0"
-  },
-  "?Find@raw_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@@Z": {
-   "rva": "0x2ddf0",
-   "evidence": "slot 0 of vtable 0x5ff0c (raw_texture_handler@cas, RTTI)"
-  },
-  "?Find@s3_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@@Z": {
-   "rva": "0x2b240",
-   "evidence": "slot 0 of vtable 0x5fe18 (s3_texture_handler@cas, RTTI)"
-  },
-  "?Find@texture_converter_proxy@cas@@UAEPAVtexture_converter@2@ABUimage_layout@@0@Z": {
-   "rva": "0x294f0",
-   "evidence": "slot 0 of vtable 0x5fd54 (texture_converter_proxy@cas, RTTI)"
-  },
-  "?Find@texture_handler_proxy@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@@Z": {
-   "rva": "0x1f100",
-   "evidence": "slot 0 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"
-  },
-  "?FindBone@@YAPAUbone@@AAVskeleton@@ABVstring@@@Z": {
-   "rva": "0x16480",
-   "evidence": "called three times in 0x1df40, with a skeleton and a name"
-  },
-  "?FindBone@skeleton@@QAE_NPBDAAI@Z": {
-   "rva": "0x154a0",
-   "evidence": "called in 0x1ce90 with the text of a name and the place of a number"
-  },
-  "?FindHeaviestBones@mesh@@QAEXABVmesh_binding@@AAV?$array@I@@@Z": {
-   "rva": "0x2a050",
-   "evidence": "called in 0x1ce90; for every point it keeps the bone with the largest weight"
-  },
-  "?Get0@section_1202@@QBEIXZ": {
-   "rva": "0x10980",
-   "evidence": "called in 0x11560"
-  },
-  "?Get14@section_0c0a@@QBEABUvector3@@XZ": {
-   "rva": "0xf2a0",
-   "evidence": "called in 0x11a30"
-  },
-  "?Get4@pose@@QBE_NXZ": {
-   "rva": "0x2ecc0",
-   "evidence": "called in 0x2e880"
-  },
-  "?Get4@section_0c0a@@QBEMXZ": {
-   "rva": "0xf270",
-   "evidence": "called in 0x11a30"
-  },
-  "?Get8@section_0c0a@@QBEABUvector3@@XZ": {
-   "rva": "0xf290",
-   "evidence": "called in 0x11a30"
-  },
-  "?Get8@section_1202@@QBEIXZ": {
-   "rva": "0x10990",
-   "evidence": "called in 0x28b90"
-  },
-  "?Get@string_table@@QBEPBDI@Z": {
-   "rva": "0x21fc0",
-   "evidence": "called in 0x20b00"
-  },
-  "?GetBone@bone_binding@@QBEPAUbone@@I@Z": {
-   "rva": "0x1df30",
-   "evidence": "called in 0x2b8e0"
-  },
-  "?GetBoneOfPoint@mesh_binding@@QBEII@Z": {
-   "rva": "0x1cf10",
-   "evidence": "called in 0x37780"
-  },
-  "?GetChildCount@section@@QBEIXZ": {
-   "rva": "0x20a50",
-   "evidence": "called in 0xf330"
-  },
-  "?GetChildren@section@@QBE?AV1@XZ": {
-   "rva": "0x20b80",
-   "evidence": "called in 0x13d0"
-  },
-  "?GetColor@section_0d00@@QBE_NAAUvector4@@@Z": {
-   "rva": "0x1300",
-   "evidence": "called in 0x11a30"
-  },
-  "?GetCount@pose@@QBEIXZ": {
-   "rva": "0x25b50",
-   "evidence": "called in 0x2ecd0; folded"
-  },
-  "?GetCount@section_0c03@@QBEIXZ": {
-   "rva": "0xf100",
-   "evidence": "called in 0xf300; folded"
-  },
-  "?GetCount@section_0c08@@QBEIXZ": {
-   "rva": "0xf100",
-   "evidence": "called in 0xf110; folded"
-  },
-  "?GetCount@section_0f00@@QBEIXZ": {
-   "rva": "0x20b10",
-   "evidence": "called in 0x102f0; folded"
-  },
-  "?GetCount@section_0f04@@QBEIXZ": {
-   "rva": "0x25b00",
-   "evidence": "called in 0xfd70; folded"
-  },
-  "?GetCurrentTime@session@@QAEIPANAAVcall_log_entry@@@Z": {
-   "rva": "0x35520",
-   "evidence": "called in 0x83f0"
-  },
-  "?GetData@section@@QBEPAEI@Z": {
-   "rva": "0x20ad0",
-   "evidence": "called in 0xf140"
-  },
-  "?GetData@section@@QBEPAEXZ": {
-   "rva": "0x20a30",
-   "evidence": "called in 0x13d0"
-  },
-  "?GetData@section_file@@QBEPAEI@Z": {
-   "rva": "0x205e0",
-   "evidence": "called in 0x20a30"
-  },
-  "?GetDateAndTime@win32_system_clock@@UAEXAAUdate_and_time@@_N@Z": {
-   "rva": "0x2f370",
-   "evidence": "slot 1 of vtable 0x60084 (win32_system_clock, RTTI)"
-  },
-  "?GetDescendantCount@section@@QBEIXZ": {
-   "rva": "0x20ac0",
-   "evidence": "called in 0x20b30"
-  },
-  "?GetDescendants@section@@QBE?AV1@XZ": {
-   "rva": "0x20b50",
-   "evidence": "called in 0x12c10"
-  },
-  "?GetDuration@null_affector@cas@@UAENXZ": {
-   "rva": "0x1dce0",
-   "evidence": "slot 1 of vtable 0x5f6c8 (null_affector@cas, RTTI)"
-  },
-  "?GetDuration@pose_affector@cas@@UAENXZ": {
-   "rva": "0x2e870",
-   "evidence": "slot 1 of vtable 0x5ffdc (pose_affector@cas, RTTI)"
-  },
-  "?GetEaseIn@animation_affector@cas@@QAENXZ": {
-   "rva": "0x1d770",
-   "evidence": "called in 0x35060"
-  },
-  "?GetEaseOut@animation_affector@cas@@QAENXZ": {
-   "rva": "0x1d780",
-   "evidence": "called in 0x35060"
-  },
-  "?GetEndBone@skeleton@@QAEPAUbone@@XZ": {
-   "rva": "0x15460",
-   "evidence": "called in 0x1df40 with the skeletons; the block at 0x18 plus the count at 0x10 times 0x12c"
-  },
-  "?GetEndTime@animation_affector@cas@@QAENXZ": {
-   "rva": "0x1d650",
-   "evidence": "called in 0x1d570"
-  },
-  "?GetEndWeight@animation_affector@cas@@QAEMXZ": {
-   "rva": "0x1d730",
-   "evidence": "called in 0x35060"
-  },
-  "?GetEntry@section_file@@QBEPBUfile_entry@@I@Z": {
-   "rva": "0x20590",
-   "evidence": "called in 0x113e0"
-  },
-  "?GetEntryCount@section_file@@QBEIXZ": {
-   "rva": "0x204a0",
-   "evidence": "called in 0x113e0"
-  },
-  "?GetFirst@section_0c00@@QAEPAVsection_0c08@@I@Z": {
-   "rva": "0xf590",
-   "evidence": "called in 0x116f0"
-  },
-  "?GetFirstCount@section_0c00@@QBEIXZ": {
-   "rva": "0x25b00",
-   "evidence": "called in 0xf590; folded"
-  },
-  "?GetLastTime@animation_affector@cas@@QAENXZ": {
-   "rva": "0x1d6e0",
-   "evidence": "called in 0x35200"
-  },
-  "?GetLayout@raw_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXAAUimage_layout@@@Z": {
-   "rva": "0x2de20",
-   "evidence": "slot 1 of vtable 0x5ff0c (raw_texture_handler@cas, RTTI)"
-  },
-  "?GetLayout@s3_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXAAUimage_layout@@@Z": {
-   "rva": "0x2b270",
-   "evidence": "slot 1 of vtable 0x5fe18 (s3_texture_handler@cas, RTTI)"
-  },
-  "?GetLayout@texture_handler_proxy@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXAAUimage_layout@@@Z": {
-   "rva": "0x1f130",
-   "evidence": "slot 1 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"
-  },
-  "?GetLayoutAs@s3_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXABUimage_layout@@AAU5@@Z": {
-   "rva": "0x2b300",
-   "evidence": "slot 2 of vtable 0x5fe18 (s3_texture_handler@cas, RTTI)"
-  },
-  "?GetLayoutAs@texture_handler@cas@@UAEPAV12@ABUtexture_data@@PBXABUimage_layout@@AAU4@@Z": {
-   "rva": "0x293e0",
-   "evidence": "slot 2 of vtable 0x5fcf4 (texture_handler@cas, RTTI)"
-  },
-  "?GetLayoutAs@texture_handler_proxy@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXABUimage_layout@@AAU5@@Z": {
-   "rva": "0x29170",
-   "evidence": "slot 2 of vtable 0x5fcdc (texture_handler_proxy@cas, RTTI)"
-  },
-  "?GetLoopCount@animation_affector@cas@@QAENXZ": {
-   "rva": "0x1d610",
-   "evidence": "called in 0x1d620"
-  },
-  "?GetName@pose@@QBEABVstring@@I@Z": {
-   "rva": "0x2ed20",
-   "evidence": "called in 0x3a070"
-  },
-  "?GetNames@pose@@QBEPBVstring@@XZ": {
-   "rva": "0xf100",
-   "evidence": "called in 0x2e990 for a pose; reads the block of the array at 0x08; folded"
-  },
-  "?GetNode@section@@QBEPBUsection_node@@XZ": {
-   "rva": "0x20a20",
-   "evidence": "called in 0x20a40"
-  },
-  "?GetNode@section_file@@QBEPBUsection_node@@I@Z": {
-   "rva": "0x205b0",
-   "evidence": "called in 0x205e0"
-  },
-  "?GetNodeCount@section_file@@QBEIXZ": {
-   "rva": "0x205d0",
-   "evidence": "called in 0x20600"
-  },
-  "?GetNumber@section_0c08@@QBEII@Z": {
-   "rva": "0xf110",
-   "evidence": "called in 0x116f0"
-  },
-  "?GetNumber@section_0f04@@QBEII@Z": {
-   "rva": "0xfd70",
-   "evidence": "called in 0x20e50"
-  },
-  "?GetNumbers@section_0d00@@QBE_NAAI00@Z": {
-   "rva": "0x1380",
-   "evidence": "called in 0x11a30"
-  },
-  "?GetOffset@bone_binding@@QBEABUtransform@@I@Z": {
-   "rva": "0x1df20",
-   "evidence": "called in 0x2b8e0"
-  },
-  "?GetPart@section_0c03@@QAEPAVsection_0c0a@@I@Z": {
-   "rva": "0xf300",
-   "evidence": "called in 0x11a30"
-  },
-  "?GetPart@section_0f00@@QAEPAVsection_0f01@@I@Z": {
-   "rva": "0x102f0",
-   "evidence": "called in 0x20ee0"
-  },
-  "?GetPosition@callback_read_stream@cas@@UAE_JXZ": {
-   "rva": "0x18050",
-   "evidence": "slot 0 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"
-  },
-  "?GetPriority@animation_affector@cas@@QAEMXZ": {
-   "rva": "0x1d5d0",
-   "evidence": "called in 0x172f0"
-  },
-  "?GetSecond@section_0c00@@QAEPAVsection_0c03@@I@Z": {
-   "rva": "0xf5c0",
-   "evidence": "called in 0x11560"
-  },
-  "?GetSecondCount@section_0c00@@QBEIXZ": {
-   "rva": "0x109a0",
-   "evidence": "called in 0xf5c0; folded"
-  },
-  "?GetSeconds@win32_system_clock@@UAENXZ": {
-   "rva": "0x2f320",
-   "evidence": "slot 0 of vtable 0x60084 (win32_system_clock, RTTI)"
-  },
-  "?GetSecondsPerTick@win32_system_clock@@UAENXZ": {
-   "rva": "0x2f3b0",
-   "evidence": "slot 2 of vtable 0x60084 (win32_system_clock, RTTI)"
-  },
-  "?GetSize@section@@QBEII@Z": {
-   "rva": "0x20ae0",
-   "evidence": "called in 0xf140"
-  },
-  "?GetSize@section_file@@QBEII@Z": {
-   "rva": "0x20600",
-   "evidence": "called in 0x20650"
-  },
-  "?GetSize@section_file@@QBEIII@Z": {
-   "rva": "0x20650",
-   "evidence": "called in 0x20ae0"
-  },
-  "?GetSpeed@animation_affector@cas@@QAENXZ": {
-   "rva": "0x1d600",
-   "evidence": "called in 0x1d620"
-  },
-  "?GetStartTime@animation_affector@cas@@QAENXZ": {
-   "rva": "0x1d5f0",
-   "evidence": "called in 0x1d650"
-  },
-  "?GetStartWeight@animation_affector@cas@@QAEMXZ": {
-   "rva": "0x1d710",
-   "evidence": "called in 0x35060"
-  },
-  "?GetString@section@@QBEPBDI@Z": {
-   "rva": "0x20b00",
-   "evidence": "called in 0x12c10"
-  },
-  "?GetStrings@section@@QBEPBVstring_table@@XZ": {
-   "rva": "0x20b10",
-   "evidence": "called in 0x102f0"
-  },
-  "?GetText@string@@QBEPBDXZ": {
-   "rva": "0xeea0",
-   "evidence": "called in 0xefb0"
-  },
-  "?GetTotalDuration@animation_affector@cas@@QAENXZ": {
-   "rva": "0x1d620",
-   "evidence": "called in 0x1d650"
-  },
-  "?GetTransform@pose@@QAEAAUtransform@@I@Z": {
-   "rva": "0x2ed30",
-   "evidence": "called in 0x2e880"
-  },
-  "?GetTree@section_file@@QBEPBUsection_tree@@XZ": {
-   "rva": "0x205a0",
-   "evidence": "called in 0x205d0"
-  },
-  "?GetType@section@@QBEIXZ": {
-   "rva": "0x20a40",
-   "evidence": "called in 0x13d0"
-  },
-  "?GetUncontrolled@animation_affector@cas@@QAE_NXZ": {
-   "rva": "0x1d5b0",
-   "evidence": "called in 0x17910"
-  },
-  "?GetWeight@animation_affector@cas@@QAEMXZ": {
-   "rva": "0x1d720",
-   "evidence": "called in 0x35060"
-  },
-  "?HandleNotify@animation_affector@cas@@QAEXPAXH@Z": {
-   "rva": "0x1d8d0",
-   "evidence": "called in 0x17a70"
-  },
-  "?Insert@?$list@PAVmotion_handler@cas@@@@QAE?AV?$list_iterator@PAVmotion_handler@cas@@@@ABQAVmotion_handler@cas@@@Z": {
-   "rva": "0x29650",
-   "evidence": "called in 0x1f170"
-  },
-  "?Insert@?$list@PAVtexture_converter@cas@@@@QAE?AV?$list_iterator@PAVtexture_converter@cas@@@@ABQAVtexture_converter@cas@@@Z": {
-   "rva": "0x29650",
-   "evidence": "called in 0x1f170"
-  },
-  "?Insert@?$list@PAVtexture_handler@cas@@@@QAE?AV?$list_iterator@PAVtexture_handler@cas@@@@ABQAVtexture_handler@cas@@@Z": {
-   "rva": "0x29650",
-   "evidence": "called in 0x1f170"
-  },
-  "?Interpolate@animation_affector@cas@@IAENNNNNN@Z": {
-   "rva": "0x1da30",
-   "evidence": "called in 0x1da60"
-  },
-  "?IntersectTriangle@@YA_NABUvector3@@0000AAM11@Z": {
-   "rva": "0x311a0",
-   "evidence": "called in 0x37780"
-  },
-  "?Inverse@@YA?AUmatrix3@@ABU1@@Z": {
-   "rva": "0x13c70",
-   "evidence": "called in 0x133e0"
-  },
-  "?IsActive@animation_affector@cas@@QAE_NN@Z": {
-   "rva": "0x1d570",
-   "evidence": "called in 0x17910"
-  },
-  "?IsDigit@@YA_ND@Z": {
-   "rva": "0x2ff20",
-   "evidence": "called in 0x26970"
-  },
-  "?IsGood@section_file@@QBE_NXZ": {
-   "rva": "0x20480",
-   "evidence": "called in 0x113e0"
-  },
-  "?IsLoaded@section_file@@QBE_NXZ": {
-   "rva": "0x20490",
-   "evidence": "called in 0x113e0"
-  },
-  "?IsPointer@@YA_NPBX@Z": {
-   "rva": "0x1da0",
-   "evidence": "called in 0x17c0"
-  },
-  "?IsRigid@mesh@@QBE_NXZ": {
-   "rva": "0x29f70",
-   "evidence": "called in 0x2aa80; no weight lists and fewer than two bones"
-  },
-  "?IsValid@section@@QBE_NXZ": {
-   "rva": "0x20b20",
-   "evidence": "called in 0x13d0"
-  },
-  "?MakeMask@@YAIHH@Z": {
-   "rva": "0x1d2c0",
-   "evidence": "called in 0x1d130"
-  },
-  "?MakeTables@@YAXXZ": {
-   "rva": "0x30e70",
-   "evidence": "called at 0x30178 in 0x30170"
-  },
-  "?MemoryCopy@@YAXPAXPBXI@Z": {
-   "rva": "0x2fed0",
-   "evidence": "called in 0xece0"
-  },
-  "?Multiply@@YA?AUmatrix3@@ABU1@0@Z": {
-   "rva": "0x16c70",
-   "evidence": "called in 0x15600"
-  },
-  "?Multiply@@YA?AUquaternion@@ABU1@0@Z": {
-   "rva": "0x1e570",
-   "evidence": "called in 0x1df40"
-  },
-  "?Multiply@@YA?AUvector3@@ABUmatrix3@@ABU1@@Z": {
-   "rva": "0x16d50",
-   "evidence": "called in 0x15600"
-  },
-  "?Multiply@transform@@QAEXABU1@@Z": {
-   "rva": "0x278d0",
-   "evidence": "called in 0x2e880 with two transforms"
-  },
-  "?NewBlock@@YAPAUstring_block@@PBDI@Z": {
-   "rva": "0xece0",
-   "evidence": "called in 0xeed0"
-  },
-  "?Normalize@@YAXPAUvector3@@I@Z": {
-   "rva": "0x2aa20",
-   "evidence": "called in 0x2aa80"
-  },
-  "?Notify@null_affector@cas@@UAEXPAXH@Z": {
-   "rva": "0x1dd00",
-   "evidence": "slot 3 of vtable 0x5f6c8 (null_affector@cas, RTTI)"
-  },
-  "?Notify@pose_affector@cas@@UAEXPAXH@Z": {
-   "rva": "0x2e970",
-   "evidence": "slot 3 of vtable 0x5ffdc (pose_affector@cas, RTTI)"
-  },
-  "?Open@callback_file_system@cas@@UAE?AV?$owned_pointer@Vread_stream@cas@@@@PBD@Z": {
-   "rva": "0x183c0",
-   "evidence": "slot 0 of vtable 0x5f464 (callback_file_system@cas, RTTI)"
-  },
-  "?Open@motion_handler_proxy@cas@@UAEPAVmotion@2@PAX00@Z": {
-   "rva": "0x1f130",
-   "evidence": "slot 1 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"
-  },
-  "?OpenInvisibleSequence@session@@QAEIPAUgranny_sequence@@AAVcall_log_entry@@@Z": {
-   "rva": "0x328f0",
-   "evidence": "called in 0x2990"
-  },
-  "?Read@callback_read_stream@cas@@UAE_N_JPAX@Z": {
-   "rva": "0x18120",
-   "evidence": "slot 3 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"
-  },
-  "?Read@section_0c00@@QAEXABVsection@@@Z": {
-   "rva": "0xf5f0",
-   "evidence": "called in 0x23dd0"
-  },
-  "?Read@section_0c03@@QAEXABVsection@@@Z": {
-   "rva": "0xf330",
-   "evidence": "called in 0xf5f0"
-  },
-  "?Read@section_0c08@@QAEXABVsection@@@Z": {
-   "rva": "0xf140",
-   "evidence": "called in 0xf5f0"
-  },
-  "?Read@section_0c0a@@QAEXABVsection@@@Z": {
-   "rva": "0xf2b0",
-   "evidence": "called in 0xf330"
-  },
-  "?Read@section_0d00@@QAEXABVsection@@@Z": {
-   "rva": "0x13d0",
-   "evidence": "called in 0x23f20"
-  },
-  "?Read@section_0f00@@QAEXABVsection@@@Z": {
-   "rva": "0x10320",
-   "evidence": "called in 0x23600"
-  },
-  "?Read@section_0f01@@QAEXABVsection@@@Z": {
-   "rva": "0x10040",
-   "evidence": "called in 0x10320"
-  },
-  "?Read@section_0f02@@QAEXABVsection@@@Z": {
-   "rva": "0xfff0",
-   "evidence": "called in 0x10040"
-  },
-  "?Read@section_0f04@@QAEXABVsection@@@Z": {
-   "rva": "0xfda0",
-   "evidence": "called in 0x21730"
-  },
-  "?Read@section_1202@@QAEXABVsection@@@Z": {
-   "rva": "0x10920",
-   "evidence": "called in 0x10a00"
-  },
-  "?Read@section_1204@@QAEXABVsection@@@Z": {
-   "rva": "0x109b0",
-   "evidence": "called in 0x10a00"
-  },
-  "?Read@string_table@@QAEXABUstring_table_data@@@Z": {
-   "rva": "0x21fe0",
-   "evidence": "called in 0x12c10"
-  },
-  "?Register@motion_handler_proxy@cas@@QAE_NPAVmotion_handler@2@@Z": {
-   "rva": "0x1f170",
-   "evidence": "called in 0x38500"
-  },
-  "?Register@texture_converter_proxy@cas@@QAE_NPAVtexture_converter@2@@Z": {
-   "rva": "0x1f170",
-   "evidence": "called in 0x38500"
-  },
-  "?Register@texture_handler_proxy@cas@@QAE_NPAVtexture_handler@2@@Z": {
-   "rva": "0x1f170",
-   "evidence": "called in 0x38500"
-  },
-  "?Release@@YAXPAUstring_block@@@Z": {
-   "rva": "0xed80",
-   "evidence": "called in 0xedb0"
-  },
-  "?Release@pose@@QAEXXZ": {
-   "rva": "0x2ee00",
-   "evidence": "called in 0x2ea50"
-  },
-  "?Resize@?$array@D@@QAEXI_N@Z": {
-   "rva": "0x11170",
-   "evidence": "called in 0x20670"
-  },
-  "?Resize@?$array@G@@QAEXI_N@Z": {
-   "rva": "0x147a0",
-   "evidence": "called in 0x2ade0 for the array 0x38"
-  },
-  "?Resize@?$array@PBD@@QAEXI_N@Z": {
-   "rva": "0x14340",
-   "evidence": "called in 0x11a30"
-  },
-  "?Resize@?$array@Tweight_word@@@@QAEXI_N@Z": {
-   "rva": "0x14340",
-   "evidence": "called in 0x2ade0 for the array 0x50; the same code as for pointers"
-  },
-  "?Resize@?$array@Ufile_entry@@@@QAEXI_N@Z": {
-   "rva": "0x208c0",
-   "evidence": "called in 0x20670"
-  },
-  "?Resize@?$array@Umesh_point@@@@QAEXI_N@Z": {
-   "rva": "0x13ae0",
-   "evidence": "called in 0x2ade0 for the arrays 0x18 to 0x30"
-  },
-  "?Resize@?$array@Utransform@@@@QAEXI_N@Z": {
-   "rva": "0x1e470",
-   "evidence": "called in 0x1df40"
-  },
-  "?Resize@?$array@Vsection_0c03@@@@QAEXI_N@Z": {
-   "rva": "0xfb80",
-   "evidence": "called in 0xf5f0"
-  },
-  "?Resize@?$array@Vsection_0c08@@@@QAEXI_N@Z": {
-   "rva": "0xfa80",
-   "evidence": "called in 0xf930"
-  },
-  "?Resize@?$array@Vsection_1202@@@@QAEXI_N@Z": {
-   "rva": "0x10e70",
-   "evidence": "called in 0x10d80 for the array at 0x00"
-  },
-  "?Resize@?$array@Vsection_1204@@@@QAEXI_N@Z": {
-   "rva": "0x10f70",
-   "evidence": "called in 0x10d80 for the array at 0x08"
-  },
-  "?ResultTexts@@3QBQBDB": {
-   "rva": "0x5f1c8",
-   "evidence": "referred to at 0x16e1"
-  },
-  "?Seek@callback_read_stream@cas@@UAE_N_J@Z": {
-   "rva": "0x18090",
-   "evidence": "slot 2 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"
-  },
-  "?Set4@pose@@QAEX_N@Z": {
-   "rva": "0x2ed40",
-   "evidence": "called in 0x33280"
-  },
-  "?SetActive@animation_affector@cas@@QAEX_N@Z": {
-   "rva": "0x1d5a0",
-   "evidence": "called in 0x1ffc0"
-  },
-  "?SetEaseIn@animation_affector@cas@@QAEXN@Z": {
-   "rva": "0x1d790",
-   "evidence": "called in 0x35200"
-  },
-  "?SetEaseOut@animation_affector@cas@@QAEXN@Z": {
-   "rva": "0x1d7b0",
-   "evidence": "called in 0x35200"
-  },
-  "?SetEndTime@animation_affector@cas@@QAEXN@Z": {
-   "rva": "0x1d6b0",
-   "evidence": "called in 0x35200"
-  },
-  "?SetEndWeight@animation_affector@cas@@QAEXM@Z": {
-   "rva": "0x1d760",
-   "evidence": "called in 0x35200"
-  },
-  "?SetLoopCount@animation_affector@cas@@QAEXN@Z": {
-   "rva": "0x1d690",
-   "evidence": "called in 0x35200"
-  },
-  "?SetName@pose@@QAEXIABVstring@@@Z": {
-   "rva": "0x2ed50",
-   "evidence": "called in 0x33300"
-  },
-  "?SetOrigin@callback_read_stream@cas@@UAEX_J@Z": {
-   "rva": "0x18070",
-   "evidence": "called in 0x33c00"
-  },
-  "?SetPosition@pose@@QAEXIABUvector3@@@Z": {
-   "rva": "0x2ed70",
-   "evidence": "called in 0x33660"
-  },
-  "?SetPriority@animation_affector@cas@@QAEXM@Z": {
-   "rva": "0x1d5e0",
-   "evidence": "called in 0x172f0"
-  },
-  "?SetRotation@pose@@QAEXIABUquaternion@@@Z": {
-   "rva": "0x2eda0",
-   "evidence": "called in 0x33730"
-  },
-  "?SetScale@pose@@QAEXIABUmatrix3@@@Z": {
-   "rva": "0x2edd0",
-   "evidence": "called in 0x33ad0"
-  },
-  "?SetSpeed@animation_affector@cas@@QAEXN@Z": {
-   "rva": "0x1d670",
-   "evidence": "called in 0x35200"
-  },
-  "?SetStartWeight@animation_affector@cas@@QAEXM@Z": {
-   "rva": "0x1d740",
-   "evidence": "called in 0x35200"
-  },
-  "?SetUncontrolled@animation_affector@cas@@QAEX_N@Z": {
-   "rva": "0x1d5c0",
-   "evidence": "called in 0x1dc60"
-  },
-  "?SetWeight@animation_affector@cas@@QAEXM@Z": {
-   "rva": "0x1d750",
-   "evidence": "called in 0x35200"
-  },
-  "?ShiftLeft@@YAIIH@Z": {
-   "rva": "0x1d2e0",
-   "evidence": "called in 0x1d130"
-  },
-  "?Stop@call_log@@QAEXXZ": {
-   "rva": "0x314f0",
-   "evidence": "called in 0x31640"
-  },
-  "?TextIsEqual@@YA_NPBD0_N@Z": {
-   "rva": "0x2fce0",
-   "evidence": "called in 0x17c0"
-  },
-  "?TextLength@@YAIPBD@Z": {
-   "rva": "0x2ff00",
-   "evidence": "called in 0x17c0"
-  },
-  "?TextStartsEqual@@YA_NPBD0AA_N1_N@Z": {
-   "rva": "0x2fc60",
-   "evidence": "called in 0x2fce0"
-  },
-  "?TextStartsWith@@YA_NPBD0_N@Z": {
-   "rva": "0x2fd30",
-   "evidence": "called in 0x3ae10"
-  },
-  "?TextToInteger@@YAHPBD@Z": {
-   "rva": "0x2fd80",
-   "evidence": "called in 0x26970"
-  },
-  "?TextToReal@@YANPBD_N@Z": {
-   "rva": "0x2fdb0",
-   "evidence": "called in 0x2fd80"
-  },
-  "?ToLocalTime@animation_affector@cas@@IAEXNAAN@Z": {
-   "rva": "0x1d980",
-   "evidence": "called in 0x1d9a0"
-  },
-  "?ToLoopedInterval@animation_affector@cas@@IAEXNAAN0@Z": {
-   "rva": "0x1d9f0",
-   "evidence": "called in 0x1d7d0"
-  },
-  "?ToLoopedTime@animation_affector@cas@@IAEXNAAN@Z": {
-   "rva": "0x1d9a0",
-   "evidence": "called in 0x1d7d0"
-  },
-  "?ToLower@@YADD@Z": {
-   "rva": "0x2ff60",
-   "evidence": "called in 0x2fb50"
-  },
-  "?ToMatrix@@YA?AUmatrix3@@ABUquaternion@@@Z": {
-   "rva": "0x16b40",
-   "evidence": "called in 0x15600"
-  },
-  "?Transpose@@YA?AUmatrix3@@ABU1@@Z": {
-   "rva": "0x16c20",
-   "evidence": "called in 0x15600"
-  },
-  "?WeightAt@animation_affector@cas@@IAEMN@Z": {
-   "rva": "0x1da60",
-   "evidence": "called in 0x1d7d0"
-  },
-  "?WriteMemory@call_log@@QAEIIPBX@Z": {
-   "rva": "0x31860",
-   "evidence": "called in 0x31900"
-  },
-  "?WriteTime@call_log@@QAEX_N@Z": {
-   "rva": "0x317f0",
-   "evidence": "called in 0x314f0"
-  },
-  "?vf_4@callback_read_stream@cas@@UAE_N_JPAX@Z": {
-   "rva": "0x181b0",
-   "evidence": "slot 4 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"
-  },
-  "_DllMain@12": {
-   "rva": "0x3ae10",
-   "evidence": "no reference found"
-  },
-  "__purecall": {
-   "rva": "0x50622",
-   "evidence": "slot 0 of vtable 0x5f424 (read_stream@cas, RTTI)"
-  },
-  "_allocate_for": {
-   "rva": "0x3d3c0",
-   "evidence": "called in 0x3c7f0"
-  },
-  "_allocate_pushed@4": {
-   "rva": "0x3c750",
-   "evidence": "called in 0x3d3c0"
-  },
-  "_close_file@4": {
-   "rva": "0x3e7f0",
-   "evidence": "called in 0x3e420"
-  },
-  "_convert_16_to_8": {
-   "rva": "0x3d6e0",
-   "evidence": "called in 0x3d4b0"
-  },
-  "_end_blit": {
-   "rva": "0x3e500",
-   "evidence": "called in 0x3e570"
-  },
-  "_end_decode": {
-   "rva": "0x3e3f0",
-   "evidence": "called in 0x3e570"
-  },
-  "_open_sound@4": {
-   "rva": "0x3e7d0",
-   "evidence": "referred to at 0x3e798"
-  },
-  "_push_allocation@8": {
-   "rva": "0x3c6f0",
-   "evidence": "called in 0x3c7f0"
-  },
-  "_rad_allocate@4": {
-   "rva": "0x3c370",
-   "evidence": "called in 0x3c750"
-  },
-  "_rad_release@4": {
-   "rva": "0x3c3f0",
-   "evidence": "called in 0x3c7f0"
-  },
-  "_set_error@4": {
-   "rva": "0x3c7b0",
-   "evidence": "called in 0x3c7f0"
-  },
-  "src/granny/mesh.cpp|?AddWeighted@@YAXABUvector3@@ABUmatrix3@@PBTweight_word@@PBU1@PAU1@I@Z": {
-   "rva": "0x2a260",
-   "evidence": "called twice in 0x2aa80, once for the points, once for the normals with a zero position"
-  },
-  "?TransformPosition@@YAXPBUvector3@@0PAU1@@Z": {
-   "rva": "0x1e980",
-   "evidence": "called at 0x1ee41 in 0x1ee30"
-  },
-  "?TransformRotation@@YAXPBUvector3@@0PAUquaternion@@@Z": {
-   "rva": "0x1ea80",
-   "evidence": "called at 0x1ee51 in 0x1ee30"
-  },
-  "?TransformScale@@YAXPBUvector3@@00@Z": {
-   "rva": "0x1ecd0",
-   "evidence": "called at 0x1ee5d in 0x1ee30"
-  },
-  "?ToQuaternion@@YA?AUquaternion@@ABUmatrix3@@@Z": {
-   "rva": "0x1ee70",
-   "evidence": "called at 0x1ec72 in 0x1ea80"
-  },
-  "?TransformParts@@YAXPBUvector3@@00PAU1@PAUquaternion@@1@Z": {
-   "rva": "0x1ee30",
-   "evidence": "called in 0x2a580 or its callers: three callers"
-  },
-  "?GetFirstBone@skeleton@@QAEPAUbone@@XZ": {
-   "rva": "0x15450",
-   "evidence": "called at 0x16493 in 0x16480"
-  },
-  "?GetBoneCount@skeleton@@QBEIXZ": {
-   "rva": "0x25b50",
-   "evidence": "called at 0x154b5 in 0x154a0"
-  },
-  "?GetBone@skeleton@@QAEPAUbone@@I@Z": {
-   "rva": "0x15500",
-   "evidence": "called at 0x154c5 in 0x154a0"
-  },
-  "??0section_0f00@@QAE@XZ": {
-   "rva": "0x10500",
-   "evidence": "its address is taken in 0x24670, together with the destructor 0x10550"
-  },
-  "??1?$array@Vsection_0f01@@@@QAE@XZ": {
-   "rva": "0x10600",
-   "evidence": "calls the vector destructor iterator with section_0f01::~section_0f01 0x10270; called once"
-  },
-  "?Add@controller@@QAE_NAAV?$owned_pointer@Vanimation_affector@cas@@@@@Z": {
-   "rva": "0x16ff0",
-   "evidence": "called from three places"
-  },
-  "?Append@?$owner_list@V?$owned_pointer@Vanimation_affector@cas@@@@@@QAE?AUiterator@1@AAV?$owned_pointer@Vanimation_affector@cas@@@@@Z": {
-   "rva": "0x1afa0",
-   "evidence": "called at 0x17003 in 0x16ff0"
-  },
-  "?NextFrame@@YAXXZ": {
-   "rva": "0x17a50",
-   "evidence": "called once"
-  },
-  "?FrameNumber@@3IA": {
-   "rva": "0x75ee4",
-   "evidence": "referred to at 0x17a50 and 0x15a9b"
-  },
-  "?field_75ee8@@3_NA": {
-   "rva": "0x75ee8",
-   "evidence": "referred to at 0x17a56"
-  }
- }
+"granny": {
+"??0?$lock@Vmesh@@@@QAE@ABV?$reference@Vmesh@@@@@Z": {"rva": "0x191f0", "evidence": "called in 0x12c10 with the reference of a skeleton mesh; the mesh is at 0x0c afterwards"},
+"??0?$reference@Vmesh@@@@QAE@ABV0@@Z": {"rva": "0x19020", "evidence": "called in 0x14150 for the member 0x04: copies the pointer and increments the count"},
+"??0?$reference@Vtexture@@@@QAE@ABV0@@Z": {"rva": "0x19020", "evidence": "called in 0x144f0 for the elements of the list at 0x08; one body for all classes"},
+"??0animation_affector@cas@@QAE@XZ": {"rva": "0x1d920", "evidence": "called in 0x1dc60"},
+"??0arbitrary_texture_converter@cas@@QAE@XZ": {"rva": "0x1d300", "evidence": "called in 0x38540"},
+"??0bone@@QAE@ABU0@@Z": {"rva": "0x14b80", "evidence": "called in 0x116f0"},
+"??0bone@@QAE@XZ": {"rva": "0x270f0", "evidence": "called in 0x12c10 on an object of 0x12c bytes, the default element of the list of bones"},
+"??0bone_binding@@QAE@XZ": {"rva": "0x1e390", "evidence": "called in 0x2dbb0"},
+"??0bspline_motion@cas@@QAE@IPBX@Z": {"rva": "0x1c6c0", "evidence": "called in 0x1b700"},
+"??0bspline_motion_handler@cas@@QAE@XZ": {"rva": "0x1b790", "evidence": "called in 0x38540, stores the vtable 0x5f54c"},
+"??0call_log@@QAE@IIPBQBD@Z": {"rva": "0x31600", "evidence": "called in 0x16e0"},
+"??0call_log_entry@@QAE@AAVcall_log@@PBD@Z": {"rva": "0x31a70", "evidence": "called in 0x17c0"},
+"??0callback_file_system@cas@@QAE@AAPAXP6GIPAXPBDPAPAX@ZP6GI11@ZP6GI11I@ZP6GI11I1@Z@Z": {"rva": "0x18500", "evidence": "called in 0x38bc0"},
+"??0callback_read_stream@cas@@QAE@AAPAXPAXP6GI11@ZP6GI11I@ZP6GI11I1@Z@Z": {"rva": "0x181d0", "evidence": "called in 0x183c0"},
+"??0file_origin@@QAE@XZ": {"rva": "0x21350", "evidence": "called in 0x22e40"},
+"??0file_system@cas@@QAE@XZ": {"rva": "0x21e90", "evidence": "called in 0x18500"},
+"??0matrix3@@QAE@ABUidentity_tag@@@Z": {"rva": "0x164e0", "evidence": "called in 0x15600"},
+"??0matrix_transform@@QAE@XZ": {"rva": "0x274a0", "evidence": "called in 0x270f0"},
+"??0mesh@@QAE@XZ": {"rva": "0x2ade0", "evidence": "constructor: three strings, the bones at 0x0c, ten arrays"},
+"??0mesh_binding@@QAE@XZ": {"rva": "0x1cf20", "evidence": "called in 0x20290"},
+"??0mesh_bone@@QAE@ABU0@@Z": {"rva": "0x14e10", "evidence": "called in 0x133e0"},
+"??0mesh_bone@@QAE@XZ": {"rva": "0x29f90", "evidence": "constructor: a string at 0x00, the matrix transform 0x274a0 at 0x04, an array at 0x44"},
+"??0motion_handler_proxy@cas@@QAE@XZ": {"rva": "0x1f1a0", "evidence": "called in 0x38540"},
+"??0null_affector@cas@@QAE@XZ": {"rva": "0x1dc60", "evidence": "called in 0x174b0"},
+"??0pose@@QAE@I@Z": {"rva": "0x2ee20", "evidence": "called in 0x33010"},
+"??0pose_affector@cas@@QAE@PAVpose@@NAAVskeleton@@1PAV3@@Z": {"rva": "0x2e990", "evidence": "called in 0x33c00"},
+"??0quaternion@@QAE@ABM000@Z": {"rva": "0x13a90", "evidence": "called in 0x11a30"},
+"??0raw_motion@cas@@QAE@IPBX@Z": {"rva": "0x2e470", "evidence": "called in 0x2e110"},
+"??0raw_motion_handler@cas@@QAE@XZ": {"rva": "0x2e1a0", "evidence": "called in 0x38540, stores the vtable 0x5ff6c"},
+"??0raw_texture_handler@cas@@QAE@XZ": {"rva": "0x2ded0", "evidence": "called in 0x38540"},
+"??0s3_texture_handler@cas@@QAE@XZ": {"rva": "0x2b410", "evidence": "called in 0x38540"},
+"??0section@@QAE@ABV0@_N1@Z": {"rva": "0x20be0", "evidence": "called in 0x20b50"},
+"??0section@@QAE@PBVsection_file@@PAVstring_table@@_N@Z": {"rva": "0x20bb0", "evidence": "called in 0x113e0"},
+"??0section_0304_part@@QAE@XZ": {"rva": "0x21b90", "evidence": "address taken in 0x239e0 (constructor of the elements)"},
+"??0section_0505@@QAE@XZ": {"rva": "0x224d0", "evidence": "address taken in 0x23b30 (constructor of the elements)"},
+"??0section_0a01_part@@QAE@XZ": {"rva": "0x226a0", "evidence": "address taken in 0x23750 (constructor of the elements)"},
+"??0section_0b01_part@@QAE@XZ": {"rva": "0x217d0", "evidence": "address taken in 0x23890 (constructor of the elements)"},
+"??0section_0c00@@QAE@XZ": {"rva": "0xf860", "evidence": "its address is taken in 0x23dd0"},
+"??0section_0c03@@QAE@XZ": {"rva": "0xf510", "evidence": "its address is taken in 0xfb80"},
+"??0section_0c08@@QAE@XZ": {"rva": "0xf240", "evidence": "its address is taken in 0xf5f0"},
+"??0section_0c0a@@QAE@XZ": {"rva": "0xf2e0", "evidence": "its address is taken in 0xf330"},
+"??0section_0d00@@QAE@XZ": {"rva": "0x1490", "evidence": "its address is taken in 0x22300"},
+"??0section_0f00@@QAE@XZ": {"rva": "0x10500", "evidence": "its address is taken in 0x24670, together with the destructor 0x10550"},
+"??0section_0f02@@QAE@XZ": {"rva": "0x21980", "evidence": "its address is taken in 0x10040 for the elements that 0xfff0 reads; folded"},
+"??0section_0f04@@QAE@XZ": {"rva": "0xfe50", "evidence": "called in 0x217d0"},
+"??0section_1200@@QAE@XZ": {"rva": "0x10ca0", "evidence": "its address is taken in 0x241c0"},
+"??0section_1202@@QAE@XZ": {"rva": "0x21980", "evidence": "its address is taken in 0x10e70; folded"},
+"??0section_1204@@QAE@XZ": {"rva": "0x21980", "evidence": "its address is taken in 0x10f70; folded"},
+"??0section_file@@QAE@PAVread_stream@cas@@@Z": {"rva": "0x20670", "evidence": "called in 0x2c4e0"},
+"??0skeleton_mesh@@QAE@ABU0@@Z": {"rva": "0x14c60", "evidence": "called in 0x13200 on an object of 0x30 bytes; copies member after member, the string first"},
+"??0skeleton_mesh@@QAE@ABV?$reference@Vmesh@@@@@Z": {"rva": "0x20290", "evidence": "called in 0x13200 with the reference returned by 0x188b0"},
+"??0string@@QAE@ABV0@@Z": {"rva": "0xef00", "evidence": "called in 0x13f30"},
+"??0string@@QAE@PBD@Z": {"rva": "0xeed0", "evidence": "called in 0x28850"},
+"??0string@@QAE@XZ": {"rva": "0xeeb0", "evidence": "called in 0x15af0"},
+"??0string_table@@QAE@XZ": {"rva": "0x220a0", "evidence": "called in 0x113e0"},
+"??0texture_converter_proxy@cas@@QAE@XZ": {"rva": "0x29570", "evidence": "called in 0x38540"},
+"??0texture_handler_proxy@cas@@QAE@XZ": {"rva": "0x291f0", "evidence": "called in 0x38540"},
+"??0texture_map@@QAE@XZ": {"rva": "0x297f0", "evidence": "called in 0x12c10; the object goes to 0x28850 and 0x13790"},
+"??0vector3@@QAE@ABUzero_tag@@@Z": {"rva": "0x13ac0", "evidence": "called in 0x11a30"},
+"??0win32_system_clock@@QAE@XZ": {"rva": "0x2f3c0", "evidence": "called in 0x38540"},
+"??1?$array@Vsection_0c08@@@@QAE@XZ": {"rva": "0xf9f0", "evidence": "called in 0x5bbf0"},
+"??1?$array@Vsection_0c0a@@@@QAE@XZ": {"rva": "0xf9c0", "evidence": "called in 0x5bba0"},
+"??1?$array@Vsection_0f01@@@@QAE@XZ": {"rva": "0x10600", "evidence": "calls the vector destructor iterator with section_0f01::~section_0f01 0x10270; called once"},
+"??1?$array@Vstring@@@@QAE@XZ": {"rva": "0x2f050", "evidence": "called in 0x5da6b"},
+"??1?$growing_array@Umesh_bone@@@@QAE@XZ": {"rva": "0x2b0c0", "evidence": "called in 0x2af70 for the member 0x0c; elements of 0x7c bytes, 0x2a000 for each"},
+"??1?$growing_array@V?$array@G@@@@QAE@XZ": {"rva": "0x2b110", "evidence": "called in 0x2af70 for the member 0x40; elements of 8 bytes"},
+"??1?$growing_array@V?$reference@Vtexture@@@@@@QAE@XZ": {"rva": "0x15080", "evidence": "called in 0x5c0e4"},
+"??1?$lock@Vmesh@@@@QAE@XZ": {"rva": "0x19220", "evidence": "called in 0x12c10 on the object of 0x191f0"},
+"??1?$owned_pointer@Vmesh@@@@QAE@XZ": {"rva": "0x13c00", "evidence": "called in 0x11a30"},
+"??1?$owned_pointer@Vread_stream@cas@@@@QAE@XZ": {"rva": "0x18600", "evidence": "called in 0x31f00"},
+"??1?$reference@Vmesh@@@@QAE@XZ": {"rva": "0x19040", "evidence": "called in 0x13200: decrements the count, a counted mesh without references is destroyed"},
+"??1?$reference@Vtexture@@@@QAE@XZ": {"rva": "0x19b30", "evidence": "called in 0x143b0 for the elements of the list at 0x08"},
+"??1animation_affector@cas@@UAE@XZ": {"rva": "0x1d8f0", "evidence": "called in 0x1d900"},
+"??1arbitrary_texture_converter@cas@@UAE@XZ": {"rva": "0x1d330", "evidence": "called in 0x1d310"},
+"??1bone@@QAE@XZ": {"rva": "0x27230", "evidence": "called in 0x12c10 on the object of 0x270f0"},
+"??1bone_binding@@QAE@XZ": {"rva": "0x1e410", "evidence": "called in 0x2dca0"},
+"??1bspline_motion_handler@cas@@UAE@XZ": {"rva": "0x2e1d0", "evidence": "called in 0x2e1b0, slot 2 of vtable 0x5f54c (bspline_motion_handler@cas, RTTI); folded"},
+"??1call_log@@QAE@XZ": {"rva": "0x31640", "evidence": "called in 0x1710"},
+"??1call_log_entry@@QAE@XZ": {"rva": "0x14a0", "evidence": "called in 0x13d0"},
+"??1callback_file_system@cas@@UAE@XZ": {"rva": "0x18560", "evidence": "called in 0x18540"},
+"??1callback_read_stream@cas@@UAE@XZ": {"rva": "0x18230", "evidence": "called in 0x18210"},
+"??1file_origin@@QAE@XZ": {"rva": "0x21410", "evidence": "called in 0x22f90"},
+"??1file_system@cas@@UAE@XZ": {"rva": "0x21ec0", "evidence": "called in 0x18560"},
+"??1mesh@@QAE@XZ": {"rva": "0x2af70", "evidence": "destroys the members of 0x2ade0 in reverse order"},
+"??1mesh_binding@@QAE@XZ": {"rva": "0x1cfc0", "evidence": "called in 0x20300"},
+"??1mesh_bone@@QAE@XZ": {"rva": "0x2a000", "evidence": "called for each element in 0x2b0c0"},
+"??1motion_handler@cas@@UAE@XZ": {"rva": "0x1f270", "evidence": "called in 0x5cb00"},
+"??1motion_handler_proxy@cas@@UAE@XZ": {"rva": "0x1f1e0", "evidence": "called in 0x1f1c0"},
+"??1null_affector@cas@@UAE@XZ": {"rva": "0x1dcd0", "evidence": "called in 0x1dcb0"},
+"??1pose@@QAE@XZ": {"rva": "0x2efe0", "evidence": "called in 0x2ee00"},
+"??1pose_affector@cas@@UAE@XZ": {"rva": "0x2ea50", "evidence": "called in 0x2ea30"},
+"??1raw_motion_handler@cas@@UAE@XZ": {"rva": "0x2e1d0", "evidence": "called in 0x2e1b0, slot 2 of vtable 0x5ff6c (raw_motion_handler@cas, RTTI); folded"},
+"??1read_stream@cas@@UAE@XZ": {"rva": "0x182a0", "evidence": "called in 0x5c5a0"},
+"??1s3_texture_handler@cas@@UAE@XZ": {"rva": "0x2b420", "evidence": "called in 0x38c90"},
+"??1section@@QAE@XZ": {"rva": "0x14a0", "evidence": "called for the iterator at the end of 0xf140 and 0x13d0; empty, folded"},
+"??1section_0303@@QAE@XZ": {"rva": "0x14a0", "evidence": "given to the vector destructor helper in 0x219c0 and 0x21c50; empty, folded"},
+"??1section_0304_part@@QAE@XZ": {"rva": "0x21be0", "evidence": "its address is taken in 0x239e0, together with the constructor 0x21b90"},
+"??1section_0505@@QAE@XZ": {"rva": "0x22520", "evidence": "called in 0x24430"},
+"??1section_0506@@QAE@XZ": {"rva": "0x14a0", "evidence": "given to the vector destructor helper in 0x22300 and 0x22550; empty, folded"},
+"??1section_0a01_part@@QAE@XZ": {"rva": "0x14a0", "evidence": "its address is taken in 0x23750, together with the constructor 0x226a0; empty, folded"},
+"??1section_0b01_part@@QAE@XZ": {"rva": "0x21820", "evidence": "called in 0x243d0"},
+"??1section_0c00@@QAE@XZ": {"rva": "0xf8a0", "evidence": "its address is taken in 0x22f90"},
+"??1section_0c03@@QAE@XZ": {"rva": "0xf560", "evidence": "its address is taken in 0xf5f0"},
+"??1section_0c08@@QAE@XZ": {"rva": "0x14a0", "evidence": "given to the vector destructor helper in 0xf9f0; empty, folded"},
+"??1section_0c0a@@QAE@XZ": {"rva": "0x14a0", "evidence": "given to the vector destructor helper in 0xf9c0; empty, folded"},
+"??1section_0d00@@QAE@XZ": {"rva": "0x14a0", "evidence": "its address is taken in 0x24d10, together with the constructor 0x1490; empty, folded"},
+"??1section_0f00@@QAE@XZ": {"rva": "0x10550", "evidence": "its address is taken in 0x24670, together with the constructor 0x10500"},
+"??1section_0f01@@QAE@XZ": {"rva": "0x10270", "evidence": "its address is taken in 0x10320, together with the constructor 0x10220"},
+"??1section_0f02@@QAE@XZ": {"rva": "0x14a0", "evidence": "its address is taken in 0x10040, together with the constructor; empty, folded"},
+"??1section_0f04@@QAE@XZ": {"rva": "0xfeb0", "evidence": "called in the unwind code 0x5cd00 for the object built with 0xfe50"},
+"??1section_1200@@QAE@XZ": {"rva": "0x10cf0", "evidence": "its address is taken in 0x235d0"},
+"??1section_1202@@QAE@XZ": {"rva": "0x14a0", "evidence": "its address is taken in 0x10e70; empty, folded"},
+"??1section_1204@@QAE@XZ": {"rva": "0x14a0", "evidence": "its address is taken in 0x10f70; empty, folded"},
+"??1section_file@@QAE@XZ": {"rva": "0x20860", "evidence": "called in 0x2c4e0"},
+"??1skeleton_mesh@@QAE@XZ": {"rva": "0x20300", "evidence": "called in 0x13200 on the object of 0x20290"},
+"??1string@@QAE@XZ": {"rva": "0xf000", "evidence": "called in 0x15c50"},
+"??1string_table@@QAE@XZ": {"rva": "0x22120", "evidence": "called in 0x113e0"},
+"??1system_clock@@UAE@XZ": {"rva": "0x2f430", "evidence": "called in 0x2f410"},
+"??1texture_converter@cas@@UAE@XZ": {"rva": "0x29640", "evidence": "called in 0x5d570"},
+"??1texture_converter_proxy@cas@@UAE@XZ": {"rva": "0x295b0", "evidence": "called in 0x29590"},
+"??1texture_handler@cas@@UAE@XZ": {"rva": "0x292c0", "evidence": "called in 0x5d550"},
+"??1texture_handler_proxy@cas@@UAE@XZ": {"rva": "0x29230", "evidence": "called in 0x29210"},
+"??1texture_map@@QAE@XZ": {"rva": "0x29810", "evidence": "called in 0x12c10 on the object of 0x297f0"},
+"??1win32_system_clock@@UAE@XZ": {"rva": "0x2f430", "evidence": "called in 0x2f410"},
+"??4?$array@I@@QAEXABV0@@Z": {"rva": "0x15140", "evidence": "called in 0x14150"},
+"??4string@@QAEAAV0@ABV0@@Z": {"rva": "0xef50", "evidence": "called in 0x11a30"},
+"??4string@@QAEAAV0@PBD@Z": {"rva": "0xef20", "evidence": "called in 0x116f0"},
+"??D@YA?AUquaternion@@ABU0@ABM@Z": {"rva": "0x28010", "evidence": "called in 0x27650"},
+"??D@YA?AUvector3@@ABU0@ABM@Z": {"rva": "0x1e720", "evidence": "called in 0x1e570"},
+"??Esection@@QAEAAV0@XZ": {"rva": "0x20b30", "evidence": "called in 0x13d0"},
+"??G@YA?AUvector3@@ABU0@@Z": {"rva": "0x16d00", "evidence": "called in 0x15600"},
+"??H@YA?AUquaternion@@ABU0@0@Z": {"rva": "0x27fc0", "evidence": "called in 0x27650"},
+"??H@YA?AUvector3@@ABU0@0@Z": {"rva": "0x1e6d0", "evidence": "called in 0x1df40"},
+"??Ystring@@QAEAAV0@PBD@Z": {"rva": "0xef80", "evidence": "called in 0x3ae10"},
+"??_7animation_affector@cas@@6B@": {"rva": "0x5f684", "evidence": "vtable of animation_affector@cas (RTTI), referred to at 0x1d8f2"},
+"??_7arbitrary_texture_converter@cas@@6B@": {"rva": "0x5f610", "evidence": "vtable of arbitrary_texture_converter@cas (RTTI), referred to at 0x1d304"},
+"??_7bspline_motion@cas@@6B@": {"rva": "0x5f574", "evidence": "vtable of bspline_motion@cas (RTTI), referred to at 0x1c77e"},
+"??_7bspline_motion_handler@cas@@6B@": {"rva": "0x5f54c", "evidence": "vtable of bspline_motion_handler@cas (RTTI), referred to at 0x1b794"},
+"??_7callback_file_system@cas@@6B@": {"rva": "0x5f464", "evidence": "vtable of callback_file_system@cas (RTTI), referred to at 0x1852d"},
+"??_7callback_read_stream@cas@@6B@": {"rva": "0x5f408", "evidence": "vtable of callback_read_stream@cas (RTTI), referred to at 0x18205"},
+"??_7file_system@cas@@6B@": {"rva": "0x5fa28", "evidence": "vtable of file_system@cas (RTTI), referred to at 0x21e94"},
+"??_7ik_affector@cas@@6B@": {"rva": "0x5f83c", "evidence": "vtable of ik_affector@cas (RTTI), referred to at 0x2003b"},
+"??_7motion@cas@@6B@": {"rva": "0x5f58c", "evidence": "vtable of motion@cas (RTTI), referred to at 0x1c6e4"},
+"??_7motion_handler@cas@@6B@": {"rva": "0x5f55c", "evidence": "vtable of motion_handler@cas (RTTI), referred to at 0x1b7aa"},
+"??_7motion_handler_proxy@cas@@6B@": {"rva": "0x5f790", "evidence": "vtable of motion_handler_proxy@cas (RTTI), referred to at 0x1f1b3"},
+"??_7null_affector@cas@@6B@": {"rva": "0x5f6c8", "evidence": "vtable of null_affector@cas (RTTI), referred to at 0x1dc93"},
+"??_7pose_affector@cas@@6B@": {"rva": "0x5ffdc", "evidence": "vtable of pose_affector@cas (RTTI), referred to at 0x2e9ec"},
+"??_7raw_motion@cas@@6B@": {"rva": "0x5ff7c", "evidence": "vtable of raw_motion@cas (RTTI), referred to at 0x2e4d2"},
+"??_7raw_motion_handler@cas@@6B@": {"rva": "0x5ff6c", "evidence": "vtable of raw_motion_handler@cas (RTTI), referred to at 0x2e1a4"},
+"??_7raw_texture_handler@cas@@6B@": {"rva": "0x5ff0c", "evidence": "vtable of raw_texture_handler@cas (RTTI), referred to at 0x2ded4"},
+"??_7read_stream@cas@@6B@": {"rva": "0x5f424", "evidence": "vtable of read_stream@cas (RTTI), referred to at 0x18285"},
+"??_7rst_affector@cas@@6B@": {"rva": "0x5fed4", "evidence": "vtable of rst_affector@cas (RTTI), referred to at 0x2dc16"},
+"??_7rst_controller@cas@@6B@": {"rva": "0x5fe84", "evidence": "vtable of rst_controller@cas (RTTI), referred to at 0x2c381"},
+"??_7s3_texture_handler@cas@@6B@": {"rva": "0x5fe18", "evidence": "vtable of s3_texture_handler@cas (RTTI), referred to at 0x2b414"},
+"??_7system_clock@@6B@": {"rva": "0x60098", "evidence": "vtable of system_clock (RTTI), referred to at 0x2f432"},
+"??_7texture_converter@cas@@6B@": {"rva": "0x5f620", "evidence": "vtable of texture_converter@cas (RTTI), referred to at 0x1d332"},
+"??_7texture_converter_proxy@cas@@6B@": {"rva": "0x5fd54", "evidence": "vtable of texture_converter_proxy@cas (RTTI), referred to at 0x29583"},
+"??_7texture_handler@cas@@6B@": {"rva": "0x5fcf4", "evidence": "vtable of texture_handler@cas (RTTI), referred to at 0x292a2"},
+"??_7texture_handler_proxy@cas@@6B@": {"rva": "0x5fcdc", "evidence": "vtable of texture_handler_proxy@cas (RTTI), referred to at 0x29203"},
+"??_7type_info@@6B@": {"rva": "0x64ff8", "evidence": "vtable of type_info (RTTI), referred to at 0x505f3"},
+"??_7win32_system_clock@@6B@": {"rva": "0x60084", "evidence": "vtable of win32_system_clock (RTTI), referred to at 0x2f3cd"},
+"??_Esection_0c08@@QAEPAXI@Z": {"rva": "0xfa20", "evidence": "called in 0xf5f0"},
+"??_Estring@@QAEPAXI@Z": {"rva": "0x2f080", "evidence": "called in 0x2ee20"},
+"??_G?$array@G@@QAEPAXI@Z": {"rva": "0x14f10", "evidence": "called in 0x13790"},
+"??_Ganimation_affector@cas@@UAEPAXI@Z": {"rva": "0x1d900", "evidence": "slot 0 of vtable 0x5f684 (animation_affector@cas, RTTI)"},
+"??_Garbitrary_texture_converter@cas@@UAEPAXI@Z": {"rva": "0x1d310", "evidence": "slot 2 of vtable 0x5f610 (arbitrary_texture_converter@cas, RTTI)"},
+"??_Gbone@@QAEPAXI@Z": {"rva": "0x14b60", "evidence": "called in 0x116f0"},
+"??_Gcallback_file_system@cas@@UAEPAXI@Z": {"rva": "0x18540", "evidence": "slot 1 of vtable 0x5f464 (callback_file_system@cas, RTTI)"},
+"??_Gcallback_read_stream@cas@@UAEPAXI@Z": {"rva": "0x18210", "evidence": "slot 5 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"},
+"??_Gfile_system@cas@@UAEPAXI@Z": {"rva": "0x21ea0", "evidence": "slot 1 of vtable 0x5fa28 (file_system@cas, RTTI)"},
+"??_Gmotion_handler@cas@@UAEPAXI@Z": {"rva": "0x1b7a0", "evidence": "slot 2 of vtable 0x5f55c (motion_handler@cas, RTTI)"},
+"??_Gmotion_handler_proxy@cas@@UAEPAXI@Z": {"rva": "0x1f1c0", "evidence": "slot 2 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"},
+"??_Gnull_affector@cas@@UAEPAXI@Z": {"rva": "0x1dcb0", "evidence": "slot 0 of vtable 0x5f6c8 (null_affector@cas, RTTI)"},
+"??_Gpose_affector@cas@@UAEPAXI@Z": {"rva": "0x2ea30", "evidence": "slot 0 of vtable 0x5ffdc (pose_affector@cas, RTTI)"},
+"??_Gread_stream@cas@@UAEPAXI@Z": {"rva": "0x182b0", "evidence": "slot 5 of vtable 0x5f424 (read_stream@cas, RTTI)"},
+"??_Gsystem_clock@@UAEPAXI@Z": {"rva": "0x2f440", "evidence": "slot 3 of vtable 0x60098 (system_clock, RTTI)"},
+"??_Gtexture_converter@cas@@UAEPAXI@Z": {"rva": "0x1d340", "evidence": "slot 2 of vtable 0x5f620 (texture_converter@cas, RTTI)"},
+"??_Gtexture_converter_proxy@cas@@UAEPAXI@Z": {"rva": "0x29590", "evidence": "slot 2 of vtable 0x5fd54 (texture_converter_proxy@cas, RTTI)"},
+"??_Gtexture_handler@cas@@UAEPAXI@Z": {"rva": "0x292d0", "evidence": "slot 4 of vtable 0x5fcf4 (texture_handler@cas, RTTI)"},
+"??_Gtexture_handler_proxy@cas@@UAEPAXI@Z": {"rva": "0x29210", "evidence": "slot 4 of vtable 0x5fcdc (texture_handler_proxy@cas, RTTI)"},
+"??_Gwin32_system_clock@@UAEPAXI@Z": {"rva": "0x2f410", "evidence": "slot 3 of vtable 0x60084 (win32_system_clock, RTTI)"},
+"??_H@YGXPAXIHP6EX0@Z@Z": {"rva": "0x13db0", "evidence": "called in 0x11a30"},
+"?Add@?$collection@Vmesh@@@@QAE?AV?$reference@Vmesh@@@@AAV?$owned_pointer@Vmesh@@@@@Z": {"rva": "0x188b0", "evidence": "called in 0x13200: makes a counted object of the pointer it takes over and returns a reference"},
+"?Add@controller@@QAE_NAAV?$owned_pointer@Vanimation_affector@cas@@@@@Z": {"rva": "0x16ff0", "evidence": "called from three places"},
+"?AddReference@@YAPAUstring_block@@PAU1@@Z": {"rva": "0xed70", "evidence": "called in 0xedb0"},
+"?AddReference@pose@@QAEXXZ": {"rva": "0x2edf0", "evidence": "called in 0x2e990"},
+"?Advance@animation_affector@cas@@QAEXNN@Z": {"rva": "0x1d7d0", "evidence": "called in 0x17910"},
+"?Affect@null_affector@cas@@UAEXNNNM@Z": {"rva": "0x1dcf0", "evidence": "slot 2 of vtable 0x5f6c8 (null_affector@cas, RTTI)"},
+"?Affect@pose_affector@cas@@UAEXNNNM@Z": {"rva": "0x2e880", "evidence": "slot 2 of vtable 0x5ffdc (pose_affector@cas, RTTI)"},
+"?Allocate@?$array@G@@QAEXI_N@Z": {"rva": "0x13b80", "evidence": "called in 0x11a30"},
+"?Allocate@?$array@I@@QAEXI_N@Z": {"rva": "0x142c0", "evidence": "called in 0x2ade0 for the arrays 0x58 and 0x68"},
+"?Allocate@?$array@PATweight_word@@@@QAEXI_N@Z": {"rva": "0x142c0", "evidence": "called in 0x2ade0 for the array 0x60; the same code as for uint32"},
+"?Append@?$owner_list@V?$owned_pointer@Vanimation_affector@cas@@@@@@QAE?AUiterator@1@AAV?$owned_pointer@Vanimation_affector@cas@@@@@Z": {"rva": "0x1afa0", "evidence": "called at 0x17003 in 0x16ff0"},
+"?Append@@YAXAAVstring@@IPBD@Z": {"rva": "0xee70", "evidence": "called in 0xef80"},
+"?Argument@call_log_entry@@QAEXPBDIPBX_N@Z": {"rva": "0x31900", "evidence": "called in 0x17c0"},
+"?Blend@transform@@QAEXMABU1@@Z": {"rva": "0x27650", "evidence": "called in 0x2e880 with a weight and a transform"},
+"?Build@bone_binding@@QAEHAAVskeleton@@00IPBVstring@@@Z": {"rva": "0x1df40", "evidence": "called in 0x2dbb0"},
+"?Build@mesh_binding@@QAEXAAVmesh@@PAVskeleton@@@Z": {"rva": "0x1ce90", "evidence": "called in 0x11560"},
+"?ChangeBasis@@YAXPBM00PAM11@Z": {"rva": "0x1ee30", "evidence": "called in 0x2e2c0 and 0x26fc0"},
+"?ChangeBasis@bone@@QAEXABUvector3@@ABUmatrix3@@@Z": {"rva": "0x26fc0", "evidence": "called in 0x368f0"},
+"?ChangeBasis@bspline_motion@cas@@UAEXPBM0@Z": {"rva": "0x1c410", "evidence": "slot 2 of vtable 0x5f574 (bspline_motion@cas, RTTI)"},
+"?Clear@section_0304_part@@QAEXXZ": {"rva": "0x21c50", "evidence": "called in 0x219c0 and 0x21b90"},
+"?Clear@section_0505@@QAEXXZ": {"rva": "0x22550", "evidence": "called in 0x22300 and 0x224d0"},
+"?Clear@section_0a01_part@@QAEXXZ": {"rva": "0x14a0", "evidence": "called in 0x22690 and 0x226a0; empty, folded"},
+"?Clear@section_0b01_part@@QAEXXZ": {"rva": "0x14a0", "evidence": "called in 0x21730 and 0x217d0; empty, folded"},
+"?Clear@section_0c00@@QAEXXZ": {"rva": "0xf930", "evidence": "called in 0xf5f0"},
+"?Clear@section_0c03@@QAEXXZ": {"rva": "0x10970", "evidence": "called in 0xf330 and 0xf510; folded"},
+"?Clear@section_0c08@@QAEXXZ": {"rva": "0xf250", "evidence": "called in 0xf140"},
+"?Clear@section_0c0a@@QAEXXZ": {"rva": "0xf2f0", "evidence": "called in 0xf2b0"},
+"?Clear@section_0d00@@QAEXXZ": {"rva": "0x14b0", "evidence": "called in 0x13d0"},
+"?Clear@section_0f02@@QAEXXZ": {"rva": "0x10970", "evidence": "called in 0xfff0; folded"},
+"?Clear@section_0f04@@QAEXXZ": {"rva": "0xfec0", "evidence": "called in 0xfda0"},
+"?Clear@section_1200@@QAEXXZ": {"rva": "0x10d80", "evidence": "called in 0x10a00"},
+"?Clear@section_1202@@QAEXXZ": {"rva": "0x10970", "evidence": "called in 0x10920"},
+"?Clear@section_1204@@QAEXXZ": {"rva": "0x10970", "evidence": "called in 0x109b0; folded"},
+"?Clear@transform@@QAEXI@Z": {"rva": "0x27cb0", "evidence": "called in 0x15600"},
+"?Compare@string@@QBEHABV1@@Z": {"rva": "0xefd0", "evidence": "called in 0x162c0"},
+"?Compare@string@@QBEHPBD@Z": {"rva": "0xefb0", "evidence": "called in 0x154a0"},
+"?CompareText@@YAHPBD0AA_N1_N@Z": {"rva": "0x2fb50", "evidence": "called in 0x2fc60"},
+"?CompareText@@YAHPBD0_N@Z": {"rva": "0x2fc90", "evidence": "called in 0xefb0"},
+"?Concatenate@@YAXAAPAUstring_block@@IPBDI1@Z": {"rva": "0xedb0", "evidence": "called in 0xee70"},
+"?ConstructAt@@YAXPAUbone@@ABU1@@Z": {"rva": "0x13f30", "evidence": "called in 0x13de0"},
+"?ConstructAt@@YAXPAUmesh_bone@@ABU1@@Z": {"rva": "0x14680", "evidence": "called in 0x11a30"},
+"?ConstructAt@@YAXPAUskeleton_mesh@@ABU1@@Z": {"rva": "0x14150", "evidence": "called in 0x14020"},
+"?ConstructAt@@YAXPAV?$array@G@@ABV1@@Z": {"rva": "0x14950", "evidence": "called in 0x11a30"},
+"?ConstructAt@@YAXPAV?$reference@Vtexture@@@@ABV1@@Z": {"rva": "0x144f0", "evidence": "called in 0x11a30"},
+"?Convert@@YAXAAUmatrix_transform@@ABUtransform@@@Z": {"rva": "0x27df0", "evidence": "called in 0x1f490 and 0x26f20 and 0x270f0"},
+"?Convert@arbitrary_texture_converter@cas@@UAEPAVtexture_converter@2@ABUimage_layout@@PBE0PAE@Z": {"rva": "0x1d130", "evidence": "slot 1 of vtable 0x5f610 (arbitrary_texture_converter@cas, RTTI)"},
+"?Convert@raw_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXABUimage_layout@@PAX@Z": {"rva": "0x2dea0", "evidence": "slot 3 of vtable 0x5ff0c (raw_texture_handler@cas, RTTI)"},
+"?Convert@s3_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXABUimage_layout@@PAX@Z": {"rva": "0x2b360", "evidence": "slot 3 of vtable 0x5fe18 (s3_texture_handler@cas, RTTI)"},
+"?Convert@texture_converter_proxy@cas@@UAEPAVtexture_converter@2@ABUimage_layout@@PBE0PAE@Z": {"rva": "0x29530", "evidence": "slot 1 of vtable 0x5fd54 (texture_converter_proxy@cas, RTTI)"},
+"?Convert@texture_handler_proxy@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXABUimage_layout@@PAX@Z": {"rva": "0x291b0", "evidence": "slot 3 of vtable 0x5fcdc (texture_handler_proxy@cas, RTTI)"},
+"?ConvertSystemTime@@YAXABU_SYSTEMTIME@@AAUdate_and_time@@@Z": {"rva": "0x2f1d0", "evidence": "called in 0x2f370"},
+"?CopyPoints@mesh@@QAEXIPBIPAUvector3@@@Z": {"rva": "0x2a9c0", "evidence": "called in 0x2aa80 behind 0x2a340 with the list 0x58"},
+"?DecodeS3tc1@@YAXPAXPBUs3_color_block@@II@Z": {"rva": "0x30170", "evidence": "called in 0x2b260 (s3_texture_handler::Convert), kind 8"},
+"?DecodeS3tc3@@YAXPAXPBUs3_explicit_block@@II@Z": {"rva": "0x304c0", "evidence": "called in 0x2b260, kind 9"},
+"?DecodeS3tc5@@YAXPAXPBUs3_interpolated_block@@II@Z": {"rva": "0x308f0", "evidence": "called in 0x2b260, kind 10"},
+"?Deform@mesh@@QAEXABVmesh_binding@@AAV?$array@Umesh_point@@@@_N122@Z": {"rva": "0x2aa80", "evidence": "calls 0x2a260, 0x2a340, 0x2a470, 0x2a500, 0x2a890, 0x2a9c0 and 0x2aa20"},
+"?DeformNormals@mesh@@QAEXIIPBUvector3@@PAU2@@Z": {"rva": "0x2a500", "evidence": "called in 0x2aa80 for a rigid mesh with bone 0; no position is added"},
+"?DeformNormals@mesh@@QAEXIPBUvector3@@PBQBTweight_word@@PAU2@@Z": {"rva": "0x2a890", "evidence": "called in 0x2aa80 with the pointers 0x60 into the weight list"},
+"?DeformPoints@mesh@@QAEXIIPBUvector3@@PAU2@@Z": {"rva": "0x2a470", "evidence": "called in 0x2aa80 for a rigid mesh with bone 0"},
+"?DeformPoints@mesh@@QAEXIPBUvector3@@PBTweight_word@@PAU2@@Z": {"rva": "0x2a340", "evidence": "called in 0x2aa80 with the weight list 0x50"},
+"?DigitValue@@YAED@Z": {"rva": "0x2ff40", "evidence": "called in 0x2fdb0"},
+"?Dot4@@YAMPBM0@Z": {"rva": "0x1efe0", "evidence": "called in 0x1ea80"},
+"?End@call_log_entry@@QAEII@Z": {"rva": "0x31950", "evidence": "called in 0x17c0"},
+"?EvaluatePosition@cas@@YAXIMPBM0PAM@Z": {"rva": "0x1b970", "evidence": "called in 0x1b7e0"},
+"?EvaluateRotation@cas@@YAXIMPBM0PAM@Z": {"rva": "0x1bc40", "evidence": "called in 0x1b7e0"},
+"?EvaluateScale@cas@@YAXIMPBM0PAM@Z": {"rva": "0x1bf60", "evidence": "called in 0x1b7e0"},
+"?Exchange@?$owned_pointer@Vread_stream@cas@@@@QAE?AV1@PAVread_stream@cas@@_N@Z": {"rva": "0x18570", "evidence": "called in 0x183c0"},
+"?Find@?$splay_tree@IPAVsession@@@@QAEHABI@Z": {"rva": "0x3bf20", "evidence": "called in 0x1db0"},
+"?Find@arbitrary_texture_converter@cas@@UAEPAVtexture_converter@2@ABUimage_layout@@0@Z": {"rva": "0x1d110", "evidence": "slot 0 of vtable 0x5f610 (arbitrary_texture_converter@cas, RTTI)"},
+"?Find@bspline_motion_handler@cas@@UAEPAVmotion_handler@2@I@Z": {"rva": "0x1b6e0", "evidence": "slot 0 of vtable 0x5f54c (bspline_motion_handler@cas, RTTI)"},
+"?Find@motion_handler_proxy@cas@@UAEPAVmotion_handler@2@I@Z": {"rva": "0x1f100", "evidence": "slot 0 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"},
+"?Find@pose@@QBE_NABVstring@@AAI@Z": {"rva": "0x2ecd0", "evidence": "called in 0x333d0"},
+"?Find@raw_motion_handler@cas@@UAEPAVmotion_handler@2@I@Z": {"rva": "0x2e0f0", "evidence": "slot 0 of vtable 0x5ff6c (raw_motion_handler@cas, RTTI)"},
+"?Find@raw_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@@Z": {"rva": "0x2ddf0", "evidence": "slot 0 of vtable 0x5ff0c (raw_texture_handler@cas, RTTI)"},
+"?Find@s3_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@@Z": {"rva": "0x2b240", "evidence": "slot 0 of vtable 0x5fe18 (s3_texture_handler@cas, RTTI)"},
+"?Find@texture_converter_proxy@cas@@UAEPAVtexture_converter@2@ABUimage_layout@@0@Z": {"rva": "0x294f0", "evidence": "slot 0 of vtable 0x5fd54 (texture_converter_proxy@cas, RTTI)"},
+"?Find@texture_handler_proxy@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@@Z": {"rva": "0x1f100", "evidence": "slot 0 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"},
+"?Find@texture_map@@QAEPAV?$reference@Vtexture@@@@I@Z": {"rva": "0x29790", "evidence": "called in 0x13790 with the number of a texture"},
+"?FindBone@@YAPAUbone@@AAVskeleton@@ABVstring@@@Z": {"rva": "0x16480", "evidence": "called three times in 0x1df40, with a skeleton and a name"},
+"?FindBone@skeleton@@QAE_NPBDAAI@Z": {"rva": "0x154a0", "evidence": "called in 0x1ce90 with the text of a name and the place of a number"},
+"?FindHeaviestBones@mesh@@QAEXABVmesh_binding@@AAV?$array@I@@@Z": {"rva": "0x2a050", "evidence": "called in 0x1ce90; for every point it keeps the bone with the largest weight"},
+"?FindObject@@YAPAVsection_0f00@@AAVgranny_file@@ABVsection_0f04@@PBD@Z": {"rva": "0x20e50", "evidence": "called in 0x20f70 and 0x2caf0"},
+"?FindStandardValue@@YAPBDAAVgranny_file@@ABVsection_0f04@@PBD@Z": {"rva": "0x20f70", "evidence": "called in 0x20fb0 and 0x28b90"},
+"?FindStandardValue@@YAPBDAAVgranny_file@@IPBD@Z": {"rva": "0x20fb0", "evidence": "called in 0x116f0"},
+"?FindValue@@YAPBDAAVgranny_file@@AAVsection_0f00@@PBD@Z": {"rva": "0x20ee0", "evidence": "called in 0x20f70 and 0x2caf0"},
+"?FormatText@@YAIIPADPBDZZ": {"rva": "0x26c80", "evidence": "called in 0x3ae10"},
+"?FrameNumber@@3IA": {"rva": "0x75ee4", "evidence": "referred to at 0x17a50 and 0x15a9b"},
+"?Get0@section_1202@@QBEIXZ": {"rva": "0x10980", "evidence": "called in 0x11560"},
+"?Get14@section_0c0a@@QBEABUvector3@@XZ": {"rva": "0xf2a0", "evidence": "called in 0x11a30"},
+"?Get4@pose@@QBE_NXZ": {"rva": "0x2ecc0", "evidence": "called in 0x2e880"},
+"?Get4@section_0303@@QBEIXZ": {"rva": "0x21920", "evidence": "called in 0x11a30 and 0x20ee0 and 0x28b90"},
+"?Get4@section_0c0a@@QBEMXZ": {"rva": "0xf270", "evidence": "called in 0x11a30"},
+"?Get8@section_0c0a@@QBEABUvector3@@XZ": {"rva": "0xf290", "evidence": "called in 0x11a30"},
+"?Get8@section_1202@@QBEIXZ": {"rva": "0x10990", "evidence": "called in 0x28b90"},
+"?Get@string_table@@QBEPBDI@Z": {"rva": "0x21fc0", "evidence": "called in 0x20b00"},
+"?GetAxes@file_origin@@QBEABUmatrix3@@XZ": {"rva": "0x21200", "evidence": "called in 0x11560 and 0x2caf0"},
+"?GetBone@bone_binding@@QBEPAUbone@@I@Z": {"rva": "0x1df30", "evidence": "called in 0x2b8e0"},
+"?GetBone@skeleton@@QAEPAUbone@@I@Z": {"rva": "0x15500", "evidence": "called at 0x154c5 in 0x154a0"},
+"?GetBoneCount@skeleton@@QBEIXZ": {"rva": "0x25b50", "evidence": "called at 0x154b5 in 0x154a0"},
+"?GetBoneOfPoint@mesh_binding@@QBEII@Z": {"rva": "0x1cf10", "evidence": "called in 0x37780"},
+"?GetChildCount@section@@QBEIXZ": {"rva": "0x20a50", "evidence": "called in 0xf330"},
+"?GetChildren@section@@QBE?AV1@XZ": {"rva": "0x20b80", "evidence": "called in 0x13d0"},
+"?GetColor@section_0d00@@QBE_NAAUvector4@@@Z": {"rva": "0x1300", "evidence": "called in 0x11a30"},
+"?GetCount@pose@@QBEIXZ": {"rva": "0x25b50", "evidence": "called in 0x2ecd0; folded"},
+"?GetCount@section_0c03@@QBEIXZ": {"rva": "0xf100", "evidence": "called in 0xf300; folded"},
+"?GetCount@section_0c08@@QBEIXZ": {"rva": "0xf100", "evidence": "called in 0xf110; folded"},
+"?GetCount@section_0f00@@QBEIXZ": {"rva": "0x20b10", "evidence": "called in 0x102f0; folded"},
+"?GetCount@section_0f04@@QBEIXZ": {"rva": "0x25b00", "evidence": "called in 0xfd70; folded"},
+"?GetCurrentTime@session@@QAEIPANAAVcall_log_entry@@@Z": {"rva": "0x35520", "evidence": "called in 0x83f0"},
+"?GetData@section@@QBEPAEI@Z": {"rva": "0x20ad0", "evidence": "called in 0xf140"},
+"?GetData@section@@QBEPAEXZ": {"rva": "0x20a30", "evidence": "called in 0x13d0"},
+"?GetData@section_file@@QBEPAEI@Z": {"rva": "0x205e0", "evidence": "called in 0x20a30"},
+"?GetDateAndTime@win32_system_clock@@UAEXAAUdate_and_time@@_N@Z": {"rva": "0x2f370", "evidence": "slot 1 of vtable 0x60084 (win32_system_clock, RTTI)"},
+"?GetDescendantCount@section@@QBEIXZ": {"rva": "0x20ac0", "evidence": "called in 0x20b30"},
+"?GetDescendants@section@@QBE?AV1@XZ": {"rva": "0x20b50", "evidence": "called in 0x12c10"},
+"?GetDifference@image_loader@@QAEIABUimage_layout@@0@Z": {"rva": "0x284e0", "evidence": "called in 0x391c0"},
+"?GetDistance@@YAIII@Z": {"rva": "0x28620", "evidence": "called in 0x284e0"},
+"?GetDuration@null_affector@cas@@UAENXZ": {"rva": "0x1dce0", "evidence": "slot 1 of vtable 0x5f6c8 (null_affector@cas, RTTI)"},
+"?GetDuration@pose_affector@cas@@UAENXZ": {"rva": "0x2e870", "evidence": "slot 1 of vtable 0x5ffdc (pose_affector@cas, RTTI)"},
+"?GetEaseIn@animation_affector@cas@@QAENXZ": {"rva": "0x1d770", "evidence": "called in 0x35060"},
+"?GetEaseOut@animation_affector@cas@@QAENXZ": {"rva": "0x1d780", "evidence": "called in 0x35060"},
+"?GetEndBone@skeleton@@QAEPAUbone@@XZ": {"rva": "0x15460", "evidence": "called in 0x1df40 with the skeletons; the block at 0x18 plus the count at 0x10 times 0x12c"},
+"?GetEndTime@animation_affector@cas@@QAENXZ": {"rva": "0x1d650", "evidence": "called in 0x1d570"},
+"?GetEndWeight@animation_affector@cas@@QAEMXZ": {"rva": "0x1d730", "evidence": "called in 0x35060"},
+"?GetEntry@section_file@@QBEPBUfile_entry@@I@Z": {"rva": "0x20590", "evidence": "called in 0x113e0"},
+"?GetEntryCount@section_file@@QBEIXZ": {"rva": "0x204a0", "evidence": "called in 0x113e0"},
+"?GetFirst@section_0c00@@QAEPAVsection_0c08@@I@Z": {"rva": "0xf590", "evidence": "called in 0x116f0"},
+"?GetFirstBone@skeleton@@QAEPAUbone@@XZ": {"rva": "0x15450", "evidence": "called at 0x16493 in 0x16480"},
+"?GetFirstCount@section_0c00@@QBEIXZ": {"rva": "0x25b00", "evidence": "called in 0xf590; folded"},
+"?GetGain@@YAIII@Z": {"rva": "0x285e0", "evidence": "called in 0x284e0"},
+"?GetLastTime@animation_affector@cas@@QAENXZ": {"rva": "0x1d6e0", "evidence": "called in 0x35200"},
+"?GetLayout@raw_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXAAUimage_layout@@@Z": {"rva": "0x2de20", "evidence": "slot 1 of vtable 0x5ff0c (raw_texture_handler@cas, RTTI)"},
+"?GetLayout@s3_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXAAUimage_layout@@@Z": {"rva": "0x2b270", "evidence": "slot 1 of vtable 0x5fe18 (s3_texture_handler@cas, RTTI)"},
+"?GetLayout@texture_handler_proxy@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXAAUimage_layout@@@Z": {"rva": "0x1f130", "evidence": "slot 1 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"},
+"?GetLayoutAs@s3_texture_handler@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXABUimage_layout@@AAU5@@Z": {"rva": "0x2b300", "evidence": "slot 2 of vtable 0x5fe18 (s3_texture_handler@cas, RTTI)"},
+"?GetLayoutAs@texture_handler@cas@@UAEPAV12@ABUtexture_data@@PBXABUimage_layout@@AAU4@@Z": {"rva": "0x293e0", "evidence": "slot 2 of vtable 0x5fcf4 (texture_handler@cas, RTTI)"},
+"?GetLayoutAs@texture_handler_proxy@cas@@UAEPAVtexture_handler@2@ABUtexture_data@@PBXABUimage_layout@@AAU5@@Z": {"rva": "0x29170", "evidence": "slot 2 of vtable 0x5fcdc (texture_handler_proxy@cas, RTTI)"},
+"?GetLoopCount@animation_affector@cas@@QAENXZ": {"rva": "0x1d610", "evidence": "called in 0x1d620"},
+"?GetLoss@@YAIII@Z": {"rva": "0x28600", "evidence": "called in 0x284e0"},
+"?GetName@pose@@QBEABVstring@@I@Z": {"rva": "0x2ed20", "evidence": "called in 0x3a070"},
+"?GetNames@pose@@QBEPBVstring@@XZ": {"rva": "0xf100", "evidence": "called in 0x2e990 for a pose; reads the block of the array at 0x08; folded"},
+"?GetNode@section@@QBEPBUsection_node@@XZ": {"rva": "0x20a20", "evidence": "called in 0x20a40"},
+"?GetNode@section_file@@QBEPBUsection_node@@I@Z": {"rva": "0x205b0", "evidence": "called in 0x205e0"},
+"?GetNodeCount@section_file@@QBEIXZ": {"rva": "0x205d0", "evidence": "called in 0x20600"},
+"?GetNumber@section_0c08@@QBEII@Z": {"rva": "0xf110", "evidence": "called in 0x116f0"},
+"?GetNumber@section_0f04@@QBEII@Z": {"rva": "0xfd70", "evidence": "called in 0x20e50"},
+"?GetNumbers@section_0d00@@QBE_NAAI00@Z": {"rva": "0x1380", "evidence": "called in 0x11a30"},
+"?GetObject@granny_file@@QAEPAVsection_0f00@@I@Z": {"rva": "0x228f0", "evidence": "called in 0x20e50"},
+"?GetOffset@bone_binding@@QBEABUtransform@@I@Z": {"rva": "0x1df20", "evidence": "called in 0x2b8e0"},
+"?GetOrigin@file_origin@@QBEABUvector3@@XZ": {"rva": "0x211f0", "evidence": "called in 0x11560 and 0x2caf0"},
+"?GetPart0b01@granny_file@@QAEPAVsection_0b01_part@@I@Z": {"rva": "0x22930", "evidence": "called in 0x20fb0"},
+"?GetPart@section_0304_part@@QAEPAVsection_0303@@I@Z": {"rva": "0x21990", "evidence": "called in 0x28b90 and 0x2caf0"},
+"?GetPart@section_0505@@QAEPAVsection_0506@@I@Z": {"rva": "0x222d0", "evidence": "called in 0x116f0"},
+"?GetPart@section_0c03@@QAEPAVsection_0c0a@@I@Z": {"rva": "0xf300", "evidence": "called in 0x11a30"},
+"?GetPart@section_0f00@@QAEPAVsection_0f01@@I@Z": {"rva": "0x102f0", "evidence": "called in 0x20ee0"},
+"?GetPosition@callback_read_stream@cas@@UAE_JXZ": {"rva": "0x18050", "evidence": "slot 0 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"},
+"?GetPosition@section_0506@@QBEPBMXZ": {"rva": "0x22270", "evidence": "called in 0x116f0"},
+"?GetPriority@animation_affector@cas@@QAEMXZ": {"rva": "0x1d5d0", "evidence": "called in 0x172f0"},
+"?GetRotation@section_0506@@QBEPBMXZ": {"rva": "0x22280", "evidence": "called in 0x116f0"},
+"?GetScale@section_0506@@QBEPBMXZ": {"rva": "0x22290", "evidence": "called in 0x116f0"},
+"?GetSecond@section_0c00@@QAEPAVsection_0c03@@I@Z": {"rva": "0xf5c0", "evidence": "called in 0x11560"},
+"?GetSecondCount@section_0c00@@QBEIXZ": {"rva": "0x109a0", "evidence": "called in 0xf5c0; folded"},
+"?GetSeconds@win32_system_clock@@UAENXZ": {"rva": "0x2f320", "evidence": "slot 0 of vtable 0x60084 (win32_system_clock, RTTI)"},
+"?GetSecondsPerTick@win32_system_clock@@UAENXZ": {"rva": "0x2f3b0", "evidence": "slot 2 of vtable 0x60084 (win32_system_clock, RTTI)"},
+"?GetSize@section@@QBEII@Z": {"rva": "0x20ae0", "evidence": "called in 0xf140"},
+"?GetSize@section_file@@QBEII@Z": {"rva": "0x20600", "evidence": "called in 0x20650"},
+"?GetSize@section_file@@QBEIII@Z": {"rva": "0x20650", "evidence": "called in 0x20ae0"},
+"?GetSpeed@animation_affector@cas@@QAENXZ": {"rva": "0x1d600", "evidence": "called in 0x1d620"},
+"?GetStartTime@animation_affector@cas@@QAENXZ": {"rva": "0x1d5f0", "evidence": "called in 0x1d650"},
+"?GetStartWeight@animation_affector@cas@@QAEMXZ": {"rva": "0x1d710", "evidence": "called in 0x35060"},
+"?GetString@section@@QBEPBDI@Z": {"rva": "0x20b00", "evidence": "called in 0x12c10"},
+"?GetStrings@section@@QBEPAVstring_table@@XZ": {"rva": "0x20b10", "evidence": "called in 0x102f0"},
+"?GetText@granny_file@@QAEPBDI@Z": {"rva": "0x228c0", "evidence": "called in 0x20e50 and 0x20ee0"},
+"?GetText@string@@QBEPBDXZ": {"rva": "0xeea0", "evidence": "called in 0xefb0"},
+"?GetTotalDuration@animation_affector@cas@@QAENXZ": {"rva": "0x1d620", "evidence": "called in 0x1d650"},
+"?GetTransform@pose@@QAEAAUtransform@@I@Z": {"rva": "0x2ed30", "evidence": "called in 0x2e880"},
+"?GetTransformFrom@bone@@QBE?AUtransform@@PBU1@@Z": {"rva": "0x26f60", "evidence": "called in 0x15600 and 0x15930"},
+"?GetTree@section_file@@QBEPBUsection_tree@@XZ": {"rva": "0x205a0", "evidence": "called in 0x205d0"},
+"?GetType@section@@QBEIXZ": {"rva": "0x20a40", "evidence": "called in 0x13d0"},
+"?GetUncontrolled@animation_affector@cas@@QAE_NXZ": {"rva": "0x1d5b0", "evidence": "called in 0x17910"},
+"?GetWeight@animation_affector@cas@@QAEMXZ": {"rva": "0x1d720", "evidence": "called in 0x35060"},
+"?HandleNotify@animation_affector@cas@@QAEXPAXH@Z": {"rva": "0x1d8d0", "evidence": "called in 0x17a70"},
+"?Insert@?$list@PAVmotion_handler@cas@@@@QAE?AV?$list_iterator@PAVmotion_handler@cas@@@@ABQAVmotion_handler@cas@@@Z": {"rva": "0x29650", "evidence": "called in 0x1f170"},
+"?Insert@?$list@PAVtexture_converter@cas@@@@QAE?AV?$list_iterator@PAVtexture_converter@cas@@@@ABQAVtexture_converter@cas@@@Z": {"rva": "0x29650", "evidence": "called in 0x1f170"},
+"?Insert@?$list@PAVtexture_handler@cas@@@@QAE?AV?$list_iterator@PAVtexture_handler@cas@@@@ABQAVtexture_handler@cas@@@Z": {"rva": "0x29650", "evidence": "called in 0x1f170"},
+"?Interpolate@animation_affector@cas@@IAENNNNNN@Z": {"rva": "0x1da30", "evidence": "called in 0x1da60"},
+"?IntersectTriangle@@YA_NABUvector3@@0000AAM11@Z": {"rva": "0x311a0", "evidence": "called in 0x37780"},
+"?Inverse@@YA?AUmatrix3@@ABU1@@Z": {"rva": "0x13c70", "evidence": "called in 0x133e0"},
+"?IsActive@animation_affector@cas@@QAE_NN@Z": {"rva": "0x1d570", "evidence": "called in 0x17910"},
+"?IsDigit@@YA_ND@Z": {"rva": "0x2ff20", "evidence": "called in 0x26970"},
+"?IsGood@section_file@@QBE_NXZ": {"rva": "0x20480", "evidence": "called in 0x113e0"},
+"?IsLoaded@section_file@@QBE_NXZ": {"rva": "0x20490", "evidence": "called in 0x113e0"},
+"?IsPointer@@YA_NPBX@Z": {"rva": "0x1da0", "evidence": "called in 0x17c0"},
+"?IsRigid@mesh@@QBE_NXZ": {"rva": "0x29f70", "evidence": "called in 0x2aa80; no weight lists and fewer than two bones"},
+"?IsSameLayout@@YA_NABUimage_layout@@0@Z": {"rva": "0x28150", "evidence": "called in 0x28640"},
+"?IsValid@section@@QBE_NXZ": {"rva": "0x20b20", "evidence": "called in 0x13d0"},
+"?Load@image_loader@@QAE_NABUtexture_image@@AAUimage_layout@@AAV?$owned_pointer@E@@@Z": {"rva": "0x28640", "evidence": "called in 0x391c0"},
+"?MakeMask@@YAIHH@Z": {"rva": "0x1d2c0", "evidence": "called in 0x1d130"},
+"?MakeTables@@YAXXZ": {"rva": "0x30e70", "evidence": "called at 0x30178 in 0x30170"},
+"?MemoryCopy@@YAXPAXPBXI@Z": {"rva": "0x2fed0", "evidence": "called in 0xece0"},
+"?Multiply@@YA?AUmatrix3@@ABU1@0@Z": {"rva": "0x16c70", "evidence": "called in 0x15600"},
+"?Multiply@@YA?AUquaternion@@ABU1@0@Z": {"rva": "0x1e570", "evidence": "called in 0x1df40"},
+"?Multiply@@YA?AUvector3@@ABUmatrix3@@ABU1@@Z": {"rva": "0x16d50", "evidence": "called in 0x15600"},
+"?Multiply@matrix_transform@@QAEXABU1@@Z": {"rva": "0x274f0", "evidence": "called in 0x26f20"},
+"?Multiply@transform@@QAEXABU1@@Z": {"rva": "0x278d0", "evidence": "called in 0x2e880 with two transforms"},
+"?MultiplyMatrices@@YAXPBM0PAM@Z": {"rva": "0x27b90", "evidence": "called in 0x278d0"},
+"?MultiplyTransposed@@YAXPBM0PAM@Z": {"rva": "0x27c00", "evidence": "called in 0x278d0"},
+"?MultiplyVector@@YAXPBMPAM@Z": {"rva": "0x27c70", "evidence": "called in 0x278d0"},
+"?NewBlock@@YAPAUstring_block@@PBDI@Z": {"rva": "0xece0", "evidence": "called in 0xeed0"},
+"?NextFrame@@YAXXZ": {"rva": "0x17a50", "evidence": "called once"},
+"?Normalize@@YAXPAUvector3@@I@Z": {"rva": "0x2aa20", "evidence": "called in 0x2aa80"},
+"?Notify@null_affector@cas@@UAEXPAXH@Z": {"rva": "0x1dd00", "evidence": "slot 3 of vtable 0x5f6c8 (null_affector@cas, RTTI)"},
+"?Notify@pose_affector@cas@@UAEXPAXH@Z": {"rva": "0x2e970", "evidence": "slot 3 of vtable 0x5ffdc (pose_affector@cas, RTTI)"},
+"?Open@bspline_motion_handler@cas@@UAEPAVmotion@2@IIPBX@Z": {"rva": "0x1b700", "evidence": "slot 1 of vtable 0x5f54c (bspline_motion_handler@cas, RTTI)"},
+"?Open@callback_file_system@cas@@UAE?AV?$owned_pointer@Vread_stream@cas@@@@PBD@Z": {"rva": "0x183c0", "evidence": "slot 0 of vtable 0x5f464 (callback_file_system@cas, RTTI)"},
+"?Open@motion_handler_proxy@cas@@UAEPAVmotion@2@IIPBX@Z": {"rva": "0x1f130", "evidence": "slot 1 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"},
+"?Open@raw_motion_handler@cas@@UAEPAVmotion@2@IIPBX@Z": {"rva": "0x2e110", "evidence": "slot 1 of vtable 0x5ff6c (raw_motion_handler@cas, RTTI)"},
+"?OpenInvisibleSequence@session@@QAEIPAUgranny_sequence@@AAVcall_log_entry@@@Z": {"rva": "0x328f0", "evidence": "called in 0x2990"},
+"?Read1000@file_origin@@AAEXABVsection@@@Z": {"rva": "0x214a0", "evidence": "called in 0x21210"},
+"?Read1001@file_origin@@AAEXABVsection@@@Z": {"rva": "0x21510", "evidence": "called in 0x21210"},
+"?Read@callback_read_stream@cas@@UAE_N_JPAX@Z": {"rva": "0x18120", "evidence": "slot 3 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"},
+"?Read@file_origin@@QAEXABVsection@@@Z": {"rva": "0x21210", "evidence": "called in 0x22d20"},
+"?Read@section_0303@@QAEXABVsection@@@Z": {"rva": "0x21930", "evidence": "called in 0x219c0"},
+"?Read@section_0304_part@@QAEXABVsection@@@Z": {"rva": "0x219c0", "evidence": "called in 0x239e0"},
+"?Read@section_0505@@QAEXABVsection@@@Z": {"rva": "0x22300", "evidence": "called in 0x23b30"},
+"?Read@section_0506@@QAEXABVsection@@@Z": {"rva": "0x222a0", "evidence": "called in 0x22300"},
+"?Read@section_0a01_part@@QAEXABVsection@@@Z": {"rva": "0x22690", "evidence": "called in 0x23750"},
+"?Read@section_0b01_part@@QAEXABVsection@@@Z": {"rva": "0x21730", "evidence": "called in 0x23890"},
+"?Read@section_0c00@@QAEXABVsection@@@Z": {"rva": "0xf5f0", "evidence": "called in 0x23dd0"},
+"?Read@section_0c03@@QAEXABVsection@@@Z": {"rva": "0xf330", "evidence": "called in 0xf5f0"},
+"?Read@section_0c08@@QAEXABVsection@@@Z": {"rva": "0xf140", "evidence": "called in 0xf5f0"},
+"?Read@section_0c0a@@QAEXABVsection@@@Z": {"rva": "0xf2b0", "evidence": "called in 0xf330"},
+"?Read@section_0d00@@QAEXABVsection@@@Z": {"rva": "0x13d0", "evidence": "called in 0x23f20"},
+"?Read@section_0f00@@QAEXABVsection@@@Z": {"rva": "0x10320", "evidence": "called in 0x23600"},
+"?Read@section_0f01@@QAEXABVsection@@@Z": {"rva": "0x10040", "evidence": "called in 0x10320"},
+"?Read@section_0f02@@QAEXABVsection@@@Z": {"rva": "0xfff0", "evidence": "called in 0x10040"},
+"?Read@section_0f04@@QAEXABVsection@@@Z": {"rva": "0xfda0", "evidence": "called in 0x21730"},
+"?Read@section_1202@@QAEXABVsection@@@Z": {"rva": "0x10920", "evidence": "called in 0x10a00"},
+"?Read@section_1204@@QAEXABVsection@@@Z": {"rva": "0x109b0", "evidence": "called in 0x10a00"},
+"?Read@string_table@@QAEXABUstring_table_data@@@Z": {"rva": "0x21fe0", "evidence": "called in 0x12c10"},
+"?Read@texture_store@@QAE_NABVsection@@AAVtexture_map@@@Z": {"rva": "0x28850", "evidence": "called in 0x12c10 for the sections 0xca5e0300 and 0xca5e0302"},
+"?ReadBone@@YAIAAVskeleton@@ABVsection@@ABUbone_data@@@Z": {"rva": "0x13050", "evidence": "called in 0x12c10 for the section 0xca5e0500"},
+"?ReadBoneBox@@YAXAAVskeleton@@IABUbone_box_data@@@Z": {"rva": "0x131c0", "evidence": "called in 0x12c10"},
+"?ReadComponent@@YAXAAVskeleton@@IAAUmesh_store@@ABUcomponent_data@@@Z": {"rva": "0x135f0", "evidence": "called in 0x12c10"},
+"?ReadMesh@@YAIAAVskeleton@@AAUmesh_store@@ABVsection@@ABUmesh_data@@@Z": {"rva": "0x13200", "evidence": "called in 0x12c10"},
+"?ReadSkeleton@@YA_NAAVskeleton@@AAUmesh_store@@AAUtexture_store@@AAVstring_table@@ABVsection@@@Z": {"rva": "0x12c10", "evidence": "called in 0x113e0"},
+"?ReadTriangles@@YAXAAVskeleton@@IAAUmesh_store@@AAVtexture_map@@ABUtriangle_data@@@Z": {"rva": "0x13790", "evidence": "called in 0x12c10 for the section 0xca5e0900"},
+"?ReadWeights@@YAXAAVskeleton@@IAAUmesh_store@@ABUweight_data@@@Z": {"rva": "0x133e0", "evidence": "called in 0x12c10"},
+"?Register@motion_handler_proxy@cas@@QAE_NPAVmotion_handler@2@@Z": {"rva": "0x1f170", "evidence": "called in 0x38500"},
+"?Register@texture_converter_proxy@cas@@QAE_NPAVtexture_converter@2@@Z": {"rva": "0x1f170", "evidence": "called in 0x38500"},
+"?Register@texture_handler_proxy@cas@@QAE_NPAVtexture_handler@2@@Z": {"rva": "0x1f170", "evidence": "called in 0x38500"},
+"?Release@@YAXPAUstring_block@@@Z": {"rva": "0xed80", "evidence": "called in 0xedb0"},
+"?Release@pose@@QAEXXZ": {"rva": "0x2ee00", "evidence": "called in 0x2ea50"},
+"?Reserve@?$growing_array@Ubone@@@@QAEXI@Z": {"rva": "0x13de0", "evidence": "called in 0x116f0"},
+"?Reserve@?$growing_array@Umesh_bone@@@@QAEXI@Z": {"rva": "0x14540", "evidence": "called in 0x11a30"},
+"?Reserve@?$growing_array@V?$array@G@@@@QAEXI@Z": {"rva": "0x14800", "evidence": "called in 0x11a30"},
+"?Reserve@?$growing_array@V?$reference@Vtexture@@@@@@QAEXI@Z": {"rva": "0x143b0", "evidence": "called in 0x11a30"},
+"?Resize@?$array@D@@QAEXI_N@Z": {"rva": "0x11170", "evidence": "called in 0x20670"},
+"?Resize@?$array@G@@QAEXI_N@Z": {"rva": "0x147a0", "evidence": "called in 0x2ade0 for the array 0x38"},
+"?Resize@?$array@PBD@@QAEXI_N@Z": {"rva": "0x14340", "evidence": "called in 0x11a30"},
+"?Resize@?$array@Tweight_word@@@@QAEXI_N@Z": {"rva": "0x14340", "evidence": "called in 0x2ade0 for the array 0x50; the same code as for pointers"},
+"?Resize@?$array@Ufile_entry@@@@QAEXI_N@Z": {"rva": "0x208c0", "evidence": "called in 0x20670"},
+"?Resize@?$array@Umesh_point@@@@QAEXI_N@Z": {"rva": "0x13ae0", "evidence": "called in 0x2ade0 for the arrays 0x18 to 0x30"},
+"?Resize@?$array@Utransform@@@@QAEXI_N@Z": {"rva": "0x1e470", "evidence": "called in 0x1df40"},
+"?Resize@?$array@Vsection_0c03@@@@QAEXI_N@Z": {"rva": "0xfb80", "evidence": "called in 0xf5f0"},
+"?Resize@?$array@Vsection_0c08@@@@QAEXI_N@Z": {"rva": "0xfa80", "evidence": "called in 0xf930"},
+"?Resize@?$array@Vsection_1202@@@@QAEXI_N@Z": {"rva": "0x10e70", "evidence": "called in 0x10d80 for the array at 0x00"},
+"?Resize@?$array@Vsection_1204@@@@QAEXI_N@Z": {"rva": "0x10f70", "evidence": "called in 0x10d80 for the array at 0x08"},
+"?ResultTexts@@3QBQBDB": {"rva": "0x5f1c8", "evidence": "referred to at 0x16e1"},
+"?RoundUp4@@YAII@Z": {"rva": "0x28840", "evidence": "called in 0x28640"},
+"?Seek@callback_read_stream@cas@@UAE_N_J@Z": {"rva": "0x18090", "evidence": "slot 2 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"},
+"?Set4@pose@@QAEX_N@Z": {"rva": "0x2ed40", "evidence": "called in 0x33280"},
+"?SetActive@animation_affector@cas@@QAEX_N@Z": {"rva": "0x1d5a0", "evidence": "called in 0x1ffc0"},
+"?SetCapacity@?$growing_array@Ubone@@@@QAEXI@Z": {"rva": "0x14f40", "evidence": "called in 0x12c10"},
+"?SetCapacity@?$growing_array@Uskeleton_mesh@@@@QAEXI@Z": {"rva": "0x14ff0", "evidence": "called in 0x12c10"},
+"?SetCapacity@?$growing_array@V?$reference@Vtexture@@@@@@QAEXI@Z": {"rva": "0x150b0", "evidence": "called in 0x13790"},
+"?SetEaseIn@animation_affector@cas@@QAEXN@Z": {"rva": "0x1d790", "evidence": "called in 0x35200"},
+"?SetEaseOut@animation_affector@cas@@QAEXN@Z": {"rva": "0x1d7b0", "evidence": "called in 0x35200"},
+"?SetEndTime@animation_affector@cas@@QAEXN@Z": {"rva": "0x1d6b0", "evidence": "called in 0x35200"},
+"?SetEndWeight@animation_affector@cas@@QAEXM@Z": {"rva": "0x1d760", "evidence": "called in 0x35200"},
+"?SetLayout@@YAXAAUimage_layout@@PBHPBI@Z": {"rva": "0x281d0", "evidence": "called in 0x28210 and 0x28270"},
+"?SetLoopCount@animation_affector@cas@@QAEXN@Z": {"rva": "0x1d690", "evidence": "called in 0x35200"},
+"?SetName@pose@@QAEXIABVstring@@@Z": {"rva": "0x2ed50", "evidence": "called in 0x33300"},
+"?SetOrigin@callback_read_stream@cas@@UAEX_J@Z": {"rva": "0x18070", "evidence": "called in 0x33c00"},
+"?SetPosition@pose@@QAEXIABUvector3@@@Z": {"rva": "0x2ed70", "evidence": "called in 0x33660"},
+"?SetPriority@animation_affector@cas@@QAEXM@Z": {"rva": "0x1d5e0", "evidence": "called in 0x172f0"},
+"?SetRotation@pose@@QAEXIABUquaternion@@@Z": {"rva": "0x2eda0", "evidence": "called in 0x33730"},
+"?SetScale@pose@@QAEXIABUmatrix3@@@Z": {"rva": "0x2edd0", "evidence": "called in 0x33ad0"},
+"?SetSpeed@animation_affector@cas@@QAEXN@Z": {"rva": "0x1d670", "evidence": "called in 0x35200"},
+"?SetStartWeight@animation_affector@cas@@QAEXM@Z": {"rva": "0x1d740", "evidence": "called in 0x35200"},
+"?SetUncontrolled@animation_affector@cas@@QAEX_N@Z": {"rva": "0x1d5c0", "evidence": "called in 0x1dc60"},
+"?SetWeight@animation_affector@cas@@QAEXM@Z": {"rva": "0x1d750", "evidence": "called in 0x35200"},
+"?ShiftLeft@@YAIIH@Z": {"rva": "0x1d2e0", "evidence": "called in 0x1d130"},
+"?Start@bone@@QAEXAAVskeleton@@@Z": {"rva": "0x26ec0", "evidence": "called in 0x116f0, 0x13050 and 0x368f0"},
+"?Stop@call_log@@QAEXXZ": {"rva": "0x314f0", "evidence": "called in 0x31640"},
+"?TextIsEqual@@YA_NPBD0_N@Z": {"rva": "0x2fce0", "evidence": "called in 0x17c0"},
+"?TextLength@@YAIPBD@Z": {"rva": "0x2ff00", "evidence": "called in 0x17c0"},
+"?TextStartsEqual@@YA_NPBD0AA_N1_N@Z": {"rva": "0x2fc60", "evidence": "called in 0x2fce0"},
+"?TextStartsWith@@YA_NPBD0_N@Z": {"rva": "0x2fd30", "evidence": "called in 0x3ae10"},
+"?TextToInteger@@YAHPBD@Z": {"rva": "0x2fd80", "evidence": "called in 0x26970"},
+"?TextToReal@@YANPBD_N@Z": {"rva": "0x2fdb0", "evidence": "called in 0x2fd80"},
+"?ToLocalTime@animation_affector@cas@@IAEXNAAN@Z": {"rva": "0x1d980", "evidence": "called in 0x1d9a0"},
+"?ToLoopedInterval@animation_affector@cas@@IAEXNAAN0@Z": {"rva": "0x1d9f0", "evidence": "called in 0x1d7d0"},
+"?ToLoopedTime@animation_affector@cas@@IAEXNAAN@Z": {"rva": "0x1d9a0", "evidence": "called in 0x1d7d0"},
+"?ToLower@@YADD@Z": {"rva": "0x2ff60", "evidence": "called in 0x2fb50"},
+"?ToMatrix@@YA?AUmatrix3@@ABUquaternion@@@Z": {"rva": "0x16b40", "evidence": "called in 0x15600"},
+"?ToQuaternion@@YA?AUquaternion@@ABUmatrix3@@@Z": {"rva": "0x1ee70", "evidence": "called at 0x1ec72 in 0x1ea80"},
+"?TransformParts@@YAXPBUvector3@@00PAU1@PAUquaternion@@1@Z": {"rva": "0x1ee30", "evidence": "called in 0x2a580 or its callers: three callers"},
+"?TransformPosition@@YAXPBUvector3@@0PAU1@@Z": {"rva": "0x1e980", "evidence": "called at 0x1ee41 in 0x1ee30"},
+"?TransformRotation@@YAXPBUvector3@@0PAUquaternion@@@Z": {"rva": "0x1ea80", "evidence": "called at 0x1ee51 in 0x1ee30"},
+"?TransformScale@@YAXPBUvector3@@00@Z": {"rva": "0x1ecd0", "evidence": "called at 0x1ee5d in 0x1ee30"},
+"?Transpose@@YA?AUmatrix3@@ABU1@@Z": {"rva": "0x16c20", "evidence": "called in 0x15600"},
+"?UpdateMatrix@bone@@QAEXXZ": {"rva": "0x26f20", "evidence": "called in 0x15a90 and 0x26ec0"},
+"?WeightAt@animation_affector@cas@@IAEMN@Z": {"rva": "0x1da60", "evidence": "called in 0x1d7d0"},
+"?WriteArguments@@YAIIPADPBDABQAD@Z": {"rva": "0x26970", "evidence": "called in 0x26c80"},
+"?WriteCharacter@@YAIIPADD@Z": {"rva": "0x266e0", "evidence": "called in 0x26970"},
+"?WriteInteger@@YAIIPADHIPBD@Z": {"rva": "0x26700", "evidence": "called in 0x26970"},
+"?WriteMemory@call_log@@QAEIIPBX@Z": {"rva": "0x31860", "evidence": "called in 0x31900"},
+"?WriteReal@@YAIIPADNNIPBD@Z": {"rva": "0x267f0", "evidence": "called in 0x26970"},
+"?WriteTime@call_log@@QAEX_N@Z": {"rva": "0x317f0", "evidence": "called in 0x314f0"},
+"?WriteUnsigned@@YAIIPADIIPBD@Z": {"rva": "0x26750", "evidence": "called in 0x26970"},
+"?field_75ee8@@3_NA": {"rva": "0x75ee8", "evidence": "referred to at 0x17a56"},
+"?vf_4@callback_read_stream@cas@@UAE_N_JPAX@Z": {"rva": "0x181b0", "evidence": "slot 4 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"},
+"_DllMain@12": {"rva": "0x3ae10", "evidence": "no reference found"},
+"__purecall": {"rva": "0x50622", "evidence": "slot 0 of vtable 0x5f424 (read_stream@cas, RTTI)"},
+"_allocate_for": {"rva": "0x3d3c0", "evidence": "called in 0x3c7f0"},
+"_allocate_pushed@4": {"rva": "0x3c750", "evidence": "called in 0x3d3c0"},
+"_close_file@4": {"rva": "0x3e7f0", "evidence": "called in 0x3e420"},
+"_convert_16_to_8": {"rva": "0x3d6e0", "evidence": "called in 0x3d4b0"},
+"_end_blit": {"rva": "0x3e500", "evidence": "called in 0x3e570"},
+"_end_decode": {"rva": "0x3e3f0", "evidence": "called in 0x3e570"},
+"_open_sound@4": {"rva": "0x3e7d0", "evidence": "referred to at 0x3e798"},
+"_push_allocation@8": {"rva": "0x3c6f0", "evidence": "called in 0x3c7f0"},
+"_rad_allocate@4": {"rva": "0x3c370", "evidence": "called in 0x3c750"},
+"_rad_release@4": {"rva": "0x3c3f0", "evidence": "called in 0x3c7f0"},
+"_set_error@4": {"rva": "0x3c7b0", "evidence": "called in 0x3c7f0"},
+"src/granny/mesh.cpp|?AddWeighted@@YAXABUvector3@@ABUmatrix3@@PBTweight_word@@PBU1@PAU1@I@Z": {"rva": "0x2a260", "evidence": "called twice in 0x2aa80, once for the points, once for the normals with a zero position"}
+}
 }

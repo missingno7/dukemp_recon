@@ -16,7 +16,8 @@ struct transform {                                               // 0x40 bytes
 	quaternion const &GetRotation() const { return Rotation; }
 	matrix3 const &GetScale() const { return Scale; }
 	void Blend(real32 Weight, transform const &Other);           // 0x27650
-	void Multiply(transform const &Other);                       // 0x278d0
+	void Multiply(transform const &Other);                       // 0x278d0, first this one, then Other
+	void Clear(uint32 Keep);                                     // 0x27cb0, bits 0-2: position, 3-5: rotation, 6-8: scale, one bit per axis
 };
 
 inline quaternion Conjugate(quaternion const &A)

@@ -1,204 +1,57 @@
-{
- "units": [
-  {
-   "src": "src/granny/bink/bink_decode.c",
-   "module": "granny",
-   "profile": "bink"
-  },
-  {
-   "src": "src/granny/bink/rad_memory.c",
-   "module": "granny",
-   "profile": "bink"
-  },
-  {
-   "src": "src/granny/animation_affector.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/bone_binding.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/call_log.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/callback_file_system.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/callback_read_stream.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/dll_main.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/file_system.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/granny.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/granny_string.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/intersection.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/matrix_multiply.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/mesh.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/mesh_binding.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/motion_handler_proxy.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/normals.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/null_affector.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/pose.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/pose_affector.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/quaternion.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/raw_texture_handler.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/s3_texture_handler.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/section.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/section_0c00.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/section_0d00.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/section_0f00.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/section_0f04.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/section_1200.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/section_file.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/string_table.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/text.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/texture_converter.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/texture_converter_proxy.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/texture_handler.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/texture_handler_proxy.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/win32_date_and_time.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/win32_system_clock.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/s3_decoder.cpp",
-   "module": "granny",
-   "profile": "granny"
-  },
-  {
-   "src": "src/granny/controller.cpp",
-   "module": "granny",
-   "profile": "granny"
-  }
- ]
-}
+{"units": [
+{"src": "src/granny/bink/bink_decode.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/rad_memory.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/animation_affector.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/bone_binding.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/call_log.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/callback_file_system.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/callback_read_stream.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/dll_main.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/file_system.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/granny.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/granny_string.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/intersection.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/matrix_multiply.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/mesh.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/mesh_binding.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/motion_handler_proxy.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/normals.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/null_affector.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/pose.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/pose_affector.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/quaternion.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/raw_texture_handler.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/s3_texture_handler.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/section.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/section_0c00.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/section_0d00.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/section_0f00.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/section_0f04.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/section_1200.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/section_file.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/string_table.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/text.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/texture_converter.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/texture_converter_proxy.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/texture_handler.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/texture_handler_proxy.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/win32_date_and_time.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/win32_system_clock.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/s3_decoder.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/controller.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/skeleton_reader.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/raw_motion.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/bspline_motion.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/bone.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/transform.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/image_layout.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/image_loader.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/format_text.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/section_0b01.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/section_0a01.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/section_0304.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/section_0505.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/file_origin.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/object_values.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/skeleton_mesh.cpp", "module": "granny", "profile": "granny"}
+]}

@@ -2,7 +2,8 @@
 #ifndef GRANNY_MESH_BINDING_H
 #define GRANNY_MESH_BINDING_H
 #include "granny/mesh.h"
-#include "granny/skeleton.h"
+
+class skeleton;
 
 class mesh_binding {                                             // 0x1c bytes
 public:

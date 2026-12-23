@@ -46,7 +46,6 @@ public:
 	uint32 GetBoneCount() const { return Bones.GetCount(); }
 	mesh_bone *GetBones() { return Bones.Begin(); }
 
-private:
 	string field_0;                                              // 0x00
 	string field_4;                                              // 0x04
 	string field_8;                                              // 0x08

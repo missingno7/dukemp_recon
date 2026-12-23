@@ -13,15 +13,15 @@ class motion;
 
 class motion_handler {                                           // vtable 0x5f55c
 public:
-	virtual motion *Create(void *Source) = 0;
-	virtual motion *Open(void *Source, void *Block, void *Context) = 0;
+	virtual motion_handler *Find(uint32 Kind) = 0;                         // returns itself if it knows the kind, or 0; 0: frames, 1: curves
+	virtual motion *Open(uint32 Kind, uint32 Size, void const *Data) = 0;
 	virtual ~motion_handler() {}
 };
 
 class motion_handler_proxy : public motion_handler {             // 0x14 bytes, vtable 0x5f790
 public:
-	motion *Create(void *Source);
-	motion *Open(void *Source, void *Block, void *Context);
+	motion_handler *Find(uint32 Kind);
+	motion *Open(uint32 Kind, uint32 Size, void const *Data);
 	bool Register(motion_handler *Handler);
 	motion_handler_proxy();
 	~motion_handler_proxy();

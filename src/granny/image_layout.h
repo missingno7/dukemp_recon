@@ -19,9 +19,11 @@ struct image_layout {                                            // 0x38 bytes
 	uint32 Kind;                                                 // 0x10, 0: plain pixels, 2, 3, 4: S3TC
 	uint32 PixelSize;                                            // 0x14, bytes
 	int32 Shift[4];                                              // 0x18, lowest bit of each channel
-	int32 Bits[4];                                               // 0x28, number of bits of each channel
+	uint32 Bits[4];                                              // 0x28, number of bits of each channel
 };
 
+bool IsSameLayout(image_layout const &A, image_layout const &B);  // 0x28150
+void SetLayout(image_layout &Layout, int32 const *Bits, uint32 const *Order);                       // 0x281d0, Order[0] is the channel in the lowest bits
 void SetLayout0123(image_layout &Layout, int32 Bits0, int32 Bits1, int32 Bits2, int32 Bits3);       // 0x28210
 void SetLayout2103(image_layout &Layout, int32 Bits0, int32 Bits1, int32 Bits2, int32 Bits3);       // 0x28270
 

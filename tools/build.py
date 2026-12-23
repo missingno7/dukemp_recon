@@ -27,7 +27,7 @@ CONF = ROOT / 'config/link.json'
 XIPH = {'ogg': 'sys/ogg.dll', 'vorbis': 'sys/vorbis.dll', 'vorbisfile': 'sys/vorbisfile.dll'}      # the installation has a second copy of each beside the program
 JOBS = 5                                                                                            # compilers at once
 SYSTEM = {'kernel32.dll', 'user32.dll', 'gdi32.dll', 'winmm.dll', 'wsock32.dll', 'msvcrt.dll', 'dsound.dll', 'dinput8.dll', 'd3d8.dll', 'advapi32.dll'}
-DX = 'C:/tools/dx8sdk/lib'                                                                          # DirectX 8.0; the original was linked with those of 8.1
+DX = 'C:/tools/dx81sdk/lib'                                                                          # DirectX 8.1, as the original
 CL = threading.BoundedSemaphore(JOBS)
 
 

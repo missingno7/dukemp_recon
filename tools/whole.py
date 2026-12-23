@@ -21,7 +21,7 @@ from libsrc import linker
 from match import census, extents, known
 from pelib import PATHS, ROOT, mod
 
-LIBS = {k: c['libs'] for k, c in linkdll.DLLS.items()} | {'duke_base': ['kernel32.lib', 'p3shared', 'pmd'], 'ds8': ['kernel32.lib', 'user32.lib', linkdll.DX + 'dsound.lib', linkdll.DX + 'dxguid.lib', linkdll.DX + 'dxerr8.lib', 'p3shared', 'vorbisfile'], 'p3shared': ['kernel32.lib', 'user32.lib', 'winmm.lib'], 'prism3d': ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'winmm.lib', 'advapi32.lib', 'p3shared']}
+LIBS = {k: c['libs'] for k, c in linkdll.DLLS.items()} | {'duke_base': ['kernel32.lib', 'p3shared', 'pmd'], 'ds8': ['user32.lib', 'p3shared', *(linkdll.DX + x for x in ('dsound.lib', 'dxerr8.lib', 'dxguid.lib')), 'vorbisfile', 'msvcrt.lib', 'kernel32.lib'], 'p3shared': ['kernel32.lib', 'user32.lib', 'winmm.lib'], 'prism3d': ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'winmm.lib', 'advapi32.lib', 'p3shared']}
 short = lambda n: n.split('|')[-1]
 
 

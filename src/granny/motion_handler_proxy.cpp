@@ -3,19 +3,19 @@
 
 namespace cas {
 
-motion *motion_handler_proxy::Create(void *Source)
+motion_handler *motion_handler_proxy::Find(uint32 Kind)
 {
-	motion *Result = 0;
+	motion_handler *Result = 0;
 	for (list<motion_handler *>::iterator Item = Handlers.Begin(); Item != Handlers.End() && !Result; ++Item)
-		Result = (*Item)->Create(Source);
+		Result = (*Item)->Find(Kind);
 	return Result;
 }
 
-motion *motion_handler_proxy::Open(void *Source, void *Block, void *Context)
+motion *motion_handler_proxy::Open(uint32 Kind, uint32 Size, void const *Data)
 {
 	motion *Result = 0;
 	for (list<motion_handler *>::iterator Item = Handlers.Begin(); Item != Handlers.End() && !Result; ++Item)
-		Result = (*Item)->Open(Source, Block, Context);
+		Result = (*Item)->Open(Kind, Size, Data);
 	return Result;
 }
 

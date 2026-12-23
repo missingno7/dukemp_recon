@@ -1,6 +1,6 @@
 // granny.dll 0x29d60-0x2b150. File and function names are ours.
 #include <math.h>
-#include "granny/mesh_binding.h"
+#include "granny/skeleton.h"
 #include "granny/text.h"
 
 bool mesh::IsRigid() const { return WeightedCount == 0 && Bones.GetCount() < 2; }

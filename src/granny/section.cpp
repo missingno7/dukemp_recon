@@ -26,7 +26,7 @@ uint32 section::GetSize(uint32 Offset) const { return File->GetSize(Index, Offse
 
 char const *section::GetString(uint32 StringIndex) const { return Strings->Get(StringIndex); }
 
-string_table const *section::GetStrings() const { return Strings; }
+string_table *section::GetStrings() const { return Strings; }
 
 bool section::IsValid() const { return Index < End; }
 
@@ -43,7 +43,7 @@ section section::GetDescendants() const { return section(*this, false, false); }
 
 section section::GetChildren() const { return section(*this, true, true); }
 
-section::section(section_file const *NewFile, string_table const *NewStrings, bool NewOneLevel)
+section::section(section_file const *NewFile, string_table *NewStrings, bool NewOneLevel)
 	: File(NewFile), Strings(NewStrings), OneLevel(NewOneLevel), Index(0), End(NewFile->GetNodeCount())
 {
 }

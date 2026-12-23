@@ -1,10 +1,22 @@
-// Bones and skeletons. All names are ours.
+// Bones, skeletons and the meshes that hang on them. All names are ours.
 #ifndef GRANNY_SKELETON_H
 #define GRANNY_SKELETON_H
+#include "granny/counted.h"
 #include "granny/granny_string.h"
+#include "granny/growing_array.h"
+#include "granny/mesh_binding.h"
 #include "granny/transform.h"
 
+class skeleton;
+class texture;
+
 struct bone {                                                    // 0x12c bytes
+	bone();                                                      // 0x270f0
+	~bone();                                                     // 0x27230
+	void Start(skeleton &Skeleton);                              // 0x26ec0, finds the parent and builds the matrices of the rest pose
+	void UpdateMatrix();                                         // 0x26f20
+	transform GetTransformFrom(bone const *Ancestor) const;      // 0x26f60, 0: from the root
+	void ChangeBasis(real32 const *Move, real32 const *Matrix);  // 0x26fc0
 	transform const &GetRest() const { return Rest; }
 
 	string Name;                                                 // 0x00
@@ -12,12 +24,24 @@ struct bone {                                                    // 0x12c bytes
 	string field_8;                                              // 0x08
 	uint32 field_c;                                              // 0x0c
 	vector3 field_10;                                            // 0x10
-	vector3 field_1c;                                            // 0x1c, the third one is the index of the parent
+	uint32 FirstChild;                                           // 0x1c
+	uint32 NextSibling;                                          // 0x20
+	uint32 ParentIndex;                                          // 0x24, its own number for the root
 	transform Rest;                                              // 0x28
 	matrix_transform RestMatrix;                                 // 0x68
 	bone *Parent;                                                // 0xa8
 	transform Current;                                           // 0xac
 	matrix_transform CurrentMatrix;                              // 0xec, from the root down
+};
+
+struct skeleton_mesh {                                           // 0x30 bytes
+	skeleton_mesh(reference<mesh> const &NewMesh);               // 0x20290
+	~skeleton_mesh();                                            // 0x20300
+
+	string field_0;                                              // 0x00
+	reference<mesh> Mesh;                                        // 0x04
+	growing_array<reference<texture> > Textures;                 // 0x08, one for each list of triangles
+	mesh_binding Binding;                                        // 0x14
 };
 
 class skeleton {                                                 // 0xac bytes
@@ -32,13 +56,17 @@ public:
 	string field_4;                                              // 0x04
 	string field_8;                                              // 0x08
 	uint32 RootIndex;                                            // 0x0c
-	uint32 BoneCount;                                            // 0x10
-	uint32 BoneCapacity;                                         // 0x14
-	bone *Bones;                                                 // 0x18
+	growing_array<bone> Bones;                                   // 0x10
 	transform Placement;                                         // 0x1c
-	uint32 field_5c;                                             // 0x5c
-	uint32 field_60[3];                                          // 0x60
+	uint32 field_5c;                                             // 0x5c, number of triangle lists of all meshes
+	growing_array<skeleton_mesh> Meshes;                         // 0x60
 	bool field_6c;                                               // 0x6c
+	bool field_6d;                                               // 0x6d
+	skeleton *field_70;                                          // 0x70
+	bone *field_74;                                              // 0x74
+	uint32 field_78;                                             // 0x78, number of the frame of the last update
+	vector3 field_7c;                                            // 0x7c
+	matrix3 field_88;                                            // 0x88
 };
 
 bone *FindBone(skeleton &Skeleton, string const &Name);          // 0x16480, the end if there is none

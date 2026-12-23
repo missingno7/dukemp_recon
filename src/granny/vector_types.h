@@ -7,6 +7,7 @@ struct vector3 {
 	real32 E[3];
 
 	vector3() {}
+	vector3(real32 const *Source);
 	vector3(zero_tag const &);                                   // 0x13ac0
 	vector3(real32 const &X, real32 const &Y, real32 const &Z);  // 0x1fa70
 	vector3 &operator*=(real32 const &Scale);                    // 0x1fb10
@@ -28,6 +29,7 @@ struct quaternion {
 	real32 E[4];
 
 	quaternion() {}
+	quaternion(real32 const *Source);
 	quaternion(real32 const &X, real32 const &Y, real32 const &Z, real32 const &W);        // 0x13a90
 	real32 &operator[](int Index) { return E[Index]; }
 	real32 const &operator[](int Index) const { return E[Index]; }
@@ -38,9 +40,23 @@ struct matrix3 {
 
 	matrix3() {}
 	matrix3(identity_tag const &);                               // 0x164e0
+	matrix3(real32 const *Source);
+	matrix3(vector3 const *Rows)
+	{
+		for (uint32 Row = 0; Row < 3; ++Row) {
+			(vector3 &)E[Row] = Rows[Row];
+		}
+	}
 	real32 *operator[](int Row) { return E[Row]; }
 	real32 const *operator[](int Row) const { return E[Row]; }
 };
+
+inline vector3::vector3(real32 const *Source)
+{
+	for (uint32 Index = 0; Index < 3; ++Index) {
+		(*this)[Index] = Source[Index];
+	}
+}
 
 inline vector3::vector3(zero_tag const &)
 {
@@ -71,6 +87,13 @@ inline vector4::vector4(real32 const &X, real32 const &Y, real32 const &Z, real3
 	(*this)[3] = W;
 }
 
+inline quaternion::quaternion(real32 const *Source)
+{
+	for (uint32 Index = 0; Index < 4; ++Index) {
+		(*this)[Index] = Source[Index];
+	}
+}
+
 inline quaternion::quaternion(real32 const &X, real32 const &Y, real32 const &Z, real32 const &W)
 {
 	(*this)[0] = X;
@@ -88,6 +111,15 @@ inline matrix3::matrix3(identity_tag const &)
 			} else {
 				(*this)[Row][Column] = 0.0f;
 			}
+		}
+	}
+}
+
+inline matrix3::matrix3(real32 const *Source)
+{
+	for (uint32 Row = 0; Row < 3; ++Row) {
+		for (uint32 Column = 0; Column < 3; ++Column) {
+			(*this)[Row][Column] = *Source++;
 		}
 	}
 }
@@ -183,7 +215,7 @@ inline matrix3 Inverse(matrix3 const &A)                              // 0x13c70
 	real32 D = Determinant(A);
 	if (D != 0.0f) {
 		real32 Scale = 1.0f / D;
-		Result[0][0] = (A[2][2] * A[1][1] - A[1][2] * A[2][1]) * Scale;
+		Result[0][0] = (A[1][1] * A[2][2] - A[1][2] * A[2][1]) * Scale;
 		Result[1][0] = -((A[2][2] * A[1][0] - A[2][0] * A[1][2]) * Scale);
 		Result[2][0] = (A[2][1] * A[1][0] - A[1][1] * A[2][0]) * Scale;
 		Result[0][1] = -((A[0][1] * A[2][2] - A[0][2] * A[2][1]) * Scale);
@@ -260,6 +292,44 @@ inline void Multiply(matrix3 const &A, vector3 const &B, vector3 &Result)
 	for (uint32 Row = 0; Row < 3; ++Row) {
 		Result[Row] = A[Row][0] * X + A[Row][1] * Y + A[Row][2] * Z;
 	}
+}
+
+// The same on plain numbers.
+inline void Multiply(real32 const *A, real32 const *B, real32 *Result)
+{
+	for (uint32 Row = 0; Row < 3; ++Row) {
+		Result[0] = A[0] * B[0] + A[1] * B[3] + A[2] * B[6];
+		Result[1] = A[0] * B[1] + A[1] * B[4] + A[2] * B[7];
+		Result[2] = A[0] * B[2] + A[1] * B[5] + A[2] * B[8];
+		A += 3;
+		Result += 3;
+	}
+}
+
+inline void MultiplyInPlace(real32 const *A, real32 *B)
+{
+	real32 X = B[0];
+	real32 Y = B[1];
+	real32 Z = B[2];
+	for (uint32 Row = 0; Row < 3; ++Row) {
+		*B++ = A[0] * X + A[1] * Y + A[2] * Z;
+		A += 3;
+	}
+}
+
+// Brings the length close to one. Good for lengths that are nearly one already.
+inline real32 InverseLengthFast(real32 X, real32 Y, real32 Z, real32 W)
+{
+	return (3.0f - (((X * X + Y * Y) + Z * Z) + W * W)) * 0.5f;
+}
+
+inline void NormalizeFast(quaternion &Q)
+{
+	real32 Scale = InverseLengthFast(Q[0], Q[1], Q[2], Q[3]);
+	Q[0] *= Scale;
+	Q[1] *= Scale;
+	Q[2] *= Scale;
+	Q[3] *= Scale;
 }
 
 void Normalize(vector3 *Vector, uint32 Count);

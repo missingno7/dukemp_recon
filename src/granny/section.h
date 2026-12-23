@@ -14,18 +14,18 @@ public:
 	uint8 *GetData(uint32 Offset) const;                         // 0x20ad0
 	uint32 GetSize(uint32 Offset) const;                         // 0x20ae0
 	char const *GetString(uint32 Index) const;                   // 0x20b00
-	string_table const *GetStrings() const;                      // 0x20b10
+	string_table *GetStrings() const;                      // 0x20b10
 	bool IsValid() const;                                        // 0x20b20
 	section &operator++();                                       // 0x20b30
 	section GetDescendants() const;                              // 0x20b50, this node and all below it
 	section GetChildren() const;                                 // 0x20b80
-	section(section_file const *NewFile, string_table const *NewStrings, bool NewOneLevel);      // 0x20bb0
+	section(section_file const *NewFile, string_table *NewStrings, bool NewOneLevel);      // 0x20bb0
 	section(section const &Parent, bool NewOneLevel, bool SkipParent);                           // 0x20be0
 	~section();                                                  // 0x14a0
 
 private:
 	section_file const *File;                                    // 0x00
-	string_table const *Strings;                                 // 0x04
+	string_table *Strings;                                 // 0x04
 	bool OneLevel;                                               // 0x08, ++ steps over descendants
 	uint32 Index;                                                // 0x0c
 	uint32 End;                                                  // 0x10
