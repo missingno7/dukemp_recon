@@ -13,14 +13,14 @@ public:
 	vec3_t bounce_velocity;	// 0xbe8
 	bool bounced;	// 0xbf4
 	vec3_t hit_velocity;	// 0xbf8
-	bool field_c04;	// 0xc04
+	bool resting;	// 0xc04
 	vec3_t rest_rotation;	// 0xc08
-	bool field_c14;	// 0xc14
-	float field_c18;	// 0xc18
-	float field_c1c;	// 0xc1c
+	bool falling;	// 0xc14
+	float bounce_fast;	// 0xc18
+	float bounce_slow;	// 0xc1c
 	vec3_t spin;	// 0xc20
 	float yaw;	// 0xc2c
-	vec3_t field_c30;	// 0xc30
+	vec3_t spin_speed;	// 0xc30
 	snd_element_t *bounce_sound;	// 0xc3c
 	snd_element_t *explode_sound;	// 0xc40
 	float explode_time;	// 0xc44
@@ -39,6 +39,8 @@ public:
 	virtual void vf_134(const vec3_t &a1);
 	virtual void vf_136(int a1);	// slot 136
 	virtual void vf_137();	// slot 137
+	void set_spin();	// 0x44420
+	bool find_plane(entity_t *entity, vec3_t *pos, vec4_t *plane, float *dist);	// 0x44670
 };
 
 #endif

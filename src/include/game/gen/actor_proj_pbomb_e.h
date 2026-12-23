@@ -41,6 +41,7 @@ public:
 	virtual void vf_136();	// slot 136
 	void sub_4b220();
 	void sub_4b8c0();
+	bool find_plane(entity_t *entity, vec3_t *pos, vec4_t *plane, float *dist);	// 0x44670
 };
 
 #endif

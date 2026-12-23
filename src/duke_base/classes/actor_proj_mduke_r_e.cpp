@@ -7,6 +7,7 @@
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_mduke_r_e.h"
 #include "game/gen/game_module_t.h"
+#include "p3/if_rend.h"
 
 const char *classname_actor_proj_mduke_r = "actor_proj_mduke_r";
 
@@ -26,15 +27,6 @@ actor_proj_mduke_r_e::~actor_proj_mduke_r_e()
 {
 }
 
-void actor_proj_mduke_r_e::destroy()
-{
-	actor_proj_prpg_e::destroy();
-	if (field_c08) {
-		snd_delete(field_c08);
-	}
-	field_c08 = 0;
-}
-
 static const float mduke_r_turn_rate = 140.0f;	// name ours
 
 void actor_proj_mduke_r_e::init()
@@ -50,6 +42,15 @@ void actor_proj_mduke_r_e::init()
 	mass.coll_matcher.deny_superset(2, 0x20000000, false);
 	mass.stop_matcher.deny_superset(2, 0x20000000, false);
 	field_c08 = snd_new("sounds/e08/weap/mduke_r_loop.ogg", 5, server);
+}
+
+void actor_proj_mduke_r_e::destroy()
+{
+	actor_proj_prpg_e::destroy();
+	if (field_c08) {
+		snd_delete(field_c08);
+	}
+	field_c08 = 0;
 }
 
 void actor_proj_mduke_r_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
@@ -90,4 +91,56 @@ void actor_proj_mduke_r_e::c_handler()
 	mass.c_rotation.normalize();
 	cartes_2_ypr(&mass.c_rotation, mass.c_rotation);
 	set_transforms_dirty();
+}
+
+// Turns a velocity toward a direction by at most rate degrees per second.
+void actor_proj_mduke_r_e::sub_42cc0(vec3_t &velocity, const vec3_t &direction, float rate, float dt)
+{
+	vec3_t turn(0.0f, 0.0f, 0.0f);
+	vec3_t rotation;
+	rate *= dt;
+	cartes_2_ypr(&rotation, velocity);
+	rotation.negate();
+	vec3_t to;
+	to = direction;
+	to.rotate_delta(rotation);
+	cartes_2_ypr(&to, to);
+	sub_491c0(to);
+	if (to[0] < 0.0f)
+		turn[0] = V_MAX(to[0], -rate);
+	else
+		turn[0] = V_MIN(to[0], rate);
+	if (to[1] < 0.0f)
+		turn[1] = V_MAX(to[1], -rate);
+	else
+		turn[1] = V_MIN(to[1], rate);
+	velocity.rotate_delta(turn);
+}
+
+void actor_proj_mduke_r_e::draw(const vec3_t &a1)
+{
+	actor_proj_prpg_e::draw(a1);
+	if (game_module->sub_e6eb0()) {
+		matrix_t m;
+		m.unify();
+		m.translate(get_world_pos());
+		rend_set_projection_type((projection_mode_t)1);
+		rend_push_mult(&m, &m);
+		rend_line_plain(0xffffff, vec3_t(0.0f, 0.0f, 0.0f), mass.position_velocity);
+		rend_pop();
+	}
+}
+
+void actor_proj_mduke_r_e::sub_491c0(vec3_t &ypr)
+{
+	ypr[0] = (float)fmod(ypr[0], 360.0f);
+	ypr[1] = (float)fmod(ypr[1], 360.0f);
+	if (ypr[0] < 0.0f)
+		ypr[0] += 360.0f;
+	if (ypr[1] < 0.0f)
+		ypr[1] += 360.0f;
+	if (ypr[0] > 180.0f)
+		ypr[0] -= 360.0f;
+	if (ypr[1] > 180.0f)
+		ypr[1] -= 360.0f;
 }

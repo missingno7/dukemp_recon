@@ -26,17 +26,6 @@ actor_proj_mduke_torp_e::~actor_proj_mduke_torp_e()
 {
 }
 
-void actor_proj_mduke_torp_e::destroy()
-{
-	class_12da78::destroy();
-	if (field_bd4) {
-		snd_delete(field_bd4);
-	}
-	field_bd4 = 0;
-	ci_dec_refs(field_bd8);
-	field_bd8 = 0;
-}
-
 void actor_proj_mduke_torp_e::init()
 {
 	class_12da78::init();
@@ -49,6 +38,17 @@ void actor_proj_mduke_torp_e::init()
 	mass.stop_matcher.deny_superset(2, 0x20000000, false);
 	field_bd4 = snd_new("sounds/e08/weap/mduke_torp_loop.ogg", 5, server);
 	field_bd8 = mm_precache("models/e08/monst/mechnukem_torpedo.shd");
+}
+
+void actor_proj_mduke_torp_e::destroy()
+{
+	class_12da78::destroy();
+	if (field_bd4) {
+		snd_delete(field_bd4);
+	}
+	field_bd4 = 0;
+	ci_dec_refs(field_bd8);
+	field_bd8 = 0;
 }
 
 void actor_proj_mduke_torp_e::c_handler()

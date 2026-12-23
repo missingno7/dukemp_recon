@@ -2,7 +2,8 @@
 
   python -I tools/attempt.py MODULE RVA FILE.cpp [FILE2.cpp ...] [-f NAME-SUBSTRING] [-c CONTEXT] [-q] [--exe] [FLAGS]
 
-FILE is any unit, also a class file with many functions; -f picks the function (needed if the file has several). Several files are variants: they are compiled in
+FILE is any unit, also a class file with many functions; -f picks the function (needed if the file has several). A file with only the function (no #include) is put into its
+unit at the place its address asks for: the unit is named in its first comment (src/...) or found by the class. Several files are variants: they are compiled in
 parallel and only ranked. Flags default to those of the unit in config/, else -O2 -G6 -MD -GX. Put scratch files next to the unit or give full include names.
 """
 import difflib, json, os, re, sys
@@ -63,6 +64,16 @@ def show(res, ctx=2):
         else: print('\n'.join(f"  |  {w(A[i + q][1] if i + q < j else '', 60)}  {(B[k + q][1] if k + q < l else '')[:80]}" for q in range(max(j - i, l - k))))
 
 
+def placed(module, rva, p, sub):
+    """a file with only the function: the whole text of its unit with the function at the place its address asks for (ties depend on what stands in front), and that unit"""
+    import search as S
+    T = S.Target.__new__(S.Target); t = p.read_text(encoding='latin1').replace('\r\n', '\n'); tree = next((q for q in p.parents if (q / 'config').is_dir() and (q / 'src').is_dir() and (q / 'tools').is_dir()), cc.ROOT)
+    T.module, T.rva, T.file, T.top, T.sub, T.before, T.little, T.input, T.tree = module, rva, p, None, sub, (), '', t, tree; T.host(); x = T.text; a, b = T.cands[0]
+    pos = {S.plain(n): r for n, r in S.addresses(module).items()}; nxt = sorted((pos[S.title(d[3])], d[1]) for d in S.items(x) if d[0] and not a <= d[1] < b and pos.get(S.title(d[3]), 0) > rva)
+    if nxt: q = nxt[0][1]; me = x[a:b]; x = x[:a] + x[b:]; q -= b - a if q >= b else 0; x = x[:q] + me + '\n\n' + x[q:]
+    return x, T
+
+
 def main(a):
     get = lambda o, d: a.pop(a.index(o) + 1) if o in a else d
     sub, ctx = get('-f', ''), int(get('-c', 2)); quiet, exe = '-q' in a, '--exe' in a; a = [x for x in a if x not in ('-f', '-c', '-q', '--exe')]
@@ -71,7 +82,16 @@ def main(a):
     def one(f):
         p = Path(f).resolve(); u = U.get((module, p.relative_to(cc.ROOT.resolve()).as_posix() if p.is_relative_to(cc.ROOT.resolve()) else ''), {})
         fl = match.PROFILES['exe' if exe or module == 'prism3d' else u.get('profile', 'dll')] + (u['flags'] if 'flags' in u else [] if u or module == 'prism3d' else ['-GX']) + extra
-        try: return measure(Obj(cc.build(p, fl)), module, rva, sub)
+        try:
+            if u or '#include' in p.read_text(encoding='latin1'):
+                try: return measure(Obj(cc.build(p, fl)), module, rva, sub)
+                except cc.CompileError as e:
+                    if u: raise
+                    alone = str(e)[-900:]
+            else: alone = ''
+            import search as S
+            try: x, T = placed(module, rva, p, sub); return measure(Obj(cc.build(x, T.flags + extra, include=T.include, name=T.src.name)), module, rva, sub or T.title.split('::')[-1])
+            except S.Fail as e: return alone or str(e)
         except cc.CompileError as e: return str(e)[-900:]
     with ThreadPoolExecutor(6) as ex: R = list(ex.map(one, fs))
     for f, r in zip(fs, R):
@@ -81,7 +101,8 @@ def main(a):
         if len(fs) == 1 and not quiet and not h['equal']: show(r, ctx)
         if h['equal'] or len(r[2]) == len(r[3]) and h['agree'] > .95:            # also near misses: equal bytes of a call say nothing about its target
             for x, y in {(p[1].split(' ; ')[1], q[1].split(' ; ')[1]) for p, q in zip(r[2], r[3]) if ' ; ' in p[1] and ' ; ' in q[1]}:
-                if x != y and not y.startswith(('__real', '$')): print('  target', x, '<->', y)
+                k = lambda z: z.replace('imp ', '').lstrip('_')
+                if k(x) != k(y) and not y.startswith(('__real', '$', '`')): print('  target', x, '<->', y)
     return 0
 
 

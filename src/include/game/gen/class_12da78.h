@@ -18,7 +18,6 @@ public:
 	void sub_39ba0(class_12a088 *a1);
 	void sub_39bd0(class_12a088 *a1);
 	void sub_44420();
-	bool sub_44670(entity_t *entity, const vec3_t &pos, vec4_t *normal, float *dist);
 	bool sub_47680(entity_t *entity, vec3_t *pos, vec4_t *normal, float *dist);
 };
 

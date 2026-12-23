@@ -10,7 +10,11 @@
 #include "game/gen/barrel_e.h"
 #include "game/gen/crate_e.h"
 #include "game/api.h"
+#include "game/world_mesh.h"
 #include "p3/p3_collide.h"
+#include "p3/p3_system.h"
+#include "pmd/engine_inline.h"
+#include <math.h>
 #include "p3/if_rend.h"
 
 const char *classname_actor_proj_incend_grenade = "actor_proj_incend_grenade";
@@ -21,15 +25,15 @@ actor_proj_incend_grenade_e::actor_proj_incend_grenade_e()
 {
 	gravity_disabled = false;
 	bounced = false;
-	field_c04 = false;
-	field_c14 = true;
+	resting = false;
+	falling = true;
 	rest_rotation.set(0.0f, 0.0f, 0.0f);
-	field_c18 = 0.5f;
-	field_c1c = 0.4f;
+	bounce_fast = 0.5f;
+	bounce_slow = 0.4f;
 	spin.set(0.0f, 0.0f, 0.0f);
 	burn_point.set(0.0f, 0.0f, 0.0f);
 	type_user |= 0x400000;
-	field_c30.set(0.0f, 360.0f, 0.0f);
+	spin_speed.set(0.0f, 360.0f, 0.0f);
 	damage_radius = 150.0f;
 	first_velocity.set(0.0f, 0.0f, 0.0f);
 	bounce_sound = 0;
@@ -161,6 +165,136 @@ void actor_proj_incend_grenade_e::vf_137()
 	force_insert(force, (float)server->loc_tdelta);
 }
 
+// This function and the next two are the same text as in actor_proj_homing_grenade_e; the linker folded them (0x43f80, 0x44420, 0x44670).
+void actor_proj_incend_grenade_e::physics()
+{
+	float dt = (float)server->loc_tdelta;
+	if (bounced == true) {
+		set_spin();
+		bounced = false;
+		mass.position_velocity = bounce_velocity;
+	}
+	if (falling == true)
+		vf_137();
+	falling = true;
+	if (spin[0] != 0.0f) {
+		spin[0] = (float)fmod(spin[0], 360.0f);
+		if (spin[0] < 0.0f)
+			spin[0] += 360.0f;
+	}
+	if (resting == true) {
+		spin_speed -= spin_speed * (dt * 15.0f);
+		if (spin_speed.length() < 10.0f) {
+			float step = 0.0f;
+			dt *= 360.0f;
+			if (spin[0] >= 0.0f && spin[0] < 90.0f) {
+				step = -dt;
+				if (step < -spin[0])
+					step = -spin[0];
+			} else if (spin[0] >= 90.0f && spin[0] < 180.0f) {
+				step = dt;
+				if (step > 180.0f - spin[0])
+					step = 180.0f - spin[0];
+			} else if (spin[0] >= 180.0f && spin[0] < 270.0f) {
+				step = -dt;
+				if (step < -(spin[0] - 180.0f))
+					step = -(spin[0] - 180.0f);
+			} else if (spin[0] >= 270.0f && spin[0] < 360.0f) {
+				step = dt;
+				if (step > 360.0f - spin[0])
+					step = 360.0f - spin[0];
+			}
+			spin[0] += step;
+			set_transforms_dirty();
+		} else {
+			spin += spin_speed * dt;
+			set_transforms_dirty();
+		}
+		mass.c_rotation = spin;
+	} else {
+		spin += spin_speed * dt;
+		mass.c_rotation = spin;
+	}
+	if (resting == true) {
+		if (!gravity_disabled) {
+			if (rest_rotation[0] == 0.0f && rest_rotation[2] == 0.0f)
+				mass.c_rotation[1] = yaw;
+			else
+				mass.c_rotation += rest_rotation;
+		}
+	} else if (!gravity_disabled) {
+		mass.c_rotation[1] = yaw;
+	}
+	sub_38fc0(&mass.coll_matcher);
+	sub_38fc0(&mass.stop_matcher);
+	entity_base_t *owner_entity = sub_39920();
+	if (owner_entity)
+		mass.stop_matcher.deny_ptr(owner_entity);
+}
+
+void actor_proj_incend_grenade_e::set_spin()
+{
+	vec3_t top(0.0f, 0.0f, -2.0f);
+	vec3_t from, to, hit;
+	float top_dist, bottom_dist;
+	mass.axial.matrix.mult_point(&top);
+	vec3_t bottom;
+	bottom.set(0.0f, 0.0f, 2.0f);
+	mass.axial.matrix.mult_point(&bottom);
+	from = top;
+	to = from + hit_velocity * 2.0f;
+	phys_ray_collide(server, from, to, &hit, &mass.stop_matcher, &mass.coll_matcher);
+	if (phys_collide_history(server)->get_first())
+		top_dist = from.dist(hit);
+	else
+		top_dist = 10000.0f;
+	from = bottom;
+	to = from + hit_velocity * 2.0f;
+	phys_ray_collide(server, from, to, &hit, &mass.stop_matcher, &mass.coll_matcher);
+	if (phys_collide_history(server)->get_first())
+		bottom_dist = from.dist(hit);
+	else
+		bottom_dist = 10000.0f;
+	if (top_dist < bottom_dist)
+		spin_speed.set(360.0f, 0.0f, 0.0f);
+	else
+		spin_speed.set(-360.0f, 0.0f, 0.0f);
+}
+
+bool actor_proj_incend_grenade_e::find_plane(entity_t *entity, vec3_t *pos, vec4_t *plane, float *dist)
+{
+	if (!entity)
+		return false;
+	if ((entity->type & 0x100) != 0x100)
+		return false;
+	world_e *world = (world_e *)entity;
+	if (!world->mesh_item)
+		return false;
+	world->mass.axial.inverse.mult_point(pos);
+	*dist = 100000.0f;
+	bool found = false;
+	c_item_t *item = world->mesh_item;
+	if (!item)
+		return false;
+	world_meshes_t *data = (world_meshes_t *)item->get_mem_fix();
+	if (!data)
+		return false;
+	unsigned int count = data->count;
+	for (unsigned int i = 0; i < count; i++) {
+		world_mesh_t *mesh = data->meshes[i];
+		if (!mesh || !(mesh->flags & WMF_PLANAR))
+			continue;
+		float d = get_plane_dist(*pos, mesh->plane);
+		if (!(d < *dist) || pos->dist(mesh->center) > mesh->radius || mesh->plane[1] < 0.0f)
+			continue;
+		*dist = d;
+		*plane = mesh->plane;
+		found = true;
+	}
+	world->mesh_item->unfix(1);
+	return found;
+}
+
 void actor_proj_incend_grenade_e::draw(const vec3_t &a1)
 {
 	if (state >= 2)
@@ -217,9 +351,9 @@ void actor_proj_incend_grenade_e::store_user_state(void *a1)
 	class_12d858::store_user_state(a1);
 	vfs_write(a1, &version, 4);
 	vfs_write(a1, &spin, sizeof(spin));
-	vfs_write(a1, &field_c30, sizeof(field_c30));
+	vfs_write(a1, &spin_speed, sizeof(spin_speed));
 	vfs_write(a1, &yaw, 4);
-	vfs_write(a1, &field_c04, 1);
+	vfs_write(a1, &resting, 1);
 	vfs_write(a1, &rest_rotation, sizeof(rest_rotation));
 	vfs_write(a1, &first_velocity, sizeof(first_velocity));
 	vfs_write(a1, &damage, 4);
@@ -233,9 +367,9 @@ void actor_proj_incend_grenade_e::restore_user_state(void *a1)
 	int version;
 	vfs_read(a1, &version, 4);
 	vfs_read(a1, &spin, sizeof(spin));
-	vfs_read(a1, &field_c30, sizeof(field_c30));
+	vfs_read(a1, &spin_speed, sizeof(spin_speed));
 	vfs_read(a1, &yaw, 4);
-	vfs_read(a1, &field_c04, 1);
+	vfs_read(a1, &resting, 1);
 	vfs_read(a1, &rest_rotation, sizeof(rest_rotation));
 	vfs_read(a1, &first_velocity, sizeof(first_velocity));
 	vfs_read(a1, &damage, 4);

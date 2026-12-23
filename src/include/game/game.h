@@ -1,6 +1,7 @@
 // Common declarations of the game module (duke_base.dll). File name and everything marked "ours" is not original.
 #ifndef GAME_GAME_H
 #define GAME_GAME_H
+#include "plugins/basedefs.h"	// operator new and delete: the first inline functions of every object (place of the copy at 0x1120)
 #include "game/entities.h"
 #include "p3/p3_evalue.h"
 #include "p3/if_mm.h"
@@ -35,11 +36,6 @@ inline rect_t::rect_t(float _l, float _r, float _t, float _b) { l = _l; r = _r; 
 
 // Bodies inferred from the inlined copies.
 inline rect_t &rect_t::offset(float x, float y) { l += x; r += x; t += y; b += y; return *this; }
-
-// Every allocation of the module goes through the engine heap (inline: each user calls the pointer directly).
-inline void *operator new(size_t size) { return mem_sys_alloc(size); }
-inline void operator delete(void *p) { mem_sys_free(p); }
-
 
 // Class property records: the chain continues with the last record of the base class.
 #define ME_OPS(T, C, D) me_##T##_get, me_##T##_set, me_gen_remove, me_gen_insert, me_gen_realloc, me_##T##_diff_orig, me_##C##_constr, me_##D##_destr, me_##T##_bstore, me_##T##_brestore

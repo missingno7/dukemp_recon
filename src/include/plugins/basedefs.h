@@ -1,4 +1,4 @@
-// Base definitions of every plugin. File name: pmd.dll debug information (basedefs.h, lines 424 and 429).
+// Base definitions of every plugin and of duke_base. File name: pmd.dll debug information (basedefs.h, lines 424 and 429).
 #ifndef BASEDEFS_H
 #define BASEDEFS_H
 

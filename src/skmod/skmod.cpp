@@ -247,7 +247,7 @@ int __stdcall skmod_file_read(void *user, void *file, unsigned int size, void *b
 	return 0;
 }
 
-static bool skmod_open_model(granny_context_t context, const char *name, skmod_model_t *model, bool *missing)
+bool skmod_open_model(granny_context_t context, const char *name, skmod_model_t *model, bool *missing)
 {
 	*missing = false;
 	if (GrannyOpenModel(context, name, &model->model)) {

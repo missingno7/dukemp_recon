@@ -81,7 +81,7 @@ void actor_proj_homing_fragment_e::c_handler()
 }
 
 // Turns a velocity toward a direction by at most rate degrees per second.
-void actor_proj_prpg_e::sub_42cc0(vec3_t &velocity, const vec3_t &direction, float rate, float dt)
+void actor_proj_homing_fragment_e::sub_42cc0(vec3_t &velocity, const vec3_t &direction, float rate, float dt)
 {
 	vec3_t turn(0.0f, 0.0f, 0.0f);
 	vec3_t rotation;
@@ -141,7 +141,7 @@ void actor_proj_homing_fragment_e::draw(const vec3_t &a1)
 	}
 }
 
-void actor_proj_prpg_e::sub_491c0(vec3_t &ypr)
+void actor_proj_homing_fragment_e::sub_491c0(vec3_t &ypr)
 {
 	ypr[0] = (float)fmod(ypr[0], 360.0f);
 	ypr[1] = (float)fmod(ypr[1], 360.0f);

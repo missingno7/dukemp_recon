@@ -291,6 +291,13 @@ void actor_proj_plasma_e::touch(colldesc_t *c)
 	}
 }
 
+// The linker folded this copy with actor_proj_fm_bolt_e::remove (0x3c820).
+void actor_proj_plasma_e::vf_136()
+{
+	if (!pending_signal && !replicated)
+		srv_kill(server, this);
+}
+
 void actor_proj_plasma_e::sub_4e680()
 {
 	if (stage == 0) {

@@ -44,3 +44,8 @@ void ui_input_alphanum_e::vf_78(ui_event_t *event)
 		ui_inputline_e::vf_78(event);
 	}
 }
+
+const char *ui_input_alphanum_e::get_classname()
+{
+	return "ui_input_alphanum";
+}

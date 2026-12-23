@@ -715,7 +715,7 @@ int game_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_
 		side[1][1] = side[0][1];
 		side[0].normalize();
 		side[1].normalize();
-		angles[i] = ((float)acos(V3_DOT(side[1], side[0]))) * 57.29578f;
+		angles[i] = ((float)acos(V3_DOT(side[1], side[0]))) * (180.0f / 3.14159265f);
 		if ((int)i > 1) {
 			float middle = (angles[i] + angles[i - 2]) * 0.5f;
 			float length[2];

@@ -14,6 +14,15 @@
 #include "game/gen/game_module_t.h"
 #include <string.h>
 
+boss_porkchopper_child_e::boss_porkchopper_child_e()
+{
+	type_user |= 0x200000;
+	storeable_state = false;
+	have_pre_draw = true;
+	parent = 0;
+	gravity_disabled = true;
+}
+
 boss_porkchopper_child_e::~boss_porkchopper_child_e()
 {
 }

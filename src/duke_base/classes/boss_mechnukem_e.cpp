@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "plugins/basedefs.h"
 #include "game/boss_types.h"
 #include "game/menu_command.h"
 #include "game/weapon_states.h"

@@ -159,6 +159,104 @@ inline void release(electric_finger_t *&p)
 	p = 0;
 }
 
+void boss_mechnukem_head_e::init()
+{
+	int i;
+	char text[256];
+	actor_model_e::init();
+	start_final_trans.send(sid, uid, start_final_trans.value);
+	start_final.send(sid, uid, start_final.value);
+	special_wanted.send(sid, uid, special_wanted.value);
+	special_finished.send(sid, uid, special_finished.value);
+	health = def->get_real("health", game_module->get_state()->difficulty);
+	link_frequency = def->get_real("link_frequency", game_module->get_state()->difficulty);
+	elect_frequency = def->get_real("elect_frequency", game_module->get_state()->difficulty);
+	cancel_link = def->get_real("cancel_link", game_module->get_state()->difficulty);
+	stage_health0 = def->get_real("stage_health0_", game_module->get_state()->difficulty);
+	stage_health1 = def->get_real("stage_health1_", game_module->get_state()->difficulty);
+	spawn_search("s=%d?t=%d?Y=%d", sid, 2, 0x800000);
+	torso = (boss_mechnukem_e *)spawn_search_get();
+	if (torso)
+		torso->refs++;
+	spawn_search_stop();
+	for (i = 0; *def->get_value("sound", i); i++) {
+		boss_sound_t *sound = (boss_sound_t *)mem_sys_alloc(sizeof(boss_sound_t));
+		const char *value = def->get_value("sound", i);
+		const char *file = strchr(value, ';') + 1;
+		v_strncpy(text, value, sizeof(text));
+		text[file - value - 1] = 0;
+		sound->group = game_module->sub_e7720(text);
+		sound->file = file;
+		snd_delete(snd_new(file, 1, (entity_proc_t *)-1));
+		sounds.append(sound);
+	}
+	electrified_sound = snd_new("sounds/e08/monst/md_electrified.ogg", 5, (entity_proc_t *)-1);
+	lucky_shot = snd_new("sounds/e08/voice/mx_luckyshot.ogg", 0, (entity_proc_t *)-1);
+	torpedo_voices = (snd_element_t **)mem_sys_alloc(2 * sizeof(snd_element_t *));
+	// unsigned counters compared as signed numbers: the order of the squares in normalize() shows the conversions, the spelling is ours
+	for (unsigned int j = 0; (int)j < 2; j++)
+		torpedo_voices[j] = snd_new(torpedo_voice_files[j], 0, (entity_proc_t *)-1);
+	load_model();
+	create_effects();
+	mass.coll_matcher.reset_rules(true);
+	mass.stop_matcher.reset_rules(true);
+	mass.coll_matcher.deny_ptr(this);
+	mass.stop_matcher.deny_ptr(this);
+	mass.coll_matcher.deny_superset(2, 0x800000, false);
+	mass.stop_matcher.deny_superset(2, 0x800000, false);
+	mass.stop_matcher.deny_superset(0x100, 0, false);
+	mass.coll_matcher.deny_superset(0x100, 0, false);
+	mass.coll_matcher.deny_superset(2, 0x400, false);
+	mass.stop_matcher.deny_superset(2, 0x400, false);
+	mass.stop_matcher.deny_superset(2, 0x100, false);
+	set_state(0);
+	finger = new electric_finger_t;
+	finger->fixed_end = true;
+	finger->width = 48.0f;
+	finger->waves.reset();
+	finger->waves.add_triangle(48.0f, 50.0f, 100.0f, 0.0f);
+	finger->waves.add(16.0f, 150.0f, 10.0f, 0.0f);
+	finger->face_camera = true;
+	finger->init(20);
+	finger->active = false;
+	for (unsigned int k = 0; (int)k < 3; k++) {
+		jets[k] = (jet_exhaust_e *)game_module->sub_e9120(server, classname_jet_exhaust, 0);
+		if (jets[k]) {
+			jets[k]->mass.r_position = def->get_anglepoint("jet_pos", k);
+			jets[k]->set_transforms_dirty();
+			vec3_t direction;
+			direction = jets[k]->mass.r_position;
+			direction.normalize();
+			direction *= 250.0f;
+			jets[k]->exhaust_dir = direction;
+			possess(jets[k]);
+			jets[k]->init();
+			jets[k]->active.send(sid, uid, 0);
+		}
+	}
+	if (def) {
+		anim_data = (skmod_anim_data_t **)mem_sys_alloc(6 * sizeof(skmod_anim_data_t *));
+		for (i = 0; i < 6; i++)
+			anim_data[i] = skmod_load_animation(anim_files[i]);
+	}
+	villain = skmod_alloc("models/e01/monst/villianx.grn", 0, 0);
+	if (villain) {
+		for (i = 0; i < skmod_get_part_count(villain); i++) {
+			if (strcmp(skmod_get_part_name(villain, i), "villianx_access_alpha") == 0)
+				skmod_set_shader_by_name(villain, "models/e01/monst/villianx_access_alpha.shd", i);
+			else if (strcmp(skmod_get_part_name(villain, i), "villianx_head") == 0)
+				skmod_set_shader_by_name(villain, "models/e01/monst/villianx_head.shd", i);
+			else if (strcmp(skmod_get_part_name(villain, i), "villianx_laser") == 0)
+				skmod_set_shader_by_name(villain, "models/e01/monst/villianx_laser.shd", i);
+			else
+				skmod_set_shader_by_name(villain, "models/e01/monst/villianx.shd", i);
+		}
+		skmod_set_part_visible_by_name(villain, "villianx_laser", false);
+		villain_idle = skmod_load_animation("models/e01/monst/villianex_controll.grn");
+		villain_taunt = skmod_load_animation("models/e01/monst/villianex_head_taunt.grn");
+	}
+}
+
 void boss_mechnukem_head_e::destroy()
 {
 	int i;

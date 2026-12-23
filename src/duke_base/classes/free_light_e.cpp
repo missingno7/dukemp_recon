@@ -53,11 +53,6 @@ inline float fast_inverse(float f)
 	return y * (2.0f - y * f);
 }
 
-inline unsigned long rgba_clamp(float r, float g, float b)
-{
-	return rgb_clamp(r, g, b) | 0xff000000;
-}
-
 inline void put_color(unsigned long *p, const vec3_t &color, float f, float limit)
 {
 	if (f < limit)

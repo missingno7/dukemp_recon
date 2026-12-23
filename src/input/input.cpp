@@ -58,11 +58,11 @@ struct joy_t {  // size 0x2dc
 };
 
 static int joy_count;
-static joy_t joys[MAX_JOYS];
-static bool lshift, rshift, lctrl, rctrl, lalt, ralt;
-static LPDIRECTINPUT8 dinput;
-static LPDIRECTINPUTDEVICE8 mouse;
-static LPDIRECTINPUTDEVICE8 keyboard;
+static joy_t joysticks[MAX_JOYS];
+static bool lshift = false, rshift = false, lctrl = false, rctrl = false, lalt = false, ralt = false;
+static LPDIRECTINPUT8 dinput = NULL;
+static LPDIRECTINPUTDEVICE8 mouse = NULL;
+static LPDIRECTINPUTDEVICE8 keyboard = NULL;
 
 static const char device_ref_name[] = "dinput";
 static const char key_lower[128] = {
@@ -103,8 +103,8 @@ dinput_device_t::dinput_device_t()
 	keyboard_acquired = false;
 	mouse_acquired = false;
 	for (i = 0; i < MAX_JOYS; i++) {
-		memset(&joys[i].state, 0, sizeof(joys[i].state));
-		memset(&joys[i].center, 0, sizeof(joys[i].center));
+		memset(&joysticks[i].state, 0, sizeof(joysticks[i].state));
+		memset(&joysticks[i].center, 0, sizeof(joysticks[i].center));
 	}
 	ref_name = device_ref_name;
 	for (i = 0; i < MAX_JOYS; i++) {
@@ -474,7 +474,7 @@ bool dinput_device_t::joy_get_name(int joy, char *name, int size)
 {
 	if (joy >= joy_count)
 		return false;
-	v_strncpy(name, joys[joy].name, size);
+	v_strncpy(name, joysticks[joy].name, size);
 	return true;
 }
 
@@ -486,10 +486,10 @@ bool dinput_device_t::joy_init(hw_context_t *context)
 	joy_count = 0;
 	dinput->EnumDevices(DI8DEVCLASS_GAMECTRL, joy_enum, 0, DIEDFL_ATTACHEDONLY);
 	for (int i = 0; i < joy_count; i++) {
-		if (joys[i].device) {
-			if (FAILED(joys[i].device->SetDataFormat(&c_dfDIJoystick2)))
+		if (joysticks[i].device) {
+			if (FAILED(joysticks[i].device->SetDataFormat(&c_dfDIJoystick2)))
 				error("<inp> unable to set data format");
-			if (FAILED(joys[i].device->SetCooperativeLevel(context->window, DISCL_EXCLUSIVE | DISCL_FOREGROUND)))
+			if (FAILED(joysticks[i].device->SetCooperativeLevel(context->window, DISCL_EXCLUSIVE | DISCL_FOREGROUND)))
 				error("<inp> unable to set joy coop level");
 			if (!joy_set_buffer(i))
 				error("<inp> unable to set joy buffered mode");
@@ -499,18 +499,18 @@ bool dinput_device_t::joy_init(hw_context_t *context)
 			prop.diph.dwObj = 0;
 			prop.diph.dwHow = DIPH_DEVICE;
 			prop.dwData = DIPROPAUTOCENTER_OFF;
-			joys[i].device->SetProperty(DIPROP_AUTOCENTER, &prop.diph);
+			joysticks[i].device->SetProperty(DIPROP_AUTOCENTER, &prop.diph);
 			prop.dwData = 800;
-			if (FAILED(joys[i].device->SetProperty(DIPROP_DEADZONE, &prop.diph)))
+			if (FAILED(joysticks[i].device->SetProperty(DIPROP_DEADZONE, &prop.diph)))
 				error("<inp> error setting deadzone");
 			joy_acquire(i);
-			if (FAILED(joys[i].device->Poll()))
+			if (FAILED(joysticks[i].device->Poll()))
 				error("<inp> failed to poll device");
-			joys[i].device->GetDeviceState(sizeof(DIJOYSTATE2), &joys[i].center);
-			joys[i].ff_axes = 0;
-			joys[i].device->EnumObjects(joy_enum_axis, &joys[i], DIDFT_AXIS);
-			joys[i].ff_ready = false;
-			if (joys[i].caps.dwFFDriverVersion)
+			joysticks[i].device->GetDeviceState(sizeof(DIJOYSTATE2), &joysticks[i].center);
+			joysticks[i].ff_axes = 0;
+			joysticks[i].device->EnumObjects(joy_enum_axis, &joysticks[i], DIDFT_AXIS);
+			joysticks[i].ff_ready = false;
+			if (joysticks[i].caps.dwFFDriverVersion)
 				joy_create_effect(i);
 		}
 	}
@@ -519,14 +519,14 @@ bool dinput_device_t::joy_init(hw_context_t *context)
 
 static BOOL CALLBACK joy_enum(LPCDIDEVICEINSTANCE instance, void *user)
 {
-	if (FAILED(dinput->CreateDevice(instance->guidInstance, &joys[joy_count].device, 0)))
+	if (FAILED(dinput->CreateDevice(instance->guidInstance, &joysticks[joy_count].device, 0)))
 		return DIENUM_CONTINUE;
-	v_strncpy(joys[joy_count].name, instance->tszProductName, sizeof(joys[joy_count].name));
-	message("<inp> found JoyStick/GamePad device - %s", joys[joy_count].name);
-	joys[joy_count].caps.dwSize = sizeof(DIDEVCAPS);
-	joys[joy_count].device->GetCapabilities(&joys[joy_count].caps);
-	if (joys[joy_count].caps.dwButtons > 32)
-		joys[joy_count].caps.dwButtons = 32;
+	v_strncpy(joysticks[joy_count].name, instance->tszProductName, sizeof(joysticks[joy_count].name));
+	message("<inp> found JoyStick/GamePad device - %s", joysticks[joy_count].name);
+	joysticks[joy_count].caps.dwSize = sizeof(DIDEVCAPS);
+	joysticks[joy_count].device->GetCapabilities(&joysticks[joy_count].caps);
+	if (joysticks[joy_count].caps.dwButtons > 32)
+		joysticks[joy_count].caps.dwButtons = 32;
 	if (joy_count < MAX_JOYS - 1)
 		joy_count++;
 	return DIENUM_CONTINUE;
@@ -535,32 +535,32 @@ static BOOL CALLBACK joy_enum(LPCDIDEVICEINSTANCE instance, void *user)
 void dinput_device_t::joy_close()
 {
 	for (int i = 0; i < joy_count; i++) {
-		if (joys[i].device)
-			joys[i].device->Unacquire();
-		if (joys[i].effect) {
-			joys[i].effect->Release();
-			joys[i].effect = 0;
+		if (joysticks[i].device)
+			joysticks[i].device->Unacquire();
+		if (joysticks[i].effect) {
+			joysticks[i].effect->Release();
+			joysticks[i].effect = 0;
 		}
-		if (joys[i].device) {
-			joys[i].device->Unacquire();
-			joys[i].device->Release();
-			joys[i].device = 0;
+		if (joysticks[i].device) {
+			joysticks[i].device->Unacquire();
+			joysticks[i].device->Release();
+			joysticks[i].device = 0;
 		}
 	}
 }
 
 bool dinput_device_t::joy_acquire(int joy)
 {
-	if (!joys[joy].device)
+	if (!joysticks[joy].device)
 		return false;
-	return FAILED(joys[joy].device->Acquire()) ? false : true;
+	return FAILED(joysticks[joy].device->Acquire()) ? false : true;
 }
 
 bool dinput_device_t::joy_unacquire(int joy)
 {
-	if (!joys[joy].device)
+	if (!joysticks[joy].device)
 		return false;
-	return FAILED(joys[joy].device->Unacquire()) ? false : true;
+	return FAILED(joysticks[joy].device->Unacquire()) ? false : true;
 }
 
 bool dinput_device_t::joy_set_buffer(int joy)
@@ -571,7 +571,7 @@ bool dinput_device_t::joy_set_buffer(int joy)
 	prop.diph.dwObj = 0;
 	prop.diph.dwHow = DIPH_DEVICE;
 	prop.dwData = 1024;
-	if (FAILED(joys[joy].device->SetProperty(DIPROP_BUFFERSIZE, &prop.diph))) {
+	if (FAILED(joysticks[joy].device->SetProperty(DIPROP_BUFFERSIZE, &prop.diph))) {
 		error("<inp> can't set joystick buffered input");
 		return false;
 	}
@@ -583,11 +583,11 @@ bool dinput_device_t::joy_process()
 	DIDEVICEOBJECTDATA data[1024];
 	memset(data, 0, sizeof(data));
 	for (int i = 0; i < joy_count; i++) {
-		if (joys[i].device) {
-			if (FAILED(joys[i].device->Poll()))
+		if (joysticks[i].device) {
+			if (FAILED(joysticks[i].device->Poll()))
 				joy_acquire(i);
 			DWORD count = 1024;
-			if (FAILED(joys[i].device->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), data, &count, 0)))
+			if (FAILED(joysticks[i].device->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), data, &count, 0)))
 				break;
 			for (DWORD j = 0; j < count; j++) {
 				inp_event_t event;
@@ -743,7 +743,7 @@ bool dinput_device_t::joy_process()
 					event.joy.rz = (float)joy_rz[i];
 					event.joy.slider[0] = (float)joy_slider0[i];
 					event.joy.slider[1] = (float)joy_slider1[i];
-					if (joys[i].caps.dwPOVs >= 1)
+					if (joysticks[i].caps.dwPOVs >= 1)
 						event.joy.pov = joy_pov[i];
 					else
 						event.joy.pov = 10;
@@ -856,26 +856,26 @@ bool dinput_device_t::joy_create_effect(int joy)
 	effect.dwGain = DI_FFNOMINALMAX;
 	effect.dwTriggerButton = DIEB_NOTRIGGER;
 	effect.dwTriggerRepeatInterval = 0;
-	effect.cAxes = joys[joy].ff_axes;
+	effect.cAxes = joysticks[joy].ff_axes;
 	effect.rgdwAxes = axes;
 	effect.rglDirection = direction;
 	effect.lpEnvelope = 0;
 	effect.cbTypeSpecificParams = sizeof(force);
 	effect.lpvTypeSpecificParams = &force;
 	effect.dwStartDelay = 0;
-	joys[joy].effect = 0;
-	if (FAILED(joys[joy].device->CreateEffect(GUID_ConstantForce, &effect, &joys[joy].effect, 0))) {
+	joysticks[joy].effect = 0;
+	if (FAILED(joysticks[joy].device->CreateEffect(GUID_ConstantForce, &effect, &joysticks[joy].effect, 0))) {
 		error("<inp> Cannot create ff effect");
 		return false;
 	}
-	joys[joy].ff_ready = true;
+	joysticks[joy].ff_ready = true;
 	return true;
 }
 
 void dinput_device_t::change_force(int joy, int x, int y)
 {
 	LONG direction[2] = { 0, 0 };
-	if (joys[joy].ff_ready) {
+	if (joysticks[joy].ff_ready) {
 		direction[0] = x;
 		direction[1] = y;
 		double dx = x;
@@ -886,23 +886,23 @@ void dinput_device_t::change_force(int joy, int x, int y)
 		memset(&effect, 0, sizeof(effect));
 		effect.dwSize = sizeof(effect);
 		effect.dwFlags = DIEFF_CARTESIAN | DIEFF_OBJECTOFFSETS;
-		effect.cAxes = joys[joy].ff_axes;
+		effect.cAxes = joysticks[joy].ff_axes;
 		effect.rglDirection = direction;
 		effect.lpEnvelope = 0;
 		effect.cbTypeSpecificParams = sizeof(force);
 		effect.lpvTypeSpecificParams = &force;
 		effect.dwStartDelay = 0;
-		if (FAILED(joys[joy].effect->SetParameters(&effect, DIEP_DIRECTION | DIEP_TYPESPECIFICPARAMS | DIEP_START))) {
+		if (FAILED(joysticks[joy].effect->SetParameters(&effect, DIEP_DIRECTION | DIEP_TYPESPECIFICPARAMS | DIEP_START))) {
 			error("<inp> Cannot change ff effect");
-			joys[joy].ff_ready = false;
+			joysticks[joy].ff_ready = false;
 		}
 	}
 }
 
 bool dinput_device_t::start_force(int joy)
 {
-	if (joys[joy].ff_ready) {
-		joys[joy].effect->Start(1, 0);
+	if (joysticks[joy].ff_ready) {
+		joysticks[joy].effect->Start(1, 0);
 		return true;
 	}
 	return false;
@@ -910,8 +910,8 @@ bool dinput_device_t::start_force(int joy)
 
 bool dinput_device_t::stop_force(int joy)
 {
-	if (joys[joy].ff_ready) {
-		joys[joy].effect->Stop();
+	if (joysticks[joy].ff_ready) {
+		joysticks[joy].effect->Stop();
 		return true;
 	}
 	return false;
@@ -924,7 +924,7 @@ int dinput_device_t::joy_get_count()
 
 bool dinput_device_t::joy_force_cap(int joy)
 {
-	return joys[joy].caps.dwFFDriverVersion ? true : false;
+	return joysticks[joy].caps.dwFFDriverVersion ? true : false;
 }
 
 static BOOL CALLBACK joy_enum_axis(LPCDIDEVICEOBJECTINSTANCE object, void *user)

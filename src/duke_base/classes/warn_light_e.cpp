@@ -1,5 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/warn_light_e.h"
+#include "p3/p3_color.h"
 #include "p3/if_rend.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
@@ -49,8 +50,6 @@ inline float fast_inverse(float f)
 	float y = *(float *)&i;
 	return y * (2.0f - y * f);
 }
-
-unsigned long pack_light_color(float r, float g, float b);
 
 inline void scale_vector(vec3_t &out, const vec3_t &v, float s)
 {
@@ -229,7 +228,7 @@ void warn_light_e::luminate(unsigned long *out, const unsigned long *in, const v
 				float lit = -vec3_dot(dir, d);
 				float k = v_max(0.0f, facing) * v_max(0.0f, lit) * f * inv;
 				scale_vector(color, mass.color, k);
-				*p++ = pack_light_color(color[0], color[1], color[2]) | 0xff000000;
+				*p++ = rgba_clamp(color[0], color[1], color[2]);
 			}
 		} else {
 			for (int i = count; i != 0; i--) {
@@ -239,7 +238,7 @@ void warn_light_e::luminate(unsigned long *out, const unsigned long *in, const v
 				float f = fast_inverse(len) * mass.intensity * (1.0f / 255.0f);
 				float k = -(vec3_dot(d, dir) * fast_inverse(sqrt_rgh(len)));
 				scale_vector(color, mass.color, v_max(0.0f, k) * f);
-				*p++ = pack_light_color(color[0], color[1], color[2]) | 0xff000000;
+				*p++ = rgba_clamp(color[0], color[1], color[2]);
 			}
 		}
 		if (in)

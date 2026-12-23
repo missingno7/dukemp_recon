@@ -10,7 +10,10 @@
 #include "game/api.h"
 #include "p3/if_mm.h"
 #include "p3/if_rend.h"
+#include "game/world_mesh.h"
 #include "p3/p3_collide.h"
+#include "p3/p3_system.h"
+#include "pmd/engine_inline.h"
 #include "p3/p3_defs.h"
 #include <math.h>
 #include <stdlib.h>
@@ -131,7 +134,7 @@ void actor_proj_pbomb_e::touch(colldesc_t *c)
 			vec3_t position = get_world_pos();
 			vec4_t normal;
 			float dist;
-			if (!sub_44670(entity, position, &normal, &dist)) {
+			if (!find_plane(entity, &position, &normal, &dist)) {
 				sub_39000(entity, 0.3f, true, false);
 				return;
 			}
@@ -441,4 +444,39 @@ void actor_proj_pbomb_e::destroy()
 		snd_delete(field_c38);
 	}
 	field_c38 = 0;
+}
+
+// Folded by the linker with the copy of actor_proj_homing_grenade_e (0x44670).
+bool actor_proj_pbomb_e::find_plane(entity_t *entity, vec3_t *pos, vec4_t *plane, float *dist)
+{
+	if (!entity)
+		return false;
+	if ((entity->type & 0x100) != 0x100)
+		return false;
+	world_e *world = (world_e *)entity;
+	if (!world->mesh_item)
+		return false;
+	world->mass.axial.inverse.mult_point(pos);
+	*dist = 100000.0f;
+	bool found = false;
+	c_item_t *item = world->mesh_item;
+	if (!item)
+		return false;
+	world_meshes_t *data = (world_meshes_t *)item->get_mem_fix();
+	if (!data)
+		return false;
+	unsigned int count = data->count;
+	for (unsigned int i = 0; i < count; i++) {
+		world_mesh_t *mesh = data->meshes[i];
+		if (!mesh || !(mesh->flags & WMF_PLANAR))
+			continue;
+		float d = get_plane_dist(*pos, mesh->plane);
+		if (!(d < *dist) || pos->dist(mesh->center) > mesh->radius || mesh->plane[1] < 0.0f)
+			continue;
+		*dist = d;
+		*plane = mesh->plane;
+		found = true;
+	}
+	world->mesh_item->unfix(1);
+	return found;
 }

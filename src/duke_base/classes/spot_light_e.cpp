@@ -77,15 +77,3 @@ void spot_light_e::handler()
 		change++;
 	}
 }
-
-// Called by luminate (near/108700.cpp); p3shared has the same body (r_ops.cpp).
-inline unsigned long pack_light_color(float r, float g, float b)
-{
-	unsigned int ir = round_int(r);
-	unsigned int ig = round_int(g);
-	unsigned int ib = round_int(b);
-	ir = __min(ir, 255);
-	ig = __min(ig, 255);
-	ib = __min(ib, 255);
-	return (((ib << 8) | ig) << 8) | ir;
-}
