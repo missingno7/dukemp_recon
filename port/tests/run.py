@@ -119,7 +119,7 @@ def touch(a):
     """The controls for fingers: each gives its impulse of input.cfg and nothing else, and nothing when it is let go; none with a gamepad. In the menu a finger is the pointer: QUIT, YES.
     In the levels each situation of docs/TOUCH.md shows its own controls and no other"""
     r = Run(a, 'touch', ['-portcheck'], env={'DUKEMP_TOUCH': '1', 'DUKEMP_TEST_PAD': '1'}); f = r.dir / 'touch.out'; got = f.read_text().splitlines() if f.exists() else []; want = TOUCH + ['1 gamepad, controls hidden']
-    env = {'DUKEMP_TOUCH': '1', 'DUKEMP_WINDOW': '1280x720'}; level = lambda n, l, s: ex.submit(play, a, 'touch_' + n, MENU + f'5000 map {l}\n5100 offers offers.txt\n' + s, 60, env)
+    env = {'DUKEMP_TOUCH': '1', 'DUKEMP_WINDOW': '1280x720'}; steps = {**env, 'DUKEMP_STEP': '16667'}; level = lambda n, l, s: ex.submit(play, a, 'touch_' + n, MENU + f'5000 map {l}\n5100 offers offers.txt\n' + s, 60, steps)     # equal steps: by the real time an enemy sometimes pushes Duke away from the switch
     page = f'''4500 touch 0 {finger('places')}\n4600 lift 0 0 0\n5000 offers offers.txt\n5500 touch 0 {finger('fire')}\n5600 slide 0 {finger('fire', -.2, -.05)}\n5700 lift 0 0 0\n6000 touch 0 {round(640 - .085 * 720)} {round(.15 * 720)}
 6100 lift 0 0 0\n6500 touch 0 {round(640 + .255 * 720)} {round(.32 * 720)}\n6600 lift 0 0 0\n7000 quit\n'''
     with ThreadPoolExecutor(6) as ex:
