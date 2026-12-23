@@ -284,6 +284,12 @@ Rest of B1/B2 (GR11): all have complete bodies
 - `measure_lead` 0x47f50 is equal but not accepted (reason beside it in near/bink/blit_assembly.c); `choose_lead` 0x47f00 is in src.
 - HYPOTHESIS: the object of 0x49660-0x49ee0 was built with -Ow (0x49ba0 then differs only in the names of two registers).
 
+## What the game's own Granny files use (GOG, all 760 .grn files of the archives; PROVEN by reading them)
+
+- Image entries (section 0xca5e0303, 460 in 177 files; three words width, height, encoding, then the pixels; the data begin at 0x1b8 + offset): 450 are empty (encoding 7, the picture is a file of the
+  game), 9 are raw 32-bit pixels (8 with encoding 0, one with 1), and **one** is Bink (encoding 4): 8 x 8 pixels, 140 bytes, one frame, `models/e02/world/club_table.grn`. No other encoding occurs.
+- So sound, motion between frames and the MMX blitters of the Bink part never run in the game. The one picture is the test for the decoder in the port.
+
 ## Avoid
 - Names from later Granny versions (2.x) or from memory of the SDK. Only what this file or `skmod` proves counts as original.
 - `-Ob2` habits of the game's code: a helper that is called in the original is not `inline` here.
