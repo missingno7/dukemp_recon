@@ -63,7 +63,6 @@ void real_transform(int n, int direction, float *a, int *ip, float *w)
 	}
 }
 
-/* Near: 10 bytes, one register. */
 void make_twiddles(int count, int *ip, float *w)
 {
 	int j, half, first, next;
@@ -98,16 +97,16 @@ void make_twiddles(int count, int *ip, float *w)
 				x3 = w[first + 6];
 				w[next + 2] = 0.5f / x1;
 				w[next + 3] = 0.5f / x3;
-				for (j = 4; j < half; j += 4) {
-					x1 = w[first + 2 * j];
-					y1 = w[first + 2 * j + 1];
-					x3 = w[first + 2 * j + 2];
-					y3 = w[first + 2 * j + 3];
-					w[next + j] = x1;
-					w[next + j + 1] = y1;
-					w[next + j + 2] = x3;
-					w[next + j + 3] = y3;
-				}
+			}
+			for (j = 4; j < half; j += 4) {
+				x1 = w[first + 2 * j];
+				y1 = w[first + 2 * j + 1];
+				x3 = w[first + 2 * j + 2];
+				y3 = w[first + 2 * j + 3];
+				w[next + j] = x1;
+				w[next + j + 1] = y1;
+				w[next + j + 2] = x3;
+				w[next + j + 3] = y3;
 			}
 			first = next;
 		}
@@ -198,7 +197,6 @@ void backward_complex(int n, float *a, int *ip, int nw, float *w)
 	}
 }
 
-/* Near: 72 bytes shorter, one loop variable is kept in a register. */
 void reorder(int n, int *ip, float *a)
 {
 	int j, j1, k, k1, l, m, m2;
@@ -298,7 +296,6 @@ void reorder(int n, int *ip, float *a)
 	}
 }
 
-/* Near: 44 bytes shorter, as reorder. */
 void reorder_conjugate(int n, int *ip, float *a)
 {
 	int j, j1, k, k1, l, m, m2;

@@ -4,7 +4,8 @@
 #include "granny/array.h"
 #include "granny/section.h"
 
-struct vector3;                                                  // no vector_types.h here: the original unit has only the six constants of granny_types.h
+template <class T> struct tvector3;
+typedef tvector3<real32> vector3;                                // no vector_types.h here: the original unit has only the six constants of granny_types.h
 
 struct section_0c0a_data {
 	uint32 field_0;

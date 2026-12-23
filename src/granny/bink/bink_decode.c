@@ -921,7 +921,6 @@ void __stdcall bink_feed_sound(struct bink *bink)
 	}
 }
 
-/* Near: 9 bytes, the order of an addition and two stores. */
 int __stdcall bink_set_sound_on(struct bink *bink, int on)
 {
 	int result = 0;
@@ -932,7 +931,8 @@ int __stdcall bink_set_sound_on(struct bink *bink, int on)
 			if (bink->sound_playing) {
 				lock_increment(&bink->sound_lock);
 				wait_for_lock(&bink->sound_lock);
-				bink->sound_read = bink->sound_write = bink->sound_buffer;
+				bink->sound_write = bink->sound_buffer;
+				bink->sound_read = bink->sound_buffer;
 				bink->sound_buffered = 0;
 				bink->sound_playing = 0;
 				lock_decrement(&bink->sound_lock);

@@ -119,22 +119,11 @@ static unsigned char const *code_tables[16] = {
 static unsigned char const code_lengths[16] = {4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 7, 7, 7};
 static unsigned char const run_lengths[4] = {4, 8, 12, 32};
 
-static __inline unsigned int bit_length(unsigned int value)
-{
-	if (value <= 0x80) {
-		return bit_lengths[value];
-	}
-	if (value >= 0x800) {
-		if (value >= 0x2000) {
-			return value < 0x4000 ? 14 : 15;
-		}
-		return value < 0x1000 ? 12 : 13;
-	}
-	if (value >= 0x200) {
-		return value < 0x400 ? 10 : 11;
-	}
-	return value < 0x100 ? 8 : 9;
-}
+#define bit_length(value)                                                                                    \
+	((value) <= 0x80 ? bit_lengths[value]                                                                 \
+		: (value) >= 0x800                                                                            \
+			? ((value) >= 0x2000 ? ((value) < 0x4000 ? 14 : 15) : ((value) < 0x1000 ? 12 : 13))   \
+			: ((value) >= 0x200 ? ((value) < 0x400 ? 10 : 11) : ((value) < 0x100 ? 8 : 9)))
 
 void __stdcall expand_memory(unsigned int *sizes, unsigned int y_width)
 {
@@ -159,61 +148,50 @@ unsigned int bundle_memory(unsigned int total, unsigned int width, unsigned int 
 	return ((((width >> 3) * element_bits * per_block) >> 3) + ((total * element_bits) >> 3) + 3) & ~3;
 }
 
-/* Near: registers and stack places differ. */
 void __stdcall expand_frame(unsigned char *to_planes, unsigned char *old_planes, unsigned char *to_mask, unsigned char *old_mask, unsigned char *dirty,
 	unsigned int width, unsigned int height, unsigned int y_width, unsigned int y_height, unsigned char *from, unsigned int key_frame,
 	unsigned int *state, unsigned int open_flags, unsigned int video_flags)
 {
 	unsigned char *next;
-	unsigned int size;
 
 	if (video_flags & 0x100000) {
 		if (open_flags & 0x100000) {
 			expand_plane(to_mask, old_mask, (width + 7) & ~7, (height + 7) & ~7, y_width, from + 4, key_frame, dirty, 1, state, open_flags);
-			from += *(unsigned int *)from;
-		} else {
-			from += *(unsigned int *)from;
 		}
+		from += *(unsigned int *)from;
 	}
-	video_flags = open_flags & 0x8000;
-	if (!video_flags) {
+	if (!(open_flags & 0x8000)) {
 		from += 4;
 	}
 	next = expand_plane(to_planes, old_planes, (width + 7) & ~7, (height + 7) & ~7, y_width, from, key_frame, dirty, 1, state, open_flags);
-	if (!video_flags) {
+	if (!(open_flags & 0x8000)) {
 		next = from + *(unsigned int *)(from - 4) - 4;
 	}
 	if (!(open_flags & 0x20000)) {
-		size = y_width * y_height;
-		old_planes += size;
-		to_planes += size;
-		y_height >>= 1;
+		to_planes += y_width * y_height;
+		old_planes += y_width * y_height;
 		width = (((width + 1) >> 1) + 7) & ~7;
 		height = (((height + 1) >> 1) + 7) & ~7;
 		y_width >>= 1;
+		y_height >>= 1;
 		next = expand_plane(to_planes, old_planes, width, height, y_width, next, key_frame, dirty, 2, state, open_flags);
-		size = y_width * y_height;
-		expand_plane(to_planes + size, old_planes + size, width, height, y_width, next, key_frame, dirty, 2, state, open_flags);
+		expand_plane(to_planes + y_width * y_height, old_planes + y_width * y_height, width, height, y_width, next, key_frame, dirty, 2, state, open_flags);
 	}
 }
 
-/* Near: registers differ. */
 void init_bundle(unsigned char *data, struct bundle *bundle, unsigned int total, unsigned int width, unsigned int element_bits, unsigned int per_block, int is_signed)
 {
-	unsigned int size;
-
-	size = total + (width >> 3) * per_block;
-	bundle->length_bits = bit_length(size - 1);
+	total += (width >> 3) * per_block;
+	bundle->length_bits = bit_length(total - 1);
 	bundle->read = 0;
 	bundle->end = 0;
 	bundle->element_bits = element_bits;
 	if (is_signed) {
 		bundle->sign_bit = 1 << (element_bits - 1);
-		bundle->data = data;
 	} else {
 		bundle->sign_bit = 0;
-		bundle->data = data;
 	}
+	bundle->data = data;
 }
 
 void open_bundle(struct bundle *bundle, struct bit_stream *stream)
@@ -221,39 +199,12 @@ void open_bundle(struct bundle *bundle, struct bit_stream *stream)
 	read_tree(stream, &bundle->codes, &bundle->code_bits, bundle->symbols);
 }
 
-#define GET_BITS(value, width)                                                  \
-	if (stream_copy.count >= (width)) {                                     \
-		value = stream_copy.bits & (0xffffffff >> (32 - (width)));      \
-		stream_copy.bits >>= (width);                                   \
-		stream_copy.count -= (width);                                   \
-	} else {                                                                \
-		word = *stream_copy.next;                                       \
-		value = ((word << stream_copy.count) | stream_copy.bits) & (0xffffffff >> (32 - (width))); \
-		stream_copy.bits = word >> ((width) - stream_copy.count);       \
-		stream_copy.count += 32 - (width);                              \
-		stream_copy.next++;                                             \
-	}
-
-#define GET_BIT(value)                                                          \
-	if (stream_copy.count) {                                                \
-		value = stream_copy.bits & 1;                                   \
-		stream_copy.bits >>= 1;                                         \
-		stream_copy.count--;                                            \
-	} else {                                                                \
-		word = *stream_copy.next++;                                     \
-		stream_copy.bits = word >> 1;                                   \
-		stream_copy.count = 31;                                         \
-		value = word & 1;                                               \
-	}
-
-/* Near: 65 of 1148 bytes, registers. */
 void read_tree(struct bit_stream *stream, unsigned char const **codes, unsigned int *code_bits, unsigned char *symbols)
 {
 	struct bit_stream stream_copy;
 	unsigned int word, tree, bit, levels, mask, value, i, count;
 	unsigned char pairs[16];
 	unsigned char fours[16];
-	unsigned char *to;
 
 	stream_copy = *stream;
 	GET_BITS(tree, 4);
@@ -319,13 +270,12 @@ void read_tree(struct bit_stream *stream, unsigned char const **codes, unsigned 
 				symbols[count] = (unsigned char)value;
 				count++;
 			} while (count <= levels);
-			to = symbols + levels;
-			value = 0;
+			i = 0;
 			do {
 				if (mask & 1) {
-					*++to = (unsigned char)value;
+					symbols[++levels] = (unsigned char)i;
 				}
-				value++;
+				i++;
 				mask >>= 1;
 			} while (mask);
 		}
@@ -333,24 +283,31 @@ void read_tree(struct bit_stream *stream, unsigned char const **codes, unsigned 
 	*stream = stream_copy;
 }
 
-/* Near: registers differ. */
+static __inline unsigned int next_bit(struct bit_stream *stream)
+{
+	unsigned int word, bit;
+
+	if (stream->count) {
+		bit = stream->bits & 1;
+		stream->bits >>= 1;
+		stream->count--;
+		return bit;
+	} else {
+		word = *stream->next++;
+		stream->bits = word >> 1;
+		stream->count = 31;
+		return word & 1;
+	}
+}
+
+/* two ordered runs of count symbols each to one: a bit says which run gives the next */
 void merge_symbols(struct bit_stream *stream, unsigned char *out, unsigned char *first, unsigned char *second, unsigned int count)
 {
-	unsigned int word, bit, left;
+	unsigned int left;
 
 	left = count;
 	do {
-		if (stream->count) {
-			bit = stream->bits & 1;
-			stream->bits >>= 1;
-			stream->count--;
-		} else {
-			word = *stream->next++;
-			stream->bits = word >> 1;
-			stream->count = 31;
-			bit = word & 1;
-		}
-		if (bit) {
+		if (next_bit(stream)) {
 			*out++ = *second++;
 			left--;
 		} else {
@@ -362,11 +319,10 @@ void merge_symbols(struct bit_stream *stream, unsigned char *out, unsigned char 
 		do {
 			*out++ = *first++;
 		} while (--count);
-	} else {
-		while (left) {
+	} else if (left) {
+		do {
 			*out++ = *second++;
-			left--;
-		}
+		} while (--left);
 	}
 }
 
@@ -381,70 +337,48 @@ void read_color_trees(struct bundle *bundle, struct bit_stream *stream, struct c
 	colors->last = 0;
 }
 
-/* Near: the same size, registers differ. */
 void read_block_types(struct bundle *bundle, struct bit_stream *stream)
 {
 	struct bit_stream stream_copy;
-	unsigned int word, count, bit, value, code, length;
+	unsigned int word, code, bit, count, value;
+	unsigned char const *codes;
 	unsigned char *to;
 	unsigned char symbol, last;
-	unsigned int max_bits;
-	unsigned char const *codes;
+	unsigned char number;                                            /* the length of a code, or the one type of all blocks */
 
 	if (bundle->read == bundle->end) {
-		length = bundle->length_bits;
 		stream_copy = *stream;
-		GET_BITS(count, length);
+		GET_BITS(count, bundle->length_bits);
 		if (count) {
-			to = bundle->data;
-			bundle->read = to;
-			bundle->end = to + count;
+			bundle->read = bundle->data;
+			bundle->end = bundle->data + count;
 			GET_BIT(bit);
 			if (!bit) {
-				max_bits = (unsigned char)bundle->code_bits;
+				number = bundle->code_bits;
+				to = bundle->data;
 				codes = bundle->codes;
 				last = 0;
 				do {
-					if (stream_copy.count >= max_bits) {
-						code = codes[stream_copy.bits & (0xffffffff >> (32 - max_bits))];
-						symbol = bundle->symbols[code & 0xf];
-						length = code >> 4;
-						stream_copy.bits >>= length;
-						stream_copy.count -= length;
-					} else {
-						word = *stream_copy.next;
-						code = codes[((word << stream_copy.count) | stream_copy.bits) & (0xffffffff >> (32 - max_bits))];
-						symbol = bundle->symbols[code & 0xf];
-						length = code >> 4;
-						if (stream_copy.count >= length) {
-							stream_copy.bits >>= length;
-							stream_copy.count -= length;
-						} else {
-							stream_copy.bits = word >> (length - stream_copy.count);
-							stream_copy.count += 32 - length;
-							stream_copy.next++;
-						}
-					}
-					if (symbol < 12) {
-						*to++ = symbol;
-						count--;
-						last = symbol;
-					} else {
-						value = last;
-						value |= value << 8;
-						value |= value << 16;
+					GET_SYMBOL(symbol, codes, number, bundle->symbols);
+					if (symbol >= 12) {
+						value = (last << 8) | last;
 						symbol = run_lengths[symbol - 12];
+						value |= value << 16;
 						count -= symbol;
 						do {
 							*(unsigned int *)to = value;
 							to += 4;
 							symbol -= 4;
 						} while (symbol);
+					} else {
+						*to++ = symbol;
+						last = symbol;
+						count--;
 					}
 				} while (count);
 			} else {
-				GET_BITS(symbol, 4);
-				memset(to, symbol, count);
+				GET_BITS(number, 4);
+				memset(bundle->read, number, count);
 			}
 		} else {
 			bundle->read = bundle->data + 4;

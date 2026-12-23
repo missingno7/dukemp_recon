@@ -212,7 +212,7 @@
    "rva": "0x15930",
    "evidence": "called in 0x33fd0 and 0x34100"
   },
-  "?SetPosition@skeleton@@QAEXABUvector3@@@Z": {
+  "?SetPosition@skeleton@@QAEXABU?$tvector3@M@@@Z": {
    "rva": "0x159e0",
    "evidence": "called in 0x37f90"
   },
@@ -472,11 +472,11 @@
    "rva": "0x3a070",
    "evidence": "called in 0x334a0"
   },
-  "?Combine@session@@AAEXABUtransform@@IAAUvector3@@@Z": {
+  "?Combine@session@@AAEXABUtransform@@IAAU?$tvector3@M@@@Z": {
    "rva": "0x3a3d0",
    "evidence": "called in 0x33660"
   },
-  "?Combine@session@@AAEXABUtransform@@IAAUquaternion@@@Z": {
+  "?Combine@session@@AAEXABUtransform@@IAAU?$tquaternion@M@@@Z": {
    "rva": "0x3a670",
    "evidence": "called in 0x33730"
   },
@@ -500,15 +500,15 @@
    "rva": "0x37780",
    "evidence": "called in 0xbb90"
   },
-  "?AddBoxCorners@session@@AAEXAAUvector3@@0ABU2@ABUmatrix3@@1@Z": {
+  "?AddBoxCorners@session@@AAEXAAU?$tvector3@M@@0ABU2@ABU?$tmatrix3@M@@1@Z": {
    "rva": "0x39790",
    "evidence": "called in 0x36fa0"
   },
-  "?WriteMatrix@session@@AAEXPAMABUmatrix3@@I@Z": {
+  "?WriteMatrix@session@@AAEXPAMABU?$tmatrix3@M@@I@Z": {
    "rva": "0x39660",
    "evidence": "called in 0x39cd0"
   },
-  "?WriteMatrix@session@@AAEXPAY03MABUmatrix3@@ABUvector3@@I@Z": {
+  "?WriteMatrix@session@@AAEXPAY03MABU?$tmatrix3@M@@ABU?$tvector3@M@@I@Z": {
    "rva": "0x396b0",
    "evidence": "called in 0x35fa0"
   },
@@ -520,7 +520,7 @@
    "rva": "0x113e0",
    "evidence": "called in 0x31f00"
   },
-  "?Transform@mesh@@QAEXABUvector3@@ABUmatrix3@@@Z": {
+  "?Transform@mesh@@QAEXABU?$tvector3@M@@ABU?$tmatrix3@M@@@Z": {
    "rva": "0x2a580",
    "evidence": "called in 0x368f0 with a locked mesh"
   },

@@ -1,87 +1,94 @@
 // Vectors and matrices of the library: plain arrays, rows of three in a matrix. Class names are ours; the original ones are unknown.
+// Templates over the number type: the original has the bodies of these functions behind the last function of each unit, where the compiler
+// puts only instances of templates; an ordinary inline function would follow its first user.
 #ifndef GRANNY_VECTOR_TYPES_H
 #define GRANNY_VECTOR_TYPES_H
 #include "granny/geometry_constants.h"
 
-struct vector3 {
-	real32 E[3];
+template <class T> struct tvector3 {
+	T E[3];
 
-	vector3() {}
-	vector3(real32 const *Source);
-	vector3(zero_tag const &);                                   // 0x13ac0
-	vector3(real32 const &X, real32 const &Y, real32 const &Z);  // 0x1fa70
-	vector3 &operator*=(real32 const &Scale);                    // 0x1fb10
-	real32 &operator[](int Index) { return E[Index]; }
-	real32 const &operator[](int Index) const { return E[Index]; }
+	tvector3() {}
+	tvector3(T const *Source);
+	tvector3(zero_tag const &);                              // 0x13ac0
+	tvector3(T const &X, T const &Y, T const &Z);            // 0x1fa70
+	tvector3 &operator*=(T const &Scale);                    // 0x1fb10
+	T &operator[](int Index) { return E[Index]; }
+	T const &operator[](int Index) const { return E[Index]; }
 };
 
-struct vector4 {
-	real32 E[4];
+template <class T> struct tvector4 {
+	T E[4];
 
-	vector4() {}
-	vector4(real32 const *Source);
-	vector4(real32 const &X, real32 const &Y, real32 const &Z, real32 const &W);
-	real32 &operator[](int Index) { return E[Index]; }
-	real32 const &operator[](int Index) const { return E[Index]; }
+	tvector4() {}
+	tvector4(T const *Source);
+	tvector4(T const &X, T const &Y, T const &Z, T const &W);
+	T &operator[](int Index) { return E[Index]; }
+	T const &operator[](int Index) const { return E[Index]; }
 };
 
-struct quaternion {
-	real32 E[4];
+template <class T> struct tquaternion {
+	T E[4];
 
-	quaternion() {}
-	quaternion(zero_tag const &);                                // 0x3b8f0
-	quaternion(real32 const *Source);
-	quaternion(real32 const &X, real32 const &Y, real32 const &Z, real32 const &W);        // 0x13a90
-	quaternion &operator*=(real32 const &Scale);
-	real32 &operator[](int Index) { return E[Index]; }
-	real32 const &operator[](int Index) const { return E[Index]; }
+	tquaternion() {}
+	tquaternion(zero_tag const &);                           // 0x3b8f0
+	tquaternion(T const *Source);
+	tquaternion(T const &X, T const &Y, T const &Z, T const &W); // 0x13a90
+	tquaternion &operator*=(T const &Scale);
+	T &operator[](int Index) { return E[Index]; }
+	T const &operator[](int Index) const { return E[Index]; }
 };
 
-struct matrix3 {
-	real32 E[3][3];
+template <class T> struct tmatrix3 {
+	T E[3][3];
 
-	matrix3() {}
-	matrix3(identity_tag const &);                               // 0x164e0
-	matrix3(real32 const *Source);
-	matrix3(vector3 const *Rows)
+	tmatrix3() {}
+	tmatrix3(identity_tag const &);                          // 0x164e0
+	tmatrix3(T const *Source);
+	tmatrix3(tvector3<T> const *Rows)
 	{
 		for (uint32 Row = 0; Row < 3; ++Row) {
-			(vector3 &)E[Row] = Rows[Row];
+			(tvector3<T> &)E[Row] = Rows[Row];
 		}
 	}
-	real32 *operator[](int Row) { return E[Row]; }
-	real32 const *operator[](int Row) const { return E[Row]; }
+	T *operator[](int Row) { return E[Row]; }
+	T const *operator[](int Row) const { return E[Row]; }
 };
 
-inline vector3::vector3(real32 const *Source)
+typedef tvector3<real32> vector3;
+typedef tvector4<real32> vector4;
+typedef tquaternion<real32> quaternion;
+typedef tmatrix3<real32> matrix3;
+
+template <class T> inline tvector3<T>::tvector3(T const *Source)
 {
 	for (uint32 Index = 0; Index < 3; ++Index) {
 		(*this)[Index] = Source[Index];
 	}
 }
 
-inline vector3::vector3(zero_tag const &)
+template <class T> inline tvector3<T>::tvector3(zero_tag const &)
 {
 	for (uint32 Index = 0; Index < 3; ++Index) {
 		(*this)[Index] = 0.0f;
 	}
 }
 
-inline vector3::vector3(real32 const &X, real32 const &Y, real32 const &Z)
+template <class T> inline tvector3<T>::tvector3(T const &X, T const &Y, T const &Z)
 {
 	(*this)[0] = X;
 	(*this)[1] = Y;
 	(*this)[2] = Z;
 }
 
-inline vector4::vector4(real32 const *Source)
+template <class T> inline tvector4<T>::tvector4(T const *Source)
 {
 	for (uint32 Index = 0; Index < 4; ++Index) {
 		(*this)[Index] = Source[Index];
 	}
 }
 
-inline vector4::vector4(real32 const &X, real32 const &Y, real32 const &Z, real32 const &W)
+template <class T> inline tvector4<T>::tvector4(T const &X, T const &Y, T const &Z, T const &W)
 {
 	(*this)[0] = X;
 	(*this)[1] = Y;
@@ -89,21 +96,21 @@ inline vector4::vector4(real32 const &X, real32 const &Y, real32 const &Z, real3
 	(*this)[3] = W;
 }
 
-inline quaternion::quaternion(zero_tag const &)
+template <class T> inline tquaternion<T>::tquaternion(zero_tag const &)
 {
 	for (uint32 Index = 0; Index < 4; ++Index) {
 		(*this)[Index] = 0.0f;
 	}
 }
 
-inline quaternion::quaternion(real32 const *Source)
+template <class T> inline tquaternion<T>::tquaternion(T const *Source)
 {
 	for (uint32 Index = 0; Index < 4; ++Index) {
 		(*this)[Index] = Source[Index];
 	}
 }
 
-inline quaternion::quaternion(real32 const &X, real32 const &Y, real32 const &Z, real32 const &W)
+template <class T> inline tquaternion<T>::tquaternion(T const &X, T const &Y, T const &Z, T const &W)
 {
 	(*this)[0] = X;
 	(*this)[1] = Y;
@@ -111,7 +118,7 @@ inline quaternion::quaternion(real32 const &X, real32 const &Y, real32 const &Z,
 	(*this)[3] = W;
 }
 
-inline matrix3::matrix3(identity_tag const &)
+template <class T> inline tmatrix3<T>::tmatrix3(identity_tag const &)
 {
 	for (uint32 Row = 0; Row < 3; ++Row) {
 		for (uint32 Column = 0; Column < 3; ++Column) {
@@ -124,7 +131,7 @@ inline matrix3::matrix3(identity_tag const &)
 	}
 }
 
-inline matrix3::matrix3(real32 const *Source)
+template <class T> inline tmatrix3<T>::tmatrix3(T const *Source)
 {
 	for (uint32 Row = 0; Row < 3; ++Row) {
 		for (uint32 Column = 0; Column < 3; ++Column) {
@@ -133,67 +140,67 @@ inline matrix3::matrix3(real32 const *Source)
 	}
 }
 
-inline vector3 operator-(vector3 const &A, vector3 const &B)
+template <class T> inline tvector3<T> operator-(tvector3<T> const &A, tvector3<T> const &B)
 {
-	vector3 Result;
+	tvector3<T> Result;
 	for (uint32 Index = 0; Index < 3; ++Index) {
 		Result[Index] = A[Index] - B[Index];
 	}
 	return Result;
 }
 
-inline real32 Dot(vector3 const &A, vector3 const &B)
+template <class T> inline T Dot(tvector3<T> const &A, tvector3<T> const &B)
 {
-	real32 Result = A[0] * B[0];
+	T Result = A[0] * B[0];
 	for (uint32 Index = 1; Index < 3; ++Index) {
 		Result += A[Index] * B[Index];
 	}
 	return Result;
 }
 
-inline vector3 Cross(vector3 const &A, vector3 const &B)
+template <class T> inline tvector3<T> Cross(tvector3<T> const &A, tvector3<T> const &B)
 {
-	return vector3(A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]);
+	return tvector3<T>(A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]);
 }
 
-inline vector3 operator-(vector3 const &A)                              // 0x16d00
+template <class T> inline tvector3<T> operator-(tvector3<T> const &A)                              // 0x16d00
 {
-	vector3 Result;
+	tvector3<T> Result;
 	for (uint32 Index = 0; Index < 3; ++Index) {
 		Result[Index] = -A[Index];
 	}
 	return Result;
 }
 
-inline vector3 operator+(vector3 const &A, vector3 const &B)                              // 0x1e6d0
+template <class T> inline tvector3<T> operator+(tvector3<T> const &A, tvector3<T> const &B)                              // 0x1e6d0
 {
-	vector3 Result;
+	tvector3<T> Result;
 	for (uint32 Index = 0; Index < 3; ++Index) {
 		Result[Index] = A[Index] + B[Index];
 	}
 	return Result;
 }
 
-inline vector3 operator*(vector3 const &A, real32 const &Scale)                              // 0x1e720
+template <class T> inline tvector3<T> operator*(tvector3<T> const &A, T const &Scale)                              // 0x1e720
 {
-	vector3 Result;
+	tvector3<T> Result;
 	for (uint32 Index = 0; Index < 3; ++Index) {
 		Result[Index] = A[Index] * Scale;
 	}
 	return Result;
 }
 
-inline vector3 operator*(real32 const &Scale, vector3 const &A)
+template <class T> inline tvector3<T> operator*(T const &Scale, tvector3<T> const &A)
 {
 	return A * Scale;
 }
 
-inline matrix3 Multiply(matrix3 const &A, matrix3 const &B)                              // 0x16c70
+template <class T> inline tmatrix3<T> Multiply(tmatrix3<T> const &A, tmatrix3<T> const &B)                              // 0x16c70
 {
-	matrix3 Result;
+	tmatrix3<T> Result;
 	for (uint32 Row = 0; Row < 3; ++Row) {
 		for (uint32 Column = 0; Column < 3; ++Column) {
-			real32 Sum = A[Row][0] * B[0][Column];
+			T Sum = A[Row][0] * B[0][Column];
 			for (uint32 Index = 1; Index < 3; ++Index) {
 				Sum += A[Row][Index] * B[Index][Column];
 			}
@@ -203,11 +210,11 @@ inline matrix3 Multiply(matrix3 const &A, matrix3 const &B)                     
 	return Result;
 }
 
-inline vector3 Multiply(matrix3 const &A, vector3 const &B)                              // 0x16d50
+template <class T> inline tvector3<T> Multiply(tmatrix3<T> const &A, tvector3<T> const &B)                              // 0x16d50
 {
-	vector3 Result;
+	tvector3<T> Result;
 	for (uint32 Row = 0; Row < 3; ++Row) {
-		real32 Sum = A[Row][0] * B[0];
+		T Sum = A[Row][0] * B[0];
 		for (uint32 Index = 1; Index < 3; ++Index) {
 			Sum += A[Row][Index] * B[Index];
 		}
@@ -216,11 +223,11 @@ inline vector3 Multiply(matrix3 const &A, vector3 const &B)                     
 	return Result;
 }
 
-inline matrix3 Transpose(matrix3 const &A)                              // 0x16c20
+template <class T> inline tmatrix3<T> Transpose(tmatrix3<T> const &A)                              // 0x16c20
 {
-	matrix3 Result;
-	real32 const *From = A[0];
-	real32 *To = Result[0];
+	tmatrix3<T> Result;
+	T const *From = A[0];
+	T *To = Result[0];
 	for (uint32 Row = 0; Row < 3; ++Row) {
 		for (uint32 Column = 0; Column < 3; ++Column) {
 			To[3 * Column + Row] = From[3 * Row + Column];
@@ -229,20 +236,20 @@ inline matrix3 Transpose(matrix3 const &A)                              // 0x16c
 	return Result;
 }
 
-inline real32 Determinant(matrix3 const &A)                              // 0x14b20
+template <class T> inline T Determinant(tmatrix3<T> const &A)                              // 0x14b20
 {
 	return A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
 }
 
 // A matrix without an inverse is returned as it is. The two variables for the factor are needed: with one the operands of ten products change places
 // wherever the function is expanded (0x26fc0, 0x2c0c0, 0x2a580).
-inline matrix3 Inverse(matrix3 const &A)                              // 0x13c70
+template <class T> inline tmatrix3<T> Inverse(tmatrix3<T> const &A)                              // 0x13c70
 {
-	matrix3 Result;
-	real32 D = Determinant(A);
+	tmatrix3<T> Result;
+	T D = Determinant(A);
 	if (D != 0.0f) {
-		real32 Inverted = 1.0f / D;
-		real32 Scale = Inverted;
+		T Inverted = 1.0f / D;
+		T Scale = Inverted;
 		Result[0][0] = (A[1][1] * A[2][2] - A[1][2] * A[2][1]) * Scale;
 		Result[1][0] = -((A[2][2] * A[1][0] - A[2][0] * A[1][2]) * Scale);
 		Result[2][0] = (A[2][1] * A[1][0] - A[1][1] * A[2][0]) * Scale;
@@ -259,39 +266,39 @@ inline matrix3 Inverse(matrix3 const &A)                              // 0x13c70
 }
 
 // First B, then A. (0x1e570)
-inline quaternion Multiply(quaternion const &A, quaternion const &B)
+template <class T> inline tquaternion<T> Multiply(tquaternion<T> const &A, tquaternion<T> const &B)
 {
-	real32 const &AX = A[0];
-	real32 const &AY = A[1];
-	real32 const &AZ = A[2];
-	vector3 AV(AX, AY, AZ);
-	real32 AW = A[3];
-	real32 const &BX = B[0];
-	real32 const &BY = B[1];
-	real32 const &BZ = B[2];
-	vector3 BV(BX, BY, BZ);
-	real32 BW = B[3];
-	vector3 V = Cross(AV, BV) + AW * BV + BW * AV;
-	real32 const &X = V[0];
-	real32 const &Y = V[1];
-	real32 const &Z = V[2];
-	real32 W = AW * BW - Dot(AV, BV);
-	return quaternion(X, Y, Z, W);
+	T const &AX = A[0];
+	T const &AY = A[1];
+	T const &AZ = A[2];
+	tvector3<T> AV(AX, AY, AZ);
+	T AW = A[3];
+	T const &BX = B[0];
+	T const &BY = B[1];
+	T const &BZ = B[2];
+	tvector3<T> BV(BX, BY, BZ);
+	T BW = B[3];
+	tvector3<T> V = Cross(AV, BV) + AW * BV + BW * AV;
+	T const &X = V[0];
+	T const &Y = V[1];
+	T const &Z = V[2];
+	T W = AW * BW - Dot(AV, BV);
+	return tquaternion<T>(X, Y, Z, W);
 }
 
 // The parentheses around the three squares are needed: without them the compiler orders the copy of the result differently.
-inline matrix3 ToMatrix(quaternion const &Q)                              // 0x16b40
+template <class T> inline tmatrix3<T> ToMatrix(tquaternion<T> const &Q)                              // 0x16b40
 {
-	matrix3 Result;
-	real32 XX = (Q[0] * Q[0]);
-	real32 YY = (Q[1] * Q[1]);
-	real32 ZZ = (Q[2] * Q[2]);
-	real32 XY = Q[0] * Q[1];
-	real32 XZ = Q[0] * Q[2];
-	real32 YZ = Q[1] * Q[2];
-	real32 WX = Q[3] * Q[0];
-	real32 WY = Q[3] * Q[1];
-	real32 WZ = Q[3] * Q[2];
+	tmatrix3<T> Result;
+	T XX = (Q[0] * Q[0]);
+	T YY = (Q[1] * Q[1]);
+	T ZZ = (Q[2] * Q[2]);
+	T XY = Q[0] * Q[1];
+	T XZ = Q[0] * Q[2];
+	T YZ = Q[1] * Q[2];
+	T WX = Q[3] * Q[0];
+	T WY = Q[3] * Q[1];
+	T WZ = Q[3] * Q[2];
 	Result[0][0] = 1.0f - 2.0f * (YY + ZZ);
 	Result[0][1] = 2.0f * (XY - WZ);
 	Result[0][2] = 2.0f * (XZ + WY);
@@ -304,7 +311,7 @@ inline matrix3 ToMatrix(quaternion const &Q)                              // 0x1
 	return Result;
 }
 
-inline vector3 &vector3::operator*=(real32 const &Scale)
+template <class T> inline tvector3<T> &tvector3<T>::operator*=(T const &Scale)
 {
 	for (uint32 Index = 0; Index < 3; ++Index) {
 		(*this)[Index] *= Scale;
@@ -312,7 +319,7 @@ inline vector3 &vector3::operator*=(real32 const &Scale)
 	return *this;
 }
 
-inline quaternion &quaternion::operator*=(real32 const &Scale)
+template <class T> inline tquaternion<T> &tquaternion<T>::operator*=(T const &Scale)
 {
 	for (uint32 Index = 0; Index < 4; ++Index) {
 		(*this)[Index] *= Scale;
@@ -321,7 +328,7 @@ inline quaternion &quaternion::operator*=(real32 const &Scale)
 }
 
 // The same with the result in place, one row at a time.
-inline void Multiply(matrix3 const &A, matrix3 const &B, matrix3 &Result)
+template <class T> inline void Multiply(tmatrix3<T> const &A, tmatrix3<T> const &B, tmatrix3<T> &Result)
 {
 	for (uint32 Row = 0; Row < 3; ++Row) {
 		Result[Row][0] = A[Row][0] * B[0][0] + A[Row][1] * B[1][0] + A[Row][2] * B[2][0];
@@ -330,18 +337,18 @@ inline void Multiply(matrix3 const &A, matrix3 const &B, matrix3 &Result)
 	}
 }
 
-inline void Multiply(matrix3 const &A, vector3 const &B, vector3 &Result)
+template <class T> inline void Multiply(tmatrix3<T> const &A, tvector3<T> const &B, tvector3<T> &Result)
 {
-	real32 X = B[0];
-	real32 Y = B[1];
-	real32 Z = B[2];
+	T X = B[0];
+	T Y = B[1];
+	T Z = B[2];
 	for (uint32 Row = 0; Row < 3; ++Row) {
 		Result[Row] = A[Row][0] * X + A[Row][1] * Y + A[Row][2] * Z;
 	}
 }
 
 // The same on plain numbers.
-inline void Multiply(real32 const *A, real32 const *B, real32 *Result)
+template <class T> inline void Multiply(T const *A, T const *B, T *Result)
 {
 	for (uint32 Row = 0; Row < 3; ++Row) {
 		Result[0] = A[0] * B[0] + A[1] * B[3] + A[2] * B[6];
@@ -352,11 +359,11 @@ inline void Multiply(real32 const *A, real32 const *B, real32 *Result)
 	}
 }
 
-inline void MultiplyInPlace(real32 const *A, real32 *B)
+template <class T> inline void MultiplyInPlace(T const *A, T *B)
 {
-	real32 X = B[0];
-	real32 Y = B[1];
-	real32 Z = B[2];
+	T X = B[0];
+	T Y = B[1];
+	T Z = B[2];
 	for (uint32 Row = 0; Row < 3; ++Row) {
 		*B++ = A[0] * X + A[1] * Y + A[2] * Z;
 		A += 3;
@@ -364,20 +371,19 @@ inline void MultiplyInPlace(real32 const *A, real32 *B)
 }
 
 // Brings the length close to one. Good for lengths that are nearly one already.
-inline real32 InverseLengthFast(real32 X, real32 Y, real32 Z, real32 W)
+template <class T> inline T InverseLengthFast(T X, T Y, T Z, T W)
 {
 	return (3.0f - (((X * X + Y * Y) + Z * Z) + W * W)) * 0.5f;
 }
 
-inline void NormalizeFast(quaternion &Q)
+template <class T> inline void NormalizeFast(tquaternion<T> &Q)
 {
-	real32 Scale = InverseLengthFast(Q[0], Q[1], Q[2], Q[3]);
+	T Scale = InverseLengthFast(Q[0], Q[1], Q[2], Q[3]);
 	Q[0] *= Scale;
 	Q[1] *= Scale;
 	Q[2] *= Scale;
 	Q[3] *= Scale;
 }
-
 void Normalize(vector3 *Vector, uint32 Count);
 
 #endif

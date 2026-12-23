@@ -69,7 +69,8 @@ bool bspline_motion::Sample(real64 Time, bool Loop, transform &Result)
 	return Found;
 }
 
-// The weights of the four values of a cubic piece.
+// The weights of the four values of a cubic piece. The results wait in variables of their own and the terms stand in parentheses: without
+// that the compiler loads Value and Result two instructions later.
 inline void GetWeights(real32 Time, real32 K0, real32 K1, real32 K2, real32 K3, real32 K4, real32 K5, real32 &B0, real32 &B1, real32 &B2, real32 &B3)
 {
 	real32 FromK2 = Time - K2;
@@ -84,14 +85,17 @@ inline void GetWeights(real32 Time, real32 K0, real32 K1, real32 K2, real32 K3, 
 	real32 H0 = (1.0f - A) * B;
 	real32 H1 = (1.0f - C) * A;
 	real32 I = C * A;
-	B0 = (1.0f - D) * G;
-	B1 = (1.0f - E) * (H0 + H1) + G * D;
-	B2 = (1.0f - F) * I + (H0 + H1) * E;
-	B3 = I * F;
+	real32 R0 = (1.0f - D) * G;
+	real32 R1 = ((1.0f - E) * (H0 + H1)) + (G * D);
+	real32 R2 = ((1.0f - F) * I) + ((H0 + H1) * E);
+	real32 R3 = I * F;
+	B0 = R0;
+	B1 = R1;
+	B2 = R2;
+	B3 = R3;
 }
 
 // Three numbers per value.
-// Near: 15 of 712 bytes. In case 3 the loads of Value and Result come two instructions too late.
 void EvaluatePosition(uint32 Degree, real32 Time, real32 const *Knot, real32 const *Value, real32 *Result)
 {
 	switch (Degree) {
@@ -142,7 +146,6 @@ void EvaluatePosition(uint32 Degree, real32 Time, real32 const *Knot, real32 con
 }
 
 // Four numbers per value.
-// Near: 15 of 792 bytes. In case 3 the loads of Value and Result come two instructions too late.
 void EvaluateRotation(uint32 Degree, real32 Time, real32 const *Knot, real32 const *Value, real32 *Result)
 {
 	switch (Degree) {
@@ -197,7 +200,6 @@ void EvaluateRotation(uint32 Degree, real32 Time, real32 const *Knot, real32 con
 }
 
 // Nine numbers per value.
-// Near: 15 of 1192 bytes. In case 3 the loads of Value and Result come two instructions too late.
 void EvaluateScale(uint32 Degree, real32 Time, real32 const *Knot, real32 const *Value, real32 *Result)
 {
 	switch (Degree) {

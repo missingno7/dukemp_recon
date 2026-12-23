@@ -2,73 +2,25 @@
 #include <string.h>
 #include "granny/bink/bink_expand.h"
 
-#define GET_BITS(value, width)                                                  \
-	if (stream_copy.count >= (width)) {                                     \
-		value = stream_copy.bits & (0xffffffff >> (32 - (width)));      \
-		stream_copy.bits >>= (width);                                   \
-		stream_copy.count -= (width);                                   \
-	} else {                                                                \
-		word = *stream_copy.next;                                       \
-		value = ((word << stream_copy.count) | stream_copy.bits) & (0xffffffff >> (32 - (width))); \
-		stream_copy.bits = word >> ((width) - stream_copy.count);       \
-		stream_copy.count += 32 - (width);                              \
-		stream_copy.next++;                                             \
-	}
-
-#define GET_BIT(value)                                                          \
-	if (stream_copy.count) {                                                \
-		value = stream_copy.bits & 1;                                   \
-		stream_copy.bits >>= 1;                                         \
-		stream_copy.count--;                                            \
-	} else {                                                                \
-		word = *stream_copy.next++;                                     \
-		stream_copy.bits = word >> 1;                                   \
-		stream_copy.count = 31;                                         \
-		value = word & 1;                                               \
-	}
-
-/* one symbol of a code: the next max_bits bits select an entry, its low half is the index of the symbol, its high half the bits used */
-#define GET_SYMBOL(symbol, codes, max_bits, symbols)                            \
-	if (stream_copy.count >= (max_bits)) {                                  \
-		code = (codes)[stream_copy.bits & (0xffffffff >> (32 - (max_bits)))]; \
-		symbol = (symbols)[code & 0xf];                                 \
-		length = code >> 4;                                             \
-		stream_copy.bits >>= length;                                    \
-		stream_copy.count -= length;                                    \
-	} else {                                                                \
-		word = *stream_copy.next;                                       \
-		code = (codes)[((word << stream_copy.count) | stream_copy.bits) & (0xffffffff >> (32 - (max_bits)))]; \
-		symbol = (symbols)[code & 0xf];                                 \
-		length = code >> 4;                                             \
-		if (stream_copy.count >= length) {                              \
-			stream_copy.bits >>= length;                            \
-			stream_copy.count -= length;                            \
-		} else {                                                        \
-			stream_copy.bits = word >> (length - stream_copy.count); \
-			stream_copy.count += 32 - length;                       \
-			stream_copy.next++;                                     \
-		}                                                               \
-	}
-
 void read_colors(struct bundle *bundle, struct bit_stream *stream, struct color_trees *colors)
 {
 	struct bit_stream stream_copy;
-	unsigned int word, code, length, bit, last, max_bits;
+	unsigned int word, code, bit, max_bits, last;
 	unsigned char const *codes;
-	unsigned char *to, *start;
+	unsigned char *to;
 	unsigned char high, low, color;
+	int value;
 	int count;
 
 	if (bundle->read == bundle->end) {
 		stream_copy = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
-			start = bundle->data;
-			bundle->read = start;
-			to = start;
+			bundle->read = bundle->data;
 			bundle->end = bundle->data + count;
-			codes = bundle->codes;
 			max_bits = bundle->code_bits;
+			to = bundle->data;
+			codes = bundle->codes;
 			last = colors->last;
 			GET_BIT(bit);
 			if (bit) {
@@ -80,15 +32,14 @@ void read_colors(struct bundle *bundle, struct bit_stream *stream, struct color_
 				GET_SYMBOL(low, codes, max_bits, bundle->symbols);
 				color = (high << 4) | low;
 				if (color & 0x80) {
-					color = -(color & 0x7f);
+					value = -(color & 0x7f);
 				} else {
-					color &= 0x7f;
+					value = color & 0x7f;
 				}
-				color += 0x80;
-				*to++ = color;
+				*to++ = value + 0x80;
 			} while (--count > 0);
 			if (count < -22) {
-				memset(start, *start, -21 - count);
+				memset(bundle->read, *bundle->read, -21 - count);
 			}
 			colors->last = last;
 		} else {
@@ -102,22 +53,21 @@ void read_colors(struct bundle *bundle, struct bit_stream *stream, struct color_
 void read_colors_old(struct bundle *bundle, struct bit_stream *stream, struct color_trees *colors)
 {
 	struct bit_stream stream_copy;
-	unsigned int word, code, length, bit, last, max_bits;
+	unsigned int word, code, bit, max_bits, last;
 	unsigned char const *codes;
-	unsigned char *to, *start;
-	unsigned char high, low, color;
+	unsigned char *to;
+	unsigned char high, low;
 	int count;
 
 	if (bundle->read == bundle->end) {
 		stream_copy = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
-			start = bundle->data;
-			bundle->read = start;
-			to = start;
+			bundle->read = bundle->data;
 			bundle->end = bundle->data + count;
-			codes = bundle->codes;
 			max_bits = bundle->code_bits;
+			to = bundle->data;
+			codes = bundle->codes;
 			last = colors->last;
 			GET_BIT(bit);
 			if (bit) {
@@ -127,11 +77,10 @@ void read_colors_old(struct bundle *bundle, struct bit_stream *stream, struct co
 				GET_SYMBOL(high, colors->codes[last], colors->code_bits[last], colors->symbols[last]);
 				last = high;
 				GET_SYMBOL(low, codes, max_bits, bundle->symbols);
-				color = (high << 4) | low;
-				*to++ = color;
+				*to++ = (high << 4) | low;
 			} while (--count > 0);
 			if (count < -22) {
-				memset(start, *start, -21 - count);
+				memset(bundle->read, *bundle->read, -21 - count);
 			}
 			colors->last = last;
 		} else {
@@ -145,29 +94,28 @@ void read_colors_old(struct bundle *bundle, struct bit_stream *stream, struct co
 void read_runs(struct bundle *bundle, struct bit_stream *stream)
 {
 	struct bit_stream stream_copy;
-	unsigned int word, code, length, bit, max_bits, count;
+	unsigned int word, code, bit, max_bits, count, left, value;
 	unsigned char const *codes;
 	unsigned char *to;
-	unsigned int symbol;
 
 	if (bundle->read == bundle->end) {
 		stream_copy = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
+			bundle->read = bundle->data;
 			to = bundle->data;
-			bundle->read = to;
 			bundle->end = bundle->data + count;
 			GET_BIT(bit);
 			if (!bit) {
 				max_bits = bundle->code_bits;
 				codes = bundle->codes;
+				left = count;
 				do {
-					GET_SYMBOL(symbol, codes, max_bits, bundle->symbols);
-					*to++ = symbol;
-				} while (--count);
+					GET_SYMBOL(*to++, codes, max_bits, bundle->symbols);
+				} while (--left);
 			} else {
-				GET_BITS(symbol, 4);
-				memset(to, symbol, count);
+				GET_BITS(value, 4);
+				memset(bundle->read, value, count);
 			}
 		} else {
 			bundle->read = bundle->data + 4;
@@ -180,24 +128,25 @@ void read_runs(struct bundle *bundle, struct bit_stream *stream)
 void read_patterns(struct bundle *bundle, struct bit_stream *stream)
 {
 	struct bit_stream stream_copy;
-	unsigned int word, code, length, count;
+	unsigned int word, code, count, left;
 	unsigned char const *codes;
 	unsigned char *to;
-	unsigned int low, high;
+	unsigned char low, high;
 
 	if (bundle->read == bundle->end) {
 		stream_copy = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
-			to = bundle->data;
-			bundle->read = to;
+			bundle->read = bundle->data;
 			bundle->end = bundle->data + count;
+			to = bundle->data;
 			codes = bundle->codes;
+			left = count;
 			do {
 				GET_SYMBOL(low, codes, bundle->code_bits, bundle->symbols);
 				GET_SYMBOL(high, codes, bundle->code_bits, bundle->symbols);
 				*to++ = (high << 4) | low;
-			} while (--count);
+			} while (--left);
 		} else {
 			bundle->read = bundle->data + 4;
 			bundle->end = bundle->data;
@@ -209,7 +158,7 @@ void read_patterns(struct bundle *bundle, struct bit_stream *stream)
 void read_motion_values(struct bundle *bundle, struct bit_stream *stream)
 {
 	struct bit_stream stream_copy;
-	unsigned int word, code, length, bit, max_bits, count;
+	unsigned int word, code, bit, max_bits, count, left;
 	unsigned char const *codes;
 	signed char *to;
 	signed char value;
@@ -218,13 +167,14 @@ void read_motion_values(struct bundle *bundle, struct bit_stream *stream)
 		stream_copy = *stream;
 		GET_BITS(count, bundle->length_bits);
 		if (count) {
-			to = (signed char *)bundle->data;
-			bundle->read = (unsigned char *)to;
+			bundle->read = bundle->data;
 			bundle->end = bundle->data + count;
 			GET_BIT(bit);
 			if (!bit) {
 				max_bits = bundle->code_bits;
+				to = (signed char *)bundle->data;
 				codes = bundle->codes;
+				left = count;
 				do {
 					GET_SYMBOL(value, codes, max_bits, bundle->symbols);
 					if (value) {
@@ -234,7 +184,7 @@ void read_motion_values(struct bundle *bundle, struct bit_stream *stream)
 						}
 					}
 					*to++ = value;
-				} while (--count);
+				} while (--left);
 			} else {
 				GET_BITS(value, 4);
 				if (value) {
@@ -243,7 +193,7 @@ void read_motion_values(struct bundle *bundle, struct bit_stream *stream)
 						value = -value;
 					}
 				}
-				memset(to, value, count);
+				memset(bundle->read, value, count);
 			}
 		} else {
 			bundle->read = bundle->data + 4;
