@@ -268,6 +268,16 @@
    ],
    "level": "STRONG",
    "evidence": "lock dec byte ptr [eax] at 444 places of granny.dll, always behind mov eax from a stack slot that holds the address of a 4-byte counter. The counter is a 4-byte variable (it is compared as one right behind), but the instruction has a byte operand: that is what its inline assembler takes for [eax] without a size."
+  },
+  {
+   "file": "src/granny/text.cpp",
+   "function": "TextToInteger",
+   "size": 6,
+   "sites": [
+    "granny:0x2fd97"
+   ],
+   "level": "STRONG",
+   "evidence": "fld qword ptr [ebp-8]; fistp dword ptr [ebp+8] at 0x2fd97, the only fistp of Granny's own code (below 0x3c280). The other conversions call __ftol (0x5082c), which truncates; this one rounds. The function has a frame pointer although the module is compiled without them: C2 makes one for a function with inline assembler. The value is stored and loaded again from the same slot without need."
   }
  ]
 }

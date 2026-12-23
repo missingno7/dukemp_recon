@@ -80,6 +80,17 @@ bool TextStartsWith(char const *Text, char const *Start, bool CaseCounts)
 	return TextStartsEqual(Text, Start, TextHasMore, StartHasMore, CaseCounts) && !StartHasMore;
 }
 
+int32 TextToInteger(char const *Text)
+{
+	real64 Value = TextToReal(Text, false);
+	int32 Result;
+	__asm {
+		fld Value
+		fistp Result
+	}
+	return Result;
+}
+
 real64 TextToReal(char const *Text, bool FractionAllowed)
 {
 	real64 Sign = 1.0;
