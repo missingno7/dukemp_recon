@@ -30,7 +30,7 @@ void __stdcall blit_48c40(void *to, unsigned int x, unsigned int y, int pitch, u
 void __stdcall blit_46c30(unsigned int type);                                                          /* 0x46c30 */
 void __stdcall sound_decompress(void *decompressor, unsigned char **out, unsigned int *out_size, unsigned char *from, unsigned char **from_next);  /* 0x42fe0 */
 void __stdcall sound_decompress_close(void *decompressor);                                             /* 0x435a0 */
-void __stdcall decode_picture(unsigned char *to_planes, unsigned char *old_planes, unsigned char *to_mask, unsigned char *old_mask, unsigned char *block_flags,
+void __stdcall expand_frame(unsigned char *to_planes, unsigned char *old_planes, unsigned char *to_mask, unsigned char *old_mask, unsigned char *block_flags,
 	unsigned int width, unsigned int height, unsigned int full_width, unsigned int full_height, unsigned char *from, unsigned int key_frame,
 	unsigned int *state, unsigned int open_flags, unsigned int header_flags);                              /* 0x436b0 */
 
@@ -43,7 +43,7 @@ typedef int (__stdcall *sound_open_function)(struct bink_sound *sound, unsigned 
 	struct bink *bink);
 
 int __stdcall file_open(struct bink_io *io, void const *source, unsigned int flags);                    /* 0x464b0 */
-void __stdcall work_buffer_sizes(unsigned int *sizes, unsigned int full_width);                              /* 0x435b0 */
+void __stdcall expand_memory(unsigned int *sizes, unsigned int full_width);                              /* 0x435b0 */
 void *__stdcall sound_decompress_open(unsigned int frequency, unsigned int channels, int flags);       /* 0x42ec0 */
 
 sound_open_function sound_open;
@@ -270,7 +270,7 @@ struct bink *__stdcall bink_open(void const *source, unsigned int flags)
 	push_allocation(&movie.history_read_frame, movie.history_count * 4);
 	push_allocation(&movie.history_read_free, movie.history_count * 4);
 	push_allocation(&movie.history_read_busy, movie.history_count * 4);
-	work_buffer_sizes(movie.work_buffers, movie.full_width);
+	expand_memory(movie.work_buffers, movie.full_width);
 	push_allocation(&movie.work_buffers[0], movie.work_buffers[0]);
 	push_allocation(&movie.work_buffers[1], movie.work_buffers[1]);
 	push_allocation(&movie.work_buffers[2], movie.work_buffers[2]);
@@ -856,7 +856,7 @@ int __stdcall bink_decode_frame(struct bink *bink)
 		if (!(bink->open_flags & 0x8000000) && !bink->preloaded && !bink->io.reading && buffer_percent(bink) < 75) {
 			Sleep(1);
 		}
-		decode_picture(bink->planes[bink->current_planes ^ 1], bink->planes[bink->current_planes], bink->extra_planes[bink->current_planes ^ 1],
+		expand_frame(bink->planes[bink->current_planes ^ 1], bink->planes[bink->current_planes], bink->extra_planes[bink->current_planes ^ 1],
 			bink->extra_planes[bink->current_planes], bink->block_flags, bink->picture_width, bink->picture_height, bink->full_width, bink->full_height,
 			from, bink->frame_offsets[bink->frame_number - 1] & 1, bink->work_buffers, bink->open_flags, bink->header_flags);
 		bink->current_planes ^= 1;

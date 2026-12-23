@@ -129,8 +129,9 @@ void rst_controller::ApplyBones(bone_binding &Binding, real64 Time, real32 Weigh
 	}
 }
 
-// Not equal yet: the original makes First, Last and the multiplications of the wrapped part with other inline expansions (1,660 bytes, ours 1,440).
-// Waits for the inline bodies of transform.h: the free Multiply(transform, transform) 0x2ce60 is not equal either.
+// Not equal yet, but complete: the same statements with other inline expansions (1,660 bytes, ours 1,440). The original calls transform() for Start
+// and Stop and still expands Inverse(transform) after them. That needs transform() at 116 inline units or fewer, Inverse has 122 or more in every
+// form that keeps its other users equal.
 bool rst_controller::GetMotion(real64 From, real64 To, transform &Motion, bool Loop)
 {
 	if (HasTrack(0)) {

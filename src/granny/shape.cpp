@@ -135,18 +135,26 @@ point_lists *shape::GetPoints(uint32 Index)
 	return Result;
 }
 
-// Not equal yet: array<point_lists>::Resize is expanded here, the original calls it (0x263d0). Inlining budget.
+// The same text as the list reader of granny_file (ReadList), expanded here.
+template <class T> inline void ReadParts(section const &Source, array<T> &List, uint32 First, bool Wanted)
+{
+	if (Wanted) {
+		List.Resize(Source.GetChildCount() + First, true);
+		for (section Part = Source.GetChildren(); Part.IsValid(); ++Part) {
+			List[First++].Read(Part);
+		}
+	}
+}
+
 void shape::Read(section const &Section)
 {
 	Clear();
 	if (Section.GetType() == 0xCA5E0601) {
 		for (section Child = Section.GetChildren(); Child.IsValid(); ++Child) {
 			switch (Child.GetType()) {
-				case 0xCA5E0901: {
-					TriangleCount = Child.GetSize(0) / 24;
-					Indices = (uint32 const *)Child.GetData(0);
+				case 0xCA5E0604:
+					ReadParts(Child, Points, 0, true);
 					break;
-				}
 				case 0xCA5E0702: {
 					shape_weights_data const *Head = (shape_weights_data const *)Child.GetData();
 					WeightSize = Child.GetSize(12) >> 2;
@@ -161,12 +169,9 @@ void shape::Read(section const &Section)
 					}
 					break;
 				}
-				case 0xCA5E0604: {
-					Points.Resize(Child.GetChildCount(), true);
-					uint32 Index = 0;
-					for (section Set = Child.GetChildren(); Set.IsValid(); ++Set) {
-						Points[Index++].Read(Set);
-					}
+				case 0xCA5E0901: {
+					TriangleCount = Child.GetSize(0) / 24;
+					Indices = (uint32 const *)Child.GetData(0);
 					break;
 				}
 			}

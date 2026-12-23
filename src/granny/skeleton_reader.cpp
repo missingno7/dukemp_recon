@@ -64,6 +64,10 @@ extern char const *const ObjectName;                             // 0x5f340, "__
 extern char const *const FileName;                               // 0x5f344, "__FileName"
 extern char const *const Description;                            // 0x5f348, "__Description"
 
+char const *const ObjectName = "__ObjectName";
+char const *const FileName = "__FileName";
+char const *const Description = "__Description";
+
 bool ReadSkeleton(mesh_store &Meshes, skeleton &Skeleton, texture_store &Textures, granny_file &File);
 void ReadBones(skeleton &Skeleton, granny_file &File, section_0c00 &Source);
 uint32 FindPoint(mesh &Mesh, growing_array<uint32> &Chain, uint32 &PointCount, uint32 Index, vector3 const &Point, vector3 const &Normal, vector3 const &First, vector3 const &Second);

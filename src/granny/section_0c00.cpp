@@ -199,6 +199,9 @@ void section_0c00::Read(section const &Source)
 	}
 }
 
+// Near: 0xf860, one byte differs in the unwind code (a stale slot number); the code is equal.
+section_0c00::section_0c00() {}
+
 section_0c00::~section_0c00() {}
 
 void section_0c00::Clear()

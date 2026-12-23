@@ -77,10 +77,10 @@ static void put_parts(bool all, bool vertices)
 		if (!good(GrannyLockNextRenderingState(rendering, &state), "GrannyLockNextRenderingState"))
 			continue;
 		if (all) {
-			unsigned int head[4] = { (unsigned int)state.texture, state.vertex_count, state.face_count, state.face_size };
+			unsigned int head[4] = { (unsigned int)state.texture, state.vertex_count, state.face_size, state.face_count };
 			put("PART", head, sizeof(head));
 			put("TCOO", state.tcoords, state.vertex_count * 12);
-			put("INDX", state.indices, state.face_count * state.face_size * 2);
+			put("INDX", state.indices, state.face_size * state.face_count * 2);
 		}
 		if (vertices) {
 			put("VERT", state.vertices, state.vertex_count * 12);
@@ -145,8 +145,8 @@ static void do_rest()
 			memcpy(more, rays, count * 24);
 		free(rays);
 		rays = more;
-		for (int k = 0; k < 4 && state.face_size; k++) {
-			const unsigned short *c = state.indices + state.face_size * k / 4 * state.face_count;  // the two names are the wrong way round in plugins/granny.h: session.h, granny_state_array
+		for (int k = 0; k < 4 && state.face_count; k++) {
+			const unsigned short *c = state.indices + state.face_count * k / 4 * state.face_size;
 			for (int j = 0; j < 3; j++) {
 				const float *a = (const float *)&state.vertices[c[0]], *b = (const float *)&state.vertices[c[1]], *d = (const float *)&state.vertices[c[2]];
 				rays[count * 6 + j] = (a[j] + b[j] + d[j]) / 3;

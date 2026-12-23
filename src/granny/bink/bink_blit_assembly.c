@@ -2,6 +2,9 @@
    Inline assembly of the original (config/assembly.json has the evidence). All names are ours. */
 #include "granny/bink/bink_blit.h"
 
+unsigned int blit_stamp;
+int blit_has_stamp;
+
 unsigned int choose_lead(unsigned int head, unsigned int odd)    /* 0x47f00 */
 {
 	unsigned int state = *blit_state;

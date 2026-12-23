@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FILE = {'loaders': 'sys/loaders', 'gl': 'sys/gl', 'ds8': 'sys/ds8', 'input': 'sys/input', 'psm': 'sys/psm', 'pmd': 'sys/pmd', 'skmod': 'sys/skmod', 'client': 'sys/client', 'duke_base': 'duke/sys/duke_base', 'prism3d': '', 'p3shared': 'p3shared', 'granny': 'granny'}
 NEEDS = {'duke_base': 'pmd', 'skmod': 'granny'}  # linked with the import library of the other; the same in port/CMakeLists.txt
-EXTRA = {'prism3d': ['port/engine/window.cpp', 'port/engine/touch.cpp', 'port/engine/check.cpp'], 'granny': ['port/granny/bink_data.c', 'port/granny/win32.cpp']}
+EXTRA = {'prism3d': ['port/engine/window.cpp', 'port/engine/touch.cpp', 'port/engine/check.cpp'], 'granny': ['port/granny/bink_assembler.c', 'port/granny/win32.cpp']}
 
 HEAD = """#ifdef _WIN32
 #define CTOR_SECTION(x) __attribute__((section(x), used)) static

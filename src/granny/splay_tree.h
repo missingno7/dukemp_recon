@@ -203,7 +203,7 @@ public:
 			Root = 0;
 			if (Left != 0) {
 				Root = Left;
-				Left->Parent = 0;
+				Root->Parent = 0;
 				if (Right != 0) {
 					Root->Splay(Removed.Node->Pair.Key, Root, Compare);
 					Root->Right = Right;
@@ -211,7 +211,7 @@ public:
 				}
 			} else if (Right != 0) {
 				Root = Right;
-				Right->Parent = 0;
+				Root->Parent = 0;
 			}
 			delete Removed.Node;
 			--Count;

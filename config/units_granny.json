@@ -11,6 +11,7 @@
 {"src": "src/granny/callback_read_stream.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/session_pointers.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/controller.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/frame_number.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/dll_main.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/file_origin.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/file_system.cpp", "module": "granny", "profile": "granny"},
@@ -74,8 +75,14 @@
 {"src": "src/granny/bink/fft_small.c", "module": "granny", "profile": "bink"},
 {"src": "src/granny/bink/sound_decompress.c", "module": "granny", "profile": "bink"},
 {"src": "src/granny/bink/expand.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/expand_plane.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/bink_read.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/bink_coefficients.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/bink_residue.c", "module": "granny", "profile": "bink"},
 {"src": "src/granny/bink/bink_idct.c", "module": "granny", "profile": "bink"},
 {"src": "src/granny/bink/bink_blit.c", "module": "granny", "profile": "bink"},
 {"src": "src/granny/bink/bink_blit_assembly.c", "module": "granny", "profile": "bink"},
-{"src": "src/granny/bink/bink_file.c", "module": "granny", "profile": "bink"}
+{"src": "src/granny/bink/bink_file.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/bink_idct_tables.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/bink_blit_tables.c", "module": "granny", "profile": "bink"}
 ]}

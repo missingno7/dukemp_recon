@@ -122,8 +122,8 @@ def screen(t):
 @check
 def level(t):
     """A level by the console command map: loads, flies through it and stands as on the PC, saves its state"""
-    script = LEVEL + '8000 shot flight.ppm\n19000 shot level.ppm\n19500 quit\n'
-    with ThreadPoolExecutor(2) as ex: pc = ex.submit(run.play, t.a, 'android_pc_level', script, 60, t.size); t.start(script); ok = t.end(40); pc = pc.result()
+    script = LEVEL + '8000 shot flight.ppm\n19000 shot level.ppm\n19500 quit\n'; step = {'DUKEMP_STEP': '50000'}     # equal steps: the same moment on both, however slow the emulator is
+    with ThreadPoolExecutor(2) as ex: pc = ex.submit(run.play, t.a, 'android_pc_level', script, 90, {**t.size, **step}); t.start(script, step); ok = t.end(150); pc = pc.result()
     d, f = (difference(t.picture(n), pc.dir / f'{n}.ppm') for n in ('level', 'flight')); state = t.shell(f'ls {HOME}/duke/base/state')
     return [(ok, f'ended by itself after {t.took:.1f} s'), (picture(pc.dir / 'level.ppm')[2] > 3000 and d < 3 and f < 8, f'pictures differ from the PC by {f:.2f} (camera moves) and {d:.2f} of 255'), ('e01p01_a01.msv' in state, 'state of the level saved')]
 

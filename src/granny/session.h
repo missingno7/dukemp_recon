@@ -233,20 +233,18 @@ enum {                                                           // the numbers 
 	EaseOutParameter
 };
 
-extern uint32 LastHandle;                                        // 0x6f1d4
-extern uint32 HandleSteps[8];                                    // 0x6f1d8, in .data, so not const (PROVEN)
+// The numbers handed out as handles. PROVEN: the last number (0x6f1d4) and the eight steps (0x6f1d8) stand together in .data. HYPOTHESIS: they are one object,
+// and GetLast; with it all eight users of AddHandle are equal (the size of AddHandle decides what the compiler expands in them).
+struct handle_source {                                           // 0x24 bytes
+	uint32 const &GetLast() const { return Last; }
+
+	uint32 Last;                                                 // 0x00
+	uint32 Steps[8];                                             // 0x04
+};
+
+extern handle_source Handles;                                    // 0x6f1d4
 
 inline void SetSequence(granny_control &Control, granny_sequence const &Sequence) { Control.Sequence = Sequence.Sequence; }
-
-// HYPOTHESIS: the division into AdvanceHandle and IsFreeHandle, and the spelling of the step, are inferred from the
-// inline decisions of the Open* and AddControlled* methods; the machine code is the same without the helper.
-inline void AdvanceHandle(void const *Object)
-{
-	uint32 Address = (uint32)Object;
-	uint32 Index = Address >> 2;
-	Index &= 7;
-	LastHandle = LastHandle + HandleSteps[Index];
-}
 
 template <class V> inline bool IsFreeHandle(splay_tree<uint32, V> &Tree, uint32 const &Handle)
 {
@@ -258,11 +256,14 @@ template <class V> inline bool AddHandle(splay_tree<uint32, V> &Tree, uint32 &Ha
 {
 	bool Free = false;
 	for (uint32 Try = 0; !Free && Try < 0x1000; ++Try) {
-		AdvanceHandle(Object);
-		Free = IsFreeHandle(Tree, LastHandle);
+		uint32 Address = (uint32)Object;
+		uint32 Index = Address >> 2;
+		Index &= 7;
+		Handles.Last = Handles.GetLast() + Handles.Steps[Index];
+		Free = IsFreeHandle(Tree, Handles.GetLast());
 	}
 	if (Free) {
-		Handle = LastHandle;
+		Handle = Handles.GetLast();
 		Tree.Set(Handle, Object);
 	}
 	return Free;

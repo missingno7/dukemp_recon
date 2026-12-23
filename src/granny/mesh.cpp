@@ -10,7 +10,6 @@ mesh_bone::mesh_bone() {}
 
 mesh_bone::~mesh_bone() {}
 
-// Near: 512 of 518 bytes: the registers of the cursor over BoneOfPoint and of the zero differ.
 void mesh::FindHeaviestBones(mesh_binding const &Binding, array<uint32> &BoneOfPoint)
 {
 	uint32 PointCount = Points.GetCount();
@@ -32,7 +31,8 @@ void mesh::FindHeaviestBones(mesh_binding const &Binding, array<uint32> &BoneOfP
 			}
 			uint32 CopyCount = *Copy++;
 			while (CopyCount--) {
-				BoneOfPoint[Point + *Copy++] = BoneOfPoint[Point];
+				uint32 Gap = *Copy++;
+				BoneOfPoint[Point + Gap] = BoneOfPoint[Point];
 			}
 		}
 	} else {
@@ -41,15 +41,16 @@ void mesh::FindHeaviestBones(mesh_binding const &Binding, array<uint32> &BoneOfP
 			Heaviest[Index] = 0.0f;
 			BoneOfPoint[Index] = 0;
 		}
-		uint32 const *BoneIndex = Binding.BoneIndices.Begin();
+		uint32 const *BoneIndex = &Binding.BoneIndices[0];
 		for (mesh_bone *Bone = Bones.Begin(); Bone != Bones.End(); ++Bone, ++BoneIndex) {
 			uint32 Size = Bone->Weights.GetCount();
 			weight_word const *Weight = Bone->Weights.Begin();
 			uint32 Point = 0;
 			while (Size) {
-				Point += (Weight++)->Number;
+				uint32 Gap = (Weight++)->Number;
 				uint32 Count = (Weight++)->Number;
 				Size -= Count + 2;
+				Point += Gap;
 				while (Count--) {
 					real32 ThisWeight = (Weight++)->Weight;
 					if (ThisWeight > Heaviest[Point]) {

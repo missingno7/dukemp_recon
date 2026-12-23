@@ -1,7 +1,64 @@
 {
-"granny": {
-"?Get0@section_0c0a@@QBEIXZ": {"rva": "0x10980", "evidence": "called at 0x12263 in 0x11a30 on the result of section_0c03::GetPart (0xf300); folded"},
-"?GetPart@triangle_group@@QBEIXZ": {"rva": "0x10980", "evidence": "called at 0x11b16 and 0x11d35 in 0x11a30 on the result of triangle_groups::GetGroup (0x254e0); folded"},
-"?GetMaterial@triangle_group@@QBEIXZ": {"rva": "0x21920", "evidence": "called at 0x11d49 in 0x11a30 on the result of triangle_groups::GetGroup (0x254e0); folded"}
-}
+ "granny": {
+  "?Get0@section_0c0a@@QBEIXZ": {
+   "rva": "0x10980",
+   "evidence": "called at 0x12263 in 0x11a30 on the result of section_0c03::GetPart (0xf300); folded"
+  },
+  "?GetPart@triangle_group@@QBEIXZ": {
+   "rva": "0x10980",
+   "evidence": "called at 0x11b16 and 0x11d35 in 0x11a30 on the result of triangle_groups::GetGroup (0x254e0); folded"
+  },
+  "?GetMaterial@triangle_group@@QBEIXZ": {
+   "rva": "0x21920",
+   "evidence": "called at 0x11d49 in 0x11a30 on the result of triangle_groups::GetGroup (0x254e0); folded"
+  },
+  "src/granny/frame_number.cpp|_$E2": {
+   "rva": "0x2f770",
+   "evidence": "initialiser 0 of the unit of FrameNumber (6 pairs of granny_types.h in order, in front of the initialiser of 0x75ee4 at 0x2f860)"
+  },
+  "src/granny/frame_number.cpp|_$E1": {
+   "rva": "0x2f780",
+   "evidence": "body of the initialiser at 0x2f770, jumped to from 0x2f770"
+  },
+  "src/granny/frame_number.cpp|_$E5": {
+   "rva": "0x2f790",
+   "evidence": "initialiser 1 of the unit of FrameNumber (6 pairs of granny_types.h in order, in front of the initialiser of 0x75ee4 at 0x2f860)"
+  },
+  "src/granny/frame_number.cpp|_$E4": {
+   "rva": "0x2f7a0",
+   "evidence": "body of the initialiser at 0x2f790, jumped to from 0x2f790"
+  },
+  "src/granny/frame_number.cpp|_$E8": {
+   "rva": "0x2f7b0",
+   "evidence": "initialiser 2 of the unit of FrameNumber (6 pairs of granny_types.h in order, in front of the initialiser of 0x75ee4 at 0x2f860)"
+  },
+  "src/granny/frame_number.cpp|_$E7": {
+   "rva": "0x2f7c0",
+   "evidence": "body of the initialiser at 0x2f7b0, jumped to from 0x2f7b0"
+  },
+  "src/granny/frame_number.cpp|_$E11": {
+   "rva": "0x2f7d0",
+   "evidence": "initialiser 3 of the unit of FrameNumber (6 pairs of granny_types.h in order, in front of the initialiser of 0x75ee4 at 0x2f860)"
+  },
+  "src/granny/frame_number.cpp|_$E10": {
+   "rva": "0x2f7e0",
+   "evidence": "body of the initialiser at 0x2f7d0, jumped to from 0x2f7d0"
+  },
+  "src/granny/frame_number.cpp|_$E14": {
+   "rva": "0x2f800",
+   "evidence": "initialiser 4 of the unit of FrameNumber (6 pairs of granny_types.h in order, in front of the initialiser of 0x75ee4 at 0x2f860)"
+  },
+  "src/granny/frame_number.cpp|_$E13": {
+   "rva": "0x2f810",
+   "evidence": "body of the initialiser at 0x2f800, jumped to from 0x2f800"
+  },
+  "src/granny/frame_number.cpp|_$E17": {
+   "rva": "0x2f830",
+   "evidence": "initialiser 5 of the unit of FrameNumber (6 pairs of granny_types.h in order, in front of the initialiser of 0x75ee4 at 0x2f860)"
+  },
+  "src/granny/frame_number.cpp|_$E16": {
+   "rva": "0x2f840",
+   "evidence": "body of the initialiser at 0x2f830, jumped to from 0x2f830"
+  }
+ }
 }

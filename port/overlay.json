@@ -627,41 +627,6 @@
    ]
   },
   {
-   "why": "Granny seen by skmod: the handle is a number of 32 bits (`typedef uint32 granny` in granny/session.h), the unknown parts of the structures hold pointers (rendering_state, granny_new_texture, intersection_info, granny_transform_state there)",
-   "edits": [
-    [
-     "src/include/plugins/granny.h",
-     "typedef void *granny_context_t;",
-     "typedef unsigned int granny_context_t;"
-    ],
-    [
-     "src/include/plugins/granny.h",
-     "\tchar unk_1c[0x1c];\n",
-     "\tchar unk_1c[4];\n\tconst void *unk_20;\n\tchar unk_24[0x14];\n"
-    ],
-    [
-     "src/include/plugins/granny.h",
-     "\tchar unk_48[0x40];\n",
-     "\tchar unk_48[0x10];\n\tconst void *unk_58;\n\tchar unk_5c[0x14];\n\tconst void *unk_70;\n\tchar unk_74[0x14];\n"
-    ],
-    [
-     "src/include/plugins/granny.h",
-     "\tchar unk_8[0x24];\n",
-     "\tconst void *unk_8[2];\n\tchar unk_10[0x18];\n\tconst void *unk_28;\n"
-    ],
-    [
-     "src/include/plugins/granny.h",
-     "\tchar unk_18[0x10];\n",
-     "\tchar unk_18[4];\n\tconst void *unk_1c;\n\tchar unk_20[4];\n\tconst void *unk_24;\n"
-    ],
-    [
-     "src/include/plugins/granny.h",
-     "\tchar unk_14[0xc];\n",
-     "\tconst void *unk_14[2];\n\tchar unk_1c[4];\n"
-    ]
-   ]
-  },
-  {
    "why": "Granny, Bink decoder: the nine sizes become pointers in the same place",
    "edits": [
     [
@@ -681,8 +646,8 @@
     ],
     [
      "src/granny/bink/bink_decode.c",
-     "work_buffer_sizes(unsigned int *sizes",
-     "work_buffer_sizes(size_t *sizes"
+     "expand_memory(unsigned int *sizes",
+     "expand_memory(size_t *sizes"
     ],
     [
      "src/granny/bink/expand.c",
@@ -698,50 +663,35 @@
      "src/granny/bink/expand.c",
      "unsigned int plane, unsigned int *state",
      "unsigned int plane, size_t *state"
-    ]
-   ]
-  },
-  {
-   "why": "Granny, Bink decoder: one function has two names in src/: 0x435b0 and 0x436b0 are defined in expand.c and called in bink_decode.c",
-   "edits": [
-    [
-     "src/granny/bink/expand.c",
-     "__stdcall expand_memory(",
-     "__stdcall work_buffer_sizes("
     ],
     [
-     "near/bink/expand_with_near.c",
-     "__stdcall expand_frame(",
-     "__stdcall decode_picture("
-    ]
-   ]
-  },
-  {
-   "why": "Granny, Bink decoder: the same in the functions that wait in near/",
-   "edits": [
-    [
-     "near/bink/expand_with_near.c",
+     "src/granny/bink/expand.c",
      "\tunsigned int *state, unsigned int open_flags, unsigned int video_flags",
      "\tsize_t *state, unsigned int open_flags, unsigned int video_flags"
     ],
     [
-     "near/bink/expand_plane.c",
+     "src/granny/bink/expand_plane.c",
      "unsigned int plane, unsigned int *state",
      "unsigned int plane, size_t *state"
     ],
     [
-     "near/bink/expand_plane.c",
+     "src/granny/bink/expand_plane.c",
      "#include <string.h>\n",
      "#include <string.h>\n#include <stddef.h>\n"
     ],
     [
-     "near/bink/draw_picture.c",
+     "src/granny/bink/bink_blit.c",
+     "#include <string.h>\n",
+     "#include <string.h>\n#include <stddef.h>\n"
+    ],
+    [
+     "src/granny/bink/bink_blit.c",
      "(unsigned int)to ",
      "(size_t)to ",
      5
     ],
     [
-     "near/bink/draw_picture.c",
+     "src/granny/bink/bink_blit.c",
      "(size_t)to & ~3)",
      "(size_t)to & ~(size_t)3)"
     ]

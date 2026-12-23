@@ -334,7 +334,7 @@
    "rva": "0x5b30",
    "evidence": "called at 0x3474 in 0x31f0 (exported skmod_ray_collide)"
   },
-  "?skmod_open_model@@YA_NPAXPBDPAUskmod_model_t@@PA_N@Z": {
+  "?skmod_open_model@@YA_NIPBDPAUskmod_model_t@@PA_N@Z": {
    "rva": "0x1fd0",
    "evidence": "called at 0x2573 in 0x24d0 (exported skmod_alloc) and at 0x200b by itself"
   }

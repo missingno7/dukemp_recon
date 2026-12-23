@@ -176,14 +176,43 @@ Sizes are inline units of cl 12 (diagnostic: each empty statement `0;` adds 2). 
 - The 30 header initialisers of granny.cpp and of quaternion.cpp are bound by position in config/symbols_granny_GR10.json.
 
 ### Open, cause measured (all bodies in src are complete)
-- Budget of the transform product, 0x2ce60, 0x3a070, 0x3a3d0, 0x3a670 (2,993 bytes): all four are equal with T = Transpose(matrix3) + 44 and Q = Multiply(quaternion, quaternion) + 12, and nothing else changed.
-  Limits: 0x3a070 T >= +16; 0x3a3d0 Q +10..+59 (no upper test together with T); 0x3a670 T + Q >= about +36; 0x2ce60 T + Q + growth of ToMatrix >= about +56. With T = 0, Q = +58 (292) gives 0x2ce60, 0x3a3d0, 0x3a670.
-  Now Transpose 121, product 234. No natural text found, no padding is in src.
-  NEGATIVE: 90 texts of the product (223-255; those with a named quaternion break 0x3a3d0); 29 texts of Transpose (those that keep 0x16c20 equal: 111-131); matrix3::operator[] returning vector3 & (loses 23); operator()(Row, Column) (115-119); a helper for the scale in another basis; helpers above 40 units inside the product (pool about 55 in 0x2ce60).
-- 0x31f00, 0x33c00: AddHandle with the step in its body needs +12 units for 0x31f00 and +36 for all eight users (126 now). NEGATIVE: 35 texts, 121-136 units.
 - 0x15af0: needs two more inline calls after `Bones` in the constructor (then SetCount and the quaternion constructor are called as in the original); then one store is left ([esi+0x60] before [esi+0x5c]). NEGATIVE for the store: position of the calls, forms of the array constructor, small classes for pairs of members.
 - collection::Release 0x18a60, 0x19580, 0x19e40 and ~lock/~read_lock 0x19060, 0x19220, 0x19b50, 0x1a180, 0x1a310: call structure explained by an inline `Unload` of counted (49 units), a named iterator for the first Search, and one more free inline call between the third Search and the end of the removed temporary (unknown). After that only the registers of `this` and the second list are exchanged. The diagnostic is not in src.
-- 0x29790, 0x29810, 0x31860: Search is called or expanded differently. 0x15600: constructors of transform(). 0x26020: Resize 0x263d0. 0x2caf0, 0x2c9d0, 0x2ba00, 0x2b7a0: see the comments in rst_controller.cpp.
+- 0x15600: constructors of transform(). 0x26020: Resize 0x263d0. 0x2caf0, 0x2c9d0, 0x2ba00, 0x2b7a0: see the comments in rst_controller.cpp.
+
+## Facts from GR17
+
+### PROVEN texts (each by strict users)
+- `Inverse(matrix3)` keeps the factor in two variables: 0x26fc0, 0x2c0c0, 0x2a580.
+- `ChangePositionBasis` 0x1e980, `ChangeRotationBasis` 0x1ea80, `ChangeScaleBasis` 0x1ecd0 and `ChangeBasis` 0x1ee30 take plain numbers (`real32 *`, `real32 const *`), not the
+  vector classes. An inline `Normalize(quaternion &, real32 &Length)` stands between the caller and the division. `Multiply(matrix3, matrix3)` 0x16c70 is inline in vector_types.h.
+- `AddHandle` has the step in its body and reads the last handle through `handle_source::GetLast()`: 158 units. This makes 0x31f00 and 0x33c00 strict, all other users stay strict.
+- A lookup is `FindNode` = one inline layer around `Search`: 0x31860, 0x29790. `splay_tree::Remove` writes `Root->Parent = 0` in both branches: ~texture_map 0x29810.
+- `collection::Delete` 0x18c30, 0x19740 reaches the list through an accessor (`GetFirst`).
+- Unit 0x2ff70-0x30057 (unit_2ff70.cpp): 12 initialisers and a pointer to a zero record at 0x75fb0 (49 to 56 bytes). It proves the table that `IsDigit` 0x2ff20 reads.
+  `HandleSteps` lies in .data, so it is not const.
+
+### Rules
+- STRONG: when the original calls a function that ours expands (or the reverse) and all statements agree, one small inline layer is missing or too many. Search for an accessor
+  or a wrapper first; changing the size of the large function was the wrong direction in every solved case.
+- STRONG: a reference to a parameter's part or an element (`vector3 const &PointA = (*Points)[A];`) fixes the order in which the addresses are computed (0x37780: 1,088 -> 954).
+- Limits: `ToMatrix` at most 454 units (441 now; 0x39cd0 expands it twice). `growing_array::Reserve` at least 97. `vector3` constructor between 52 and 88.
+  `transform()` 0x1df40 breaks at 117, 0x3a3d0 at 125.
+
+### 0x37780 (4 of 1,710 bytes, body complete)
+- Needed: references to the three points and the three normals in the order A, B, C before Position; `(real32)(1.0f - U - V)`; the handle copied field by field (`Granny`, `Sequence`);
+  one more small inline call after the division of the normal. Without that call operator/ has a pool of 92 units and expands operator* (90). STRONG that it exists.
+  HYPOTHESIS that it is the comparison of two records (`IsFurther`): 12 other places give the same code.
+- Left: at the end of the loop over the triangles the original reloads edi, ebx, ebp; ours edi, ebp, ebx. NEGATIVE: about 300 spellings (pairs of 19 changes of locals and references, 9 forms of the comparison).
+
+### Open, body complete, cause
+- 0x2ba00 GetMotion: `transform()` is called for Start and Stop, but `Inverse(transform)` is expanded behind them. Needs transform() <= 116 while Inverse has >= 122. NEGATIVE: every set of sizes that keeps the strict users.
+- 0x2c770 ReadBones: `~owner_node` without locals (45 units) and `T *Place = To;` in ConstructAt give all calls; then one stack slot is missing. Neither may stay: the first breaks 0x18db0, 0x19890,
+  0x19ff0, 0x1ae90, the second 0x2d2e0.
+- 0x2caf0 ReadFile: inlining of array<motion *>::Allocate; best trial 340 bytes, 1,200 spellings.
+- 0x15600 Attach: the parts for the root bone stand in an inline helper whose pool is 451-487 units; no text found, best trial about 590 bytes.
+- 0x15af0 (7 bytes), 0x2b7a0 (7), 0x1ee70 (2, order of M[J][I] and M[I][J], 850 spellings), 0xf860 (1 byte of the unwinding code, 1,000 spellings), 0x36fa0 (79, `this` is loaded before the arguments of WriteBone, 39 forms).
+- collection::Release 0x18a60, 0x19580, 0x19e40 (69 each) and ~lock/~read_lock 0x19060, 0x19220, 0x19b50, 0x1a180, 0x1a310 (42 each): only the registers of `this` and the second list are exchanged. 12,000 spellings NEGATIVE.
 
 ## The session class (0x31c60-0x3c280)
 
@@ -198,9 +227,6 @@ All names are ours (inferred) unless said otherwise.
 - PROVEN `LockSequenceForRayIntersection` leaves the word +0x1c of the record alone; `GetNextIntersection` sets both pointers.
 - PROVEN (submitted by GR10) The node of the splay tree holds key and value as a pair with its own constructor: Set 0x31ac0 becomes strict, 28 other
   spellings do not.
-- HYPOTHESIS `AddHandle` = `AdvanceHandle` + `IsFreeHandle` (`Tree.Search(Handle) == Tree.End()`). `IsFreeHandle` as a function of its
-  own is needed; the helper `AdvanceHandle` and its spelling were chosen because five callers then become equal. OpenModel and
-  AddControlledPose still want about 160 inline units where ours has 104, each in another division, so the real text is longer or divided differently.
 
 ### How inline sizes decide here
 
@@ -216,12 +242,8 @@ All names are ours (inferred) unless said otherwise.
 
 | Function | State | What decides |
 |---|---|---|
-| OpenModel 0x31f00 | 346 of 784 | equal apart from folded names in a trial with the step inside AddHandle and that at 157-164 units |
-| AddControlledPose 0x33c00 | 153 of 640 | equal apart from folded names in a trial with an AddHandle 60 units larger (104 -> 164) |
 | GetBoneState 0x36fa0 | 79 of 640 | registers from the call of WriteBone on; compared instruction by instruction |
-| LockSequenceForRayIntersection 0x37780 | 1088 of 1712 | registers from the corner numbers on; compared by reading only |
-| CopyBone 0x3a070 | 432 of 848 | strict in a trial with Multiply(transform) 61-148 units larger |
-| Combine 0x3a3d0, 0x3a670 | 135 of 624, 644 of 800 | strict in a trial with the quaternion product at 290-292 units |
+| LockSequenceForRayIntersection 0x37780 | 4 of 1710 | reload order of two registers, see "Facts from GR17" |
 
 The trials used padded headers in build/x only; nothing of them is in src.
 
@@ -259,7 +281,6 @@ Proven patterns:
 - A unit with 6 pairs of initialisers must not pull `vector_types.h` (which brings geometry_constants.h): a forward declaration `struct vector3;` and plain `real32 [3]` members are enough (section_0c00.h). `weight_word` is now in `weight_word.h`,
   `texture_map` in `texture_map.h`. This placed the 12 initialisers of 0xf010, 0x24ff0, 0x25a10, 0x296a0. The match of the functions of those files was unchanged.
 - EH handler stubs and funclets are never listed in config/accepted.json (0 of 322): they are checked with their owner. 204 of the 255 "open" thunks behind 0x50000 belong to strict functions.
-- CharacterTypes (0x6f2c4): 4 bytes at 0x6f3c4 (a pointer to 0x75fb0, nobody refers to it) belong to no unit; because of them IsDigit 0x2ff20 cannot be proven.
 
 ## The Bink decoder linked into granny.dll (packages B1, B2)
 

@@ -1,0 +1,236 @@
+{
+ "granny": {
+  "_bgr32_even@4": {
+   "rva": "0x4f840",
+   "evidence": "address at 0x6fdf0 in the table 0x6fde8"
+  },
+  "_bgr32_odd@4": {
+   "rva": "0x4fb60",
+   "evidence": "address at 0x6fdf8 in the table 0x6fde8"
+  },
+  "_bgr32_even_mmx@4": {
+   "rva": "0x4f310",
+   "evidence": "address at 0x6fe08 in the table 0x6fde8"
+  },
+  "_bgr32_odd_mmx@4": {
+   "rva": "0x4f560",
+   "evidence": "address at 0x6fe10 in the table 0x6fde8"
+  },
+  "_rgb32_even@4": {
+   "rva": "0x4e9f0",
+   "evidence": "address at 0x6fe58 in the table 0x6fe50"
+  },
+  "_rgb32_odd@4": {
+   "rva": "0x4ed10",
+   "evidence": "address at 0x6fe60 in the table 0x6fe50"
+  },
+  "_rgb32_even_mmx@4": {
+   "rva": "0x4e4c0",
+   "evidence": "address at 0x6fe70 in the table 0x6fe50"
+  },
+  "_rgb32_odd_mmx@4": {
+   "rva": "0x4e710",
+   "evidence": "address at 0x6fe78 in the table 0x6fe50"
+  },
+  "_bgra32_even@4": {
+   "rva": "0x4dc90",
+   "evidence": "address at 0x6fec0 in the table 0x6feb8"
+  },
+  "_bgra32_odd@4": {
+   "rva": "0x4e050",
+   "evidence": "address at 0x6fec8 in the table 0x6feb8"
+  },
+  "_bgra32_even_mmx@4": {
+   "rva": "0x4d6c0",
+   "evidence": "address at 0x6fed8 in the table 0x6feb8"
+  },
+  "_bgra32_odd_mmx@4": {
+   "rva": "0x4d960",
+   "evidence": "address at 0x6fee0 in the table 0x6feb8"
+  },
+  "_rgba32_even@4": {
+   "rva": "0x4ce90",
+   "evidence": "address at 0x6ff28 in the table 0x6ff20"
+  },
+  "_rgba32_odd@4": {
+   "rva": "0x4d250",
+   "evidence": "address at 0x6ff30 in the table 0x6ff20"
+  },
+  "_rgba32_even_mmx@4": {
+   "rva": "0x4c8c0",
+   "evidence": "address at 0x6ff40 in the table 0x6ff20"
+  },
+  "_rgba32_odd_mmx@4": {
+   "rva": "0x4cb60",
+   "evidence": "address at 0x6ff48 in the table 0x6ff20"
+  },
+  "_bgr24_even@4": {
+   "rva": "0x4c1b0",
+   "evidence": "address at 0x6ff90 in the table 0x6ff88"
+  },
+  "_bgr24_odd@4": {
+   "rva": "0x4c4f0",
+   "evidence": "address at 0x6ff98 in the table 0x6ff88"
+  },
+  "_bgr24_even_mmx@4": {
+   "rva": "0x4bb90",
+   "evidence": "address at 0x6ffa8 in the table 0x6ff88"
+  },
+  "_bgr24_odd_mmx@4": {
+   "rva": "0x4be50",
+   "evidence": "address at 0x6ffb0 in the table 0x6ff88"
+  },
+  "_rgb24_even@4": {
+   "rva": "0x4b1b0",
+   "evidence": "address at 0x6fff8 in the table 0x6fff0"
+  },
+  "_rgb24_odd@4": {
+   "rva": "0x4b4f0",
+   "evidence": "address at 0x70000 in the table 0x6fff0"
+  },
+  "_rgb24_even_mmx@4": {
+   "rva": "0x4ab90",
+   "evidence": "address at 0x70010 in the table 0x6fff0"
+  },
+  "_rgb24_odd_mmx@4": {
+   "rva": "0x4ae50",
+   "evidence": "address at 0x70018 in the table 0x6fff0"
+  },
+  "_grey32_run@4": {
+   "rva": "0x4f230",
+   "evidence": "address at 0x6fe00 in the table 0x6fde8"
+  },
+  "_grey32_run_mmx@4": {
+   "rva": "0x4f0e0",
+   "evidence": "address at 0x6fe18 in the table 0x6fde8"
+  },
+  "_grey24_run@4": {
+   "rva": "0x4ba69",
+   "evidence": "address at 0x6ffa0 in the table 0x6ff88"
+  },
+  "_grey24_run_mmx@4": {
+   "rva": "0x4b8c0",
+   "evidence": "address at 0x6ffb8 in the table 0x6ff88"
+  },
+  "_grey32_row": {
+   "rva": "0x47370",
+   "evidence": "address at 0x6fe44 in a blit_table"
+  },
+  "_grey32_part": {
+   "rva": "0x473c0",
+   "evidence": "address at 0x6fe48 in a blit_table"
+  },
+  "_bgr32_row": {
+   "rva": "0x47450",
+   "evidence": "address at 0x6fe3c in a blit_table"
+  },
+  "_bgr32_part": {
+   "rva": "0x47520",
+   "evidence": "address at 0x6fe40 in a blit_table"
+  },
+  "_rgb32_row": {
+   "rva": "0x47640",
+   "evidence": "address at 0x6fea4 in a blit_table"
+  },
+  "_rgb32_part": {
+   "rva": "0x47710",
+   "evidence": "address at 0x6fea8 in a blit_table"
+  },
+  "_greya32_row": {
+   "rva": "0x48050",
+   "evidence": "address at 0x6ff14 in a blit_table"
+  },
+  "_greya32_part": {
+   "rva": "0x480b0",
+   "evidence": "address at 0x6ff18 in a blit_table"
+  },
+  "_bgra32_row": {
+   "rva": "0x48170",
+   "evidence": "address at 0x6ff0c in a blit_table"
+  },
+  "_bgra32_part": {
+   "rva": "0x48260",
+   "evidence": "address at 0x6ff10 in a blit_table"
+  },
+  "_rgba32_row": {
+   "rva": "0x483c0",
+   "evidence": "address at 0x6ff74 in a blit_table"
+  },
+  "_rgba32_part": {
+   "rva": "0x484b0",
+   "evidence": "address at 0x6ff78 in a blit_table"
+  },
+  "_grey24_row": {
+   "rva": "0x486d0",
+   "evidence": "address at 0x6ffe4 in a blit_table"
+  },
+  "_grey24_part": {
+   "rva": "0x48720",
+   "evidence": "address at 0x6ffe8 in a blit_table"
+  },
+  "_bgr24_row": {
+   "rva": "0x487b0",
+   "evidence": "address at 0x6ffdc in a blit_table"
+  },
+  "_bgr24_part": {
+   "rva": "0x48890",
+   "evidence": "address at 0x6ffe0 in a blit_table"
+  },
+  "_rgb24_row": {
+   "rva": "0x489d0",
+   "evidence": "address at 0x70044 in a blit_table"
+  },
+  "_rgb24_part": {
+   "rva": "0x48ab0",
+   "evidence": "address at 0x70048 in a blit_table"
+  },
+  "_blit_add_low": {
+   "rva": "0x7b14c",
+   "evidence": "stored at 0x47479"
+  },
+  "_blit_add_middle": {
+   "rva": "0x7b148",
+   "evidence": "stored at 0x474a5"
+  },
+  "_blit_add_high": {
+   "rva": "0x7b150",
+   "evidence": "stored at 0x474b3"
+  },
+  "_blit_clamp_low": {
+   "rva": "0x7a514",
+   "evidence": "table of 768 values written by 0x46c30"
+  },
+  "_blit_clamp_middle": {
+   "rva": "0x78cec",
+   "evidence": "table of 768 values written by 0x46c30"
+  },
+  "_blit_clamp_high": {
+   "rva": "0x79900",
+   "evidence": "table of 768 values written by 0x46c30"
+  },
+  "_blit_clamp_low_pair": {
+   "rva": "0x780dc",
+   "evidence": "table of 768 values written by 0x46c30"
+  },
+  "_blit_clamp_middle_pair": {
+   "rva": "0x83e20",
+   "evidence": "table of 768 values written by 0x46c30"
+  },
+  "_blit_clamp_high_pair": {
+   "rva": "0x81dec",
+   "evidence": "table of 768 values written by 0x46c30"
+  },
+  "_blit_clamp_low_shifted": {
+   "rva": "0x774cc",
+   "evidence": "table of 768 values written by 0x46c30"
+  },
+  "_blit_clamp_middle_shifted": {
+   "rva": "0x83210",
+   "evidence": "table of 768 values written by 0x46c30"
+  },
+  "_blit_clamp_high_shifted": {
+   "rva": "0x811dc",
+   "evidence": "table of 768 values written by 0x46c30"
+  }
+ }
+}

@@ -204,66 +204,6 @@
    "rva": "0x84a60",
    "evidence": "stored at 0x47329"
   },
-  "_blit_alpha_high_a": {
-   "rva": "0x774cc",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_low_high": {
-   "rva": "0x778cc",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_low_mask_high": {
-   "rva": "0x77ccc",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_alpha_pair_a": {
-   "rva": "0x780dc",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_low_pair": {
-   "rva": "0x784dc",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_low_mask_pair": {
-   "rva": "0x788dc",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_alpha_b": {
-   "rva": "0x78cec",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_middle": {
-   "rva": "0x790ec",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_middle_mask": {
-   "rva": "0x794ec",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_alpha_c": {
-   "rva": "0x79900",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_high": {
-   "rva": "0x79d00",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_high_mask": {
-   "rva": "0x7a100",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_alpha_a": {
-   "rva": "0x7a514",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_low": {
-   "rva": "0x7a914",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_low_mask": {
-   "rva": "0x7ad14",
-   "evidence": "table written by 0x46c30"
-  },
   "_blit_luma_scaled": {
    "rva": "0x7b170",
    "evidence": "table written by 0x46c30"
@@ -280,60 +220,12 @@
    "rva": "0x80dcc",
    "evidence": "table written by 0x46c30"
   },
-  "_blit_alpha_high_c": {
-   "rva": "0x811dc",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_high_high": {
-   "rva": "0x815dc",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_high_mask_high": {
-   "rva": "0x819dc",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_alpha_pair_c": {
-   "rva": "0x81dec",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_high_pair": {
-   "rva": "0x821ec",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_high_mask_pair": {
-   "rva": "0x825ec",
-   "evidence": "table written by 0x46c30"
-  },
   "_blit_luma_row": {
    "rva": "0x829fc",
    "evidence": "table written by 0x46c30"
   },
   "_blit_grey_pair": {
    "rva": "0x82e10",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_alpha_high_b": {
-   "rva": "0x83210",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_middle_high": {
-   "rva": "0x83610",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_middle_mask_high": {
-   "rva": "0x83a10",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_alpha_pair_b": {
-   "rva": "0x83e20",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_middle_pair": {
-   "rva": "0x84220",
-   "evidence": "table written by 0x46c30"
-  },
-  "_blit_middle_mask_pair": {
-   "rva": "0x84620",
    "evidence": "table written by 0x46c30"
   },
   "_blit_clamp": {

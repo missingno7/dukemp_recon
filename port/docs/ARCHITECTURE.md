@@ -156,7 +156,7 @@ Functions that do not match yet are taken from `near/` by the build, listed in `
 
 | File | Contents |
 |---|---|
-| `granny/bink_data.c` | Bink: tables, the processor test, and the routines that write the rows of a picture (MMX and generated code in the original). Written from the machine code |
+| `granny/bink_assembler.c` | the separate assembler files of the Bink decoder in portable C: the processor test and the groups of four pixels, written with the C routines of `src/` |
 | `granny/win32.cpp` | clock, files and memory of the library on those of the port |
 
 - A handle is a number of 32 bits, as in the original; it is counted up by steps that depend on the address of the object, so handles differ from run to run. That has no meaning.

@@ -510,7 +510,7 @@ found:
 						shader = shaders[i];
 					skmod_set_shader_by_name(item, shader, i);
 					inst->v_counts[i] = state.vertex_count;
-					inst->i_counts[i] = state.face_size * state.face_count;
+					inst->i_counts[i] = state.face_count * state.face_size;
 					if (state.tcoords == tcoords) {
 						inst->s_packets[i] = last;
 						last->inc_refs();
@@ -894,7 +894,7 @@ SKMOD_API bool skmod_unload_animation(skmod_anim_t *anim)
 	return false;
 }
 
-SKMOD_API void skmod_play_animation(c_item_t *item, skmod_anim_t *anim, int loops, float speed, float ease_in, float ease_out, float weight)
+SKMOD_API void skmod_play_animation(c_item_t *item, skmod_anim_t *anim, int loops, float start_weight, float ease_in_time, float end_weight, float ease_out_time)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	granny_control_t control;
@@ -912,10 +912,10 @@ SKMOD_API void skmod_play_animation(c_item_t *item, skmod_anim_t *anim, int loop
 			GrannySetAnimationParameter(control, 3, FLT_MAX);
 		else
 			GrannySetAnimationParameter(control, 3, loops);
-		GrannySetAnimationParameter(control, 5, speed);
-		GrannySetAnimationParameter(control, 6, ease_in);
-		GrannySetAnimationParameter(control, 7, ease_out);
-		GrannySetAnimationParameter(control, 8, weight);
+		GrannySetAnimationParameter(control, 5, start_weight);
+		GrannySetAnimationParameter(control, 6, ease_in_time);
+		GrannySetAnimationParameter(control, 7, end_weight);
+		GrannySetAnimationParameter(control, 8, ease_out_time);
 		inst->control = control.control;
 	} else {
 		skmod_error(err);

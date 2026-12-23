@@ -28,6 +28,28 @@ private:
 };
 
 extern char const *const ResultTexts[];
+char const *const ResultTexts[] = {                              // 0x5f1c8, one for each result
+	"GrannyOK: No errors",
+	"GrannyUnknownError: The error state is indeterminate",
+	"GrannyOutOfHandles: No handle values left for an Open operation",
+	"GrannyOutOfMemory: No memory left for an operation",
+	"GrannyInvalidCall: A function was called at an illegal time",
+	"GrannyInvalidPointer: A bad pointer was encountered",
+	"GrannyInvalidHandle: A bad handle was encountered",
+	"GrannyInvalidIndex: An out-of-range index was encountered",
+	"GrannyInvalidFlags: An illegal flag was encountered",
+	"GrannyInvalidString: An illegal string was encountered",
+	"GrannyMismatchedHandles: Handles that should have matched didn't",
+	"GrannyMismatchedVersions: The .h file used doesn't match the .dll",
+	"GrannyNoTextureFormats: No texture formats were allowed",
+	"GrannyUnableToReadFromFile: A required file could not be read from",
+	"GrannyUnableToParseFile: A required file had bad data",
+	"GrannyUnableToFindData: A required file was missing requested data",
+	"GrannyUnableToWriteToFile: A required file could not be written to",
+	"GrannyOperationNotSupported: An internal operation is not supported",
+	"GrannyOperationFailure: An internal operation failed unexpectedly",
+	"GrannyEntered: A diagnostic API-entrance message",
+};
 
 // The open sessions by their numbers. The constructor and the destructor are not inline: the initialiser 0x1770 and the exit function 0x1790 call them,
 // and the constructor is the first function of the file (STRONG). That the class is derived from the tree is a HYPOTHESIS.

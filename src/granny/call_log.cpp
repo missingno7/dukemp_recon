@@ -95,7 +95,7 @@ call_log_entry::~call_log_entry() {}
 // Near: the original calls splay_node::Splay in the search and expands the rest of it, ours calls the whole search.
 uint32 call_log::WriteMemory(uint32 Size, void const *Memory)
 {
-	splay_tree<void const *, uint32>::iterator Known = Memories.Search(Memory);
+	splay_tree<void const *, uint32>::iterator Known = Memories.FindNode(Memory);
 	if (Known == Memories.End()) {
 		Known = Memories.Set(Memory, MemoryUsed);
 		MemoryUsed += Size;

@@ -98,8 +98,7 @@ static uint32 __stdcall CloseDefaultFile(void *Context, void *File);
 static uint32 __stdcall SeekDefaultFile(void *Context, void *File, uint32 Position);
 static uint32 __stdcall ReadDefaultFile(void *Context, void *File, uint32 Size, void *Buffer);
 
-uint32 LastHandle = 0x82ca5e28;
-uint32 HandleSteps[8] = {5, 13, 2, 17, 1, 7, 11, 3};
+handle_source Handles = {0x82ca5e28, {5, 13, 2, 17, 1, 7, 11, 3}};
 
 inline bool IsPositive(real64 Value) { return Value > 0.00001; }
 
@@ -109,7 +108,6 @@ inline real32 Length(vector3 const &A) { return (real32)sqrt(Dot(A, A)); }
 inline vector3 &operator/=(vector3 &A, real32 B) { return A *= 1.0f / B; }
 inline vector3 operator/(vector3 const &A, real32 B) { return A * (1.0f / B); }
 
-// Not equal yet, but complete: equal apart from the folded names in a trial with the step written inside AddHandle and that counting 157 to 164 inline units.
 granny_result session::OpenModel(granny_model *Model, char const *FileName, call_log_entry &Call)
 {
 	owned_pointer<skeleton> Skeleton(true, false, new skeleton);
@@ -451,8 +449,6 @@ granny_result session::SetPoseBoneOrientationQ(granny_pose Pose, uint32 Bone, re
 	return Call.End(GrannyOK);
 }
 
-// Not equal yet, but complete: the original calls the destructor of Affector after the success return, ours is expanded.
-// Equal apart from the folded names in a trial with an AddHandle 60 inline units larger.
 granny_result session::AddControlledPose(granny_sequence Sequence, granny_pose Pose, real64 Duration, granny_control *Control, call_log_entry &Call)
 {
 	sequence_entry *First;
@@ -1159,7 +1155,7 @@ granny_result session::GetBoneIndexFromName(uint32 *Index, char const *Name, gra
 	return Call.End(GrannyOK);
 }
 
-// Not equal yet, but complete: the same instructions; other registers from the call of WriteBone on.
+// Not equal yet, but complete: the original loads the session before the arguments of WriteBone, ours after them; the rest are registers.
 granny_result session::GetBoneState(granny_transform_state *State, granny_sequence const &Sequence, uint32 Bone, uint32 Present, call_log_entry &Call)
 {
 	sequence_entry *Entry;
@@ -1201,8 +1197,15 @@ granny_result session::GetBoneState(granny_transform_state *State, granny_sequen
 	return Call.End(GrannyOK);
 }
 
+// The order of the list. That the original has one inline call more than the plain comparison is STRONG (without it operator/ expands
+// operator*, which the original calls); that it is this comparison is a HYPOTHESIS, the name is ours.
+inline bool IsFurther(intersection_record const &A, intersection_record const &B)
+{
+	return A.OwnRay.Distance > B.OwnRay.Distance;
+}
+
 // Finds all triangles of a sequence that a ray goes through and keeps them in the order of their distances.
-// Not equal yet, but complete: the same statements; other registers from the three corner numbers on.
+// Not equal yet, but complete: 4 of 1,710 bytes, the order in which two registers are loaded again at the end of the loop over the triangles.
 granny_result session::LockSequenceForRayIntersection(granny_sequence const &Sequence, real32 const *Origin, real32 const *Direction, granny_sequence *Lock, call_log_entry &Call)
 {
 	sequence_entry *Entry;
@@ -1235,15 +1238,18 @@ granny_result session::LockSequenceForRayIntersection(granny_sequence const &Seq
 				uint32 A = Shape->field_38[3 * Triangle];
 				uint32 B = Shape->field_38[3 * Triangle + 1];
 				uint32 C = Shape->field_38[3 * Triangle + 2];
+				vector3 const &PointA = (*Points)[A];
+				vector3 const &PointB = (*Points)[B];
+				vector3 const &PointC = (*Points)[C];
 				real32 Distance;
 				real32 U;
 				real32 V;
-				if (IntersectTriangle(Start, Ray, (*Points)[A], (*Points)[B], (*Points)[C], Distance, U, V) && Distance >= 0.0f) {
+				if (IntersectTriangle(Start, Ray, PointA, PointB, PointC, Distance, U, V) && Distance >= 0.0f) {
 					vector3 const &NormalA = (*Normals)[A];
 					vector3 const &NormalB = (*Normals)[B];
 					vector3 const &NormalC = (*Normals)[C];
 					vector3 Position = Start + Ray * Distance;
-					real32 W = 1.0f - U - V;
+					real32 W = (real32)(1.0f - U - V);
 					vector3 Normal = W * NormalA + U * NormalB + V * NormalC;
 					Normal = Normal / Length(Normal);
 					real32 Cosine = Dot(Normal, Ray);
@@ -1269,7 +1275,7 @@ granny_result session::LockSequenceForRayIntersection(granny_sequence const &Seq
 					}
 					Record.OwnBone.Bone = Mesh->Binding.GetBoneOfPoint(Nearest);
 					list<intersection_record>::iterator Place = Intersections.Begin();
-					while (Place != Intersections.End() && !((*Place).OwnRay.Distance > Record.OwnRay.Distance)) {
+					while (Place != Intersections.End() && !(IsFurther(*Place, Record))) {
 						++Place;
 					}
 					Intersections.Insert(Place, Record);
@@ -1282,7 +1288,8 @@ granny_result session::LockSequenceForRayIntersection(granny_sequence const &Seq
 		(*Each).OwnRay.Entering = Entering;
 		Entering = !Entering;
 	}
-	*Lock = Sequence;
+	Lock->Granny = Sequence.Granny;
+	Lock->Sequence = Sequence.Sequence;
 	Intersected = Lock;
 	return Call.End(GrannyOK);
 }
@@ -1648,7 +1655,6 @@ void session::WriteBone(granny_transform_state &State, transform const &Local, m
 }
 
 // Takes the present transform of the bone with the same name; a relative pose gets what differs from the rest pose.
-// Not equal yet, but complete: equal when Transpose(matrix3) counts 16 or more inline units above its 121 (docs/granny.md, budget of the transform product).
 bool session::CopyBone(pose *Pose, skeleton *Object, uint32 Bone)
 {
 	uint32 Index = 0;

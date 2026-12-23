@@ -69,6 +69,38 @@ bool bspline_motion::Sample(real64 Time, bool Loop, transform &Result)
 	return Found;
 }
 
+inline void Negate(real32 *Rotation)
+{
+	Rotation[0] = -Rotation[0];
+	Rotation[1] = -Rotation[1];
+	Rotation[2] = -Rotation[2];
+	Rotation[3] = -Rotation[3];
+}
+
+// Turns a rotation around if it is on the other side of the sphere than the one before.
+void bspline_motion::ChangeBasis(real32 const *Move, real32 const *Matrix)
+{
+	uint32 Index;
+	matrix3 InverseMatrix = Inverse(matrix3(Matrix));
+	for (Index = 0; Index < Positions.GetCount(); Index += 3) {
+		ChangePositionBasis(Move, Matrix, &Positions[Index]);
+	}
+	quaternion Last(0.0f, 0.0f, 0.0f, 0.0f);
+	for (Index = 0; Index < Rotations.GetCount(); Index += 4) {
+		ChangeRotationBasis(Matrix, InverseMatrix[0], &Rotations[Index]);
+		if (((Last[0] * Rotations[Index] + Last[3] * Rotations[Index + 3]) + Last[2] * Rotations[Index + 2]) + Last[1] * Rotations[Index + 1] < 0.0f) {
+			Negate(&Rotations[Index]);
+		}
+		Last[0] = Rotations[Index];
+		Last[1] = Rotations[Index + 1];
+		Last[2] = Rotations[Index + 2];
+		Last[3] = Rotations[Index + 3];
+	}
+	for (Index = 0; Index < Scales.GetCount(); Index += 9) {
+		ChangeScaleBasis(Matrix, InverseMatrix[0], &Scales[Index]);
+	}
+}
+
 bspline_motion::bspline_motion(uint32 Size, void const *Data)
 {
 	bspline_motion_data const *Head = (bspline_motion_data const *)Data;

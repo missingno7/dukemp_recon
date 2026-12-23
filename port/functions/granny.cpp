@@ -29,7 +29,7 @@ int32 TextToInteger(char const *Text)
 }
 // unit: src/granny/bink/bink_blit_assembly.c
 // replaces: unsigned int choose_lead(unsigned int head, unsigned int odd)    /* 0x47f00 */
-// Port: the way of the original without a time stamp counter (test_time_stamp in port/granny/bink_data.c). It never asks for a measurement (bit 4 of the state) then.
+// Port: the way of the original without a time stamp counter (test_time_stamp in port/granny/bink_assembler.c). It never asks for a measurement (bit 4 of the state) then.
 unsigned int choose_lead(unsigned int head, unsigned int odd)
 {
 	if (!blit_no_tuning && head != odd)

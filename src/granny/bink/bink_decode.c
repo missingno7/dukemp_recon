@@ -1,5 +1,5 @@
 /* granny.dll 0x3c6f0-0x3e7f0: the player of the Bink decoder linked into granny.dll (error texts "Not a Bink file." 0x603ac): open, decode and copy a frame, sound, close.
-   All names are ours. Still open, best versions in near/bink/bink_decode_with_assembly.c: bink_open 0x3c7f0, bink_decode_frame 0x3def0, bink_set_sound_on 0x3e620. */
+   All names are ours. */
 #include <windows.h>
 #include <string.h>
 #include "granny/bink/bink_internal.h"
@@ -16,7 +16,7 @@ struct thread_block {                                            /* 0x14 bytes *
 
 void __stdcall sound_decompress(void *decompressor, unsigned char **out, unsigned int *out_size, unsigned char *from, unsigned char **from_next);  /* 0x42fe0 */
 void __stdcall sound_decompress_close(void *decompressor);                                             /* 0x435a0 */
-void __stdcall decode_picture(unsigned char *to_planes, unsigned char *old_planes, unsigned char *to_mask, unsigned char *old_mask, unsigned char *block_flags,
+void __stdcall expand_frame(unsigned char *to_planes, unsigned char *old_planes, unsigned char *to_mask, unsigned char *old_mask, unsigned char *block_flags,
 	unsigned int width, unsigned int height, unsigned int full_width, unsigned int full_height, unsigned char *from, unsigned int key_frame,
 	unsigned int *state, unsigned int open_flags, unsigned int header_flags);                              /* 0x436b0 */
 
@@ -29,7 +29,7 @@ typedef int (__stdcall *sound_open_function)(struct bink_sound *sound, unsigned 
 	struct bink *bink);
 
 int __stdcall file_open(struct bink_io *io, void const *source, unsigned int flags);                    /* 0x464b0 */
-void __stdcall work_buffer_sizes(unsigned int *sizes, unsigned int full_width);                              /* 0x435b0 */
+void __stdcall expand_memory(unsigned int *sizes, unsigned int full_width);                              /* 0x435b0 */
 void *__stdcall sound_decompress_open(unsigned int frequency, unsigned int channels, int flags);       /* 0x42ec0 */
 
 sound_open_function sound_open;
@@ -107,6 +107,307 @@ struct thread_block *__stdcall start_thread(void (__stdcall *function)(struct bi
 unsigned int insert_silence(struct bink *bink);
 void start_timing(struct bink *bink);
 
+#define track_bits(type) ((((type) >> 30) & 1) * 8 + 8)                /* a track word: rate in the low half, bit 29 stereo, bit 30 16 bits, bit 31 present */
+#define track_channels(type) ((((type) >> 29) & 1) + 1)
+
+/* Near: registers and stack places differ. */
+struct bink *__stdcall bink_open(void const *source, unsigned int flags)
+{
+	int keys;
+	int simulate;
+	unsigned int from_memory;
+	struct bink_header header;
+	struct bink movie;
+	struct bink *bink;
+	bink_open_function opener = file_open;
+	unsigned int length;
+	int i;
+
+	memset(&movie, 0, sizeof(movie));
+	movie.open_time = milliseconds();
+	error_text[0] = 0;
+	from_memory = flags & 0x4000000;
+	if (from_memory) {
+		header = *(struct bink_header const *)source;
+	} else {
+		if ((flags & 0x2000000) && user_open) {
+			opener = user_open;
+		}
+		user_open = 0;
+		if (!opener(&movie.io, source, flags)) {
+			if (!error_text[0]) {
+				set_error("Error opening file.");
+			}
+			return 0;
+		}
+		movie.io.read_header(&movie.io, 0, &header, sizeof(header));
+	}
+	if (header.magic != 'fKIB' && header.magic != 'gKIB' && header.magic != 'hKIB' && header.magic != 'iKIB') {
+		set_error("Not a Bink file.");
+		goto failed;
+	}
+	if (!header.frames) {
+		set_error("The file doesn't contain any compressed frames yet.");
+		goto failed;
+	}
+	movie.width = header.width;
+	movie.height = header.height;
+	movie.picture_width = header.width;
+	movie.picture_height = header.height;
+	movie.half_width = ((header.width + 1) / 2 + 7) & ~7;
+	movie.full_width = movie.half_width * 2;
+	movie.half_height = ((header.height + 1) / 2 + 7) & ~7;
+	movie.full_height = movie.half_height * 2;
+	movie.width_blocks = movie.full_width >> 4;
+	movie.header_flags = header.header_flags;
+	movie.open_flags = ((header.header_flags & 0x20000) | flags) & 0x8fffffff;
+	if (!(header.header_flags & 0x100000)) {
+		movie.open_flags &= 0xffefffff;
+	}
+	if ((flags & 0x70000000) != 0x70000000) {
+		if (flags & 0x70000000) {
+			movie.open_flags |= flags & 0x70000000;
+		} else {
+			movie.open_flags |= header.header_flags & 0x70000000;
+		}
+		switch (movie.open_flags & 0x70000000) {
+			case 0x30000000:
+				movie.width = header.width * 2;
+				break;
+			case 0x40000000:
+			case 0x50000000:
+				movie.width = header.width * 2;
+			case 0x10000000:
+			case 0x20000000:
+				movie.height = header.height * 2;
+				break;
+		}
+	}
+	switch (header.magic) {
+		case 'hKIB':
+			movie.open_flags |= 0x8000;
+			break;
+		case 'fKIB':
+		case 'gKIB':
+			movie.open_flags |= 0x18000;
+			break;
+	}
+	movie.frames = header.frames;
+	movie.indexed_frames = header.indexed_frames;
+	if ((flags & 0x1000) && frame_rate_override != -1) {
+		movie.frame_rate = frame_rate_override;
+		movie.frame_rate_divisor = frame_rate_divisor_override;
+		frame_rate_override = -1;
+	} else {
+		movie.frame_rate = header.rate;
+		movie.frame_rate_divisor = header.rate_divisor;
+	}
+	movie.file_size = header.size;
+	movie.number_tracks = header.number_tracks;
+	movie.largest_frame = header.largest_frame;
+	movie.header_rate = header.rate;
+	movie.header_rate_divisor = header.rate_divisor;
+	movie.block_flags_size = (movie.width_blocks * movie.full_height) >> 4;
+	movie.history_count = (header.rate_divisor / 2 + header.rate) / header.rate_divisor;
+	if (!movie.history_count) {
+		movie.history_count = 1;
+	}
+	movie.history_move_bytes = movie.history_count * 4 - 4;
+	push_allocation(&movie.block_flags, movie.block_flags_size + 16);
+	push_allocation(&movie.history_start, movie.history_count * 4);
+	push_allocation(&movie.history_sound, movie.history_count * 4);
+	push_allocation(&movie.history_expand, movie.history_count * 4);
+	push_allocation(&movie.history_outside, movie.history_count * 4);
+	push_allocation(&movie.history_read_frame, movie.history_count * 4);
+	push_allocation(&movie.history_read_free, movie.history_count * 4);
+	push_allocation(&movie.history_read_busy, movie.history_count * 4);
+	expand_memory(movie.work_buffers, movie.full_width);
+	push_allocation(&movie.work_buffers[0], movie.work_buffers[0]);
+	push_allocation(&movie.work_buffers[1], movie.work_buffers[1]);
+	push_allocation(&movie.work_buffers[2], movie.work_buffers[2]);
+	push_allocation(&movie.work_buffers[3], movie.work_buffers[3]);
+	push_allocation(&movie.work_buffers[4], movie.work_buffers[4]);
+	push_allocation(&movie.work_buffers[5], movie.work_buffers[5]);
+	push_allocation(&movie.work_buffers[6], movie.work_buffers[6]);
+	push_allocation(&movie.work_buffers[7], movie.work_buffers[7]);
+	push_allocation(&movie.work_buffers[8], movie.work_buffers[8]);
+	if (!from_memory) {
+		push_allocation(&movie.frame_offsets, movie.indexed_frames * 4 + 4);
+		push_allocation(&movie.track_sizes, movie.number_tracks * 4);
+		push_allocation(&movie.track_types, movie.number_tracks * 4);
+		push_allocation(&movie.track_ids, movie.number_tracks * 4);
+	}
+	bink = (struct bink *)allocate_for(&movie, sizeof(movie));
+	if (!bink) {
+		set_error("Out of memory.");
+		goto failed;
+	}
+	*bink = movie;
+	bink->io.owner = bink;
+	bink->history_sound[0] = 0;
+	bink->history_expand[0] = 0;
+	bink->history_outside[0] = 0;
+	bink->history_read_frame[0] = 0;
+	bink->history_read_free[0] = 0;
+	bink->history_read_busy[0] = 0;
+	if (from_memory) {
+		bink->track_sizes = (unsigned int *)((unsigned char *)source + sizeof(struct bink_header));
+		bink->track_types = (unsigned int *)((unsigned char *)source + sizeof(struct bink_header) + bink->number_tracks * 4);
+		bink->track_ids = (int *)((unsigned char *)source + sizeof(struct bink_header) + bink->number_tracks * 8);
+		bink->frame_offsets = (unsigned int *)((unsigned char *)source + sizeof(struct bink_header) + bink->number_tracks * 12);
+	} else {
+		bink->io.read_header(&bink->io, -1, bink->track_sizes, bink->number_tracks * 4);
+		bink->io.read_header(&bink->io, -1, bink->track_types, bink->number_tracks * 4);
+		bink->io.read_header(&bink->io, -1, bink->track_ids, bink->number_tracks * 4);
+		bink->io.read_header(&bink->io, -1, bink->frame_offsets, bink->indexed_frames * 4 + 4);
+	}
+	bink->largest_run = largest_run_bytes(bink->frames, bink->frame_offsets, bink->history_count, &bink->largest_run_start, &keys);
+	if (bink->open_flags & 0x100000) {
+		push_allocation(&bink->extra_planes[0], bink->full_width * bink->full_height);
+		if (!keys) {
+			push_allocation(&bink->extra_planes[1], bink->full_width * bink->full_height);
+		}
+	}
+	if (!keys) {
+		push_allocation(&bink->planes[1], bink->full_width * bink->full_height + bink->half_width * bink->half_height * 2);
+	}
+	bink->planes[0] = (unsigned char *)allocate_for(bink, bink->full_width * bink->full_height + bink->half_width * bink->half_height * 2);
+	if (!bink->planes[0]) {
+		goto no_memory;
+	}
+	if (keys) {
+		bink->planes[1] = bink->planes[0];
+		bink->extra_planes[1] = bink->extra_planes[0];
+	}
+	if ((flags & 0x1000000) && io_size_override != -1) {
+		bink->io_buffer_size = io_size_override;
+		io_size_override = -1;
+	} else {
+		bink->io_buffer_size = bink->largest_run;
+	}
+	if ((flags & 0x400000) && simulate_override != -1) {
+		simulate = simulate_override;
+		simulate_override = -1;
+	} else {
+		simulate = 0;
+	}
+	if (from_memory) {
+		bink->preloaded = (unsigned char *)source + (bink->frame_offsets[0] & ~1);
+	} else {
+		bink->io_buffer_size = bink->io.round_buffer_size(&bink->io, bink->io_buffer_size);
+		if (bink->io_buffer_size >= bink->file_size * 9 / 10) {
+			flags |= 0x2000;
+			bink->open_flags |= 0x2000;
+		}
+		if (flags & 0x2000) {
+			length = bink->file_size - (bink->frame_offsets[0] & ~1) + 8;
+			bink->preloaded = (unsigned char *)allocate_for(bink, length);
+			if (!bink->preloaded) {
+				rad_release(movie.planes[0]);
+				goto no_memory;
+			}
+			bink->io.set_buffer(&bink->io, 0, 0, bink->file_size + 8, simulate);
+			bink->io.read_frame(&bink->io, 0, bink->frame_offsets[0] & ~1, bink->preloaded, length);
+			bink->io.close(&bink->io);
+			bink->io.read_frame_time = 0;
+		} else {
+			push_allocation(&bink->compressed_frame, bink->largest_frame);
+			bink->io_buffer = (unsigned char *)allocate_for(bink, bink->io_buffer_size);
+			if (!bink->io_buffer) {
+				bink->io_buffer_size = 0;
+			}
+			bink->io.set_buffer(&bink->io, bink->io_buffer, bink->io_buffer_size, bink->file_size + 8, simulate);
+		}
+	}
+	bink->block_flags[bink->block_flags_size] = 0;
+	bink->frame_number = -1;
+	if (bink->frame_rate) {
+		bink->two_frames_ms = multiply_divide(2000, bink->frame_rate_divisor, bink->frame_rate);
+	} else {
+		bink->two_frames_ms = 2000;
+	}
+	bink->video_enabled = 1;
+	seek_frame(bink, 1);
+	bink->open_time = milliseconds() - bink->open_time;
+	if (!bink->preloaded && !(flags & 0x200000)) {
+		while (bink->io.read_ahead(&bink->io)) {
+		}
+	}
+	if (!bink->number_tracks) {
+		bink->sound_track = -1;
+	} else if (bink->open_flags & 0x4000) {
+		if (sound_track == -1) {
+			bink->sound_track = sound_track;
+		} else {
+			for (i = 0; i < bink->number_tracks; i++) {
+				if (bink->track_ids[i] == sound_track) {
+					break;
+				}
+			}
+			if (i >= bink->number_tracks) {
+				i = -1;
+			}
+			bink->sound_track = i;
+		}
+	} else {
+		bink->sound_track = 0;
+	}
+	sound_track = -1;
+	if (bink->sound_track != -1) {
+		unsigned int type = bink->track_types[bink->sound_track];
+		if ((type & 0x80000000) && sound_open) {
+			unsigned int frequency = type & 0xffff;
+			if (movie.frame_rate && movie.frame_rate_divisor) {
+				frequency = multiply_divide(frequency, movie.header_rate_divisor * movie.frame_rate, movie.header_rate * movie.frame_rate_divisor);
+			}
+			if (sound_open(&bink->sound, frequency, track_bits(bink->track_types[bink->sound_track]),
+					track_channels(bink->track_types[bink->sound_track]), bink->open_flags, bink)) {
+				sound_open_count++;
+				bink->sound_8_bit = (bink->track_types[bink->sound_track] & 0x40000000) ? 0 : 1;
+				bink->sound_playing = 1;
+				bink->sound_buffer_size = (bink->track_sizes[bink->sound_track] + 255) & ~255;
+				bink->sound_buffer = (unsigned char *)rad_allocate(bink->sound_buffer_size);
+				bink->sound_end = bink->sound_buffer + bink->sound_buffer_size;
+				bink->sound_write = bink->sound_buffer;
+				bink->sound_read = bink->sound_buffer;
+				bink->sound_fill_size = multiply_divide((track_channels(bink->track_types[bink->sound_track])) * frequency * 2,
+					750 - bink->sound.device_ms, 1000) & ~3;
+				if (bink->sound_fill_size > bink->sound_buffer_size) {
+					bink->sound_fill_size = bink->sound_buffer_size;
+				}
+				bink->sound_decompressor = sound_decompress_open(bink->track_types[bink->sound_track] & 0xffff,
+					track_channels(bink->track_types[bink->sound_track]), 1);
+				bink->sound_buffered = 0;
+				bink->sound_tail_frame = bink->frames - bink->header_rate * 3 / (bink->header_rate_divisor * 4);
+			}
+		}
+		if (!bink->sound_playing) {
+			bink->sound_track = -1;
+		}
+	}
+	if (!bink->sound.time_scale) {
+		bink->sound.time_scale = 0x10000;
+	}
+	if (!((bink->open_flags & 0x8000000) || bink->preloaded) || bink->sound_track != -1) {
+		bink->thread_state = 1;
+		bink->reading_thread = start_thread(reading_thread, bink, 0);
+		if (!bink->reading_thread) {
+			bink->thread_state = 0;
+			bink_close(bink);
+			return 0;
+		}
+	}
+	return bink;
+
+no_memory:
+	rad_release(bink);
+	set_error("Out of memory.");
+failed:
+	if (!(flags & 0x4000000)) {
+		movie.io.close(&movie.io);
+	}
+	return 0;
+}
 
 void seek_frame(struct bink *bink, unsigned int frame)
 {
@@ -410,6 +711,124 @@ int __stdcall bink_copy_frame(struct bink *bink, void *to, int pitch, unsigned i
 	return skipped;
 }
 
+/* Near: 8 bytes, the order of one load. */
+int __stdcall bink_decode_frame(struct bink *bink)
+{
+	unsigned char *from;
+	unsigned int length, now, end;
+	int i;
+
+	if (!bink || bink->decoded_frame == bink->frame_number) {
+		return 0;
+	}
+	bink->io.busy = 1;
+	bink->frame_start_time = milliseconds();
+	memmove(bink->history_start + 1, bink->history_start, bink->history_move_bytes);
+	memmove(bink->history_expand + 1, bink->history_expand, bink->history_move_bytes);
+	memmove(bink->history_sound + 1, bink->history_sound, bink->history_move_bytes);
+	memmove(bink->history_outside + 1, bink->history_outside, bink->history_move_bytes);
+	memmove(bink->history_read_frame + 1, bink->history_read_frame, bink->history_move_bytes);
+	memmove(bink->history_read_free + 1, bink->history_read_free, bink->history_move_bytes);
+	memmove(bink->history_read_busy + 1, bink->history_read_busy, bink->history_move_bytes);
+	bink->history_start[0] = bink->frame_start_time;
+	bink->history_expand[0] = bink->expand_time;
+	bink->history_sound[0] = bink->sound_time;
+	bink->history_outside[0] = bink->outside_time;
+	bink->history_read_frame[0] = bink->io.read_frame_time;
+	bink->history_read_free[0] = bink->io.read_free_time;
+	bink->history_read_busy[0] = bink->io.read_busy_time;
+	if (!bink->first_frame_time) {
+		bink->history_start[1] = bink->frame_start_time - multiply_divide(1000, bink->header_rate_divisor, bink->header_rate);
+		bink->first_frame_time = bink->frame_start_time;
+		bink->io.read_busy_time = 0;
+		bink->io.read_free_time = 0;
+	} else if (bink->sound_track != -1) {
+		feed_sound(bink);
+	}
+	bink->frame_timer = bink->frame_start_time;
+	from = bink->compressed_frame;
+	if (bink->io.read_error) {
+		bink->read_error = 1;
+	}
+	if (bink->read_error) {
+		return 1;
+	}
+	for (i = 0; i < bink->number_tracks; i++) {
+		length = *(unsigned int *)from;
+		from += 4;
+		if (i == bink->sound_track && length) {
+			unsigned char *data;
+			unsigned int decoded;
+			data = from;
+			decoded = *(unsigned int *)data;
+			data += 4;
+			lock_increment(&bink->sound_lock);
+			wait_for_lock(&bink->sound_lock);
+			while (decoded) {
+				unsigned char *out;
+				unsigned int out_size;
+				unsigned int room;
+				unsigned int tail;
+				room = bink->sound_buffer_size - bink->sound_buffered;
+				if (!room) {
+					break;
+				}
+				sound_decompress(bink->sound_decompressor, &out, &out_size, data, &data);
+				if (out_size > decoded) {
+					out_size = decoded;
+				}
+				decoded -= out_size;
+				if (out_size > room) {
+					out_size = room;
+				}
+				bink->sound_buffered += out_size;
+				tail = bink->sound_end - bink->sound_write;
+				if (tail < out_size) {
+					if (tail) {
+						memcpy(bink->sound_write, out, tail);
+						out_size -= tail;
+						out += tail;
+					}
+					memcpy(bink->sound_buffer, out, out_size);
+					bink->sound_write = out_size + bink->sound_buffer;
+				} else {
+					memcpy(bink->sound_write, out, out_size);
+					bink->sound_write += out_size;
+				}
+			}
+			lock_decrement(&bink->sound_lock);
+		}
+		from += length;
+	}
+	now = milliseconds();
+	if (bink->video_enabled) {
+		if (!bink->skipped_this_frame) {
+			memset(bink->block_flags, 0, (bink->full_height >> 4) * (bink->full_width >> 4));
+		}
+		if (!(bink->open_flags & 0x8000000) && !bink->preloaded && !bink->io.reading && buffer_percent(bink) < 75) {
+			Sleep(1);
+		}
+		expand_frame(bink->planes[bink->current_planes ^ 1], bink->planes[bink->current_planes], bink->extra_planes[bink->current_planes ^ 1],
+			bink->extra_planes[bink->current_planes], bink->block_flags, bink->picture_width, bink->picture_height, bink->full_width, bink->full_height,
+			from, bink->frame_offsets[bink->frame_number - 1] & 1, bink->work_buffers, bink->open_flags, bink->header_flags);
+		bink->current_planes ^= 1;
+	}
+	if (bink->sound_track != -1) {
+		feed_sound(bink);
+	}
+	bink->field_b4 = -1;
+	bink->frames_played++;
+	start_timing(bink);
+	end = milliseconds();
+	bink->sound_time += now - bink->frame_start_time;
+	bink->decode_end_time = end;
+	bink->expand_time += end - now;
+	bink->decoded_frame = bink->frame_number;
+	bink->field_10 = bink->frame_number;
+	bink->io.busy = 0;
+	return 0;
+}
+
 void end_outside_time(struct bink *bink, unsigned int time)
 {
 	if (bink->decode_end_time) {
@@ -500,6 +919,39 @@ void __stdcall bink_feed_sound(struct bink *bink)
 	if (bink->sound_track != -1) {
 		feed_sound(bink);
 	}
+}
+
+/* Near: 9 bytes, the order of an addition and two stores. */
+int __stdcall bink_set_sound_on(struct bink *bink, int on)
+{
+	int result = 0;
+
+	if (bink && bink->sound_track != -1 && bink->sound.set_on) {
+		result = bink->sound.set_on(&bink->sound, on);
+		if (!result) {
+			if (bink->sound_playing) {
+				lock_increment(&bink->sound_lock);
+				wait_for_lock(&bink->sound_lock);
+				bink->sound_read = bink->sound_write = bink->sound_buffer;
+				bink->sound_buffered = 0;
+				bink->sound_playing = 0;
+				lock_decrement(&bink->sound_lock);
+			}
+		} else if (!bink->sound_playing) {
+			lock_increment(&bink->sound_lock);
+			wait_for_lock(&bink->sound_lock);
+			if (bink->frame_number != 1 && bink->frame_number != bink->indexed_frames) {
+				bink->sound_buffered = bink->sound_fill_size;
+				memset(bink->sound_buffer, 0, bink->sound_fill_size);
+				bink->sound_read = bink->sound_buffer;
+				bink->sound_write = bink->sound_buffer + bink->sound_buffered;
+			}
+			bink->sound_playing = 1;
+			bink->sync_time = 0;
+			lock_decrement(&bink->sound_lock);
+		}
+	}
+	return result;
 }
 
 struct thread_block *__stdcall start_thread(void (__stdcall *function)(struct bink *, unsigned int), struct bink *bink, unsigned int parameter)

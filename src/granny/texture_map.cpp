@@ -4,7 +4,7 @@
 reference<texture> *texture_map::Find(uint32 Number)
 {
 	reference<texture> *Result = 0;
-	tree::iterator Found = Tree.Search(Number);
+	tree::iterator Found = Tree.FindNode(Number);
 	if (Found != Tree.End()) {
 		Result = &Found->Pair.Value;
 	}

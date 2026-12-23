@@ -6,7 +6,7 @@
 
 #define GRANNY_API extern "C" __declspec(dllimport) int __stdcall
 
-typedef void *granny_context_t;
+typedef unsigned int granny_context_t;  // a handle number
 
 struct granny_model_t { granny_context_t context; int id; };
 struct granny_animation_t { granny_context_t context; int id; };
@@ -19,18 +19,26 @@ struct granny_control_t { granny_context_t context; int sequence; int control; }
 struct granny_state_t {  // size 0xcc
 	char unk_00[0x18];
 	int texture;               // 0x18
-	char unk_1c[0x1c];
+	unsigned int mesh_is_new;  // 0x1c
+	const float *matrix;       // 0x20
+	unsigned int is_deformed;  // 0x24
+	unsigned int mesh_cookie;  // 0x28
+	char unk_2c[0xc];
 	unsigned int vertex_count; // 0x38
 	char unk_3c[4];
 	const vec3_t *vertices;    // 0x40
 	int unk_44;                // 0x44
-	char unk_48[0x40];
+	char unk_48[0x10];
+	const void *data_58;       // 0x58
+	char unk_5c[0x14];
+	const void *data_70;       // 0x70
+	char unk_74[0x14];
 	const vec3_t *tcoords;     // 0x88
 	char unk_8c[0x14];
 	const vec3_t *normals;     // 0xa0
 	char unk_a4[8];
-	unsigned int face_count;   // 0xac
-	unsigned int face_size;    // 0xb0  indices of a face
+	unsigned int face_size;    // 0xac  indices of a face, 3
+	unsigned int face_count;   // 0xb0
 	int unk_b4;                // 0xb4
 	const unsigned short *indices; // 0xb8
 	int unk_bc;
@@ -40,19 +48,27 @@ struct granny_state_t {  // size 0xcc
 struct granny_texture_t {  // size 0x2c or less
 	int unk_0;
 	const char *name;          // 0x4
-	char unk_8[0x24];
+	const char *file_name;     // 0x8
+	const char *description;   // 0xc
+	char unk_10[0x18];
+	const void *pixels;        // 0x28
 };
 
 struct granny_intersection_t {  // size 0x28
 	float point[3];            // 0x0
 	float normal[3];           // 0xc
-	char unk_18[0x10];
+	int unk_18;
+	const void *ray;           // 0x1c
+	int unk_20;
+	const void *bone;          // 0x24
 };
 
 struct granny_bone_t {  // size 0xdc
 	char unk_00[0x10];
 	const char *name;          // 0x10
-	char unk_14[0xc];
+	const char *file_name;     // 0x14
+	const char *description;   // 0x18
+	int parent;                // 0x1c
 	vec3_t position;           // 0x20
 	float axes[9];             // 0x2c
 	char unk_50[0x8c];

@@ -1,6 +1,5 @@
 /* granny.dll 0x3e810-0x42e00: a Fourier transform of real data (split radix), used by the audio of the Bink decoder. All names are ours.
-   The shape of the code is that of a well-known free FFT package (identification: HYPOTHESIS).
-   make_twiddles 0x3e950 (10 bytes: one register), reorder 0x3eda0 and reorder_conjugate 0x3f070 are near misses: near/bink/fft_with_near.c. */
+   The shape of the code is that of a well-known free FFT package (identification: HYPOTHESIS). */
 #include <math.h>
 
 void make_twiddles(int count, int *ip, float *w);                     /* 0x3e950 */
@@ -60,6 +59,57 @@ void real_transform(int n, int direction, float *a, int *ip, float *w)
 			backward_complex(n, a, ip + 2, nw, w);
 		} else if (n == 4) {
 			backward_complex(n, a, ip + 2, nw, w);
+		}
+	}
+}
+
+/* Near: 10 bytes, one register. */
+void make_twiddles(int count, int *ip, float *w)
+{
+	int j, half, first, next;
+	float delta, middle, x1, x3, y1, y3;
+
+	ip[0] = count;
+	ip[1] = 1;
+	if (count > 2) {
+		half = count >> 1;
+		delta = atan(1.0) / half;
+		middle = (float)cos(delta * half);
+		w[0] = 1;
+		w[1] = middle;
+		if (half >= 4) {
+			w[2] = (float)(0.5 / cos(delta * 2));
+			w[3] = (float)(0.5 / cos(delta * 6));
+		}
+		for (j = 4; j < half; j += 4) {
+			w[j] = (float)cos(delta * j);
+			w[j + 1] = (float)sin(delta * j);
+			w[j + 2] = (float)cos(3 * delta * j);
+			w[j + 3] = (float)sin(3 * delta * j);
+		}
+		first = 0;
+		while (half > 2) {
+			next = first + half;
+			half >>= 1;
+			w[next] = 1;
+			w[next + 1] = middle;
+			if (half >= 4) {
+				x1 = w[first + 4];
+				x3 = w[first + 6];
+				w[next + 2] = 0.5f / x1;
+				w[next + 3] = 0.5f / x3;
+				for (j = 4; j < half; j += 4) {
+					x1 = w[first + 2 * j];
+					y1 = w[first + 2 * j + 1];
+					x3 = w[first + 2 * j + 2];
+					y3 = w[first + 2 * j + 3];
+					w[next + j] = x1;
+					w[next + j + 1] = y1;
+					w[next + j + 2] = x3;
+					w[next + j + 3] = y3;
+				}
+			}
+			first = next;
 		}
 	}
 }
@@ -145,5 +195,214 @@ void backward_complex(int n, float *a, int *ip, int nw, float *w)
 		backward_4(a);
 	} else if (n == 4) {
 		transform_2(a);
+	}
+}
+
+/* Near: 72 bytes shorter, one loop variable is kept in a register. */
+void reorder(int n, int *ip, float *a)
+{
+	int j, j1, k, k1, l, m, m2;
+	float xr, xi, yr, yi;
+
+	ip[0] = 0;
+	l = n;
+	m = 1;
+	while ((m << 3) < l) {
+		l >>= 1;
+		for (j = 0; j < m; j++) {
+			ip[m + j] = ip[j] + l;
+		}
+		m <<= 1;
+	}
+	m2 = 2 * m;
+	if ((m << 3) == l) {
+		for (k = 0; k < m; k++) {
+			for (j = 0; j < k; j++) {
+				j1 = 2 * j + ip[k];
+				k1 = 2 * k + ip[j];
+				xr = a[j1];
+				xi = a[j1 + 1];
+				yr = a[k1];
+				yi = a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+				j1 += m2;
+				k1 += 2 * m2;
+				xr = a[j1];
+				xi = a[j1 + 1];
+				yr = a[k1];
+				yi = a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+				j1 += m2;
+				k1 -= m2;
+				xr = a[j1];
+				xi = a[j1 + 1];
+				yr = a[k1];
+				yi = a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+				j1 += m2;
+				k1 += 2 * m2;
+				xr = a[j1];
+				xi = a[j1 + 1];
+				yr = a[k1];
+				yi = a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+			}
+			j1 = 2 * k + m2 + ip[k];
+			k1 = j1 + m2;
+			xr = a[j1];
+			xi = a[j1 + 1];
+			yr = a[k1];
+			yi = a[k1 + 1];
+			a[j1] = yr;
+			a[j1 + 1] = yi;
+			a[k1] = xr;
+			a[k1 + 1] = xi;
+		}
+	} else {
+		for (k = 1; k < m; k++) {
+			for (j = 0; j < k; j++) {
+				j1 = 2 * j + ip[k];
+				k1 = 2 * k + ip[j];
+				xr = a[j1];
+				xi = a[j1 + 1];
+				yr = a[k1];
+				yi = a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+				j1 += m2;
+				k1 += m2;
+				xr = a[j1];
+				xi = a[j1 + 1];
+				yr = a[k1];
+				yi = a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+			}
+		}
+	}
+}
+
+/* Near: 44 bytes shorter, as reorder. */
+void reorder_conjugate(int n, int *ip, float *a)
+{
+	int j, j1, k, k1, l, m, m2;
+	float xr, xi, yr, yi;
+
+	ip[0] = 0;
+	l = n;
+	m = 1;
+	while ((m << 3) < l) {
+		l >>= 1;
+		for (j = 0; j < m; j++) {
+			ip[m + j] = ip[j] + l;
+		}
+		m <<= 1;
+	}
+	m2 = 2 * m;
+	if ((m << 3) == l) {
+		for (k = 0; k < m; k++) {
+			for (j = 0; j < k; j++) {
+				j1 = 2 * j + ip[k];
+				k1 = 2 * k + ip[j];
+				xr = a[j1];
+				xi = -a[j1 + 1];
+				yr = a[k1];
+				yi = -a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+				j1 += m2;
+				k1 += 2 * m2;
+				xr = a[j1];
+				xi = -a[j1 + 1];
+				yr = a[k1];
+				yi = -a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+				j1 += m2;
+				k1 -= m2;
+				xr = a[j1];
+				xi = -a[j1 + 1];
+				yr = a[k1];
+				yi = -a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+				j1 += m2;
+				k1 += 2 * m2;
+				xr = a[j1];
+				xi = -a[j1 + 1];
+				yr = a[k1];
+				yi = -a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+			}
+			k1 = 2 * k + ip[k];
+			a[k1 + 1] = -a[k1 + 1];
+			j1 = k1 + m2;
+			k1 = j1 + m2;
+			xr = a[j1];
+			xi = -a[j1 + 1];
+			yr = a[k1];
+			yi = -a[k1 + 1];
+			a[j1] = yr;
+			a[j1 + 1] = yi;
+			a[k1] = xr;
+			a[k1 + 1] = xi;
+			k1 += m2;
+			a[k1 + 1] = -a[k1 + 1];
+		}
+	} else {
+		a[1] = -a[1];
+		a[m2 + 1] = -a[m2 + 1];
+		for (k = 1; k < m; k++) {
+			for (j = 0; j < k; j++) {
+				j1 = 2 * j + ip[k];
+				k1 = 2 * k + ip[j];
+				xr = a[j1];
+				xi = -a[j1 + 1];
+				yr = a[k1];
+				yi = -a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+				j1 += m2;
+				k1 += m2;
+				xr = a[j1];
+				xi = -a[j1 + 1];
+				yr = a[k1];
+				yi = -a[k1 + 1];
+				a[j1] = yr;
+				a[j1 + 1] = yi;
+				a[k1] = xr;
+				a[k1 + 1] = xi;
+			}
+			k1 = 2 * k + ip[k];
+			a[k1 + 1] = -a[k1 + 1];
+			a[k1 + m2 + 1] = -a[k1 + m2 + 1];
+		}
 	}
 }

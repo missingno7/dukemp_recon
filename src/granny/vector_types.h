@@ -261,12 +261,22 @@ inline matrix3 Inverse(matrix3 const &A)                              // 0x13c70
 // First B, then A. (0x1e570)
 inline quaternion Multiply(quaternion const &A, quaternion const &B)
 {
-	vector3 AV(A[0], A[1], A[2]);
+	real32 const &AX = A[0];
+	real32 const &AY = A[1];
+	real32 const &AZ = A[2];
+	vector3 AV(AX, AY, AZ);
 	real32 AW = A[3];
-	vector3 BV(B[0], B[1], B[2]);
+	real32 const &BX = B[0];
+	real32 const &BY = B[1];
+	real32 const &BZ = B[2];
+	vector3 BV(BX, BY, BZ);
 	real32 BW = B[3];
 	vector3 V = Cross(AV, BV) + AW * BV + BW * AV;
-	return quaternion(V[0], V[1], V[2], AW * BW - Dot(AV, BV));
+	real32 const &X = V[0];
+	real32 const &Y = V[1];
+	real32 const &Z = V[2];
+	real32 W = AW * BW - Dot(AV, BV);
+	return quaternion(X, Y, Z, W);
 }
 
 // The parentheses around the three squares are needed: without them the compiler orders the copy of the result differently.

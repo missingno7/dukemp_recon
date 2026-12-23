@@ -816,7 +816,6 @@
 "_convert_16_to_8": {"rva": "0x3d6e0", "evidence": "called in 0x3d4b0"},
 "_end_frame_timer": {"rva": "0x3e500", "evidence": "called in 0x3e570"},
 "_end_outside_time": {"rva": "0x3e3f0", "evidence": "called in 0x3e570"},
-"_decode_picture@56": {"rva": "0x436b0", "evidence": "called in 0x3def0"},
 "_insert_silence": {"rva": "0x3d710", "evidence": "called in 0x3d4b0"},
 "_forward_4": {"rva": "0x42bb0", "evidence": "called in 0x3eb40"},
 "_forward_complex": {"rva": "0x3eb40", "evidence": "called in 0x3e810"},
