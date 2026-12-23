@@ -191,3 +191,7 @@ The first survey found about 330 places that 64 bits read differently. On 2026-1
 `port/overlay.json` keeps the rest, because it says nothing about the original: `ptrdiff_t` and `size_t` for distances and addresses, the variable of a `for` used behind the loop (valid in Visual C++ 6),
 casts that newer compilers ask for, packing of the mesh tables. `tools/check_changes.py` compiles all units with Visual C++ 6 both ways and shows that these keep the machine code too,
 except the entries marked `port_only`: those that pass a `dstring_t` through `...`, the edits of GOG, and what changes the picture ("Screen and time").
+
+**Data of a draw.** The engine gives new arrays with each draw, about 250 times in a frame. In OpenGL 3.3 they are copied into a mapped buffer. In OpenGL ES the driver reads them where they are (no buffer, no vertex array object):
+on a Samsung S24 Ultra (Adreno 750) each `glMapBufferRange` slept about 0.9 ms, though unsynchronized, which gave 3 to 4 frames in a second. Measured there in e01p01_a01, waiting per 60 frames: 13,315 ms mapped, 5 ms from memory,
+5 ms with one buffer that stays mapped (needs `EXT_buffer_storage`). Now 120 frames in a second at 3120x1440, none late in 12 seconds. An emulator shows nothing of this: it uses the driver of the PC.

@@ -124,12 +124,16 @@ def touch(a):
 6100 lift 0 0 0\n6500 touch 0 {round(640 + .255 * 720)} {round(.32 * 720)}\n6600 lift 0 0 0\n7000 quit\n'''
     with ThreadPoolExecutor(6) as ex:
         m = ex.submit(play, a, 'finger', MENU + '4500 touch 0 320 392\n4600 lift 0 320 392\n6500 touch 0 426 326\n6600 lift 0 426 326\n', 20, {'DUKEMP_TOUCH': '1'})
+        tap = lambda t, x, y: f'{t} touch 0 {x} {y}\n{t + 60} lift 0 {x} {y}\n'     # 640x480: NEW GAME opens to EASY, NORMAL, HARD in its place; OPTIONS to GRAPHICS, GAME, CONTROLS
+        once = ex.submit(play, a, 'tap_once', MENU + tap(4500, 320, 203) + tap(6000, 320, 299) + tap(7500, 147, 203) + '9000 shot open.ppm\n9500 quit\n', 20, {'DUKEMP_TOUCH': '1'}); fast = [ex.submit(play, a, f'tap_{n}', MENU + tap(4500, 320, 203) + '6500 quit\n', 30, {'DUKEMP_TOUCH': '1', 'DUKEMP_STEP': n}) for n in ('16667', '8333', '4167')]; twice = ex.submit(play, a, 'tap_twice', MENU + tap(4500, 320, 203) + tap(6000, 147, 203) + '12000 quit\n', 30, {'DUKEMP_TOUCH': '1'})
         still = {'DUKEMP_STEP': '16667'}; lost, kept_on = (ex.submit(play, a, n, MENU + f'{s}7500 shot after.ppm\n8000 quit\n', 60, still) for n, s in (('lost', '5500 lost\n'), ('lost_not', '')))
         scenes = {n: level(n, l, s) for n, (l, s, _) in SCENES.items()}; hold = level('fingers', 'e01p01_a01', FINGERS); edge = level('edge', 'e01p01_a01', FLICKER)
         page = ex.submit(play, a, 'touch_page', MENU + page, 20, env); m, lost, kept_on, hold, edge, page = (x.result() for x in (m, lost, kept_on, hold, edge, page)); scenes = {n: x.result() for n, x in scenes.items()}
     d = difference(lost.dir / 'after.ppm', kept_on.dir / 'after.ppm')     # the menu moves: the same moment of a run without the loss
     out = [(got == want, f'{max(len(got) - 1, 0)} touches: ' + ('each its own impulse, hidden with a gamepad' if got == want else str(got))), (m.code == 0, f'finger on QUIT and YES: exit code {m.code} after {m.time:.1f} s'),
            (lost.code == 0 and d < 0.5 and lost.pictures['after'][2] > 300, f'GL context lost: the menu after it differs by {d:.2f} of 255 from one without the loss')]
+    once, twice = once.result(), twice.result(); began = lambda r: "world_alloc('e01" in r.log.split('ui_hdl_mainmenu ui/')[-1]
+    out += [(once.code == 0 and not began(once) and 'menu_game:screen' not in once.log, 'a tap on NEW GAME, OPTIONS, NEW GAME only opens them'), (began(twice), f'the second tap, on EASY, starts the game (exit code {twice.code})'), (all(r.result().code == 0 and not began(r.result()) for r in fast), 'one tap only opens at 60, 120 and 240 frames in a second')]
     at = lambda lines, t: next((x for x in reversed(lines) if x[0] <= t), (0, None, 0, None, None, None, None)); bad, count = [], 0
     for n, (_, _, rows) in SCENES.items():
         lines = offers(scenes[n])

@@ -11,14 +11,14 @@ Matching functions one by one does not show unused data, the order of functions 
 | client | 666 of 28672 (`.data` 0) | 2 / 2 and an empty one | removed functions of the first object, see below; no open function |
 | input | **0**, identical but for 2 time stamps | 2 / 2 | complete |
 | pmd | `.data` 0, `.text` 38, `.reloc` 13, headers 10, `.rdata` 1870 | 5 / 5 (same remark) | debug information: the original has 4 debug directory entries (COFF, MISC, FPO, CodeView NB11), ours 3 without COFF; the CodeView data is the other 206 KB; no open function |
-| skmod | 2287 of 45056 (`.data` 0, headers 0, Rich header and imports same) | 1 / 2 | 0x2f80 (4 bytes), places of `vec3_normalize` 0x34b0 and `ci_unfix` 0x5b30 |
-| psm | 2277 of 57344 (`.data` 0, imports same) | 3 / 4 | 0x4d10; one of the 5 C++ objects of the original is unknown |
+| skmod | 2287 of 45056 (`.data` 0, headers 0, Rich header and imports same) | 1 / 2 | place of `vec3_normalize` 0x34b0 (ours at 0x3b80); 0x2f80 is exact since, the numbers of this row are older |
+| psm | 2277 of 57344 (`.data` 0, imports same) | 3 / 4 | none since 0x4d10 is exact: code, data and relocations equal, only the Rich header counts 5 C++ objects, ours 4; the numbers of this row are older |
 | gl | 4988 of 61440 (`.data` 0, headers 0) | 2 / 3 | no open function; place of `update_state` 0x50d0 |
 | dx8 | 8920 of 53248 (`.data` 0) | 0 / 2 | no open function; places of 0x1110, 0x5300, 0x6aa0; 8 zero bytes at 0x7180 |
 | loaders | **0** of 49152: identical but for the two time stamps | 14 / 14 | nothing |
 | ds8 | 4241 of 69632 (`.data` 0) | 1 / 2 | no open function; place of 0x2170 only |
 | p3shared | 166800 of 327680 (`.data` 690, `.rdata` 4621, only addresses; imports and exports same) | 83 / 96, counted with the corrected reading below | 0xc270 (1 byte), 0x14c70 (4), 0x206a0 (9); places of 0x1000, 0x5e10, 0x18850, 0x218a0; which copies folding keeps; 96 C++ objects, original 115 |
-| prism3d | 158992 of 487424 (`.data` 146, `.rdata` 1797; imports and exports same; the resource section is missing) | 56 / 62, counted with the corrected reading below | 0xda40 (14 bytes); places of 0x1f8f0, 4 functions of server, 5 of pml; which copies folding keeps; 62 C++ objects, original 65 |
+| prism3d | 158992 of 487424 (`.data` 146, `.rdata` 1797; imports and exports same; the resource section is missing) | 56 / 62, counted with the corrected reading below | places of 0x1f8f0, 4 functions of server, 5 of pml; which copies folding keeps; 62 C++ objects, original 65 |
 | duke_base | 1308545 of 1769472 (`.data` 1608; size, imports, exports same) | 284 / 315 | 8 open functions; places in 15 units, `.bss` 6; which copies folding keeps, see "Which copy folding keeps" |
 
 Counts of 2026-12-23 (lane LINK5), `tools/buildcheck.py` for the bytes (the open functions come from `near/`) and `tools/whole.py` for the units. "Units with a place" are the objects that have code.
@@ -150,7 +150,7 @@ Folding (`/opt:icf`)
 Faults of our tools (not changed, a corrected reading stands in the notes of lane LINK5): prism3d.exe has no base relocations, so `datamap.py` and `whole.py` take every address in its `.data` for a difference. `whole.py` takes
 `jmp [pointer]` of our own for an import thunk (0x1000 of p3shared), finds no place for a unit without COMDAT functions (cpuid), and does not compare the order of the data sections inside an object.
 
-Unmatched text in `src/`, because exact functions need it: `find_slides` 0xda40 (14 bytes) and `light_e::luminate` 0x14c70 (4 bytes). Neither counts as matched.
+Unmatched text in `src/`, because exact functions need it: `light_e::luminate` 0x14c70 (4 bytes). It does not count as matched.
 The changed symbol numbers moved none of the open functions: 0xda40 14 bytes, 0x14c70 4, 0xc270 1, 0x206a0 9, as before.
 
 ## Methods of p3_math.h
@@ -184,7 +184,7 @@ Data
 - 0x15e350, 8 bytes, `"state"` and `"save"`: the `.data` of an object between actor_proj_base_e and actor_proj_bullet_e of which no function is left. PROVEN that it belongs to neither of the two: it stands behind the strings of the one and
   in front of the data of the other. It is `actor_proj_b.cpp` here (name ours), which holds only the header with the two pointers. 317 of 318 objects are known now.
 
-Open functions: 0x89a40, 0xd3710, 0x94c50, 0x49650, 0xfd4e0, 0x3f7d0 do not react to anything in front of them: declarations, up to 660 inline functions, up to 96 emitted functions, order of the vector header, `-Zi` (NEGATIVE). 0x9fd20 only changes
+These functions (0x94c50 and 0x49650 are exact since, by their own text): 0x89a40, 0xd3710, 0x94c50, 0x49650, 0xfd4e0, 0x3f7d0 do not react to anything in front of them: declarations, up to 660 inline functions, up to 96 emitted functions, order of the vector header, `-Zi` (NEGATIVE). 0x9fd20 only changes
 between 4 and 9 bytes. 0x10ce10 (22 bytes) ignores 100 declarations and `-Zi` and gets worse with 60 inline functions in front (26). Only the text of the function or the bodies of the inline functions that it expands can decide them. 586 forms of the vector methods were tried on seven of them: `operator-` with `v[i]` makes 0x89a40 equal, but
 0xd3710 and 0xfd4e0 far worse, and it costs 59 accepted functions. No form helps two of them.
 

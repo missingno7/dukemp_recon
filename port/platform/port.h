@@ -88,6 +88,7 @@ struct port_situation_t {
 	bool skip;                   // PO_GO: skips a film; otherwise it ends the view of a camera
 	bool jetpack;                // PO_JUMP throws it away
 	bool menu;                   // the menu is open
+	const void *group;           // the line of the main menu that is open under the pointer, as NEW GAME with EASY, NORMAL, HARD in its place; 0: none
 	int weapon, weapons;         // number in the hand, and a bit for each that can be chosen
 	int state;                   // of the player, -1: there is none; for the tests
 };

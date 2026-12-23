@@ -86,6 +86,9 @@ To ask without a change: `player_state_3_t::sub_86970`, the question of the game
   (`security_camera_e::c_handler`). They get the button "continue"; when nothing else is offered a tap anywhere does the same.
 - Jump with the jetpack throws it away. The button keeps its place but has its own picture.
 
+**Menus.** A finger points and clicks at once, a mouse one after the other. NEW GAME, OPTIONS and HELP of the main menu (`ui_button_group_e`) open when something points at them, and the choices then lie under the finger.
+So a touch only points at first; it clicks three frames of the game later, unless such a line has opened under it. One touch opens, the next one chooses. Everything else still takes one touch, sliders can be dragged.
+
 ## Settings
 
 The button with three sliders at the top right of the menu opens a page: every control can be dragged to its place, and eight buttons stand for smaller, larger, fainter, stronger, mirrored for the left hand, always

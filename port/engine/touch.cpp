@@ -143,7 +143,11 @@ static int area_x, area_y, area_w, area_h, unit;
 enum { GROUND, FIRST_CONTROL, KNOB = FIRST_CONTROL + CONTROLS, SLOTS, OPEN = SLOTS + 8, DRAWN };
 typedef char all_drawn[DRAWN == PORT_CONTROLS ? 1 : -1];
 
-enum { NOTHING, POINTER, CONTROL, DRAG };  // what a finger does from its first touch to its last
+enum { NOTHING, POINTER, CONTROL, DRAG, POINTS };  // what a finger does from its first touch to its last
+
+// A mouse points before it clicks, a finger does both at once. Some lines of the main menu open when something points at them, and what is in them would get
+// the click of the same touch: NEW GAME would start a game. So a finger points first, and clicks three frames of the game later unless a line has opened under it.
+static struct { bool on, lifted; int finger; unsigned int frame, time; const void *group; port_event_t place; } click;
 static struct { int what, control, dx, dy; } fingers[PORT_FINGERS];
 
 static port_control_t &at(int c) { return port_controls[FIRST_CONTROL + c]; }
@@ -435,10 +439,19 @@ static void finger_down(const port_event_t &p)
 			return;
 		}
 		for (i = 0; i < PORT_FINGERS; i++)
-			if (fingers[i].what == POINTER)
+			if (fingers[i].what == POINTER || fingers[i].what == POINTS)
 				return;
-		fingers[p.code].what = POINTER;
-		pointer(p, PE_BUTTON_DOWN);
+		if (click.on)
+			return;  // of a finger that is gone already
+		fingers[p.code].what = POINTS;
+		click.on = true;
+		click.lifted = false;
+		click.finger = p.code;
+		click.frame = port_situation.frame;
+		click.time = port_ms();
+		click.group = port_situation.group;
+		click.place = p;
+		pointer(p, PE_POINTER);
 		return;
 	} else if (port_controls_shown) {
 		// A thumb is not exact: the nearest control within a third more than its picture. The pad is wherever the thumb comes down in its half.
@@ -464,6 +477,21 @@ static void finger_down(const port_event_t &p)
 	fingers[p.code].control = c;
 }
 
+static void click_frame()
+{
+	if (!click.on || (port_situation.frame - click.frame < 3 && port_ms() - click.time < 500))  // the time: should the game stand still
+		return;
+	click.on = false;
+	bool opened = port_situation.group && port_situation.group != click.group;
+	if (!click.lifted)
+		fingers[click.finger].what = opened ? NOTHING : POINTER;
+	if (opened)
+		return;
+	pointer(click.place, PE_BUTTON_DOWN);
+	if (click.lifted)
+		pointer(click.place, PE_BUTTON_UP);
+}
+
 static void finger_move(const port_event_t &p)
 {
 	int c = fingers[p.code].control;
@@ -472,6 +500,8 @@ static void finger_move(const port_event_t &p)
 	case POINTER:
 		pointer(p, PE_POINTER);
 		break;
+	case POINTS:
+		break;  // the click is for the place that was touched
 	case DRAG:
 		drag(c, p.x + fingers[p.code].dx, p.y + fingers[p.code].dy);
 		break;
@@ -503,6 +533,8 @@ void port_touch(const port_event_t &p)
 	else {
 		if (fingers[p.code].what == POINTER)
 			pointer(p, PE_BUTTON_UP);
+		if (fingers[p.code].what == POINTS)
+			click.lifted = true;
 		if (fingers[p.code].what == CONTROL)
 			control(fingers[p.code].control, false);
 		if (fingers[p.code].what == DRAG)
@@ -515,6 +547,7 @@ void port_touch(const port_event_t &p)
 void port_touch_reset()
 {
 	memset(fingers, 0, sizeof(fingers));
+	click.on = false;
 	memset(pressed, 0, sizeof(pressed));
 	memset(held, 0, sizeof(held));
 	memset(pad_way, 0, sizeof(pad_way));
@@ -572,6 +605,7 @@ void port_touch_frame()
 		again = -1;
 		ways();
 	}
+	click_frame();
 	bool wanted = port_wants_controls(), game = inp_game_keys || port_touch_draw, menu = !inp_game_keys && port_situation.menu;
 	if (editing && !(wanted && menu)) {
 		editing = false;

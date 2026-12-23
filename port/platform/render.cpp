@@ -167,7 +167,8 @@ private:
 	void draw_into(target_t *t);
 	void finish_world();
 	void open_stream(stream_t *s, unsigned int size);
-	unsigned int put(stream_t *s, const void *data, unsigned int size);
+	size_t put(stream_t *s, const void *data, unsigned int size);
+	void close_stream(stream_t *s);
 	void bind(unsigned int unit, texture_t *texture);
 	void apply_state();
 	void draw(GLuint mode, int v_count, const unsigned short *index, int i_count);
@@ -532,18 +533,22 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	for (int k = 0; k < UNITS; k++)
 		reg.current.t_state[k].texenv.mode = EN_MODULATE;  // as OpenGL begins
 	default_clear_color = 0;
-	gl.GenVertexArrays(1, &vertex_array);
-	gl.BindVertexArray(vertex_array);
+	if (!es) {
+		gl.GenVertexArrays(1, &vertex_array);
+		gl.BindVertexArray(vertex_array);
+	}
 	vertices.target = GL_ARRAY_BUFFER;
 	vertices.size = 8 << 20;
 	indices.target = GL_ELEMENT_ARRAY_BUFFER;
 	indices.size = 2 << 20;
-	gl.GenBuffers(1, &vertices.id);
-	gl.GenBuffers(1, &indices.id);
 	vertices.used = vertices.size;  // the first use asks for the memory
 	indices.used = indices.size;
-	gl.BindBuffer(vertices.target, vertices.id);
-	gl.BindBuffer(indices.target, indices.id);
+	if (!es) {
+		gl.GenBuffers(1, &vertices.id);
+		gl.GenBuffers(1, &indices.id);
+		gl.BindBuffer(vertices.target, vertices.id);
+		gl.BindBuffer(indices.target, indices.id);
+	}
 	gl.EnableVertexAttribArray(A_POSITION);
 	gl.PixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	gl.PixelStorei(GL_PACK_ALIGNMENT, 1);
@@ -1015,8 +1020,12 @@ void render_device_t::apply_state()
 }
 
 // Opens the buffer for up to size bytes, once for a draw: each time may cost a call of the system.
+// Not in OpenGL ES: the driver of an Adreno 750 sleeps about 0.9 ms in each glMapBufferRange, although it is unsynchronized: 3 frames a second instead of
+// 120. There the driver takes the data from the memory of the engine during the draw; OpenGL ES 3 allows that while no buffer and no vertex array is bound.
 void render_device_t::open_stream(stream_t *s, unsigned int size)
 {
+	if (es)
+		return;
 	if (s->used + size > s->size) {
 		gl.BufferData(s->target, s->size, 0, GL_STREAM_DRAW);
 		s->used = 0;
@@ -1024,9 +1033,11 @@ void render_device_t::open_stream(stream_t *s, unsigned int size)
 	s->open = (char *)gl.MapBufferRange(s->target, s->used, size, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT | GL_MAP_UNSYNCHRONIZED_BIT);
 }
 
-// Copies data into the open buffer; gives its place there.
-unsigned int render_device_t::put(stream_t *s, const void *data, unsigned int size)
+// Copies data into the open buffer; gives its place there, in OpenGL ES the address of the data.
+size_t render_device_t::put(stream_t *s, const void *data, unsigned int size)
 {
+	if (es)
+		return (size_t)data;
 	unsigned int place = s->used, step = (size + 3) & ~3;
 
 	if (s->open) {
@@ -1035,6 +1046,12 @@ unsigned int render_device_t::put(stream_t *s, const void *data, unsigned int si
 	}
 	s->used += step;
 	return place;
+}
+
+void render_device_t::close_stream(stream_t *s)
+{
+	if (!es)
+		gl.UnmapBuffer(s->target);
 }
 
 void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index, int i_count)
@@ -1050,17 +1067,17 @@ void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index
 	if (!program)
 		return;
 	open_stream(&vertices, need);
-	gl.VertexAttribPointer(A_POSITION, 3, GL_FLOAT, 0, 0, (void *)(size_t)put(&vertices, s.vertex_ptr, v_count * 12));
+	gl.VertexAttribPointer(A_POSITION, 3, GL_FLOAT, 0, 0, (void *)put(&vertices, s.vertex_ptr, v_count * 12));
 	if (s.normal_state && s.normal_ptr) {
 		gl.EnableVertexAttribArray(A_NORMAL);
-		gl.VertexAttribPointer(A_NORMAL, 3, GL_FLOAT, 0, 0, (void *)(size_t)put(&vertices, s.normal_ptr, v_count * 12));
+		gl.VertexAttribPointer(A_NORMAL, 3, GL_FLOAT, 0, 0, (void *)put(&vertices, s.normal_ptr, v_count * 12));
 	} else {
 		gl.DisableVertexAttribArray(A_NORMAL);
 		gl.VertexAttrib4f(A_NORMAL, 0.0f, 0.0f, 1.0f, 0.0f);
 	}
 	if (s.diffuse_state && s.diffuse_ptr) {
 		gl.EnableVertexAttribArray(A_COLOR);
-		gl.VertexAttribPointer(A_COLOR, 4, GL_UNSIGNED_BYTE, 1, 0, (void *)(size_t)put(&vertices, s.diffuse_ptr, v_count * 4));
+		gl.VertexAttribPointer(A_COLOR, 4, GL_UNSIGNED_BYTE, 1, 0, (void *)put(&vertices, s.diffuse_ptr, v_count * 4));
 	} else {
 		const unsigned char *c = (const unsigned char *)&reg.current.r_state.primary;
 		gl.DisableVertexAttribArray(A_COLOR);
@@ -1069,21 +1086,21 @@ void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index
 	for (unsigned int k = 0; k < UNITS; k++) {
 		if (reg.current.t_state[k].enabled && s.texcoord_state[k] && s.texcoord_ptr[k]) {
 			gl.EnableVertexAttribArray(A_TEXCOORD + k);
-			gl.VertexAttribPointer(A_TEXCOORD + k, 2, GL_FLOAT, 0, 0, (void *)(size_t)put(&vertices, s.texcoord_ptr[k], v_count * 8));
+			gl.VertexAttribPointer(A_TEXCOORD + k, 2, GL_FLOAT, 0, 0, (void *)put(&vertices, s.texcoord_ptr[k], v_count * 8));
 		} else {
 			gl.DisableVertexAttribArray(A_TEXCOORD + k);
 			gl.VertexAttrib4f(A_TEXCOORD + k, 0.0f, 0.0f, 0.0f, 1.0f);
 		}
 	}
-	gl.UnmapBuffer(vertices.target);
+	close_stream(&vertices);
 	if (!i_count) {
 		gl.DrawArrays(mode, 0, v_count);
 		return;
 	}
 	open_stream(&indices, i_count * 2 + 4);
-	unsigned int place = put(&indices, index, i_count * 2);
-	gl.UnmapBuffer(indices.target);
-	gl.DrawElements(mode, i_count, GL_UNSIGNED_SHORT, (void *)(size_t)place);
+	size_t place = put(&indices, index, i_count * 2);
+	close_stream(&indices);
+	gl.DrawElements(mode, i_count, GL_UNSIGNED_SHORT, (void *)place);
 }
 
 void render_device_t::hw_flush()

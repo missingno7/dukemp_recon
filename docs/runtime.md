@@ -20,7 +20,7 @@ those taken before the first run (unchanged). The launcher is never started, as 
 No error of the reconstruction was found. Differences between two runs of the game (smoke, poses, choice of a message) come from time and the random seed and also occur between runs of the original.
 
 - Not tested: named saves, full screen, joystick, boss fights, end of an episode, all other levels.
-- `psm.dll` is loaded by neither version in these scenarios, so its open function 0x4d10 was not run.
+- `psm.dll` is loaded by neither version in these scenarios, so its function 0x4d10, open then and exact since, was not run.
 - The first start from a new path lists 224 more display modes in the log, also with the original. It is Windows, not the game.
 - Our `duke_base.dll` is the unedited 1.0.1 and wants a CD drive with the label `DNMP` and the installer file. A plain ISO made from the disc image in `assets/cd` and mounted in Windows satisfies it. Without the disc the game asks for it.
 - The edit of GOG (`jne` to `je` at 0xe0f2f) turns the check around: with the disc present, the DLL of GOG asks for the CD and does not start.

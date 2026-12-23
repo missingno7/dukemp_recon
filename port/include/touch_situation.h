@@ -10,6 +10,8 @@
 #include "game/gen/area_switch_e.h"
 #include "game/gen/area_teleport_e.h"
 #include "game/gen/security_camera_e.h"
+#include "game/gen/ui_button_group_e.h"
+#include "game/gen/ui_window_e.h"
 
 // Whether the entity waits for the player to use it. sub_86970 is the question of the game for its hint arrows; it knows neither the
 // ladders nor the condition that some of them want him to stand on the ground. For those see player_state_3_t::vf_18 and area_ladder_e::sub_9a460.
@@ -42,6 +44,17 @@ static bool touch_bombs_lie(actor_player_e *p)  // sub_7f090 of the player explo
 	return found;
 }
 
+P3_IF(ui_window_e *, ui_wfocused, ());
+
+static const void *touch_open_group()
+{
+	ui_window_e *w = ui_wfocused ? ui_wfocused() : 0;
+	for (entity_base_t *e = w ? w->child_list : 0; e; e = e->next_in_context)
+		if (!strcmp(e->get_classname(), "ui_button_group") && ((ui_button_group_e *)e)->mouse_inside)
+			return e;
+	return 0;
+}
+
 static void touch_situation(game_base_proc_t *game)
 {
 	static float still;  // seconds without an action
@@ -52,6 +65,7 @@ static void touch_situation(game_base_proc_t *game)
 
 	s.frame++;
 	s.menu = game->mode == 6 || game->mode == 10;
+	s.group = touch_open_group();
 	s.state = -1;
 	s.skip = s.jetpack = false;
 	s.weapons = 0;

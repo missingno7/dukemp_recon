@@ -1,4 +1,4 @@
-// not matched: 22 of 2286 bytes. Behaviour: same instructions as the original, only operand orders of a dot product, a length and some addresses, and one other scratch register
+// not matched: 15 of 2286 bytes. Behaviour: same instructions as the original, only operand orders of a length and of two addresses
 // unit: src/duke_base/classes/decal_scaled_e.cpp
 #include <stddef.h>
 #include <malloc.h>
@@ -53,12 +53,9 @@ void decal_scaled_e::new_at(const colldesc_t *contact, void *data, bool permanen
 		float green = ((params->color_1 >> 8) & 0xff) * g + ((params->color_2 >> 8) & 0xff) * f;
 		float red = ((params->color_1 >> 16) & 0xff) * g + ((params->color_2 >> 16) & 0xff) * f;
 		unsigned long a = v_min((unsigned long)((params->color_1 >> 24) * g + (params->color_2 >> 24) * f), 255ul);
-		unsigned long r = (unsigned long)red;
-		r = r < 255 ? r : 255;
-		unsigned long gr = (unsigned long)green;
-		gr = gr < 255 ? gr : 255;
-		unsigned long b = (unsigned long)blue;
-		b = b < 255 ? b : 255;
+		unsigned long r = v_min((unsigned long)red, 255ul);
+		unsigned long gr = v_min((unsigned long)green, 255ul);
+		unsigned long b = v_min((unsigned long)blue, 255ul);
 		color = pack_color(a, r, gr, b);
 		scale = params->width * g + params->height * f;
 	}
@@ -82,7 +79,7 @@ void decal_scaled_e::new_at(const colldesc_t *contact, void *data, bool permanen
 		float range = 1.0f;
 		vec3_t up;
 		if (params) {
-			min_cos = (float)cos(params->field_14 * 0.01745329f);
+			min_cos = (float)cos(DEG2RAD(params->field_14));
 			range = clamp(params->field_24, 0.0f, 1.0f);
 			range *= range;
 			if (min_cos > -1.0f) {
@@ -102,9 +99,10 @@ void decal_scaled_e::new_at(const colldesc_t *contact, void *data, bool permanen
 			vec3_t point;
 			get_plane_normal_point(pos, plane, &point, 0);
 			if (min_cos > -1.0f) {
-				 vec3_t normal(plane);
- 				normal.normalize();
-				 if (V3_DOT(up, normal) < min_cos) 
+				vec3_t normal;
+				normal = plane;
+				normal.normalize();
+				if (vec3_dot(normal, up) < min_cos)
 					continue;
 			}
 			if (vec3_dist_squared(point, pos) > range * depth * depth )
@@ -115,9 +113,7 @@ void decal_scaled_e::new_at(const colldesc_t *contact, void *data, bool permanen
 			cartes_2_ypr(&angles, plane);
 			axial.rotate(angles);
 			if (params) {
-				vec3_t v;
-				v.set(0.0f, 0.0f, params->rotation);
-				axial.rotate(v);
+				axial.rotate(vec3_t(0.0f, 0.0f, params->rotation));
 			}
 			clip_triangle(&axial, width, height, depth, shard);
 		}
@@ -139,9 +135,7 @@ void decal_scaled_e::new_at(const colldesc_t *contact, void *data, bool permanen
 		cartes_2_ypr(&angles, contact->plane);
 		axial.rotate(angles);
 		if (params) {
-			vec3_t v;
-			v.set(0.0f, 0.0f, params->rotation);
-			axial.rotate(v);
+			axial.rotate(vec3_t(0.0f, 0.0f, params->rotation));
 		}
 		shard->point_count = 4;
 		shard->points[0].set(scale * x_scale * -1.0f, scale * y_scale * -1.0f, 0.0f);
@@ -161,7 +155,7 @@ void decal_scaled_e::new_at(const colldesc_t *contact, void *data, bool permanen
 		for (i = 0; i < shard->point_count; i++) {
 			shard->colors[i] = color;
 			if (i < shard->point_count - 2) {
- 				shard->indexes[i * 3 + 0] = 0;
+ 				shard->indexes[i * 3] = 0;
 				shard->indexes[i * 3 + 1] = i + 2;
 				shard->indexes[i * 3 + 2] = i + 1;
 				shard->index_count += 3; 
