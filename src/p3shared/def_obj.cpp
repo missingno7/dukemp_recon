@@ -314,14 +314,15 @@ void def_obj_t::copy_unique(def_obj_t *src, def_obj_t *except)
 	for (const vptrlist_t::node_t *c = src->get_children()->get_list()->get_first(); c; c = src->get_children()->get_list()->get_next(c)) {
 		def_obj_t *child = (def_obj_t *)vptrlist_t::get_ptr(c);
 		def_obj_t *other = except->get_children()->find(child->name, -1);
-		def_obj_t *own = get_children()->find(child->name, -1);
 		if (!other) {
+			def_obj_t *own = get_children()->find(child->name, -1);
 			if (!own) {
 				own = get_children()->new_object(child->name, -1);
 				get_children()->add_object(own);
 			}
 			own->copy(child);
 		} else {
+			def_obj_t *own = get_children()->find(child->name, -1);
 			if (!own) {
 				own = get_children()->new_object(child->name, -1);
 				get_children()->add_object(own);

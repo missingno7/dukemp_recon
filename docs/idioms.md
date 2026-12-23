@@ -669,6 +669,7 @@ So when only such an order differs, change the variables of the function, not th
 | `c[0] = (lo[0] + hi[0]);` (parentheses) and `int *t = triangles[i];` | `[edx + eax]` against `[eax + edx]` in a later loop | PROVEN, 0x6300 |
 | `if (a) { f(); q->set_change(..); } else { g(); q->set_change(..); }` with an inline method against one call behind the `if` | the copies are merged completely; `esi` and `edi` of the whole function are exchanged | PROVEN, 0x14850 |
 | `for (i..) glyph[i].clear();` (inline method of the element) in the constructor of the owner, against a constructor of the element | pointer biased to the third member, `[eax - 8]` | PROVEN, p3shared 0x10030 |
+| the same first statement in both branches (`T *own = find(name);`) against one in front of the `if` | the call is hoisted in front of the test either way; `push esi` and `mov ecx, ebx` of its arguments are exchanged | PROVEN, p3shared 0xbac0 |
 | `V_ASSERT` as first statement of an `else` block, or before the `return` behind a loop | the block is aligned to 16; elsewhere in the function it changes nothing | PROVEN, 0x6300, 0x22f40 |
 ## Lane RW2 (prism3d.exe: drafts written anew; each PROVEN by an exact match)
 

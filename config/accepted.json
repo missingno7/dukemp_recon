@@ -7990,6 +7990,7 @@
 "p3shared:0xb9a0": {"name": "?get_entry_next@def_obj_t@@QAEPBDPAPAX@Z", "size": 32, "unit": "src/p3shared/def_obj.cpp"},
 "p3shared:0xb9c0": {"name": "?replace@def_obj_t@@QAEXPAV1@@Z", "size": 96, "unit": "src/p3shared/def_obj.cpp", "self": 1},
 "p3shared:0xba20": {"name": "?copy@def_obj_t@@QAEXPAV1@@Z", "size": 160, "unit": "src/p3shared/def_obj.cpp", "self": 1},
+"p3shared:0xbac0": {"name": "?copy_unique@def_obj_t@@QAEXPAV1@0@Z", "size": 272, "unit": "src/p3shared/def_obj.cpp", "self": 1},
 "p3shared:0xbbd0": {"name": "?inherit@def_obj_t@@QAEXPAV1@@Z", "size": 96, "unit": "src/p3shared/def_obj.cpp"},
 "p3shared:0xbc30": {"name": "?based_on@def_obj_t@@QAE_NPBD@Z", "size": 64, "unit": "src/p3shared/def_obj.cpp"},
 "p3shared:0xbc70": {"name": "?get_name@def_obj_t@@QAEPBDXZ", "size": 16, "unit": "src/p3shared/def_obj.cpp"},

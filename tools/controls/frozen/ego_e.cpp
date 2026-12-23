@@ -24,11 +24,6 @@ ego_e::~ego_e()
 {
 }
 
-unsigned long ego_e::get_edit_color()
-{
-	return 0xffff9999;
-}
-
 void ego_e::edit_init()
 {
 	health_type = max(0, min(1, health_type));
