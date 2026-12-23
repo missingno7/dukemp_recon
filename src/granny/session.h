@@ -189,18 +189,24 @@ struct animation_entry {                                         // 0x24 bytes
 };
 struct sequence_entry {                                          // 0x24 bytes
 	sequence_entry(skeleton *NewObject) : Object(NewObject) { MemorySet(UserData, 0, sizeof(UserData)); }
+	~sequence_entry() {}
+	skeleton *GetObject() const { return Object; }
 
 	skeleton *Object;                                            // the controller owns it
 	uint32 UserData[8];
 };
 struct control_entry {                                           // 0x24 bytes
 	control_entry(cas::animation_affector *NewAffector) : Affector(NewAffector) { MemorySet(UserData, 0, sizeof(UserData)); }
+	~control_entry() {}
+	cas::animation_affector *GetAffector() const { return Affector; }
 
 	cas::animation_affector *Affector;
 	uint32 UserData[8];
 };
 struct pose_entry {                                              // 0x24 bytes
 	pose_entry(pose *NewPose) : Pose(NewPose) { MemorySet(UserData, 0, sizeof(UserData)); }
+	~pose_entry() {}
+	pose *GetPose() const { return Pose; }
 
 	pose *Pose;
 	uint32 UserData[8];
@@ -230,13 +236,18 @@ enum {                                                           // the numbers 
 extern uint32 LastHandle;                                        // 0x6f1d4
 extern uint32 const HandleSteps[8];                              // 0x6f1d8
 
+template <class V> inline bool IsFreeHandle(splay_tree<uint32, V> &Tree, uint32 const &Handle)
+{
+	return Tree.Search(Handle).Node == 0;
+}
+
 // Gives the object a number that no other object of the tree has; the step depends on where the object lies.
 template <class V> inline bool AddHandle(splay_tree<uint32, V> &Tree, uint32 &Handle, V const &Object)
 {
 	bool Free = false;
 	for (uint32 Try = 0; !Free && Try < 0x1000; ++Try) {
 		LastHandle += HandleSteps[((uint32)Object >> 2) & 7];
-		Free = Tree.Search(LastHandle).Node == 0;
+		Free = IsFreeHandle(Tree, LastHandle);
 	}
 	if (Free) {
 		Handle = LastHandle;

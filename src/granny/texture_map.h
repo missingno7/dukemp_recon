@@ -15,9 +15,6 @@ public:
 	bool Add(uint32 Number, reference<texture> const &Texture);  // 0x297d0
 
 private:
-	// 0x298e0. The same statements as splay_tree::Set, which returns a pointer in splay_tree.h; the original returns the node in memory.
-	splay_iterator<uint32, reference<texture> > Set(uint32 const &Number, reference<texture> const &Texture);
-
 	tree Tree;                                                   // 0x00
 };
 

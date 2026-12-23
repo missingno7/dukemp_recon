@@ -19,6 +19,12 @@ template <class K, class V> struct splay_node {
 	enum side { LeftSide, RightSide, NoSide };
 
 	splay_node(splay_node *NewParent, K const &NewKey, V const &NewValue) : Parent(NewParent), Left(0), Right(0), Key(NewKey), Value(NewValue) {}
+	splay_node *GetParent() const { return Parent; }
+	splay_node *GetLeft() const { return Left; }
+	splay_node *GetRight() const { return Right; }
+	void SetParent(splay_node *NewParent) { Parent = NewParent; }
+	void SetLeft(splay_node *NewLeft) { Left = NewLeft; }
+	void SetRight(splay_node *NewRight) { Right = NewRight; }
 	splay_node *GetFirst()
 	{
 		splay_node *Result = this;
@@ -29,6 +35,13 @@ template <class K, class V> struct splay_node {
 	}
 	int Find(K const &Wanted, splay_node *&Nearest, compare<K> const &Compare);
 	int FindAndSplay(K const &Wanted, splay_node *&Nearest, compare<K> const &Compare);
+	int Locate(K const &Wanted, splay_node *&Place, compare<K> const &Compare)
+	{
+		splay_node *Nearest = Place;
+		int Result = Find(Wanted, Nearest, Compare);
+		Place = Nearest;
+		return Result;
+	}
 	int Splay(K const &Wanted, splay_node *&Root, compare<K> const &Compare)
 	{
 		splay_node *Nearest = Root;
@@ -53,19 +66,19 @@ template <class K, class V> struct splay_node {
 	void RotateLeft(side Side)
 	{
 		Parent->Right = Left;
-		if (Left) {
-			Left->Parent = Parent;
+		if (GetLeft() != 0) {
+			GetLeft()->SetParent(GetParent());
 		}
-		Left = Parent;
+		SetLeft(GetParent());
 		TakePlaceOfParent(Side);
 	}
 	void RotateRight(side Side)
 	{
 		Parent->Left = Right;
-		if (Right) {
-			Right->Parent = Parent;
+		if (GetRight() != 0) {
+			GetRight()->SetParent(GetParent());
 		}
-		Right = Parent;
+		SetRight(GetParent());
 		TakePlaceOfParent(Side);
 	}
 
@@ -81,22 +94,26 @@ template <class K, class V> inline int splay_node<K, V>::Find(K const &Wanted, s
 {
 	Nearest = this;
 	while (true) {
-		switch (Compare(Wanted, Nearest->Key)) {
-			case -1:
-				if (Nearest->Left) {
+		int Result = Compare(Wanted, Nearest->Key);
+		switch (Result) {
+			case -1: {
+				if (Nearest->Left != 0) {
 					Nearest = Nearest->Left;
 				} else {
 					return -1;
 				}
-				break;
-			case 0:
+			} break;
+			case 0: {
 				return 0;
-			case 1:
-				if (Nearest->Right) {
+			} break;
+			case 1: {
+				if (Nearest->Right != 0) {
 					Nearest = Nearest->Right;
 				} else {
 					return 1;
 				}
+			} break;
+			default:
 				break;
 		}
 	}
@@ -104,17 +121,21 @@ template <class K, class V> inline int splay_node<K, V>::Find(K const &Wanted, s
 
 template <class K, class V> inline int splay_node<K, V>::FindAndSplay(K const &Wanted, splay_node *&Nearest, compare<K> const &Compare)
 {
-	if (!Nearest) {
+	if (Nearest == 0) {
 		Nearest = this;
 	}
 	int Result = Nearest->Find(Wanted, Nearest, Compare);
-	while (Nearest->Parent) {
+	while (Nearest->Parent != 0) {
 		splay_node *Parent = Nearest->Parent;
 		splay_node *Grandparent = Parent->Parent;
-		if (Grandparent) {
+		if (Grandparent != 0) {
 			side Side = NoSide;
-			if (Grandparent->Parent) {
-				Side = Grandparent->Parent->Left == Grandparent ? LeftSide : RightSide;
+			if (Grandparent->Parent != 0) {
+				if (Grandparent->Parent->Left == Grandparent) {
+					Side = LeftSide;
+				} else {
+					Side = RightSide;
+				}
 			}
 			if (Grandparent->Left == Parent) {
 				if (Parent->Left == Nearest) {
@@ -147,6 +168,7 @@ template <class K, class V> inline int splay_node<K, V>::FindAndSplay(K const &W
 template <class K, class V> struct splay_iterator {             // one node, or 0; our name
 	splay_iterator(splay_node<K, V> *NewNode) : Node(NewNode) {}
 	splay_node<K, V> *operator->() const { return Node; }
+	bool operator==(splay_iterator const &Other) const { return Node == Other.Node; }
 	bool operator!=(splay_iterator const &Other) const { return Node != Other.Node; }
 
 	splay_node<K, V> *Node;                                      // 0x00
@@ -158,42 +180,40 @@ public:
 	typedef splay_iterator<K, V> iterator;
 
 	splay_tree(compare<K> const &NewCompare = compare<K>()) : Count(0), Root(0), Compare(NewCompare) {}
-	// Near inside 0x31640: the second search inlines one rotation more than the original (same cause as FindAndSplay 0x3c090).
 	~splay_tree()
 	{
 		while (Root) {
-			node *Removed = Root;
-			Remove(Removed);
+			Remove(Root);
 		}
 	}
-	splay_tree &Remove(node *const &Removed)                     // 0xe9f0, near by inline budget
+	splay_tree &Remove(iterator const &Removed)                  // 0xe9f0
 	{
-		if (Root && Root->Splay(Removed->Key, Root, Compare) == 0) {
-			node *Left = Root->Left;
-			node *Right = Root->Right;
+		if (Root != 0 && Find(Removed.Node->Key) == 0) {
+			node *Left = Root->GetLeft();
+			node *Right = Root->GetRight();
 			Root = 0;
-			if (Left) {
+			if (Left != 0) {
 				Root = Left;
 				Left->Parent = 0;
-				if (Right) {
-					Root->Splay(Removed->Key, Root, Compare);
+				if (Right != 0) {
+					Root->Splay(Removed.Node->Key, Root, Compare);
 					Root->Right = Right;
 					Right->Parent = Root;
 				}
-			} else if (Right) {
+			} else if (Right != 0) {
 				Root = Right;
 				Right->Parent = 0;
 			}
-			delete Removed;
+			delete Removed.Node;
 			--Count;
 		}
 		return *this;
 	}
-	iterator Set(K const &Key, V const &Value)                   // 0x31ac0, near by inline budget: the original calls node::Find
+	iterator Set(K const &Key, V const &Value)                   // 0x31ac0
 	{
 		if (Root) {
 			node *Nearest = 0;
-			switch (Root->Find(Key, Nearest, Compare)) {
+			switch (Root->Locate(Key, Nearest, Compare)) {
 				case -1:
 					Nearest->Left = new node(Nearest, Key, Value);
 					++Count;
@@ -210,7 +230,7 @@ public:
 			Root = new node(0, Key, Value);
 			++Count;
 		}
-		Root->Splay(Key, Root, Compare);
+		Find(Key);
 		return Root;
 	}
 	int Find(K const &Key)                                       // 0x3bf20
@@ -228,6 +248,7 @@ public:
 		}
 		return iterator(Result);
 	}
+	node *FindNode(K const &Key) { return Search(Key).Node; }
 	iterator Begin() const { return Root ? Root->GetFirst() : 0; } // 0x3ba30
 	iterator End() const { return iterator(0); }
 	bool Get(K Key, V &Result)
@@ -235,6 +256,25 @@ public:
 		iterator Found = Search(Key);
 		if (Found != End()) {
 			Result = Found->Value;
+			return true;
+		}
+		return false;
+	}
+	bool Take(K Key, V &Result)                                  // looks the key up and removes it
+	{
+		iterator Found(FindNode(Key));
+		if (Found != End()) {
+			Result = Found->Value;
+			Remove(Found);
+			return true;
+		}
+		return false;
+	}
+	bool TakeFirst(V &Result)                                    // takes the first entry out
+	{
+		if ((uint32)Count > 0) {
+			Result = Root->GetFirst()->Value;
+			Remove(Begin());
 			return true;
 		}
 		return false;

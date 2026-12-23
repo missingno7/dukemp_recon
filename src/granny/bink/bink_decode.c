@@ -14,7 +14,6 @@ struct thread_block {                                            /* 0x14 bytes *
 	DWORD id;
 };
 
-void __stdcall blit_46c30(unsigned int type);                                                          /* 0x46c30 */
 void __stdcall sound_decompress(void *decompressor, unsigned char **out, unsigned int *out_size, unsigned char *from, unsigned char **from_next);  /* 0x42fe0 */
 void __stdcall sound_decompress_close(void *decompressor);                                             /* 0x435a0 */
 void __stdcall decode_picture(unsigned char *to_planes, unsigned char *old_planes, unsigned char *to_mask, unsigned char *old_mask, unsigned char *block_flags,

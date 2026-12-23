@@ -2,31 +2,7 @@
    (a set of 16 symbols ordered by a code, then the values themselves). The rest is not strict yet: near/bink/expand_with_near.c, and near/bink/expand_plane.c
    for 0x43830. All names are ours. */
 
-struct bit_stream {                                              /* 0x10 bytes */
-	unsigned int const *next;                                        /* 0x00 */
-	unsigned int const *start;                                       /* 0x04 */
-	unsigned int bits;                                               /* 0x08 */
-	unsigned int count;                                              /* 0x0c, bits left in bits */
-};
-
-struct bundle {                                                  /* 0x30 bytes */
-	unsigned char *read;                                             /* 0x00 */
-	unsigned char *end;                                              /* 0x04 */
-	unsigned int element_bits;                                       /* 0x08 */
-	unsigned int sign_bit;                                           /* 0x0c */
-	unsigned char symbols[16];                                       /* 0x10 */
-	unsigned int code_bits;                                          /* 0x20 */
-	unsigned char const *codes;                                      /* 0x24 */
-	unsigned int length_bits;                                        /* 0x28 */
-	unsigned char *data;                                             /* 0x2c */
-};
-
-struct color_trees {                                             /* 0x184 bytes: a code for the high half of a colour byte, one for each value of the last high half */
-	unsigned char symbols[16][16];                                   /* 0x000 */
-	unsigned int code_bits[16];                                      /* 0x100 */
-	unsigned char const *codes[16];                                  /* 0x140 */
-	unsigned int last;                                               /* 0x180 */
-};
+#include "granny/bink/bink_expand.h"
 
 unsigned char *expand_plane(unsigned char *to, unsigned char *old, unsigned int width, unsigned int height, unsigned int pitch, unsigned char *from, unsigned int key_frame,
 	unsigned char *dirty, unsigned int plane, unsigned int *state, unsigned int open_flags);        /* 0x43830 */

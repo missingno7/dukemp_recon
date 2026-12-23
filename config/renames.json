@@ -170,5 +170,6 @@
 {"at": "granny:0x3dec0", "old": "_start_sync", "new": "_start_timing", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"},
 {"at": "granny:0x3e3f0", "old": "_end_decode", "new": "_end_outside_time", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"},
 {"at": "granny:0x3e500", "old": "_end_blit", "new": "_end_frame_timer", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"},
-{"at": "granny:0x3e600", "old": "_bink_check_sound@4", "new": "_bink_feed_sound@4", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"}
+{"at": "granny:0x3e600", "old": "_bink_check_sound@4", "new": "_bink_feed_sound@4", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"},
+{"at": "granny:0xe9f0", "old": "?Remove@?$splay_tree@IPAVsession@@@@QAEAAV1@ABQAU?$splay_node@IPAVsession@@@@@Z", "new": "?Remove@?$splay_tree@IPAVsession@@@@QAEAAV1@ABU?$splay_iterator@IPAVsession@@@@@Z", "why": "splay_tree::Remove takes the iterator by reference: the session destructor 0x38c90 passes the address of the temporary that Begin() returns"}
 ]

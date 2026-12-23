@@ -245,6 +245,45 @@ Near misses, all with complete bodies:
 - near/bink/expand_plane.c: 0x43830, read from the machine code; assembler copies written as C helpers.
 - tools/search.py stops on these C files with "the function in the scratch unit does not give the code of the normal build" (0x430d0, 0x436b0, 0x44ba0, 0x450f0).
 
+## The Bink file reader, bundle readers and blitters (package B4)
+- `src/granny/bink/bink_file.c` 0x46400-0x46c08 (profile `bink`, PROVEN). `struct bink_io` (bink_internal.h): all private fields and the timing fields are
+  `volatile` except most_buffered; each removal loses a strict function. Pattern: one DWORD reused for "used" and "remaining"; the second memcpy stands in both branches.
+- `src/granny/bink/bink_blit.c`: wrappers 0x47830, 0x48000, 0x48610, 0x48670, 0x48bf0, 0x48c40 call draw_picture 0x47880 with a table; 0x47cc0 sets the
+  routines. `struct blit_table` (bink_blit.h, 0x68 bytes). The descriptor tables 0x6fde8-0x6fff0 are extern: they hold pointers to MASM routines.
+- Video readers: `bink_expand.h` holds struct bundle, bit_stream, color_trees. Residue (0x49660) and coefficients (0x48c90) keep a list of bytes
+  (place << 2 | kind) that grows both ways from the middle of an array; blocks of both are read in one fixed order, the same for both (in the drafts).
+- IDCT 0x49ee0: whole numbers, factors 2896, 3784, -5352, 2217 (>> 11), rounding + 0x7f >> 8; tables 0x60fc8 (and 0x62fc8 for blocks of motion), 64 ints per quantizer.
+
+Origin (evidence level STRONG unless marked)
+- 0x46400-0x46aa0 file reader: C with the approved inline asm (lock inc/dec, mul/div). PROVEN: all nine strict.
+- 0x454b0-0x45e70, 0x47880, 0x47cc0, the six blitter wrappers, 0x48c90, 0x49660, 0x49ba0, 0x49ee0, 0x4a2a0, 0x4a2d0, 0x4a300, 0x4a770: compiler C
+  (no MMX, compiler frames and jump tables; 0x49640-0x49660 is the two jump tables of 0x48c90). Strict among them: 0x47cc0, wrappers, 0x4a2a0, 0x4a2d0.
+- 0x46c30: compiler C (table builder; __ftol-free integer code, compiler frame).
+- 0x460d0: C with inline asm: `cld`, `rep stosd` + `rep stosw` with the count saved in bl, operands in frame slots, in a function with a frame pointer
+  (the only one among the bundle readers).
+- 0x47300 (with filter 0x47344 and handler 0x4734a, which the census splits off): C with __try and inline `rdtsc`. 0x47cb0 `emms; ret`, 0x47f00, 0x47f50 (rdtsc):
+  C with inline asm; they lie between C functions of the blitter.
+- 0x4ff30 (has MMX): separate MASM object (saves ds/es, two exits, pushfd/popfd/cpuid, among the MMX objects 0x4ab90-0x4ff6c). tools/nasm.py is NASM only and
+  cannot prove it: open. Description: near/bink/has_mmx.c (complete).
+
+Drafts (all COMPLETE, read statement by statement from this DLL); bytes differing
+- near/bink/bink_read.c: 0x454b0 (695), 0x457a0 (595), 0x45a80 (496), 0x45c80 (437), 0x45e70 (561), 0x460d0 (32; needs the entry above).
+- near/bink/bink_coefficients.c: 0x48c90 (same structure; frame 4 bytes smaller, so most displacements differ).
+- near/bink/bink_residue.c: 0x49660 (register/slot choice), 0x49ba0 (664; with -Ow only the names of two registers differ).
+- near/bink/bink_idct.c: 0x49ee0, 0x4a300, 0x4a770 (register allocation and frame size).
+- near/bink/blit_tables.c: 0x46c30 (constant stores of the second loop become rep stos; 1744 vs 1736).
+- near/bink/draw_picture.c: 0x47880 (566 of 1056).
+- near/bink/blit_assembly.c: 0x47300 (layout of filter/handler), 0x47cb0 (bytes equal), 0x47f00, 0x47f50 (strict once allowed).
+
+Rest of B1/B2 (GR11): all have complete bodies
+0x3c460 (5), 0x3c510 (3): near/bink/bink_texture_handler_layouts.cpp.
+0x3c7f0 (403), 0x3def0 (now 8: the volatile fields of bink_io are proven by bink_file.c),
+0x3e620 (9, now reads sound_buffered back like the original): near/bink/bink_decode_with_assembly.c. 0x3e950 (10), 0x3eda0, 0x3f070: near/bink/fft_with_near.c
+(number of loads/stores/negations checked: the conjugate has the same, 0x3eda0 has six more loads and stores only because the original copies one float as an integer).
+0x42010 (552, two slots swapped): near/bink/fft_transform_16_2.c.
+- `measure_lead` 0x47f50 is equal but not accepted (reason beside it in near/bink/blit_assembly.c); `choose_lead` 0x47f00 is in src.
+- HYPOTHESIS: the object of 0x49660-0x49ee0 was built with -Ow (0x49ba0 then differs only in the names of two registers).
+
 ## Avoid
 - Names from later Granny versions (2.x) or from memory of the SDK. Only what this file or `skmod` proves counts as original.
 - `-Ob2` habits of the game's code: a helper that is called in the original is not `inline` here.

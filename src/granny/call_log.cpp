@@ -91,5 +91,20 @@ call_log_entry::call_log_entry(call_log &NewLog, char const *NewName) : Log(&New
 
 call_log_entry::~call_log_entry() {}
 
-// 0x31bd0: emitted where splay_tree::Set of this map calls it (0x31ac0, not equal yet).
-template int splay_node<void const *, uint32>::Find(void const *const &Wanted, splay_node<void const *, uint32> *&Nearest, compare<void const *> const &Compare);
+// The place of a block in the array "Memory" of the log; a block that is new gets the next place. The bytes are written each time.
+// Near: the original calls splay_node::Splay in the search and expands the rest of it, ours calls the whole search.
+uint32 call_log::WriteMemory(uint32 Size, void const *Memory)
+{
+	splay_tree<void const *, uint32>::iterator Known = Memories.Search(Memory);
+	if (Known == Memories.End()) {
+		Known = Memories.Set(Memory, MemoryUsed);
+		MemoryUsed += Size;
+	}
+	uint32 Place = Known->Value;
+	if (File && Detailed) {
+		for (uint32 Index = 0; Index < Size; ++Index) {
+			fprintf(File, "                  %s[%d] = 0x%x;\n", MemoryName, Place + Index, ((uint8 const *)Memory)[Index]);
+		}
+	}
+	return Place;
+}

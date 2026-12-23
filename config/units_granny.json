@@ -73,6 +73,8 @@
 {"src": "src/granny/bink/fft_small.c", "module": "granny", "profile": "bink"},
 {"src": "src/granny/bink/sound_decompress.c", "module": "granny", "profile": "bink"},
 {"src": "src/granny/bink/expand.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/bink_idct.c", "module": "granny", "profile": "bink"},
 {"src": "src/granny/bink/bink_blit.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/bink_blit_assembly.c", "module": "granny", "profile": "bink"},
 {"src": "src/granny/bink/bink_file.c", "module": "granny", "profile": "bink"}
 ]}

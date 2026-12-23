@@ -80,11 +80,7 @@ GRANNY_EXPORT GrannyOpenVersion(char const *Version, char const *Platform, char 
 		}
 		if (!Session->ResetFileSystem((void *)*Granny)) {
 			delete Session;
-			splay_iterator<uint32, session *> Found = Sessions.Search(*Granny);
-			if (Found.Node) {
-				Session = Found.Node->Value;
-				Sessions.Remove(Found.Node);
-			}
+			Sessions.Take(*Granny, Session);
 			return Call.End(GrannyOutOfMemory);
 		}
 		return Call.End(GrannyOK);
@@ -106,10 +102,7 @@ GRANNY_EXPORT GrannyClose(granny Granny)
 		if (!Sessions.Get(Granny, Session)) {
 			return Call.End(GrannyInvalidHandle);
 		}
-		splay_iterator<uint32, session *> Found = Sessions.Search(Granny);
-		if (Found.Node) {
-			Session = Found.Node->Value;
-			Sessions.Remove(Found.Node);
+		if (Sessions.Take(Granny, Session)) {
 			delete Session;
 			return Call.End(GrannyOK);
 		}

@@ -62,6 +62,49 @@ extern int blit_has_stamp;                                       /* 0x84a60: 1 r
 extern unsigned int blit_lookup_source[8][256];                  /* 0x7e9b0 */
 extern unsigned int blit_lookup[8][256];                         /* 0x7b580 */
 
+/* Lookup tables that the set-up function (0x46c30) fills and the routines of the blit tables read. Names ours. */
+extern unsigned int blit_alpha_high_a[256];                            /* 0x774cc */
+extern unsigned int blit_low_high[256];                                /* 0x778cc */
+extern unsigned int blit_low_mask_high[256];                           /* 0x77ccc */
+extern unsigned int blit_alpha_pair_a[256];                            /* 0x780dc */
+extern unsigned int blit_low_pair[256];                                /* 0x784dc */
+extern unsigned int blit_low_mask_pair[256];                           /* 0x788dc */
+extern unsigned int blit_alpha_b[256];                                 /* 0x78cec */
+extern unsigned int blit_middle[256];                                  /* 0x790ec */
+extern unsigned int blit_middle_mask[256];                             /* 0x794ec */
+extern unsigned int blit_alpha_c[256];                                 /* 0x79900 */
+extern unsigned int blit_high[256];                                    /* 0x79d00 */
+extern unsigned int blit_high_mask[256];                               /* 0x7a100 */
+extern unsigned int blit_alpha_a[256];                                 /* 0x7a514 */
+extern unsigned int blit_low[256];                                     /* 0x7a914 */
+extern unsigned int blit_low_mask[256];                                /* 0x7ad14 */
+extern unsigned int blit_luma_scaled[256];                             /* 0x7b170 */
+extern unsigned int blit_grey[256];                                    /* 0x7e19c */
+extern unsigned int blit_grey_24[256];                                 /* 0x7e59c */
+extern unsigned int blit_alpha_high_c[256];                            /* 0x811dc */
+extern unsigned int blit_high_high[256];                               /* 0x815dc */
+extern unsigned int blit_high_mask_high[256];                          /* 0x819dc */
+extern unsigned int blit_alpha_pair_c[256];                            /* 0x81dec */
+extern unsigned int blit_high_pair[256];                               /* 0x821ec */
+extern unsigned int blit_high_mask_pair[256];                          /* 0x825ec */
+extern unsigned int blit_luma_row[256];                                /* 0x829fc */
+extern unsigned int blit_grey_pair[256];                               /* 0x82e10 */
+extern unsigned int blit_alpha_high_b[256];                            /* 0x83210 */
+extern unsigned int blit_middle_high[256];                             /* 0x83610 */
+extern unsigned int blit_middle_mask_high[256];                        /* 0x83a10 */
+extern unsigned int blit_alpha_pair_b[256];                            /* 0x83e20 */
+extern unsigned int blit_middle_pair[256];                             /* 0x84220 */
+extern unsigned int blit_middle_mask_pair[256];                        /* 0x84620 */
+extern int blit_luma[256];                                       /* 0x80dcc */
+extern int blit_clamp[768];                                      /* 0x7d580: 256 times 0, then i, then 255 times each */
+extern int *blit_luma_clamp[256];                                /* 0x809b0 */
+extern unsigned int blit_factor[3][2];                           /* 0x700e0: three MMX operands */
+extern unsigned int blit_shift[6][2];                            /* 0x84a30: six MMX shift counts */
+extern int blit_tables_built;                                    /* 0x84a68 */
+extern unsigned int blit_type;                                   /* 0x6fde0, the output format the tables are set up for */
+
+int has_mmx(void);                                               /* 0x4ff30, a separate assembler file */
+void __stdcall blit_46c30(unsigned int type);                    /* 0x46c30 */
 void set_blit_routines(unsigned int flags, int *pitch, unsigned int width, unsigned int height, struct blit_table *table, int *skip);  /* 0x47cc0 */
 void end_mmx(void);                                              /* 0x47cb0 */
 unsigned int choose_lead(unsigned int head, unsigned int odd);   /* 0x47f00 */

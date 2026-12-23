@@ -126,18 +126,14 @@ granny_result session::OpenModel(granny_model *Model, char const *FileName, call
 	}
 }
 
-// Near: CloseModel, CloseAnimation, ClosePose and ReleaseControlledAnimation make the same calls in the original, but it
-// keeps the found node in a frame of another size; splay_tree::Search (0x3b930) has no body yet.
 granny_result session::CloseModel(granny_model const &Model, call_log_entry &Call)
 {
-	splay_iterator<uint32, model_entry *> Found = Models.Search(Model.Model);
-	if (!Found.Node) {
-		return Call.End(GrannyInvalidHandle);
+	model_entry *Entry;
+	if (Models.Take(Model.Model, Entry)) {
+		delete Entry;
+		return Call.End(GrannyOK);
 	}
-	model_entry *Entry = Found.Node->Value;
-	Models.Remove(Found.Node);
-	delete Entry;
-	return Call.End(GrannyOK);
+	return Call.End(GrannyInvalidHandle);
 }
 
 granny_result session::OpenAnimation(granny_animation *Animation, char const *FileName, call_log_entry &Call)
@@ -161,14 +157,12 @@ granny_result session::OpenAnimation(granny_animation *Animation, char const *Fi
 
 granny_result session::CloseAnimation(granny_animation const &Animation, call_log_entry &Call)
 {
-	splay_iterator<uint32, animation_entry *> Found = AnimationEntries.Search(Animation.Animation);
-	if (!Found.Node) {
-		return Call.End(GrannyInvalidHandle);
+	animation_entry *Entry;
+	if (AnimationEntries.Take(Animation.Animation, Entry)) {
+		delete Entry;
+		return Call.End(GrannyOK);
 	}
-	animation_entry *Entry = Found.Node->Value;
-	AnimationEntries.Remove(Found.Node);
-	delete Entry;
-	return Call.End(GrannyOK);
+	return Call.End(GrannyInvalidHandle);
 }
 
 granny_result session::OpenSequence(granny_sequence *Sequence, granny_model const &Model, call_log_entry &Call)
@@ -177,7 +171,8 @@ granny_result session::OpenSequence(granny_sequence *Sequence, granny_model cons
 	if (!Models.Get(Model.Model, Source)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	owned_pointer<skeleton> Object(Source->Skeleton.GetPointer()->Copy(*Controller.GetPointer()));
+	skeleton *Original = Source->Skeleton.GetPointer();
+	owned_pointer<skeleton> Object(Original->Copy(*Controller.GetPointer()));
 	if (Object.GetPointer()) {
 		if (Controller.GetPointer()->Add(Object)) {
 			sequence_entry *Entry = new sequence_entry(Object.GetPointer());
@@ -213,15 +208,13 @@ granny_result session::OpenInvisibleSequence(granny_sequence *Sequence, call_log
 
 granny_result session::CloseSequence(granny_sequence const &Sequence, call_log_entry &Call)
 {
-	splay_iterator<uint32, sequence_entry *> Found = Sequences.Search(Sequence.Sequence);
-	if (!Found.Node) {
-		return Call.End(GrannyInvalidHandle);
+	sequence_entry *Entry;
+	if (Sequences.Take(Sequence.Sequence, Entry)) {
+		Controller.GetPointer()->RemoveSkeleton(Entry->Object);
+		delete Entry;
+		return Call.End(GrannyOK);
 	}
-	sequence_entry *Entry = Found.Node->Value;
-	Sequences.Remove(Found.Node);
-	Controller.GetPointer()->RemoveSkeleton(Entry->Object);
-	delete Entry;
-	return Call.End(GrannyOK);
+	return Call.End(GrannyInvalidHandle);
 }
 
 granny_result session::SetFilesystem(open_callback Open, close_callback Close, seek_callback Seek, read_callback Read, call_log_entry &Call)
@@ -324,7 +317,7 @@ granny_result session::OpenPose(granny Granny, uint32 BoneCount, granny_pose *Po
 	pose *New = new pose(BoneCount);
 	pose_entry *Entry = new pose_entry(New);
 	if (AddHandle(Poses, Pose->Pose, Entry)) {
-		Entry->Pose->AddReference();
+		Entry->GetPose()->AddReference();
 		return Call.End(GrannyOK);
 	}
 	delete Entry;
@@ -334,15 +327,13 @@ granny_result session::OpenPose(granny Granny, uint32 BoneCount, granny_pose *Po
 
 granny_result session::ClosePose(granny_pose const &Pose, call_log_entry &Call)
 {
-	splay_iterator<uint32, pose_entry *> Found = Poses.Search(Pose.Pose);
-	if (!Found.Node) {
-		return Call.End(GrannyInvalidHandle);
+	pose_entry *Entry;
+	if (Poses.Take(Pose.Pose, Entry)) {
+		Entry->Pose->Release();
+		delete Entry;
+		return Call.End(GrannyOK);
 	}
-	pose_entry *Entry = Found.Node->Value;
-	Poses.Remove(Found.Node);
-	Entry->Pose->Release();
-	delete Entry;
-	return Call.End(GrannyOK);
+	return Call.End(GrannyInvalidHandle);
 }
 
 granny_result session::SetPoseRelative(granny_pose const &Pose, uint32 Relative, call_log_entry &Call)
@@ -470,9 +461,10 @@ granny_result session::AddControlledPose(granny_sequence Sequence, granny_pose P
 		Affector.GetPointer()->SetUncontrolled(false);
 		Control->Sequence = Sequence.Sequence;
 		return Call.End(GrannyOK);
+	} else {
+		delete Entry;
+		return Call.End(GrannyOutOfHandles);
 	}
-	delete Entry;
-	return Call.End(GrannyOutOfHandles);
 }
 
 // GrannySetPoseUserData calls this one, too.
@@ -512,14 +504,15 @@ granny_result session::StopWearingSequence(granny_sequence const &Sequence, call
 granny_result session::AttachSequence(granny_sequence const &Sequence, uint32 Bone, granny_sequence const &Other, uint32 OtherBone, uint32 Degrees, uint32 OtherDegrees, call_log_entry &Call)
 {
 	sequence_entry *Entry;
+	sequence_entry *Second;
 	if (!Sequences.Get(Sequence.Sequence, Entry)) {
 		return Call.End(GrannyInvalidHandle);
 	}
 	skeleton *Object = Entry->Object;
-	if (!Sequences.Get(Other.Sequence, Entry)) {
+	if (!Sequences.Get(Other.Sequence, Second)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	skeleton *OtherObject = Entry->Object;
+	skeleton *OtherObject = Second->Object;
 	if (Object->field_74 && !Object->Detach(*Controller.GetPointer())) {
 		return Call.End(GrannyOperationFailure);
 	}
@@ -621,17 +614,17 @@ granny_result session::AddControlledAnimation(granny_control *Control, granny_se
 		return Call.End(GrannyInvalidHandle);
 	}
 	cas::animation_affector *Affector = Play(Object, Second, Object, Object);
-	if (!Affector) {
-		return Call.End(GrannyOperationFailure);
+	if (Affector) {
+		control_entry *Entry = new control_entry(Affector);
+		if (AddHandle(Controls, Control->Control, Entry)) {
+			Affector->SetUncontrolled(false);
+			Control->Sequence = Sequence.Sequence;
+			return Call.End(GrannyOK);
+		}
+		delete Entry;
+		return Call.End(GrannyOutOfHandles);
 	}
-	control_entry *Entry = new control_entry(Affector);
-	if (AddHandle(Controls, Control->Control, Entry)) {
-		Affector->SetUncontrolled(false);
-		Control->Sequence = Sequence.Sequence;
-		return Call.End(GrannyOK);
-	}
-	delete Entry;
-	return Call.End(GrannyOutOfHandles);
+	return Call.End(GrannyOperationFailure);
 }
 
 granny_result session::HasControlExpired(uint32 *Expired, granny_control const &Control, call_log_entry &Call)
@@ -647,32 +640,25 @@ granny_result session::HasControlExpired(uint32 *Expired, granny_control const &
 
 granny_result session::ReleaseControlledAnimation(granny_control const &Control, call_log_entry &Call)
 {
-	splay_iterator<uint32, control_entry *> Found = Controls.Search(Control.Control);
-	if (!Found.Node) {
-		return Call.End(GrannyInvalidHandle);
+	control_entry *Entry;
+	if (Controls.Take(Control.Control, Entry)) {
+		Entry->Affector->SetUncontrolled(true);
+		delete Entry;
+		return Call.End(GrannyOK);
 	}
-	control_entry *Entry = Found.Node->Value;
-	Controls.Remove(Found.Node);
-	Entry->Affector->SetUncontrolled(true);
-	delete Entry;
-	return Call.End(GrannyOK);
+	return Call.End(GrannyInvalidHandle);
 }
 
 granny_result session::RemoveControlledAnimation(granny_control const &Control, call_log_entry &Call)
 {
 	sequence_entry *First;
-	if (!Sequences.Get(Control.Sequence, First)) {
-		return Call.End(GrannyInvalidHandle);
+	control_entry *Entry;
+	if (Sequences.Get(Control.Sequence, First) && Controls.Take(Control.Control, Entry)) {
+		Controller.GetPointer()->RemoveAffector(Entry->Affector);
+		delete Entry;
+		return Call.End(GrannyOK);
 	}
-	splay_iterator<uint32, control_entry *> Found = Controls.Search(Control.Control);
-	if (!Found.Node) {
-		return Call.End(GrannyInvalidHandle);
-	}
-	control_entry *Entry = Found.Node->Value;
-	Controls.Remove(Found.Node);
-	Controller.GetPointer()->RemoveAffector(Entry->Affector);
-	delete Entry;
-	return Call.End(GrannyOK);
+	return Call.End(GrannyInvalidHandle);
 }
 
 granny_result session::RemoveUncontrolledAnimations(granny_sequence const &Sequence, call_log_entry &Call)
@@ -1498,6 +1484,7 @@ granny_result session::StartNewTexture(granny_new_texture *Texture, reference<te
 	}
 	TextureLock.Exchange(new read_lock<texture>(Source), false);
 	texture *Object = TextureLock.GetPointer()->GetObject();
+	image_layout const &ObjectLayout = Object->Layout;
 	Texture->Name = Object->Name.GetText();
 	Texture->FileName = Object->FileName.GetText();
 	Texture->Description = Object->Description.GetText();
@@ -1507,8 +1494,8 @@ granny_result session::StartNewTexture(granny_new_texture *Texture, reference<te
 		uint32 BestFormat = 0;
 		for (uint32 Format = 0; Format < TextureFormatCount; ++Format) {
 			if (TextureFormats[Format]) {
-				uint32 Difference = TextureStore.GetPointer()->GetDifference(Object->Layout, TextureLayouts[Format]);
-				if (Difference < BestDifference) {
+				uint32 Difference = TextureStore.GetPointer()->GetDifference(ObjectLayout, TextureLayouts[Format]);
+				if (BestDifference > Difference) {
 					BestDifference = Difference;
 					Best = &TextureLayouts[Format];
 					BestFormat = Format;
@@ -1517,10 +1504,11 @@ granny_result session::StartNewTexture(granny_new_texture *Texture, reference<te
 		}
 		if (Best) {
 			image_layout Layout = *Best;
-			Layout.Width = Object->Layout.Width;
-			Layout.Height = Object->Layout.Height;
+			Layout.Width = ObjectLayout.Width;
+			Layout.Height = ObjectLayout.Height;
 			Layout.Stride = Layout.Width * Layout.PixelSize;
 			if (TextureStore.GetPointer()->Load(*Object, Layout, TexturePixels)) {
+				PendingTexture = Texture;
 				Texture->Format = BestFormat;
 				Texture->Width = Layout.Width;
 				Texture->Height = Layout.Height;
@@ -1528,7 +1516,6 @@ granny_result session::StartNewTexture(granny_new_texture *Texture, reference<te
 				Texture->Stride = Layout.Stride;
 				Texture->Size = Layout.Size;
 				Texture->Pixels = TexturePixels.GetPointer();
-				PendingTexture = Texture;
 				return Call.End(GrannyOK);
 			}
 			TexturePixels.Exchange(0, false);
@@ -1538,14 +1525,14 @@ granny_result session::StartNewTexture(granny_new_texture *Texture, reference<te
 		TextureLock.Exchange(0, false);
 		return Call.End(GrannyNoTextureFormats);
 	}
+	PendingTexture = Texture;
 	Texture->Format = 0;
-	Texture->Width = Object->Layout.Width;
-	Texture->Height = Object->Layout.Height;
+	Texture->Width = ObjectLayout.Width;
+	Texture->Height = ObjectLayout.Height;
 	Texture->PixelSize = 0;
 	Texture->Stride = 0;
 	Texture->Size = 0;
 	Texture->Pixels = 0;
-	PendingTexture = Texture;
 	return Call.End(GrannyOK);
 }
 

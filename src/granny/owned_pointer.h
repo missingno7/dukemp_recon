@@ -7,20 +7,24 @@ template <class T> class owned_pointer {                         // 4 bytes
 public:
 	owned_pointer() : Bits(0) {}
 	owned_pointer(bool Owned, bool Array, T *Pointer) { Set(Owned, Array, Pointer); }
-	owned_pointer(owned_pointer &Other) : Bits(Other.Bits) { Other.Bits &= ~OwnedBit; }
-	~owned_pointer()                                             // 0x17ea0 for the affector
+	owned_pointer(owned_pointer &Other) : Bits(Other.Bits) { Other.SetOwned(false); }
+	~owned_pointer() { Free(); }                                 // 0x17ea0 for the affector, folded with Free
+	void Free()
 	{
 		if (IsOwned()) {
-			if (IsArray())
-				delete[] Detach();
-			else
-				delete Detach();
+			if (IsArray()) {
+				T *Old = Detach();
+				delete[] Old;
+			} else {
+				T *Old = Detach();
+				delete Old;
+			}
 		}
 	}
 	owned_pointer &operator=(owned_pointer &Other)               // frees what it owned and takes over
 	{
 		if (this != &Other) {
-			this->owned_pointer<T>::~owned_pointer();
+			Free();
 			Bits = Other.Bits;
 			Other.Bits &= ~OwnedBit;
 		}

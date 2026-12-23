@@ -1,6 +1,6 @@
 /* NOT IN THE BUILD: src/granny/bink/bink_decode.c with the functions that need inline assembly (waiting for config/assembly.json) and the near misses:
-   bink_open 0x3c7f0 (403 bytes differ), bink_decode_frame 0x3def0 (922; only 8 with volatile on reader.read_error, read_frame_time, read_free_time and
-   read_busy_time, which no strict function proves, so it is not used), bink_set_sound_on 0x3e620 (2). */
+   bink_open 0x3c7f0 (403 bytes differ), bink_decode_frame 0x3def0 (8: one load order; the volatile fields of struct bink_io, which it needs, are now
+   proven by src/granny/bink/bink_file.c), bink_set_sound_on 0x3e620 (9: order of one add and two stores). All three bodies are complete. */
 /* granny.dll 0x3c6f0-0x3e7f0: the player of the Bink decoder linked into granny.dll (error texts "Not a Bink file." 0x603ac): open, decode and copy a frame, sound, close.
    All names are ours. */
 #include <windows.h>
@@ -990,8 +990,8 @@ int __stdcall bink_set_sound_on(struct bink *bink, int on)
 			if (bink->frame_number != 1 && bink->frame_number != bink->indexed_frames) {
 				bink->sound_buffered = bink->sound_fill_size;
 				memset(bink->sound_buffer, 0, bink->sound_fill_size);
-				bink->sound_write = bink->sound_buffer + bink->sound_fill_size;
 				bink->sound_read = bink->sound_buffer;
+				bink->sound_write = bink->sound_buffer + bink->sound_buffered;
 			}
 			bink->sound_playing = 1;
 			bink->sync_time = 0;
