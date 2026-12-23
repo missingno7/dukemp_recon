@@ -67,3 +67,8 @@ VPRINT(vprocess_t, message)
 VPRINT(vprocess_t, warning)
 VPRINT(vprocess_t, error)
 VPRINT(vprocess_t, verbose)
+
+void vprocess_t::signal(proc_signal_t signal)
+{
+	pending_signal = signal;
+}

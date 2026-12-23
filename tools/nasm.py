@@ -23,7 +23,6 @@ from odis import MD
 from pelib import mod, ROOT
 
 UNITS = ROOT / 'config/units_simd.json'
-HELD = {(f['m'], int(f['rva'], 16)) for f in json.loads((ROOT / 'config/heldout.json').read_text())['functions']}
 OPTIONS = ['-f', 'win32', '-O1', '-w+error']
 
 
@@ -132,14 +131,13 @@ def contributions(key='p3shared'):
         if not (n - e < 16 and set(gap) <= {0x90}) or n == e and e not in c: runs.append([])
     out = []
     for run in runs:
-        h = {r: habits(key, r, c[r]['size']) for r in run if (key, r) not in HELD}
+        h = {r: habits(key, r, c[r]['size']) for r in run}
         if run and sum(a for a, _ in h.values()): out.append((run, h))
     return out
 
 
 def origin(key, r):
     """Evidence that the original function at r was assembled by NASM, or the reason against it."""
-    if (key, r) in HELD: return False, 'held out, not looked at'
     a, b = habits(key, r, extents(key)[r])
     if b: return False, f'{b} instructions as only cl writes them'
     if a: return True, f'own habits: {a}'
@@ -192,7 +190,7 @@ def check(fns, objs):
 def control():
     """C++ functions of p3shared (everything outside the assembler range) offered as assembly: none may be accepted"""
     c = census()['p3shared']; lo, hi = 0x2f6b0, 0x32b46
-    pick = [r for r in sorted(c) if c[r]['kind'] == 'function' and not c[r].get('lib') and not lo <= r < hi and ('p3shared', r) not in HELD]
+    pick = [r for r in sorted(c) if c[r]['kind'] == 'function' and not c[r].get('lib') and not lo <= r < hi]
     bad = [(hex(r), w) for r in pick for ok, w in [origin('p3shared', r)] if ok]; far = [hex(r) for r in readers() if not lo <= r < hi]
     print(f'C++ functions refused as assembly: {len(pick) - len(bad)}/{len(pick)}'); [print('  ACCEPTED', *b) for b in bad]; [print('  reads assembler constants', r) for r in far]
     return 0 if len(pick) > 1000 and not bad and not far else 1

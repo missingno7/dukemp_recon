@@ -1,7 +1,5 @@
 ; Versions of the vector routines behind exported pointers; vector.cpp has the C++ ones. __fastcall: ecx and edx are the first two
 ; arguments. "rgh" results come straight from the table approximation of the processor, the others have one Newton-Raphson step.
-;
-; The original has three more routines at the places marked below. They are held-out test cases and have not been looked at.
 %include "p3_simd.inc"
 
 	extern	zero, half, one, one_and_half, three
@@ -106,7 +104,20 @@ fastproc vec3_mag_rgh_fpu, 8
 	ret
 
 	align	16
-; (vec3_mag_rgh_3dnow: held out)
+fastproc vec3_mag_rgh_3dnow, 8
+	movq	mm7, [edx + vec3.x]
+	movd	mm6, [edx + vec3.z]
+	pfmul	mm7, mm7
+	pfmul	mm6, mm6
+	pfacc	mm7, mm7
+	pfadd	mm6, mm7			; length squared
+	pfrsqrt	mm7, mm6
+	pfmul	mm6, mm7
+	movd	[ecx], mm6
+	femms
+	ret
+
+	align	16
 
 fastproc vec3_mag_rgh_sse, 8
 	movups	xmm7, [edx]
@@ -371,7 +382,28 @@ fastproc vec3_cmp_fpu, 8
 	ret
 
 	align	16
-; (vec3_cmp_cmov: held out)
+; Needs fcomip, which came with cmov.
+fastproc vec3_cmp_cmov, 8
+	fld	dword [ecx + vec3.x]
+	fld	dword [edx + vec3.x]
+	fcomip	st1
+	ffreep	st0
+	setnz	al
+	fld	dword [ecx + vec3.y]
+	fld	dword [edx + vec3.y]
+	fcomip	st1
+	setnz	ah
+	fld	dword [ecx + vec3.z]
+	fld	dword [edx + vec3.z]
+	or	ah, al
+	fcomip	st1
+	fucompp					; only removes y and z of a
+	setnz	al
+	or	al, ah
+	and	eax, 0xff
+	ret
+
+	align	16
 
 ; Reads 16 bytes of each vector. psrlq moves the result for y to bit 0 and clears the rest, so the fourth float does not count.
 fastproc vec3_cmp_3dnow, 8
@@ -430,7 +462,28 @@ fastproc vec3_normalize_fast_fpu, 8
 	ret
 
 	align	16
-; (vec3_normalize_fast_3dnow: held out)
+fastproc vec3_normalize_fast_3dnow, 8
+	movq	mm0, [edx + vec3.x]
+	movd	mm1, [edx + vec3.z]
+	pfmul	mm0, mm0
+	pfmul	mm1, mm1
+	pfacc	mm0, mm0
+	pfadd	mm0, mm1			; length squared
+	pfrsqrt	mm2, mm0
+	movq	mm1, mm2
+	pfmul	mm2, mm2
+	pfrsqit1 mm2, mm0
+	pfrcpit2 mm2, mm1			; 1 / length
+	movq	mm1, mm2
+	pfmul	mm2, [edx + vec3.z]
+	punpckldq mm1, mm1
+	pfmul	mm1, [edx + vec3.x]
+	movd	[ecx + vec3.z], mm2
+	movq	[ecx + vec3.x], mm1
+	femms
+	ret
+
+	align	16
 
 fastproc vec3_normalize_fast_sse, 8
 	movups	xmm7, [edx]

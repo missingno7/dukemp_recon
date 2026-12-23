@@ -1,6 +1,6 @@
 // Texture painted by particles.
 #define P3_API __declspec(dllexport)
-#include "p3/p3_entities.h"
+#include "p3/particle_texture_e.h"
 #include "heap.h"
 
 particle_texture_e::particle_texture_e()

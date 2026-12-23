@@ -1,7 +1,6 @@
 // Names: see the header.
 #include "game/menu_command.h"
 #include "p3/if_rend.h"
-#include "p3/p3_defs.h"
 #include "game/gen/actor_gibs_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/map_settings_e.h"

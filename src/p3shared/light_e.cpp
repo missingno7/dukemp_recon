@@ -3,7 +3,7 @@
 #include <math.h>
 #include <string.h>
 #include <malloc.h>
-#include "p3/p3_entities.h"
+#include "p3/light_e.h"
 #include "p3/p3_image.h"
 #include "p3/p3_process.h"
 #include "p3/p3_render.h"
@@ -176,6 +176,15 @@ void light_e::destroy()
 {
 	if (flare_shader)
 		ci_dec_refs(flare_shader);
+}
+
+void light_e::handler()
+{
+	object_e::handler();
+}
+
+void light_e::physics()
+{
 }
 
 void light_e::update(r_proto_t *const proto, hbmp_t *dst, hbmp_t *src, const matrix_t &)

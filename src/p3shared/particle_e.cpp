@@ -1,6 +1,6 @@
 // Emitter of sprites.
 #define P3_API __declspec(dllexport)
-#include "p3/p3_entities.h"
+#include "p3/particle_e.h"
 #include "p3/if_ci.h"
 #include "p3/if_mm.h"
 #include "p3/if_rend.h"
@@ -109,6 +109,19 @@ void particle_e::draw(const vec3_t &)
 		rend_sprite(item, pos, mass.bound_radius, count, sprites, x_scale, y_scale, false, -1.0f);
 		rend_pop();
 	}
+}
+
+void particle_e::handler()
+{
+	object_e::handler();
+}
+
+void particle_e::physics()
+{
+}
+
+void particle_e::react()
+{
 }
 
 particle_t *particle_e::get_particle()

@@ -4,38 +4,12 @@
 #include <stdlib.h>
 #include "p3_math.h"
 #include "p3_list.h"
+#include "p3_accel.h"
 
 // Assertion that is compiled out; the block that it leaves behind aligns the code after it. The conditions are ours.
 #ifndef V_ASSERT
 #define V_ASSERT(exp) do { } while (0)
 #endif
-
-class accel_t {  // size 0x28, CV 0x127b
-public:
-    vec3_t movement_delta;  // 0x0
-    vec3_t rotation;  // 0xc
-    unsigned long action;  // 0x18
-    bool finished;  // 0x1c
-    bool sent;  // 0x1d
-    float duration;  // 0x20
-    unsigned long id;  // 0x24
-    // compiler generated: accel_t, operator=
-};
-
-class accel_table_t {  // size 0x18, CV 0x132c
-    unsigned long free_id;  // 0x0
-public:
-    unsigned long rcvd_id;  // 0x4
-    P3_API accel_table_t();
-    P3_API ~accel_table_t();
-    P3_API void init_mm(bmem_manager *);
-    P3_API void set(accel_t *);
-    P3_API void truncate(unsigned long);
-    P3_API void eval(vec3_t *, vec3_t *);
-    P3_API void flush();
-    vdatalist_t accel_table;  // 0x8
-    // compiler generated: __vecDelDtor
-};
 
 class tmatcher_t {  // size 0x24, CV 0x145a
 public:
@@ -205,72 +179,6 @@ public:
     P3_API void *tell();
     P3_API void *write(unsigned int);
     P3_API void *write(const void *, unsigned int);
-};
-
-#ifndef P3_SPATIALHASH_LAYOUT  // spatialhash.cpp declares the class with its members (src/p3shared/spatialhash.h)
-class spatialhash_t {  // layout unknown; class key unknown
-public:
-    P3_API spatialhash_t(float = 200.0f, float = 8.0f, unsigned int = 4, float = 3.0f);  // default arguments: `default constructor closure'
-    P3_API spatialhash_t(float *, float);
-    P3_API ~spatialhash_t();
-    P3_API void clear();
-    P3_API void insert(vec3_t, vec3_t, void *);
-    P3_API const vptrlist_t &query(vec3_t, vec3_t);
-    P3_API bool remove(void *);
-    P3_API bool update(void *, vec3_t, vec3_t);
-};
-#endif
-
-// Hash tables over byte strings of at most 64 characters. The keys form one list in which equal hash values are neighbours; the table
-// grows with the longest chain. Layout: member code; private names inferred.
-struct hash_key_t {
-    char key[64];  // 0x0
-    unsigned char length;  // 0x40
-    unsigned int hash;  // 0x44
-    union {
-        vptrlist_t::node_t *ptr_node;
-        vdatalist_t::node_t *data_node;
-    };  // 0x48
-};
-
-class vdatahash_t {  // class key unknown
-    vdatalist_t keys;  // 0x0
-    vdatalist_t data;  // 0x10
-    vdatalist_t::node_t **table;  // 0x20
-    int level;  // 0x24
-    void grow();
-    vdatalist_t::node_t *find_key(const void *key, unsigned int length);
-    void remove_node(vdatalist_t::node_t *n);
-public:
-    static void init_mm_only(int, int, bmem_manager *);
-    P3_API vdatahash_t();
-    P3_API ~vdatahash_t();
-    P3_API void clear();
-    P3_API const vdatalist_t *elements() { return &data; }
-    P3_API void *find(const void *, unsigned int);
-    P3_API void init_mm(int, int, bmem_manager *);
-    P3_API void init_mm(bmem_manager *);
-    P3_API void *put(const void *, unsigned int);
-    P3_API bool remove_key(const void *, unsigned int);
-};
-
-class vptrhash_t {  // class key unknown
-    vdatalist_t keys;  // 0x0
-    vptrlist_t ptrs;  // 0x10
-    vdatalist_t::node_t **table;  // 0x24
-    int level;  // 0x28
-    void grow();
-    vdatalist_t::node_t *find_key(const void *key, unsigned int length);
-    void remove_node(vdatalist_t::node_t *n);
-public:
-    P3_API vptrhash_t();
-    P3_API ~vptrhash_t();
-    P3_API void clear();
-    P3_API const vptrlist_t *elements() { return &ptrs; }
-    P3_API void *find(const void *, unsigned int);
-    P3_API void put(const void *, unsigned int, void *);
-    P3_API void *remove_key(const void *, unsigned int);
-    P3_API bool remove_ptr(void *);
 };
 
 typedef vdatalist_t::node_t packet_node_t;

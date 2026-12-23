@@ -202,3 +202,7 @@ void axial_t::mult_i(matrix_t *m, matrix_t *inv)
 	mult_matrix_matrix_lo(&matrix, matrix, *m);
 	mult_matrix_matrix_ro(&inverse, *inv, inverse);
 }
+
+void axial_t::qrotate(const vec4_t &)
+{
+}

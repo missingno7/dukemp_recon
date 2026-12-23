@@ -3,6 +3,8 @@
 #define P3_ENTITIES_H
 #include "p3/p3_types.h"
 #include "p3/p3_entity.h"
+#include "p3/logic_e.h"
+#include "p3/texture_e.h"
 #include "p3/p3_evalue.h"
 
 class light_e : public object_e {  // size 0xa80, CV 0x15be

@@ -4,6 +4,11 @@
 #include "p3/if_ci.h"
 #include "p3/if_rend.h"
 
+void rpacket_t::set_item(c_item_t *i)
+{
+	item = i;
+}
+
 void r_proto_t::set_packet(rpacket_t *p)
 {
 	packet[packet_count] = p;

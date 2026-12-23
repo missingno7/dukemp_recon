@@ -132,5 +132,15 @@
 {"at": "prism3d:0x65c0", "old": "src/prism3d/cvar.cpp|?cvar_add@@YAXPAVcvar_t@@@Z", "new": "?cvar_add@@YAXPAVcvar_t@@@Z", "why": "not static: the original places it in front of its first caller; a static function is compiled behind it"},
 {"at": "prism3d:0x6600", "old": "src/prism3d/cvar.cpp|?cvar_remove@@YAXPAVcvar_t@@@Z", "new": "?cvar_remove@@YAXPAVcvar_t@@@Z", "why": "not static: the original places it in front of its first caller; a static function is compiled behind it"},
 {"at": "prism3d:0xd260", "old": "src/prism3d/material.cpp|?material_hash@@YAHPBD@Z", "new": "?material_hash@@YAHPBD@Z", "why": "not static: the original places it in front of its first caller; a static function is compiled behind it"},
-{"at": "p3shared:0x158c0", "old": "?pack_color_clamped@@YAKMMM@Z", "new": "?rgb_clamp@@YAKMMM@Z", "why": "the inline function of p3/p3_color.h that duke_base has at 0x108980: it stands behind the inline functions of p3_entities.h, so it comes from a header behind that one"}
+{"at": "p3shared:0x158c0", "old": "?pack_color_clamped@@YAKMMM@Z", "new": "?rgb_clamp@@YAKMMM@Z", "why": "the inline function of p3/p3_color.h that duke_base has at 0x108980: it stands behind the inline functions of p3_entities.h, so it comes from a header behind that one"},
+{"at": "p3shared:0xa1f0", "old": "?crc16_hash@@YAIPBXI@Z", "new": "?crc16@@YAKPBXI@Z", "why": "the export table names it; crc16_hash was inferred"},
+{"at": "p3shared:0xa2a0", "old": "?crc14_hash@@YAIPBXI@Z", "new": "?crc14@@YAKPBXI@Z", "why": "the export table names it; crc14_hash was inferred"},
+{"at": "p3shared:0xa350", "old": "?crc12_hash@@YAIPBXI@Z", "new": "?crc12@@YAKPBXI@Z", "why": "the export table names it; crc12_hash was inferred"},
+{"at": "p3shared:0xa400", "old": "?crc10_hash@@YAIPBXI@Z", "new": "?crc10@@YAKPBXI@Z", "why": "the export table names it; crc10_hash was inferred"},
+{"at": "p3shared:0xa4b0", "old": "?crc8_hash@@YAIPBXI@Z", "new": "?crc8@@YAKPBXI@Z", "why": "the export table names it; crc8_hash was inferred"},
+{"at": "p3shared:0xa540", "old": "?crc6_hash@@YAIPBXI@Z", "new": "?crc6@@YAKPBXI@Z", "why": "the export table names it; crc6_hash was inferred"},
+{"at": "p3shared:0xa5d0", "old": "?crc4_hash@@YAIPBXI@Z", "new": "?crc4@@YAKPBXI@Z", "why": "the export table names it; crc4_hash was inferred"},
+{"at": "prism3d:0x246c0", "old": "src/prism3d/winmain.cpp|?parse_options@@YAXXZ", "new": "?parse_options@@YAXXZ", "why": "not static: the original places it in front of its first caller; a static function is compiled behind it"},
+{"at": "prism3d:0x24aa0", "old": "src/prism3d/winmain.cpp|?parse_late_options@@YAXXZ", "new": "?parse_late_options@@YAXXZ", "why": "not static: the original places it in front of its first caller; a static function is compiled behind it"},
+{"at": "prism3d:0x24bb0", "old": "src/prism3d/winmain.cpp|?read_ini@@YAPBDPAD@Z", "new": "?read_ini@@YAPBDPAD@Z", "why": "not static: the original places it in front of its first caller; a static function is compiled behind it"}
 ]

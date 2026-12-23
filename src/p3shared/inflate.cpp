@@ -85,6 +85,10 @@ void z_inflate_global_init()
 	huft_build(c, 30, 0, cpdist, cpdext, &fixed_td, &fixed_bd, fixed_mem, &f, v);
 }
 
+void z_inflate_global_shutdown()
+{
+}
+
 /* If BMAX needs to be larger than 16, then h and x[] should be uLong. */
 #define BMAX 15         /* maximum bit length of any code */
 

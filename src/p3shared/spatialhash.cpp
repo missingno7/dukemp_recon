@@ -1,7 +1,6 @@
 // Spatial hash over axis aligned boxes: several grids, each with cells `factor' times larger than the one before. An object is
 // entered into every cell it covers, of its own level and of the levels below. File name ours.
 #define P3_API __declspec(dllexport)
-#define P3_SPATIALHASH_LAYOUT
 #include <string.h>
 #include <malloc.h>
 #include <math.h>

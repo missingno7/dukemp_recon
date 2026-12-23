@@ -1,13 +1,32 @@
 // Start and end of the engine library. File name: ours.
 #define P3_API __declspec(dllexport)
+#include <windows.h>
 #include "p3/p3_containers.h"
 #include "p3/p3_system.h"
 #include "p3/p3_image.h"
 #include "p3/p3_zlib.h"
 #include "p3/p3_process.h"
 #include "p3/p3_entity.h"
-#include "p3/if_message.h"
+// Order of the interfaces: variables without initializer stand in .bss by a hash of their names, and of two names with the same hash the later declared one comes first (as in game_dll.cpp).
+#include "p3/if_sys.h"
+#include "p3/if_snd.h"
+#include "p3/if_snd2.h"
+#include "p3/if_vfs.h"
 #include "p3/if_cdl.h"
+#include "p3/if_cmd.h"
+#include "p3/if_cvar.h"
+#include "p3/if_mm.h"
+#include "p3/if_ci.h"
+#include "p3/if_tmr.h"
+#include "p3/if_rend.h"
+#include "p3/if_spawn.h"
+#include "p3/if_message.h"
+#include "p3/if_inp.h"
+#include "p3/if_impulse.h"
+#include "p3/if_srv.h"
+#include "p3/if_decal.h"
+#include "p3/if_process.h"
+#include "p3/if_phys.h"
 #include "heap.h"
 
 // The loader glue in *_if.cpp; the argument is the module handle of the host.
@@ -65,6 +84,12 @@ void p3shared_init(void *host)
 	vdatalist_t::init_mm_only(sizeof(accel_t), 16, accel_mm);
 }
 
+extern "C" __declspec(dllexport) int DLL_register(dlguard_proc_t *host, void *)
+{
+	p3shared_init(host->dll_handle);
+	return 0;
+}
+
 void p3shared_shutdown()
 {
 	delete force_mm;
@@ -72,13 +97,23 @@ void p3shared_shutdown()
 	z_inflate_global_shutdown();
 }
 
-extern "C" __declspec(dllexport) int DLL_register(dlguard_proc_t *host, void *)
-{
-	p3shared_init(host->dll_handle);
-	return 0;
-}
-
 extern "C" __declspec(dllexport) void DLL_shutdown()
 {
 	p3shared_shutdown();
 }
+
+// The interface tables were part of this source file, as in the other modules.
+#include "vexgen/mem_if.cpp"
+#include "vexgen/vfs_if.cpp"
+#include "vexgen/sys_if.cpp"
+#include "vexgen/r_if.cpp"
+#include "vexgen/snd_if.cpp"
+#include "vexgen/snd2_if.cpp"
+#include "vexgen/spawn_if.cpp"
+#include "vexgen/messages_if.cpp"
+#include "vexgen/cmd_if.cpp"
+#include "vexgen/inp_if.cpp"
+#include "vexgen/phys_if.cpp"
+#include "vexgen/srv_if.cpp"
+#include "vexgen/vprocess_if.cpp"
+#include "vexgen/decal_if.cpp"

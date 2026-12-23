@@ -8,7 +8,7 @@
 #include "p3/p3_image.h"
 #include "p3/p3_system.h"
 #include "p3/p3_process.h"
-#include "p3/p3_entities.h"
+#include "p3/light_e.h"
 #include "p3/if_ci.h"
 #include "p3/if_cvar.h"
 #include "p3/if_message.h"
@@ -374,10 +374,6 @@ int r_device_t::max_texture_size()
 	if (current_renderer)
 		return current_renderer->max_texture_size;
 	return 256;
-}
-
-void r_device_t::free_packet(rpacket_t *const)
-{
 }
 
 void r_device_t::set_projection(projection_mode_t mode)

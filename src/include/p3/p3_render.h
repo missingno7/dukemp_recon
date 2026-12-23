@@ -631,7 +631,7 @@ public:
     r_buffer_t **sibuffer_list;  // 0x4c1c
     unsigned int dibuffer_count;  // 0x4c20
     r_buffer_t **dibuffer_list;  // 0x4c24
-    P3_API virtual void free_packet(rpacket_t *const );  // vslot 42
+    P3_API virtual void free_packet(rpacket_t *const ) {}  // vslot 42, inline: folded with world_e::vis_draw
     P3_API r_buffer_t *bm_get_free_vb(unsigned int, unsigned int, bool);
     P3_API r_buffer_t *bm_get_free_ib(unsigned int, unsigned int, bool);
     P3_API void reset_state(r_state_t *);

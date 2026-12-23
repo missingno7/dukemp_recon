@@ -1,9 +1,9 @@
 // Shared by the two hash tables, vhash.cpp and vdatahash.cpp.
 #ifndef VHASH_H
 #define VHASH_H
-#include "p3/p3_containers.h"
+#include "p3/p3_hash.h"
 
-extern unsigned int (*hash_func[7])(const void *, unsigned int);
+extern unsigned long (*hash_func[7])(const void *, unsigned int);
 extern int hash_bits[7];
 extern bmem_manager key_mm;
 extern int mem_used;

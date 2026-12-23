@@ -9,7 +9,7 @@
 #include "p3/p3_render.h"
 #include "p3/p3_image.h"
 #include "p3/p3_system.h"
-#include "p3/p3_entities.h"
+#include "p3/light_e.h"
 #include "p3/if_cvar.h"
 #include "p3/if_message.h"
 #include "p3/if_rend.h"

@@ -1,6 +1,6 @@
 // Volume bounded by a tree of planes.
 #define P3_API __declspec(dllexport)
-#include "p3/p3_entities.h"
+#include "p3/area_e.h"
 #include "p3/p3_memory.h"
 #include "p3/if_ci.h"
 #include "heap.h"
@@ -79,9 +79,28 @@ float area_e::inside_dist(const vec3_t &, const vec3_t &)
 	return 0.0f;
 }
 
+float area_e::inside_intensity(float)
+{
+	return 0.0f;
+}
+
 unsigned long area_e::inside_color(float)
 {
 	return 0xffffffff;
+}
+
+float area_e::ref_dist(const vec3_t &, const vec4_t &)
+{
+	return 0.0f;
+}
+
+float area_e::ref_inside_dist(const vec3_t &, const vec4_t &)
+{
+	return 0.0f;
+}
+
+void area_e::transform(matrix_t *)
+{
 }
 
 void area_e::get_range(vec3_t *lo, vec3_t *hi)
@@ -111,4 +130,8 @@ bsp_entry_t *area_e::get_bsp()
 unsigned int area_e::edit_get_color()
 {
 	return 0xffa0a0a0;
+}
+
+void area_e::draw(const vec3_t &)
+{
 }

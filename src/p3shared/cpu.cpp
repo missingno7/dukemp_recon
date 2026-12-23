@@ -4,6 +4,9 @@
 #include "p3/p3_cpu.h"
 #include "p3/if_message.h"
 
+// Nothing refers to it. The bytes (0x46428) stand in front of the strings of this file; not static, as the compiler would have dropped it. Name ours.
+const char *cpu_unknown = "unknown";
+
 static char caps[512];
 
 // Appends a word to the list.

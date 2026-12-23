@@ -56,7 +56,7 @@ inline void copy_path(char *d, const char *s, unsigned int size)
 }
 
 // Options that come before the first message.
-static void parse_options()
+void parse_options()
 {
 	if (cdl_param("-editui", 1) > 0)
 		edit_ui = true;
@@ -129,7 +129,7 @@ static void parse_options()
 }
 
 // Options that change variables after the configuration was read.
-static void parse_late_options()
+void parse_late_options()
 {
 	for (int p = cdl_param("-lenv", 1); p > 0; p = cdl_param("-lenv", p + 1)) {
 		for (int i = 1; i < cdl_argc(); i++) {
@@ -156,7 +156,7 @@ static void parse_late_options()
 }
 
 // The name of the game is the last line of prism3d.ini.
-static const char *read_ini(char *game)
+const char *read_ini(char *game)
 {
 	text_parser_t parser;
 	int size;

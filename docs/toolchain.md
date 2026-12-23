@@ -63,12 +63,12 @@ Evidence and sites: `config/assembly.json`. The gate checks them (`tools/asmlist
 ## Separate assembler files in p3shared.dll
 
 The range `0x2f6b0`-`0x32b46` is six NASM object files with 91 functions (x87, MMX, 3DNow! and SSE versions of the vector, matrix, memory and colour routines), plus one block of constants.
-Source: `src/p3shared/simd/`. 88 functions (12,628 bytes) match. The other three (`0x32660`, `0x329b0`, `0x32aa0`) are held-out test functions and still open.
+Source: `src/p3shared/simd/`. All 91 functions (12,777 bytes) match. `0x32660`, `0x329b0` and `0x32aa0` were held out as a blind test until 2026-12-23; the user approved ending that (37 of the 40 functions of the sample were matched by then), the rules of evidence did not change.
 
-- Not written by the C++ compiler: PROVEN for 47 functions. Register moves use the store form (`89 E5`), which cl never emits (27,607 moves elsewhere, all load form), or short forward jumps are encoded long.
-  STRONG for the other 41: they read constants from a NASM data section or lie in the same object file as proven ones.
+- Not written by the C++ compiler: PROVEN for 48 functions. Register moves use the store form (`89 E5`), which cl never emits (27,607 moves elsewhere, all load form), or short forward jumps are encoded long.
+  STRONG for the other 43: they read constants from a NASM data section or lie in the same object file as proven ones.
 - NASM: STRONG. NASM 2.16.03 with `-f win32 -O1` reproduces every section, including fill. Gaps in `.data` are filled with `0x90`, which only NASM does. ML 6.15: NEGATIVE. TASM 5.0: NEGATIVE on an integer sample. TASM 5.2, YASM and GAS: not tested.
 - Version: HYPOTHESIS, 0.98.x. The version we use is a reproducing tool, not the historical one.
 - File and routine names are ours.
 
-`tools/nasm.py` checks all this in the gate: it proves the assembler origin from the original bytes alone and compares whole sections. As a control, it offers all 1,223 C++ functions of p3shared as assembly; every one is refused.
+`tools/nasm.py` checks all this in the gate: it proves the assembler origin from the original bytes alone and compares whole sections. As a control, it offers all 1,230 C++ functions of p3shared as assembly; every one is refused.

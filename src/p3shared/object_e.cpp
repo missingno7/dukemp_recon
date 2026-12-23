@@ -3,7 +3,8 @@
 #include <math.h>
 #include <string.h>
 #include <malloc.h>
-#include "p3/p3_entities.h"
+#include "p3/world_e.h"
+#include "p3/startpos_e.h"
 #include "p3/p3_system.h"
 #include "p3/p3_collide.h"
 #include "p3/if_phys.h"
@@ -129,6 +130,11 @@ void object_e::set_delta_external(const vec3_t &delta, object_e *source)
 		else if (mass.external_object->mass.priority < source->mass.priority)
 			mass.external_object = source;
 	}
+}
+
+void object_e::clear_delta()
+{
+	accel_table.flush();
 }
 
 void object_e::set_transforms_dirty()
@@ -259,9 +265,26 @@ void object_e::pre_destroy()
 	entity_t::pre_destroy();
 }
 
+void object_e::handler()
+{
+	entity_t::handler();
+}
+
+void object_e::physics()
+{
+}
+
+void object_e::physics_correction()
+{
+}
+
 cdata_t *object_e::link_clist(const vec3_t &, const vec3_t &, const vec3_t &)
 {
 	return collision_data;
+}
+
+void object_e::unlink_clist(cdata_t *)
+{
 }
 
 void object_e::build_collision_data()
@@ -353,6 +376,11 @@ bool object_e::exact_collision(object_e *, const vec3_t &from, const vec3_t &, c
 {
 	*hit = from;
 	return true;
+}
+
+bool object_e::bv_collision(object_e *, const vec3_t &, const vec3_t &)
+{
+	return false;
 }
 
 bool object_e::ray_test(const vec3_t &from, const vec3_t &to)
@@ -479,6 +507,30 @@ int object_e::refl_planes(object_e *e, cdata_t *cdata, const vec3_t &from, const
 		p++;
 	}
 	return count;
+}
+
+void object_e::clip_delta(vec3_t *)
+{
+}
+
+void object_e::clip_rotation(quat_t *)
+{
+}
+
+void object_e::process_input(int)
+{
+}
+
+void object_e::touch(colldesc_t *)
+{
+}
+
+void object_e::block(object_e *, object_e *)
+{
+}
+
+void object_e::damage(object_e *, float)
+{
 }
 
 void object_e::draw_portals(const vec3_t &pos, bool mirrored)

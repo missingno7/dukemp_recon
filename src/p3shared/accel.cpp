@@ -1,6 +1,6 @@
 // Queue of player movement packets.
 #define P3_API __declspec(dllexport)
-#include "p3/p3_containers.h"
+#include "p3/p3_accel.h"
 
 void accel_table_t::init_mm(bmem_manager *mm)
 {
@@ -16,11 +16,6 @@ accel_table_t::accel_table_t()
 accel_table_t::~accel_table_t()
 {
 	flush();
-}
-
-inline void accel_table_t::flush()
-{
-	accel_table.remove_all();
 }
 
 // Joins the packet with the last one if that has not been sent yet.
@@ -70,4 +65,9 @@ void accel_table_t::eval(vec3_t *movement, vec3_t *rotation)
 		*movement += a->movement_delta;
 		*rotation = a->rotation;
 	}
+}
+
+inline void accel_table_t::flush()
+{
+	accel_table.remove_all();
 }

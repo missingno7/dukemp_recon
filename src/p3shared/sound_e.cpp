@@ -1,6 +1,6 @@
 // Sound source.
 #define P3_API __declspec(dllexport)
-#include "p3/p3_entities.h"
+#include "p3/sound_e.h"
 #include "p3/if_snd.h"
 #include "p3/if_snd2.h"
 #include "p3/if_vfs.h"
@@ -269,4 +269,8 @@ void sound_e::restore_user_state(void *f)
 	vfs_read(f, &active.value, sizeof(active.value));
 	if (looped)
 		active.changed = 1;
+}
+
+void sound_e::draw(const vec3_t &)
+{
 }

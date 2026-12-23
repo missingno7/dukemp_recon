@@ -1,6 +1,6 @@
 // Force field.
 #define P3_API __declspec(dllexport)
-#include "p3/p3_entities.h"
+#include "p3/force_e.h"
 #include "heap.h"
 
 force_e::force_e()

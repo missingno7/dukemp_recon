@@ -2,20 +2,12 @@
 #define P3_API __declspec(dllexport)
 #include "p3/p3_containers.h"
 #include "p3/if_mm.h"
+#include "p3/p3_checksum.h"
 #include "vhash.h"
 #include <string.h>
 
-// crc.cpp
-unsigned int crc4_hash(const void *, unsigned int);
-unsigned int crc6_hash(const void *, unsigned int);
-unsigned int crc8_hash(const void *, unsigned int);
-unsigned int crc10_hash(const void *, unsigned int);
-unsigned int crc12_hash(const void *, unsigned int);
-unsigned int crc14_hash(const void *, unsigned int);
-unsigned int crc16_hash(const void *, unsigned int);
-
-unsigned int (*hash_func[7])(const void *, unsigned int) = {
-	crc4_hash, crc6_hash, crc8_hash, crc10_hash, crc12_hash, crc14_hash, crc16_hash,
+unsigned long (*hash_func[7])(const void *, unsigned int) = {
+	crc4, crc6, crc8, crc10, crc12, crc14, crc16,
 };
 int hash_bits[7] = { 4, 6, 8, 10, 12, 14, 16 };
 

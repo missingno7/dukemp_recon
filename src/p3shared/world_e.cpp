@@ -1,6 +1,6 @@
 // Base of the entities with world geometry.
 #define P3_API __declspec(dllexport)
-#include "p3/p3_entities.h"
+#include "p3/world_e.h"
 #include "p3/if_mm.h"
 #include "p3/p3_system.h"
 #include "heap.h"
@@ -62,7 +62,23 @@ bool world_e::is_point()
 	return false;
 }
 
+void world_e::stencil_portals()
+{
+}
+
 void world_e::build_visible(const vec3_t &)
+{
+}
+
+void world_e::dispose_visible()
+{
+}
+
+void world_e::vis_insert(object_e *)
+{
+}
+
+void world_e::vis_remove(object_e *)
 {
 }
 
@@ -85,4 +101,9 @@ bool world_e::visible(const vec3_t &, unsigned int, const vec3_t *const)
 bool world_e::visible(void *, unsigned int, const vec3_t *const)
 {
 	return true;
+}
+
+void world_e::handler()
+{
+	object_e::handler();
 }

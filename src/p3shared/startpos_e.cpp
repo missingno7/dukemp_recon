@@ -1,6 +1,6 @@
 // Place where players start.
 #define P3_API __declspec(dllexport)
-#include "p3/p3_entities.h"
+#include "p3/startpos_e.h"
 #include "heap.h"
 #include "me_ops.h"
 #include <stddef.h>

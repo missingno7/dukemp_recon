@@ -3,6 +3,7 @@
 #include "prism3d/decal.h"
 #include "prism3d/new.h"
 #include "prism3d/srv.h"
+#include "p3/p3_hash.h"
 #include "p3/p3_system.h"
 
 P3_EXPORT colldesc_t *phys_ray_test(entity_proc_t *w, const vec3_t &from, const vec3_t &to, tmatcher_t *stop, tmatcher_t *coll);

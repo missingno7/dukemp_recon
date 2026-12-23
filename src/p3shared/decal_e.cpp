@@ -1,6 +1,6 @@
 // Base of the decals. The renderer keeps the polygons, the entity only owns them.
 #define P3_API __declspec(dllexport)
-#include "p3/p3_entities.h"
+#include "p3/decal_e.h"
 #include "p3/if_decal.h"
 #include "p3/if_srv.h"
 #include "p3/p3_process.h"
@@ -69,4 +69,22 @@ void decal_e::set_script(const char *s)
 const char *decal_e::get_script()
 {
 	return script;
+}
+
+void decal_e::new_at(const colldesc_t *, void *, bool)
+{
+}
+
+void decal_e::new_at_exact(const colldesc_t *, void *, bool)
+{
+}
+
+bool decal_e::remove(int)
+{
+	return false;
+}
+
+int decal_e::remove_from(tmatcher_t *)
+{
+	return 0;
 }

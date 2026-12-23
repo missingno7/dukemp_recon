@@ -8,6 +8,7 @@
 {"module": "p3shared", "src": "src/p3shared/collision_history.cpp", "profile": "dll", "flags": ["-GX", "-YX"]},
 {"module": "p3shared", "src": "src/p3shared/cpu.cpp", "profile": "dll", "flags": ["-GX", "-YX"]},
 {"module": "p3shared", "src": "src/p3shared/cpuid.cpp", "profile": "dll", "flags": ["-GX", "-Od", "-Os", "-Ob1", "-YX"]},
+{"module": "p3shared", "src": "src/p3shared/adler32.cpp", "profile": "dll", "flags": ["-GX", "-YX"]},
 {"module": "p3shared", "src": "src/p3shared/crc.cpp", "profile": "dll", "flags": ["-GX", "-YX"]},
 {"module": "p3shared", "src": "src/p3shared/cvar.cpp", "profile": "dll", "flags": ["-GX", "-YX"]},
 {"module": "p3shared", "src": "src/p3shared/decal_e.cpp", "profile": "dll", "flags": ["-GX", "-YX"]},

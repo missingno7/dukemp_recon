@@ -139,3 +139,8 @@ void core_t::dll_finish()
 	else
 		VirtualFree(pool, 0, MEM_RELEASE);
 }
+
+void core_t::handler()
+{
+	mm.tick();
+}

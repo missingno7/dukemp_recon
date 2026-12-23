@@ -903,7 +903,7 @@ So if only slots differ, take the table of `tools/slots.py`, run this sort over 
 | a member stays in `edx` for a later call while the index is computed in a copy (`mov ebp, edx; imul ebp, ..`) | `const int &difficulty = games[i].difficulty;` used for the index and for the call. With `int difficulty` 3 bytes shorter, without a local the member is read twice | 0xa3670 |
 | two variables set to the same value in both arms | `if (c) a = b = n - 1; else a = b = 0;`, not `b = a = c ? n - 1 : 0` | 0xbfe20 |
 | 0x10bb60, 0x10c810, 0x10cdb0, 0x10ce10 | they stand in one original source file (STRONG: adjacent addresses, 0x10cdb0 is used only by 0x10c810) | decal code |
-| the constant -1 kept in `ecx` for a comparison and later stores | OPEN: more tests of the variable do not give it; perhaps `move = -1` stood in more branches (HYPOTHESIS) | 0x10f640 |
+| the constant -1 kept in `ecx` for a comparison and later stores | SOLVED: macros in `do { .. } while (0)`, see "Lane T3" | 0x10f640 |
 
 ## Lane TIES: why two equal forms differ by one place (C2.DLL 13.00.9044 read and traced with a debugger)
 
@@ -1202,7 +1202,7 @@ Priority colouring with splitting of live ranges (Chow and Hennessy). Reference 
 - Order: highest priority first. Equal priority: larger definition number first, and that is the **earlier definition inside a block**, the later block between blocks.
 - Register: the allowed one with the lowest weight, then eax ecx edx esi edi ebx ebp. Weight: -1 for every copy from or to that register, +1 for every waiting neighbour that wants it for a copy, +100 * gain if a waiting neighbour has only this register left. A value that lives across a call has only esi edi ebx ebp.
 - No register left: the range is cut into pieces of blocks and these wait again with their own priority. A piece needs gain above 0.
-- A constant: every store of it is worth 1, a compare with 0 is worth 0, every load costs 1. Gain 0 is not enough. `x = 0.0f` to a float **on the stack** is always an immediate store and does not count (79 of 79 in accepted units); an int, a pointer, or a float member behind a pointer counts.
+- A constant: every store of it is worth 1, a compare with 0 is worth 0, every load costs 1. Gain 0 is not enough. `x = 0.0f` to a float **on the stack** is an immediate store as long as the constant 0 has no register there (79 of 79 in accepted units), but it takes the register when there is one (0x3a9c0, Lane S1); an int, a pointer, or a float member behind a pointer counts.
 - Scratch registers: the register of a copy if it is free, else the next one of eax, ecx, edx in rotation. The place in the rotation is kept through the whole function: if all scratch registers behind some point are shifted by one, the original has one scratch value more or less in front of it.
 
 Tested with `tools/regs.py --verify` on every accepted function with at least one decision (12 modules, 6,786 functions; allowed registers, conflicts and blocks are read from the compiler, the decision is computed):
@@ -1220,7 +1220,7 @@ Control, wrong rules on the same functions: without P 4.9 % of the priorities, w
 | "nothing brings the code nearer" | the draft has a value too many or too few: look for a name that is missing (0xcadf0) and not for an order | lane R6 |
 | one value too far in front, all simulations that push it back give the same result | that value should not be there: `key` in 0xa13c0. The tool named it (2980 to 92 bytes with `key` later), lane R6 had found it by hand (`default: key = part;`) | 0xa13c0 |
 
-Open, with the cause: duke_base 0x3a9c0 (60 bytes: an integer zero goes into the slot of a float, no source form found), duke_base 0x9fd20 (4 bytes: number of a piece), psm 0x4d10 (742 bytes: two ties). Drafts with the negatives are in near/ of the lane.
+Open, with the cause: duke_base 0x9fd20 (4 bytes: number of a piece), psm 0x4d10 (742 bytes: two ties). Drafts with the negatives are in near/ of the lane.
 
 ## Lane S1 (functions whose structure was still wrong)
 
@@ -1231,6 +1231,11 @@ Open, with the cause: duke_base 0x3a9c0 (60 bytes: an integer zero goes into the
   PROVEN for the place; the condition itself is not visible (`renderer->use_gdi && !index`, `!renderer->use_gdi && index == 0` and `if (!renderer->use_gdi) break; } while (0)` give the same bytes, `!index` in front does not).
 - How it was found: compile variants and print only the order of the strings in the code, not the byte difference (it went 748, 739, 1, 0). For a wrong order of blocks that signature shows the right direction long before the score does.
 - PROVEN (gl 0x2610): `if (a) { x = f(); if (x) {..} else y = 1; } else { x = 0; y = 1; }` lets the inner `else` jump behind the store `x = 0`; `if (a && (x = f())) .. else { x = 0; y = 1; }` jumps in front of it (1 byte).
+- PROVEN (duke_base 0x3a9c0, strict): **the step to the next element stood twice in the loop**: `while (e) { if (skip) { node = next(node); ..; continue; } ..; node = next(node); .. }`. Registers are given before the equal tails are merged,
+  so the code shows one step only, but the constant 0 has other pieces (here two: ebp in front of the loop, ebx behind it) and the choice of scratch registers behind the loop is one further. Signs: a constant that is cut in the original and
+  not in ours (or gets no register in ours), `cmp reg, reg0` / `mov [x], reg0` against `test` / immediate, and edx/eax/ecx rotated by one *behind* the loop. Same for any tail: see 0xa990.
+- An "integer zero in the slot of a float" is no sign of an integer: `limit = 0.0f` is stored from ebx once the constant 0 has ebx. `memset(&limit, 0, sizeof(limit))` gives the same bytes and is not needed.
+- How it was found: a signature of the zero's register (number of stores and compares with it, not the byte difference) as the aim of a search over behaviour-preserving edits; then every edit of the hit taken back one by one: only the doubled step was needed.
 
 ## Lane T4 (last near misses of p3shared; each PROVEN by a strict function unless marked)
 
@@ -1250,3 +1255,27 @@ Limits found (NEGATIVE unless marked):
 - skmod 0x2f80 (4 bytes): the order of the two reloads does not react to priorities (`regs.py --force`), declarations, extra locals, helpers or block structure (3300 variants).
 - 0xc270 (1 byte): 15700 variants with fail helpers, result variables and `break`, equal and mixed at the three error exits: the `je` stays at the last `return false`.
 - `ties.burns` repeats with a period of 8 on 0x14c70: "no burn helps" is no evidence there.
+
+## Lane T3 (last ties and two wrong structures in duke_base; PROVEN by a strict function unless marked)
+
+| Trace in the original | Source form | Evidence |
+|---|---|---|
+| a constant (-1) stands in ecx for a comparison and later stores, loaded again behind calls (`or ecx, -1`); ours stores immediates | **the block in front of the join is a macro in `do { .. } while (0)`**: `PLAY_SOUND(s)` = `do { if (s) { .. } } while (0)`. Without it `if (s) { calls }` has two ways to the join, each with a load of the constant, and the gain is 5 - 6 = -1; the loop that runs once gives them one common block, 5 - 4 = +1. Macro and names are ours | 0x10f640: 1437 to 20 bytes |
+| how to see it | in `tools/regs.py` the value has `gain` <= 0 and forcing its priority changes nothing: count the loads (one for every edge that comes from a call), not only the uses | 0x10f640 |
+| the same text has empty space (`lea esp, [esp]`) too much with one macro | the other `if` statements of the sequence are such macros as well (`STOP_SOUND`): one form for all | 0x10f640: 403 to 20 bytes |
+| two vectors of one inlined helper: one shares a slot over all calls, the other has another slot in one call | the first one is a local of the caller and goes in by reference: `slide(door, pos, part)`, the second is a local of the helper | 0x10f640: 20 to 0 bytes |
+| squares of one length in another order, `ties.py` wants 2 or more variables in front | `up.set(0.0f, 1.0f, 0.0f)` instead of three member stores, and names for values that the sibling class computes in place (`rate = 1.0f / dt`, `side = vec3_dot(n, up)`, `speed = v.length()`), the same in every branch. Single names have no effect; three together have. 27 mixtures of the five names are equal, so the choice is ours | 0x46a70: 6 to 0 bytes |
+| one hidden conversion missing behind a rotation about y | the new z is a named float (or a parenthesised sum): `float z = v[2] * c + x * s; v[2] = z;` | 0xd0270 |
+| one hidden conversion missing in front of a merged `fadd` | a factor in both branches, product in parentheses: `size += (dt * 1.0f)` against `size += (dt * 50.0f)` | 0x3a2f0 |
+| corners `(+-r, +-r)` with a product computed once for x = y | helper that multiplies itself: `corner(float x, float y)` with `v(radius * x, radius * y, 0)`, called with 0.707 | STRONG, 0xd3710 (22 to 4 bytes with natural text) |
+| `count * 8` and similar by `lea` in front of an allocation | `new T[n]` (operator new is the inlined mem_sys_alloc) | STRONG, 0x49650 |
+| scalars stand below the vectors although they are used less | two of them are one `float space[2]`: an 8-byte variable widens the slot of 4-byte ones, then 12-byte temporaries can join it | STRONG, 0x89a40 (801 to 4 bytes) |
+
+- Which operation has the missing hidden conversion: the scheduler places one integer (or hidden) tuple and one FPU tuple in a cycle. Write the cycles of the original down; the free integer place names it (0xd0270, 0x3a2f0).
+- `evo.py` shows the best score per alternative, not that the alternatives work together. Set the choices back one by one, then compile all uniform combinations; take one where a repeated block has one form.
+- NEGATIVE: an empty `do { } while (0);` at every statement boundary changes nothing useful in 0x3f7d0, 0xfd4e0, 0x49650, 0x94c50, 0xd3710.
+- NEGATIVE: declarations moved to the top, own variables for each block and named heights do not move the tie of 0x89a40 (needs 12 or 13 variables with members).
+- Causes of the drafts that are left: 0x3f7d0 one scratch register too few before the first color; 0x94c50 the pointer route_dir needs a number in front of `segment * 12`; 0xfd4e0 number of an index temporary; 0x49650 one value number and about 30 temporaries. See near/.
+- STRONG (psm 0x4d10): whether the first load of a member through a fresh pointer is folded into its use follows from the register colouring behind it. Do not search for a source form of the start before the registers of the loop agree.
+- A lower byte difference can be wrong: in psm 0x4d10 `a = desc->next` in front of the unfix gives 578 instead of 742 bytes, but the original loads the member behind the call. Compare the order of loads and calls before a better score is taken over.
+- Open: psm 0x4d10 (742 bytes; chain of register choices that begins with track->bone_count in edi instead of eax, and a `lea` for z of `v[i] += w`). Draft in near/ of lane S1.

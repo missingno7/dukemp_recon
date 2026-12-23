@@ -1,6 +1,6 @@
 // Things a player can carry.
 #define P3_API __declspec(dllexport)
-#include "p3/p3_entities.h"
+#include "p3/inventory_e.h"
 #include "heap.h"
 
 inventory_e::inventory_e()
@@ -14,4 +14,16 @@ inventory_e::inventory_e()
 const char *inventory_e::get_classname()
 {
 	return "inventory";
+}
+
+void inventory_e::draw(const vec3_t &)
+{
+}
+
+void inventory_e::desktop_draw()
+{
+}
+
+void inventory_e::use(unsigned long)
+{
 }

@@ -126,7 +126,7 @@ public:
     P3_API virtual void recomp_tree(kdop_node_t *);  // vslot 4
     virtual int check_plane(const vec4_t &) = 0;  // vslot 5; pure (_purecall), declaration from its overrides
     P3_API virtual bool query_box(const vec3_t &, const vec3_t &, kdop_node_t *);  // vslot 6
-    P3_API virtual bool box_report(cd_trinfo_t *info, int *index) { return kdop_report(info, index); }  // vslot 7
+    P3_API virtual bool box_report(cd_trinfo_t *info, int *index);  // vslot 7
     P3_API virtual bool query_kdop(const kdop_node_t &, kdop_node_t *);  // vslot 8
     P3_API virtual bool kdop_report(cd_trinfo_t *, int *);  // vslot 9
     P3_API virtual bool query_ray(const vec3_t &, const vec3_t &, kdop_node_t *);  // vslot 10
@@ -151,6 +151,9 @@ private:
 	bool find_ray(kdop_node_t *node);
 	bool ray_triangle(const vec3_t &a, const vec3_t &b, const vec3_t &c, float *t);
 };
+
+// Defined behind the class: in cd_data.cpp the deleting destructor (0x3440) stands in front of it (0x3460).
+inline bool cd_object_t::box_report(cd_trinfo_t *info, int *index) { return kdop_report(info, index); }
 
 class cd_8hedr_t : public cd_object_t {  // layout: member code; field names ours; base: inlined_vtable_store
 public:
@@ -278,7 +281,7 @@ public:
     P3_API ~collision_history_t();
     P3_API void add(colldesc_t *, bool);
     P3_API void clear();
-    P3_API const vdatalist_t *get_list();
+    P3_API const vdatalist_t *get_list() { return &list; }  // inline: folded with the empty constructor of vec3_t
 };
 
 class vis_t {  // layout unknown

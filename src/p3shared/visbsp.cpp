@@ -3,6 +3,19 @@
 #include "p3/p3_collide.h"
 #include "heap.h"
 
+void vis_t::insert(object_e *)
+{
+}
+
+void vis_t::remove(object_e *)
+{
+}
+
+vis_t *vis_t::sector(const vec3_t &)
+{
+	return NULL;
+}
+
 visbsp_entry_t *visbsp_entry_t::get_left()
 {
 	return (visbsp_entry_t *)((char *)this + left);

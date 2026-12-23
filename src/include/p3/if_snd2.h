@@ -3,7 +3,6 @@
 #define IF_SND2_H
 #include "p3_types.h"
 
-P3_IF_UNPROVEN(snd_device_select);  // at least 1 argument words (callee)
 P3_IF(int, snd_device_count, ());
 P3_IF(snd_device_t *, snd_device_get, (int));
 P3_IF_UNPROVEN(snd_eval_devicestring);  // at least 1 argument words (callee)

@@ -374,35 +374,11 @@ public:
     // compiler generated: operator=, __local_vftable_ctor_closure, __vecDelDtor (vslot 2)
 };
 
-class logic_e : public entity_t {  // layout unknown; class key unknown; base: ctor_call
-public:
-    P3_API logic_e();
-    P3_API virtual const char *get_default_name() { return "logic"; }
-};
-
 class material_t {  // layout: constructor; class key unknown
 public:
     float unk_0;  // 0x0; float: the game stores 1.0f
     int unk_4;  // 0x4
     P3_API material_t();
-};
-
-class texture_e : public entity_t {  // layout unknown; base: ctor_call
-public:
-    P3_API virtual void update();  // vslot 64
-    P3_API texture_e();
-    P3_API virtual ~texture_e();
-    P3_API virtual const char *get_default_name() { return "texture"; }
-    P3_API virtual void handler();
-};
-
-class particle_texture_e : public texture_e {  // layout unknown; class key unknown; base: ctor_call
-public:
-    P3_API virtual long add_particle(float, float);  // vslot 65
-    P3_API virtual void clear_particles();  // vslot 66
-    P3_API particle_texture_e();
-    P3_API virtual ~particle_texture_e();
-    P3_API virtual void handler();
 };
 
 #endif

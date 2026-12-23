@@ -113,6 +113,112 @@ void actor_proj_incend_grenade_e::c_handler()
 		srv_kill(server, this);
 }
 
+void actor_proj_incend_grenade_e::touch(colldesc_t *c)
+{
+	if (bounced)
+		return;
+	class_12da78::touch(c);
+	if (!mass.stop_matcher.validate(c->entity))
+		return;
+	vec3_t &velocity = mass.position_velocity;
+	hit_velocity = velocity;
+	float dt = (float)server->loc_tdelta;
+	if (dt == 0.0f)
+		return;
+	resting = true;
+	rest_rotation.set(0.0f, 0.0f, 0.0f);
+	entity_t *entity = c->entity;
+	vec3_t n;
+	if (entity->type & 0x100) {
+		vec3_t d, up;
+		up.set(0.0f, 1.0f, 0.0f);
+		float rate = 1.0f / dt;
+		d.mulm(mass.physics_delta, rate);
+		sub_398b0(c, &n);
+		if (n.length_squared() < 0.5f) {
+			d = get_world_pos();
+			vec4_t normal;
+			float dist;
+			if (!find_plane(entity, &d, &normal, &dist)) {
+				sub_39000(entity, 0.3f, true, false);
+				return;
+			}
+			n.set(normal[0], normal[1], normal[2]);
+			n.normalize();
+			mass.r_position += n;
+			falling = false;
+			normal = n;
+			float side = normal ^ up;
+			rest_rotation = up - normal * side;
+			cartes_2_ypr(&rest_rotation, rest_rotation);
+			return;
+		}
+		float side = vec3_dot(n, up);
+		rest_rotation = up - n * side;
+		cartes_2_ypr(&rest_rotation, rest_rotation);
+		float dot = vec3_dot(n, d * -1.0f);
+		bounce_velocity = n * 2.0f * dot + d;
+		float speed = bounce_velocity.length();
+		if (speed > 200.0f) {
+			bounce_velocity *= bounce_fast;
+			resting = false;
+		} else {
+			bounce_velocity *= bounce_slow;
+		}
+		if (bounce_velocity.length() > 50.0f) {
+			bounced = true;
+			if (bounce_sound) {
+				snd_position(bounce_sound, get_world_pos());
+				snd_play(bounce_sound);
+				if (speed < 200.0f) {
+					snd_volume(bounce_sound, speed * 0.003f);
+					burn_point = mass.r_position + vec3_t(0.0f, 50.0f, 0.0f);
+				}
+			}
+		} else if (!state) {
+			state = 1;
+		}
+	} else if (entity->type & 2) {
+		sub_398b0(c, &n);
+		if (!state && (entity->type_user & 0x100)) {
+			((class_137000 *)entity)->vf_102(8, 10.0f, velocity, this, 0);
+			state = 1;
+			return;
+		}
+		if (n.length_squared() < 0.5f) {
+			vec3_t pos = get_world_pos();
+			vec4_t normal;
+			float dist;
+			if (!sub_47680(c->entity, &pos, &normal, &dist)) {
+				sub_39000(c->entity, 0.3f, true, false);
+				return;
+			}
+			n.set(normal[0], normal[1], normal[2]);
+			n.normalize();
+			mass.r_position += n;
+			falling = false;
+			return;
+		}
+		float rate = 1.0f / dt;
+		vec3_t d = mass.physics_delta * rate;
+		float dot = vec3_dot(n, d * -1.0f);
+		bounce_velocity = n * 2.0f * dot + d;
+		float speed = bounce_velocity.length();
+		if (speed > 200.0f) {
+			bounce_velocity *= bounce_fast;
+			resting = false;
+		} else {
+			bounce_velocity *= bounce_slow;
+		}
+		if (bounce_velocity.length() > 50.0f)
+			bounced = true;
+	}
+	if (!bounced) {
+		falling = false;
+		velocity.set(0.0f, 0.0f, 0.0f);
+	}
+}
+
 void actor_proj_incend_grenade_e::vf_136(int amount)
 {
 	if (!pending_signal) {

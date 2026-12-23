@@ -79,6 +79,99 @@ void actor_proj_bullet_e::c_handler()
 	}
 }
 
+// Collects the three nearest contacts of the shot and hits them in order of distance. Names of the locals are ours.
+// PROVEN by the registers: the step to the next contact stands twice in the loop (the copies are merged in the code).
+void actor_proj_bullet_e::trace()
+{
+	if (!pending)
+		return;
+	pending = false;
+	entity_base_t *player = sub_39920();
+	if (player) {
+		mass.coll_matcher.deny_ptr(player);
+		mass.stop_matcher.deny_ptr(player);
+	}
+	start = mass.r_position;
+	end = mass.position_velocity;
+	if (clip_to_frustum == true) {
+		end.normalize();
+		float length = game_module->sub_e8540(start, end, 5000.0f);
+		end *= length;
+	}
+	mass.position_velocity.set(0.0f, 0.0f, 0.0f);
+	end += start;
+	vec3_t target = end;
+	colldesc_t *desc = phys_ray_test(server, start, end, &mass.stop_matcher, &mass.coll_matcher);
+	if (!desc)
+		return;
+	entity_t *entity = 0;
+	int farthest = 0;
+	float limit = 0.0f;
+	vdatalist_t *history = phys_collide_history(server);
+	vdatalist_t::node_t *node = history->get_first();
+	if (node) {
+		desc = (colldesc_t *)vdatalist_t::get_data(node);
+		if (desc)
+			entity = desc->entity;
+	}
+	hit_count = 0;
+	while (entity) {
+		if (((entity->type & 2) && (entity->type_user & 0x20) && field_bcc <= 1.0f && (entity->type_user & 0x80)) || sub_39860(entity)) {
+			node = history->get_next(node);
+			if (!node)
+				break;
+			desc = (colldesc_t *)vdatalist_t::get_data(node);
+			if (!desc)
+				break;
+			entity = desc->entity;
+			continue;
+		}
+		vec3_t value;
+		vec3_sub(&value, desc->local_pos, start);
+		vec3_t way = value;
+		float distance = way.length_squared();
+		if (hit_count < 3) {
+			hits[hit_count].desc = desc;
+			hits[hit_count].entity = entity;
+			hits[hit_count].distance = distance;
+			if (hit_count == 0) {
+				limit = distance;
+			} else if (distance < limit) {
+				farthest = hit_count;
+				limit = distance;
+			}
+			hit_count++;
+		} else if (distance < limit) {
+			hits[farthest].distance = distance;
+			limit = distance;
+			hits[farthest].desc = desc;
+			hits[farthest].entity = entity;
+		}
+		node = history->get_next(node);
+		if (!node)
+			break;
+		desc = (colldesc_t *)vdatalist_t::get_data(node);
+		if (!desc)
+			break;
+		entity = desc->entity;
+	}
+	if (hit_count >= 2)
+		qsort(hits, hit_count, sizeof(bullet_hit_t), compare_hits);
+	if (hit_count > 0 && hits[0].entity && (hits[0].entity->type & 0x100))
+		place_decals(start, target, desc);
+	for (int i = 0; i < hit_count; i++) {
+		hit(hits[i].entity, hits[i].desc);
+		if (field_bcc <= 0.0f)
+			break;
+	}
+	if (rand() % 10 < 8) {
+		tracer = true;
+		tracer_shader = mm_precache("shaders/effects/tracer.shd");
+		if (!tracer_shader)
+			tracer = false;
+	}
+}
+
 int compare_hits(const void *a, const void *b)
 {
 	return (int)(((const bullet_hit_t *)a)->distance - ((const bullet_hit_t *)b)->distance);

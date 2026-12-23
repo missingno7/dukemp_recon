@@ -909,6 +909,53 @@ int cd_mesh_t::measure(const cd_split_t *s, int *nodes)
 	return measure(s->left, nodes) + measure(s->right, nodes) + sizeof(kdop_node_t);
 }
 
+// Writes a node of the built tree and its children to the memory of the mesh.
+kdop_node_t *cd_mesh_t::make_tree(vdatalist_t *items, const cd_split_t *s, char **memory, char *end, int depth,
+	int *min_depth, int *max_depth, int *total_depth, int *leaves)
+{
+	kdop_node_t *node = (kdop_node_t *)*memory;
+	if (!s->left) {
+		++*leaves;
+		*total_depth += depth;
+		*min_depth = *min_depth < depth ? *min_depth : depth;
+		*max_depth = *max_depth > depth ? *max_depth : depth;
+		*memory += s->count * sizeof(int) + 0x38;
+		node->left = NULL;
+		node->right = NULL;
+		int i;
+		KDOP_RESET(*node);
+		kdop_leaf_t *leaf = (kdop_leaf_t *)node;
+		kdop_list_t *list = &leaf->list;
+		list->count = s->count;
+		if (s->count) {
+			vdatalist_t::node_t *n = items->get_next(s->first);
+			cd_trinfo_t info;
+			info.request = cd_trinfo_t::POINTS;
+			unsigned int *index = list->index;
+			do {
+				cd_item_t *item = (cd_item_t *)vdatalist_t::get_data(n);
+				int triangle = (item->mesh << 20) | item->first;
+				*index++ = triangle;
+				n = items->get_next(n);
+				get_trinfo(triangle, &info, true);
+				KDOP_ADD_POINT(*node, *info.point[0]);
+				KDOP_ADD_POINT(*node, *info.point[1]);
+				KDOP_ADD_POINT(*node, *info.point[2]);
+			} while (n != s->last);
+		}
+		for (i = 0; i < 5; i++) {
+			node->min[i] -= 1.0f;
+			node->max[i] += 1.0f;
+		}
+	} else {
+		*memory += sizeof(kdop_node_t);
+		node->left = make_tree(items, s->left, memory, end, depth + 1, min_depth, max_depth, total_depth, leaves);
+		node->right = make_tree(items, s->right, memory, end, depth + 1, min_depth, max_depth, total_depth, leaves);
+		node->unite();
+	}
+	return node;
+}
+
 void cd_mesh_t::get_trinfo(int index, cd_trinfo_t *info, bool global)
 {
 	if (global && parent) {
@@ -968,53 +1015,6 @@ void cd_mesh_t::rotate_tree(const quat_t &q)
 		recomp_tree(tree);
 	} else
 		message("WARNING: cd_mesh_t collision data rotation not supported");
-}
-
-// Writes a node of the built tree and its children to the memory of the mesh.
-kdop_node_t *cd_mesh_t::make_tree(vdatalist_t *items, const cd_split_t *s, char **memory, char *end, int depth,
-	int *min_depth, int *max_depth, int *total_depth, int *leaves)
-{
-	kdop_node_t *node = (kdop_node_t *)*memory;
-	if (!s->left) {
-		++*leaves;
-		*total_depth += depth;
-		*min_depth = *min_depth < depth ? *min_depth : depth;
-		*max_depth = *max_depth > depth ? *max_depth : depth;
-		*memory += s->count * sizeof(int) + 0x38;
-		node->left = NULL;
-		node->right = NULL;
-		int i;
-		KDOP_RESET(*node);
-		kdop_leaf_t *leaf = (kdop_leaf_t *)node;
-		kdop_list_t *list = &leaf->list;
-		list->count = s->count;
-		if (s->count) {
-			vdatalist_t::node_t *n = items->get_next(s->first);
-			cd_trinfo_t info;
-			info.request = cd_trinfo_t::POINTS;
-			unsigned int *index = list->index;
-			do {
-				cd_item_t *item = (cd_item_t *)vdatalist_t::get_data(n);
-				int triangle = (item->mesh << 20) | item->first;
-				*index++ = triangle;
-				n = items->get_next(n);
-				get_trinfo(triangle, &info, true);
-				KDOP_ADD_POINT(*node, *info.point[0]);
-				KDOP_ADD_POINT(*node, *info.point[1]);
-				KDOP_ADD_POINT(*node, *info.point[2]);
-			} while (n != s->last);
-		}
-		for (i = 0; i < 5; i++) {
-			node->min[i] -= 1.0f;
-			node->max[i] += 1.0f;
-		}
-	} else {
-		*memory += sizeof(kdop_node_t);
-		node->left = make_tree(items, s->left, memory, end, depth + 1, min_depth, max_depth, total_depth, leaves);
-		node->right = make_tree(items, s->right, memory, end, depth + 1, min_depth, max_depth, total_depth, leaves);
-		node->unite();
-	}
-	return node;
 }
 
 // Collision object that is made of other ones (0x8220-0x9099).

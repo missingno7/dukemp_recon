@@ -1,6 +1,6 @@
 #define P3_API __declspec(dllexport)
 #define CVAR_CPP
-#include "p3/p3_defs.h"
+#include "p3/p3_cvar.h"
 #include "p3/p3_system.h"
 #include "p3/if_message.h"
 #include "p3/if_vfs.h"

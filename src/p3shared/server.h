@@ -3,7 +3,7 @@
 #ifndef P3SHARED_SERVER_H
 #define P3SHARED_SERVER_H
 
-#include "p3/p3_entities.h"
+#include "p3/p3_entity.h"
 #include "p3/p3_process.h"
 
 class entity_proc_t : public vprocess_t {

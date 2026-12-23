@@ -40,3 +40,7 @@ float default_recip_acc(float a) { return 1.0f / a; }
 float default_recip_rgh(float a) { return 1.0f / a; }
 float default_sqrt_acc(float a) { return (float)sqrt(a); }
 float default_sqrt_rgh(float a) { return (float)sqrt(a); }
+
+void build_fast_sqrt()
+{
+}

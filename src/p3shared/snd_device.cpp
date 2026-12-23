@@ -123,6 +123,23 @@ void snd_device_t::ci_mem_move(c_item_t *item, void *dest)
 	item->mem_data = dest;
 }
 
+void snd_device_t::ci_hw_load(c_item_t *)
+{
+}
+
+void snd_device_t::ci_hw_free(c_item_t *)
+{
+}
+
+int snd_device_t::snd_add_sound(snd_element_t *)
+{
+	return -1;
+}
+
+void snd_device_t::snd_rem_sound(snd_element_t *)
+{
+}
+
 void snd_device_t::snd_pause(snd_element_t *e)
 {
 	e->flags |= SND_PAUSED;
@@ -139,6 +156,18 @@ int snd_device_t::snd_playing(snd_element_t *e)
 {
 	snd_update_local(e);
 	return (e->flags & SND_STARTED) != 0;
+}
+
+void snd_device_t::snd_listener(const vec3_t &, const matrix_t &, const vec3_t &)
+{
+}
+
+void snd_device_t::snd_absorption(float)
+{
+}
+
+void snd_device_t::snd_distance_factor(float)
+{
 }
 
 void snd_device_t::snd_priofactor(snd_element_t *e, float f)
@@ -202,6 +231,10 @@ void snd_device_t::snd_room_type(snd_element_t *e, room_type_t type)
 	snd_update_hw_data(e);
 }
 
+void snd_device_t::snd_update_hw_flags(snd_element_t *)
+{
+}
+
 void snd_device_t::snd_update_hw_data(snd_element_t *e)
 {
 	snd_position(e, e->position);
@@ -214,9 +247,18 @@ void snd_device_t::snd_update_hw_data(snd_element_t *e)
 	snd_obstruction(e, e->obstruction);
 }
 
+void snd_device_t::snd_update_local(snd_element_t *)
+{
+}
+
 void snd_device_t::snd_dev_info()
 {
 	message("<snd> no sound information, select sound device!");
+}
+
+int snd_device_t::snd_get_stream_length(snd_element_t *)
+{
+	return 0;
 }
 
 float snd_device_t::snd_get_stream_length_sec(snd_element_t *)
@@ -224,7 +266,16 @@ float snd_device_t::snd_get_stream_length_sec(snd_element_t *)
 	return 0.0f;
 }
 
+int snd_device_t::snd_get_stream_position(snd_element_t *)
+{
+	return -1;
+}
+
 float snd_device_t::snd_get_stream_position_sec(snd_element_t *)
 {
 	return -1.0f;
+}
+
+void snd_device_t::snd_set_stream_position(snd_element_t *, int)
+{
 }

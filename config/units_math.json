@@ -2,35 +2,59 @@
  "units": [
   {
    "module": "p3shared",
-   "src": "src/p3shared/area.cpp"
+   "src": "src/p3shared/area.cpp",
+   "flags": [
+    "-YX"
+   ]
   },
   {
    "module": "p3shared",
-   "src": "src/p3shared/axial.cpp"
+   "src": "src/p3shared/axial.cpp",
+   "flags": [
+    "-YX"
+   ]
   },
   {
    "module": "p3shared",
-   "src": "src/p3shared/bbox.cpp"
+   "src": "src/p3shared/bbox.cpp",
+   "flags": [
+    "-YX"
+   ]
   },
   {
    "module": "p3shared",
-   "src": "src/p3shared/bsphere.cpp"
+   "src": "src/p3shared/bsphere.cpp",
+   "flags": [
+    "-YX"
+   ]
   },
   {
    "module": "p3shared",
-   "src": "src/p3shared/matrix.cpp"
+   "src": "src/p3shared/matrix.cpp",
+   "flags": [
+    "-YX"
+   ]
   },
   {
    "module": "p3shared",
-   "src": "src/p3shared/trig.cpp"
+   "src": "src/p3shared/trig.cpp",
+   "flags": [
+    "-YX"
+   ]
   },
   {
    "module": "p3shared",
-   "src": "src/p3shared/vector.cpp"
+   "src": "src/p3shared/vector.cpp",
+   "flags": [
+    "-YX"
+   ]
   },
   {
    "module": "p3shared",
-   "src": "src/p3shared/vmath.cpp"
+   "src": "src/p3shared/vmath.cpp",
+   "flags": [
+    "-YX"
+   ]
   }
  ]
 }

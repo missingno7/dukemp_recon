@@ -4,6 +4,9 @@
 #include "p3/p3_math.h"
 #include "p3/p3_entity.h"
 
+// Names of light_t::light_envelope. Exported name; no code of the library refers to it. That it belongs to this file and not to light_e.cpp is a guess.
+extern "C" P3_API const char *light_envelope_name[] = { "omni", "spot", "sun" };
+
 light_t::light_t()
 {
 	direction.reset();
