@@ -2,7 +2,7 @@
 
 DIR: the folder with dukemp.exe and SDL3.dll, or dukemp and libSDL3.so.0. The programs are stripped, get no console window, and no text in them may name a folder of this computer.
 None of the files has data of the game."""
-import argparse, hashlib, io, re, subprocess, tarfile, zipfile
+import argparse, hashlib, io, re, subprocess, tarfile, time, zipfile
 from pathlib import Path
 
 README = '''Duke Nukem: Manhattan Project, port {version}
@@ -69,7 +69,7 @@ def main():
     if b'.debug_info' in files['dukemp']: raise SystemExit('dukemp for Linux is not stripped')
     with tarfile.open(a.out / f'{folder}.tar.gz', 'w:gz', compresslevel=9) as t:
         for n, b in files.items():
-            i = tarfile.TarInfo(f'{folder}/{n}'); i.size = len(b); i.mode = 0o755 if n == 'dukemp' else 0o644; t.addfile(i, io.BytesIO(b))
+            i = tarfile.TarInfo(f'{folder}/{n}'); i.size = len(b); i.mtime = int(time.time()); i.mode = 0o755 if n == 'dukemp' else 0o644; t.addfile(i, io.BytesIO(b))
     made.append(f'{folder}.tar.gz')
 
     name = f'dukemp-{a.version}-android.apk'; b = a.apk.read_bytes()
