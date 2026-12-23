@@ -38,8 +38,6 @@ They work in the build but count nowhere. Those that are not in `src/` come from
 | psm 0x4d10 | about 1500 of 1799 | registers, frame and unrolling differ, length 1664. Read line by line against the original: same calls, arguments, allocations, frame wrap and matrix order. The least certain one |
 | in `src/`: p3shared 0xc270, 0x14c70, prism3d 0xda40, skmod 0x2f80 | 1, 4, 14, 4 | operand order, in 0xda40 the order of a float sum |
 
-duke_base 0x53600 (`weapon_anim_set_t::find_id`) is in `src/` and differs only in two relocated addresses; the check does not accept it because its table of names is not bound.
-
 ## Differences to the originals
 
 Numbers are bytes outside the time stamps. One function at another place moves every address behind it, so large numbers mean order, not other code. For all modules: exports and ordinals, imports, base address, stack and subsystem are the same;
@@ -48,23 +46,22 @@ Numbers are bytes outside the time stamps. One function at another place moves e
 | module | bytes that differ / size | why |
 |---|---|---|
 | ogg, vorbis, vorbisfile | 0 | identical |
-| input | 266 / 36864 | headers: DirectX libraries of 8.0 |
+| input | 266 / 36864 | headers only, all sections are identical: DirectX libraries of 8.0 instead of 8.1 |
 | client | 666 / 28672 | trace of removed functions, see docs/linking.md |
 | skmod | 2287 / 45056 | 0x2f80, place of 2 functions |
-| loaders | 5046 / 49152 | place of 3 functions |
-| psm | 15801 / 57344 | 0x4d10, place of 4 functions |
-| dx8 | 16019 / 53248 | place of 9 functions, import library of 8.1 |
-| gl | 26791 / 61440 | place of 2 functions; 0x3d00 and 0x5130 are one function in ours |
-| ds8 | 34593 / 69632, ours 49152 | `DXGetErrorString8A` of 8.1 is 4392 bytes of code longer and knows more error texts. `.data` agrees completely |
+| loaders | 0 | **identical** |
+| psm | 2277 / 57344 | 0x4d10 |
+| dx8 | 8983 / 53248 | place of 3 functions, import library of 8.1 |
+| gl | 4988 / 61440 | place of 1 function |
+| ds8 | 34588 / 69632, ours 49152 | `DXGetErrorString8A` of 8.1 is 4392 bytes of code longer and knows more error texts. `.data` agrees completely |
 | pmd | 40941 / 290048, ours 84208 | 206 KB of debug data in the original |
-| prism3d | 188934 / 487424, ours 479232 | no resources; order, `.data` 0x140 bytes shorter |
-| p3shared | 265393 / 327680 | order, `.data` 0x84 bytes shorter |
-| duke_base | 1441093 / 1769472 | order, `.data` 0x58 bytes shorter (among them an unreferenced table of 2 pointers before 0x15e350) |
+| prism3d | 158992 / 487424, ours 479232 | no resources; place of about 10 functions (server, pml, 0x1f8f0); `.data` differs only in 146 bytes, all addresses |
+| p3shared | 166800 / 327680 | place of 4 functions (0x1000, 0x5e10, 0x18850, 0x218a0); in `.data` and `.rdata` only addresses |
+| duke_base | 1308545 / 1769472 | place of functions in 15 files; probably functions of the original that the linker removed. `.data` differs in 1608 bytes |
 
 GOG changed 74 bytes of `duke_base.dll` after linking (docs/toolchain.md): a removed call at 0x969b and the jump at 0xe0f2f, which switches off the CD check. Ours is the unedited 1.0.1, so the built game asks for the CD as the release of 2002 did.
 
-`buildcheck.py` also lists 22 "initial value" lines (duke_base 15, p3shared 5, ds8 1, prism3d 1). All were looked at on 2026-12-23 and none is a wrong value: the comparison runs from one known address to the next, so it
-passes the end of a string or table and meets what stands behind it, which is moved in ours (0x15e328: the table of 2 pointers; 0x47210 to 0x47230: a pointer variable behind one word of padding; 0x4336d: the key table, moved by 32 bytes).
+`buildcheck.py` lists 3 "initial value" lines (duke_base 2, ds8 1). None is a wrong value: the comparison runs from one known address to the next, so it passes the end of a string or table and meets what stands behind it, which is moved in ours.
 
 A build in a copy of the repository without `assets/` gives the same files: only the time stamps differ, and in pmd.dll the path of p3shared.lib in its debug record.
 

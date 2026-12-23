@@ -9,19 +9,19 @@ Matching functions one by one does not show unused data, the order of functions 
 | module | linked file, bytes that differ | units identical / all | what is left |
 |---|---|---|---|
 | client | 666 of 28672 (`.data` 0) | 2 / 2 and an empty one | removed functions of the first object, see below; no open function |
-| input | 266 of 36864, all in the headers | 2 / 2 (whole.py reports the import part of `.rdata` as unexplained) | linker-made only: libraries of DirectX 8.1 (Rich header, and the headers move with it); no open function |
+| input | 266 of 36864, all in the headers; every section identical | 2 / 2 | linker-made only: libraries of DirectX 8.1 (Rich header, and the headers move with it); no open function |
 | pmd | `.data` 0, `.text` 38, `.reloc` 13, headers 10, `.rdata` 1870 | 5 / 5 (same remark) | debug information: the original has 4 debug directory entries (COFF, MISC, FPO, CodeView NB11), ours 3 without COFF; the CodeView data is the other 206 KB; no open function |
-| skmod | 2057 of 45056 (`.data` 0, headers 0, Rich header and imports same) | 1 / 2 | 0x2f80 (4 bytes), places of `vec3_normalize` and `ci_unfix` |
-| psm | only as a diagnosis | 0 / 3 | 0x4d10 (it alone uses 4 missing quaternion imports), place of 5 functions, name of the variable at 0xc5b0 |
-| gl | 26791 of 61440 bytes differ, exports, imports and size same (docs/build.md) | 2 / 3 | no open function; place of 2 functions; 0x3d00 and 0x5130 became one function |
-| dx8 | 16019 of 53248 bytes differ, exports, imports and size same (docs/build.md) | 0 / 2 | no open function; place of 9 functions; `d3d8.lib` of 8.1 |
-| loaders | 5046 of 49152 bytes differ, exports, imports and size same (docs/build.md) | 10 / 14 | no open function; place of `ld_font_load`, `ld_bmp_unpack_rle`, `script_process` |
+| skmod | 2287 of 45056 (`.data` 0, headers 0, Rich header and imports same) | 1 / 2 | 0x2f80 (4 bytes), places of `vec3_normalize` 0x34b0 and `ci_unfix` 0x5b30 |
+| psm | 2277 of 57344 (`.data` 0, imports same) | 3 / 4 | 0x4d10; one of the 5 C++ objects of the original is unknown |
+| gl | 4988 of 61440 (`.data` 0, headers 0) | 2 / 3 | no open function; place of `update_state` 0x50d0 |
+| dx8 | 8983 of 53248 (`.data` 0) | 0 / 2 | no open function; places of 0x1110, 0x5300, 0x6aa0; `d3d8.lib` of 8.1 |
+| loaders | **0** of 49152: identical but for the two time stamps | 14 / 14 | nothing |
 | ds8 | 49152 of 69632 bytes long, `.data` 0 bytes different (docs/build.md) | see `whole.py` | no open function; 2 objects like the original since the interface files are in `ds8_dll.cpp`; `dxerr8.lib` of DirectX 8.1: its DXGetErrorString8A has 4392 bytes and 425 relocations more than that of 8.0, exactly the missing relocations |
-| p3shared | diagnosis: 327680 of 327680 bytes long, 46 imports same, Rich header same but for the number of C++ objects (95, original 115) | 74 / 95 (79,649 of 192,483 bytes of `.text`) | 0xc270 (1 byte), 0x14c70 (4), 0x206a0 (9); cpu and cpuid perhaps one file; places of 0x5e10, 0x18850, 0x218a0; `.bss` 13 units (names of ours) |
-| prism3d | diagnosis: 479232 of 487424 bytes long (the resource section is missing), 364 imports same, Rich header same but for 63 C++ objects (original 65), the resource and the import counter | 33 / 63 (34,314 of 145,768 bytes), counted with the relocations of our objects; `whole.py` itself says 19, see "Two whole modules" | 0xda40 (14 bytes), 0x1f8f0, 4 functions of server, 5 of pml at another place, 10 functions of static objects, `.bss` 28 units (names of ours) |
-| duke_base | not yet | 279 / 315 (717,611 of 1,116,365 bytes) | 9 functions (9,194 bytes); 36 units left, a unit can have several causes: places 15, `.bss` 11, open 9, data 7, extra 1 |
+| p3shared | 166800 of 327680 (`.data` 690, `.rdata` 4621, only addresses; imports and exports same) | 83 / 96, counted with the corrected reading below | 0xc270 (1 byte), 0x14c70 (4), 0x206a0 (9); places of 0x1000, 0x5e10, 0x18850, 0x218a0; which copies folding keeps; 96 C++ objects, original 115 |
+| prism3d | 158992 of 487424 (`.data` 146, `.rdata` 1797; imports and exports same; the resource section is missing) | 56 / 62, counted with the corrected reading below | 0xda40 (14 bytes); places of 0x1f8f0, 4 functions of server, 5 of pml; which copies folding keeps; 62 C++ objects, original 65 |
+| duke_base | 1308545 of 1769472 (`.data` 1608; size, imports, exports same) | 284 / 315 | 8 open functions; places in 15 units, `.bss` 6; which copies folding keeps, see "Which copy folding keeps" |
 
-Counts of 2026-12-23, `tools/whole.py`. "Units with a place" are the objects that have code.
+Counts of 2026-12-23 (lane LINK5), `tools/buildcheck.py` for the bytes (the open functions come from `near/`) and `tools/whole.py` for the units. "Units with a place" are the objects that have code.
 
 client is **not** identical. 666 bytes differ, all in addresses and header fields; `.data` agrees. The first object of the original still leaves a trace of functions the linker removed: one import of
 p3shared, one of the C runtime and floating point start-up. We have only its variable `r_screen_size` (`src/client/camera.cpp`). With invented functions of that kind the whole file can be made identical
@@ -42,8 +42,8 @@ The fourth object is an empty file here; what it was is unknown.
 - The slot of a variable therefore tests a name. Agreeing: `client`, `input_dlguard`, `dinput_device`, `dinput_hinst`, `dx8_device`, `psm_loader_handle`,
   `loader_handle[16]`. HYPOTHESIS: about one candidate in 200 fits by chance.
 - `mm_alloc_mem_fix` is declared in `mem_if.cpp` and never looked up. Name PROVEN in pmd; it is the one unreferenced slot of every other module.
-- Old names of the C library (`stricmp`, `strlwr`, `strnicmp`, not `_stricmp`): each costs one object 12:7291 of `OLDNAMES.LIB` in the Rich header. The count
-  agrees in skmod 2, psm 1, pmd 1, loaders 2, p3shared 6 and in the modules with none. STRONG.
+- Old names of the C library (`stricmp`, `strlwr`, `strnicmp`, `itoa`, not `_stricmp`): each costs one object 12:7291 of `OLDNAMES.LIB` in the Rich header and stands apart from the other imports of the C runtime, because the
+  linker finds it in a later pass (PROVEN: with the old names loaders is identical as a file, and duke_base has the original order of imports). The count agrees in all modules.
 - Libraries: `kernel32.lib` before `p3shared.lib`, C runtime last. input: `dxguid.lib dinput8.lib kernel32.lib`. skmod: `granny.lib` before `p3shared.lib`.
   Import libraries without ordinals. dx8, input and ds8 used the libraries of DirectX 8.1 (compiler builds 9178, 9210), we have those of 8.0 (8830, 8755). PROVEN.
 - `Rich` tool 1 counts imports including those of removed code: `_onexit` and `__dllonexit` come with every module.
@@ -90,8 +90,8 @@ The compiler makes up to four small functions for a static object: entry (`call`
 - Objects that only their start-up code uses were found this way: a memory manager in net_udp (0x8ad1c), a manager and a list in rend_if (0xa0924, 0xa0914). Types PROVEN by the imported constructor or by the fields that are cleared, names ours.
 - The seven variables of the listener in snd are one structure: they stand behind each other at 0xa1be0-0xa1c47 and have one entry (STRONG).
 - `matrix_t` has no constructor: it is a member of a union in `r_stream_t` (PROVEN, CodeView). The five empty entries 0x1fc70-0x1fcf0 belong to rend_projection.
-- OPEN: only one of these five is explained (`planes`). Four more objects with an empty constructor stood there; 56 bytes that nothing refers to (0xa0960-0xa0987, 0xa09e8-0xa09f7) fit them, but `vec3_t`, `vec4_t` and `rect_t`
-  cannot be told apart. They are not in the source. 10 functions, 30 bytes.
+- One of these five is `planes`. The other four are vectors that no code uses: 48 bytes without a reference in front of `planes` (0xa0958) are four times `vec3_t`. Number and total size PROVEN, the type STRONG, names ours. With them the
+  table of initializers has the length of the original, and with that everything behind it in `.data` its place.
 - `wndproc.cpp` and `core_window.cpp` were one object: their variables alternate at 0xa2190-0xa21b0 and the entry of `client_rect` stands in front of `window_proc` (PROVEN). Done: `wndproc.cpp` holds both. Its 13 functions
   stand in the original order and nothing else is in the object. It is compiled with `/YX`, see "/YX in prism3d.exe". Open: the order of its `.bss`, which depends on the names of the variables, and those are ours.
 - 0x158e0 (prism3d) is `core_t::handler`, 0x10550 and 0x17d70 (p3shared) are `object_e::force_clear` and `clear_delta` (exported names). They are ordinary methods, not adjustor thunks as this file said before.
@@ -129,11 +129,9 @@ Number of source files. Three independent signs: `.bss` holds one object's varia
   File names: ours. HYPOTHESIS: hw is two files as well. NEGATIVE: physics is one (split, `find_slides` goes from 14 to 1251 bytes).
 - PROVEN: p3shared.cpp includes the 14 interface files `vexgen/*_if.cpp`, one object. The order of the headers, read from `.bss`: sys snd snd2 vfs cdl cmd cvar mm ci tmr rend spawn message inp impulse srv decal process phys; all but the
   variables with names of ours are at the original address.
-- HYPOTHESIS: cpu and cpuid are one file (for it: order of `.text` caps, cpuid, trampoline; order of `.bss` caps, trampoline, cpuid) with `#pragma optimize` around the cpuid part.
-  Tested on 2026-12-23 with all ten functions, 9 settings of the file and 7 forms of the pragma (`"tg"`, `"g"`, `""`, each also with `"s"` on, `#pragma function(strcmp)`): nine functions are exact, `identify_name` (0x97ff) never is.
-  The original calls `strcmp` and expands `v_strncpy0`; with `"tg"` off it is the other way round for `strcmp` (1157 bytes differ), with `#pragma function(strcmp)` 92 bytes differ. Two files with `-Od -Os -Ob1` for cpuid are exact, so the source keeps two.
-  (An earlier note here said that all functions are exact with the pragma; that was wrong.)
-- Rich header: 115 C++ objects in p3shared, 95 here; 65 in prism3d, 63 here. So 20 and 2 files are still joined with others, or left no trace (PROVEN count, places unknown). The 7 assembler objects agree.
+- cpu is three files (PROVEN): cpu (`get_cpuflag_caps` and the four pointers), cpuid, cpu_init. They follow each other in `.text`; the data of cpuid (0x46478) stands between the strings of cpu and those of cpu_init, which one object
+  cannot do; the pointers (0x4aa90) stand in front of the variables of cpuid. The former idea "cpu and cpuid are one file with `#pragma optimize`" is withdrawn: `identify_name` (0x97ff) was never exact with any form of the pragma.
+- Rich header: 115 C++ objects in p3shared, 96 here; 65 in prism3d, 62 here. So 19 and 3 files are still joined with others, or left no trace (PROVEN count, places unknown). The 7 assembler objects agree.
 
 Data
 - The 51 exported pointers to processor routines are defined in cpu, map_patch, matrix, mbio, rgb_stream, trig, util_math and vector_def; every offset agrees (PROVEN; mbio is a guess, it holds one pointer only).
@@ -146,11 +144,10 @@ C library
 - With the profile of the program for `client_if.cpp` the 364 imports of prism3d are the same as in the original.
 
 Folding (`/opt:icf`)
-- Inline functions fold only with inline ones, others only with others (PROVEN). The copy that stays is not always that of the first object: `net_udp_t::connect` stays and not that of net_file, `sound_destroy` and not `pool_nop` of rend_if.
-  HYPOTHESIS: it depends on the whole set of functions, so it comes right last. Most shifts of 16 bytes in the linked prism3d are of this kind.
+- Inline functions fold only with inline ones, others only with others (PROVEN). Which copy stays: see "Which copy folding keeps".
 
-Faults of our tools (not changed): prism3d.exe has no base relocations, so `datamap.py` and `whole.py` take every address in its `.data` for a difference. With the relocations of our own objects 14 more units are identical.
-`linkdll.py` does not know the two modules; the links above were made with a private script (in `build/x/flink.py` of the lane, open functions as near texts), without an order file.
+Faults of our tools (not changed, a corrected reading stands in the notes of lane LINK5): prism3d.exe has no base relocations, so `datamap.py` and `whole.py` take every address in its `.data` for a difference. `whole.py` takes
+`jmp [pointer]` of our own for an import thunk (0x1000 of p3shared), finds no place for a unit without COMDAT functions (cpuid), and does not compare the order of the data sections inside an object.
 
 Unmatched text in `src/`, because exact functions need it: `find_slides` 0xda40 (14 bytes) and `light_e::luminate` 0x14c70 (4 bytes). Neither counts as matched.
 The changed symbol numbers moved none of the open functions: 0xda40 14 bytes, 0x14c70 4, 0xc270 1, 0x206a0 9, as before.
@@ -182,10 +179,35 @@ Data
 - The three animation sets of actor_player_e have the original order with the names of their blocks in player.def: `player_anims`, `player_anims_add`, `player_anims_pain` (STRONG).
 - `weapon_ammo` has ten elements, not eight: `weapon_shot_ammo` begins 40 bytes behind it (STRONG).
 - Pointers that no code reads: 0x16f948 `"debri_system"`, 0x1734bc a second `"~~quick_save_point"` (PROVEN as data, names ours).
-- `delay_list_t` (0xeb880-0xebdf0) is an object of its own: its header pointers stand at 0x178584, behind the strings of game_state and in front of the .data of juke_box_e_178668, which is aligned to 8 (STRONG). 316 of 318 objects are known now.
-- 0x15e350, 8 bytes, `"state"` and `"save"`: the .data of an object between actor_proj_base_e and actor_proj_bullet_e of which no function is left (STRONG). It has no source file: nothing else is known, and `whole.py` places units by their code only.
-- `compare_hits` (0x3ad70) is one function that monst_pigoid uses too. LINK keeps a `static` copy in each object, and one with another external name would stand in monst_pigoid (PROVEN by trial links).
+- `delay_list_t` (0xeb880-0xebdf0) is an object of its own: its header pointers stand at 0x178584, behind the strings of game_state and in front of the .data of juke_box_e_178668, which is aligned to 8 (STRONG).
+- 0x15e350, 8 bytes, `"state"` and `"save"`: the `.data` of an object between actor_proj_base_e and actor_proj_bullet_e of which no function is left. PROVEN that it belongs to neither of the two: it stands behind the strings of the one and
+  in front of the data of the other. It is `actor_proj_b.cpp` here (name ours), which holds only the header with the two pointers. 317 of 318 objects are known now.
 
 Open functions: 0x89a40, 0xd3710, 0x94c50, 0x49650, 0xfd4e0, 0x3f7d0 do not react to anything in front of them: declarations, up to 660 inline functions, up to 96 emitted functions, order of the vector header, `-Zi` (NEGATIVE). 0x9fd20 only changes
 between 4 and 9 bytes. 0x10ce10 (22 bytes) ignores 100 declarations and `-Zi` and gets worse with 60 inline functions in front (26). Only the text of the function or the bodies of the inline functions that it expands can decide them. 586 forms of the vector methods were tried on seven of them: `operator-` with `v[i]` makes 0x89a40 equal, but
 0xd3710 and 0xfd4e0 far worse, and it costs 59 accepted functions. No form helps two of them.
+
+## Data shows more than the units (lane LINK5, 2026-12-23)
+
+- Inside an object the data section stands in front of its string constants (PROVEN on all units). So own data behind strings of the same text belongs to a later object, and a string between own data is an array (`static char x[]`).
+  Found that way: psm is `psm_info` and psm (0xbee4-0xc0bb in front of 0xc0bc; the Rich header has two objects more than we had; two functions came into place; border between 0x2790 and 0x2b70), cpu is three files, `config_header`
+  (prism3d 0x3ce9c, 0x6c268) and `size_units` (0x6cef4) are arrays, `def_volume` and `def_weight` (p3shared 0x47988) and the zigzag table of jpeg (0x471d0) are not `const`.
+- One wrong length shifts everything behind it, so the first difference counts, not the number. `vfs_ops` has one more member, zero in all four tables (prism3d 0x3cb28 stands 4 bytes further; size PROVEN, meaning unknown).
+  `border` of inflate stands in front of the other tables (0x35ff0).
+- The constants of the assembler part (p3shared 0x4a6e4) begin at a multiple of 4: the NASM of the time did not raise the alignment of the section for `align 16` (PROVEN). `sectalign off` gives that with the NASM of today.
+- State: in `.data` and `.rdata` of p3shared and in `.data` of prism3d everything stands at its original address; what still differs are the values of pointers into `.text`.
+
+## Which copy folding keeps (lane LINK5, 2026-12-23)
+
+PROVEN from the code of `LINK.EXE` 6.00.8447 (0x33690, 0x337f0, 0x33fd0) and checked against the array of the running linker (p3shared 1489, prism3d 1132, duke_base 6072 entries, all equal) and its choice (680 of 685 groups):
+
+- While reading, the linker collects every executable COMDAT section that it does not throw away as a duplicate, in the order of the objects and sections, with the exception handlers, without `_$E` functions, and the COMDATs of the libraries behind.
+  Functions that `/opt:ref` removes later **are in it**.
+- It sorts them by size, then number of relocations, with `qsort` of the C runtime (that of VS6 SP4, see docs/sources.md), which is not stable. Of equal functions the first in the sorted array stays.
+- So the choice says nothing about the function itself. It depends on the number, sizes and order of all functions that were read, also of those that left no byte in the file. One function more at the beginning or the end of p3shared changes 16 or 10 of its 28 choices.
+- The choices of the original are therefore a fingerprint of its whole set of functions. Ours agree only as often as by chance: duke_base 46 of 120 groups that can decide, expected 46.2; p3shared 12 of 28 (9.7); prism3d 2 of 8 (3.3).
+  So most shifts in the linked `.text` come right only when the last removed function is known. Nothing in the source of a kept function can correct them.
+- duke_base, HYPOTHESIS: about 13 to 16 functions are missing in what the linker reads. One block of 1 to 60 unknown functions was tried at 102 places with four sizes: 13, 14, 15 and 16 functions agree with 72, 71, 71 and 68 of 120 choices
+  on average (best 88), all numbers together with 55; but 54 functions reach 67. With fitted sizes the best block gives 97, never all 120. The place is not determined: that of the object without functions (0x15e350) gives 94, one chosen
+  at random 97. No such function is in the source.
+- p3shared, NEGATIVE: no single function more or less, at any place and of any size, explains the 28 choices (best 22).

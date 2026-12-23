@@ -29,8 +29,9 @@ class Unit:
 
 
 def differences(u, q, b, m, votes=None):
-    """[(offset, ours, original)] of section q at address b. votes collects what the pointers say about other sections."""
-    out = []; rel = set(m.relocs_in(b, b + len(q.data))); old = m.read(b, len(q.data)); skip = set()
+    """[(offset, ours, original)] of section q at address b. votes collects what the pointers say about other sections.
+    prism3d.exe has no base relocations: there a word of ours with a relocation counts as a pointer of the original if its value lies in the image. Its target is compared as in the DLLs."""
+    out = []; rel = set(m.relocs_in(b, b + len(q.data))) if m.relocs else {b + r.off for r in q.relocs if 0x1000 <= m.u32(b + r.off) - m.base < m.size}; old = m.read(b, len(q.data)); skip = set()
     for r in q.relocs:
         y = u.obj.symbols[r.sym]; skip.update(range(r.off, r.off + 4))
         if b + r.off not in rel: out.append((r.off, y.name[:40], f'{m.u32(b + r.off):#x}')); continue
@@ -61,8 +62,9 @@ def load(key):
     fns = settle([f for u in units for f in functions(u.obj, key, u.src)]); alone = defaultdict(set); own = defaultdict(list)
     for f in fns:
         if f.state == 'STRICT': alone[f.rva].add(f.name.split('|')[-1])
+    plain = {u.src for u in units if not any(comdat(q) for q in u.obj.sections if q.name.startswith('.text'))}      # compiled without function level linking (cpuid, -Od)
     for f in fns:                                                                      # functions only this unit can have: neither inline nor folded
-        if f.state == 'STRICT' and (by[f.unit].sec(f.sec).comdat or (0,))[0] == 1 and (len(alone[f.rva]) == 1 or '_$E' in f.name): own[f.unit].append(f.rva)
+        if f.state == 'STRICT' and ((by[f.unit].sec(f.sec).comdat or (0,))[0] == 1 or f.unit in plain) and (len(alone[f.rva]) == 1 or '_$E' in f.name): own[f.unit].append(f.rva)
     for u in units: t = sorted(own[u.src]); u.at = t[len(t) // 2] if t else None
     for f in fns:
         if f.state != 'STRICT': continue

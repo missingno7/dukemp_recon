@@ -1,5 +1,6 @@
 // not matched: about 1500 of 1799 bytes: other registers, frame slots and unrolling of the copies. Behaviour: read line by line against the original (every call with its arguments, both allocations, the wrap of the next frame, the order of the matrix products): the same
 // unit: src/psm/psm.cpp
+// before: PSM_API void psm_update_gdata(c_item_t *item, unsigned int index)
 #include "p3/p3_asm.h"
 
 inline vec3_t vec3_t::operator*(const vec3_t &v) const

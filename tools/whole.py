@@ -21,7 +21,7 @@ from libsrc import linker
 from match import census, extents, known
 from pelib import PATHS, ROOT, mod
 
-LIBS = {k: c['libs'] for k, c in linkdll.DLLS.items()} | {'duke_base': ['kernel32.lib', 'p3shared', 'pmd'], 'p3shared': ['kernel32.lib', 'user32.lib', 'winmm.lib'], 'prism3d': ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'winmm.lib', 'advapi32.lib', 'p3shared']}
+LIBS = {k: c['libs'] for k, c in linkdll.DLLS.items()} | {'duke_base': ['kernel32.lib', 'p3shared', 'pmd'], 'ds8': ['kernel32.lib', 'user32.lib', linkdll.DX + 'dsound.lib', linkdll.DX + 'dxguid.lib', linkdll.DX + 'dxerr8.lib', 'p3shared', 'vorbisfile'], 'p3shared': ['kernel32.lib', 'user32.lib', 'winmm.lib'], 'prism3d': ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'winmm.lib', 'advapi32.lib', 'p3shared']}
 short = lambda n: n.split('|')[-1]
 
 
@@ -99,7 +99,7 @@ class Whole:
             if p[1] is None and i < len(s.seq): out[i].append(('extra', p[2][0][:70]))
         return out
 
-    def is_thunk(s, r): return s.m.read(r, 2) == b'\xff\x25'
+    def is_thunk(s, r): return s.m.read(r, 2) == b'\xff\x25' and s.m.u32(r + 2) - s.m.base in s.m.imports      # not a function that jumps through a pointer of its own (operator delete of p3shared, 0x1000)
 
     def data(s, out):
         idx = {u.src: i for i, u in enumerate(s.seq)}
@@ -119,7 +119,7 @@ class Whole:
             for f in s.of[u.src]:
                 if f.state == 'STRICT':
                     for off, y, t in f.relocs:
-                        if t == 6 and y.section in ids: v[s.m.u32(f.rva + off) - struct.unpack_from('<I', f.data, off)[0] - s.m.base - y.value] += 1
+                        if t == 6 and y.section in ids: v[s.m.u32(f.rva + off) - struct.unpack_from('<I', f.data, off)[0] - s.m.base - y.value & 0xffffffff] += 1
             if len(v) > 1: out[idx[u.src]].append(('bss', f'{sum(v.values())} references give {len(v)} starts: ' + ', '.join(f'{b:#x} ({n})' for b, n in v.most_common(4))))
 
     def names(s):

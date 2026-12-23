@@ -23,7 +23,7 @@ DX = 'C:/tools/dx8sdk/lib/'          # DirectX 8.0. dx8, input and ds8 were link
 DLLS = {
     'client': dict(objects=['camera.cpp', 'client.cpp', 'cview.cpp', None], libs=['kernel32.lib', 'p3shared'], complete=True),
     'skmod': dict(objects=['skmod_dll.cpp', 'skmod.cpp'], libs=['kernel32.lib', 'granny', 'p3shared']),
-    'psm': dict(objects=['psm_dll.cpp', 'psm.cpp', 'psm_loader.cpp'], libs=['kernel32.lib', 'p3shared']),
+    'psm': dict(objects=['psm_dll.cpp', 'psm_info.cpp', 'psm.cpp', 'psm_loader.cpp'], libs=['kernel32.lib', 'p3shared']),
     'pmd': dict(objects=['model_inst.cpp', 'normgen.cpp', 'pmd_dll.cpp', 'pmd_drv.cpp', 'pmd_loader.cpp'], libs=['kernel32.lib', 'p3shared'], options=['/debug', '/pdb:none', '/opt:noref']),
     'dx8': dict(objects=['dx8_dll.cpp', 'dx8.cpp'], libs=['kernel32.lib', DX + 'd3d8.lib', 'p3shared']),
     'gl': dict(objects=['gl_dll.cpp', 'gl.cpp', 'gl_read.cpp'], libs=['kernel32.lib', 'user32.lib', 'gdi32.lib', 'p3shared']),
