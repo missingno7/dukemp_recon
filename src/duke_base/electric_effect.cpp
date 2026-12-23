@@ -178,6 +178,57 @@ void electric_effect_t::init_particles()
 	particles.gravity.set(0.0f, -300.0f, 0.0f);
 }
 
+void electric_effect_t::update(entity_proc_t *server)
+{
+	float time = (float)server->loc_time;
+	for (int i = 0; i < finger_count; i++) {
+		if (time - last_time[i] > delay[i]) {
+			if (desc->shape == EFFECT_SPHERE) {
+				electric_sphere_desc_t *sphere = (electric_sphere_desc_t *)desc;
+				random_on_sphere(&fingers[i]->start, sphere->radius);
+				random_on_sphere(&fingers[i]->end, sphere->radius);
+			} else if (desc->shape == EFFECT_MESH) {
+				electric_mesh_desc_t *mesh = (electric_mesh_desc_t *)desc;
+				unsigned int n = rand() % (mesh->index_count - 1);
+				fingers[i]->start = mesh->vertices[mesh->indices[n]];
+				fingers[i]->start += mesh->normals[mesh->indices[n]] * mesh->offset;
+				fingers[i]->end = mesh->vertices[mesh->indices[n + 1]];
+				fingers[i]->end += mesh->normals[mesh->indices[n + 1]] * mesh->offset;
+			} else if (desc->shape == EFFECT_MODEL) {
+				electric_model_desc_t *d = (electric_model_desc_t *)desc;
+				effect_model_t *model = (effect_model_t *)d->model->get_mem_fix();
+				if (model) {
+					unsigned int n = rand() % (unsigned int)model->mesh_count;
+					effect_mesh_t *mesh = model->meshes[n];
+					if (mesh)
+						fingers[i]->start = mesh->vertices[rand() % mesh->vertex_count];
+					n = rand() % (unsigned int)model->mesh_count;
+					effect_mesh_t *mesh2 = model->meshes[n];
+					if (mesh2)
+						fingers[i]->end = mesh2->vertices[rand() % mesh2->vertex_count];
+					d->model->unfix(1);
+				}
+			}
+			last_time[i] = time + delay[i];
+		}
+		fingers[i]->update(server);
+	}
+	particles.update(server);
+	if (flash == true)
+		fade_flash(server);
+	next_flash -= (float)server->loc_tdelta;
+	if (next_flash <= 0.0f) {
+		next_flash = flash_interval;
+		int n = rand() % finger_count;
+		flash_position = fingers[n]->end;
+		flash = true;
+		flash_time = 0.2f;
+		flash_alpha = 1.0f;
+		flash_fade = 5.0f;
+		sparks = true;
+	}
+}
+
 void electric_effect_t::draw(const vec3_t &camera)
 {
 	for (int i = 0; i < finger_count; i++)

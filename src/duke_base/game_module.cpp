@@ -188,6 +188,51 @@ ai_server_t *game_module_t::sub_e6cf0(entity_proc_t *server)
 	return 0;
 }
 
+def_pool_t *game_module_t::sub_e6d10(int file)
+{
+	c_item_t *item;
+
+	if (file >= 0 && file < DEF_COUNT && defs[file]) {
+		item = defs[file];
+	} else {
+		switch (file) {
+		case DEF_PLAYER:
+			defs[DEF_PLAYER] = mm_precache("scripts/player.def");
+			break;
+		case DEF_MONSTERS:
+			defs[DEF_MONSTERS] = mm_precache("scripts/monst/monsters.def");
+			break;
+		case DEF_BOSSES:
+			defs[DEF_BOSSES] = mm_precache("scripts/monst/bosses.def");
+			break;
+		case DEF_EXPLODERS:
+			defs[DEF_EXPLODERS] = mm_precache("scripts/explosions/exploders.def");
+			break;
+		case DEF_WEAPONS:
+			defs[DEF_WEAPONS] = mm_precache("scripts/weap/weapons.def");
+			break;
+		case DEF_EPISODES:
+			defs[DEF_EPISODES] = mm_precache("scripts/episodes.def");
+			break;
+		case DEF_EFFECTS:
+			defs[DEF_EFFECTS] = mm_precache("scripts/explosions/effects.def");
+			break;
+		case DEF_LOCAL:
+			defs[DEF_LOCAL] = mm_precache("scripts/local.def");
+			break;
+		case DEF_GFX_DEFAULTS:
+			defs[DEF_GFX_DEFAULTS] = mm_precache("scripts/gfx_defaults.def");
+			break;
+		}
+		ci_lock(defs[file]);
+		ci_get_mem_fix(defs[file]);
+		item = defs[file];
+	}
+	if (item)
+		return (def_pool_t *)ci_get_mem_nofail(defs[file]);
+	return 0;
+}
+
 int game_module_t::sub_e6eb0()
 {
 	static cvar_t *debug = cvar_get("g_debug");

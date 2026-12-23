@@ -1052,6 +1052,7 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 | only operand orders left and `ties.py` says "temporaries more in the front end: a to b" | an assigned vector constructor instead of a declaration or `set` (`direction = vec3_t(0, 0, 1);`, `points[1] = vec3_t(4, 0, 0);`), together with `sqrtf` instead of `(float)sqrt` or `*=` and `+=` as two statements. Budget and slots stay | PROVEN, 0x1081a0 (18 to 0), 0xf4130 (581 to 6) |
 | the same, one variable missing | a scalar local for a value that is tested twice (`int next = way_loop[k]; if (next >= 0 && next < n)`). Which local it was is not proven, any single one shifts alike | STRONG, 0xf4130 (6 to 0) |
 | `ties.py`: "expression values more: 3, 7, 11 .." and no tie | the numbers of the expressions count modulo 4: try references to the struct and its vector used all through, with `d = p - s; d *= d;` instead of `(p - s) * (p - s)`. With direct member access and the form mixed between the axes other texts are equal too; the uniform one was taken | PROVEN for the numbering, STRONG for the text, 0x47680 |
+| equal tails `call error; add esp; jmp done` stay apart although `goto done` lets ours merge them | the errors do not jump: the result is tested once behind the branches (`if (!index) goto done;`), the compiler threads the jumps after the merging | STRONG by component, gl 0x2610 (the place of the blocks is still open) |
 
 - `evo.py` calls a choice "free" while the other choices hold. Going back to the plain spelling with several at once can leave the budget again (0x1081a0: any single one or getters kept is fine, getters and packing together cost 436 bytes). Take them back one by one.
 - A spec for `evo.py` that has its own `#include` lines is compiled as a unit and must be named `.cpp`; `x[[a||b[0]]]` needs a blank in front of the closing `]]`.
@@ -1098,6 +1099,22 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 | three hidden conversions around the square of a distance | every square in parentheses: `point_dist_squared` in game/point_dist.h, next to `point_dist` (0x81610, 0xb8470) | 0xa990 |
 | STRONG (0xc9760, near): the calls of inline functions begin too late in a row of equal blocks | `if (test) flag = true; else flag = false;` costs more than `flag = test;`, a named pointer for a cast and `vec3_t d(a - b)` against `vec3_t d = a - b` also count. Test these before assuming assertions | six equal blocks, all calls right |
 | STRONG (0x41940, near): order of the zeros of a vector argument and of the load of another argument | `vec3_t zero(0.0f, 0.0f, 0.0f);` as a named vector in front of the other local, not a temporary in the call | component |
+## Lane R5 (duke_base, functions written anew from the machine code; each PROVEN by a strict function unless marked)
+
+| Shape in the original | Source form | Evidence |
+|---|---|---|
+| two floats go to memory and come back in an 8-byte frame (time and distance until a stop) | `vec2_t speed; speed[0] = ..; speed[1] = ..;`; floats, `float[2]` and `vec2_t(a, b)` give other frames. The total stands in one `(float)(..)` around a double `sqrt`; `dist = ..; dist += speed * time;` are two statements | 0xf3ae0, 0xf3bd0 |
+| vec3_t::dist is called instead of expanded, two vectors lie side by side | `vec3_t pos[2]` (this position, the previous one) filled with `.set()`, the start computed in one expression without a local for the difference | 0xf3c60 |
+| the else block that only clears a register stands at the far end | a condition is tested twice: `int n = p ? strlen(p) : 0; if (p) strlwr(p);` (jump threading) | 0xeb230 |
+| the same character is read again for every test of a string loop | `s[i]` with an index changed in the branches; `*s` with `s++` keeps the character in a register | 0xe8070 |
+| a counter stays an element index and is cleared before a call instead of becoming a pointer step | the step is conditional: `if (text) lines[i][count++] = ..;`. The test itself vanishes when the pointer is known, but count is no induction variable any more | 0xa2a90 |
+| which branch owns the common end (`if (a != 8) base(a)` followed by tests of a) | separate `if (a != 8) base(a); if (a == 8) {..} else if (a == 27) ..` | 0x20400 |
+| which imported function gets the register | a call in a small `static inline` function counts less than one in the body (the helper is an assumption, a sibling has it for the setter) | 0x201d0 |
+| `push ebx` in the middle of a function, epilogue written several times | the region has no `return`: if/else with one common call at its end; the compiler copies that end together with the epilogue | 0xee5b0 |
+| `mov edx, ebx; push edx`: a pointer is tested in one register and passed as a copy | the member expression is written twice, `if (game->world) f(game->world, ..)`; a local pointer is pushed directly | STRONG: 0xa13c0, near; the place is equal |
+| stack slots of a long function in another order although the instructions agree | one `level` and one `width` for the whole function instead of one for each block (`tools/slots.py` shows it by the counts) | STRONG: 0xa13c0, near |
+| two equal ends of a loop body stay apart | the whole step (next node, its data, its entity, the breaks) is written in both branches, with a variable for the next node | STRONG: 0x41940, near |
+
 ## Lane R4 (hidden conversions and inline budget as tools; tools/evo.py found each of these)
 
 - PROVEN (0x966c0, 0xd5260): one hidden float conversion is added by: parentheses around a float product or quotient, a `(float)` cast around it, a float parameter or a `float x = ..; return x;` of a small inline helper, a named float for each square. So count the missing ones (ties.py `--nodes`), then look for the helper that has that many floats.
@@ -1112,3 +1129,23 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 - PROVEN (0x114870): the place of 1 and -1 among the zero stores of a constructor decides their registers although the stores are sorted later; `screen_area.set(..)` against four assignments: order of the last stores.
 - PROVEN (0x117300): `x += a; while (x >= rate) { x -= rate; flag ^= 1; }` on the members themselves; local copies of time and rate, or `flag = !flag`, do not give the loop.
 - PROVEN (0x74bb0, 0x74ff0): maximum of four absolute values: `__max((float)fabs(d), (float)__max(fabs(c), (float)__max(fabs(a), (float)fabs(b))))`: the new value is the first operand, the inner maximum is cast to float; the casts decide which copies are float and which double.
+
+## Lane R6 (duke_base, last near misses; each PROVEN by a strict function unless marked)
+
+| Shape in the original | Source form | Evidence |
+|---|---|---|
+| `mov eax, esi; test eax, eax; je` behind a join, esi is used afterwards | a variable that is set to the same expression in both arms (`if (.. && defs[i]) item = defs[i]; else { ..; item = defs[i]; } if (item) f(defs[i]);`): the variable is only tested, the later uses read the expression itself. The two equal copies are merged behind the join, so the copy survives. With one assignment behind the `if`, or with `f(item)`, it is `test esi, esi` | 0xe6d10 |
+| `this` in ebp, a shorter pointer in ebx, an inlined pointer spilled; ours has them exchanged | one named index per random choice: `unsigned int n = rand() % count; mesh = meshes[n];` and, 60 lines later, `int n = rand() % finger_count; position = fingers[n]->end;`. The last one raises the priority of `this` from 84 to above 100 (one more live range in a block that uses `this` 12 times). Computed with the rule below, 0xcadf0 (353 to 0 bytes) |
+
+### Which variable gets which register (C2.DLL, PROVEN: read at 0x10707a0b, 0x10708a6e, 0x10709937 and traced; it predicted 0xcadf0)
+
+`near/regs.py` of this lane (`python -I near/regs.py duke_base RVA DRAFT.cpp NAME [-l] [-b ID] [-u ID]`, run in the lane tree) prints the decisions: every live range with its priority, the register it gets and the scores of the registers.
+
+- Every variable, temporary, address of an imported function and constant is a live range. They are given registers one after the other, **highest priority first**; equal priority: the later one (key at +0x44) first.
+- **priority = sum over the blocks where it lives of `2^loop depth * P * s`**. P = number of live ranges that take part in the block (pressure). s = savings of the block: 2 for a use or definition of a variable that would
+  go through memory, 1 for some uses of constants and addresses, 0 where the memory operand is as good. **A block where it only lives through counts as s = -1.**
+  So a long-lived pointer (`this`) loses `P * 2^depth` for every block it passes without a use, and gains `s * P` where it is used: one more small local in a block with many uses of `this` raises `this`, one more local or block elsewhere lowers it.
+- The register: the free one with the **lowest score** in the order of the class. Score = -(copies to or from that register, `mov` wanted) + the same for neighbours, + `100 * w` if a neighbour that is still open has only this register left
+  (w = its savings without the pressure). A byte constant that lives across calls has only ebx left and so pushes the first variables from ebx to ebp.
+- When no register is left the range is split at its blocks and the parts come again with new priorities: that is where a value is read again from its slot.
+- Uses are counted before equal tails are merged, so code written in both branches counts twice.

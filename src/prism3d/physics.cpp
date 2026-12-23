@@ -128,6 +128,38 @@ P3_EXPORT void phys_reassure_touch(server_t *w, object_e *object, object_e *othe
 #define PHYS_VERBOSE() (p_verbose.text[0] == 'd' || p_verbose.text[0] == 'w')
 #define PHYS_WATCH(o) (p_verbose.text[0] == 'w' && !_stricmp((o)->name, &p_verbose.text[2]))
 
+// One way to slide along the planes that stop a movement. Names of these types ours.
+struct phys_slide_t {  // size 0x28
+	float friction;      // 0x0  part of the movement that presses against the planes, times their friction
+	vec3_t delta;        // 0x4  rest of the movement
+	vec3_t velocity;     // 0x10
+	float length;        // 0x1c  square of the length of delta
+	struct phys_plane_t *plane;   // 0x20
+	struct phys_plane_t *other;   // 0x24
+};
+
+struct phys_plane_t {  // copy of a contact; size 0x58
+	object_e *object;    // 0x0
+	vec4_t plane;        // 0x4
+	int material_idx;    // 0x14
+	vec3_t normal;       // 0x18
+	bool edge;           // 0x24
+	float friction;      // 0x28
+	bool steep;          // 0x2c
+	phys_slide_t slide;  // 0x30
+};
+
+struct phys_corner_t {  // two planes; size 0x40
+	vec3_t normal;       // 0x0
+	vec3_t dir;          // 0xc
+	phys_slide_t slide;  // 0x18
+};
+
+#define SLIDE_MIN 0.0001f
+
+void find_slides(int count, phys_plane_t *none, phys_plane_t *planes, phys_corner_t *corners, vptrlist_t *slides, vdatalist_t *contacts,
+	const vec3_t &dir, const vec3_t &delta, const vec3_t &velocity, const vec3_t &down, const char *indent, object_e *object);
+
 physics_t::physics_t()
 {
 	contact_mm.set_pars(vdatalist_t::get_node_size(sizeof(phys_contact_t)), 16);
@@ -464,6 +496,434 @@ void physics_t::move_carried(object_e *object, vec3_t *delta)
 		}
 	}
 	carried.remove_all();
+}
+
+// The same contact as the other object sees it.
+static inline void reverse_contact(colldesc_t *r, colldesc_t *d, object_e *object)
+{
+	memcpy(r, d, sizeof(*r));
+	r->material_idx = 0;
+	r->field_20.mul(-1.0f);
+	r->entity = object;
+	r->field_34 = false;
+}
+
+// Tells the object and what it touched about each other, once for each pair.
+static inline void touch_contacts(collision_history_t *h, object_e *object, float speed, vptrlist_t *told)
+{
+	colldesc_t desc;
+	for (vdatalist_t::node_t *n = h->list.get_first(); n; n = h->list.get_next(n)) {
+		colldesc_t *d = (colldesc_t *)vdatalist_t::get_data(n);
+		d->field_50 = speed;
+		d->field_34 = true;
+		reverse_contact(&desc, d, object);
+		if (!told->find_ptr_try(d->entity, 0)) {
+			object->touch(d);
+			if (((object_e *)d->entity)->mass.stop_matcher.validate(object))
+				((object_e *)d->entity)->touch(&desc);
+			else if (((object_e *)d->entity)->mass.coll_matcher.validate(object))
+				((object_e *)d->entity)->touch(&desc);
+			told->append(d->entity);
+		}
+	}
+}
+
+static inline void vec3_abs(vec3_t *r, const vec3_t &v)
+{
+	r->set((float)fabs(v[0]), (float)fabs(v[1]), (float)fabs(v[2]));
+}
+
+static inline vec3_t vec3_abs(const vec3_t &v) { vec3_t r; vec3_abs(&r, v); return r; }
+
+// Moves an object by the deltas it has collected: pushes what gives way, slides along the rest, climbs stairs and takes along what
+// touches it. step: only look how far delta would bring it, the object stays as it is.
+void physics_t::simulate(object_e *object, bool pushed, bool step, vec3_t *delta, collision_history_t *h)
+{
+	bool impact = false;
+	object_e *blocker = 0;
+	object_e *external;
+	vec3_t dir, move;
+	vec3_t external_delta, physics_delta, movement_delta, position_velocity;
+	char indent[1024];
+	int i;
+
+	{
+		vec3_t sum;
+		sum.addm(object->mass.external_delta, object->mass.physics_delta);
+		dir = sum;
+		external = object->mass.external_object;
+		move.addm(sum, object->mass.movement_delta);
+	}
+	external_delta = object->mass.external_delta;
+	physics_delta = object->mass.physics_delta;
+	movement_delta = object->mass.movement_delta;
+	position_velocity = object->mass.position_velocity;
+	if (step)
+		move += *delta;
+	if (move.length_squared() < 0.001f * 0.001f) {
+		vdatalist_t::node_t *n, *last;
+		last = 0;
+		for (n = touches.get_first(); n; n = touches.get_next(n)) {
+			if (last)
+				touches.remove_pos(last);
+			phys_touch_t *t = (phys_touch_t *)vdatalist_t::get_data(n);
+			last = t->object == object ? n : 0;
+		}
+		if (last)
+			touches.remove_pos(last);
+		return;
+	}
+	if (PHYS_VERBOSE()) {
+		depth++;
+		for (i = 0; i < depth; ) {
+			indent[i++] = '\t';
+			indent[i] = 0;
+		}
+		message("%s >\\r%s[%d]\\w del <%.02f %.02f %.02f> edel <%.02f %.02f %.02f> eobj %p (%s)", indent, object->name, object->mass.priority,
+			move[0], move[1], move[2], external_delta[0], external_delta[1], external_delta[2], external, external ? external->name : "null");
+	}
+
+	bool climb = object->mass.stair_height && object->mass.movement_delta.length_squared() > 0.0f;
+	bool stay = object->mass.slide_hops == 0;
+	dir.mul(-1.0f);
+	dir.normalize();
+	object->mass.movement_delta = vec3_t(0.0f, 0.0f, 0.0f);
+	object->mass.external_delta.set(0.0f, 0.0f, 0.0f);
+	object->mass.physics_delta = vec3_t(0.0f, 0.0f, 0.0f);
+	object->mass.external_object = 0;
+
+	int tries = 0;
+	vec3_t moved_by, from, to, velocity;
+	moved_by.set(0.0f, 0.0f, 0.0f);
+	from = object->get_world_pos();
+	to.addm(from, move);
+	velocity = object->mass.position_velocity;
+	vec3_t result;
+	float margin = 0.0f;
+	float height = (float)fabs(object->mass.dimensions_yred);
+	if (!stay) {
+		vec3_t d;
+		vec3_sub(&d, to, from);
+		margin = d.length() * 0.5f + object->mass.stair_height;
+		margin *= 1.01f;
+	}
+	vdatalist_t link_list, contact_list;
+	vec3_t size;
+	{
+		vec3_t grown;
+		grown[0] = margin + object->mass.dimensions[0];
+		grown[1] = margin + object->mass.dimensions[1];
+		grown[2] = margin + object->mass.dimensions[2];
+		size = grown;
+	}
+	collision_history_t own;
+
+	begin(object, &object->mass.stop_matcher, &object->mass.coll_matcher, &link_list, &contact_list, step ? h : &own);
+	link_bound(from, to, size);
+	if (PHYS_VERBOSE())
+		message("%s >\\r%s:%p[%d]\\w colliders: %d", indent, object->name, object, object->mass.priority, links->get_count());
+
+	bool hit = false;
+	int blocked;
+	for (vdatalist_t::node_t *link = links->get_first(); link; link = links->get_next(link)) {
+		phys_link_t *l = (phys_link_t *)vdatalist_t::get_data(link);
+		object_e *other = l->object;
+		if (object->mass.coll_rough)
+			hit |= object->bv_collision(other, from, to);
+		if (other->mass.coll_rough && other->mass.stop_matcher.validate(object))
+			hit |= other->bv_collision(object, to, from);
+		else if (other->mass.coll_rough && other->mass.coll_matcher.validate(object))
+			hit |= other->bv_collision(object, to, from);
+	}
+
+	if (hit) {
+		blocked = 1;
+	} else {
+		int mode = 0;
+		blocked = 0;
+		vptrlist_t slides, told;
+		bool found = false;
+		phys_slide_t *slide = 0;
+		vec3_t end, stop_pos, rest, slide_delta, slide_velocity, old_velocity;  // stop_pos: free place before the impact; not set if step
+		float friction;
+
+		told.init_mm(&object_mm);
+		slides.init_mm(&object_mm);
+		for (;;) {
+			bool more = true;
+			tries++;
+			hit = trace_bound(from, to, object->mass.dimensions, &end);
+			if (!step) {
+				collision_history_t *seen = history;
+				touch_contacts(seen, object, velocity.length(), &told);
+				if (!hit && slide && slide->plane && slide->other) {
+					colldesc_t desc2, desc1;
+					desc1.field_20.subm(to, from);
+					desc1.field_30 = 0;
+					desc1.field_44 = to;
+					desc1.time = 0.0f;
+					desc1.field_50 = 0.0f;
+					desc1.local_pos = from;
+					desc1.field_34 = true;
+					reverse_contact(&desc2, &desc1, object);
+					if (told.find_ptr_try(slide->plane->object, 0)) {
+						desc1.entity = slide->plane->object;
+						desc1.material_idx = slide->plane->material_idx;
+						desc1.plane = slide->plane->plane;
+						object->touch(&desc1);
+						if (((object_e *)desc1.entity)->mass.stop_matcher.validate(object))
+							((object_e *)desc1.entity)->touch(&desc2);
+						else if (((object_e *)desc1.entity)->mass.coll_matcher.validate(object))
+							((object_e *)desc1.entity)->touch(&desc2);
+					}
+					if (told.find_ptr_try(slide->other->object, 0)) {
+						desc1.entity = slide->other->object;
+						desc1.material_idx = slide->other->material_idx;
+						desc1.plane = slide->other->plane;
+						object->touch(&desc1);
+						if (((object_e *)desc1.entity)->mass.stop_matcher.validate(object))
+							((object_e *)desc1.entity)->touch(&desc2);
+						else if (((object_e *)desc1.entity)->mass.coll_matcher.validate(object))
+							((object_e *)desc1.entity)->touch(&desc2);
+					}
+				}
+			}
+			if (mode == 0 && hit) {
+				if (!step) {
+					colldesc_t *d = (colldesc_t *)vdatalist_t::get_data(history->list.get_last());
+					stop_pos = find_clear(end, from);
+					impact = true;
+					object_e *other = (object_e *)d->entity;
+					blocker = other;
+					if (!other->mass.steady && !moved.find_ptr_try(other, 0)
+						&& (((object_e *)d->entity)->mass.priority < object->mass.priority
+						|| external && external != d->entity && ((object_e *)d->entity)->mass.priority < external->mass.priority)) {
+						vec3_t push;
+						push.subm(to, stop_pos);
+						vdatalist_t::node_t *n, *last;
+						last = 0;
+						for (n = touches.get_first(); n; n = touches.get_next(n)) {
+							if (last)
+								touches.remove_pos(last);
+							phys_touch_t *t = (phys_touch_t *)vdatalist_t::get_data(n);
+							last = t->other == d->entity && t->object == object ? n : 0;
+						}
+						if (last)
+							touches.remove_pos(last);
+						if (PHYS_VERBOSE())
+							message("%s  \\y>push", indent);
+						((object_e *)d->entity)->set_delta_external(push, external ? external : object);
+						moved.append(d->entity);
+						simulate((object_e *)d->entity, true, false, 0, 0);
+						if (PHYS_VERBOSE())
+							message("%s  \\y<push", indent);
+						mode = 2;
+					} else {
+						reassure_touch(object, (object_e *)d->entity);
+					}
+				}
+				if (mode == 0) {
+					vec3_t diff, gap, box;
+					diff = end - stop_pos;
+					gap = vec3_abs(diff);
+					moved_by.subm(stop_pos, from);
+					if (PHYS_VERBOSE()) {
+						colldesc_t *d = (colldesc_t *)vdatalist_t::get_data(history->list.get_last());
+						message("%s  \\g!impact into \\r%s[%d]\\g mov <%.02f %.02f %.02f>", indent, d->entity->name, ((object_e *)d->entity)->mass.priority,
+							moved_by[0], moved_by[1], moved_by[2]);
+					}
+					box.addm(gap, object->mass.dimensions);
+					find_contacts(from, to, stop_pos, box);
+					rest.subm(to, stop_pos);
+					from = stop_pos;
+					old_velocity = velocity;
+					mode = climb ? 3 : 4;
+				}
+			}
+			if (mode != 1 && mode != 2) {
+				if (hit) {
+					if (!stay) {
+						velocity = old_velocity;
+						slide_velocity.reset();
+						if (mode == 3 && dir[1] >= 0.0f) {
+							float limit = object->mass.dimensions[1] - 1.0f;
+							float height = V_MIN(limit, (float)object->mass.stair_height);
+							vec3_t flat;
+							flat.set(rest[0], 0.0f, rest[2]);
+							if (flat.length_squared() > 0.0f) {
+								vec3_t climb_delta(0.0f, height, 0.0f);
+								vec3_t up;
+								up.addm(stop_pos, climb_delta);
+								vec3_t forward, flat_dir, probe;
+								forward.addm(up, flat);
+								flat_dir = flat;
+								flat_dir.normalize();
+								probe.addm(forward, flat_dir);
+								if (PHYS_WATCH(object))
+									message("%s  \\gstair: prepare", indent);
+								if (clear_bound(up, probe, object->mass.dimensions, 0, 0) && clear_bound(stop_pos, up, object->mass.dimensions, 0, 0)) {
+									vec4_t plane;
+									vec3_t stop;
+									vec3_t down;
+									bool ok = true;
+									plane.set(0.0f, 1.0f, 0.0f);
+									down.subm(forward, climb_delta);
+									if (!clear_bound(forward, down, object->mass.dimensions, &stop, &plane)) {
+										ok &= vec3_dot((const vec3_t &)plane, current->mass.walkable_norm) >= current->mass.walkable_epsi;
+										if (ok)
+											from = find_clear(stop, forward);
+									} else {
+										from = down;
+									}
+									if (ok) {
+										slide_delta.set(0.0f, 0.0f, 0.0f);
+										float speed = slide_velocity.length();
+										float run = flat.length();
+										slide_velocity.normalize();
+										float left = speed - run;
+										slide_velocity.mul(V_MAX(left, 0.0f));
+										colldesc_t *d = (colldesc_t *)vdatalist_t::get_data(history->list.get_last());
+										vec3_t normal;
+										normal = d->plane;
+										normal.normalize();
+										material_t *m = material_get_data(d->material_idx);
+										friction = vec3_dot(dir, normal) * (m ? m->unk_0 : 1.0f);
+										if (PHYS_WATCH(object))
+											message("%s  \\gstair: success", indent);
+										moved_by.subm(from, object->get_world_pos());
+										mode = 1;
+									} else if (PHYS_WATCH(object)) {
+										message("%s  \\gstair: dwn move failed (nwlk)", indent);
+									}
+								} else if (PHYS_WATCH(object)) {
+									message("%s  \\gstair: fwd move failed", indent);
+								}
+							}
+						}
+						if (mode != 1) {
+							mode = 4;
+							if (!found) {
+								int count = contacts->get_count();
+								found = true;
+								phys_plane_t *none = (phys_plane_t *)_alloca(sizeof(phys_plane_t));
+								phys_plane_t *planes = (phys_plane_t *)_alloca(count * sizeof(phys_plane_t));
+								phys_corner_t *corners = (phys_corner_t *)_alloca(count * count * sizeof(phys_corner_t));
+								vec3_t down;
+								down.mulm(current->mass.walkable_norm, -1.0f);
+								if (PHYS_WATCH(object))
+									message("%s  \\gslide: remain <%.02f %.02f %.02f>", indent, rest[0], rest[1], rest[2]);
+								find_slides(count, none, planes, corners, &slides, contacts, dir, rest, velocity, down, indent, object);
+								if (PHYS_WATCH(object))
+									message("%s  \\gslide: %d vectors from %d planes", indent, slides.get_count(), count);
+							}
+							more = slides.get_count() > 0;
+							if (more) {
+								slide = (phys_slide_t *)slides.remove_first();
+								slide_delta = slide->delta;
+								slide_velocity = slide->velocity;
+								friction = slide->friction;
+							}
+						}
+						if (more) {
+							to.addm(from, slide_delta);
+							float speed = slide_velocity.length();
+							speed -= friction * 300.0f;
+							if (speed > 0.0f) {
+								velocity.normalize();
+								velocity.mul(speed);
+							} else {
+								velocity.set(0.0f, 0.0f, 0.0f);
+							}
+						}
+					} else {
+						moved_by.subm(stop_pos, object->get_world_pos());
+						velocity.set(0.0f, 0.0f, 0.0f);
+						break;
+					}
+				} else {
+					if (stay)
+						velocity.set(0.0f, 0.0f, 0.0f);
+					moved_by.subm(to, object->get_world_pos());
+					break;
+				}
+			}
+			if (!more) {
+				velocity.set(0.0f, 0.0f, 0.0f);
+				break;
+			}
+			if (mode == 2)
+				mode = 0;
+			else if (mode == 1)
+				break;
+		}
+		told.remove_all();
+		slides.remove_all();
+	}
+	if (step) {
+		*delta = moved_by;
+		object->mass.movement_delta = movement_delta;
+		object->mass.external_delta = external_delta;
+		object->mass.physics_delta = physics_delta;
+		object->mass.external_object = external;
+		object->mass.position_velocity = position_velocity;
+	} else if (!blocked) {
+		result = moved_by;
+		object->clip_delta(&result);
+		move_carried(object, &result);
+		object->mass.r_position += result;
+		object->mass.position_velocity = velocity;
+		object->set_transforms_dirty();
+		if (pushed && impact && external) {
+			if (external_delta.length() > result.length() * 0.95f)
+				object->block(external, blocker);
+		}
+	}
+	unlink_bound();
+	link_list.remove_all();
+	contact_list.remove_all();
+	end();
+	if (!blocked) {
+		vdatalist_t::node_t *n, *last;
+		last = 0;
+		for (n = touches.get_first(); n; n = touches.get_next(n)) {
+			if (last)
+				touches.remove_pos(last);
+			phys_touch_t *t = (phys_touch_t *)vdatalist_t::get_data(n);
+			if (t->object == object) {
+				if (!moved.find_ptr_try(t->other, 0)) {
+					if (PHYS_VERBOSE())
+						message("%s  \\y>ppull", indent);
+					t->other->set_delta_external(result, object);
+					moved.append(t->other);
+					simulate(t->other, false, false, 0, 0);
+					if (PHYS_VERBOSE())
+						message("%s  \\y<ppull", indent);
+				}
+				last = n;
+			} else {
+				last = 0;
+			}
+		}
+		if (last)
+			touches.remove_pos(last);
+		for (n = constraints.get_first(); n; n = constraints.get_next(n)) {
+			phys_constraint_data_t *c = (phys_constraint_data_t *)vdatalist_t::get_data(n);
+			if (!c->type && c->object == object && !moved.find_ptr_try(c->other, 0)) {
+				if (PHYS_VERBOSE())
+					message("%s  \\y>cpull", indent);
+				c->other->set_delta_external(result, object);
+				moved.append(c->other);
+				simulate(c->other, false, false, 0, 0);
+				if (PHYS_VERBOSE())
+					message("%s  \\y<cpull", indent);
+			}
+		}
+	}
+	if (PHYS_VERBOSE()) {
+		message("%s <\\r%s[%d]\\w fdel <%.02f %.02f %.02f> cdel <%.02f %.02f %.02f> tries %d", indent, object->name, object->mass.priority,
+			moved_by[0], moved_by[1], moved_by[2], result[0], result[1], result[2], tries);
+		depth--;
+	}
 }
 
 void physics_t::process(double tdelta)

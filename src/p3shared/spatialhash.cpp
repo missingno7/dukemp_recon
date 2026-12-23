@@ -53,9 +53,13 @@ public:
 	{
 		const float *o = origin.dp();
 		const float *p = v.dp();
-		cell[0] = round_int((o[0] + p[0]) * o[3]);
-		cell[1] = round_int((o[1] + p[1]) * o[3]);
-		cell[2] = round_int((o[2] + p[2]) * o[3]);
+		float t;
+		t = (o[0] + p[0]) * o[3];
+		cell[0] = round_int(t);
+		t = (o[1] + p[1]) * o[3];
+		cell[1] = round_int(t);
+		t = (o[2] + p[2]) * o[3];
+		cell[2] = round_int(t);
 	}
 
 	void insert_cell(unsigned int h, spatialhash_object_t *obj)
@@ -184,7 +188,6 @@ static inline bool outside(int x, int y, int z, const int *lo, const int *hi)
 	return x < lo[0] || x > hi[0] || y < lo[1] || y > hi[1] || z < lo[2] || z > hi[2];
 }
 
-// Does not match yet (0x24eb0, 11 bytes).
 void spatialhash_level_t::update(const vec3_t *min, const vec3_t *max, const vec3_t *old_min, const vec3_t *old_max, spatialhash_object_t *obj)
 {
 	bool changed = false;
@@ -413,6 +416,40 @@ bool spatialhash_t::remove(void *key)
 	for (int i = obj->level; i >= 0; i--)
 		levels[i].remove(&obj->min, &obj->max, obj);
 	erase(node);
+	return true;
+}
+
+static inline float square(float x)
+{
+	return x * x;
+}
+
+// Zero if the box of the object did not change.
+static inline float moved(const spatialhash_object_t *obj, const vec3_t &min, const vec3_t &max)
+{
+	vec3_t d, e;
+	vec3_sub(&d, obj->min, min);
+	vec3_sub(&e, obj->max, max);
+	return square(d[0]) + square(d[1]) + square(d[2]) + square(e[0]) + square(e[1]) + square(e[2]);
+}
+
+bool spatialhash_t::update(void *key, vec3_t min, vec3_t max)
+{
+	vdatalist_t::node_t *node = find(key);
+	if (!node)
+		return false;
+	spatialhash_object_t *obj = (spatialhash_object_t *)objects.get_data(node);
+	vec3_t first;
+	first = min;
+	min.minimum(max);
+	max.maximum(first);
+	if (moved(obj, min, max) == 0.0f)
+		return true;
+	obj = (spatialhash_object_t *)objects.get_data(node);
+	for (int i = obj->level; i >= 0; i--)
+		levels[i].update(&min, &max, &obj->min, &obj->max, obj);
+	obj->min = min;
+	obj->max = max;
 	return true;
 }
 

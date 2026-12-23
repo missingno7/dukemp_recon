@@ -199,6 +199,225 @@ void electric_finger_t::build()
 	drawn_index_count = index_count;
 }
 
+
+void electric_finger_t::find_target(const vec3_t &rotation)
+{
+	tmatcher_t matcher, coll_matcher;
+	matcher.reset_rules(true);
+	coll_matcher.reset_rules(false);
+	deny_ignored(&coll_matcher);
+	deny_ignored(&matcher);
+	vec3_t dir, hit, normal, normals, to, best;
+	vec3_t from;
+	from = start;
+	object_e *object = 0;
+	int found = 0;
+
+	normals.set(0.0f, 0.0f, 0.0f);
+	rand();
+	float distance = 600.0f;
+	flash = false;
+
+	dir.set(0.0f, -1.0f, 0.0f);
+	dir.rotate(rotation);
+	to = from + dir * 300.0f;
+	if (phys_ray_collide(server, from, to, &hit, &matcher, &coll_matcher)) {
+		vdatalist_t *history = phys_collide_history(server);
+		const vdatalist_t::node_t *node = history->get_first();
+		if (node) {
+			void *data = vdatalist_t::get_data(node);
+			const colldesc_t *desc = (const colldesc_t *)data;
+			if (desc) {
+				entity_t *entity = desc->entity;
+				object = (object_e *)entity;
+			}
+			if (object) {
+				game_module_t *game = game_module;
+				game->sub_e7780(object, &normal);
+				normals += normal;
+				found++;
+				vec3_t delta = hit - from;
+				if (distance > delta.length()) {
+					distance = delta.length() - 15.0f;
+					best = hit;
+					flash_rotation = normal;
+					if ((object->type & 0x100) == 0x100)
+						flash = true;
+					else
+						flash = false;
+				}
+			}
+		}
+	}
+
+	dir.set(-1.0f, 0.0f, 0.0f);
+	dir.rotate(rotation);
+	to = from + dir * 300.0f;
+	if (phys_ray_collide(server, from, to, &hit, &matcher, &coll_matcher)) {
+		vdatalist_t *history = phys_collide_history(server);
+		const vdatalist_t::node_t *node = history->get_first();
+		if (node) {
+			void *data = vdatalist_t::get_data(node);
+			const colldesc_t *desc = (const colldesc_t *)data;
+			if (desc) {
+				entity_t *entity = desc->entity;
+				object = (object_e *)entity;
+			}
+			if (object) {
+				game_module_t *game = game_module;
+				game->sub_e7780(object, &normal);
+				normals += normal;
+				found++;
+				vec3_t delta = hit - from;
+				if (distance > delta.length()) {
+					distance = delta.length() - 15.0f;
+					best = hit;
+					flash_rotation = normal;
+					if ((object->type & 0x100) == 0x100)
+						flash = true;
+					else
+						flash = false;
+				}
+			}
+		}
+	}
+
+	dir.set(1.0f, 0.0f, 0.0f);
+	dir.rotate(rotation);
+	to = from + dir * 300.0f;
+	if (phys_ray_collide(server, from, to, &hit, &matcher, &coll_matcher)) {
+		vdatalist_t *history = phys_collide_history(server);
+		const vdatalist_t::node_t *node = history->get_first();
+		if (node) {
+			void *data = vdatalist_t::get_data(node);
+			const colldesc_t *desc = (const colldesc_t *)data;
+			if (desc) {
+				entity_t *entity = desc->entity;
+				object = (object_e *)entity;
+			}
+			if (object) {
+				game_module_t *game = game_module;
+				game->sub_e7780(object, &normal);
+				normals += normal;
+				found++;
+				vec3_t delta = hit - from;
+				if (distance > delta.length()) {
+					distance = delta.length() - 15.0f;
+					best = hit;
+					flash_rotation = normal;
+					if ((object->type & 0x100) == 0x100)
+						flash = true;
+					else
+						flash = false;
+				}
+			}
+		}
+	}
+
+	dir.set(0.0f, 0.0f, 1.0f);
+	dir.rotate(rotation);
+	to = from + dir * 300.0f;
+	if (phys_ray_collide(server, from, to, &hit, &matcher, &coll_matcher)) {
+		vdatalist_t *history = phys_collide_history(server);
+		const vdatalist_t::node_t *node = history->get_first();
+		if (node) {
+			void *data = vdatalist_t::get_data(node);
+			const colldesc_t *desc = (const colldesc_t *)data;
+			if (desc) {
+				entity_t *entity = desc->entity;
+				object = (object_e *)entity;
+			}
+			if (object) {
+				game_module_t *game = game_module;
+				game->sub_e7780(object, &normal);
+				normals += normal;
+				found++;
+				vec3_t delta = hit - from;
+				if (distance > delta.length()) {
+					distance = delta.length() - 15.0f;
+					best = hit;
+					flash_rotation = normal;
+					if ((object->type & 0x100) == 0x100)
+						flash = true;
+					else
+						flash = false;
+				}
+			}
+		}
+	}
+
+	dir.set(0.0f, 0.0f, -1.0f);
+	dir.rotate(rotation);
+	to = from + dir * 300.0f;
+	if (phys_ray_collide(server, from, to, &hit, &matcher, &coll_matcher)) {
+		vdatalist_t *history = phys_collide_history(server);
+		const vdatalist_t::node_t *node = history->get_first();
+		if (node) {
+			void *data = vdatalist_t::get_data(node);
+			const colldesc_t *desc = (const colldesc_t *)data;
+			if (desc) {
+				entity_t *entity = desc->entity;
+				object = (object_e *)entity;
+			}
+			if (object) {
+				game_module_t *game = game_module;
+				game->sub_e7780(object, &normal);
+				normals += normal;
+				found++;
+				vec3_t delta = hit - from;
+				if (distance > delta.length()) {
+					distance = delta.length() - 15.0f;
+					best = hit;
+					flash_rotation = normal;
+					if ((object->type & 0x100) == 0x100)
+						flash = true;
+					else
+						flash = false;
+				}
+			}
+		}
+	}
+
+	dir.set(0.0f, 1.0f, 0.0f);
+	dir.rotate(rotation);
+	to = from + dir * 300.0f;
+	if (phys_ray_collide(server, from, to, &hit, &matcher, &coll_matcher)) {
+		vdatalist_t *history = phys_collide_history(server);
+		const vdatalist_t::node_t *node = history->get_first();
+		if (node) {
+			void *data = vdatalist_t::get_data(node);
+			const colldesc_t *desc = (const colldesc_t *)data;
+			if (desc) {
+				entity_t *entity = desc->entity;
+				object = (object_e *)entity;
+			}
+			if (object) {
+				game_module_t *game = game_module;
+				game->sub_e7780(object, &normal);
+				normals += normal;
+				found++;
+				vec3_t delta = hit - from;
+				if (distance > delta.length()) {
+					distance = delta.length() - 15.0f;
+					best = hit;
+					flash_rotation = normal;
+					if ((object->type & 0x100) == 0x100)
+						flash = true;
+					else
+						flash = false;
+				}
+			}
+		}
+	}
+
+	if (found > 0) {
+		active = true;
+		end = best;
+		cartes_2_ypr(&flash_rotation, flash_rotation);
+	} else
+		active = false;
+}
+
 void electric_finger_t::draw()
 {
 	if (active == true) {
