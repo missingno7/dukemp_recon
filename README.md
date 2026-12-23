@@ -33,6 +33,12 @@ Of this, 105 functions (38,807 bytes) come from source that our tools generate: 
 
 66 of the matched functions (38,927 bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). A further 91 functions (12,777 bytes) come from separate assembler files, which the original had for the fast versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.
 
+Not part of the game and not counted above: `granny.dll`, a library of a third party. We reconstruct only what the game uses.
+
+| Library | Byte-identical (STRICT) | Functions | Bytes |
+|---|---|---:|---:|
+| granny.dll, part the game uses | `░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` 2.6% | 226 / 2,503 | 6,065 / 228,694 |
+
 <!-- progress:end -->
 
 The target is the **GOG version (1.0.1)**. Two functions in its `duke_base.dll` were edited by GOG after the game was built. They are
