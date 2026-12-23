@@ -17,23 +17,23 @@ def picture(p):
     return w, h, len(c), 1 - c[b'\0\0\0'] / (w * h), sum(d) / len(d)
 
 
-def blocks(p, top=0, n=40):
-    """Mean of the colours in squares of n pixels below the row top: the coarse look of a picture"""
-    b = p.read_bytes(); w, h = map(int, b.split(None, 3)[1:3]); d = b[-w * h * 3:]
-    return [sum(sum(d[(y * w + x) * 3 + c:(y * w + x + n) * 3:3]) for y in range(y0, y0 + n, 4)) / (n * n / 4) for y0 in range(top, h - n + 1, n) for x in range(0, w - n + 1, n) for c in range(3)]
+def blocks(p, top=0, width=0):
+    """Mean of the colours in squares of a twelfth of the height below the row top (of 480): the coarse look of a picture, or of the part of that width in its middle"""
+    b = p.read_bytes(); w, h = map(int, b.split(None, 3)[1:3]); d = b[-w * h * 3:]; n = h // 12; top = top * h // 480; left = (w - width) // 2 if width else 0
+    return [sum(sum(d[(y * w + x) * 3 + c:(y * w + x + n) * 3:3]) for y in range(y0, y0 + n, 4)) / (n * len(range(0, n, 4))) for y0 in range(top, h - n + 1, n) for x in range(left, w - left - n + 1, n) for c in range(3)]
 
 
-def difference(p, q, top=0):
+def difference(p, q, top=0, width=0):
     """Mean difference of the blocks, 0 to 255; 999: a picture is missing. The logo over the menu pulses: top=160 leaves it out"""
     if not p or not q or not p.exists() or not q.exists(): return 999
-    a, b = blocks(p, top), blocks(q, top); return sum(abs(x - y) for x, y in zip(a, b)) / len(a) if len(a) == len(b) else 999
+    a, b = blocks(p, top, width), blocks(q, top, width); return sum(abs(x - y) for x, y in zip(a, b)) / len(a) if len(a) == len(b) else 999
 
 
 class Run:
     def __init__(self, a, name, args, files={}, env={}, timeout=60):
         self.dir = ROOT / 'build/run/tests' / name; shutil.rmtree(self.dir, ignore_errors=True); self.dir.mkdir(parents=True)
         for f, t in files.items(): p = self.dir / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(t, newline='\n')
-        t = time.time(); e = {**os.environ, 'DUKEMP_DATA': str(a.data), 'DUKEMP_HIDDEN': '1', 'SDL_AUDIO_DRIVER': 'dummy', **env}
+        t = time.time(); e = {**os.environ, 'DUKEMP_DATA': str(a.data), 'DUKEMP_HIDDEN': '1', 'DUKEMP_WINDOW': a.window, 'SDL_AUDIO_DRIVER': 'dummy', **env}
         try: self.code = subprocess.run([str(a.exe), *args], cwd=self.dir, env=e, timeout=timeout, stdout=subprocess.DEVNULL, stderr=(self.dir / 'stderr.txt').open('w')).returncode
         except subprocess.TimeoutExpired: self.code = 'time out'
         self.time = time.time() - t; self.pictures = {q.stem: picture(q) for q in self.dir.glob('*.ppm')}; self.log = (self.dir / 'prism3d.log').read_text(encoding='latin1') if (self.dir / 'prism3d.log').exists() else ''
@@ -76,7 +76,7 @@ def touch(a):
     with ThreadPoolExecutor(2) as ex:
         m = ex.submit(play, a, 'finger', MENU + '4500 touch 0 320 392\n4600 lift 0 320 392\n6500 touch 0 426 326\n6600 lift 0 426 326\n', 20, {'DUKEMP_TOUCH': '1'})
         lost = ex.submit(play, a, 'lost', MENU + '5000 shot before.ppm\n5500 lost\n7500 shot after.ppm\n8000 quit\n'); m, lost = m.result(), lost.result()
-    d = difference(lost.dir / 'before.ppm', lost.dir / 'after.ppm', 160)
+    d = difference(lost.dir / 'before.ppm', lost.dir / 'after.ppm', 280)     # below the chosen entry, which pulses like the logo
     return [(got == want, f'{max(len(got) - 1, 0)} touches: ' + ('each its own impulse, hidden with a gamepad' if got == want else str(got))), (m.code == 0, f'finger on QUIT and YES: exit code {m.code} after {m.time:.1f} s'),
             (lost.code == 0 and d < 0.5 and lost.pictures['after'][2] > 300, f'GL context lost: the menu before and after differs by {d:.2f} of 255')]
 
@@ -100,6 +100,33 @@ def input(a):
         m = ex.submit(play, a, 'mouse', skip + '4500 pointer 320 392\n5000 button 0\n6500 pointer 426 326\n7100 button 0\n', 20)
         p = ex.submit(Run, a, 'gamepad', [], {'script.txt': skip + pad + yes}, {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_TEST_PAD': '1'}, 20); k, n, m, p = (x.result() for x in (k, n, m, p))
     return [(n.code == 0 and re.search(r'ui_hdl_quit ui/.*ui_hdl_mainmenu ui/.*<port> \d+: quit', n.log, re.S) is not None, 'NO goes back to the menu'), (p.code == 0, f'gamepad: exit code {p.code} after {p.time:.1f} s'), (k.code == 0, f'keyboard: exit code {k.code} after {k.time:.1f} s'), (m.code == 0, f'mouse: exit code {m.code} after {m.time:.1f} s')]
+
+
+@check
+def frames(a):
+    """A walk of one second and a jump are the same at 30 to 240 frames in a second, and the player moves by even steps"""
+    script = MENU + '5000 map e01p01_a01\n15000 where where.txt\n16000 keydown 0x1d\n16100 keyup 0x1d\n19000 keydown 0xcd\n20000 keyup 0xcd\n21500 where\n21600 quit\n'; rates = (30, 60, 120, 240); seen = {}; out = []
+    with ThreadPoolExecutor(4) as ex: runs = list(ex.map(lambda n: play(a, f'frames_{n}', script, 60, {'DUKEMP_STEP': str(round(1e6 / n))}), rates))
+    for n, r in zip(rates, runs):
+        f = r.dir / 'where.txt'; p = [tuple(map(float, l.split())) for l in f.read_text().splitlines()] if f.exists() else []
+        if r.code or len(p) < 5 * n: out.append((False, f'{n} in a second: exit code {r.code}, {len(p)} frames')); continue
+        jump = max(q[2] for q in p) - p[0][2]; walk = p[-1][1] - p[0][1]; moves = [y[1] - x[1] for x, y in zip(p, p[1:]) if y[1] - x[1] > 0.01]
+        even = moves[len(moves) // 3:len(moves) * 2 // 3]; spread = (max(even) - min(even)) / (sum(even) / len(even)); seen[n] = jump, walk
+        out.append((abs(jump - 99.7) < 4 and abs(walk - 290.3) < 290.3 / n * 1.5 and spread < 0.02, f'{n} in a second: jump {jump:.1f}, walk {walk:.1f}, steps of {sum(even) / len(even):.2f} that differ by {spread:.1%}'))
+    return out
+
+
+@check
+def shapes(a):
+    """A wide window shows in its middle what one of 4:3 shows, and more beside it; the same after a change of the size while the game runs, and with half the render scale"""
+    begin = MENU + '5000 map e01p01_a01\n'; end = '19000 shot level.ppm\n19500 quit\n'; size = lambda s: {'DUKEMP_WINDOW': s}
+    with ThreadPoolExecutor(3) as ex:
+        n = ex.submit(play, a, 'shape_43', begin + end, 60, size('960x720')); w = ex.submit(play, a, 'shape_wide', begin + end, 60, size('1600x720'))
+        c = ex.submit(play, a, 'shape_changed', begin + '16000 size 1600 720\n17000 uset r_scale 50\n' + end, 60, size('960x720')); n, w, c = (x.result() for x in (n, w, c))
+    p, q, r = (x.dir / 'level.ppm' for x in (n, w, c)); wide, changed = difference(p, q, 0, 960), difference(q, r); world = re.findall(r'<gl> picture (\S+), world (\S+)', c.log)
+    sides = [x for i, x in enumerate(blocks(q)) if not 6 <= i // 3 % 26 < 20] if q.exists() else [0]
+    return [(n.code == w.code == c.code == 0, 'three sizes: exit code 0'), (wide < 3 and max(sides) > 60, f'the middle of 1600x720 differs from 960x720 by {wide:.2f} of 255; the sides are filled'),
+            (changed < 3 and world and world[-1] == ('1600x720', '800x360'), f'changed while it runs, at a scale of 50: differs by {changed:.2f}, {world[-1:]}')]
 
 
 @check
@@ -144,7 +171,7 @@ def format(a):
 
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('names', nargs='*'); p.add_argument('--exe', type=Path, default=ROOT / 'build/run/pc/dukemp.exe'); p.add_argument('--data', type=Path, default=MAIN / 'assets/gog'); a = p.parse_args(); ok = True
+    p = argparse.ArgumentParser(); p.add_argument('names', nargs='*'); p.add_argument('--exe', type=Path, default=ROOT / 'build/run/pc/dukemp.exe'); p.add_argument('--data', type=Path, default=MAIN / 'assets/gog'); p.add_argument('--window', default='640x480', help='size of the picture, for the levels'); a = p.parse_args(); ok = True
     for n in a.names or [c for c in CHECKS if c != 'levels']:
         for good, text in CHECKS[n](a): ok &= bool(good); print('ok    ' if good else 'FAILED', n + ':', text)
     sys.exit(not ok)

@@ -36,8 +36,8 @@ static const float prev_lines[][4] = { { 0.15f, 0.4f, -0.3f, 0 }, { -0.3f, 0, 0.
 static const float next_lines[][4] = { { -0.15f, 0.4f, 0.3f, 0 }, { 0.3f, 0, -0.15f, -0.4f } };
 static const float menu_lines[][4] = { { -0.4f, 0.3f, 0.4f, 0.3f }, { -0.4f, 0, 0.4f, 0 }, { -0.4f, -0.3f, 0.4f, -0.3f } };
 
-// Places in heights of the window, from the left (negative: right) and from the bottom (negative: top) edge. On a wide screen they stand beside the
-// picture, which is 4:3. The first is the cross for moving; it follows the finger.
+// Places in heights of the window (widths, if it is higher than wide), from the left (negative: right) and from the bottom (negative: top) edge. On a
+// wide screen most of them stand beside the menus and displays, which are 4:3. The first is the cross for moving; it follows the finger.
 enum { CROSS = -1, MENU = -2 };
 #define LINES(a) a, sizeof(a) / sizeof(a[0])
 static const struct { int key; float x, y, r; const float (*lines)[4]; int count; } layout[PORT_CONTROLS] = {
@@ -110,16 +110,11 @@ static void control(int c, bool down)
 static void pointer(const port_event_t &p, port_event_type_t type)
 {
 	port_event_t e;
-	int x, y, w, h, width, height;
 
 	memset(&e, 0, sizeof(e));
-	port_view(&x, &y, &w, &h);
-	rend_get_params(&width, &height, 0);
 	e.type = PE_POINTER;
-	e.x = (p.x - x) * width / (w ? w : 1);
-	e.y = (p.y - y) * height / (h ? h : 1);
-	e.x = e.x < 0 ? 0 : e.x >= width ? width - 1 : e.x;
-	e.y = e.y < 0 ? 0 : e.y >= height ? height - 1 : e.y;
+	e.x = p.x;
+	e.y = p.y;
 	port_handle(e);
 	if (type != PE_POINTER) {
 		e.type = type;
@@ -183,11 +178,12 @@ void port_touch_frame()
 	if (!port_controls_shown)
 		return;
 	port_finger_area(&x, &y, &w, &h);
+	int unit = h < w ? h : w;
 	for (int c = 0; c < PORT_CONTROLS; c++) {
 		port_control_t &d = port_controls[c];
-		d.x = layout[c].x * h + (layout[c].x < 0 ? x + w : x);
-		d.y = layout[c].y < 0 ? y - layout[c].y * h : y + h - layout[c].y * h;
-		d.r = layout[c].r * h;
+		d.x = layout[c].x * unit + (layout[c].x < 0 ? x + w : x);
+		d.y = layout[c].y < 0 ? y - layout[c].y * unit : y + h - layout[c].y * unit;
+		d.r = layout[c].r * unit;
 		d.lines = layout[c].lines;
 		d.line_count = layout[c].count;
 	}

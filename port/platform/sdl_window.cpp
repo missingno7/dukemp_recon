@@ -6,7 +6,9 @@ void (*port_on_swap)();
 void (*port_on_hide)();
 port_control_t port_controls[PORT_CONTROLS];
 bool port_controls_shown;
-extern Uint64 hidden_ms;  // sdl_system.cpp
+extern Uint64 hidden_ns, frames;  // sdl_system.cpp
+extern float sync_rate;
+Uint64 fixed_step();
 void pads_changed();      // sdl_gamepad.cpp
 
 static SDL_Window *window;
@@ -14,6 +16,9 @@ static SDL_FingerID fingers[PORT_FINGERS];  // which finger of SDL has which num
 static SDL_GLContext context;
 static float last_x, last_y;
 static int view_width = 640, view_height = 480;
+static float refresh = 60.0f;
+static int swap_interval = -1;             // set for the context; -1: not yet
+static bool placed;                        // the window has the size that the engine wants; before that its size is nothing to follow
 
 // SDL scan code -> number of the key on the PC keyboard, set 1; 0x80 stands for the prefix 0xe0
 static const struct { short sdl; unsigned char pc; } keys[] = {
@@ -73,26 +78,51 @@ void port_window_size(int *width, int *height)
 		SDL_GetWindowSizeInPixels(window, width, height);
 }
 
-void port_view(int *x, int *y, int *width, int *height)
+void port_edges(float *x, float *y)
 {
-	int w, h;
-	port_window_size(&w, &h);
-	*width = SDL_min(w, h * view_width / view_height);
-	*height = SDL_min(h, w * view_height / view_width);
-	*x = (w - *width) / 2;
-	*y = (h - *height) / 2;
+	float wide = (float)(view_width * 3) / (float)(view_height * 4);
+	*x = SDL_max(wide, 1.0f);
+	*y = SDL_max(1.0f / wide, 1.0f);
 }
+
+float port_view_angle(float fov)
+{
+	float x, y;
+	port_edges(&x, &y);
+	return x == 1.0f ? fov : SDL_atanf(SDL_tanf(fov * (SDL_PI_F / 360.0f)) * x) * (360.0f / SDL_PI_F);
+}
+
+int port_next_scale(int percent)
+{
+#ifdef __ANDROID__
+	return percent < 50 || percent >= 100 ? 50 : percent / 10 * 10 + 10;
+#else
+	return percent >= 200 || percent < 50 ? 50 : percent >= 150 ? 200 : percent >= 100 ? 150 : percent / 10 * 10 + 10;
+#endif
+}
+
+static void read_refresh_rate()
+{
+#ifndef __ANDROID__
+	const SDL_DisplayMode *m = window ? SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window)) : 0;
+	refresh = m && m->refresh_rate >= 20.0f ? m->refresh_rate : 60.0f;
+#endif
+}
+
+#ifdef __ANDROID__
+void port_screen_changed(float rate) { refresh = rate >= 20.0f ? rate : 60.0f; }  // android.cpp; SDL learns of a new rate only together with a new size
+#endif
 
 // SDL stops the thread of the engine while an Android app is in the background, and tells it here before and after.
 static bool SDLCALL hidden(void *, SDL_Event *s)
 {
 	static Uint64 since;
 	if (s->type == SDL_EVENT_DID_ENTER_BACKGROUND) {
-		since = SDL_GetTicks();
+		since = SDL_GetTicksNS();
 		if (port_on_hide)
 			port_on_hide();
 	} else if (s->type == SDL_EVENT_WILL_ENTER_FOREGROUND)
-		hidden_ms += SDL_GetTicks() - since;
+		hidden_ns += SDL_GetTicksNS() - since;
 	return true;
 }
 
@@ -137,9 +167,8 @@ void port_finger_area(int *x, int *y, int *width, int *height)
 
 static void get_rect(port_event_t *e)
 {
-	SDL_GetWindowPosition(window, &e->x, &e->y);
-	e->dx = view_width;
-	e->dy = view_height;
+	read_refresh_rate();
+	port_window_size(&e->dx, &e->dy);
 }
 
 bool port_next_event(port_event_t *e)
@@ -178,10 +207,8 @@ bool port_next_event(port_event_t *e)
 		case SDL_EVENT_MOUSE_MOTION: {
 			float scale = SDL_GetWindowPixelDensity(window);
 			e->type = PE_POINTER;
-			int x, y, w, h;
-			port_view(&x, &y, &w, &h);
-			e->x = SDL_clamp((int)((s.motion.x * scale - x) * view_width / SDL_max(w, 1)), 0, view_width - 1);
-			e->y = SDL_clamp((int)((s.motion.y * scale - y) * view_height / SDL_max(h, 1)), 0, view_height - 1);
+			e->x = SDL_clamp((int)(s.motion.x * scale), 0, view_width - 1);
+			e->y = SDL_clamp((int)(s.motion.y * scale), 0, view_height - 1);
 			last_x += s.motion.xrel;  // the engine takes whole steps: the rest is kept
 			last_y += s.motion.yrel;
 			e->dx = (int)last_x;
@@ -198,8 +225,11 @@ bool port_next_event(port_event_t *e)
 			return true;
 		case SDL_EVENT_WINDOW_FOCUS_GAINED: e->type = PE_FOCUS; return true;
 		case SDL_EVENT_WINDOW_FOCUS_LOST: e->type = PE_BLUR; return true;
-		case SDL_EVENT_WINDOW_MOVED:
+		case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
+		case SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED:
 		case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+			if (!placed)
+				break;
 			e->type = PE_RECT;
 			get_rect(e);
 			return true;
@@ -228,6 +258,7 @@ HWND__ *port_window_open(const char *title)
 {
 	SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");         // engine/touch.cpp decides when a finger is the pointer
 	SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");  // Back is the key Escape
+	SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");  // else a window that can be resized lets Android turn it upright
 	bool first = !SDL_WasInit(SDL_INIT_VIDEO);
 	if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
 		SDL_Log("SDL video: %s", SDL_GetError());
@@ -248,7 +279,8 @@ HWND__ *port_window_open(const char *title)
 		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 		SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 		SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
-		window = SDL_CreateWindow(title, 640, 480, SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN);
+		window = SDL_CreateWindow(title, 640, 480, SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+		placed = false;
 		if (!window)
 			SDL_Log("window: %s", SDL_GetError());
 	}
@@ -267,18 +299,30 @@ void port_window_mode(int width, int height, bool fullscreen)
 {
 	if (!window)
 		return;
+	bool hide = SDL_GetHintBoolean("DUKEMP_HIDDEN", false);  // tests
 #ifdef __ANDROID__
 	fullscreen = true;
+#else
+	const char *size = SDL_getenv("DUKEMP_WINDOW");          // tests: WIDTHxHEIGHT without a border, in the place of the screen
+	if (size) {
+		SDL_sscanf(size, "%dx%d", &width, &height);
+		SDL_SetWindowBordered(window, false);
+	}
+	fullscreen = fullscreen && !hide && !size;
 #endif
 	SDL_SetWindowFullscreen(window, fullscreen);
 	if (!fullscreen) {
 		SDL_SetWindowSize(window, width, height);
 		SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 	}
-	if (!SDL_GetHintBoolean("DUKEMP_HIDDEN", false))  // tests
+	if (!hide)
 		SDL_ShowWindow(window);
 	SDL_SyncWindow(window);
+	placed = true;
+	read_refresh_rate();
 }
+
+void port_window_resize(int width, int height) { SDL_SetWindowSize(window, width, height); }
 
 void port_screen_size(int *width, int *height)
 {
@@ -310,6 +354,7 @@ bool port_gl_open(int *width, int *height)
 		return false;
 	}
 	SDL_GetWindowSizeInPixels(window, width, height);
+	swap_interval = -1;
 	return true;
 }
 
@@ -320,12 +365,27 @@ void port_gl_close()
 	context = 0;
 }
 
-void port_gl_swap(int interval)
+void port_gl_swap(bool sync, float max_rate)
 {
-	static int last = -1;
-	if (interval != last)
-		SDL_GL_SetSwapInterval(last = interval);
+	static bool synced;
+	static Uint64 due;
+	if (max_rate <= 0.0f)
+		max_rate = refresh;
+	sync = sync && max_rate >= refresh;  // at a lower rate the limit alone keeps the distances even
+	if (sync != swap_interval) {
+		swap_interval = sync;
+		synced = SDL_GL_SetSwapInterval(sync) && sync;
+	}
 	SDL_GL_SwapWindow(window);
+	frames++;
+	sync_rate = synced ? refresh : 0.0f;
+	// The limit, for a driver that does not wait although it was asked to, a window that nobody sees, or no waiting at all. With waiting it is a little
+	// above the rate of the screen, so it never holds back frames that keep step. DUKEMP_STEP: not faster than the clock, for the sake of the sounds.
+	Uint64 now = SDL_GetTicksNS(), step = fixed_step();
+	Uint64 least = step ? step * 1000 : (Uint64)(1e9 / (synced ? refresh * 1.01 : max_rate));
+	due = SDL_max(due + least, now - least);
+	if (due > now)
+		SDL_DelayPrecise(due - now);
 }
 
 void *port_gl_proc(const char *name) { return (void *)SDL_GL_GetProcAddress(name); }

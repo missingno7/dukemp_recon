@@ -424,6 +424,69 @@
      "\t\t\tvillain_taunted = true;\n\t\t\tgame_module->sub_e7f10("
     ]
    ]
+  },
+  {
+   "why": "screens other than 4:3 (port_edges, port/platform/port.h): a picture of the 2D layer that covers it from the left to the right edge (black, bars of films, noise of a television, console) goes on to the edges of the window; one that is repeated keeps its size. On a window narrower than 4:3 what waits above or below the 4:3 part to slide in (bar of a boss, console) is not drawn",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/rend_cache.cpp",
+     "P3_EXPORT void rend_sub_bitmap(c_item_t *item, const rect_t &pos, const rect_t &part, unsigned long color)\n{\n\tint width, height;\n",
+     "P3_EXPORT void rend_sub_bitmap(c_item_t *item, const rect_t &place, const rect_t &whole, unsigned long color)\n{\n\tint width, height;\n\trect_t pos = place, part = whole;\n\tfloat right, top;\n\n\tport_edges(&right, &top);\n\tif (top > 1.0f && (pos.b > 0.999f || pos.t < -0.999f))\n\t\treturn;\n\tif (pos.l < -0.999f && pos.r > 0.999f) {\n\t\tif (part.r - part.l > 1.001f) {\n\t\t\tfloat more = (part.r - part.l) * (right - 1.0f) * 0.5f;\n\t\t\tpart.l -= more;\n\t\t\tpart.r += more;\n\t\t}\n\t\tpos.l *= right;\n\t\tpos.r *= right;\n\t\tif (pos.t > 0.999f)\n\t\t\tpos.t *= top;\n\t\tif (pos.b < -0.999f)\n\t\t\tpos.b *= top;\n\t}\n"
+    ]
+   ]
+  },
+  {
+   "why": "screens wider than 4:3 show more at the sides: lens flares fade out at the edge of what is seen. Shots and the search for monsters in view keep the rule of the game (sub_e8540): they end at the sides of the 4:3 view",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/lens_flare_e.cpp",
+     "rend_projection_get(&fov_x, &fov_y, &scale);\n",
+     "rend_projection_get(&fov_x, &fov_y, &scale);\n\t\t\tscale = port_view_angle(scale);\n"
+    ]
+   ]
+  },
+  {
+   "why": "options for graphics: the port always has the resolution of the window, so the entry sets the render scale (r_scale) in percent. settings.mode holds it; the choices of overall quality leave it alone. See update_mode in port/functions/ui_hdl_options_graphics.cpp",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\tset_mode(renderer, name);\n",
+     ""
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\tif (renderer) {\n\t\tr_mode_t *current",
+     "\tif (false) {\n\t\tr_mode_t *current"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\tsettings.set_mode(renderer, cvar_get(\"r_mode\")->get_value());\n",
+     "\tsettings.mode = v_atoi(cvar_get(\"r_scale\")->get_value());\n"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\t\tr_mode_t *mode = rend_mode_get(renderer, settings.mode);\n\t\tif (mode) {\n\t\t\tsprintf(str, \"%dx%dx%d\", mode->x_res, mode->y_res, mode->color_bits);\n\t\t\tcvar = cvar_get(\"r_mode\");\n",
+     "\t\t{\n\t\t\tsprintf(str, \"%d\", settings.mode);\n\t\t\tcvar = cvar_get(\"r_scale\");\n"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\t\t\t\tsettings.mode++;\n\t\t\t\twhile (!has_mode(settings.mode)) {\n\t\t\t\t\tsettings.mode++;\n\t\t\t\t\tif (settings.mode >= rend_mode_count(renderer)) {\n\t\t\t\t\t\tsettings.mode = 0;\n\t\t\t\t\t}\n\t\t\t\t}\n",
+     "\t\t\t\tsettings.mode = port_next_scale(settings.mode);\n"
+    ],
+    [
+     "src/duke_base/game_module.cpp",
+     "\tif (!s || !*s)\n\t\ts = text;\n\n\tif (p) {",
+     "\tif (!s || !*s)\n\t\ts = text;\n\tif (!strcmp(text, \"i_resolution\"))\n\t\ts = \"RENDER SCALE\";\n\n\tif (p) {"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\tif (device) {\n\t\tcvar = cvar_get(\"r_device\");",
+     "\tif (false) {  // the file of the game says dx8, which the port has not: ACCEPT would only change that and forget the rest\n\t\tcvar = cvar_get(\"r_device\");"
+    ]
+   ]
   }
  ]
 }

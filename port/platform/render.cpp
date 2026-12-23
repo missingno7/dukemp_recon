@@ -1,6 +1,7 @@
 // The renderer of the port: module "gl" (sys/gl), a device of the engine's own class r_device_t with shaders instead of the fixed functions of
 // OpenGL 1.x. It takes the place of src/gl, which says what each state means; OpenGL 3.3 on the PC, OpenGL ES 3.0 on Android.
-// The engine draws into a buffer of the size of its display mode; swap_buffers brings that to the window with gamma and black borders.
+// The engine draws into a buffer of the size of the window; swap_buffers brings that to the window with gamma. If r_scale is not 100, the world is drawn
+// into a buffer of its own, which is brought to the size of the window before the first text or picture of the 2D layer: that one stays sharp.
 // Not as in src/gl: textures always have 8 bits per channel (gl_tex_quality has no effect), and mip levels always come from the driver.
 #include "plugins/basedefs.h"
 #include <windows.h>
@@ -41,7 +42,7 @@ static cvar_t gl_tex_quality = { "gl_tex_quality", "0", 0, 0, true };
 static cvar_t gl_tex_detail = { "gl_tex_detail", "0", 0, 0, true };
 static cvar_t gl_tex_filter = { "gl_tex_filter", "4", 0, 0, true };
 static cvar_t gl_displayrefresh = { "gl_displayrefresh", "0", 0, 0, true };
-static cvar_t gl_sync = { "gl_sync", "0", 0, 0, true };
+static cvar_t gl_sync = { "gl_sync", "1", 0, 0, true };
 static cvar_t gl_wireframe = { "gl_wireframe", "0", 0, set_wireframe, false };
 static cvar_t gl_acc_envmap = { "gl_acc_envmap", "1", 0, 0, true };
 static cvar_t gl_acc_tmatrix = { "gl_acc_tmatrix", "1", 0, 0, true };
@@ -52,6 +53,9 @@ static const struct { cvar_t *own; const char *general; } cvars[] = {
 	{ &gl_acc_tmatrix, "r_acc_tmatrix" },
 };
 enum { CVAR_COUNT = sizeof(cvars) / sizeof(cvars[0]) };
+// Of the port only: size of the picture of the world in percent of the window, 25 to 200; most frames in a second, 0: as the screen
+static cvar_t r_scale = { "r_scale", "100", 0, 0, true };
+static cvar_t r_maxfps = { "r_maxfps", "0", 0, 0, true };
 
 // Constants of OpenGL, indexed by p_st from the first value of each group (tables of src/gl/gl.cpp).
 static const int blend_modes[] = {
@@ -86,10 +90,16 @@ struct program_t {
 	GLint projection, modelview, matrix[UNITS], bias[UNITS], alpha_ref, fog, fog_color;
 };
 
+struct target_t {  // a picture to draw into
+	GLuint id, color, depth;
+	int width, height;
+};
+
 // A buffer that is filled from the start to the end and then given back to the driver.
 struct stream_t {
 	GLuint target, id;
 	unsigned int size, used;
+	char *open;                     // memory for the data of one draw, from used on
 };
 
 class render_proc_t : public dlguard_proc_t {
@@ -132,9 +142,11 @@ protected:
 private:
 	port_gl_t gl;
 	bool es;
-	GLuint vertex_array, frame, frame_color, frame_depth;
-	int width, height;              // of the frame
-	int view[4];
+	GLuint vertex_array;
+	target_t frame, world;          // world: only if r_scale is not 100
+	target_t *target;               // where the engine draws now: world until something of the 2D layer comes, then frame
+	int scale;                      // r_scale that the buffers were made for
+	int view[4];                    // in pixels of the frame
 	stream_t vertices, indices;
 	float projection[16], modelview[16];
 	program_t programs[256];        // hash table over the key
@@ -149,7 +161,12 @@ private:
 	bool load_functions();
 	GLuint build(const char *vertex, const char *fragment);
 	program_t *find_program();
+	bool open_target(target_t *t, int w, int h);
+	void close_target(target_t *t);
 	bool open_frame(int w, int h);
+	void draw_into(target_t *t);
+	void finish_world();
+	void open_stream(stream_t *s, unsigned int size);
 	unsigned int put(stream_t *s, const void *data, unsigned int size);
 	void bind(unsigned int unit, texture_t *texture);
 	void apply_state();
@@ -182,9 +199,13 @@ render_device_t::render_device_t()
 {
 	name = "OpenGL";
 	ref_name = "gl";
-	frame = 0;
+	memset(&frame, 0, sizeof(frame));
+	memset(&world, 0, sizeof(world));
+	target = &frame;
 	program = 0;
 	bad_states = 0;
+	cvar_register_variable(&r_scale, false);
+	cvar_register_variable(&r_maxfps, false);
 	memset(programs, 0, sizeof(programs));
 	memset(bound, 0, sizeof(bound));
 	for (int k = 0; k < CVAR_COUNT; k++)
@@ -219,32 +240,16 @@ r_renderer_t *render_device_t::renderer_alloc()
 	return renderer;
 }
 
-// One renderer with the usual sizes up to that of the screen, and that of the screen itself. The game chooses by size and depth of color
-// ("640x480x16"); the depth has no effect here.
+// One renderer with one mode, which always has the size of the window: rend_update_window and port/engine/window.cpp keep it so.
 bool render_device_t::detect()
 {
-	static const short sizes[][2] = {
-		{ 640, 480 }, { 800, 600 }, { 1024, 768 }, { 1152, 864 }, { 1280, 720 }, { 1280, 960 }, { 1280, 1024 }, { 1600, 900 }, { 1600, 1200 }, { 1920, 1080 },
-	};
-	int w, h;
 	r_renderer_t *renderer = renderer_alloc();
 
 	renderer_insert(renderer);
 	strcpy(renderer->name, "default");
 	strcpy(renderer->driver, "SDL");
 	renderer->can_render_windowed = true;
-	port_screen_size(&w, &h);
-	for (int bits = 16; bits <= 32; bits += 16) {
-		bool own = false;
-		for (unsigned int k = 0; k < sizeof(sizes) / sizeof(sizes[0]); k++) {
-			if (k && (sizes[k][0] > w || sizes[k][1] > h))
-				continue;
-			own |= sizes[k][0] == w && sizes[k][1] == h;
-			renderer->add_mode(sizes[k][0], sizes[k][1], bits, bits, 0, 0, 0, 0);
-		}
-		if (!own)
-			renderer->add_mode(w, h, bits, bits, 0, 0, 0, 0);
-	}
+	renderer->add_mode(640, 480, 32, 32, 0, 0, 0, 0);
 	return true;
 }
 
@@ -404,34 +409,87 @@ program_t *render_device_t::find_program()
 	return p;
 }
 
-bool render_device_t::open_frame(int w, int h)
+bool render_device_t::open_target(target_t *t, int w, int h)
 {
-	width = w;
-	height = h;
-	gl.GenTextures(1, &frame_color);
+	t->width = w;
+	t->height = h;
+	gl.GenTextures(1, &t->color);
 	gl.ActiveTexture(GL_TEXTURE0);
-	gl.BindTexture(GL_TEXTURE_2D, frame_color);
+	bound[0] = 0;
+	gl.BindTexture(GL_TEXTURE_2D, t->color);
 	gl.TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-	gl.GenRenderbuffers(1, &frame_depth);
-	gl.BindRenderbuffer(GL_RENDERBUFFER, frame_depth);
+	gl.GenRenderbuffers(1, &t->depth);
+	gl.BindRenderbuffer(GL_RENDERBUFFER, t->depth);
 	gl.RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, w, h);
-	gl.GenFramebuffers(1, &frame);
-	gl.BindFramebuffer(GL_FRAMEBUFFER, frame);
-	gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, frame_color, 0);
-	gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, frame_depth);
+	gl.GenFramebuffers(1, &t->id);
+	gl.BindFramebuffer(GL_FRAMEBUFFER, t->id);
+	gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t->color, 0);
+	gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, t->depth);
 	if (gl.CheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
 		error("<gl> no buffer of %dx%d", w, h);
 		return false;
 	}
+	gl.DepthMask(1);
+	gl.ClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+	gl.Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+	return true;
+}
+
+void render_device_t::close_target(target_t *t)
+{
+	if (t->id) {
+		gl.DeleteFramebuffers(1, &t->id);
+		gl.DeleteRenderbuffers(1, &t->depth);
+		gl.DeleteTextures(1, &t->color);
+	}
+	memset(t, 0, sizeof(*t));
+}
+
+// The buffers for a window of that size and for r_scale, empty
+bool render_device_t::open_frame(int w, int h)
+{
+	int most = current_renderer->max_texture_size;
+
+	close_target(&world);
+	close_target(&frame);
 	view[0] = view[1] = 0;
 	view[2] = w;
 	view[3] = h;
-	gl.Viewport(0, 0, w, h);
+	scale = v_atoi(r_scale.get_value());
+	int percent = v_clamp(scale, 25, 200);
+	int ww = v_min((w * percent + 50) / 100, most), wh = v_min((h * percent + 50) / 100, most);
+	if (!open_target(&frame, w, h))
+		return false;
+	if ((ww != w || wh != h) && !open_target(&world, ww, wh))
+		close_target(&world);
+	draw_into(world.id ? &world : &frame);
+	message("<gl> picture %dx%d, world %dx%d", w, h, target->width, target->height);
 	return true;
+}
+
+void render_device_t::draw_into(target_t *t)
+{
+	float x = (float)t->width / frame.width, y = (float)t->height / frame.height;
+
+	target = t;
+	gl.BindFramebuffer(GL_FRAMEBUFFER, t->id);
+	gl.Viewport((GLint)(view[0] * x + 0.5f), (GLint)(view[1] * y + 0.5f), (GLint)(view[2] * x + 0.5f), (GLint)(view[3] * y + 0.5f));
+}
+
+// Brings the world to the size of the window, with its depth, because some models of the menus come after 2D. The rest of the frame is drawn there.
+void render_device_t::finish_world()
+{
+	if (target != &world)
+		return;
+	gl.BindFramebuffer(GL_READ_FRAMEBUFFER, world.id);
+	gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, frame.id);
+	gl.BlitFramebuffer(0, 0, world.width, world.height, 0, 0, frame.width, frame.height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+	gl.BlitFramebuffer(0, 0, world.width, world.height, 0, 0, frame.width, frame.height, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+	draw_into(&frame);
 }
 
 // The steps for window, state and messages follow gl_device_t::mode_init.
@@ -510,8 +568,6 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	gl_wireframe.user = this;
 	if (!open_frame(mode->x_res, mode->y_res))
 		return false;
-	gl.ClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-	gl.Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 	swap_buffers();
 	message("<gl> mode init finished ...");
 	return true;
@@ -523,7 +579,8 @@ void render_device_t::mode_shutdown()
 	if (state != HS_shutdown) {
 		if (current_renderer && current_renderer->current_mode) {
 			port_gl_close();
-			frame = 0;
+			memset(&frame, 0, sizeof(frame));
+			memset(&world, 0, sizeof(world));
 			program = 0;
 			memset(programs, 0, sizeof(programs));
 			memset(bound, 0, sizeof(bound));
@@ -557,40 +614,40 @@ void render_device_t::draw_controls()
 
 void render_device_t::present()
 {
-	int x, y, w, h;
+	int w, h;
 	float gamma = current_renderer->is_windowed ? 1.0f : v_clamp(v_atof(gl_gamma.get_value()), 0.25f, 2.0f);
 
+	finish_world();
 	if (port_on_swap)
 		port_on_swap();
-	port_view(&x, &y, &w, &h);
+	port_window_size(&w, &h);
 	gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
-	gl.ClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-	gl.Clear(GL_COLOR_BUFFER_BIT);
-	gl.Viewport(x, y, w, h);
+	gl.Viewport(0, 0, w, h);
 	gl.Disable(GL_DEPTH_TEST);
 	gl.Disable(GL_BLEND);
 	gl.Disable(GL_CULL_FACE);
 	gl.UseProgram(present_program);
 	gl.Uniform1f(present_gamma, gamma);
 	gl.ActiveTexture(GL_TEXTURE0);
-	gl.BindTexture(GL_TEXTURE_2D, frame_color);
+	gl.BindTexture(GL_TEXTURE_2D, frame.color);
 	gl.DisableVertexAttribArray(A_POSITION);
 	gl.DrawArrays(GL_TRIANGLES, 0, 3);
 	if (port_controls_shown)
 		draw_controls();
-	port_gl_swap(gl_sync.get_value()[0] != '0');
+	port_gl_swap(gl_sync.get_value()[0] != '0', v_atof(r_maxfps.get_value()));
 
 	program = 0;
 	bound[0] = 0;
 	gl.EnableVertexAttribArray(A_POSITION);
 	gl.Enable(GL_DEPTH_TEST);
-	gl.BindFramebuffer(GL_FRAMEBUFFER, frame);
-	gl.Viewport(view[0], view[1], view[2], view[3]);
+	if (scale != v_atoi(r_scale.get_value()))
+		open_frame(frame.width, frame.height);
+	draw_into(world.id ? &world : &frame);
 }
 
 void render_device_t::swap_buffers()
 {
-	if (frame)
+	if (frame.id)
 		present();
 	r_device_t::swap_buffers();
 }
@@ -622,11 +679,10 @@ void render_device_t::frustum(rect_t *rect, float near_plane, float far_plane, f
 	reg.current.p_state.near_plane = near_plane;
 	reg.current.p_state.far_plane = far_plane;
 	reg.current.p_state.fov = fov;
-	float w = rect->r - rect->l;
-	float h = rect->t - rect->b;
-	float half = near_plane * (float)tan(DEG2RAD(fov / 2.0f));
-	float x = w > h ? half : w / h * half;
-	float y = w > h ? h / w * half : half;
+	float x, y, half = near_plane * (float)tan(DEG2RAD(fov / 2.0f));
+	port_edges(&x, &y);  // not as in src/gl, where the angle is that of the longer side: port/functions/rend_projection.cpp
+	x *= half;
+	y *= half * 0.75f;
 	memset(projection, 0, sizeof(projection));
 	projection[0] = near_plane / x;
 	projection[5] = near_plane / y;
@@ -638,12 +694,16 @@ void render_device_t::frustum(rect_t *rect, float near_plane, float far_plane, f
 	projection_mode = PM_FRUSTUM;
 }
 
-// glOrtho
+// glOrtho. The 2D layer was made for 4:3 and stands in the middle of other screens; what covers it from edge to edge goes on to the edges of the window
+// (rend_sub_bitmap, port/overlay.json).
 void render_device_t::ortho(rect_t *rect, float near_plane, float far_plane, float fov)
 {
+	float x, y;
+
+	port_edges(&x, &y);
 	memset(projection, 0, sizeof(projection));
-	projection[0] = 2.0f / (rect->r - rect->l);
-	projection[5] = 2.0f / (rect->t - rect->b);
+	projection[0] = 2.0f / ((rect->r - rect->l) * x);
+	projection[5] = 2.0f / ((rect->t - rect->b) * y);
 	projection[10] = -2.0f / (far_plane - near_plane);
 	projection[12] = -(rect->r + rect->l) / (rect->r - rect->l);
 	projection[13] = -(rect->t + rect->b) / (rect->t - rect->b);
@@ -675,7 +735,11 @@ void render_device_t::viewport(rect_t *rect)
 	view[1] = (int)rect->b;
 	view[2] = (int)(rect->r - rect->l);
 	view[3] = (int)(rect->t - rect->b);
-	gl.Viewport(view[0], view[1], view[2], view[3]);
+	const r_mode_t *mode = current_renderer->current_mode;
+	if (frame.width != mode->x_res || frame.height != mode->y_res)  // the window has changed
+		open_frame(mode->x_res, mode->y_res);
+	else
+		draw_into(target);
 }
 
 void render_device_t::get_image(void *image, rect_t *rect)
@@ -685,6 +749,7 @@ void render_device_t::get_image(void *image, rect_t *rect)
 	unsigned char *rgba = (unsigned char *)malloc(w * h * 4);  // OpenGL ES reads only RGBA
 	unsigned char *d = (unsigned char *)image;
 
+	finish_world();
 	gl.ReadPixels((GLint)rect->l, (GLint)rect->b, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
 	for (int k = 0; k < w * h; k++, d += 3)
 		memcpy(d, rgba + k * 4, 3);
@@ -932,16 +997,26 @@ void render_device_t::apply_state()
 		gl.Disable(GL_CULL_FACE);
 }
 
-// Copies data into the buffer; gives its place there.
+// Opens the buffer for up to size bytes, once for a draw: each time may cost a call of the system.
+void render_device_t::open_stream(stream_t *s, unsigned int size)
+{
+	if (s->used + size > s->size) {
+		gl.BufferData(s->target, s->size, 0, GL_STREAM_DRAW);
+		s->used = 0;
+	}
+	s->open = (char *)gl.MapBufferRange(s->target, s->used, size, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT | GL_MAP_UNSYNCHRONIZED_BIT);
+}
+
+// Copies data into the open buffer; gives its place there.
 unsigned int render_device_t::put(stream_t *s, const void *data, unsigned int size)
 {
-	unsigned int place = s->used;
+	unsigned int place = s->used, step = (size + 3) & ~3;
 
-	void *d = gl.MapBufferRange(s->target, place, size, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT | GL_MAP_UNSYNCHRONIZED_BIT);
-	if (d)
-		memcpy(d, data, size);
-	gl.UnmapBuffer(s->target);
-	s->used += (size + 3) & ~3;
+	if (s->open) {
+		memcpy(s->open, data, size);
+		s->open += step;
+	}
+	s->used += step;
 	return place;
 }
 
@@ -952,13 +1027,12 @@ void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index
 
 	if (v_count <= 0 || !s.vertex_state || !s.vertex_ptr || need > vertices.size || i_count * 2u + 4 > indices.size)
 		return;
+	if (projection_mode == PM_ORTHO)
+		finish_world();
 	apply_state();
 	if (!program)
 		return;
-	if (vertices.used + need > vertices.size) {
-		gl.BufferData(vertices.target, vertices.size, 0, GL_STREAM_DRAW);
-		vertices.used = 0;
-	}
+	open_stream(&vertices, need);
 	gl.VertexAttribPointer(A_POSITION, 3, GL_FLOAT, 0, 0, (void *)(size_t)put(&vertices, s.vertex_ptr, v_count * 12));
 	if (s.normal_state && s.normal_ptr) {
 		gl.EnableVertexAttribArray(A_NORMAL);
@@ -984,15 +1058,15 @@ void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index
 			gl.VertexAttrib4f(A_TEXCOORD + k, 0.0f, 0.0f, 0.0f, 1.0f);
 		}
 	}
+	gl.UnmapBuffer(vertices.target);
 	if (!i_count) {
 		gl.DrawArrays(mode, 0, v_count);
 		return;
 	}
-	if (indices.used + i_count * 2 + 4 > indices.size) {
-		gl.BufferData(indices.target, indices.size, 0, GL_STREAM_DRAW);
-		indices.used = 0;
-	}
-	gl.DrawElements(mode, i_count, GL_UNSIGNED_SHORT, (void *)(size_t)put(&indices, index, i_count * 2));
+	open_stream(&indices, i_count * 2 + 4);
+	unsigned int place = put(&indices, index, i_count * 2);
+	gl.UnmapBuffer(indices.target);
+	gl.DrawElements(mode, i_count, GL_UNSIGNED_SHORT, (void *)(size_t)place);
 }
 
 void render_device_t::hw_flush()

@@ -1,17 +1,23 @@
 package org.dukemp.port;
 
 import android.content.Intent;
+import android.hardware.display.DisplayManager;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.util.Log;
+import android.view.Display;
 import android.view.Gravity;
+import android.view.Surface;
+import android.view.SurfaceHolder;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -25,7 +31,7 @@ import org.libsdl.app.SDLActivity;
 
 /**
  * The only screen of the app: SDL's activity, which runs the program. Added here: the choice of the folder with the game on the first start,
- * a thread with a large stack for the engine, and the audio focus.
+ * a thread with a large stack for the engine, the audio focus, and the refresh rate of the screen.
  */
 public class GameActivity extends SDLActivity {
     private static final int PICK_FOLDER = 1;
@@ -42,6 +48,7 @@ public class GameActivity extends SDLActivity {
     private Button choose;
 
     private static native void silence(boolean on);
+    private static native void refreshRate(float rate);
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -64,11 +71,58 @@ public class GameActivity extends SDLActivity {
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build())
             .setOnAudioFocusChangeListener(change -> silence(change != AudioManager.AUDIOFOCUS_GAIN)).build();
 
+        getSystemService(DisplayManager.class).registerDisplayListener(display, null);
+        mSurface.getHolder().addCallback(new SurfaceHolder.Callback() {
+            @Override
+            public void surfaceCreated(SurfaceHolder holder) { }
+
+            @Override
+            public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) { fastest(); }
+
+            @Override
+            public void surfaceDestroyed(SurfaceHolder holder) { }
+        });
+        fastest();
+
         List<String> missing = GameFiles.missing(data);
         if (missing.isEmpty())
             ready.countDown();
         else
             showSetup(data.exists() ? "Files of the game are missing: " + String.join(", ", missing) : null);
+    }
+
+    private final DisplayManager.DisplayListener display = new DisplayManager.DisplayListener() {
+        @Override
+        public void onDisplayAdded(int id) { }
+
+        @Override
+        public void onDisplayRemoved(int id) { }
+
+        @Override
+        public void onDisplayChanged(int id) {
+            float rate = getWindowManager().getDefaultDisplay().getRefreshRate();
+            refreshRate(rate);
+            Log.i("DukeMP", "screen now " + rate + " Hz");
+        }
+    };
+
+    /** Asks for the highest rate that the screen has at its present size. SDL does not, and Android then often stays at 60. The system may still decide otherwise. */
+    private void fastest() {
+        Display d = getWindowManager().getDefaultDisplay();
+        Display.Mode now = d.getMode(), best = now;
+        for (Display.Mode m : d.getSupportedModes())
+            if (m.getPhysicalWidth() == now.getPhysicalWidth() && m.getPhysicalHeight() == now.getPhysicalHeight() && m.getRefreshRate() > best.getRefreshRate())
+                best = m;
+        WindowManager.LayoutParams p = getWindow().getAttributes();
+        if (p.preferredDisplayModeId != best.getModeId()) {
+            p.preferredDisplayModeId = best.getModeId();
+            getWindow().setAttributes(p);
+        }
+        Surface s = mSurface.getHolder().getSurface();
+        if (Build.VERSION.SDK_INT >= 30 && s != null && s.isValid())
+            s.setFrameRate(best.getRefreshRate(), Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
+        refreshRate(d.getRefreshRate());
+        Log.i("DukeMP", "screen " + now.getPhysicalWidth() + "x" + now.getPhysicalHeight() + ", " + d.getRefreshRate() + " Hz, asked for " + best.getRefreshRate());
     }
 
     private static void set(String name, String value) {
@@ -124,6 +178,7 @@ public class GameActivity extends SDLActivity {
     protected void onDestroy() {
         if (ready.getCount() > 0 && mSDLThread != null)
             mSDLThread.interrupt();
+        getSystemService(DisplayManager.class).unregisterDisplayListener(display);
         super.onDestroy();
         // The variables of the engine are used up; the next start needs a new process.
         System.exit(0);
@@ -174,7 +229,7 @@ public class GameActivity extends SDLActivity {
         bar.setProgress(0);
         bar.setVisibility(View.VISIBLE);
         choose.setVisibility(View.INVISIBLE);
-        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         new Thread(() -> {
             String problem = null;
             try {
@@ -185,7 +240,7 @@ public class GameActivity extends SDLActivity {
             }
             String p = problem;
             runOnUiThread(() -> {
-                getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 if (p != null) {
                     ask(p);
                     return;

@@ -12,7 +12,9 @@ bool port_list(const char *dir, void (*each)(void *user, const char *name), void
 void port_set_data(const char *dir);
 
 // Clock and computer (sdl_system.cpp)
-unsigned int port_ms();                                                        // the time an Android app spends in the background is left out
+unsigned long long port_us();                                                  // the time an Android app spends in the background is left out
+unsigned int port_ms();
+unsigned long long port_frame_us();                                            // at the beginning of a frame: port_us(), but even while the frames keep step with the screen
 unsigned long long port_counter();
 unsigned int port_counts_per_us();
 const char *port_platform();
@@ -23,7 +25,7 @@ size_t port_block_size(void *p);                                              //
 struct HINSTANCE__ *port_open_module(const char *name);                       // runs its static constructors once; 0: not in this program
 extern "C" int port_main(int argc, char **argv);                              // WinMain, port/functions/winmain.cpp; called through GetProcAddress
 
-// Window and events (sdl_window.cpp). Coordinates are pixels of the picture the engine draws (port_view_size).
+// Window and events (sdl_window.cpp). Coordinates are pixels of the window, which are those of the picture that the engine draws.
 enum port_event_type_t { PE_KEY_DOWN, PE_KEY_UP, PE_BUTTON_DOWN, PE_BUTTON_UP, PE_POINTER, PE_WHEEL, PE_FOCUS, PE_BLUR, PE_RECT, PE_CLOSE,
 	PE_FINGER_DOWN, PE_FINGER_MOVE, PE_FINGER_UP, PE_RESTORE };
 struct port_event_t {
@@ -33,7 +35,7 @@ struct port_event_t {
 	int repeat;
 	int shift, ctrl, alt;
 	char text[3];      // characters of the key
-	int x, y;          // pointer; PE_RECT: place; finger: pixels of the window
+	int x, y;          // pointer, finger
 	int dx, dy;        // pointer: way since the last event; PE_RECT: size
 };
 enum { PORT_FINGERS = 10 };
@@ -41,15 +43,20 @@ bool port_next_event(port_event_t *e);                                        //
 extern void (*port_on_hide)();                                                // called before an Android app stops in the background; it may be killed there
 struct HWND__ *port_window_open(const char *title);
 void port_window_close();
-void port_window_mode(int width, int height, bool fullscreen);
+void port_window_mode(int width, int height, bool fullscreen);                // fullscreen: covers the screen as it is, without a change of its mode
+void port_window_resize(int width, int height);                                // tests: as if the player had done it
 void port_screen_size(int *width, int *height);
 void port_pointer_grab(bool on);                                              // hidden and without borders
-void port_view_size(int width, int height);                                     // size of the picture the engine draws
-void port_view(int *x, int *y, int *width, int *height);                      // where it stands in the window: whole, in the middle
 void port_window_size(int *width, int *height);                               // in pixels
+
+// Other screens than 4:3, for which the game was made: they show what a screen of 4:3 shows, in the middle, and more beside it (or above and below).
+void port_view_size(int width, int height);                                   // size of the picture the engine draws
+void port_edges(float *x, float *y);                                          // edges of the picture when those of its 4:3 part are at 1; one of them is 1
+int port_next_scale(int percent);                                             // the choices of the menu for r_scale
+float port_view_angle(float fov);                                             // from side to side, for one the game means for 4:3; degrees
 bool port_gl_open(int *width, int *height);
 void port_gl_close();
-void port_gl_swap(int interval);
+void port_gl_swap(bool sync, float max_rate);                                 // sync: waits for the screen; max_rate: frames in a second, 0: as the screen
 extern void (*port_on_swap)();                                                // tests: called when a picture is complete
 void *port_gl_proc(const char *name);
 

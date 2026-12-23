@@ -91,7 +91,19 @@ void tmr_shutdown()
 // replaces: unsigned __int64 tmr_read()
 unsigned __int64 tmr_read()
 {
-	return (unsigned __int64)port_ms() * 1000;
+	return port_us();
+}
+// unit: src/prism3d/sys.cpp
+// replaces: void sys_frame()
+// Port: the clock of the frames is smoothed (port_frame_us).
+void sys_frame()
+{
+	vtmr_update(port_frame_us());
+	if (sys_timer) {
+		frame_time = sys_timer->delta / 1000000.0;
+		sys_time += frame_time;
+	} else
+		error("<sys> sys not inited!");
 }
 // unit: src/prism3d/sys.cpp
 // replaces: unsigned __int64 tmr_get_cycles()

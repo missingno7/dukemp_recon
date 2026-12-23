@@ -161,6 +161,49 @@ Names ours unless RTTI; from strict functions unless marked.
 - Two lookups in one function use two variables `entry`. A `vector3` made from the `real32 const *` of an export is a named local.
 - Open: `splay_tree::Find` seems to measure about 250-270 inline units and `splay_node::Splay` about 250-450 (trial with dead statements, not kept: nine lookup functions became equal). The source with these sizes is not known.
 
+## The session class (0x31c60-0x3c280)
+
+All names are ours (inferred) unless said otherwise.
+
+- PROVEN The layout of `session` is the one in `session.h`; constructor 0x38540 and destructor 0x38c90 agree with it.
+- PROVEN `list_node` has one constructor (predecessor, value); it serves both forms of `Insert` (0x3b000 strict).
+- PROVEN 0x31c60-0x31ec0 are 17 pairs of static initialisers of the session unit, in the order of `granny_types.h`,
+  `geometry_constants.h` and the two vectors 0x76f18 / 0x76f30. The first vector takes its values from the inline function
+  `Largest(real32)` (loaded through the FPU), the second is its negative.
+- PROVEN The threshold of the animation parameters (0x35200) and of the ray length (0x37780) is the double 1e-05 at 0x60328.
+- PROVEN `LockSequenceForRayIntersection` leaves the word +0x1c of the record alone; `GetNextIntersection` sets both pointers.
+- PROVEN (submitted by GR10) The node of the splay tree holds key and value as a pair with its own constructor: Set 0x31ac0 becomes strict, 28 other
+  spellings do not.
+- HYPOTHESIS `AddHandle` = `AdvanceHandle` + `IsFreeHandle` (`Tree.Search(Handle) == Tree.End()`). `IsFreeHandle` as a function of its
+  own is needed; the helper `AdvanceHandle` and its spelling were chosen because five callers then become equal. OpenModel and
+  AddControlledPose still want about 160 inline units where ours has 104, each in another division, so the real text is longer or divided differently.
+
+### How inline sizes decide here
+
+- A site inside an expanded callee gets (left - S(callee)) / (sites left in the caller). A call in the original next to an expanded
+  use of the same function therefore means: this use sits in a small wrapper. Examples: `Length(vector3)` around `Dot`,
+  `Scale * Vector` around `Vector * Scale`, `/=` and `/` around the products (0x37780).
+- Accessors count as sites: `Entry->GetObject()` and `Absolute()` in GetBoneState, `GetField64()` / `GetField68()` of the texture
+  in LockNextRenderingState.
+- Test and removal are one method with a bool result (`Take`, `TakeFirst`); a separate test of the count is NEGATIVE.
+- `return Call.End(GrannyOK);` in every `case` keeps the jump table aligned (0x35200).
+
+### Not equal yet (all bodies complete)
+
+| Function | State | What decides |
+|---|---|---|
+| OpenModel 0x31f00 | 346 of 784 | equal apart from folded names in a trial with the step inside AddHandle and that at 157-164 units |
+| AddControlledPose 0x33c00 | 153 of 640 | equal apart from folded names in a trial with an AddHandle 60 units larger (104 -> 164) |
+| GetBoneState 0x36fa0 | 79 of 640 | registers from the call of WriteBone on; compared instruction by instruction |
+| LockSequenceForRayIntersection 0x37780 | 1088 of 1712 | registers from the corner numbers on; compared by reading only |
+| CopyBone 0x3a070 | 432 of 848 | strict in a trial with Multiply(transform) 61-148 units larger |
+| Combine 0x3a3d0, 0x3a670 | 135 of 624, 644 of 800 | strict in a trial with the quaternion product at 290-292 units |
+
+The trials used padded headers in build/x only; nothing of them is in src.
+
+NEGATIVE: an iterator used directly in AddHandle (140-153 units), if/else around Free, early return, step functions that return the
+step; for GetBoneState other places of `Present`, a local for the parent, other orders of the two box vectors.
+
 ## Facts from G7 (rst_controller)
 Class name RTTI, vtable 0x5fe84; all other names ours. Layout PROVEN by strict constructor 0x2c2e0 and destructor 0x2c3c0, 0x60 bytes:
 `Duration` real64 0x08, `Tracks` growing_array<rst_track> 0x10 (file of the old kind), `Names` growing_array<string> 0x1c (bone count = its count),

@@ -9,6 +9,13 @@
 #include "prism3d/cmd.h"
 #include "prism3d/inp.h"
 #include "prism3d/rend.h"
+#include "prism3d/srv.h"
+#include "prism3d/spawn.h"
+#include "prism3d/new.h"
+#include "prism3d/physics.h"
+#include "prism3d/sys.h"
+#include "p3/p3_entities.h"
+#include "p3/p3_system.h"
 #include "port.h"
 
 void port_touch(const port_event_t &p);  // touch.cpp
@@ -123,9 +130,34 @@ static void shot()
 	message("<port> shot %s", shot_name);
 }
 
+static FILE *where_file;
+
+// One line for every frame: milliseconds of the game, and the place of the player
+static void where()
+{
+	static object_e *player;
+	static double last;
+	double time = sys_get_time();
+	entity_t *e;
+
+	if (time == last)  // one more event of the same frame
+		return;
+	last = time;
+	if (!player) {
+		spawn_search("%s", "");
+		while ((e = spawn_search_get()) != 0 && !player)
+			if (e->get_classname() && !strcmp(e->get_classname(), "actor_player"))
+				player = (object_e *)e;
+		spawn_search_stop();
+	}
+	if (player)
+		fprintf(where_file, "%.3f %.3f %.3f %.3f\n", time * 1000.0, player->mass.r_position[0], player->mass.r_position[1], player->mass.r_position[2]);
+}
+
 // Environment variable DUKEMP_SCRIPT: a file with lines "MILLISECONDS WHAT", the time counted from the first call. WHAT is key NUMBER (down and
 // up 50 ms later; numbers of port_event_t), keydown, keyup, pointer X Y, button NUMBER, touch, slide or lift FINGER X Y (pixels of
-// the window), pad X Y BUTTONS, lost (as if Android had taken the GL context), controls (draws those for fingers), shot FILE.ppm, or a command of the console.
+// the window), pad X Y BUTTONS, lost (as if Android had taken the GL context), controls (draws those for fingers), shot FILE.ppm,
+// where FILE (from now on the place of the player in every frame; until where alone, before the level goes), size WIDTH HEIGHT (of the window), or a command of the console.
 // Called with the events of every frame; true: e is one more event.
 bool port_script(port_event_t *e)
 {
@@ -142,6 +174,8 @@ bool port_script(port_event_t *e)
 		in = name ? fopen(name, "r") : 0;
 		start = now;
 	}
+	if (where_file)
+		where();
 	if (up_time && now >= up_time) {
 		*e = up;
 		up_time = 0;
@@ -171,6 +205,21 @@ bool port_script(port_event_t *e)
 		if (word == 4 && !strncmp(what, "shot", 4)) {
 			v_strncpy0(shot_name, arg, sizeof(shot_name));
 			port_on_swap = shot;
+			continue;
+		}
+		if (word == 5 && !strncmp(what, "where", 5)) {
+			where_file = fopen(arg, "w");
+			continue;
+		}
+		if (!strcmp(what, "where") && where_file) {
+			fclose(where_file);
+			where_file = 0;
+			continue;
+		}
+		if (word == 4 && !strncmp(what, "size", 4)) {
+			int w = 640, h = 480;
+			sscanf(arg, "%d %d", &w, &h);
+			port_window_resize(w, h);
 			continue;
 		}
 		if (word == 3 && !strncmp(what, "pad", 3)) {

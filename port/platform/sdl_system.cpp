@@ -3,8 +3,45 @@
 #include <malloc.h>
 #include "port.h"
 
-Uint64 hidden_ms;  // sdl_window.cpp
-unsigned int port_ms() { return (unsigned int)(SDL_GetTicks() - hidden_ms); }
+Uint64 hidden_ns;          // sdl_window.cpp
+Uint64 frames;
+float sync_rate;           // of the screen while the frames wait for it, else 0
+
+// Tests: every frame lasts that many microseconds, whatever the computer needs for it
+Uint64 fixed_step()
+{
+	static const char *s = SDL_getenv("DUKEMP_STEP");
+	static const Uint64 step = s ? SDL_strtoull(s, 0, 10) : 0;
+	return step;
+}
+
+unsigned long long port_us()
+{
+	Uint64 step = fixed_step();
+	return step ? 1000000 + frames * step : (SDL_GetTicksNS() - hidden_ns) / 1000;
+}
+
+unsigned int port_ms() { return (unsigned int)(port_us() / 1000); }
+
+// The screen shows the frames at even distances, but the program gets to see the clock a little earlier or later each time. While the time since the
+// last frame is nearly a whole number of periods of the screen, it counts as exactly that, and a tenth of the difference is made up for in each frame,
+// so the sum stays right. A few frames that do not fit among many that do were only seen late; until enough fit, the clock itself counts.
+unsigned long long port_frame_us()
+{
+	static double shown;
+	static int good;
+	double now = (double)port_us();
+	double period = sync_rate > 0.0f && !fixed_step() ? 1e6 / sync_rate : 0.0;
+	double n = period > 0.0 ? SDL_round((now - shown) / period) : 0.0;
+	if (n <= 4.0 && n >= 1.0 && SDL_fabs(now - shown - n * period) < 0.25 * period)
+		good = SDL_min(good + 1, 64);
+	else
+		good = n <= 4.0 && period > 0.0 ? SDL_max(good - 4, 0) : 0;
+	n = SDL_max(n, 1.0);
+	shown = good > 8 ? shown + n * period + 0.1 * (now - shown - n * period) : SDL_max(now, shown);
+	return (unsigned long long)shown;
+}
+
 unsigned long long port_counter() { return SDL_GetPerformanceCounter(); }
 unsigned int port_counts_per_us() { return (unsigned int)SDL_max(SDL_GetPerformanceFrequency() / 1000000, 1); }
 const char *port_platform() { return SDL_GetPlatform(); }

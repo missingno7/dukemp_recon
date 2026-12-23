@@ -50,6 +50,9 @@ The copies exist only in the build folder; the compiler sees them at the path of
 | `rgb.cpp`: `rgb_add`, `rgb_sub`, `rgb_scale`; `vmath.cpp`: `sincos`; `vstring.cpp`: `v_mepcpy4_1` | inline assembler |
 | `cpu_init.cpp`: `p3d_init_cpu_trampoline` | would choose the assembler files |
 | `sys.cpp`: `sys_init`, `sys_library`, `tmr_*` | modules, clock (also inline assembler) |
+| `sys.cpp`: `sys_frame` | even frame times, see "Screen and time" |
+| `rend_projection.cpp`: `rend_get_proj_matrix`; `input.cpp`: `inp_cursor_set` | screens that are not 4:3 |
+| `ui_hdl_options_graphics.cpp`: `update_mode` | the render scale in the menu |
 | `mem_sys.cpp`: `mem_info`, `mem_sys_size`; `vfs_os.cpp`: `os_scan`; `rend_if.cpp`: `rend_update_window`; `winmain.cpp`: `WinMain` | Windows |
 | `map_resources.cpp`: `texture_table_load` | reads a file straight into a structure with 4-byte pointers |
 | `accel.cpp`: `flush` | exported `inline` function that other units call |
@@ -75,8 +78,31 @@ The copies exist only in the build folder; the compiler sees them at the path of
 `src/gl` was not kept. It is fixed function throughout (`glMatrixMode`, `glTexEnv`, `glTexGen`, `glAlphaFunc`, `glFog`, client arrays, `glLockArraysEXT`), and none of that exists in OpenGL ES 3;
 it would need a translation layer such as gl4es. The state the engine asks for is small: texture environments replace, modulate and add, alpha test, fog, sphere map, texture matrix.
 `render.cpp` makes one short shader per combination and is the same for GL 3.3 and ES 3.0. `src/gl` stays the description of what each state means.
-The engine draws into a buffer of the size of its display mode; at the end that is brought to the window with gamma and black borders, so any screen works.
+The engine draws into a buffer of the size of the window; at the end that is brought to the window with gamma.
 Known differences: textures always have 8 bits per channel (`gl_tex_quality` has no effect); mip levels come from the driver; a LOD bias of 1.0 counts as none.
+
+## Screen and time
+
+The game runs at the size and the refresh rate of the screen. Decision of the owner of the project, 2026-12-23. The original changes the mode of the screen; the port never does.
+
+**Size.** The renderer lists one display mode, and it always has the size of the window (`rend_update_window`, `PE_RECT` in `engine/window.cpp`): the whole screen without a border, or with `gl_fullscreen 0`
+a window whose size is kept in `r_mode`. When the window changes (drawn larger, device turned or unfolded), the next frame has new buffers; textures and level stay.
+The window is not closed when another program comes to the front.
+
+**Render scale.** `r_scale` (percent, 25 to 200, kept in the settings) is the size of the picture of the world only. With another value than 100 the world has a buffer of its own; before the first text or picture of
+the 2D layer it is brought to full size, with its depth (`finish_world`), so menus, displays and text are always sharp. The entry "resolution" of the graphics menu sets it: 50 to 100 in steps of 10, on the PC
+also 150 and 200. Its label is changed when it is looked up (`game_module_t::sub_e8070`), in English for all languages.
+
+**Shape.** `g_cam_fov` is the angle from side to side on a screen of 4:3. The original takes it for the longer side of any screen, which on a wide one cuts off above and below. In the port the picture always contains that of
+4:3, in the middle, and shows more beside it (`port_edges`): the picture (`render_device_t::frustum`) and what is left out as unseen (`rend_get_proj_matrix`) agree. `rend_projection_get` still gives the angle of 4:3,
+because cameras compare it with `g_cam_fov`; who needs the real one takes `port_view_angle`: lens flares, and `sub_e8540` (how far a shot flies, where the player looks for monsters).
+The 2D layer keeps its -1 to 1 for the 4:3 part. A picture from the left to the right edge of it (black, bars of films, console) goes on to the edges of the window (`rend_sub_bitmap`).
+To put the displays into the corners, the groups 301 to 310 of `ui/scripts/scr_hud.sc` would be moved by (`port_edges` x - 1) after the script is read; they are separate already, but the strip is one row in the middle.
+
+**Time.** The engine has no fixed tick: everything uses the length of the frame, so nothing has to be interpolated. The clock has microseconds instead of whole milliseconds, which at 120 frames made steps of
+8 and 9 ms. `port_frame_us` gives the frames even lengths while they keep step with the screen. What still depends on the rate: a jump is 2.5 % higher at 240 than at 30 to 120; it is so in the original.
+`gl_sync` is on by default. `r_maxfps` (0: the rate of the screen) limits the frames; the limit also holds when a driver does not wait or nobody sees the window.
+On Android `GameActivity` asks for the highest rate at the present size, because SDL does not, and passes on the rate that the system then gives.
 
 ## Sound
 
@@ -105,16 +131,16 @@ In dialogs of the game only up and down of a gamepad move the choice (`duke_base
 
 | Event | What happens |
 |---|---|
-| Home, another app | SDL stops the thread of the engine. Before that the settings are saved, because Android may end the app there. `port_ms` leaves the time out, so the game does not jump |
-| Return | Goes on. The engine's own way for a lost focus (close the window, load all textures again) is for Windows and is not used |
+| Home, another app | SDL stops the thread of the engine. Before that the settings are saved, because Android may end the app there. `port_us` leaves the time out, so the game does not jump |
+| Return | Goes on. The engine's own way for a lost focus (close the window, load all textures again) is not used, on the PC neither |
 | GL context lost | `r_restart` of the engine: new window, textures again |
 | Another app plays sound | Audio focus: the mixer goes on but gives silence, so the sounds keep their time |
 | Back | Escape. Volume keys belong to the system |
-| Rotation | Landscape only, both ways round |
+| Rotation, unfolding | Landscape only, both ways round; a new size is taken over at once |
 
 **Controls for fingers**: `engine/touch.cpp` (rules, places, pictures as lines) and `render.cpp` (one shader draws them over the finished picture). In menus and dialogs a finger is the pointer. In the game there
 are: move (left, right, up, down; down crouches), jump, attack, kick, pipe bomb, look, previous and next weapon, menu. Each drives the impulse with that name in `input.cfg`, so the keys the player
-binds do not matter and nothing is written to the settings. `input.cfg` has no "use". They are hidden while a gamepad is connected. On a wide screen they stand beside the 4:3 picture.
+binds do not matter and nothing is written to the settings. `input.cfg` has no "use". They are hidden while a gamepad is connected. On a wide screen most stand beside the 4:3 part with menus and displays.
 Not there: a keyboard for text fields, a second set of places, a size to choose.
 
 **Where Android's C library differs** (`include/crt_posix.h`, `prelude.h`): `src/` has Microsoft's numbers for the flags of `open` (0x101), so `_O_*` keep them and are translated at the call. Android has a
@@ -141,4 +167,4 @@ The first survey found about 330 places that 64 bits read differently. On 2026-1
 
 `port/overlay.json` keeps the rest, because it says nothing about the original: `ptrdiff_t` and `size_t` for distances and addresses, the variable of a `for` used behind the loop (valid in Visual C++ 6),
 casts that newer compilers ask for, packing of the mesh tables. `tools/check_changes.py` compiles all units with Visual C++ 6 both ways and shows that these keep the machine code too,
-except the 5 entries marked `port_only`, which pass a `dstring_t` through `...`.
+except the entries marked `port_only`: those that pass a `dstring_t` through `...`, the edits of GOG, and what changes the picture ("Screen and time").

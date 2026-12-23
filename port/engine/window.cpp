@@ -11,7 +11,6 @@
 #include "prism3d/window.h"
 #include "port.h"
 
-bool rend_set_active(bool active);
 bool port_script(port_event_t *e);  // check.cpp
 void port_touch(const port_event_t &p);  // touch.cpp
 void port_touch_reset();
@@ -59,6 +58,29 @@ static void pointer(const port_event_t &p)
 	inp_event(&e);
 }
 
+// The window has another size: the player has changed it, or the device was turned or unfolded. The next frame is drawn in the new one; render.cpp
+// makes its buffers fit. When the game does not cover the screen, r_mode keeps the size of its window.
+static void resize(int width, int height)
+{
+	r_mode_t *m = renderer && renderer->current_renderer ? renderer->current_renderer->current_mode : 0;
+	rect_t all(0.0f, (float)width, (float)height, 0.0f);
+	char text[32];
+
+	if (!m || width < 16 || height < 16 || (m->x_res == width && m->y_res == height))
+		return;
+	m->x_res = width;
+	m->y_res = height;
+	port_view_size(width, height);
+	rend_set_window_pos(0, 0, width, height);
+	rend_set_workspace(&all);
+	rend_frustum_changed();
+	if (renderer->current_renderer->is_windowed) {
+		v_snprintf(text, sizeof(text), "%dx%dx32", width, height);
+		cvar_get("r_mode")->set(text);
+	}
+	message("<port> window %dx%d", width, height);
+}
+
 void port_handle(const port_event_t &p)
 {
 	inp_event_t e;
@@ -88,24 +110,16 @@ void port_handle(const port_event_t &p)
 			inp_event(&e);
 		}
 		break;
-	// Windows needs its screen back when another program comes to the front, so the engine closes the window and loads all textures again later.
-	// Android's screen is shared, and both events come at once after the return, when nothing can be drawn between them.
+	// The original gives the screen back here: it closes its window and loads all textures again later. The port never takes the screen for itself.
 	case PE_FOCUS:
-		if (wnd_lock >= 0) {
+		if (wnd_lock >= 0)
 			inp_set_active(true);
-#ifndef __ANDROID__
-			rend_set_active(false);
-#endif
-		}
 		break;
 	case PE_BLUR:
 		if (wnd_lock >= 0) {
 			inp_set_active(false);
 			inp_reset_impulses();
 			port_touch_reset();
-#ifndef __ANDROID__
-			rend_set_active(true);
-#endif
 		}
 		break;
 	case PE_RESTORE:
@@ -117,10 +131,7 @@ void port_handle(const port_event_t &p)
 		port_touch(p);
 		break;
 	case PE_RECT:
-		win_rect.l = (float)p.x;
-		win_rect.t = (float)p.y;
-		win_rect.r = (float)(p.x + p.dx - 1);
-		win_rect.b = (float)(p.y + p.dy - 1);
+		resize(p.dx, p.dy);
 		break;
 	case PE_CLOSE:
 		cmd_execute("quit");

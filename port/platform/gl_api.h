@@ -22,7 +22,7 @@ enum {
 	GL_TEXTURE0 = 0x84c0, GL_ARRAY_BUFFER = 0x8892, GL_ELEMENT_ARRAY_BUFFER = 0x8893, GL_STREAM_DRAW = 0x88e0,
 	GL_MAP_WRITE_BIT = 2, GL_MAP_INVALIDATE_RANGE_BIT = 4, GL_MAP_UNSYNCHRONIZED_BIT = 0x20,
 	GL_FRAGMENT_SHADER = 0x8b30, GL_VERTEX_SHADER = 0x8b31, GL_COMPILE_STATUS = 0x8b81, GL_LINK_STATUS = 0x8b82,
-	GL_FRAMEBUFFER = 0x8d40, GL_RENDERBUFFER = 0x8d41, GL_COLOR_ATTACHMENT0 = 0x8ce0, GL_DEPTH_STENCIL_ATTACHMENT = 0x821a, GL_DEPTH24_STENCIL8 = 0x88f0,
+	GL_FRAMEBUFFER = 0x8d40, GL_READ_FRAMEBUFFER = 0x8ca8, GL_DRAW_FRAMEBUFFER = 0x8ca9, GL_RENDERBUFFER = 0x8d41, GL_COLOR_ATTACHMENT0 = 0x8ce0, GL_DEPTH_STENCIL_ATTACHMENT = 0x821a, GL_DEPTH24_STENCIL8 = 0x88f0,
 	GL_FRAMEBUFFER_COMPLETE = 0x8cd5,
 	GL_DEPTH_BUFFER_BIT = 0x100, GL_STENCIL_BUFFER_BIT = 0x400, GL_COLOR_BUFFER_BIT = 0x4000,
 };
@@ -31,6 +31,7 @@ enum {
 	F(void, ActiveTexture, (GLuint)) F(void, AttachShader, (GLuint, GLuint)) F(void, BindAttribLocation, (GLuint, GLuint, const char *)) \
 	F(void, BindBuffer, (GLuint, GLuint)) F(void, BindFramebuffer, (GLuint, GLuint)) F(void, BindRenderbuffer, (GLuint, GLuint)) \
 	F(void, BindTexture, (GLuint, GLuint)) F(void, BindVertexArray, (GLuint)) F(void, BlendFunc, (GLuint, GLuint)) \
+	F(void, BlitFramebuffer, (GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLuint, GLuint)) \
 	F(void, BufferData, (GLuint, ptrdiff_t, const void *, GLuint)) F(GLuint, CheckFramebufferStatus, (GLuint)) F(void, Clear, (GLuint)) \
 	F(void, ClearColor, (float, float, float, float)) F(void, CompileShader, (GLuint)) F(GLuint, CreateProgram, ()) F(GLuint, CreateShader, (GLuint)) \
 	F(void, CullFace, (GLuint)) F(void, DeleteFramebuffers, (GLint, const GLuint *)) F(void, DeleteRenderbuffers, (GLint, const GLuint *)) \

@@ -28,7 +28,7 @@ class Phone:
 
     def prepare(self):
         self.adb('install', '-r', self.a.apk); self.shell('settings put secure immersive_mode_confirmations confirmed')     # else a dialog of the system covers the first start
-        w, h = map(int, re.findall(r'(\d+)x(\d+)', self.shell('wm size'))[-1]); self.width, self.height = max(w, h), min(w, h)
+        w, h = map(int, re.findall(r'(\d+)x(\d+)', self.shell('wm size'))[-1]); self.width, self.height = max(w, h), min(w, h); self.size = {'DUKEMP_WINDOW': f'{self.width}x{self.height}'}     # for the PC program
         if not self.shell(f'ls {GAME}/duke/base/db_e08.zipfs 2>/dev/null'): self.push(GAME)
 
     def push(self, folder):
@@ -37,7 +37,7 @@ class Phone:
         self.adb('push', self.a.data / 'duke', folder + '/'); self.shell(f'rm -f {folder}/duke/sys/*.dll')
 
     def place(self, x, y):
-        """Pixel of the engine's picture of 640x480 -> pixel of the screen"""
+        """Place on the 2D layer, 640x480 in the middle -> pixel of the screen"""
         s = min(self.width / 640, self.height / 480); return round((self.width - 640 * s) / 2 + x * s), round((self.height - 480 * s) / 2 + y * s)
 
     def tap(self, x, y): self.shell('input tap {} {}'.format(*self.place(x, y)))
@@ -113,7 +113,7 @@ def setup(t):
 @check
 def screen(t):
     """The main menu, next to that of the PC program; taps on QUIT and YES end the app"""
-    script = MENU + '5000 shot menu.ppm\n'; pc = run.play(t.a, 'android_pc_menu', script + '5500 quit\n'); t.start(script); there = t.wait('<port> shot'); time.sleep(0.5)
+    script = MENU + '5000 shot menu.ppm\n'; pc = run.play(t.a, 'android_pc_menu', script + '5500 quit\n', env=t.size); t.start(script); there = t.wait('<port> shot'); time.sleep(0.5)
     d = difference(t.picture('menu'), pc.dir / 'menu.ppm', 160); t.tap(320, 392); time.sleep(1.5); t.tap(426, 326); ended = t.end(25)
     return [(there and d < 1, f'menu differs from the PC by {d:.2f} of 255'), (ended, f'taps on QUIT and YES: ended after {t.took:.1f} s'), ('shader:' not in t.log and 'program:' not in t.log, 'all shaders built')]
 
@@ -122,7 +122,7 @@ def screen(t):
 def level(t):
     """A level by the console command map: loads, flies through it and stands as on the PC, saves its state"""
     script = LEVEL + '8000 shot flight.ppm\n19000 shot level.ppm\n19500 quit\n'
-    with ThreadPoolExecutor(2) as ex: pc = ex.submit(run.play, t.a, 'android_pc_level', script); t.start(script); ok = t.end(40); pc = pc.result()
+    with ThreadPoolExecutor(2) as ex: pc = ex.submit(run.play, t.a, 'android_pc_level', script, 60, t.size); t.start(script); ok = t.end(40); pc = pc.result()
     d, f = (difference(t.picture(n), pc.dir / f'{n}.ppm') for n in ('level', 'flight')); state = t.shell(f'ls {HOME}/duke/base/state')
     return [(ok, f'ended by itself after {t.took:.1f} s'), (picture(pc.dir / 'level.ppm')[2] > 3000 and d < 3 and f < 8, f'pictures differ from the PC by {f:.2f} (camera moves) and {d:.2f} of 255'), ('e01p01_a01.msv' in state, 'state of the level saved')]
 
@@ -162,7 +162,7 @@ def back(t):
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument('names', nargs='*'); p.add_argument('--serial', default='emulator-5580'); p.add_argument('--data', type=Path, default=MAIN / 'assets/gog')
-    p.add_argument('--exe', type=Path, default=ROOT / 'build/run/pc/dukemp.exe'); p.add_argument('--apk', type=Path, default=ROOT / 'build/run/android/gradle/outputs/apk/debug/dukemp-debug.apk'); a = p.parse_args(); ok = True
+    p.add_argument('--exe', type=Path, default=ROOT / 'build/run/pc/dukemp.exe'); p.add_argument('--window', default='640x480'); p.add_argument('--apk', type=Path, default=ROOT / 'build/run/android/gradle/outputs/apk/debug/dukemp-debug.apk'); a = p.parse_args(); ok = True
     OUT.mkdir(parents=True, exist_ok=True); t = Phone(a); t.prepare()
     for n in a.names or CHECKS:
         for good, text in CHECKS[n](t): ok &= bool(good); print('ok    ' if good else 'FAILED', n + ':', text, flush=True)

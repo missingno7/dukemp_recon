@@ -47,7 +47,9 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py start` | milestone b: archives mounted, 422 files read as in the archives, init.cfg run, no unexpected error |
 | `... run.py screen` | logos and main menu drawn, coarse statistics of the picture; no comparison with the original |
 | `... run.py touch` | each control for fingers gives its impulse and nothing else; none with a gamepad; a finger works the menu; a lost GL context |
-| `... run.py first_level`, `levels` | one level, all 63 levels: loads, draws, saves, ends with code 0 |
+| `... run.py first_level`, `levels` | one level, all 63 levels: loads, draws, saves, ends with code 0; `--window 1600x720`: in that size |
+| `... run.py frames` | a walk and a jump are the same at 30, 60, 120 and 240 frames in a second, and the steps are even |
+| `... run.py shapes` | a wide window shows the 4:3 picture in its middle; size and render scale change while the game runs |
 | `... run.py input` | milestone d: keyboard, mouse, a gamepad pretended by SDL choose QUIT in the menu |
 | `... run.py sound` | milestone d: loudness of the mixed sound in a level, silence when switched off |
 | `... run.py format` | formats of printf with `long` |
@@ -62,7 +64,7 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 
 `survey.py` and the tools after it read the copies in `build/run/overlay`: run `python -I port/tools/overlay.py build/run/overlay` first.
 
-Environment variables for tests: `DUKEMP_HIDDEN=1`, `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1`,
+Environment variables for tests: `DUKEMP_HIDDEN=1`, `DUKEMP_WINDOW=1600x720` (a window of that size in the place of the whole screen), `DUKEMP_STEP=8333` (every frame lasts that many microseconds), `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1`,
 `DUKEMP_TOUCH=1` (controls for fingers on the PC). The debug APK takes them from the intent: `am start -n org.dukemp.port/.GameActivity --es DUKEMP_SCRIPT script.txt`.
 A crash prints addresses on stderr; `python -I port/tools/trace.py dukemp.exe < stderr.txt` names them.
 
