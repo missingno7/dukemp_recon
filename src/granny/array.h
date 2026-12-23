@@ -14,10 +14,11 @@ public:
 	void operator=(array const &Other)
 	{
 		if (this != &Other) {
-			if (Count != Other.Count) {
+			if (GetCount() != Other.GetCount()) {
 				Allocate(Other.Count, false);
 			}
-			MemoryCopy(Data, Other.Data, Other.Count * sizeof(T));
+			uint32 Number = Other.GetCount();
+			MemoryCopy(Data, Other.Data, Number * sizeof(T));
 		}
 	}
 	uint32 GetCount() const { return Count; }
