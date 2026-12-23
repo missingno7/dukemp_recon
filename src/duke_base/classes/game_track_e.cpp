@@ -506,6 +506,43 @@ void game_track_e::vf_117(vec3_t *a1, class_137378 *a2)
 		vf_124(a1, a2->mass.r_position, a2->field_b58, a2->field_b5c);
 }
 
+void game_track_e::vf_125(vec3_t *a1, const vec3_t &a2, int a3, int a4)
+{
+	*a1 = vec3_t(0.0f, 0.0f, 0.0f);
+	if ((unsigned int)add_offset_count >= (unsigned int)route_point_count) {
+		if (a3 == -1) {
+			*a1 = add_offset[0];
+		} else if (a3 == -2) {
+			*a1 = add_offset[add_offset_count - 1];
+		} else if (a3 >= 0 && (a3 < route_point_count - 1 || (looped && a3 == route_point_count - 1)) && a4 >= 0 && a4 < step_count[a3]) {
+			vec3_t offset[2], line[2];
+			vec3_t pos;
+			int next;
+			int last = route_point_count - 1;
+			get_add_line(a3, &offset[0], &offset[1]);
+			get_line(a3, a4, &line[0], &line[1]);
+			pos = a2;
+			pos[1] = 0.0f;
+			if (looped && a3 == last)
+				next = 0;
+			else
+				next = a3 + 1;
+			int start = stride * a3;
+			int end = stride * next;
+			float length = curve[end][3] - curve[start][3];
+			if (length > 0.001f) {
+				int current = start + a4;
+				float done = curve[current][3] - curve[start][3];
+				float distance = pos.dist(line[0]) + done;
+				float t = distance / length;
+				a1->lerp(offset[0], offset[1], t);
+			} else {
+				*a1 = add_offset[a3];
+			}
+		}
+	}
+}
+
 void game_track_e::vf_119(class_137378 *a1, camera_shot_t *a2)
 {
 	a1->get_world_pos();

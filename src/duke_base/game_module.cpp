@@ -45,6 +45,7 @@ float model_unit_inverse = 1.0f / model_unit;	// 0x1869c4, not used; name ours
 float model_scale = model_unit * units_per_meter;
 float model_scale_inverse = 1.0f / model_scale;	// 0x1869c0, not used; name ours
 
+game_module_t *game_module;	// stands among the variables of this file
 const char *module_var_name = "game_globals";
 void delete_game_process(vprocess_t *process);	// 0xe5dd0
 int sub_e96e0(const char *path, struct _stat *st);

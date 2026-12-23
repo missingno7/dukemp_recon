@@ -32,6 +32,7 @@ static const char *result_names[] = {
 	0
 };
 int weapon_ammo[8];
+int weapon_shot_ammo[8];	// stands among the variables of this file
 
 player_stats_t::player_stats_t()
 {

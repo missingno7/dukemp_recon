@@ -47,6 +47,52 @@ void game_track_auto_e::destroy()
 	start_point = 0;
 }
 
+bool game_track_auto_e::vf_122(class_137378 *a1, float *a2, float *a3, bool *a4)
+{
+	bool result = false;
+	actor_player_e *player = (actor_player_e *)a1;
+	object_e *camera = (object_e *)wm_get_object(0);
+	if (a4)
+		*a4 = false;
+	if (start_point) {
+		vec3_t start, end, dir[2];
+		start = start_point[0];
+		end = start_point[route_point_count - 1];
+		float start_dist = start.dist_squared(a1->get_world_pos());
+		float end_dist = end.dist_squared(a1->get_world_pos());
+		if (auto_type == 1 || (start_dist <= end_dist && auto_type == 2) || (end_dist <= start_dist && auto_type == 3))
+			result = true;
+		if ((a1->type_user & 0x100) && a1->on_ground && !(player->field_e00 & 0x200)) {
+			if ((player->field_e00 & 8) && !(player->field_e04 & 8)) {
+				if (a4)
+					*a4 = true;
+				result = true;
+			} else if ((player->field_e00 & 0x10) && !(player->field_e04 & 0x10) && a1->field_b20 && camera) {
+				dir[0] = camera->get_world_pos() - a1->get_world_pos();
+				dir[0][1] = 0.0f;
+				dir[0].normalize();
+				dir[1] = end - start;
+				if (end_dist < start_dist) {
+					dir[1][0] = -dir[1][0];
+					dir[1][2] = -dir[1][2];
+				}
+				dir[1][1] = 0.0f;
+				dir[1].normalize();
+				if (V3_DOT(dir[1], dir[0]) > 0.8f) {
+					result = true;
+					if (a4)
+						*a4 = true;
+				}
+			}
+		}
+		if (a2)
+			*a2 = start_dist;
+		if (a3)
+			*a3 = end_dist;
+	}
+	return result;
+}
+
 void game_track_auto_e::store_user_state(void *a1)
 {
 	int version = 1;

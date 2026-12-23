@@ -21,7 +21,7 @@ from libsrc import linker
 from match import census, extents, known
 from pelib import PATHS, ROOT, mod
 
-LIBS = {'duke_base': ['kernel32.lib', 'p3shared', 'pmd']}
+LIBS = {k: c['libs'] for k, c in linkdll.DLLS.items()} | {'duke_base': ['kernel32.lib', 'p3shared', 'pmd'], 'p3shared': ['kernel32.lib', 'user32.lib', 'winmm.lib'], 'prism3d': ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'winmm.lib', 'advapi32.lib', 'p3shared']}
 short = lambda n: n.split('|')[-1]
 
 

@@ -102,6 +102,72 @@ void map_change_e::handler()
 		sub_9ad00();
 }
 
+// Inline in the original: only as a function of its own the result has a place in the frame. Name ours.
+static inline bool can_change(entity_proc_t *server)
+{
+	if (!game_module->game->paused)
+		return true;
+	return !(server->flags & 2);
+}
+
+void map_change_e::sub_9ad00()
+{
+	actor_player_e *player = field_c5c;
+	if (field_c50 == 1 && can_change(server)) {
+		if (player) {
+			field_c54 = game_module->game->sub_e2520(0, target_map);
+			if (field_c54) {
+				field_c50 = 2;
+			} else {
+				field_c50 = 0;
+				error("map change failed [%s:%s] -> [%s:%s] (change_type:%d) [1]", server->name, name, target_map, target_dest, change_type);
+			}
+		}
+	} else if (field_c50 == 2) {
+		spawn_search("s=%d?n=%s?t=%d?g=%d", field_c54->sid, target_dest, 0x20, 0x10);
+		map_change_e *dest = (map_change_e *)spawn_search_get();
+		spawn_search_stop();
+		if (dest) {
+			dest->field_c58 = false;
+			strcpy(game_module->state->checkpoint_map, target_map);
+			strcpy(game_module->state->checkpoint_name, target_dest);
+			game_module->state->checkpoint_track = -1;
+		}
+		if (field_c54) {
+			actor_player_e *new_player = game_module->sub_e7060(field_c54);
+			if (new_player) {
+				if (dest) {
+					dest->field_c60 = -1;
+					dest->field_c68 = 2;
+					if (field_c5c && field_c5c->field_df0)
+						new_player->vf_144(field_c5c->field_df0->weapon);
+					new_player->vf_134(dest->mass.r_position, dest->mass.c_rotation);
+					vf_113(new_player, dest, !game_module->game->paused);
+				} else {
+					error("map change failed [%s:%s] -> [%s:%s] (change_type:%d) [2]", server->name, name, target_map, target_dest, change_type);
+				}
+				if (change_type != 2 && !game_module->game->paused) {
+					if (change_type == 1) {
+						game_module->game->sub_e3970(server, false);
+					} else {
+						srv_kill(field_c5c->server, field_c5c);
+						spawn_search("s=%d?t=%d?Y=%d", server->sid, 2, 0x200);
+						entity_t *entity = spawn_search_get();
+						if (entity)
+							srv_kill(server, entity);
+						spawn_search_stop();
+					}
+				} else {
+					game_module->game->sub_e3970(field_c54, true);
+				}
+				field_c5c = 0;
+				field_c54 = 0;
+				field_c50 = 0;
+			}
+		}
+	}
+}
+
 void map_change_e::net_recv_update(bool)
 {
 	unsigned char msg;

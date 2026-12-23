@@ -6,16 +6,22 @@ Matching functions one by one does not show unused data, the order of functions 
 
 ## State
 
-| module | C++ objects, ours / original | order of our functions | variables of the interface tables | open |
-|---|---|---|---|---|
-| client | 4 / 4 | same | same | removed functions of the first object, see below |
-| input | 2 / 2 | same | same | `joy_process` (0x2290); libraries of the DirectX 8.1 SDK. `.data` is identical |
-| pmd | 5 / 5 | same | not compared by name | 5 functions; Rich header and imports are the same; debug information |
-| skmod | 2 / 2 | same | same | 9 functions, the mesh description table 0x8fa0 |
-| gl | 3 / 3 | same | same | 7 functions without source, `hw_flush` |
-| dx8 | 2 / 2 | 58 of 60 | same | 9 functions without source; `d3d8.lib` of 8.1 |
-| loaders | 12 / 14 | same | same | 8 functions without source, the objects of the script preprocessor (0x4700) and of the shader parser (0x4d70) |
-| psm | 2 / 5 | same | one name unknown (0xc5b0) | 10 functions and 3 operation tables the rest refers to, the code behind them (0x4d10-0x8360); borders of three objects |
+| module | linked file, bytes that differ | units identical / all | what is left |
+|---|---|---|---|
+| client | 666 of 28672 (`.data` 0) | 2 / 2 and an empty one | removed functions of the first object, see below; no open function |
+| input | 266 of 36864, all in the headers | 2 / 2 (whole.py reports the import part of `.rdata` as unexplained) | linker-made only: libraries of DirectX 8.1 (Rich header, and the headers move with it); no open function |
+| pmd | `.data` 0, `.text` 38, `.reloc` 13, headers 10, `.rdata` 1870 | 5 / 5 (same remark) | debug information: the original has 4 debug directory entries (COFF, MISC, FPO, CodeView NB11), ours 3 without COFF; the CodeView data is the other 206 KB; no open function |
+| skmod | 2057 of 45056 (`.data` 0, headers 0, Rich header and imports same) | 1 / 2 | 0x2f80 (4 bytes), places of `vec3_normalize` and `ci_unfix` |
+| psm | only as a diagnosis | 0 / 3 | 0x4d10 (it alone uses 4 missing quaternion imports), place of 5 functions, name of the variable at 0xc5b0 |
+| gl | only as a diagnosis | 2 / 3 | 0x2610, 0x3320 |
+| dx8 | only as a diagnosis | 0 / 2 | 0x39c0; place of 9 functions; `d3d8.lib` of 8.1 |
+| loaders | only as a diagnosis | 8 / 14 | 0x25e0; place of `ld_font_load`, `ld_bmp_unpack_rle`, `script_process` |
+| ds8 | not possible yet | 0 / 9 | no open function, but the original has 2 objects: the 8 interface files belong into the DLL source as in the other modules; 3 names without address |
+| p3shared | not yet | 57 / 107 | 107 functions (26 KB); place of 14 units' functions, order of the interface variables (26 units) |
+| prism3d | not yet | 16 / 60 | 13 functions; places 17 units, data 26, `.bss` 27 |
+| duke_base | not yet | 237 / 314 (488,717 of 1,116,365 bytes) | 77 functions (67 KB); 25 units have every function and still differ: places 24, data 24, `.bss` 16 |
+
+Counts of 2026-12-23, `tools/whole.py`. "Units with a place" are the objects that have code.
 
 client is **not** identical. 666 bytes differ, all in addresses and header fields; `.data` agrees. The first object of the original still leaves a trace of functions the linker removed: one import of
 p3shared, one of the C runtime and floating point start-up. We have only its variable `r_screen_size` (`src/client/camera.cpp`). With invented functions of that kind the whole file can be made identical
@@ -73,3 +79,24 @@ What misplaced inline functions show instead:
   object (STRONG). `cd_multi_t::build_end` has no unwind states for its lists, so `~vdatalist_t` was compiled before it; that never happens if cd_multi is a unit of its own (STRONG: 0x3490-0x9099 is one object).
 - Test unwind states only at the final place in the file: 0xe4bd0 is exact there and has a frame of 32 bytes too much in a file of its own (PROVEN).
 - 0x6a6e0 (duke_base) needs no invented condition in the list check: the empty form fails with one exact number of inline functions in the headers and is exact with one to eight more (PROVEN).
+
+## Start-up code of static objects
+
+The compiler makes up to four small functions for a static object: entry (`call` constructor, `jmp` registration), constructor call, registration with `atexit`, destructor call. The entries stand in the initializer table.
+
+- Entries stand in the order of the definitions and in front of the ordinary functions of the unit; this gives the order of the definitions and, with the next function, the unit (PROVEN on 47 entries of prism3d). Reordered from
+  that: rend_if, decal, net_file, net_loop, snd, particles_e, model_e.
+- Objects that only their start-up code uses were found this way: a memory manager in net_udp (0x8ad1c), a manager and a list in rend_if (0xa0924, 0xa0914). Types PROVEN by the imported constructor or by the fields that are cleared, names ours.
+- The seven variables of the listener in snd are one structure: they stand behind each other at 0xa1be0-0xa1c47 and have one entry (STRONG).
+- `matrix_t` has no constructor: it is a member of a union in `r_stream_t` (PROVEN, CodeView). The five empty entries 0x1fc70-0x1fcf0 belong to rend_projection.
+- OPEN: only one of these five is explained (`planes`). Four more objects with an empty constructor stood there; 56 bytes that nothing refers to (0xa0960-0xa0987, 0xa09e8-0xa09f7) fit them, but `vec3_t`, `vec4_t` and `rect_t`
+  cannot be told apart. They are not in the source. 10 functions, 30 bytes.
+- `wndproc.cpp` and `core_window.cpp` were one object: their variables alternate at 0xa2190-0xa21b0 and the entry of `client_rect` stands in front of `window_proc` (PROVEN). As one file every function is exact, but only with `/YX`,
+  which contradicts the finding above for prism3d as a whole; not merged, because that deletes a source file.
+- Left: adjustor thunks 0x158e0 (prism3d), 0x10550 and 0x17d70 (p3shared). They need the class with the second base whose table holds them.
+
+## Methods of p3_math.h
+
+41 inline methods that CodeView names had no body in this header. 35 have one now: 6 of `rect_t` (4 of them from code that uses them), the others ours, as no known code calls them. The register ties of 0x6a6e0, 0x86d00, 0xd0bc0, 0x40b0 and 0x6cb0 depend on what stands in this header: with all 41 bodies some of them break, with
+several different sets of 35 all are exact. So at least one body has the wrong form (STRONG); which one is not known. `axis_length` with three local variables fits better than any form without.
+The bodies brought duke_base from 227 to 237 identical units.

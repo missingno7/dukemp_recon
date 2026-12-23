@@ -960,3 +960,13 @@ High half: cost of the operand. Low 16 bits: a hash, which decides between opera
 - NEGATIVE: no .pch that covers a part of the headers improves a function or an order in the units of duke_base with misplaced inline functions, except the place of one in decal_wrap_e.
 - PROVEN (0x6a6e0): it needs no invented condition in the list check. The empty `do { } while (0)` fails only with one exact number of inline functions in the headers; with one to eight more it is exact. `vptrlist_t::get_mm` now stands in the header.
 - An exported inline method of a class (`cd_object_t::box_report`, 0x3460) is emitted by the first object that includes the header: a tiny exported function between constructors of its class belongs into the class.
+
+## Lane LINK2 (static objects, order of data)
+
+| original | source | evidence |
+|---|---|---|
+| `mov [x], imm; ret` as a start-up function for a float | `static const float x = 1.0f / (float)n;` with `static const int n`; without the cast or with a literal there is no start-up code | PROVEN, 0xb7490 |
+| `fld [a]; fstp [x]; ret` | `static const float x = (float)(a * 1.0);`; `a * 1.0f`, `a + 0.0f` and `a` give `mov`/`mov` | PROVEN, 0x744b0 |
+| start-up code stores the constants of a `rect_t` or `vec3_t` | constructor defined inline and visible; otherwise it is called | PROVEN, 0x19c10 |
+| variables in `.bss` in the order of the source, behind the hashed ones | every one has an initializer (`= 0`, `= { 0 }`, `= ""`) | PROVEN, input, skmod, script_proc |
+| two interface pointers exchanged in `.bss` | same hash bucket: the header included first has the higher address | PROVEN, pmd_dll, loaders_dll |

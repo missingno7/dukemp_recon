@@ -7,7 +7,7 @@ imports), the imports in order, and with -v the differing places. Time stamps sa
 --force links although functions are still missing (/force:unresolved). That is a diagnosis of order, objects and data, never a match.
 --overlay DIR takes config/ and src/ files from DIR where they exist there, from the project otherwise.
 
-Import libraries are made from the export tables of the original neighbours (names only, no code), without ordinals: the original import tables have names.
+Import libraries are made from the export tables of the original neighbours (names only, no code), without ordinals: the original import tables have names. Variables are marked DATA.
 """
 import re, shutil, struct, subprocess, sys
 from pathlib import Path
@@ -23,24 +23,25 @@ DX = 'C:/tools/dx8sdk/lib/'          # DirectX 8.0. dx8, input and ds8 were link
 DLLS = {
     'client': dict(objects=['camera.cpp', 'client.cpp', 'cview.cpp', None], libs=['kernel32.lib', 'p3shared'], complete=True),
     'skmod': dict(objects=['skmod_dll.cpp', 'skmod.cpp'], libs=['kernel32.lib', 'granny', 'p3shared']),
-    'psm': dict(objects=['psm_dll.cpp', 'psm.cpp'], libs=['kernel32.lib', 'p3shared']),
+    'psm': dict(objects=['psm_dll.cpp', 'psm.cpp', 'psm_loader.cpp'], libs=['kernel32.lib', 'p3shared']),
     'pmd': dict(objects=['model_inst.cpp', 'normgen.cpp', 'pmd_dll.cpp', 'pmd_drv.cpp', 'pmd_loader.cpp'], libs=['kernel32.lib', 'p3shared'], options=['/debug', '/pdb:none', '/opt:noref']),
     'dx8': dict(objects=['dx8_dll.cpp', 'dx8.cpp'], libs=['kernel32.lib', DX + 'd3d8.lib', 'p3shared']),
     'gl': dict(objects=['gl_dll.cpp', 'gl.cpp', 'gl_read.cpp'], libs=['kernel32.lib', 'user32.lib', 'gdi32.lib', 'p3shared']),
     'input': dict(objects=['input.cpp', 'input_dll.cpp'], libs=[DX + 'dxguid.lib', DX + 'dinput8.lib', 'kernel32.lib', 'p3shared']),
-    'loaders': dict(objects=['ld_bmp.cpp', 'ld_def.cpp', 'ld_font.cpp', 'ld_jpg.cpp', 'ld_pcx.cpp', 'ld_png.cpp', 'ld_script.cpp', 'ld_shd.cpp', 'ld_tga.cpp', 'ld_vtx.cpp', 'loaders_dll.cpp', 'ld_plain.cpp'], libs=['kernel32.lib', 'p3shared']),
+    'loaders': dict(objects=['ld_bmp.cpp', 'ld_def.cpp', 'ld_font.cpp', 'ld_jpg.cpp', 'ld_pcx.cpp', 'ld_png.cpp', 'ld_script.cpp', 'ld_shd.cpp', 'ld_tga.cpp', 'ld_vtx.cpp', 'loaders_dll.cpp', 'ld_plain.cpp', 'script_proc.cpp', 'shd_proc.cpp'], libs=['kernel32.lib', 'p3shared']),
 }
 OUT = ROOT / 'build/linkdll'
 
 
 def implib(key, d):
     """import library of an original module"""
-    f = Path(mod(key).path).name; ns = [e.name.decode() for e in pefile.PE(data=mod(key).data).DIRECTORY_ENTRY_EXPORT.symbols if e.name]
+    f = Path(mod(key).path).name; ex = [e for e in pefile.PE(data=mod(key).data).DIRECTORY_ENTRY_EXPORT.symbols if e.name]; ns = [e.name.decode() for e in ex]
+    dat = {e.name.decode() for e in ex if not mod(key).in_text(e.address)}          # variables: no jump for them, /opt:noref (pmd) would keep it
     if all(re.match(r'_\w+@\d+$', n) for n in ns):          # LIB /def cannot make these names: link empty __stdcall functions
         args = lambda n: ', '.join(['int'] * (int(n.split('@')[1]) // 4)) or 'void'
         (d / f'{key}_stub.obj').write_bytes(cc.build(''.join(f'extern "C" __declspec(dllexport) void __stdcall {n[1:].split("@")[0]}({args(n)}) {{}}\n' for n in ns), PROFILES['dll']))
         run(d, 'LINK.EXE', '/nologo', '/dll', '/machine:I386', '/noentry', '/nodefaultlib', f'/out:{f}', f'/implib:{key}.lib', f'{key}_stub.obj'); return f'{key}.lib'
-    (d / f'{key}.def').write_text(f'LIBRARY "{f}"\nEXPORTS\n' + ''.join(f'  {n}\n' for n in ns))
+    (d / f'{key}.def').write_text(f'LIBRARY "{f}"\nEXPORTS\n' + ''.join(f'  {n}{" DATA" if n in dat else ""}\n' for n in ns))
     run(d, 'LIB.EXE', '/nologo', f'/def:{key}.def', '/machine:ix86', f'/out:{key}.lib')
     return f'{key}.lib'
 
