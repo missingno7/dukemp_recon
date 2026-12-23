@@ -1,4 +1,5 @@
 // The process of the game: modes, maps, console commands. Names are ours, except the names of the commands (strings of the original).
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -243,7 +243,7 @@ public:
 	{
 		int i = 0;
 		while (i < MONST_ANIM_COUNT) {
-			if (_stricmp(name, monst_anim_names[i++]) == 0)
+			if (stricmp(name, monst_anim_names[i++]) == 0)
 				return i - 1;
 		}
 		return -1;

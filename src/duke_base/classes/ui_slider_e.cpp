@@ -335,15 +335,15 @@ bool ui_slider_e::vf_72(const char *command)
 	}
 	arg_t args;
 	args.separate(command, ' ', -1, true, false);
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_value")) {
+	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_value")) {
 		vf_84(v_atoi(args.argv[2]));
 		return true;
 	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_min")) {
+	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_min")) {
 		vf_85(v_atoi(args.argv[2]));
 		return true;
 	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_max")) {
+	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_max")) {
 		vf_86(v_atoi(args.argv[2]));
 		return true;
 	}

@@ -69,7 +69,7 @@ void class_12d858::init()
 	mass.stop_matcher.deny_superset(0x100, 0x20000, false);
 	int count = model_inst ? skmod_get_part_count(model_inst) : 0;
 	for (int i = 0; i < count; i++) {
-		if (_stricmp(skmod_get_part_name(model_inst, i), "hide") == 0)
+		if (stricmp(skmod_get_part_name(model_inst, i), "hide") == 0)
 			skmod_set_part_visible(model_inst, i, false);
 	}
 }

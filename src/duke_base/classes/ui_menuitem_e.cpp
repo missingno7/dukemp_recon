@@ -151,11 +151,11 @@ bool ui_menuitem_e::vf_72(const char *command)
 	}
 	arg_t args;
 	args.separate(command, ' ', -1, true, false);
-	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_cmd")) {
+	if ((args.argc == 3 || args.argc == 4) && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_cmd")) {
 		vf_84(v_atoi(args.argv[2]), args.argv[3]);
 		return true;
 	}
-	if (args.argc == 2 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "press")) {
+	if (args.argc == 2 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "press")) {
 		vf_85();
 		return true;
 	}

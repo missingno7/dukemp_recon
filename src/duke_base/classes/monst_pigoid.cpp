@@ -1,5 +1,6 @@
 // Names: see the header.
 // One source file in the original: the data of the headers exists once for all these classes. The name of the file is ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
 #include "game/menu_command.h"

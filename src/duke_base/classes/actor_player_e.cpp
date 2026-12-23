@@ -127,7 +127,7 @@ public:
 	{
 		int i = 0;
 		while (i < 23) {
-			if (_stricmp(name, player_state_names[i++]) == 0)
+			if (stricmp(name, player_state_names[i++]) == 0)
 				return i - 1;
 		}
 		return -1;
@@ -139,7 +139,7 @@ public:
 	{
 		int i = 0;
 		while (i < 19) {
-			if (_stricmp(name, player_additive_names[i++]) == 0)
+			if (stricmp(name, player_additive_names[i++]) == 0)
 				return i - 1;
 		}
 		return -1;
@@ -151,7 +151,7 @@ public:
 	{
 		int i = 0;
 		while (i < 2) {
-			if (_stricmp(name, player_pain_names[i++]) == 0)
+			if (stricmp(name, player_pain_names[i++]) == 0)
 				return i - 1;
 		}
 		return -1;

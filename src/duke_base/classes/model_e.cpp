@@ -213,7 +213,7 @@ void model_e::c_handler()
 		hide_parts_pin.reset();
 		for (int part = 0; part < skmod_get_part_count(model_inst); part++) {
 			for (int i = 0; i < hide_parts_count; i++) {
-				if (!_stricmp(skmod_get_part_name(model_inst, part), hide_parts + i * 64))
+				if (!stricmp(skmod_get_part_name(model_inst, part), hide_parts + i * 64))
 					skmod_set_part_visible(model_inst, part, hide_parts_pin.value == 0);
 			}
 		}
@@ -242,7 +242,7 @@ void model_e::edit_draw_3d(edit_draw_state_t state, const vec3_t &position, cons
 void model_e::vf_128(char *skin, const char *model_name)
 {
 	strcpy(skin, model_name);
-	_strlwr(skin);
+	strlwr(skin);
 	char *ext = strstr(skin, ".grn");
 	if (ext)
 		*ext = 0;
@@ -255,7 +255,7 @@ bool model_e::edit_val_changed(const char *name, int index, const char *value, c
 	char skin[64];
 	int i = 0;
 	bool changed = false;
-	if (!_stricmp(name, "model_path")) {
+	if (!stricmp(name, "model_path")) {
 		if (!skin_path_count) {
 			vf_128(skin, value);
 			set_value_size("skin_path", 1);
@@ -264,7 +264,7 @@ bool model_e::edit_val_changed(const char *name, int index, const char *value, c
 			set_value("skin_part", 0, "");
 		}
 		changed = true;
-	} else if (!_stricmp(name, "att_model")) {
+	} else if (!stricmp(name, "att_model")) {
 		if ((int)att_skin_count > index && !att_skin[index * 64]) {
 			vf_128(skin, value);
 			set_value("att_skin", index, skin);
@@ -272,7 +272,7 @@ bool model_e::edit_val_changed(const char *name, int index, const char *value, c
 		changed = true;
 	}
 	while (edit_drawn && i >= 0 && names[i]) {
-		if (!_stricmp(name, names[i])) {
+		if (!stricmp(name, names[i])) {
 			load_model();
 			load_attachments();
 			update_dimensions(true);

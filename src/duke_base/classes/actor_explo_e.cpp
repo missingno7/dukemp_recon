@@ -194,11 +194,11 @@ void actor_explo_e::vf_131(float delay)
 
 void actor_explo_e::vf_132(const char *type_name)
 {
-	if (!_stricmp("Glopp 1", type_name))
+	if (!stricmp("Glopp 1", type_name))
 		explosion_type = 0;
-	else if (!_stricmp("Sprite Explo1", type_name))
+	else if (!stricmp("Sprite Explo1", type_name))
 		explosion_type = 1;
-	else if (!_stricmp("Effect 1", type_name))
+	else if (!stricmp("Effect 1", type_name))
 		explosion_type = 2;
 }
 

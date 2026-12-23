@@ -173,7 +173,7 @@ void actor_model_e::attach_model(const char *parent_bone, const char *child_bone
 				skmod_set_shader_by_name(part, skin, i);
 			}
 			for (i = 0; i < skmod_get_part_count(part); i++) {
-				if (_stricmp(skmod_get_part_name(part, i), "hide") == 0) {
+				if (stricmp(skmod_get_part_name(part, i), "hide") == 0) {
 					skmod_set_part_visible(part, i, false);
 				}
 			}

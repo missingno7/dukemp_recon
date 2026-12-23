@@ -471,9 +471,9 @@ void actor_gibs_e::draw(const vec3_t &camera)
 
 void actor_gibs_e::sub_6b5c0(const char *type_name)
 {
-	if (!_stricmp("chunks", type_name)) {
+	if (!stricmp("chunks", type_name)) {
 		type = 1;
-	} else if (!_stricmp("duke", type_name)) {
+	} else if (!stricmp("duke", type_name)) {
 		type = 2;
 	}
 }

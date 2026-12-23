@@ -5619,6 +5619,7 @@
 "?write@game_state_t@@QAE_NPAXH@Z": {"rva": "0xea6d0", "evidence": "STRONG: called at 0xea629 in 0xea570; writes the save file; draft in near/; name ours"},
 "?write_bmp@@YA_NPAXPBVhbmp_t@@@Z": {"evidence": "STRONG: called at 0xe5f95 in 0xe5e40; name ours", "rva": "0xc5e60"},
 "?write_map@game_state_t@@QAE_NPAX0PBD@Z": {"evidence": "STRONG: all bytes equal at this address; name ours", "rva": "0xeb050"},
+"__imp__itoa": {"evidence": "import table: MSVCRT.dll _itoa, called by its old name (stands between the old names _stricmp .. _strupr at the end of the import table; the Rich header counts 5 members of OLDNAMES.LIB)", "rva": "0x1260b4"},
 "__imp__strcmpi": {"evidence": "import table: MSVCRT.dll _strcmpi, called by its old name", "rva": "0x1260ac"},
 "__imp__stricmp": {"evidence": "import table: MSVCRT.dll _stricmp, called by its old name", "rva": "0x1260a8"},
 "__imp__strlwr": {"evidence": "import table: MSVCRT.dll _strlwr, called by its old name", "rva": "0x1260b0"},

@@ -135,19 +135,19 @@ bool ui_modelview_e::vf_72(const char *command)
 	}
 	arg_t args;
 	args.separate(command, ' ', -1, true, false);
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_animation")) {
+	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_animation")) {
 		vf_84(args.argv[2]);
 		return true;
 	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_model")) {
+	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_model")) {
 		vf_85(args.argv[2]);
 		return true;
 	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "change_skin")) {
+	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "change_skin")) {
 		vf_87(v_atoi(args.argv[2]));
 		return true;
 	}
-	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_skin")) {
+	if ((args.argc == 3 || args.argc == 4) && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_skin")) {
 		vf_86(v_atoi(args.argv[2]), args.argv[3]);
 		return true;
 	}

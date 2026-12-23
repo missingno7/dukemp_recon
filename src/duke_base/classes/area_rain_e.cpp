@@ -53,7 +53,7 @@ void area_rain_e::sub_9b620()
 		particle_rain_e *rain = (particle_rain_e *)game_module->sub_e9120(server, classname_particle_rain, 0);
 		if (rain) {
 			char buffer[12];
-			rain->set_value("max_particles", 0, _itoa(num_drops, buffer, 10));
+			rain->set_value("max_particles", 0, itoa(num_drops, buffer, 10));
 			rain->set_value("bitmap", 0, "shaders/e01/rain.shd");
 			rain->ramp_up = ramp_up;
 			rain->ramp_down = ramp_down;

@@ -85,91 +85,91 @@ enum shader_flags_t {
 
 int parse_command(const char *token)
 {
-	if (!_strnicmp(token, "wave", 4))
+	if (!strnicmp(token, "wave", 4))
 		return CMD_WAVE;
-	if (!_strnicmp(token, "iwave", 5))
+	if (!strnicmp(token, "iwave", 5))
 		return CMD_IWAVE;
-	if (!_strnicmp(token, "stretch", 7))
+	if (!strnicmp(token, "stretch", 7))
 		return CMD_STRETCH;
-	if (!_strnicmp(token, "rotate", 6))
+	if (!strnicmp(token, "rotate", 6))
 		return CMD_ROTATE;
-	if (!_strnicmp(token, "scale", 5))
+	if (!strnicmp(token, "scale", 5))
 		return CMD_SCALE;
-	if (!_strnicmp(token, "scroll", 6))
+	if (!strnicmp(token, "scroll", 6))
 		return CMD_SCROLL;
-	if (!_strnicmp(token, "copy", 4))
+	if (!strnicmp(token, "copy", 4))
 		return CMD_COPY;
-	if (!_strnicmp(token, "identity", 8))
+	if (!strnicmp(token, "identity", 8))
 		return CMD_IDENTITY;
-	if (!_strnicmp(token, "direct", 6))
+	if (!strnicmp(token, "direct", 6))
 		return CMD_DIRECT;
-	if (!_strnicmp(token, "vertex", 6))
+	if (!strnicmp(token, "vertex", 6))
 		return CMD_VERTEX;
-	if (!_strnicmp(token, "evertex", 7))
+	if (!strnicmp(token, "evertex", 7))
 		return CMD_EVERTEX;
-	if (!_strnicmp(token, "mcenteri", 8))
+	if (!strnicmp(token, "mcenteri", 8))
 		return CMD_MCENTERI;
-	if (!_strnicmp(token, "mcenter", 7))
+	if (!strnicmp(token, "mcenter", 7))
 		return CMD_MCENTER;
-	if (!_strnicmp(token, "select", 6))
+	if (!strnicmp(token, "select", 6))
 		return CMD_SELECT;
-	if (!_strnicmp(token, "const", 5))
+	if (!strnicmp(token, "const", 5))
 		return CMD_CONST;
-	if (!_strnicmp(token, "pconst", 6))
+	if (!strnicmp(token, "pconst", 6))
 		return CMD_PCONST;
-	if (!_strnicmp(token, "area", 4))
+	if (!strnicmp(token, "area", 4))
 		return CMD_AREA;
-	if (!_strnicmp(token, "environment", 11))
+	if (!strnicmp(token, "environment", 11))
 		return CMD_ENVIRONMENT;
-	if (!_strnicmp(token, "fog", 3))
+	if (!strnicmp(token, "fog", 3))
 		return CMD_FOG;
-	if (!_strnicmp(token, "turb", 4))
+	if (!strnicmp(token, "turb", 4))
 		return CMD_TURB;
-	if (!_strnicmp(token, "dot", 3))
+	if (!strnicmp(token, "dot", 3))
 		return CMD_DOT;
-	if (!_strnicmp(token, "dotabs", 6))
+	if (!strnicmp(token, "dotabs", 6))
 		return CMD_DOTABS;
-	if (!_strnicmp(token, "planedotabs", 11))
+	if (!strnicmp(token, "planedotabs", 11))
 		return CMD_PLANEDOTABS;
-	if (!_strnicmp(token, "planedot", 8))
+	if (!strnicmp(token, "planedot", 8))
 		return CMD_PLANEDOT;
-	if (!_strnicmp(token, "plane", 5))
+	if (!strnicmp(token, "plane", 5))
 		return CMD_PLANE;
 	return -1;
 }
 
 blend_func_t parse_blend(const char *token)
 {
-	if (!_strnicmp(token, "SRC_ALPHA", 9))
+	if (!strnicmp(token, "SRC_ALPHA", 9))
 		return SRC_ALPHA;
-	if (!_strnicmp(token, "ONE_MINUS_SRC_ALPHA", 19))
+	if (!strnicmp(token, "ONE_MINUS_SRC_ALPHA", 19))
 		return ONE_MINUS_SRC_ALPHA;
-	if (!_strnicmp(token, "ONE_MINUS_SRC_COLOR", 19))
+	if (!strnicmp(token, "ONE_MINUS_SRC_COLOR", 19))
 		return ONE_MINUS_SRC_COLOR;
-	if (!_strnicmp(token, "ONE", 3))
+	if (!strnicmp(token, "ONE", 3))
 		return ONE;
-	if (!_strnicmp(token, "ZERO", 4))
+	if (!strnicmp(token, "ZERO", 4))
 		return ZERO;
-	if (!_strnicmp(token, "SRC_COLOR", 9))
+	if (!strnicmp(token, "SRC_COLOR", 9))
 		return SRC_COLOR;
-	if (!_strnicmp(token, "DST_COLOR", 9))
+	if (!strnicmp(token, "DST_COLOR", 9))
 		return DST_COLOR;
 	return ONE;
 }
 
 filter_t parse_filter(const char *token)
 {
-	if (!_strnicmp(token, "nearest", 7))
+	if (!strnicmp(token, "nearest", 7))
 		return NEAREST;
-	if (!_strnicmp(token, "linear", 6))
+	if (!strnicmp(token, "linear", 6))
 		return LINEAR;
-	if (!_strnicmp(token, "nearest_mipmap_nearest", 22))
+	if (!strnicmp(token, "nearest_mipmap_nearest", 22))
 		return NEAREST_MIPMAP_NEAREST;
-	if (!_strnicmp(token, "linear_mipmap_nearest", 21))
+	if (!strnicmp(token, "linear_mipmap_nearest", 21))
 		return LINEAR_MIPMAP_NEAREST;
-	if (!_strnicmp(token, "nearest_mipmap_linear", 21))
+	if (!strnicmp(token, "nearest_mipmap_linear", 21))
 		return NEAREST_MIPMAP_LINEAR;
-	if (!_strnicmp(token, "linear_mipmap_linear", 20))
+	if (!strnicmp(token, "linear_mipmap_linear", 20))
 		return LINEAR_MIPMAP_LINEAR;
 	error("<shdproc> unknown filter!");
 	return LINEAR;
@@ -192,19 +192,19 @@ void parse_wave(text_parser_t *parser, inst_t *inst)
 	char token[256];
 
 	parser->read_token(token, sizeof(token));
-	if (!_strnicmp(token, "sin", 4))
+	if (!strnicmp(token, "sin", 4))
 		inst->function = FUNC_SIN;
-	else if (!_strnicmp(token, "square", 7))
+	else if (!strnicmp(token, "square", 7))
 		inst->function = FUNC_SQUARE;
-	else if (!_strnicmp(token, "triangle", 9))
+	else if (!strnicmp(token, "triangle", 9))
 		inst->function = FUNC_TRIANGLE;
-	else if (!_strnicmp(token, "saw", 4))
+	else if (!strnicmp(token, "saw", 4))
 		inst->function = FUNC_SAW;
-	else if (!_strnicmp(token, "inversesaw", 11))
+	else if (!strnicmp(token, "inversesaw", 11))
 		inst->function = FUNC_INVERSESAW;
-	else if (!_strnicmp(token, "const", 6))
+	else if (!strnicmp(token, "const", 6))
 		inst->function = FUNC_CONST;
-	else if (!_strnicmp(token, "linear", 7))
+	else if (!strnicmp(token, "linear", 7))
 		inst->function = FUNC_LINEAR;
 	parser->read_token(token, sizeof(token));
 	inst->arg[0].f = v_atof(token);
@@ -226,19 +226,19 @@ void parse_alpha(text_parser_t *parser, inst_t *inst)
 
 equal_func_t parse_compare(const char *token)
 {
-	if (!_strnicmp(token, "EQUAL", 5))
+	if (!strnicmp(token, "EQUAL", 5))
 		return EQUAL;
-	if (!_strnicmp(token, "LEQUAL", 6))
+	if (!strnicmp(token, "LEQUAL", 6))
 		return LEQUAL;
-	if (!_strnicmp(token, "GEQUAL", 6))
+	if (!strnicmp(token, "GEQUAL", 6))
 		return GEQUAL;
-	if (!_strnicmp(token, "NOTEQUAL", 8))
+	if (!strnicmp(token, "NOTEQUAL", 8))
 		return NOTEQUAL;
-	if (!_strnicmp(token, "LESS", 4))
+	if (!strnicmp(token, "LESS", 4))
 		return LESS;
-	if (!_strnicmp(token, "GREATER", 7))
+	if (!strnicmp(token, "GREATER", 7))
 		return GREATER;
-	if (!_strnicmp(token, "NEVER", 5))
+	if (!strnicmp(token, "NEVER", 5))
 		return NEVER;
 	return ALWAYS;
 }
@@ -263,29 +263,29 @@ void parse_common(text_parser_t *parser, shader_t *shader, const char *name)
 	char token[4096];
 
 	while (parser->read_token(token, sizeof(token))) {
-		if (!_strnicmp(token, "{", 1))
+		if (!strnicmp(token, "{", 1))
 			continue;
 		if (!strncmp(token, "}", 1))
 			break;
-		if (!_strnicmp(token, "ortho", 5)) {
+		if (!strnicmp(token, "ortho", 5)) {
 			shader->flags |= SHADER_ORTHO;
 			shader->pool = rend_get_pool("ortho");
-		} else if (!_strnicmp(token, "translucent", 11)) {
+		} else if (!strnicmp(token, "translucent", 11)) {
 			shader->flags |= SHADER_TRANSLUCENT;
 			shader->pool = rend_get_pool("translucent");
-		} else if (!_strnicmp(token, "pool", 4)) {
+		} else if (!strnicmp(token, "pool", 4)) {
 			parser->read_token(token, sizeof(token));
 			shader->pool = rend_get_pool(token);
-		} else if (!_strnicmp(token, "priority", 8)) {
+		} else if (!strnicmp(token, "priority", 8)) {
 			parser->read_token(token, sizeof(token));
 			shader->priority = v_atoi(token);
-		} else if (!_strnicmp(token, "refx", 4)) {
+		} else if (!strnicmp(token, "refx", 4)) {
 			parser->read_token(token, sizeof(token));
 			shader->refx = v_atoi(token);
-		} else if (!_strnicmp(token, "refy", 4)) {
+		} else if (!strnicmp(token, "refy", 4)) {
 			parser->read_token(token, sizeof(token));
 			shader->refy = v_atoi(token);
-		} else if (!_strnicmp(token, "light_filter", 12)) {
+		} else if (!strnicmp(token, "light_filter", 12)) {
 			parser->read_token(token, sizeof(token));
 			float r = v_atof(token);
 			parser->read_token(token, sizeof(token));
@@ -293,7 +293,7 @@ void parse_common(text_parser_t *parser, shader_t *shader, const char *name)
 			parser->read_token(token, sizeof(token));
 			float b = v_atof(token);
 			shader->light_filter = pack_color(r * 255.0f, g * 255.0f, b * 255.0f);
-		} else if (!_strnicmp(token, "material", 8)) {
+		} else if (!strnicmp(token, "material", 8)) {
 			parser->read_token(token, sizeof(token));
 			material_db_request();
 			shader->material_idx = material_name2idx(token);
@@ -317,16 +317,16 @@ void parse_layer(text_parser_t *parser, layer_t *layer, inst_t **insts, c_item_t
 	layer->code = *insts;
 	layer->code_size = 0;
 	while (parser->read_token(token, sizeof(token))) {
-		if (!_strnicmp(token, "{", 1))
+		if (!strnicmp(token, "{", 1))
 			continue;
-		if (!_strnicmp(token, "}", 1))
+		if (!strnicmp(token, "}", 1))
 			break;
-		if (!_strnicmp(token, "source", 6)) {
+		if (!strnicmp(token, "source", 6)) {
 			parser->read_line(token, sizeof(token));
 			arg.separate(token, ' ', -1, true, false);
 			if (arg.argc == 1) {
 				if (arg.argv[0][0] == '$') {
-					if (!_strnicmp(arg.argv[0] + 1, "lightmap", 8))
+					if (!strnicmp(arg.argv[0] + 1, "lightmap", 8))
 						layer->flags |= LAYER_LIGHTMAP | LAYER_NOMIPS | LAYER_NOCOMPRESS;
 				} else {
 					if (strrchr(arg.argv[0], '/'))
@@ -356,11 +356,11 @@ void parse_layer(text_parser_t *parser, layer_t *layer, inst_t **insts, c_item_t
 				}
 				layer->flags |= LAYER_ANIMATED;
 			}
-		} else if (!_strnicmp(token, "transparent", 11)) {
+		} else if (!strnicmp(token, "transparent", 11)) {
 			layer->flags |= LAYER_TRANSPARENT;
-		} else if (!_strnicmp(token, "nocompress", 10)) {
+		} else if (!strnicmp(token, "nocompress", 10)) {
 			layer->flags |= LAYER_NOCOMPRESS;
-		} else if (!_strnicmp(token, "select", 6)) {
+		} else if (!strnicmp(token, "select", 6)) {
 			inst = &layer->code[layer->code_size++];
 			memset(inst, 0, sizeof(inst_t));
 			(*insts)++;
@@ -368,7 +368,7 @@ void parse_layer(text_parser_t *parser, layer_t *layer, inst_t **insts, c_item_t
 			inst->opcode = OP_UVGEN;
 			inst->command = CMD_SELECT;
 			inst->arg[0].i = v_atoi(token);
-		} else if (!_strnicmp(token, "texenv", 6)) {
+		} else if (!strnicmp(token, "texenv", 6)) {
 			parser->read_token(token, sizeof(token));
 			if (!strncmp(token, "modulate", 8))
 				layer->envmode = ENV_MODULATE;
@@ -376,7 +376,7 @@ void parse_layer(text_parser_t *parser, layer_t *layer, inst_t **insts, c_item_t
 				layer->envmode = ENV_REPLACE;
 			else if (!strncmp(token, "replace", 3))
 				layer->envmode = ENV_ADD;
-		} else if (!_strnicmp(token, "tquality", 8)) {
+		} else if (!strnicmp(token, "tquality", 8)) {
 			parser->read_token(token, sizeof(token));
 			if (!strncmp(token, "low", 3))
 				layer->texture_quality = TQ_LOW;
@@ -384,13 +384,13 @@ void parse_layer(text_parser_t *parser, layer_t *layer, inst_t **insts, c_item_t
 				layer->texture_quality = TQ_HIGH;
 			else
 				layer->texture_quality = TQ_AUTO;
-		} else if (!_strnicmp(token, "minfilter", 9)) {
+		} else if (!strnicmp(token, "minfilter", 9)) {
 			parser->read_token(token, sizeof(token));
 			layer->min_filter = parse_filter(token);
-		} else if (!_strnicmp(token, "magfilter", 9)) {
+		} else if (!strnicmp(token, "magfilter", 9)) {
 			parser->read_token(token, sizeof(token));
 			layer->mag_filter = parse_filter(token);
-		} else if (!_strnicmp(token, "UVMod", 5)) {
+		} else if (!strnicmp(token, "UVMod", 5)) {
 			parser->read_token(token, sizeof(token));
 			inst = &layer->code[layer->code_size++];
 			memset(inst, 0, sizeof(inst_t));
@@ -422,7 +422,7 @@ void parse_layer(text_parser_t *parser, layer_t *layer, inst_t **insts, c_item_t
 				error("unexpected token '%s' in shader %s on line %d", token, name, parser->report_current_line());
 				break;
 			}
-		} else if (!_strnicmp(token, "UVGen", 5)) {
+		} else if (!strnicmp(token, "UVGen", 5)) {
 			parser->read_token(token, sizeof(token));
 			inst = &layer->code[layer->code_size++];
 			memset(inst, 0, sizeof(inst_t));
@@ -449,11 +449,11 @@ void parse_layer(text_parser_t *parser, layer_t *layer, inst_t **insts, c_item_t
 				error("unexpected token '%s' in shader %s on line %d", token, name, parser->report_current_line());
 				break;
 			}
-		} else if (!_strnicmp(token, "clamp", 5)) {
+		} else if (!strnicmp(token, "clamp", 5)) {
 			layer->flags |= LAYER_CLAMP;
-		} else if (!_strnicmp(token, "nomips", 6)) {
+		} else if (!strnicmp(token, "nomips", 6)) {
 			layer->flags |= LAYER_NOMIPS;
-		} else if (!_strnicmp(token, "mipbias", 7)) {
+		} else if (!strnicmp(token, "mipbias", 7)) {
 			parser->read_token(token, sizeof(token));
 			inst = &layer->code[layer->code_size++];
 			memset(inst, 0, sizeof(inst_t));
@@ -476,48 +476,48 @@ void parse_pass(text_parser_t *parser, pass_t *pass, layer_t **layers, inst_t **
 	pass->code = *insts;
 	pass->code_size = 0;
 	while (parser->read_token(token, sizeof(token))) {
-		if (!_strnicmp(token, "{", 1))
+		if (!strnicmp(token, "{", 1))
 			continue;
-		if (!_strnicmp(token, "}", 1))
+		if (!strnicmp(token, "}", 1))
 			break;
-		if (!_strnicmp(token, "cull", 4)) {
+		if (!strnicmp(token, "cull", 4)) {
 			parser->read_token(token, sizeof(token));
-			if (!_strnicmp(token, "back", 4))
+			if (!strnicmp(token, "back", 4))
 				pass->flags |= PASS_CULL_BACK;
-			else if (!_strnicmp(token, "frontandback", 12))
+			else if (!strnicmp(token, "frontandback", 12))
 				pass->flags |= PASS_CULL_BOTH;
-			else if (!_strnicmp(token, "frontthenback", 13))
+			else if (!strnicmp(token, "frontthenback", 13))
 				pass->flags |= PASS_TWO_SIDED;
-			else if (!_strnicmp(token, "front", 5))
+			else if (!strnicmp(token, "front", 5))
 				pass->flags |= PASS_CULL_FRONT;
-			else if (!_strnicmp(token, "none", 4))
+			else if (!strnicmp(token, "none", 4))
 				pass->flags &= ~(PASS_CULL_BACK | PASS_CULL_BOTH | PASS_TWO_SIDED | PASS_CULL_FRONT);
-		} else if (!_strnicmp(token, "layer", 5)) {
+		} else if (!strnicmp(token, "layer", 5)) {
 			parse_layer(parser, &pass->layers[pass->layer_count++], insts, resources, name);
 			(*layers)++;
-		} else if (!_strnicmp(token, "blendfunc", 9)) {
+		} else if (!strnicmp(token, "blendfunc", 9)) {
 			parser->read_token(token, sizeof(token));
 			pass->source = parse_blend(token);
 			parser->read_token(token, sizeof(token));
 			pass->dest = parse_blend(token);
-		} else if (!_strnicmp(token, "depthmask", 9)) {
+		} else if (!strnicmp(token, "depthmask", 9)) {
 			parser->read_token(token, sizeof(token));
-			if (!_strnicmp(token, "true", 4))
+			if (!strnicmp(token, "true", 4))
 				pass->flags |= PASS_DEPTHMASK;
-			else if (!_strnicmp(token, "false", 5))
+			else if (!strnicmp(token, "false", 5))
 				pass->flags &= ~PASS_DEPTHMASK;
-		} else if (!_strnicmp(token, "depthoffset", 11)) {
+		} else if (!strnicmp(token, "depthoffset", 11)) {
 			parser->read_token(token, sizeof(token));
 			pass->depth_offset = v_atoi(token);
-		} else if (!_strnicmp(token, "alphafunc", 9)) {
+		} else if (!strnicmp(token, "alphafunc", 9)) {
 			parser->read_token(token, sizeof(token));
 			pass->alpha = parse_compare(token);
 			parser->read_token(token, sizeof(token));
 			pass->alpha_ref = v_atof(token);
-		} else if (!_strnicmp(token, "depthfunc", 9)) {
+		} else if (!strnicmp(token, "depthfunc", 9)) {
 			parser->read_token(token, sizeof(token));
 			pass->depth = parse_compare(token);
-		} else if (!_strnicmp(token, "fogcolor", 8)) {
+		} else if (!strnicmp(token, "fogcolor", 8)) {
 			parser->read_token(token, sizeof(token));
 			inst = &pass->code[pass->code_size++];
 			memset(inst, 0, sizeof(inst_t));
@@ -534,13 +534,13 @@ void parse_pass(text_parser_t *parser, pass_t *pass, layer_t **layers, inst_t **
 				error("unexpected token '%s' in shader %s on line %d", token, name, parser->report_current_line());
 				break;
 			}
-		} else if (!_strnicmp(token, "fogdensity", 10)) {
+		} else if (!strnicmp(token, "fogdensity", 10)) {
 			inst = &pass->code[pass->code_size++];
 			memset(inst, 0, sizeof(inst_t));
 			(*insts)++;
 			inst->opcode = OP_FOGDENSITY;
 			parse_fog_density(pass, inst, parser);
-		} else if (!_strnicmp(token, "ColorGen", 8)) {
+		} else if (!strnicmp(token, "ColorGen", 8)) {
 			parser->read_token(token, sizeof(token));
 			inst = &pass->code[pass->code_size++];
 			memset(inst, 0, sizeof(inst_t));
@@ -557,7 +557,7 @@ void parse_pass(text_parser_t *parser, pass_t *pass, layer_t **layers, inst_t **
 			case CMD_MCENTERI:
 				parser->read_token(token, sizeof(token));
 				inst->arg[0].i = 0;
-				if (!_stricmp(token, "dynamic"))
+				if (!stricmp(token, "dynamic"))
 					inst->arg[0].i = 1;
 				else
 					parser->undo_read();
@@ -589,7 +589,7 @@ void parse_pass(text_parser_t *parser, pass_t *pass, layer_t **layers, inst_t **
 				error("unexpected token '%s' in shader %s on line %d", token, name, parser->report_current_line());
 				break;
 			}
-		} else if (!_strnicmp(token, "ColorMod", 8)) {
+		} else if (!strnicmp(token, "ColorMod", 8)) {
 			parser->read_token(token, sizeof(token));
 			inst = &pass->code[pass->code_size++];
 			memset(inst, 0, sizeof(inst_t));
@@ -605,7 +605,7 @@ void parse_pass(text_parser_t *parser, pass_t *pass, layer_t **layers, inst_t **
 			case CMD_MCENTERI:
 				parser->read_token(token, sizeof(token));
 				inst->arg[0].i = 0;
-				if (!_stricmp(token, "dynamic"))
+				if (!stricmp(token, "dynamic"))
 					inst->arg[0].i = 1;
 				else
 					parser->undo_read();
@@ -625,7 +625,7 @@ void parse_pass(text_parser_t *parser, pass_t *pass, layer_t **layers, inst_t **
 				error("unexpected token '%s' in shader %s on line %d", token, name, parser->report_current_line());
 				break;
 			}
-		} else if (!_strnicmp(token, "ColorAdd", 8)) {
+		} else if (!strnicmp(token, "ColorAdd", 8)) {
 			parser->read_token(token, sizeof(token));
 			inst = &pass->code[pass->code_size++];
 			memset(inst, 0, sizeof(inst_t));
@@ -639,7 +639,7 @@ void parse_pass(text_parser_t *parser, pass_t *pass, layer_t **layers, inst_t **
 			case CMD_MCENTERI:
 				parser->read_token(token, sizeof(token));
 				inst->arg[0].i = 0;
-				if (!_stricmp(token, "dynamic"))
+				if (!stricmp(token, "dynamic"))
 					inst->arg[0].i = 1;
 				else
 					parser->undo_read();
@@ -655,7 +655,7 @@ void parse_pass(text_parser_t *parser, pass_t *pass, layer_t **layers, inst_t **
 				error("unexpected token '%s' in shader %s on line %d", token, name, parser->report_current_line());
 				break;
 			}
-		} else if (!_strnicmp(token, "alphaMod", 8)) {
+		} else if (!strnicmp(token, "alphaMod", 8)) {
 			parser->read_token(token, sizeof(token));
 			inst = &pass->code[pass->code_size++];
 			memset(inst, 0, sizeof(inst_t));
@@ -677,7 +677,7 @@ void parse_pass(text_parser_t *parser, pass_t *pass, layer_t **layers, inst_t **
 				error("unexpected token '%s' in shader %s on line %d", token, name, parser->report_current_line());
 				break;
 			}
-		} else if (!_strnicmp(token, "alphaGen", 8)) {
+		} else if (!strnicmp(token, "alphaGen", 8)) {
 			parser->read_token(token, sizeof(token));
 			inst = &pass->code[pass->code_size++];
 			memset(inst, 0, sizeof(inst_t));
@@ -727,19 +727,19 @@ void parse_fog_density(pass_t *pass, inst_t *inst, text_parser_t *parser)
 	char token[256];
 
 	parser->read_token(token, sizeof(token));
-	if (!_strnicmp(token, "direct", 6)) {
+	if (!strnicmp(token, "direct", 6)) {
 		parser->read_token(token, sizeof(token));
-		if (!_strnicmp(token, "exp2", 4)) {
+		if (!strnicmp(token, "exp2", 4)) {
 			pass->fog_mode = FOG_EXP2;
 			parser->read_token(token, sizeof(token));
 			pass->density = v_atof(token);
 			inst->command = CMD_DIRECT;
-		} else if (!_strnicmp(token, "exp", 3)) {
+		} else if (!strnicmp(token, "exp", 3)) {
 			pass->fog_mode = FOG_EXP;
 			parser->read_token(token, sizeof(token));
 			pass->density = v_atof(token);
 			inst->command = CMD_DIRECT;
-		} else if (!_strnicmp(token, "linear", 6)) {
+		} else if (!strnicmp(token, "linear", 6)) {
 			pass->fog_mode = FOG_LINEAR;
 			parser->read_token(token, sizeof(token));
 			pass->density_linear.start = v_atof(token);
@@ -747,7 +747,7 @@ void parse_fog_density(pass_t *pass, inst_t *inst, text_parser_t *parser)
 			pass->density_linear.end = v_atof(token);
 			inst->command = CMD_DIRECT;
 		}
-	} else if (!_strnicmp(token, "area", 5))
+	} else if (!strnicmp(token, "area", 5))
 		inst->command = CMD_AREA;
 }
 
@@ -796,9 +796,9 @@ bool shd_parse(c_item_t *item, const char *text, int size, const char *name)
 	}
 	parser.set_buffer(text, size);
 	while (parser.read_token(token, sizeof(token))) {
-		if (!_strnicmp(token, "common", 6))
+		if (!strnicmp(token, "common", 6))
 			parse_common(&parser, &shader, name);
-		else if (!_strnicmp(token, "pass", 4))
+		else if (!strnicmp(token, "pass", 4))
 			parse_pass(&parser, pass++, &layer, &inst, &resource, name);
 	}
 	if (!shader.pool) {
