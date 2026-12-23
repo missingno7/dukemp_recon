@@ -54,6 +54,11 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py sound` | milestone d: loudness of the mixed sound in a level, silence when switched off |
 | `... run.py granny` | all 760 models and 572 animations of the game against a reader of its own for the files: bones, poses, vertices, normals, rays, attachments; every block of memory above 4 GB and at the edge of a forbidden page. First `ninja -C build/run/pc granny_dump` |
 | `... run.py format` | formats of printf with `long` |
+| `python -I port/tests/play.py campaign` | the whole game from NEW GAME to the credits and back to the menu, every level left through its own way out; `--difficulty 0`, `1`, `2`; about ten minutes |
+| `... play.py nukes` | the same with all nukes of the hardest game: the hidden boss, the marks on the card, the X3000 |
+| `... play.py things` | every switch, ladder, teleporter, item, breakable thing of all levels; about twenty minutes. Its notes are for a person to read |
+| `... play.py enemies`, `weapons`, `cars`, `death` | every class of enemy; every weapon, kick, jetpack, look, zoom; the traffic of episode 2; death and the way back to the checkpoint |
+| `... play.py keep`, `saves`, `menus` | F5 and F9 in every level; files, cards and pages of the saved games, also after a new start; every page and entry of the menus |
 | `python -I port/tests/android.py` | the seven below, on a device or emulator; about four minutes |
 | `... android.py setup` | first start: the picker of the system, a missing file is named, the copy has no difference |
 | `... android.py screen`, `level` | menu and level against the pictures of the PC program; state saved; clean end |
@@ -65,7 +70,7 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 
 `survey.py` and the tools after it read the copies in `build/run/overlay`: run `python -I port/tools/overlay.py build/run/overlay` first.
 
-Environment variables for tests: `DUKEMP_HIDDEN=1`, `DUKEMP_WINDOW=1600x720` (a window of that size in the place of the whole screen), `DUKEMP_STEP=8333` (every frame lasts that many microseconds), `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1`,
+Environment variables for tests: `DUKEMP_HIDDEN=1`, `DUKEMP_WINDOW=1600x720` (a window of that size in the place of the whole screen), `DUKEMP_STEP=8333` (every frame lasts that many microseconds), `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1`, `DUKEMP_TALK=1` (lines of the script come on standard input and are answered on standard output, `engine/check.cpp`; together with `DUKEMP_STEP` nothing is shown and the game runs as fast as it can),
 `DUKEMP_TOUCH=1` (controls for fingers on the PC). The debug APK takes them from the intent: `am start -n org.dukemp.port/.GameActivity --es DUKEMP_SCRIPT script.txt`.
 A crash prints addresses on stderr; `python -I port/tools/trace.py dukemp.exe < stderr.txt` names them.
 

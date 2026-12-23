@@ -4,7 +4,7 @@
 #include "granny/array.h"
 #include "granny/granny_string.h"
 #include "granny/growing_array.h"
-#include "granny/key_list.h"
+#include "granny/list.h"
 #include "granny/transform.h"
 class bone_binding;
 class granny_file;
@@ -19,7 +19,7 @@ struct rst_key {                                                 // 0x44 bytes
 };
 
 // The keys of one bone, in the order of their times.
-class rst_track : public key_list<rst_key> {                     // 0x50 bytes
+class rst_track : public list<rst_key> {                     // 0x50 bytes
 public:
 	rst_key &Key(real32 Time);                                   // 0x2b640, makes it if there is none
 	void Find(real32 Time, rst_key *&Before, rst_key *&After);   // 0x2b710, the last one up to the time and the first one from it

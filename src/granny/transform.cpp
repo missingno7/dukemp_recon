@@ -4,18 +4,18 @@
 #include "granny/array.h"
 #include "granny/change_basis.h"
 
-inline quaternion operator+(quaternion const &A, quaternion const &B)                        // 0x27fc0
+template <class T> inline tquaternion<T> operator+(tquaternion<T> const &A, tquaternion<T> const &B)                        // 0x27fc0
 {
-	quaternion Result;
+	tquaternion<T> Result;
 	for (uint32 Index = 0; Index < 4; ++Index) {
 		Result[Index] = A[Index] + B[Index];
 	}
 	return Result;
 }
 
-inline quaternion operator*(quaternion const &A, real32 const &Scale)                        // 0x28010
+template <class T> inline tquaternion<T> operator*(tquaternion<T> const &A, T const &Scale)                        // 0x28010
 {
-	quaternion Result;
+	tquaternion<T> Result;
 	for (uint32 Index = 0; Index < 4; ++Index) {
 		Result[Index] = A[Index] * Scale;
 	}
@@ -53,7 +53,7 @@ void matrix_transform::Multiply(matrix_transform const &Other)
 	MemoryCopy(&Matrix, &Result, sizeof(Matrix));
 }
 
-inline quaternion operator*(real32 const &Scale, quaternion const &A)
+template <class T> inline tquaternion<T> operator*(T const &Scale, tquaternion<T> const &A)
 {
 	return A * Scale;
 }

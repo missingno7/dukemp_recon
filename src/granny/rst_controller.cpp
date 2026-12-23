@@ -129,9 +129,6 @@ void rst_controller::ApplyBones(bone_binding &Binding, real64 Time, real32 Weigh
 	}
 }
 
-// Not equal yet, but complete: the same statements with other inline expansions (1,660 bytes, ours 1,440). The original calls transform() for Start
-// and Stop and still expands Inverse(transform) after them. That needs transform() at 116 inline units or fewer, Inverse has 122 or more in every
-// form that keeps its other users equal.
 bool rst_controller::GetMotion(real64 From, real64 To, transform &Motion, bool Loop)
 {
 	if (HasTrack(0)) {
@@ -139,14 +136,14 @@ bool rst_controller::GetMotion(real64 From, real64 To, transform &Motion, bool L
 		if (To > Duration) {
 			End = Duration;
 			real64 Rest = To - Duration;
-			transform First;
-			transform Last;
+			transform First = IdentityTransform();
+			transform Last = IdentityTransform();
 			if (GetTransform(0, 0.0, false, First) && GetTransform(0, Rest, false, Last)) {
 				Motion = Multiply(Multiply(Motion, Inverse(First)), Last);
 			}
 		}
-		transform Start;
-		transform Stop;
+		transform Start = IdentityTransform();
+		transform Stop = IdentityTransform();
 		if (GetTransform(0, From, false, Start) && GetTransform(0, End, false, Stop)) {
 			Motion = Multiply(Multiply(Motion, Inverse(Start)), Stop);
 		}
@@ -242,9 +239,6 @@ bool rst_controller::ReadSections(section_file &File)
 	return true;
 }
 
-// Not equal yet. Known (measured with overlay headers): ~owner_node without its two locals (45 units) and `T *Place = To;` in ConstructAt (67) give exactly the
-// calls of the original; then only one more stack slot is missing (frame 0x68, the temporary string does not share one with those of the quaternion).
-// Neither can stay: that destructor makes 0x18db0, 0x19890, 0x19ff0 and 0x1ae90 unequal, that ConstructAt 0x2d2e0.
 void rst_controller::ReadBones(rst_bones_data const *Data)
 {
 	Tracks.SetCount(Data->BoneCount);
@@ -269,10 +263,9 @@ void rst_controller::ReadKey(rst_key_data const *Data)
 	}
 }
 
-// Not equal yet: the original expands array<motion *>::Allocate with its Resize, ours calls Resize (inlining budget). Writing the three lines of
-// SetPlacement here expands it, but then other parts differ.
 bool rst_controller::ReadFile(granny_file &File, motion_handler &Handler)
 {
+	bool Result = false;
 	SetPlacement(File.GetOrigin().GetOrigin(), File.GetOrigin().GetAxes());
 	if (File.GetPart1200Count() > 1) {
 		section_1200 *Part = File.GetPart1200(1);
@@ -283,22 +276,21 @@ bool rst_controller::ReadFile(granny_file &File, motion_handler &Handler)
 			section_1204 *Track = Part->GetSecond(Index);
 			section_0b01_part *Bone = File.GetPart0b01(Track->Get0());
 			if (Bone) {
-				section_0f00 *Object = FindObject(File, Bone->GetNumbers(), StandardObject);
+				section_0f00 *Object = FindObject(File, Bone->Numbers, StandardObject);
 				if (Object) {
 					Names[Index] = FindValue(File, *Object, ObjectName);
 				}
 			}
-			Motions[Index] = Handler.Open(Track->Get8(), Track->GetRestSize(), Track->GetRest());
-			if (Motions[Index]) {
-				real64 Length = Motions[Index]->GetDuration();
-				if (Length > Duration) {
+			if (Motions[Index] = Handler.Open(Track->Get8(), Track->GetRestSize(), Track->GetRest())) {
+				real64 Length;
+				if ((Length = Motions[Index]->GetDuration()) > Duration) {
 					Duration = Length;
 				}
 			}
 		}
-		return true;
+		Result = true;
 	}
-	return false;
+	return Result;
 }
 
 }

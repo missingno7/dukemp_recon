@@ -14,6 +14,7 @@
 #include "prism3d/new.h"
 #include "prism3d/physics.h"
 #include "prism3d/sys.h"
+#include "prism3d/ui.h"
 #include "p3/p3_entities.h"
 #include "p3/p3_system.h"
 #include "port.h"
@@ -225,7 +226,169 @@ static void where()
 		fprintf(where_file, "%.3f %.3f %.3f %.3f\n", time * 1000.0, player->mass.r_position[0], player->mass.r_position[1], player->mass.r_position[2]);
 }
 
-// Environment variable DUKEMP_SCRIPT: a file with lines "MILLISECONDS WHAT", the time counted from the first call. WHAT is key NUMBER (down and
+// One word of a script. Gives true when e is an event for the window
+static bool script_word(char *what, port_event_t *e, port_event_t *up, unsigned int *up_time)
+{
+	char *arg = strchr(what, ' ');
+	int word = arg ? (int)(arg++ - what) : 0;
+
+	memset(e, 0, sizeof(*e));
+	if (word == 6 && !strncmp(what, "offers", 6)) {
+		offers_file = fopen(arg, "w");
+		return false;
+	}
+	if (word == 4 && (!strncmp(what, "shot", 4) || !strncmp(what, "look", 4))) {
+		v_strncpy0(shot_name, arg, sizeof(shot_name));
+		port_controls_in_shot = what[0] == 'l';
+		port_on_swap = shot;
+		return false;
+	}
+	if (word == 5 && !strncmp(what, "where", 5)) {
+		where_file = fopen(arg, "w");
+		return false;
+	}
+	if (!strcmp(what, "where") && where_file) {
+		fclose(where_file);
+		where_file = 0;
+		return false;
+	}
+	if (!strcmp(what, "reach")) {
+		reach_wanted = true;
+		return false;
+	}
+	if (word == 3 && !strncmp(what, "put", 3)) {
+		put_wanted = sscanf(arg, "%f %f %f", &put_place[0], &put_place[1], &put_place[2]) == 3;
+		return false;
+	}
+	if (word == 4 && !strncmp(what, "size", 4)) {
+		int w = 640, h = 480;
+		sscanf(arg, "%d %d", &w, &h);
+		port_window_resize(w, h);
+		return false;
+	}
+	if (word == 3 && !strncmp(what, "pad", 3)) {
+		float x = 0.0f, y = 0.0f;
+		int buttons = 0;
+		sscanf(arg, "%f %f %d", &x, &y, &buttons);
+		port_pad_test(x, y, buttons);
+		return false;
+	}
+	bool touch = word == 5 && !strncmp(what, "touch", 5), slide = word == 5 && !strncmp(what, "slide", 5);
+	if (touch || slide || (word == 4 && !strncmp(what, "lift", 4))) {
+		e->type = touch ? PE_FINGER_DOWN : slide ? PE_FINGER_MOVE : PE_FINGER_UP;
+		sscanf(arg, "%d %d %d", &e->code, &e->x, &e->y);
+		return true;
+	}
+	if (!strcmp(what, "controls")) {
+		port_touch_draw = true;
+		return false;
+	}
+	if (!strcmp(what, "lost")) {
+		e->type = PE_RESTORE;
+		return true;
+	}
+	if (word == 7 && !strncmp(what, "pointer", 7)) {
+		e->type = PE_POINTER;
+		sscanf(arg, "%d %d", &e->x, &e->y);
+		return true;
+	}
+	bool button = word == 6 && !strncmp(what, "button", 6), down = word == 7 && !strncmp(what, "keydown", 7), key = word == 3 && !strncmp(what, "key", 3);
+	if (button || down || key || (word == 5 && !strncmp(what, "keyup", 5))) {
+		e->type = button ? PE_BUTTON_DOWN : down || key ? PE_KEY_DOWN : PE_KEY_UP;
+		char *rest;
+		e->code = strtol(arg, &rest, 0);
+		if (down || key)
+			sscanf(rest, " %c", &e->text[0]);
+		if (button || key) {
+			*up = *e;
+			up->type = button ? PE_BUTTON_UP : PE_KEY_UP;
+			*up_time = port_ms() + 50;
+		}
+		return true;
+	}
+	cmd_execute(what);
+	return false;
+}
+
+// The question "?ui": the windows that are shown, the front one first, and their parts: number, class, name, whether it is selected and enabled, place on
+// the screen where the mouse finds it (0 to 1), text
+static void say_views(ui_view_e *v, int depth)
+{
+	char text[512];
+
+	if (depth && v->is_visible()) {
+		text[0] = 0;
+		if (v->get_evalue_def("text"))
+			v->get_value("text", 0, text, sizeof(text));
+		if (!text[0] && v->get_evalue_def("n_pml"))
+			v->get_value("n_pml", 0, text, sizeof(text));
+		for (char *p = text; *p; p++)
+			if (*p == '\n' || *p == '\t')
+				*p = ' ';
+		rect_t r;
+		v->get_screen_area(&r);
+		port_say("view\t%d\t%s\t%s\t%d\t%d\t%.4f %.4f %.4f %.4f\t%s", v->id, v->get_classname(), v->name, (int)v->selected, (int)v->enabled,
+			(r.l + 1.0f) / 2.0f, (1.0f - r.t) / 2.0f, (r.r + 1.0f) / 2.0f, (1.0f - r.b) / 2.0f, text);
+	}
+	for (entity_base_t *c = v->child_list; c; c = c->next_in_context)
+		if (strcmp(((entity_t *)c)->get_classname(), "ui_handler_default") && strncmp(((entity_t *)c)->get_classname(), "ui_hdl", 6))
+			say_views((ui_view_e *)c, depth + 1);
+}
+
+static void say_windows()
+{
+	for (vptrlist_t::node_t *n = ui_mgr->shown.get_first(); n; n = ui_mgr->shown.get_next(n)) {
+		ui_window_e *w = (ui_window_e *)vptrlist_t::get_ptr(n);
+		port_say("window\t%s\t%s\t%s", w->wclass, w->name, w->handler_entity ? w->handler_entity->get_classname() : "");
+		say_views(w, 0);
+	}
+}
+
+// Environment variable DUKEMP_TALK (with DUKEMP_STEP): port/tests/play.py works the program through its standard input and output. A line is a word
+// of a script without a time; step N (runs N frames and answers "."); events (what port_note got since the last time); or a question to the game,
+// which begins with "?" (include/play_report.h). An answer ends with a line ".". The program stands still while it waits for a line.
+static bool talk(port_event_t *e, port_event_t *up, unsigned int *up_time)
+{
+	static double last = -1.0;
+	static int left = -1;
+	char line[512];
+	double time = sys_get_time();
+
+	if (left >= 0) {
+		if (time != last)
+			left--;
+		last = time;
+		if (left > 0)
+			return false;
+		if (!left)
+			port_say(".");
+		left = -1;
+	}
+	while (port_talk_read(line, sizeof(line))) {
+		if (!strncmp(line, "step ", 5)) {
+			left = v_atoi(line + 5);
+			last = time;
+			return false;
+		}
+		if (!strcmp(line, "events")) {
+			port_say_notes();
+			port_say(".");
+		} else if (!strcmp(line, "?ui")) {
+			say_windows();
+			port_say(".");
+		} else if (line[0] == '?') {
+			if (port_ask)
+				port_ask(line + 1);
+			port_say(".");
+		} else if (line[0] && script_word(line, e, up, up_time))
+			return true;
+	}
+	cmd_execute("quit");
+	left = 1 << 30;
+	return false;
+}
+
+// Environment variable DUKEMP_SCRIPT: a file with lines "MILLISECONDS WHAT", the time counted from the first call. WHAT is key NUMBER [CHARACTER] (down and
 // up 50 ms later; numbers of port_event_t), keydown, keyup, pointer X Y, button NUMBER, touch, slide or lift FINGER X Y (pixels of
 // the window), pad X Y BUTTONS, lost (as if Android had taken the GL context), controls (draws those for fingers), shot FILE.ppm,
 // look FILE.ppm (with the controls), offers FILE (from now on the controls that are there, are held, and what they drive),
@@ -259,6 +422,8 @@ bool port_script(port_event_t *e)
 		up_time = 0;
 		return true;
 	}
+	if (port_talking())
+		return talk(e, &up, &up_time);
 	while (in && !up_time) {
 		if (!line[0]) {
 			if (!fgets(line, sizeof(line), in)) {
@@ -271,86 +436,14 @@ bool port_script(port_event_t *e)
 		}
 		if (now - start < next)
 			return false;
-		char what[512], *arg;
+		char what[512];
 		strcpy(what, line + strspn(line, "0123456789 "));
 		line[0] = 0;
 		if (!what[0])
 			continue;
 		message("<port> %d: %s", now - start, what);
-		arg = strchr(what, ' ');
-		int word = arg ? (int)(arg++ - what) : 0;
-		memset(e, 0, sizeof(*e));
-		if (word == 6 && !strncmp(what, "offers", 6)) {
-			offers_file = fopen(arg, "w");
-			continue;
-		}
-		if (word == 4 && (!strncmp(what, "shot", 4) || !strncmp(what, "look", 4))) {
-			v_strncpy0(shot_name, arg, sizeof(shot_name));
-			port_controls_in_shot = what[0] == 'l';
-			port_on_swap = shot;
-			continue;
-		}
-		if (word == 5 && !strncmp(what, "where", 5)) {
-			where_file = fopen(arg, "w");
-			continue;
-		}
-		if (!strcmp(what, "where") && where_file) {
-			fclose(where_file);
-			where_file = 0;
-			continue;
-		}
-		if (!strcmp(what, "reach")) {
-			reach_wanted = true;
-			continue;
-		}
-		if (word == 3 && !strncmp(what, "put", 3)) {
-			put_wanted = sscanf(arg, "%f %f %f", &put_place[0], &put_place[1], &put_place[2]) == 3;
-			continue;
-		}
-		if (word == 4 && !strncmp(what, "size", 4)) {
-			int w = 640, h = 480;
-			sscanf(arg, "%d %d", &w, &h);
-			port_window_resize(w, h);
-			continue;
-		}
-		if (word == 3 && !strncmp(what, "pad", 3)) {
-			float x = 0.0f, y = 0.0f;
-			int buttons = 0;
-			sscanf(arg, "%f %f %d", &x, &y, &buttons);
-			port_pad_test(x, y, buttons);
-			continue;
-		}
-		bool touch = word == 5 && !strncmp(what, "touch", 5), slide = word == 5 && !strncmp(what, "slide", 5);
-		if (touch || slide || (word == 4 && !strncmp(what, "lift", 4))) {
-			e->type = touch ? PE_FINGER_DOWN : slide ? PE_FINGER_MOVE : PE_FINGER_UP;
-			sscanf(arg, "%d %d %d", &e->code, &e->x, &e->y);
+		if (script_word(what, e, &up, &up_time))
 			return true;
-		}
-		if (!strcmp(what, "controls")) {
-			port_touch_draw = true;
-			continue;
-		}
-		if (!strcmp(what, "lost")) {
-			e->type = PE_RESTORE;
-			return true;
-		}
-		if (word == 7 && !strncmp(what, "pointer", 7)) {
-			e->type = PE_POINTER;
-			sscanf(arg, "%d %d", &e->x, &e->y);
-			return true;
-		}
-		bool button = word == 6 && !strncmp(what, "button", 6), down = word == 7 && !strncmp(what, "keydown", 7), key = word == 3 && !strncmp(what, "key", 3);
-		if (button || down || key || (word == 5 && !strncmp(what, "keyup", 5))) {
-			e->type = button ? PE_BUTTON_DOWN : down || key ? PE_KEY_DOWN : PE_KEY_UP;
-			e->code = strtol(arg, 0, 0);
-			if (button || key) {
-				up = *e;
-				up.type = button ? PE_BUTTON_UP : PE_KEY_UP;
-				up_time = now + 50;
-			}
-			return true;
-		}
-		cmd_execute(what);
 	}
 	return false;
 }

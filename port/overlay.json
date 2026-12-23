@@ -499,18 +499,34 @@
    ]
   },
   {
-   "why": "controls for fingers: what the player can do now, asked once in a frame; port/include/touch_situation.h only reads the game",
+   "why": "controls for fingers: what the player can do now, asked once in a frame; port/include/touch_situation.h only reads the game. For port/tests/play.py: include/play_report.h",
    "port_only": true,
    "edits": [
     [
      "src/duke_base/game_process.cpp",
      "\tif (world)\n\t\tenter_map();\n}\n",
-     "\tif (world)\n\t\tenter_map();\n\ttouch_situation(this);\n}\n"
+     "\tif (world)\n\t\tenter_map();\n\ttouch_situation(this);\n\tplay_watch(this);\n}\n"
     ],
     [
      "src/duke_base/game_process.cpp",
      "#include \"p3/if_decal.h\"\n",
-     "#include \"p3/if_decal.h\"\n#include \"touch_situation.h\"\n"
+     "#include \"p3/if_decal.h\"\n#include \"touch_situation.h\"\n#include \"play_report.h\"\n"
+    ]
+   ]
+  },
+  {
+   "why": "port/tests/play.py: notes every signal that goes along a wire; does nothing unless DUKEMP_TALK is set",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/spawner.cpp",
+     "bool spawner_t::set_pin(const char *name, unsigned long sid, unsigned long uid, long value)\n{\n\targ_t args;",
+     "bool spawner_t::set_pin(const char *name, unsigned long sid, unsigned long uid, long value)\n{\n\tif (port_talking())\n\t\tport_note(\"wire\\t%d\\t%s\\t%d\", (int)uid, name, (int)value);\n\targ_t args;"
+    ],
+    [
+     "src/prism3d/spawner.cpp",
+     "#include \"prism3d/sys.h\"\n",
+     "#include \"prism3d/sys.h\"\n#include \"port.h\"\n"
     ]
    ]
   },
@@ -545,18 +561,18 @@
     ],
     [
      "src/granny/owned_pointer.h",
-     "\t\tBits &= ~(OwnedBit | ArrayBit);",
-     "\t\tBits &= ~(size_t)(OwnedBit | ArrayBit);"
+     "\tBits &= ~(OwnedBit | ArrayBit);",
+     "\tBits &= ~(size_t)(OwnedBit | ArrayBit);"
     ],
     [
      "src/granny/owned_pointer.h",
-     "\t\t\tBits &= ~OwnedBit;",
-     "\t\t\tBits &= ~(size_t)OwnedBit;"
+     "\t\tBits &= ~OwnedBit;",
+     "\t\tBits &= ~(size_t)OwnedBit;"
     ],
     [
      "src/granny/owned_pointer.h",
-     "\t\t\tOther.Bits &= ~OwnedBit;",
-     "\t\t\tOther.Bits &= ~(size_t)OwnedBit;"
+     "\t\tOther.Bits &= ~OwnedBit;",
+     "\t\tOther.Bits &= ~(size_t)OwnedBit;"
     ]
    ]
   },
@@ -566,13 +582,19 @@
    "edits": [
     [
      "src/granny/owned_pointer.h",
+     "\towned_pointer(owned_pointer &Other);",
+     "\towned_pointer(owned_pointer const &Other);"
+    ],
+    [
+     "src/granny/owned_pointer.h",
      "owned_pointer(owned_pointer &Other) : Bits(Other.Bits) { Other.SetOwned(false); }",
      "owned_pointer(owned_pointer const &Other) : Bits(Other.Bits) { Other.Bits &= ~(size_t)OwnedBit; }"
     ],
     [
      "src/granny/owned_pointer.h",
-     "owned_pointer &operator=(owned_pointer &Other) ",
-     "owned_pointer &operator=(owned_pointer const &Other) "
+     "operator=(owned_pointer &Other)",
+     "operator=(owned_pointer const &Other)",
+     2
     ]
    ]
   },
@@ -698,11 +720,32 @@
    ]
   },
   {
+   "why": "Granny: a function of its own for one kind of a template is written with template <> today",
+   "edits": [
+    [
+     "src/granny/transform.cpp",
+     "void transform::Blend(real32 Weight, transform const &Other)",
+     "template <> void transform::Blend(real32 Weight, transform const &Other)"
+    ],
+    [
+     "src/granny/transform.cpp",
+     "void transform::Multiply(transform const &Other)",
+     "template <> void transform::Multiply(transform const &Other)"
+    ],
+    [
+     "src/granny/transform.cpp",
+     "void transform::Clear(uint32 Keep)",
+     "template <> void transform::Clear(uint32 Keep)"
+    ]
+   ],
+   "port_only": true
+  },
+  {
    "why": "Granny: a template of today does not look for a member of its base class by the bare name",
    "edits": [
     [
      "src/granny/owner_list.h",
-     "while (Next != this)\n\t\t\tRemove(Next);",
+     "while (Next != this)\n\t\tRemove(Next);",
      "while (this->Next != this)\n\t\t\tRemove(this->Next);"
     ]
    ]
@@ -714,6 +757,22 @@
      "src/granny/session.cpp",
      "inline quaternion &operator*=(quaternion &Q, real32 Scale)\n{\n\tfor (uint32 Index = 0; Index < 4; ++Index) {\n\t\tQ[Index] *= Scale;\n\t}\n\treturn Q;\n}\n\n",
      ""
+    ]
+   ]
+  },
+  {
+   "why": "the closing credits compare the address of a class name with a text of their own; VC6 keeps one copy of equal texts in a DLL (the original has one, with four references), the linker for the PC does not, so the credits never found their window",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/credits_e.cpp",
+     "\tif (screen && screen->handler_entity && screen->handler_entity->get_classname() == \"ui_hdl_credits\")\n\t\t((ui_hdl_credits_e *)screen->handler_entity)->credits = 0;",
+     "\tif (screen && screen->handler_entity && !strcmp(screen->handler_entity->get_classname(), \"ui_hdl_credits\"))\n\t\t((ui_hdl_credits_e *)screen->handler_entity)->credits = 0;"
+    ],
+    [
+     "src/duke_base/classes/credits_e.cpp",
+     "\t\tif (screen && screen->handler_entity && screen->handler_entity->get_classname() == \"ui_hdl_credits\")\n\t\t\t",
+     "\t\tif (screen && screen->handler_entity && !strcmp(screen->handler_entity->get_classname(), \"ui_hdl_credits\"))\n\t\t\t"
     ]
    ]
   }

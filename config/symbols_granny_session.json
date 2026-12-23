@@ -472,11 +472,11 @@
    "rva": "0x3a070",
    "evidence": "called in 0x334a0"
   },
-  "?Combine@session@@AAEXABUtransform@@IAAU?$tvector3@M@@@Z": {
+  "?Combine@session@@AAEXABU?$ttransform@M@@IAAU?$tvector3@M@@@Z": {
    "rva": "0x3a3d0",
    "evidence": "called in 0x33660"
   },
-  "?Combine@session@@AAEXABUtransform@@IAAU?$tquaternion@M@@@Z": {
+  "?Combine@session@@AAEXABU?$ttransform@M@@IAAU?$tquaternion@M@@@Z": {
    "rva": "0x3a670",
    "evidence": "called in 0x33730"
   },
@@ -524,7 +524,7 @@
    "rva": "0x2a580",
    "evidence": "called in 0x368f0 with a locked mesh"
   },
-  "?WriteBone@session@@AAEXAAUgranny_transform_state@@ABUtransform@@ABUmatrix_transform@@@Z": {
+  "?WriteBone@session@@AAEXAAUgranny_transform_state@@ABU?$ttransform@M@@ABUmatrix_transform@@@Z": {
    "rva": "0x39cd0",
    "evidence": "called in 0x36fa0"
   },

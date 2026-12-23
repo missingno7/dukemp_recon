@@ -47,7 +47,7 @@ char const *FindStandardValue(granny_file &File, uint32 Index, char const *Name)
 	char const *Result = 0;
 	section_0b01_part *Part = File.GetPart0b01(Index);
 	if (Part) {
-		Result = FindStandardValue(File, Part->GetNumbers(), Name);
+		Result = FindStandardValue(File, Part->Numbers, Name);
 	}
 	return Result;
 }

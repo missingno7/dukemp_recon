@@ -12,6 +12,8 @@ void mesh::Unload() {}
 
 void cas::rst_controller::Unload() {}
 
+template <class T> counted<T>::~counted() {}
+
 template <class T> collection<T>::collection() {}
 
 template <class T> collection<T>::~collection() {}
@@ -121,15 +123,18 @@ template <class T> void collection<T>::Release(counted<T> *Counted)
 	}
 }
 
+template struct counted<mesh>;
 template class collection<mesh>;
-template class collection<texture>;
-template class collection<cas::rst_controller>;
 template class reference<mesh>;
-template class reference<texture>;
-template class reference<cas::rst_controller>;
-template class lock<mesh>;
-template class lock<texture>;
-template class lock<cas::rst_controller>;
 template class read_lock<mesh>;
+template class lock<mesh>;
+template struct counted<texture>;
+template class collection<texture>;
+template class reference<texture>;
 template class read_lock<texture>;
+template class lock<texture>;
+template struct counted<cas::rst_controller>;
+template class collection<cas::rst_controller>;
+template class reference<cas::rst_controller>;
 template class read_lock<cas::rst_controller>;
+template class lock<cas::rst_controller>;

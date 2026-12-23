@@ -385,6 +385,8 @@ void port_gl_swap(bool sync, float max_rate)
 	sync_rate = synced ? refresh : 0.0f;
 	// The limit, for a driver that does not wait although it was asked to, a window that nobody sees, or no waiting at all. With waiting it is a little
 	// above the rate of the screen, so it never holds back frames that keep step. DUKEMP_STEP: not faster than the clock, for the sake of the sounds.
+	if (port_talking() && fixed_step())  // the tests that play the game: as fast as the computer can
+		return;
 	Uint64 now = SDL_GetTicksNS(), step = fixed_step();
 	Uint64 least = step ? step * 1000 : (Uint64)(1e9 / (synced ? refresh * 1.01 : max_rate));
 	due = SDL_max(due + least, now - least);

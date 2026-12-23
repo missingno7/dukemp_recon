@@ -1,0 +1,12 @@
+{
+ "granny": {
+  "?Unload@mesh@@QAEXXZ": {
+   "rva": "0x14a0",
+   "evidence": "called in 0x18a60, 0x19060 and 0x19220 on the object of a counted mesh; empty, folded"
+  },
+  "?Unload@rst_controller@cas@@QAEXXZ": {
+   "rva": "0x14a0",
+   "evidence": "called in 0x19e40, 0x1a180 and 0x1a310 on the object of a counted controller; empty, folded"
+  }
+ }
+}

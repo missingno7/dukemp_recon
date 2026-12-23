@@ -10,6 +10,7 @@ template <class T> class reference;
 template <class T> struct counted {                              // 12 bytes
 	counted(collection<T> *NewOwner, owned_pointer<T> &NewObject) : Owner(NewOwner), Object(NewObject), ReferenceCount(0), LockCount(0) {}
 
+	~counted();                                                  // 0x18850 for mesh
 	void Unload()
 	{
 		if (Object.GetPointer()) {
@@ -29,15 +30,15 @@ public:
 	typedef owned_pointer<counted<T> > element;
 
 	reference<T> Add(owned_pointer<T> &Object);                  // 0x188b0 for mesh
-	reference<T> GetFirst() const;                               // 0x189e0
-	void Hold(reference<T> const &Reference);                    // 0x19550 for texture
-	void Hold(counted<T> *Counted);
-	void Release(counted<T> *Counted);                           // 0x18a60 for mesh, the last reference has gone
 	int GetCount() const;                                        // 0x19540
+	reference<T> GetFirst() const;                               // 0x189e0
+	void Hold(reference<T> const &Reference);                    // 0x18a00 for mesh, 0x19550 for texture
+	void Hold(counted<T> *Counted);                              // 0x18a30
+	void Release(counted<T> *Counted);                           // 0x18a60 for mesh, the last reference has gone
 	int GetUnusedCount() const;                                  // 0x19730
 	counted<T> *GetUnused();                                     // 0x18c10 for mesh
 	void Delete(counted<T> *Counted);                            // 0x18c30 for mesh, 0x19740 for texture, only for objects nobody refers to
-	void Restore();
+	void Restore();                                              // 0x18d50
 	collection();                                                // 0x18d80
 	~collection();                                               // 0x18db0 for mesh
 
@@ -53,16 +54,17 @@ template <class T> class reference {                             // 4 bytes
 public:
 	reference(counted<T> *NewCounted) : Counted(NewCounted) { ++Counted->ReferenceCount; }
 	reference(reference const &Other);                           // 0x19020
-	~reference();                                                // 0x19040 for mesh, 0x19b30 for texture
 	reference &operator=(reference const &Other);                // 0x19b00 for texture
+	~reference();                                                // 0x19040 for mesh, 0x19b30 for texture
 
 	counted<T> *Counted;                                         // 0x00
 };
 
-template <class T> class lock {                                  // 16 bytes
+// A second lock class with the same layout: its constructor is folded with that of lock, its destructor (0x19060) is another function.
+template <class T> class read_lock {                             // 16 bytes
 public:
-	lock(reference<T> const &NewReference);                      // 0x191f0
-	~lock();                                                     // 0x19220
+	read_lock(reference<T> const &NewReference);                 // 0x191f0
+	~read_lock();                                                // 0x19060
 	T *GetObject() const { return Object; }
 
 private:
@@ -72,11 +74,10 @@ private:
 	T *Object;                                                   // 0x0c
 };
 
-// A second lock class with the same layout: its constructor is folded with that of lock, its destructor (0x19060) is another function.
-template <class T> class read_lock {                             // 16 bytes
+template <class T> class lock {                                  // 16 bytes
 public:
-	read_lock(reference<T> const &NewReference);                 // 0x191f0
-	~read_lock();                                                // 0x19060
+	lock(reference<T> const &NewReference);                      // 0x191f0
+	~lock();                                                     // 0x19220
 	T *GetObject() const { return Object; }
 
 private:

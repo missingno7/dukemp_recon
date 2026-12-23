@@ -93,6 +93,14 @@ struct port_situation_t {
 };
 extern port_situation_t port_situation;
 
+// Tests (talk.cpp): port/tests/play.py works the program through its standard input and output, see talk() in engine/check.cpp
+bool port_talking();                                                          // the environment variable DUKEMP_TALK is set
+bool port_talk_read(char *line, int size);                                    // waits for a line; false: there will be none
+void port_say(const char *format, ...);                                       // a line of an answer
+void port_note(const char *format, ...);                                      // a line that is kept until port_say_notes
+void port_say_notes();
+extern void (*port_ask)(const char *what);                                    // a question to the game; include/play_report.h
+
 // Sound (sdl_sound.cpp): voices with a volume for each side, mixed on a thread of SDL. Samples have 16 bits; a frame has one of each channel.
 struct port_voice_t;
 const char *port_sound_open(int rate);                                        // 0, or the error
