@@ -33,6 +33,8 @@
 #include "p3/if_pml.h"
 #include "p3/if_vfs.h"
 #include "p3/p3_system.h"
+#include "p3/if_material.h"
+#include "p3/if_decal.h"
 
 // Engine functions as src/prism3d defines them
 struct cmd_t;

@@ -193,7 +193,7 @@ struct psm_coll_info_t {  // size 0x4c; point near a triangle, moves with the mo
 };
 
 extern c_item_ops psm_ops, psm_inst_ops, psm_anim_ops;
-extern const pdesc_t psm_mesh_desc[2];  // animated and static parts
+extern pdesc_t psm_mesh_desc[2];  // animated and static parts
 c_item_t *psm_loader(void *user, memory_manager *manager, const char *name);
 c_item_t *psm_anim_loader(void *user, memory_manager *manager, const char *name);
 

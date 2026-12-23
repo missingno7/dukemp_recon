@@ -6,6 +6,7 @@
 #include "game/gen/game_module_t.h"
 #include "pmd/engine_inline.h"
 #include "p3/p3_collide.h"
+#include "p3/if_decal.h"
 
 static const char *debri_system_name = "debri_system";	// 0x16f948, read by no code; name ours
 

@@ -72,13 +72,9 @@ P3_IF(void, rend_register_fog_area, (fog_mode_t, float, unsigned long));
 P3_IF(void, rend_get_fog_area, (fog_mode_t *, float *, unsigned long *));
 P3_IF(void, rend_set_workspace, (rect_t *));
 P3_IF(void, rend_get_workspace, (rect_t *));
-P3_IF_CPP(void, rend_scissor, (rect_t *));  // dead: requested by the glue, exported by no module
-P3_IF_CPP(void, rend_scissor_pop, ());  // dead: requested by the glue, exported by no module
-P3_IF_CPP(void, rend_scissor_clear, ());  // dead: requested by the glue, exported by no module
 P3_IF(void, rend_viewport, (rect_t *));
 P3_IF(void, rend_viewport_pop, ());
 P3_IF(void, rend_viewport_clear, ());
-P3_IF_CPP(void, rend_get_region, (mesh_t *, rect_t *));  // dead: requested by the glue, exported by no module
 P3_IF(void, rend_get_params, (int *, int *, int *));
 P3_IF(int, rend_mode_count, (r_renderer_t *));
 P3_IF(r_mode_t *, rend_mode_get, (r_renderer_t *, int));
@@ -87,7 +83,6 @@ P3_IF(r_device_t *, rend_device_get_current, ());
 P3_IF(void, rend_register_light, (light_e *, uchar_or_bool));  // bool or unsigned char
 P3_IF(int, rend_get_light_set, (const vec3_t &, float, light_e ***, int, uchar_or_bool));  // bool or unsigned char
 P3_IF(void, rend_desktop_res, (int *, int *));
-P3_IF_CPP(void, rend_set_params, (float, float, float));  // dead: requested by the glue, exported by no module
 P3_IF(float, rend_texel_offset, ());
 P3_IF(void, rend_set_window_pos, (int, int, int, int));
 P3_IF(rpacket_t *, rend_alloc_packet, ());

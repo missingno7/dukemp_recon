@@ -110,7 +110,7 @@ static sdesc_t *psm_mesh_normal_st[] = { &psm_desc_tbl[4] };
 static sdesc_t *psm_mesh_index[] = { &psm_desc_tbl[5] };
 
 // { index, vertex, normal, -, texture coordinates }: animated and static parts
-const pdesc_t psm_mesh_desc[2] = {
+pdesc_t psm_mesh_desc[2] = {
 	{ {
 		{ 1, psm_mesh_index },
 		{ 1, psm_mesh_vertex },

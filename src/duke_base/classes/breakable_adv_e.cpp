@@ -12,6 +12,8 @@
 #include "game/map_resources.h"
 #include "p3/p3_mesh.h"
 #include "p3/p3_render.h"
+#include "p3/if_material.h"
+#include "p3/if_decal.h"
 
 const char *classname_breakable_adv = "breakable_adv";
 

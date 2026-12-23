@@ -6,6 +6,7 @@
 #include <string.h>
 #include "p3/if_rend.h"
 #include "p3/p3_collide.h"
+#include "p3/if_decal.h"
 
 static const bool def_clip2plane = false;
 static vec3_t dimensions_default(2.0f, 2.0f, 2.0f);

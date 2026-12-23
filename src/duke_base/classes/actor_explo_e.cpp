@@ -16,6 +16,8 @@
 #include "game/game_types.h"
 #include <stddef.h>
 #include <string.h>
+#include "p3/if_material.h"
+#include "p3/if_decal.h"
 
 const char *classname_actor_explo = "actor_explo";
 

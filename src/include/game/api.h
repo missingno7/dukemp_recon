@@ -153,18 +153,6 @@ P3_IF(void, pml_render, (const char *));
 P3_IF(void, pml_buffer_get, (pml_buffer_t *));
 P3_IF(void, pml_buffer_flush, (pml_buffer_t *, float, float));
 P3_IF(int, message_history_count, ());
-P3_IF(material_t *, material_get_data, (unsigned short));
-P3_IF(void, material_set_data, (int, material_t *));
-P3_IF(void, material_set_default_data, (material_t *));
-P3_IF(unsigned short, material_name2idx, (const char *));
-P3_IF(const char *, material_idx2name, (unsigned short));
-P3_IF(void *, decal_place, (entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *, const char *, const decal_params_t *, int, float));
-P3_IF(void, decal_remove_from, (const tmatcher_t &, entity_proc_t *));
-P3_IF(void, material_db_request, ());
-P3_IF(void, material_db_release, ());
-P3_IF(void, decal_api_request, (int));
-P3_IF(void, decal_api_release, ());
-P3_IF(void, decal_register, (entity_proc_t *, entity_t *, int));
 P3_IF(entity_proc_t *, spawn_game_world_alloc, (const char *));
 P3_IF(void, spawn_game_world_free, (entity_proc_t *));
 P3_IF(void, spawn_draw_server, (entity_proc_t *, const vec3_t &));
@@ -175,6 +163,5 @@ P3_IF(void, ui_wfocus, (ui_window_e *));
 P3_IF(ui_ctrl_proc_t, ui_get_ctrlcallback, ());
 P3_IF(void, pml_scissor, (const rect_t *));
 P3_IF(void, pml_scissor_pop, ());
-P3_IF(void, decal_remove_single, (entity_proc_t *, int));
 
 #endif

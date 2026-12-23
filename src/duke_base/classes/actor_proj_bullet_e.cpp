@@ -13,6 +13,8 @@
 #include "game/gen/monst_roachoid3_e.h"
 #include "game/gen/particle_damage_e.h"
 #include "game/gen/game_module_t.h"
+#include "p3/if_material.h"
+#include "p3/if_decal.h"
 
 const char *classname_actor_proj_bullet = "actor_proj_bullet";
 

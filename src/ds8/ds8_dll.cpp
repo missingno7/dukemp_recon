@@ -1,6 +1,8 @@
 // ds8.dll: registration in the host. A separate object in the original (Rich header, order of the functions). File name: ours.
 #include "plugins/ds8_device.h"
 #include "p3/if_process.h"
+#include "p3/if_sys.h"
+#include "p3/if_hw.h"
 
 void messages_if_init(void *);
 void mem_if_init(void *);

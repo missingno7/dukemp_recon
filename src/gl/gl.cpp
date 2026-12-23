@@ -1,11 +1,11 @@
 // gl.dll: OpenGL renderer.
 // Names of the virtual functions come from r_device_t (CodeView), gl_read from an export; private names are ours.
 #include "plugins/basedefs.h"
-#include "plugins/gl_device.h"
-#include "plugins/cvar_def.h"
 #include "p3/p3_image.h"
 #include "p3/if_core.h"
 #include <malloc.h>
+#include "plugins/gl_device.h"
+#include "plugins/cvar_def.h"
 
 bool gl_set_gamma(cvar_t *cvar, const char *value);
 bool gl_set_sync(cvar_t *cvar, const char *value);
@@ -236,6 +236,35 @@ static inline void cvar_force(cvar_t *cvar, char value)
 {
 	cvar->read_only = true;
 	((char *)cvar->def_value)[0] = value;
+}
+
+void gl_device_t::mode_shutdown()
+{
+	if (state != HS_shutdown) {
+		if (current_renderer && current_renderer->current_mode) {
+			if (current_renderer->gamma_altered)
+				SetDeviceGammaRamp(dc, current_renderer->old_gamma_table);
+			gl.glBindTexture(GL_TEXTURE_2D, 0);
+			unlock_arrays();
+			hw_context_t *context_ = hw_get_context();
+			gl.wglMakeCurrent(0, 0);
+			gl.wglDeleteContext(context);
+			ReleaseDC(context_->window, dc);
+			if (!current_renderer->is_windowed) {
+				ChangeDisplaySettings(0, 0);
+				InvalidateRect(0, 0, TRUE);
+				SendMessage(0, WM_PAINT, 0, 0);
+				message("<gl> CDS: shutdown ok");
+			}
+			message("<gl> shutting down video");
+			hw_context_t new_context = *hw_get_context();
+			new_context.window = 0;
+			state = HS_shutdown;
+			hw_set_new_context(&new_context);
+		}
+		device_valid = true;
+	}
+	r_device_t::mode_shutdown();
 }
 
 // Opens the display mode chosen by mode_set. keep_window: the window of the last mode is still there.
@@ -477,35 +506,6 @@ void gl_device_t::extensions_init()
 		gl.wglSwapIntervalEXT(0);
 	} else
 		gl.wglSwapIntervalEXT = 0;
-}
-
-void gl_device_t::mode_shutdown()
-{
-	if (state != HS_shutdown) {
-		if (current_renderer && current_renderer->current_mode) {
-			if (current_renderer->gamma_altered)
-				SetDeviceGammaRamp(dc, current_renderer->old_gamma_table);
-			gl.glBindTexture(GL_TEXTURE_2D, 0);
-			unlock_arrays();
-			hw_context_t *context_ = hw_get_context();
-			gl.wglMakeCurrent(0, 0);
-			gl.wglDeleteContext(context);
-			ReleaseDC(context_->window, dc);
-			if (!current_renderer->is_windowed) {
-				ChangeDisplaySettings(0, 0);
-				InvalidateRect(0, 0, TRUE);
-				SendMessage(0, WM_PAINT, 0, 0);
-				message("<gl> CDS: shutdown ok");
-			}
-			message("<gl> shutting down video");
-			hw_context_t new_context = *hw_get_context();
-			new_context.window = 0;
-			state = HS_shutdown;
-			hw_set_new_context(&new_context);
-		}
-		device_valid = true;
-	}
-	r_device_t::mode_shutdown();
 }
 
 void gl_device_t::swap_buffers()
@@ -933,7 +933,7 @@ void gl_device_t::prune_v()
 // Fetches the vertex streams of one pass and enters those that stay in system memory in the state of the pass.
 void gl_device_t::recache_v(unsigned int pass)
 {
-	static const int stream_order[5] = { 1, 2, 3, 4, 5 };
+	static int stream_order[5] = { 1, 2, 3, 4, 5 };
 	cspass_t *cpass = &reg.cshader->pass[pass];
 	reg.d_stream = reg.v_stream = reg.n_stream = reg.c_stream[0] = reg.c_stream[1] = 0;
 	r_state_t *state = &reg.state[pass];
@@ -1384,57 +1384,5 @@ void gl_device_t::update_state(r_state_t *state, unsigned int mask)
 }
 
 void gl_device_t::hw_pass_context(unsigned int stream)
-{
-}
-
-void gl_device_t::unk_57(int, int, int, int)
-{
-}
-
-void gl_device_t::unk_58(int)
-{
-}
-
-void gl_device_t::unk_59(int)
-{
-}
-
-void gl_device_t::unk_60(int, int)
-{
-}
-
-void gl_device_t::unk_61(int)
-{
-}
-
-void gl_device_t::unk_62(int)
-{
-}
-
-void gl_device_t::unk_63(int)
-{
-}
-
-void gl_device_t::unk_64(int, int)
-{
-}
-
-void gl_device_t::unk_65(int, int, int, int)
-{
-}
-
-void gl_device_t::unk_66(int)
-{
-}
-
-void gl_device_t::unk_67(int, int)
-{
-}
-
-void gl_device_t::unk_68(int)
-{
-}
-
-void gl_device_t::unk_69(int, int)
 {
 }

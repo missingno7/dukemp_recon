@@ -15,6 +15,8 @@
 #include "game/gen/class_138490.h"
 #include "game/gen/game_module_t.h"
 #include "plugins/p3_inl.h"
+#include "p3/if_material.h"
+#include "p3/if_decal.h"
 
 class_137378::class_137378()
 {

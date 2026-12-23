@@ -3,6 +3,7 @@
 #include "game/weapon_states.h"
 #include "game/gen/monst_roach_e.h"
 #include "game/gen/game_module_t.h"
+#include "p3/if_decal.h"
 
 const char *classname_monst_roach = "monst_roach";
 

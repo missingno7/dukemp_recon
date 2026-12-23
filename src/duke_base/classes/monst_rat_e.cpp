@@ -4,6 +4,7 @@
 #include "game/gen/monst_rat_e.h"
 #include "game/gen/game_module_t.h"
 #include <stdlib.h>
+#include "p3/if_decal.h"
 
 const char *classname_monst_rat = "monst_rat";
 

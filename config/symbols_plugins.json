@@ -498,7 +498,7 @@
    "rva": "0x2b70",
    "evidence": "STRONG: address in the table at 0xc0c4"
   },
-  "?psm_mesh_desc@@3QBUpdesc_t@@B": {
+  "?psm_mesh_desc@@3PAUpdesc_t@@A": {
    "rva": "0xc180",
    "evidence": "STRONG: address used at 0x7acf"
   },

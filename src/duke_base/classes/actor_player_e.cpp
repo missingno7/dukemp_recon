@@ -39,6 +39,7 @@
 #include "game/gen/game_module_t.h"
 #include "game/game_process.h"
 #include "game/game_state.h"
+#include "p3/if_material.h"
 
 const char *classname_actor_player = "actor_player";
 

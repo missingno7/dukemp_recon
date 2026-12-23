@@ -22,6 +22,7 @@
 #include "game/gen/actor_gibs_e.h"
 #include "game/gen/class_129cd8.h"
 #include "game/gen/boss_porkchopper_e.h"
+#include "p3/if_material.h"
 
 extern const char *classname_punch_flash, *classname_actor_proj_prpg, *classname_actor_proj_pbomb, *classname_actor_proj_plasma;
 

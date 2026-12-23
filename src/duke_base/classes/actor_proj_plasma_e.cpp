@@ -20,6 +20,7 @@ const char *classname_actor_proj_plasma = "actor_proj_plasma";
 
 // Moves the sparks of the trail and starts new ones at the position of the projectile.
 #include "game/pack_color.h"
+#include "p3/if_decal.h"
 
 actor_proj_plasma_e::actor_proj_plasma_e()
 {

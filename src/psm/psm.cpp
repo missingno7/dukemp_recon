@@ -3,12 +3,12 @@
 #include <math.h>
 #include <string.h>
 #include "plugins/plugin.h"
-#include "plugins/p3_inl.h"
 #include "plugins/psm.h"
 #include "p3/if_message.h"
 #include "p3/if_mm.h"
 #include "p3/p3_defs.h"
 #include "p3/p3_system.h"
+#include "plugins/p3_inl.h"
 
 static void psm_bone_set_ext(c_item_t *item, const vec3_t *position, const quat_t *rotation, const vec3_t *scale, int bone, int skeleton);
 
@@ -211,16 +211,6 @@ PSM_API void psm_info_release(psm_info_t *info)
 		delete info;
 }
 
-PSM_API int psm_get_num_anims(psm_info_t *info)
-{
-	return info->anim_count;
-}
-
-PSM_API int psm_anim_is_valid(psm_info_t *info, unsigned int anim)
-{
-	return anim < info->anim_count && info->anims[anim].index >= 0;
-}
-
 // Makes the keys of an animation relative to the base position of the bones.
 PSM_API void psm_convert_animation(psm_animation_t *anim, c_item_t *model)
 {
@@ -271,6 +261,16 @@ PSM_API float psm_anim_get_length(psm_info_t *info, int index)
 	float length = anim->length;
 	ci_unfix(item);
 	return length;
+}
+
+PSM_API int psm_get_num_anims(psm_info_t *info)
+{
+	return info->anim_count;
+}
+
+PSM_API int psm_anim_is_valid(psm_info_t *info, unsigned int anim)
+{
+	return anim < info->anim_count && info->anims[anim].index >= 0;
 }
 
 PSM_API int psm_get_num_parts(psm_info_t *info)

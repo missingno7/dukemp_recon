@@ -7,7 +7,6 @@
 #include <math.h>
 #include <new.h>
 #include "plugins/plugin.h"
-#include "plugins/p3_inl.h"
 #include "p3/p3_render.h"
 #include "p3/p3_image.h"
 #include "p3/p3_math.h"

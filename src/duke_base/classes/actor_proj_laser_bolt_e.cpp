@@ -13,6 +13,7 @@
 #include "game/gen/game_module_t.h"
 
 #include "game/pack_color.h"
+#include "p3/if_decal.h"
 
 const char *classname_actor_proj_laser_bolt = "actor_proj_laser_bolt";
 

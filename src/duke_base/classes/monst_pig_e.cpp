@@ -4,6 +4,7 @@
 #include "game/gen/monst_pig_e.h"
 #include "game/gen/class_12c940.h"
 #include "game/gen/game_module_t.h"
+#include "p3/if_decal.h"
 
 const char *classname_monst_pig = "monst_pig";
 

@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include "p3/if_decal.h"
 
 const char *classname_actor_gibs = "actor_gibs";
 

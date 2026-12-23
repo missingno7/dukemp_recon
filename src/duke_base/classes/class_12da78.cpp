@@ -7,6 +7,7 @@
 #include "game/game_material.h"
 #include "game/gen/game_module_t.h"
 #include "p3/p3_collide.h"
+#include "p3/if_material.h"
 
 class_12da78::class_12da78()
 {

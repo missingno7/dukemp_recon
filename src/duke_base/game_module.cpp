@@ -25,6 +25,7 @@
 #include "p3/p3_collide.h"
 #include "p3/p3_system.h"
 #include "plugins/p3_inl.h"
+#include "p3/if_material.h"
 
 enum {
 	INPUT_JOYSTICK = 0x142	// number of the first joystick - 1 among the input devices; name ours

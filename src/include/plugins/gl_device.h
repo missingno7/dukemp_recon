@@ -101,19 +101,19 @@ public:
 	virtual void begin_frame();
 	virtual void end_frame();
 	virtual void hw_flush();
-	virtual void unk_57(int, int, int, int);
-	virtual void unk_58(int);
-	virtual void unk_59(int);
-	virtual void unk_60(int, int);
-	virtual void unk_61(int);
-	virtual void unk_62(int);
-	virtual void unk_63(int);
-	virtual void unk_64(int, int);
-	virtual void unk_65(int, int, int, int);
-	virtual void unk_66(int);
-	virtual void unk_67(int, int);
-	virtual void unk_68(int);
-	virtual void unk_69(int, int);
+	virtual void unk_57(int, int, int, int) {}
+	virtual void unk_58(int) {}
+	virtual void unk_59(int) {}
+	virtual void unk_60(int, int) {}
+	virtual void unk_61(int) {}
+	virtual void unk_62(int) {}
+	virtual void unk_63(int) {}
+	virtual void unk_64(int, int) {}
+	virtual void unk_65(int, int, int, int) {}
+	virtual void unk_66(int) {}
+	virtual void unk_67(int, int) {}
+	virtual void unk_68(int) {}
+	virtual void unk_69(int, int) {}
 
 	void extensions_init();
 	void set_client_unit(unsigned int unit);

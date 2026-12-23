@@ -3,6 +3,7 @@
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 #include <string.h>
+#include "p3/if_decal.h"
 
 static int def_decal_count = 1;
 static int def_rand_seed = 12345;

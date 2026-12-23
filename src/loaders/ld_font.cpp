@@ -42,70 +42,10 @@ c_item_ops ld_font_ops = { ld_font_load, ld_font_free, 0, 0, 0, ld_destroy, -1, 
 
 static int font_user_type = 2;
 
-int ld_font_char_code(const char *text)
-{
-	arg_t arg;
-	arg.separate(text, ':', -1, true, false);
-	if (arg.argv[0][0] == '$') {
-		if (arg.argv[0][1] == '$')
-			return '$';
-		return v_atoi(arg.argv[0] + 1);
-	}
-	return (unsigned char)arg.argv[0][0];
-}
-
-void ld_font_read_kern(const char *line, font_t *font)
-{
-	arg_t arg;
-	arg.separate(line, ':', -1, true, false);
-	arg.separate(arg.argv[1], ',', -1, true, false);
-	glyph_t *glyph = &font->glyphs[ld_font_char_code(arg.argv[0])];
-	if (arg.argc == 3) {
-		if (font->kern_count < 1024) {
-			if (!glyph->kern_first)
-				glyph->kern_first = &font->kerns[font->kern_count];
-			if (glyph->kern_last && glyph->kern_last + 1 != &font->kerns[font->kern_count]) {
-				message("<font> kerning info in mixed order");
-				return;
-			}
-			font->kerns[font->kern_count].code = ld_font_char_code(arg.argv[1]);
-			font->kerns[font->kern_count].offset = v_atoi(arg.argv[2]);
-			glyph->kern_last = &font->kerns[font->kern_count];
-			font->kern_count++;
-		} else
-			message("<font> kerning table too small");
-	}
-}
-
-void ld_font_read_glyph(const char *line, glyph_t *glyph)
-{
-	arg_t arg;
-	arg.separate(line, ':', -1, true, false);
-	arg.separate(arg.argv[1], ',', -1, true, false);
-	if (arg.argc == 4) {
-		glyph->rect.l = v_atof(arg.argv[0]);
-		glyph->rect.t = v_atof(arg.argv[1]);
-		glyph->rect.r = v_atof(arg.argv[2]);
-		glyph->rect.b = v_atof(arg.argv[3]);
-	}
-}
-
-void ld_font_auto_index(int width, int height, glyph_t *glyphs)
-{
-	int x = 0;
-	int y = 0;
-	for (int k = 0; k < 256; k++) {
-		glyphs[k].rect.l = x;
-		glyphs[k].rect.t = y;
-		glyphs[k].rect.r = x + width;
-		glyphs[k].rect.b = y + height;
-		x += width;
-		if (x >= width * 16) {
-			x = 0;
-			y += height;
-		}
-	}
-}
+int ld_font_char_code(const char *text);
+void ld_font_read_kern(const char *line, font_t *font);
+void ld_font_read_glyph(const char *line, glyph_t *glyph);
+void ld_font_auto_index(int width, int height, glyph_t *glyphs);
 
 // Our names: the (float) round trip of the original shows inline functions that return float.
 static inline float rect_width(const rect_t &r) { return (float)fabs(r.l - r.r); }
@@ -172,6 +112,71 @@ void *ld_font_load(c_item_t *item)
 	item->flags |= 8;
 	ci_mlru_add(item);
 	return font;
+}
+
+int ld_font_char_code(const char *text)
+{
+	arg_t arg;
+	arg.separate(text, ':', -1, true, false);
+	if (arg.argv[0][0] == '$') {
+		if (arg.argv[0][1] == '$')
+			return '$';
+		return v_atoi(arg.argv[0] + 1);
+	}
+	return (unsigned char)arg.argv[0][0];
+}
+
+void ld_font_read_kern(const char *line, font_t *font)
+{
+	arg_t arg;
+	arg.separate(line, ':', -1, true, false);
+	arg.separate(arg.argv[1], ',', -1, true, false);
+	glyph_t *glyph = &font->glyphs[ld_font_char_code(arg.argv[0])];
+	if (arg.argc == 3) {
+		if (font->kern_count < 1024) {
+			if (!glyph->kern_first)
+				glyph->kern_first = &font->kerns[font->kern_count];
+			if (glyph->kern_last && glyph->kern_last + 1 != &font->kerns[font->kern_count]) {
+				message("<font> kerning info in mixed order");
+				return;
+			}
+			font->kerns[font->kern_count].code = ld_font_char_code(arg.argv[1]);
+			font->kerns[font->kern_count].offset = v_atoi(arg.argv[2]);
+			glyph->kern_last = &font->kerns[font->kern_count];
+			font->kern_count++;
+		} else
+			message("<font> kerning table too small");
+	}
+}
+
+void ld_font_read_glyph(const char *line, glyph_t *glyph)
+{
+	arg_t arg;
+	arg.separate(line, ':', -1, true, false);
+	arg.separate(arg.argv[1], ',', -1, true, false);
+	if (arg.argc == 4) {
+		glyph->rect.l = v_atof(arg.argv[0]);
+		glyph->rect.t = v_atof(arg.argv[1]);
+		glyph->rect.r = v_atof(arg.argv[2]);
+		glyph->rect.b = v_atof(arg.argv[3]);
+	}
+}
+
+void ld_font_auto_index(int width, int height, glyph_t *glyphs)
+{
+	int x = 0;
+	int y = 0;
+	for (int k = 0; k < 256; k++) {
+		glyphs[k].rect.l = x;
+		glyphs[k].rect.t = y;
+		glyphs[k].rect.r = x + width;
+		glyphs[k].rect.b = y + height;
+		x += width;
+		if (x >= width * 16) {
+			x = 0;
+			y += height;
+		}
+	}
 }
 
 void ld_font_free(c_item_t *item)

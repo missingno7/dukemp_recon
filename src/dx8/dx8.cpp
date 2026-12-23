@@ -2,6 +2,7 @@
 // Names of the virtual functions come from r_device_t and r_buffer_t (CodeView); private names and types are ours.
 #include "plugins/basedefs.h"
 #include "plugins/dx8_device.h"
+#include "plugins/p3_inl.h"
 #include <malloc.h>
 #include "p3/p3_image.h"
 #include "p3/if_core.h"
@@ -574,6 +575,12 @@ bool dx8_device_t::init()
 	return true;
 }
 
+void dx8_device_t::shutdown()
+{
+	r_device_t::shutdown();
+	dx8_guard->unlock();
+}
+
 // Lists the adapters and their display modes.
 bool dx8_device_t::detect()
 {
@@ -628,12 +635,6 @@ bool dx8_device_t::detect()
 	d3d->Release();
 	d3d = 0;
 	return true;
-}
-
-void dx8_device_t::shutdown()
-{
-	r_device_t::shutdown();
-	dx8_guard->unlock();
 }
 
 void dx8_device_t::suspend()
@@ -776,6 +777,27 @@ bool dx8_device_t::mode_init(bool windowed, bool keep_window)
 	return true;
 }
 
+void dx8_device_t::mode_shutdown()
+{
+	if (state != HS_shutdown) {
+		message("<dx8> mode_shutdown");
+		release_mode();
+		hw_context_t context = *hw_get_context();
+		context.window = 0;
+		state = HS_shutdown;
+		hw_set_new_context(&context);
+		int refs = d3d_device->Release();
+		if (refs)
+			error("<dx8> release refs (device)", refs);
+		d3d_device = 0;
+		refs = d3d->Release();
+		if (refs)
+			error("<dx8> release refs %d (d3d)", refs);
+		d3d = 0;
+	}
+	r_device_t::mode_shutdown();
+}
+
 // Puts the new device in its first state.
 void dx8_device_t::start_mode()
 {
@@ -832,27 +854,6 @@ void dx8_device_t::start_mode()
 	back->GetDesc(&desc);
 	d3d_device->CreateImageSurface(1, 1, desc.Format, &sync_surface);
 	back->Release();
-}
-
-void dx8_device_t::mode_shutdown()
-{
-	if (state != HS_shutdown) {
-		message("<dx8> mode_shutdown");
-		release_mode();
-		hw_context_t context = *hw_get_context();
-		context.window = 0;
-		state = HS_shutdown;
-		hw_set_new_context(&context);
-		int refs = d3d_device->Release();
-		if (refs)
-			error("<dx8> release refs (device)", refs);
-		d3d_device = 0;
-		refs = d3d->Release();
-		if (refs)
-			error("<dx8> release refs %d (d3d)", refs);
-		d3d = 0;
-	}
-	r_device_t::mode_shutdown();
 }
 
 dx8_range_t *dx8_device_t::alloc_range()
@@ -1063,116 +1064,6 @@ static const float envmap_matrix_data[16] = {
 #define SET_ARG2(src, dx8_arg) \
 	SET_STAGE(rgb_src[1], src, D3DTSS_COLORARG2, dx8_arg) \
 	SET_STAGE(alpha_src[1], src, D3DTSS_ALPHAARG2, dx8_arg)
-
-void dx8_device_t::update_render_state(r_state_t *state)
-{
-	for (unsigned int unit = 0; unit < 4; unit++) {
-		r_state_t::t_state_s *current = &reg.current.t_state[unit];
-		r_state_t::t_state_s *t = &state->t_state[unit];
-		if (t->enabled != current->enabled) {
-			if (!t->enabled) {
-				d3d_device->SetTexture(unit, 0);
-				d3d_device->SetTextureStageState(unit, D3DTSS_COLOROP, D3DTOP_DISABLE);
-				d3d_device->SetTextureStageState(unit, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-				current->texenv.alpha_op = P_DEFAULT;
-				current->texenv.rgb_op = P_DEFAULT;
-				current->obj.handle = 0;
-			}
-			current->enabled = t->enabled;
-		}
-		if (t->enabled) {
-			if (t->obj.handle != current->obj.handle || !t->obj.handle) {
-				reg.current.s_state.unit = unit;
-				current->obj.map[0] = t->obj.map[0];
-				current->obj.quality = t->obj.quality;
-				current->obj.flags = t->obj.flags;
-				current->obj.handle = ci_get_hw(t->obj.map[0]);
-				if (current->obj.handle)
-					d3d_device->SetTexture(unit, (IDirect3DBaseTexture8 *)current->obj.handle);
-			}
-
-			set_min_filter(unit, t->obj.filter.min);
-			set_mag_filter(unit, t->obj.filter.mag);
-			for (unsigned int k = 0; k < 3; k++) {
-				if (t->obj.addr[k] != current->obj.addr[k]) {
-					d3d_device->SetTextureStageState(unit, (D3DTEXTURESTAGESTATETYPE)address_states[k], address_modes[t->obj.addr[k] - P_CLAMP]);
-					current->obj.addr[k] = t->obj.addr[k];
-				}
-			}
-
-			if (t->texgen[0].enabled != current->texgen[0].enabled) {
-				if (t->texgen[0].enabled) {
-					d3d_device->SetTextureStageState(unit, D3DTSS_TEXCOORDINDEX, D3DTSS_TCI_CAMERASPACENORMAL | unit);
-					if (t->matrix.identity) {
-						t->matrix.m = envmap_matrix;
-						t->matrix.identity = false;
-					} else
-						t->matrix.m.mult_left(envmap_matrix);
-				} else
-					d3d_device->SetTextureStageState(unit, D3DTSS_TEXCOORDINDEX, unit);
-				current->texgen[0].enabled = t->texgen[0].enabled;
-			}
-
-			if (current->matrix.identity != t->matrix.identity) {
-				if (t->matrix.identity)
-					d3d_device->SetTextureStageState(unit, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
-				else
-					d3d_device->SetTextureStageState(unit, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_COUNT2);
-				current->matrix.identity = t->matrix.identity;
-			}
-
-			if (!t->matrix.identity) {
-				// Direct3D takes the translation of 2D coordinates from the third row.
-				t->matrix.m.data[8] = t->matrix.m.data[12];
-				t->matrix.m.data[9] = t->matrix.m.data[13];
-				t->matrix.m.data[12] = 0.0f;
-				t->matrix.m.data[13] = 0.0f;
-				d3d_device->SetTransform((D3DTRANSFORMSTATETYPE)(D3DTS_TEXTURE0 + unit), (const D3DMATRIX *)&t->matrix.m);
-			}
-
-			if (t->texenv.lod_bias != current->texenv.lod_bias) {
-				if (dx8_lod_bias.get_value()[0] != '0')
-					d3d_device->SetTextureStageState(unit, D3DTSS_MIPMAPLODBIAS, *(DWORD *)&t->texenv.lod_bias);
-				current->texenv.lod_bias = t->texenv.lod_bias;
-			}
-
-			switch (t->texenv.mode) {
-			case EN_REPLACE:
-				SET_OP(CO_REPLACE, D3DTOP_SELECTARG1)
-				SET_ARG1(CA_TEXTURE, D3DTA_TEXTURE)
-				current->texenv.mode = t->texenv.mode;
-				break;
-			case EN_MODULATE:
-				SET_OP(CO_MODULATE, D3DTOP_MODULATE)
-				SET_ARG1(CA_TEXTURE, D3DTA_TEXTURE)
-				if (unit == 0 && !state->s_state.diffuse_state) {
-					SET_ARG2(CA_PRIMARY, D3DTA_TFACTOR)
-				} else {
-					SET_ARG2(CA_PREVIOUS, D3DTA_CURRENT)
-				}
-				current->texenv.mode = t->texenv.mode;
-				break;
-			case EN_ADD:
-				SET_OP(CO_ADD, D3DTOP_ADD)
-				SET_ARG1(CA_TEXTURE, D3DTA_TEXTURE)
-				if (unit == 0 && !state->s_state.diffuse_state) {
-					SET_ARG2(CA_PRIMARY, D3DTA_TFACTOR)
-				} else {
-					SET_ARG2(CA_PREVIOUS, D3DTA_CURRENT)
-				}
-				current->texenv.mode = t->texenv.mode;
-				break;
-			default:
-				error("unknown texenv mode");
-				break;
-			}
-		}
-	}
-}
-
-void dx8_device_t::modelview_get(matrix_t *matrix)
-{
-}
 
 void dx8_device_t::modelview_identity()
 {
@@ -1559,23 +1450,6 @@ void dx8_device_t::hw_free(c_item_t *item)
 	process_get("__rend_proc")->unlock();
 }
 
-void dx8_device_t::hw_shd_load(c_item_t *item)
-{
-	r_device_t::hw_shd_load(item);
-}
-
-void dx8_device_t::hw_shd_free(c_item_t *item)
-{
-	cshader_t *shader = (cshader_t *)item->hw_data;
-	for (unsigned int k = 0; k < shader->pass_count; k++) {
-		if (shader->pass[k].context) {
-			free_decl((dx8_decl_t *)shader->pass[k].context);
-			shader->pass[k].context = 0;
-		}
-	}
-	r_device_t::hw_shd_free(item);
-}
-
 void dx8_device_t::hw_flush()
 {
 	unsigned int v_count = reg.vpacket->driver->v_count(reg.vpacket);
@@ -1705,6 +1579,23 @@ void dx8_device_t::get_image(void *image, rect_t *rect)
 	copy->Release();
 }
 
+void dx8_device_t::hw_shd_load(c_item_t *item)
+{
+	r_device_t::hw_shd_load(item);
+}
+
+void dx8_device_t::hw_shd_free(c_item_t *item)
+{
+	cshader_t *shader = (cshader_t *)item->hw_data;
+	for (unsigned int k = 0; k < shader->pass_count; k++) {
+		if (shader->pass[k].context) {
+			free_decl((dx8_decl_t *)shader->pass[k].context);
+			shader->pass[k].context = 0;
+		}
+	}
+	r_device_t::hw_shd_free(item);
+}
+
 void dx8_device_t::hw_pass_context(unsigned int stream)
 {
 	dx8_range_t *index_range = indices;
@@ -1738,35 +1629,6 @@ void dx8_device_t::prune_v()
 			free_range(vertices[k]);
 		vertices[k] = 0;
 	}
-}
-
-void dx8_device_t::recache_i()
-{
-	if (reg.ipacket) {
-		dx8_cache_t *cache;
-		if (reg.ipacket->cache)
-			cache = (dx8_cache_t *)reg.ipacket->cache;
-		else {
-			reg.ipacket->cache = alloc_cache();
-			cache = (dx8_cache_t *)reg.ipacket->cache;
-		}
-		unsigned int count = reg.ipacket->driver->i_count(reg.ipacket);
-		dx8_range_t *range = cache->indices;
-		if (!range || !range->buffer) {
-			if (!range)
-				range = alloc_range();
-			r_buffer_t *buffer = bm_get_free_ib(2, count, false);
-			void *data = buffer->lock(2, count);
-			mm_memcpy(data, reg.ipacket->driver->i_stream(reg.ipacket, reg.proto), count * 2);
-			buffer->unlock();
-			buffer->hook(range);
-			range->base = buffer->doffset;
-			cache->indices = range;
-		}
-		range->buffer->fix(1);
-		indices = range;
-	} else
-		indices = 0;
 }
 
 #define HW_STREAM(stream) ((stream) && (stream)->hw)
@@ -1884,6 +1746,35 @@ void dx8_device_t::recache_v(unsigned int pass)
 	}
 }
 
+void dx8_device_t::recache_i()
+{
+	if (reg.ipacket) {
+		dx8_cache_t *cache;
+		if (reg.ipacket->cache)
+			cache = (dx8_cache_t *)reg.ipacket->cache;
+		else {
+			reg.ipacket->cache = alloc_cache();
+			cache = (dx8_cache_t *)reg.ipacket->cache;
+		}
+		unsigned int count = reg.ipacket->driver->i_count(reg.ipacket);
+		dx8_range_t *range = cache->indices;
+		if (!range || !range->buffer) {
+			if (!range)
+				range = alloc_range();
+			r_buffer_t *buffer = bm_get_free_ib(2, count, false);
+			void *data = buffer->lock(2, count);
+			mm_memcpy(data, reg.ipacket->driver->i_stream(reg.ipacket, reg.proto), count * 2);
+			buffer->unlock();
+			buffer->hook(range);
+			range->base = buffer->doffset;
+			cache->indices = range;
+		}
+		range->buffer->fix(1);
+		indices = range;
+	} else
+		indices = 0;
+}
+
 dx8_decl_t *dx8_device_t::alloc_decl(int key, const DWORD *declaration)
 {
 	vdatalist_t::node_t *node;
@@ -1913,6 +1804,116 @@ void dx8_device_t::free_decl(dx8_decl_t *decl)
 		if (decl == cur_decl)
 			cur_decl = 0;
 	}
+}
+
+void dx8_device_t::update_render_state(r_state_t *state)
+{
+	for (unsigned int unit = 0; unit < 4; unit++) {
+		r_state_t::t_state_s *current = &reg.current.t_state[unit];
+		r_state_t::t_state_s *t = &state->t_state[unit];
+		if (t->enabled != current->enabled) {
+			if (!t->enabled) {
+				d3d_device->SetTexture(unit, 0);
+				d3d_device->SetTextureStageState(unit, D3DTSS_COLOROP, D3DTOP_DISABLE);
+				d3d_device->SetTextureStageState(unit, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+				current->texenv.alpha_op = P_DEFAULT;
+				current->texenv.rgb_op = P_DEFAULT;
+				current->obj.handle = 0;
+			}
+			current->enabled = t->enabled;
+		}
+		if (t->enabled) {
+			if (t->obj.handle != current->obj.handle || !t->obj.handle) {
+				reg.current.s_state.unit = unit;
+				current->obj.map[0] = t->obj.map[0];
+				current->obj.quality = t->obj.quality;
+				current->obj.flags = t->obj.flags;
+				current->obj.handle = ci_get_hw(t->obj.map[0]);
+				if (current->obj.handle)
+					d3d_device->SetTexture(unit, (IDirect3DBaseTexture8 *)current->obj.handle);
+			}
+
+			set_min_filter(unit, t->obj.filter.min);
+			set_mag_filter(unit, t->obj.filter.mag);
+			for (unsigned int k = 0; k < 3; k++) {
+				if (t->obj.addr[k] != current->obj.addr[k]) {
+					d3d_device->SetTextureStageState(unit, (D3DTEXTURESTAGESTATETYPE)address_states[k], address_modes[t->obj.addr[k] - P_CLAMP]);
+					current->obj.addr[k] = t->obj.addr[k];
+				}
+			}
+
+			if (t->texgen[0].enabled != current->texgen[0].enabled) {
+				if (t->texgen[0].enabled) {
+					d3d_device->SetTextureStageState(unit, D3DTSS_TEXCOORDINDEX, D3DTSS_TCI_CAMERASPACENORMAL | unit);
+					if (t->matrix.identity) {
+						t->matrix.m = envmap_matrix;
+						t->matrix.identity = false;
+					} else
+						t->matrix.m.mult_left(envmap_matrix);
+				} else
+					d3d_device->SetTextureStageState(unit, D3DTSS_TEXCOORDINDEX, unit);
+				current->texgen[0].enabled = t->texgen[0].enabled;
+			}
+
+			if (current->matrix.identity != t->matrix.identity) {
+				if (t->matrix.identity)
+					d3d_device->SetTextureStageState(unit, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
+				else
+					d3d_device->SetTextureStageState(unit, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_COUNT2);
+				current->matrix.identity = t->matrix.identity;
+			}
+
+			if (!t->matrix.identity) {
+				// Direct3D takes the translation of 2D coordinates from the third row.
+				t->matrix.m.data[8] = t->matrix.m.data[12];
+				t->matrix.m.data[9] = t->matrix.m.data[13];
+				t->matrix.m.data[12] = 0.0f;
+				t->matrix.m.data[13] = 0.0f;
+				d3d_device->SetTransform((D3DTRANSFORMSTATETYPE)(D3DTS_TEXTURE0 + unit), (const D3DMATRIX *)&t->matrix.m);
+			}
+
+			if (t->texenv.lod_bias != current->texenv.lod_bias) {
+				if (dx8_lod_bias.get_value()[0] != '0')
+					d3d_device->SetTextureStageState(unit, D3DTSS_MIPMAPLODBIAS, *(DWORD *)&t->texenv.lod_bias);
+				current->texenv.lod_bias = t->texenv.lod_bias;
+			}
+
+			switch (t->texenv.mode) {
+			case EN_REPLACE:
+				SET_OP(CO_REPLACE, D3DTOP_SELECTARG1)
+				SET_ARG1(CA_TEXTURE, D3DTA_TEXTURE)
+				current->texenv.mode = t->texenv.mode;
+				break;
+			case EN_MODULATE:
+				SET_OP(CO_MODULATE, D3DTOP_MODULATE)
+				SET_ARG1(CA_TEXTURE, D3DTA_TEXTURE)
+				if (unit == 0 && !state->s_state.diffuse_state) {
+					SET_ARG2(CA_PRIMARY, D3DTA_TFACTOR)
+				} else {
+					SET_ARG2(CA_PREVIOUS, D3DTA_CURRENT)
+				}
+				current->texenv.mode = t->texenv.mode;
+				break;
+			case EN_ADD:
+				SET_OP(CO_ADD, D3DTOP_ADD)
+				SET_ARG1(CA_TEXTURE, D3DTA_TEXTURE)
+				if (unit == 0 && !state->s_state.diffuse_state) {
+					SET_ARG2(CA_PRIMARY, D3DTA_TFACTOR)
+				} else {
+					SET_ARG2(CA_PREVIOUS, D3DTA_CURRENT)
+				}
+				current->texenv.mode = t->texenv.mode;
+				break;
+			default:
+				error("unknown texenv mode");
+				break;
+			}
+		}
+	}
+}
+
+void dx8_device_t::modelview_get(matrix_t *matrix)
+{
 }
 
 void dx8_device_t::update_s_state(r_state_t *state)

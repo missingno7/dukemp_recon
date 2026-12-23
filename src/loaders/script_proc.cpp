@@ -12,7 +12,7 @@ static float var_values[200] = { 0.0f };
 static char var_names[200][33] = { 0 };
 static int out_total = 0;
 
-static bool preprocess(char *src, int size, char *out, int *out_size, int max_size)
+bool preprocess(char *src, int size, char *out, int *out_size, int max_size)
 {
 	char number[256];
 	char token[4096];

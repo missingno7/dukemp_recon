@@ -11,6 +11,7 @@
 #include "game/gen/map_e.h"
 #include "p3/p3_system.h"
 #include <math.h>
+#include "p3/if_decal.h"
 
 static float def_x_scale = 1.0f;
 static float def_alpha = 1.0f;
