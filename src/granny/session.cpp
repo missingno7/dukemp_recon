@@ -1439,31 +1439,26 @@ bool session::ResetFileSystem(void *Context)
 
 session::~session()
 {
-	while ((uint32)Models.Count > 0) {
-		model_entry *Entry = Models.Begin()->Value;
-		Models.Remove(Models.Begin().Node);
-		delete Entry;
+	model_entry *Model;
+	while (Models.TakeFirst(Model)) {
+		delete Model;
 	}
-	while ((uint32)AnimationEntries.Count > 0) {
-		animation_entry *Entry = AnimationEntries.Begin()->Value;
-		AnimationEntries.Remove(AnimationEntries.Begin().Node);
-		delete Entry;
+	animation_entry *Animation;
+	while (AnimationEntries.TakeFirst(Animation)) {
+		delete Animation;
 	}
-	while ((uint32)Sequences.Count > 0) {
-		sequence_entry *Entry = Sequences.Begin()->Value;
-		Sequences.Remove(Sequences.Begin().Node);
-		delete Entry;
+	sequence_entry *Sequence;
+	while (Sequences.TakeFirst(Sequence)) {
+		delete Sequence;
 	}
-	while ((uint32)Controls.Count > 0) {
-		control_entry *Entry = Controls.Begin()->Value;
-		Controls.Remove(Controls.Begin().Node);
-		delete Entry;
+	control_entry *Control;
+	while (Controls.TakeFirst(Control)) {
+		delete Control;
 	}
-	while ((uint32)Poses.Count > 0) {
-		pose_entry *Entry = Poses.Begin()->Value;
-		Poses.Remove(Poses.Begin().Node);
-		Entry->Pose->Release();
-		delete Entry;
+	pose_entry *Pose;
+	while (Poses.TakeFirst(Pose)) {
+		Pose->Pose->Release();
+		delete Pose;
 	}
 }
 

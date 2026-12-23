@@ -38,14 +38,16 @@ template <class K, class V> struct splay_node {
 	int Locate(K const &Wanted, splay_node *&Place, compare<K> const &Compare)
 	{
 		splay_node *Nearest = Place;
-		int Result = Find(Wanted, Nearest, Compare);
+		int Result = 0;
+		Result = Find(Wanted, Nearest, Compare);
 		Place = Nearest;
 		return Result;
 	}
 	int Splay(K const &Wanted, splay_node *&Root, compare<K> const &Compare)
 	{
 		splay_node *Nearest = Root;
-		int Result = FindAndSplay(Wanted, Nearest, Compare);
+		int Result = 0;
+		Result = FindAndSplay(Wanted, Nearest, Compare);
 		Root = Nearest;
 		return Result;
 	}
@@ -241,7 +243,7 @@ public:
 	iterator Search(K const &Key)                                // 0x3b930; End() if there is no such key
 	{
 		node *Result = 0;
-		if (Root) {
+		if (Root != 0) {
 			if (Find(Key) == 0) {
 				Result = Root;
 			}

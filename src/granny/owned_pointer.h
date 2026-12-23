@@ -13,10 +13,10 @@ public:
 	{
 		if (IsOwned()) {
 			if (IsArray()) {
-				T *Old = Detach();
+				T *Old = (T *)(Bits &= ~(OwnedBit | ArrayBit));
 				delete[] Old;
 			} else {
-				T *Old = Detach();
+				T *Old = (T *)(Bits &= ~(OwnedBit | ArrayBit));
 				delete Old;
 			}
 		}

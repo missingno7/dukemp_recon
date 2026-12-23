@@ -55,11 +55,10 @@ void controller::SetPriority(cas::animation_affector *Affector, real32 Priority)
 	owner_list<owned_pointer<cas::animation_affector> >::iterator Place = Affectors.End();
 	for (owner_list<owned_pointer<cas::animation_affector> >::iterator Each = Affectors.Begin(); Each != Affectors.End(); ) {
 		owner_list<owned_pointer<cas::animation_affector> >::iterator Current = Each;
-		cas::animation_affector *Other = (*Current).GetPointer();
 		++Each;
-		if (Other == Affector) {
+		if ((*Current).GetPointer() == Affector) {
 			Moved = Affectors.Remove(Current);
-		} else if (Other->GetPriority() > Priority && Place == Affectors.End()) {
+		} else if ((*Current).GetPointer()->GetPriority() > Priority && Place == Affectors.End()) {
 			Place = Current;
 		}
 	}

@@ -53,11 +53,10 @@ public:
 	iterator Insert(iterator const &Before, T &Value);
 	// Only a layer around Find: its place in the inlining budget shows that the original had one (0x17020 calls Find, 0x171a0 expands it but not Begin).
 	iterator Search(void const *Wanted) const { return Find(Wanted); }
-	iterator Last() const { return Head.Previous; }
 	iterator Add(T &Value)
 	{
 		Append(Value);
-		return Last();
+		return iterator(Head.Previous);
 	}
 	iterator Find(void const *Wanted) const                     // the value is a pointer of some kind
 	{
