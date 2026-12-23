@@ -3,6 +3,7 @@
 #include "plugins/cview.h"
 #include "p3/if_rend.h"
 #include "p3/p3_image.h"
+#include <windows.h>
 
 #define CLIENT_API extern "C" __declspec(dllexport)
 

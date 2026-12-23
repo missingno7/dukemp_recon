@@ -6,6 +6,7 @@
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
 #include <stddef.h>
+#include <windows.h>
 
 const char *classname_ego = "ego";
 

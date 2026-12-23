@@ -238,6 +238,136 @@ bool map_e::clip_vector(object_e *object, cdata_t *planes, const vec3_t &a3, con
 	return hit;
 }
 
+int clip_polygon(const vec4_t &plane, vec3_t *points, int count, int max_count);
+
+// One side of the moving box: four corners and the direction it looks to. The macro is inferred from its trace, six empty loops
+// in the inline budget of the function; its name is ours.
+#define ADD_SIDE(a, b, c, d, x, y, z) do { \
+		sides[side_count][0] = corners[a]; \
+		sides[side_count][1] = corners[b]; \
+		sides[side_count][2] = corners[c]; \
+		sides[side_count][3] = corners[d]; \
+		normals[side_count].set(x, y, z); \
+		side_count++; \
+	} while (0)
+
+bool map_e::vf_107(object_e *object, const vec3_t &start, const vec3_t &end, const vec3_t &size, vec3_t *pos, vec4_t *plane, unsigned short *material)
+{
+	vec3_t min, max, t;
+	min.subm(start, size);
+	t.subm(end, size);
+	min.lower(t);
+	max.addm(end, size);
+	t.addm(start, size);
+	max.raise(t);
+	if (find_boxes(min, max)) {
+		float best_side = 2.0f;
+		int side_count = 0;
+		vec3_t delta;
+		delta.subm(end, start);
+		vec3_t dir;
+		dir = delta;
+		dir.normalize();
+		vec3_t triangle[3];
+		vec3_t corners[8];
+		corners[0].mulm(size, vec3_t(-1.0f, -1.0f, 1.0f));
+		corners[1].mulm(size, vec3_t(1.0f, -1.0f, 1.0f));
+		corners[2].mulm(size, vec3_t(1.0f, -1.0f, -1.0f));
+		corners[3].mulm(size, vec3_t(-1.0f, -1.0f, -1.0f));
+		corners[4].mulm(size, vec3_t(-1.0f, 1.0f, 1.0f));
+		corners[5].mulm(size, vec3_t(1.0f, 1.0f, 1.0f));
+		corners[6].mulm(size, vec3_t(1.0f, 1.0f, -1.0f));
+		corners[7].mulm(size, vec3_t(-1.0f, 1.0f, -1.0f));
+
+		// the sides of the box that lead
+		vec3_t sides[3][4];
+		vec3_t normals[6];
+		if (delta[0] > 0.0f) {
+			ADD_SIDE(2, 1, 5, 6, 1.0f, 0.0f, 0.0f);
+		} else if (delta[0] < 0.0f) {
+			ADD_SIDE(4, 0, 3, 7, -1.0f, 0.0f, 0.0f);
+		}
+		if (delta[1] > 0.0f) {
+			ADD_SIDE(4, 7, 6, 5, 0.0f, 1.0f, 0.0f);
+		} else if (delta[1] < 0.0f) {
+			ADD_SIDE(3, 0, 1, 2, 0.0f, -1.0f, 0.0f);
+		}
+		if (delta[2] > 0.0f) {
+			ADD_SIDE(0, 4, 5, 1, 0.0f, 0.0f, 1.0f);
+		} else if (delta[2] < 0.0f) {
+			ADD_SIDE(6, 7, 3, 2, 0.0f, 0.0f, -1.0f);
+		}
+
+		bool hit = false;
+		vec4_t planes[3][6];
+		int i, j;
+		for (i = 0; i < side_count; i++) {
+			points_compute_equation(sides[i][0], sides[i][1], sides[i][2], &planes[i][0], 0.0f);
+			compute_equation(sides[i][0] + delta, sides[i][2] - sides[i][0], sides[i][1] - sides[i][0], &planes[i][1], 0.0f);
+			for (j = 0; j < 4; j++)
+				points_compute_equation(sides[i][j], sides[i][j] + delta, sides[i][(j + 1) % 4], &planes[i][j + 2], 0.0f);
+		}
+
+		vec3_t best_move;
+		vec4_t triangle_plane, best_plane;
+		int triangle_material;
+		while (next_triangle(&triangle[0], &triangle[1], &triangle[2], &triangle_material)) {
+			triangle[0] -= start;
+			triangle[1] -= start;
+			triangle[2] -= start;
+			points_compute_equation(triangle[0], triangle[2], triangle[1], &triangle_plane, 0.0f);
+			for (i = 0; i < side_count; i++) {
+				if (vec3_dot(triangle_plane, delta) > 0.0f)
+					continue;
+				vec3_t polygon[16];
+				polygon[0] = triangle[0];
+				polygon[1] = triangle[1];
+				polygon[2] = triangle[2];
+				int count = 3;
+				for (j = 0; count && j < 6; j++)
+					count = clip_polygon(planes[i][j], polygon, count, 16);
+				if (!count)
+					continue;
+				vec3_t move = delta;
+				float best = vec3_length_squared(delta);
+				for (j = 0; j < count; j++) {
+					vec3_t far_point, v;
+					far_point.scaled_subm(polygon[j], delta, 2.0f);
+					if (compute_limited_plane_intersection(polygon[j], far_point, planes[i][0], &v, 0.0f)) {
+						float dist = vec3_dist_squared(v, polygon[j]);
+						if (dist < best) {
+							move.subm(polygon[j], v);
+							best = dist;
+						}
+					}
+				}
+				if (!hit || vec3_length_squared(move) <= vec3_length_squared(best_move)) {
+					best_move = move;
+					*material = triangle_material;
+					hit = true;
+				}
+				if (vec3_length_squared(move) <= vec3_length_squared(best_move) + 0.01f) {
+					vec3_t normal;
+					normal = triangle_plane;
+					vec3_normalize_fast(&normal, normal);
+					float side = vec3_dot(dir, normal);
+					if (side <= best_side) {
+						best_plane = triangle_plane;
+						best_side = side;
+					}
+				}
+			}
+		}
+		if (hit) {
+			pos->addm(start, best_move);
+			if (plane)
+				*plane = best_plane;
+		}
+		return hit;
+	}
+	return false;
+}
+
 int clip_polygon(const vec4_t &plane, vec3_t *points, int count, int max_count)
 {
 	int i = 0;
