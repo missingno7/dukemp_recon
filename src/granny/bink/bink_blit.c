@@ -198,8 +198,7 @@ void set_blit_routines(unsigned int flags, int *pitch, unsigned int width, unsig
 	blit_align_mask = blit_align - 1;
 }
 
-/* 0x47880: draws the planes of a picture into the output with the routines of a blit_table. Near: in the loop over the rows the original keeps left in ebx and width in memory,
-   here it is the other way round. */
+/* 0x47880: draws the planes of a picture into the output with the routines of a blit_table. Near: 6 bytes, the operands of from_y * from_pitch (the original loads from_y first). */
 void draw_picture(void *to, unsigned int x, unsigned int y, int pitch, unsigned char *from, unsigned int from_x, unsigned int from_y,
 	unsigned int width, unsigned int height, unsigned int full_width, unsigned int full_height, unsigned int flags, unsigned char *mask,
 	struct blit_table *table)
@@ -207,6 +206,7 @@ void draw_picture(void *to, unsigned int x, unsigned int y, int pitch, unsigned 
 	unsigned int from_pitch, half_pitch;
 	int from_skip, half_skip;
 	unsigned int row, last_row, head, odd, count;
+	unsigned int rest;
 	int line_pitch = pitch;
 
 	if ((flags & 0x70000000) == 0x60000000) {
@@ -300,19 +300,21 @@ void draw_picture(void *to, unsigned int x, unsigned int y, int pitch, unsigned 
 		lead = choose_lead(head, odd);
 		if (lead) {
 			source_x = blit_part(lead, source_x);
-			left = width - lead;
+			left -= lead;
 		}
-		count = (~blit_align_mask >> 2) & (left >> 2);
-		left -= count << 2;
-		if (count) {
+		rest = left;
+		left = (~blit_align_mask >> 2) & (left >> 2);
+		rest -= left << 2;
+		if (left) {
 			if (source_x & 1) {
-				blit_run_odd(count);
+				blit_run_odd(left);
 			} else {
-				blit_run_even(count);
+				blit_run_even(left);
 			}
 		}
-		if (left) {
-			blit_part(left, source_x + count * 4);
+		if (rest) {
+			source_x += left * 4;
+			blit_part(rest, source_x);
 		}
 		measure_lead();
 		blit_from_first = blit_from_second + from_skip;

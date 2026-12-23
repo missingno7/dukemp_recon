@@ -211,7 +211,7 @@ Sizes are inline units of cl 12 (diagnostic: each empty statement `0;` adds 2). 
   0x19ff0, 0x1ae90, the second 0x2d2e0.
 - 0x2caf0 ReadFile: inlining of array<motion *>::Allocate; best trial 340 bytes, 1,200 spellings.
 - 0x15600 Attach: the parts for the root bone stand in an inline helper whose pool is 451-487 units; no text found, best trial about 590 bytes.
-- 0x15af0 (7 bytes), 0x2b7a0 (7), 0x1ee70 (2, order of M[J][I] and M[I][J], 850 spellings), 0xf860 (1 byte of the unwinding code, 1,000 spellings), 0x36fa0 (79, `this` is loaded before the arguments of WriteBone, 39 forms).
+- 0x15af0 (7 bytes), 0x2b7a0 (7), 0x1ee70 (2, order of M[J][I] and M[I][J], 850 spellings), 0xf860 (1 byte of the unwinding code, 1,000 spellings).
 - collection::Release 0x18a60, 0x19580, 0x19e40 (69 each) and ~lock/~read_lock 0x19060, 0x19220, 0x19b50, 0x1a180, 0x1a310 (42 each): only the registers of `this` and the second list are exchanged. 12,000 spellings NEGATIVE.
 
 ## Facts from GR19
@@ -249,7 +249,6 @@ All of these change no value and no size. Each was the last step of an accepted 
 | 0x2aa80 Deform | 5 of 856 | third column of the product: factors B[2][2] and A[2] exchanged. About 36,000 spellings of product, wrappers and loop body |
 | 0x278d0 transform::Multiply | 14 of 701 | first row of the first product: A[0]B[0] is added before A[1]B[3]. About 34,000 spellings of product, normalisation and references |
 | 0x27650 transform::Blend | 6 of 631 | `add esp,0x24` one instruction early after operator+. About 15,000 spellings, doubles included |
-| 0x13790 ReadTriangles | agree 0.925, 756 of 756 | count loaded before the call of Find; mesh in one register instead of two. At least 2,500 |
 | 0x30e70 MakeTables | 53, 282 of 278 | a second counter for -Index. About 3,100 |
 | 0x1ee70 ToQuaternion | 2 of 361 | M[I][K] + M[K][I]: index registers exchanged. About 4,800 with doubles and helper functions |
 Another attempt is justified by a new fact about the type or the unit of the helpers, not by more spellings.
@@ -292,10 +291,8 @@ Equal now: 0x18a60, 0x19060, 0x19220, 0x19580, 0x19b50, 0x19e40, 0x1a180, 0x1a31
 | function | differs | cause, what is excluded |
 |---|---|---|
 | 0x15af0 skeleton() | 7 of 342 | field 0x60 is stored before 0x5c. 80 forms and 510 splits between initialisers and body NEGATIVE |
-| 0x36fa0 GetBoneState | 85 of 638 | `this` stays in ecx over the block of WriteBone, so both `lea` use eax. 20 forms of helpers and locals and 366,673 automatic variants NEGATIVE |
 | 0x37780 | 4 | order of the reloads at the end of the loop: original edi, ebx, ebp. 208 more combinations NEGATIVE |
 | 0x30e70 MakeTables | 53, 282 of 278 | the original does not turn `-Index` into a second counter. 300 more forms NEGATIVE; `~Index + 1` stops the counter but costs not/inc |
-| 0x13790 ReadTriangles | agree 0.95 (was 0.925), 756 of 756 | the original has the mesh in esi for the one Allocate and in edi for the rest, so 0 gets no register and Count is loaded after Find. Corners read as field_38[Triangle * 3 + n]. 2,000 combinations NEGATIVE |
 | 0x2aa80, 0x278d0, 0x27650 | 5, 14, 6 | as before. New NEGATIVE: extra locals or calls at every line of the function and of its product helper (116 positions, 464 trials) never give the original order |
 | 0x1ee70 ToQuaternion | 2 of 361 | as before |
 
@@ -327,7 +324,6 @@ All names are ours (inferred) unless said otherwise.
 
 | Function | State | What decides |
 |---|---|---|
-| GetBoneState 0x36fa0 | 79 of 640 | registers from the call of WriteBone on; compared instruction by instruction |
 | LockSequenceForRayIntersection 0x37780 | 4 of 1710 | reload order of two registers, see "Facts from GR17" |
 
 The trials used padded headers in build/x only; nothing of them is in src.
@@ -443,7 +439,6 @@ Origin (evidence level STRONG unless marked)
 - Trap: a comparison that masks relocations calls a function equal although it takes the wrong table. The two colours of a doubled pattern block were exchanged that way; only the full check found it.
 
 ### Open functions, what is excluded
-- 0x47880 draw_picture, 1059 of 1059 bytes long, 225 differ. In the loop the original has left in ebx and width in memory. Excluded: about 6500 spellings of the loop, types of all parameters and locals, order of declarations, `*2`/`>>1`, 368 forms of the loop, 228 assignments of variables, spelling and order of the products (1470), all globals static, all blit units as one, -Oa, -Ow.
 - 0x3def0 bink_decode_frame, 8 bytes: order of two loads at +0x2f0. Excluded: about 4800 variants, also scopes of all locals and shapes of the wrap branch.
 - 0x3c460 GetLayout (5 bytes) and 0x3c510 GetLayoutAs (3 bytes): the register of Height. Excluded: about 10000 variants, functions and declarations in front, 16 switches.
 
@@ -476,3 +471,25 @@ cpuid. The Rich header names MASM 6.14.8444 with 9 objects. C:/tools has only 6.
 
 ## Checker
 The rules that only this module needs are in `tools/match.py` (RTTI word in front of a vtable, also behind the own numbers of the unit in one gap: both parts are compared, the numbers must end exactly at the word, `place_by_unit`), `tools/cc.py` (compiler by profile) and `tools/asmlist.py` (lock prefix); `tools/attacks.py granny` tests them. In the main tree since 2026-12-23, approved by the owner of the project.
+
+## GR21, second round: the same datum reached in two ways
+
+STRICT now (2026-12-23):
+- 0x13790 ReadTriangles: the mesh through the local pointer everywhere, no local pointer to the corners: `Mesh->field_38[Index] = (uint16)Value[Index]` in the loop. That alone gives the mesh two registers.
+  In the second case `Data.Count` and `*Triangle` are read directly each time; a local copy of the count or of the triangle number is NEGATIVE.
+- 0x36fa0 GetBoneState: `matrix_transform const &World = Source->CurrentMatrix;` used for WriteBone and `World.Position`, but `Source->CurrentMatrix.Matrix` for the two uses of the matrix.
+  World (or Source->CurrentMatrix) in all places is NEGATIVE, a reference to the position only too.
+
+Nearer:
+- 0x47880 draw_picture: 6 of 1059 (was 225). The registers of the loop are solved: `rest` is a variable of the function, `rest = left; left = (~blit_align_mask >> 2) & (left >> 2); rest -= left << 2;`,
+  left then counts the runs; `source_x += left * 4;` stands in front of the last blit_part. Left: the original loads from_y and multiplies by from_pitch, ours the other way round
+  (0x47988). NEGATIVE: 512 spellings of the two products, a local for the offset, `row` instead of from_y, order of the seven lines around it, type of from_pitch, spelling of its assignment (about 2,400).
+
+Open:
+- 0x3c460 / 0x3c510 GetLayout: Height gets edx as in the original as soon as `Layout.Width` and `Layout.Height` are stored before the stride is computed (the order of the raw and S3 handlers) and the stride goes
+  through `uint32 &Stride = Layout.Stride`. One difference is then left in 0x3c510: Height is loaded before the product instead of behind the store of Width (13 bytes move, so src keeps the text with 3 bytes).
+  In 0x3c460 the same difference (8 bytes) is left with Height and Stride as references. About 9,000 more texts NEGATIVE.
+- 0x3def0 bink_decode_frame: 359 more texts of the wrap branch (local start, pointer to sound_write, out reused, casts, write through sound_write first) NEGATIVE.
+- 0x30e70 MakeTables: value and slot in locals of the loop or of the function, copy then negate in place, a reference to the element: all 53 bytes as before, NEGATIVE.
+- 0x15af0: not tried in this round.
+- Method: tools/evo.py takes no .c unit and is slow for bink_texture_handler.cpp; compiling the whole unit for every text (about 20 to 35 per second) was enough.

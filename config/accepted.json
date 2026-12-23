@@ -3717,6 +3717,7 @@
 "duke_base:0x94aa0": {"name": "?vf_115@game_track_e@@UAEHPAVclass_137378@@@Z", "size": 208, "unit": "src/duke_base/classes/game_track_e.cpp"},
 "duke_base:0x94b70": {"name": "?find_step@game_track_e@@QAE_NABVvec3_t@@HPAH@Z", "size": 128, "unit": "src/duke_base/classes/game_track_e.cpp"},
 "duke_base:0x94bf0": {"name": "?on_step@game_track_e@@QAE_NABVvec3_t@@HH@Z", "size": 96, "unit": "src/duke_base/classes/game_track_e.cpp"},
+"duke_base:0x94c50": {"name": "?get_steps@game_track_e@@QAEHH@Z", "size": 352, "unit": "src/duke_base/classes/game_track_e.cpp", "self": 1},
 "duke_base:0x94db0": {"name": "?is_beside@game_track_e@@QAE_NABVvec3_t@@00@Z", "size": 384, "unit": "src/duke_base/classes/game_track_e.cpp", "self": 1},
 "duke_base:0x94f30": {"name": "?find_segment@game_track_e@@QAEHPAVclass_137378@@PAH@Z", "size": 1008, "unit": "src/duke_base/classes/game_track_e.cpp"},
 "duke_base:0x9510": {"name": "?s_handler@boss_porkchopper_e@@UAEXXZ", "size": 192, "unit": "src/duke_base/classes/boss_porkchopper_e.cpp"},

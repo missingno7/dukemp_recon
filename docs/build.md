@@ -29,7 +29,7 @@ They work in the build but count nowhere. Those that are not in `src/` come from
 
 | function | bytes that differ | behaviour |
 |---|---|---|
-| duke_base 0x94c50, 0xfd4e0 | 1, 3 | same instructions; base and index of an address change places |
+| duke_base 0xfd4e0 | 3 | same instructions; base and index of an address change places |
 | duke_base 0x3f7d0 | 9 of 710 | same instructions; one `lea` stands an instruction earlier |
 | duke_base 0x89a40, 0xd3710 | 4 each | same instructions; order of the float sum in a length and a dot product, the last bit may differ |
 | duke_base 0x10ce10 | 22 of 2286 | same instructions; operand order of a dot product, a length and addresses, one scratch register; the last bit may differ |

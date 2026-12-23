@@ -228,6 +228,29 @@ bool game_track_e::on_step(const vec3_t &pos, int segment, int step)
 	return point_on_line_xz(line[0], line[1], point) == 2;
 }
 
+int game_track_e::get_steps(int segment)
+{
+	int steps = (int)max_steps;
+	int next;
+	vec3_t point;
+	if (segment >= route_point_count - 1 && !(segment == route_point_count - 1 && looped))
+		return 1;
+	if (segment == route_point_count - 1)
+		next = 0;
+	else
+		next = segment + 1;
+	float from = get_line_point_squaredist(route_point[segment], route_dir[segment], route_point[next], &point);
+	vec3_t *dir = route_dir;
+	float to = get_line_point_squaredist(dir[segment], route_point[next], route_dir[next], &point);
+	if (from < 1.0f && to < 1.0f)
+		return 1;
+	if (from < 5.0f && to < 5.0f)
+		return (int)(max_steps * 0.25f);
+	if (from < 10.0f && to < 10.0f)
+		return (int)(max_steps * 0.5f);
+	return steps;
+}
+
 // Whether the point lies beside the segment: in front of both ends, each looking at the other.
 bool game_track_e::is_beside(const vec3_t &pos, const vec3_t &a, const vec3_t &b)
 {
