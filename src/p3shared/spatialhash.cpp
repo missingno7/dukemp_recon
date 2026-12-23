@@ -229,7 +229,7 @@ void spatialhash_level_t::update(const vec3_t *min, const vec3_t *max, const vec
 	}
 }
 
-// Does not match yet (0x25270, 29 bytes).
+// Does not match yet (0x25270, 51 bytes).
 void spatialhash_level_t::query(const vec3_t *min, const vec3_t *max, vptrlist_t *result, bool check_level)
 {
 	int cell0[3], cell1[3];

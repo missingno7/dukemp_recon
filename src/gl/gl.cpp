@@ -446,6 +446,247 @@ void gl_device_t::get_image(void *image, rect_t *rect)
 	hbmp_flip(RGB, width, height, image);
 }
 
+void gl_device_t::hw_load(c_item_t *item)
+{
+	hbmp_t *bmp;
+	bool automip = false;
+	bool deep = false;
+	r_state_t::t_state_s *t = &reg.current.t_state[reg.current.s_state.unit];
+	GLuint texture = (GLuint)item->hw_data;
+	if (texture) {
+		// only the changed part is loaded again
+		gl.glBindTexture(GL_TEXTURE_2D, texture);
+		t->obj.handle = (void *)texture;
+		bmp = (hbmp_t *)(item->im_data ? item->im_data : ci_get_mem_nofail(item));
+		int x, y, width, height;
+		void *surface;
+		unsigned int size;
+		if ((bmp->flags & 0x1000) && bmp->change.r > bmp->change.l && bmp->change.b > bmp->change.t &&
+			(size = (bmp->change.r - bmp->change.l) * (bmp->change.b - bmp->change.t) * 4) != 0) {
+			width = bmp->change.r - bmp->change.l;
+			height = bmp->change.b - bmp->change.t;
+			x = bmp->change.l;
+			y = bmp->change.t;
+			surface = _alloca(size);
+			hbmp_build_change((unsigned char *)surface, bmp, 1, 1);
+		} else {
+			width = bmp->x_size;
+			height = bmp->y_size;
+			surface = bmp->surface;
+			x = 0;
+			y = 0;
+		}
+		GLenum format;
+		switch (bmp->type) {
+		case RGBA:
+			format = GL_RGBA;
+			break;
+		case RGB:
+			format = GL_RGB;
+			break;
+		case BGRA:
+			format = GL_BGRA_EXT;
+			break;
+		case BGR:
+			format = GL_BGR_EXT;
+			break;
+		default:
+			goto done;
+		}
+		gl.glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, format, GL_UNSIGNED_BYTE, surface);
+		bmp->flags &= ~0x1000;
+		item->flags |= 4;
+	} else {
+		bmp = (hbmp_t *)(item->im_data ? item->im_data : ci_get_mem_nofail(item));
+		switch (t->obj.quality) {
+		case P_AUTO:
+			switch (gl_tex_quality.get_value()[0]) {
+			case '0':
+				deep = current_renderer->current_mode->color_bits == 32;
+				break;
+			case '1':
+				deep = false;
+				break;
+			case '3':
+				deep = true;
+				break;
+			}
+			break;
+		case P_HIGH:
+			deep = true;
+			break;
+		default:
+			deep = false;
+			break;
+		}
+		gl.glGenTextures(1, &texture);
+		gl.glBindTexture(GL_TEXTURE_2D, texture);
+		t->obj.handle = (void *)texture;
+
+		hbmp_t temp;
+		hbmp_t *image;
+		void *surface;
+		if (hbmp_build_compatible(&temp, bmp, false)) {
+			image = &temp;
+			surface = _alloca(hbmp_mem_size(temp.x_size, temp.y_size, temp.mip_count, temp.type));
+			build_surface(surface, &temp, bmp);
+		} else {
+			image = bmp;
+			surface = bmp->surface;
+		}
+		int width = image->x_size;
+		int height = image->y_size;
+		int mip_count = image->mip_count;
+		int detail = v_atoi(gl_tex_detail.get_value());
+		int max_levels = bit_size(current_renderer->max_texture_size) + 1;
+		int levels = bit_size(v_max(width, height)) + 1;
+		int skip = levels > max_levels ? levels - max_levels : 0;
+		int first, count;
+		if (t->obj.flags & 0x20) {
+			first = skip;
+			count = 1;
+		} else {
+			first = v_min(detail, levels - 1);
+			first = v_max(first, skip);
+			count = levels - first;
+			if (gl_automip.get_value()[0] != '0')
+				automip = true;
+		}
+
+		GLenum format;
+		GLint internal;
+		switch (image->type) {
+		case RGBA:
+		case BGRA:
+			format = image->type == RGBA ? GL_RGBA : GL_BGRA_EXT;
+			if (image->flags & 1)
+				internal = deep ? GL_RGB8 : GL_RGB5;
+			else if (t->obj.flags & 0x80)
+				internal = deep ? GL_RGBA8 : GL_RGB5_A1;
+			else
+				internal = deep ? GL_RGBA8 : GL_RGBA4;
+			break;
+		case RGB:
+		case BGR:
+			format = image->type == RGB ? GL_RGB : GL_BGR_EXT;
+			internal = deep ? GL_RGB8 : GL_RGB5;
+			break;
+		default:
+			error("<gl> unsupported image type");
+			goto done;
+		}
+		if (gl_compress.get_value()[0] != '0' && !(t->obj.flags & 0x40)) {
+			if (gl_compress_s3tc.get_value()[0] != '0') {
+				switch (internal) {
+				case GL_RGB5:
+				case GL_RGB8:
+					internal = GL_COMPRESSED_RGB_S3TC_DXT1_EXT;
+					break;
+				case GL_RGB5_A1:
+					internal = GL_COMPRESSED_RGBA_S3TC_DXT1_EXT;
+					break;
+				case GL_RGBA4:
+					internal = GL_COMPRESSED_RGBA_S3TC_DXT3_EXT;
+					break;
+				case GL_RGBA8:
+					internal = GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
+					break;
+				}
+			} else {
+				switch (internal) {
+				case GL_RGB5:
+				case GL_RGB8:
+					internal = GL_COMPRESSED_RGB_ARB;
+					break;
+				case GL_RGBA4:
+				case GL_RGB5_A1:
+				case GL_RGBA8:
+					internal = GL_COMPRESSED_RGBA_ARB;
+					break;
+				}
+			}
+		}
+		if (automip)
+			gl.glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP_SGIS, GL_TRUE);
+
+		mip_set_ptr(image, surface);
+		for (int level = -first; level < count; level++) {
+			if (level >= 0) {
+				gl.glTexImage2D(GL_TEXTURE_2D, level, internal, mip_width, mip_height, 0, format, GL_UNSIGNED_BYTE, mip_surface);
+				if (automip)
+					break;
+			}
+			if (level + 1 < count) {
+				if (mip_count == 1)
+					mip_gen_next();
+				else
+					mip_skip_next();
+			}
+		}
+		mip_destroy();
+
+		for (int k = 0; k < 2; k++) {
+			switch (t->obj.addr[k]) {
+			case P_CLAMP:
+				if (gl_ext_edge_clamp.get_value()[0] != '0')
+					gl.glTexParameteri(GL_TEXTURE_2D, wrap_coords[k], GL_CLAMP_TO_EDGE_EXT);
+				else
+					gl.glTexParameteri(GL_TEXTURE_2D, wrap_coords[k], GL_CLAMP);
+				break;
+			case P_REPEAT:
+				gl.glTexParameteri(GL_TEXTURE_2D, wrap_coords[k], GL_REPEAT);
+				break;
+			default:
+				error("<gl> wrong texture address !!!");
+				break;
+			}
+		}
+
+		if (count == 1) {
+			p_st min, mag;
+			switch (t->obj.filter.min) {
+			case FLT_LINEAR_MIPMAP_NEAREST:
+				min = FLT_LINEAR;
+				break;
+			case FLT_LINEAR_MIPMAP_LINEAR:
+				min = FLT_LINEAR;
+				break;
+			case FLT_DEFAULT:
+				min = FLT_LINEAR;
+				break;
+			case FLT_NEAREST_MIPMAP_NEAREST:
+				min = FLT_NEAREST;
+				break;
+			case FLT_NEAREST_MIPMAP_LINEAR:
+				min = FLT_NEAREST;
+				break;
+			default:
+				min = t->obj.filter.mag;
+				break;
+			}
+			mag = t->obj.filter.mag;
+			if (mag == FLT_DEFAULT)
+				mag = FLT_LINEAR;
+			gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter_modes[min - FLT_NEAREST]);
+			gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter_modes[mag - FLT_NEAREST]);
+		} else {
+			p_st min = t->obj.filter.min;
+			if (min == FLT_DEFAULT)
+				min = (p_st)(v_atoi(gl_tex_filter.get_value()) + FLT_NEAREST);
+			p_st mag = t->obj.filter.mag != FLT_DEFAULT ? t->obj.filter.mag : FLT_LINEAR;
+			gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter_modes[min - FLT_NEAREST]);
+			gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter_modes[mag - FLT_NEAREST]);
+		}
+		item->flags |= 4;
+		item->hw_data = (void *)texture;
+		ci_hwlru_add(item);
+		process_get("__rend_proc")->lock();
+	}
+done:
+	if (item->im_data)
+		item->im_data = 0;
+}
+
 void gl_device_t::hw_free(c_item_t *item)
 {
 	GLuint texture = (GLuint)item->hw_data;

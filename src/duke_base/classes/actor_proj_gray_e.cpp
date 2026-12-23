@@ -20,6 +20,7 @@
 const char *classname_actor_proj_gray = "actor_proj_gray";
 
 static const float ray_radius = 10.0f;	// 0x12e98c, own constants of this file; names ours
+static const float damage_interval = 0.2f;	// 0x12e990
 
 actor_proj_gray_e::actor_proj_gray_e()
 {
@@ -246,6 +247,147 @@ void actor_proj_gray_e::vf_137()
 		p->fade = 0.5f;
 		p->collision = 2;
 		p->is_trail = 0;
+	}
+}
+
+// The contacts of phys_collide_history. Existence and names of the helpers are inferred: the number of symbols decides the order of a sum in vf_136.
+static inline vdatalist_t::node_t *next_contact(vdatalist_t *history, vdatalist_t::node_t *node) { return history->get_next(node); }
+static inline colldesc_t *get_contact(vdatalist_t::node_t *node) { return (colldesc_t *)vdatalist_t::get_data(node); }
+
+void actor_proj_gray_e::vf_136()
+{
+	vec3_t hit;
+	if (active && weapon) {
+		weapon->sub_56710();
+		active_changed = false;
+		ray_end = field_bec;
+		vec3_t dir = ray_end.normalize();
+		ray_end *= max_length;
+		ray_start = field_be0;
+		ray_end += ray_start;
+		mass.coll_matcher.reset_rules(true);
+		mass.stop_matcher.reset_rules(true);
+		mass.coll_matcher.deny_superset(2, 0x1000, false);
+		mass.coll_matcher.deny_superset(2, 0x400, false);
+		mass.coll_matcher.deny_superset(2, 0x800, false);
+		mass.coll_matcher.deny_superset(2, 0x100, false);
+		mass.coll_matcher.deny_superset(0x100, 0x10000, false);
+		mass.coll_matcher.deny_superset(0x100, 0x20000, false);
+		mass.stop_matcher.deny_superset(2, 2, false);
+		mass.stop_matcher.deny_superset(2, 0x100, false);
+		mass.stop_matcher.deny_superset(0x100, 0x10000, false);
+		mass.stop_matcher.deny_superset(0x100, 0x20000, false);
+		sub_38fc0(&mass.coll_matcher);
+		sub_38fc0(&mass.stop_matcher);
+		entity_base_t *shooter = sub_39920();
+		if (shooter) {
+			mass.coll_matcher.deny_ptr(shooter);
+			mass.stop_matcher.deny_ptr(shooter);
+		}
+		colldesc_t *contact = phys_bound_test(server, ray_start, ray_end, vec3_t(ray_radius, ray_radius, ray_radius), &mass.stop_matcher, &mass.coll_matcher);
+		if (!contact)
+			contact = phys_ray_test(server, ray_start, ray_end, &mass.stop_matcher, &mass.coll_matcher);
+		if (contact) {
+			entity_t *target = 0;
+			bool found = false;
+			float nearest;
+			vdatalist_t *history = phys_collide_history(server);
+			vdatalist_t::node_t *node = history->get_first();
+			if (!node)
+				return;
+			colldesc_t *desc = get_contact(node);
+			if (!desc)
+				return;
+			entity_t *entity = desc->entity;
+			hit = desc->local_pos;
+			if (!entity)
+				return;
+			if (!(entity->type & 0x100) || !(entity->type & 0x400)) {
+				class_137000 *owner = sub_398a0();
+				if (owner && (owner->type & 2) && (hit - ray_start).length() < 20.0f) {
+					vec3_t zero(0.0f, 0.0f, 0.0f);
+					game_state_t *state = game_module->state;
+					owner->vf_102(4, (float)((state->difficulty + 1) * 5), zero, this, sub_398a0());
+				}
+			}
+			while (entity) {
+				if (weapon && (entity == weapon || entity == weapon->owner)) {
+					node = next_contact(history, node);
+					if (!node)
+						break;
+					desc = get_contact(node);
+					if (!desc)
+						break;
+					entity = desc->entity;
+					continue;
+				}
+				if (sub_39860(entity) == true) {
+					node = next_contact(history, node);
+					if (!node)
+						break;
+					desc = get_contact(node);
+					if (!desc)
+						break;
+					entity = desc->entity;
+					continue;
+				}
+				float distance = vec3_dist_squared(desc->local_pos, ray_start);
+				if (!found || distance < nearest) {
+					nearest = distance;
+					target = entity;
+					found = true;
+					hit = desc->local_pos;
+				}
+				node = next_contact(history, node);
+				if (!node)
+					break;
+				desc = get_contact(node);
+				if (!desc)
+					break;
+				entity = desc->entity;
+			}
+			if (target) {
+				float time = (float)get_time();
+				if ((target->type & 2) && time >= next_damage_time) {
+					next_damage_time = damage_interval + time;
+					((class_137000 *)target)->vf_102(4, damage_interval * damage, vec3_t(0.0f, 0.0f, 0.0f), this, sub_398a0());
+					shock(target);
+					if (hit_sound) {
+						snd_position(hit_sound, ((object_e *)target)->get_world_pos());
+						snd_play(hit_sound);
+					}
+				}
+				ray_end = hit;
+				if (target->type_user & 0x10)
+					ray_end += dir * 15.0f;
+				if (time > next_hit_particle) {
+					next_hit_particle = time + 0.04f;
+					psys_particle_t *p = particles.add_particle();
+					if (p) {
+						vec3_t back = ray_start - ray_end;
+						vec3_t pos = field_bd4 + field_bec * back.length();
+						back.normalize();
+						p->pos = pos + back;
+						p->velocity[0] = -dir[0];
+						p->velocity[1] = -dir[1];
+						p->velocity[1] = (rand() % 200) * 0.01f + 2.0f;
+						p->velocity[2] = -dir[2];
+						p->velocity.normalize();
+						p->velocity *= (rand() % 200) + 70.0f;
+						p->velocity.rotate_yaw((rand() % 91) - 45.0f);
+						p->life = 2.0f;
+						p->size = 1.0f;
+						p->shrink = 0.0f;
+						p->gravity = true;
+						p->additive = 1;
+						p->alpha = 1.0f;
+						p->fade = 0.5f;
+						p->collision = 2;
+						p->is_trail = 0;
+					}
+				}
+			}
+		}
 	}
 }
 

@@ -1099,6 +1099,12 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 | three hidden conversions around the square of a distance | every square in parentheses: `point_dist_squared` in game/point_dist.h, next to `point_dist` (0x81610, 0xb8470) | 0xa990 |
 | STRONG (0xc9760, near): the calls of inline functions begin too late in a row of equal blocks | `if (test) flag = true; else flag = false;` costs more than `flag = test;`, a named pointer for a cast and `vec3_t d(a - b)` against `vec3_t d = a - b` also count. Test these before assuming assertions | six equal blocks, all calls right |
 | STRONG (0x41940, near): order of the zeros of a vector argument and of the load of another argument | `vec3_t zero(0.0f, 0.0f, 0.0f);` as a named vector in front of the other local, not a temporary in the call | component |
+| sums of several squares in another order (3 or 6 products) | `static inline float square(float x) { return x * x; }`: its parameter gives every component one symbol number; the same numbers come from named components `float x = d[0], y = d[1], ..` | PROVEN, 0x25af0 (p3shared) |
+| `a + b` against `b + a` in a repeated inline member, only at some of its calls | one local `float t` used for all three axes (`t = ..; cell[0] = round_int(t); t = ..;`) instead of the expression as argument: other step of the symbol numbers from call to call | PROVEN, 0x24eb0 (p3shared) |
+| one of several equal blocks has its squares in another order | a slab boundary (numbers jump from 671 to 928, products wrap at 683): one more symbol in EVERY block, here `void *data = get_data(node); desc = (const colldesc_t *)data;`, moves the later blocks past it | PROVEN, 0xc9760 |
+| `vec3_t d = a - b;` and `vec3_t d(a - b);` | not the same for the inline budget: with the second one a later `set()` was expanded (691 bytes) | PROVEN, 0xc9760 |
+| y and z products exchanged in all sums with one vector | which component is numbered first (z before y); `d.mulm(v, f)` in front instead of a helper with V3_SCALE changes that without any bracket | STRONG, 0x46a70 (near, 6 bytes) |
+
 ## Lane R5 (duke_base, functions written anew from the machine code; each PROVEN by a strict function unless marked)
 
 | Shape in the original | Source form | Evidence |
@@ -1136,6 +1142,9 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 |---|---|---|
 | `mov eax, esi; test eax, eax; je` behind a join, esi is used afterwards | a variable that is set to the same expression in both arms (`if (.. && defs[i]) item = defs[i]; else { ..; item = defs[i]; } if (item) f(defs[i]);`): the variable is only tested, the later uses read the expression itself. The two equal copies are merged behind the join, so the copy survives. With one assignment behind the `if`, or with `f(item)`, it is `test esi, esi` | 0xe6d10 |
 | `this` in ebp, a shorter pointer in ebx, an inlined pointer spilled; ours has them exchanged | one named index per random choice: `unsigned int n = rand() % count; mesh = meshes[n];` and, 60 lines later, `int n = rand() % finger_count; position = fingers[n]->end;`. The last one raises the priority of `this` from 84 to above 100 (one more live range in a block that uses `this` 12 times). Computed with the rule below, 0xcadf0 (353 to 0 bytes) |
+| the wrong one of two long-lived pointers has edi; import address and pointer exchanged | the result of a call that is tested, replaced and tested again is a named pointer: `T *c = f(..); if (!c) c = g(..); if (c)` against `if (f(..) || g(..))`: one more live range in that block raises the other variables there | 0x41940, found by comparing priorities |
+| two equal steps of a loop, one kept apart, the scratch registers go one place differently in between | three branches with the step written in each: `if (a) { step; continue; } if (b) { step; continue; } ..; step;` against `if (a) {step} else { if (!b) {..} step }` | 0x41940; 2600 local variants of the two-branch form had not helped |
+| z, y, x order of `v.length()`, ours x, z, y; everything else equal | two front-end temporaries more: small inline helpers for list steps (`node = next_contact(list, node)`) add them, nothing else changes. Key of `m*m` turns when the number of the symbol passes 683 (`3 * 32 * n >= 65536`). Parentheses, casts and named floats added nothing | 0x41940; `tools/ties.py` named the tie and the size of the shift |
 
 ### Which variable gets which register (C2.DLL, PROVEN: read at 0x10707a0b, 0x10708a6e, 0x10709937 and traced; it predicted 0xcadf0)
 
