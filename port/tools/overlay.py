@@ -98,6 +98,8 @@ def main():
             for f, old, new in c['edits']:
                 if get(f).count(old) != 1: raise SystemExit(f'{x}: not once in {f}: {old}')
                 text[f] = get(f).replace(old, new)
+    for f in text:  # port/include/prelude.h
+        if f.endswith(('.cpp', '.h')): text[f] = text[f].replace('(__int64)', '(port_int64)')
     roots = []; headers = not (out / 'headers.stamp').exists()
     for f, t in text.items():
         if f.startswith('near/') and f not in whole: continue

@@ -1536,6 +1536,22 @@
      "\tvoice = 0;\n\tfield_b20.set(0.0f, 0.0f, 0.0f);\n\tgravity_disabled = true;"
     ]
    ]
+  },
+  {
+   "why": "a level that is thrown away after the player was asked for and before it is there (dying, loading or restarting in the first frames): the request holds the server of the level for ever, and the program waited for it without end when it was to close; the original has that as well. Given back only when the game ends: until then the door to the next level (map_change_e) may still point to that server",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/server.cpp",
+     "#include \"prism3d/srv.h\"\n",
+     "#include \"prism3d/srv.h\"\n#include \"prism3d/process.h\"\n"
+    ],
+    [
+     "src/prism3d/server.cpp",
+     "\t\tworld->refs--;\n\t\tworld = 0;\n\t}\n\tentity_proc_t::system();",
+     "\t\tworld->refs--;\n\t\tworld = 0;\n\t}\n\tif (pending_signal == GSIG_term && requests.get_first()) {\n\t\tvprocess_t *game = process_get(\"game_base_proc\");\n\t\twhile ((!game || game->pending_signal) && requests.get_first()) {\n\t\t\trequests.remove_pos(requests.get_first());\n\t\t\tunlock();\n\t\t}\n\t}\n\tentity_proc_t::system();"
+    ]
+   ]
   }
  ]
 }

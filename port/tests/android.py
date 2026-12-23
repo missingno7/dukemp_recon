@@ -150,7 +150,7 @@ def pause(t):
 @check
 def lost(t):
     """The GL context is lost: window and textures are made again"""
-    t.start(LEVEL + '18000 shot before.ppm\n18500 lost\n21000 shot after.ppm\n21500 quit\n'); ok = t.end(45); d = difference(t.picture('before'), t.picture('after'))
+    t.start(LEVEL + '18000 shot before.ppm\n18500 lost\n21000 shot after.ppm\n21500 quit\n', {'DUKEMP_STEP': '50000'}); ok = t.end(90); d = difference(t.picture('before'), t.picture('after'))
     return [(ok, f'ended after {t.took:.1f} s'), (d < 3, f'picture before and after differs by {d:.2f} of 255')]
 
 

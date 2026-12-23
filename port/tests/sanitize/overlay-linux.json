@@ -30,6 +30,16 @@
      "\tf_free_item = *(void **)f_free_item;\n\tforget_memory(r, str_size);\n"
     ]
    ]
+  },
+  {
+   "why": "the first of KNOWN in linux.py: two reports for every picture that is drawn, more than a disk holds in a long run",
+   "edits": [
+    [
+     "src/granny/texture.cpp",
+     "bool texture::HasAlpha() const\n{\n",
+     "extern \"C\" void __msan_unpoison(void const volatile *, size_t);\nbool texture::HasAlpha() const\n{\n\t__msan_unpoison(&Layout, sizeof(Layout));\n"
+    ]
+   ]
   }
  ]
 }

@@ -87,8 +87,9 @@ def ended(t):
     out = []
     for name in ('swiped away', 'process killed'):
         t.start(LEVEL + '9000 shot mark.ppm\n90000 quit\n', STEP); there = t.wait('shot mark.ppm', 60 * SLOW); old = t.pid(); task = re.search(r'#(\d+) type=standard[^\n]*' + APP, t.shell('dumpsys activity activities')); t.shell('input keyevent HOME'); time.sleep(8)
-        t.shell(f'am kill {APP}' if name == 'process killed' else f'am stack remove {task[1] if task else 0}'); end = time.time() + 30
-        while old in t.pid().split() and time.time() < end: time.sleep(0.5)
+        t.shell(f'am kill {APP}' if name == 'process killed' else f'am stack remove {task[1] if task else 0}'); end = time.time() + 60
+        while old in t.pid().split() and time.time() < end:   # the system does not let an app go that was left only some seconds ago
+            time.sleep(1); t.shell(f'am kill {APP}' if name == 'process killed' else 'true')
         gone = old not in t.pid().split(); config = int(t.shell(f'stat -c %s {HOME}/duke/base/config.cfg 2>/dev/null') or 0); crash = t.adb('logcat', '-d', '-b', 'crash')
         t.shell(f'am force-stop {APP}' if not gone else 'true'); t.shell(f'rm -f {HOME}/prism3d.log; am start -n {APP}/.GameActivity'); again = t.wait('ui_hdl_mainmenu ui/', 60 * SLOW)
         out += [(there and gone and config > 500 and not crash.strip(), f'{name}: reached {bool(there)}, gone {gone}, settings of {config} bytes {crash[-200:]}'), (again and t.pid(), 'starts again to its menu')]

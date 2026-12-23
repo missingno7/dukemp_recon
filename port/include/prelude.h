@@ -97,6 +97,14 @@ inline int port_fstat(int fd, struct port_stat_t *d)
 inline void *operator new[](size_t size) { return operator new(size); }
 inline void operator delete[](void *p) { operator delete(p); }
 
+// A number with a point by way of 64 bits, as Visual C++ 6 converts it: the x86 gives -2^63 for infinity, for what is too large and for no number, of which
+// the callers keep the lower half, 0. ARM gives 2^63 - 1 for the first two, so -1. port/tools/overlay.py writes it for (__int64).
+struct port_int64 {
+	long long value;
+	port_int64(double v) : value(v >= -9223372036854775808.0 && v < 9223372036854775808.0 ? (long long)v : -9223372036854775807LL - 1) {}
+	operator long long() const { return value; }
+};
+
 // 32 bits, as with Visual C++. After the headers of the system, which must see the real type.
 #define long int
 
