@@ -63,6 +63,11 @@ Numbers are bytes outside the time stamps. One function at another place moves e
 
 GOG changed 74 bytes of `duke_base.dll` after linking (docs/toolchain.md): a removed call at 0x969b and the jump at 0xe0f2f, which switches off the CD check. Ours is the unedited 1.0.1, so the built game asks for the CD as the release of 2002 did.
 
+`buildcheck.py` also lists 22 "initial value" lines (duke_base 15, p3shared 5, ds8 1, prism3d 1). All were looked at on 2026-12-23 and none is a wrong value: the comparison runs from one known address to the next, so it
+passes the end of a string or table and meets what stands behind it, which is moved in ours (0x15e328: the table of 2 pointers; 0x47210 to 0x47230: a pointer variable behind one word of padding; 0x4336d: the key table, moved by 32 bytes).
+
+A build in a copy of the repository without `assets/` gives the same files: only the time stamps differ, and in pmd.dll the path of p3shared.lib in its debug record.
+
 `dx8_device_t::start_mode` reads `address_modes[P_REPEAT]`, entry 51 of a table of 2 (a slip of the original). The value it finds is text of a cvar name; it now is the same in ours, as the tables stand in the original order.
 
 ## Resources of prism3d.exe
