@@ -1,12 +1,23 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
+#include "game/weapon_states.h"
 #include "game/gen/player_give_e.h"
+#include "game/gen/actor_player_e.h"
+#include "game/game_state.h"
+#include <string.h>
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
 const char *classname_player_give = "player_give";
 
+extern const char **get_gun_type_enum();
 extern const char **denum_index(void *);
-static const char *enum_statistic[] = { "Health", (const char *)0, 0 };
+static const char *enum_statistic[21] = { "Health" };	// the rest is added at 0xb10d0
+static const char *enum_index_none[] = { "[NA]", (const char *)0, 0 };
+static const char *enum_index_ammo[] = { "Bullets", (const char *)0, "C5", (const char *)1, "Glopp", (const char *)2, 0 };
+static const char *enum_index_keys[] = { "Blue", (const char *)0, "Yellow", (const char *)1, "Red", (const char *)2, 0 };
+
 static int def_statistic = 1;
 static int def_amount_easy = 1;
 static int def_amount_normal = 1;
@@ -40,4 +51,46 @@ player_give_e::player_give_e()
 
 player_give_e::~player_give_e()
 {
+}
+
+void player_give_e::c_handler()
+{
+	actor_player_e *player = game_module->sub_e7060(0);
+	entity_t::c_handler();
+	if (trigger.changed) {
+		trigger.reset();
+		if (trigger.value && max_triggers > 0 && player) {
+			switch (game_module->state->difficulty) {
+			default:
+				player->sub_792f0(statistic, index, amount_normal, true, true);
+				break;
+			case 2:
+				player->sub_792f0(statistic, index, amount_hard, true, true);
+				break;
+			case 0:
+				player->sub_792f0(statistic, index, amount_easy, true, true);
+				break;
+			}
+			max_triggers--;
+		}
+		triggers_left.send(sid, uid, max_triggers);
+	}
+}
+
+bool player_give_e::edit_val_changed(const char *name, int index, const char *old_value, const char *new_value)
+{
+	return strcmp(name, "statistic") == 0;
+}
+
+const char **denum_index(void *entity)
+{
+	player_give_e *give = (player_give_e *)entity;
+	const char **names = enum_index_none;
+	if (give->statistic == 2)
+		names = enum_index_ammo;
+	else if (give->statistic == 7)
+		names = enum_index_keys;
+	else if (give->statistic == 3)
+		names = get_gun_type_enum();
+	return names;
 }

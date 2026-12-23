@@ -128,7 +128,7 @@ class Types:
                 n, k = struct.unpack_from('<HH', x.data, p); q = p + 4
                 if k in (0x100a, 0x100b):                        # S_LPROC32, S_GPROC32
                     t = struct.unpack_from('<I', x.data, q + 24)[0]; a = ty(t) if t >= 0x1000 else None
-                    if a and a[0] == 'f' and len(a[3]) == 2 and (z := re.fullmatch(r'probe_n<(\d+)>', bare(a[3][0])[1] if a[3][0][0] in 'ck' else '')): s.glob[int(z[1])] = a[3][1][1]
+                    if a and a[0] == 'f' and len(a[3]) == 2 and isinstance(z := bare(a[3][0])[1] if a[3][0][0] in 'ck' else '', str) and (z := re.fullmatch(r'probe_n<(\d+)>', z)): s.glob[int(z[1])] = a[3][1][1]
                     elif a and a[0] == 'f' and (z := x.data[q + 36:q + 36 + x.data[q + 35]].decode('latin1')) and re.fullmatch(r'\w+', z): s.glob['_' + z] = a
                 elif k in (0x1007, 0x1008):                      # S_LDATA32, S_GDATA32
                     t = struct.unpack_from('<I', x.data, q)[0]; l = x.data[q + 10]; s.glob.setdefault('_' + x.data[q + 11:q + 11 + l].decode('latin1'), ty(t))
@@ -863,7 +863,7 @@ class Brief:
                 if run and run[0][0] != g: flush()
                 s.mask = None; s.narrow = False; o = i.operands[0]; run.append((g, i.op_str if o.type == 1 else s.mem(i, o, st, f)[0] if o.type == 3 else s.imm(i, o.imm))); continue
             flush()
-            if g in ('nop', 'int3') or g in ('lea', 'mov') and re.fullmatch(r'(\w+), (?:dword ptr )?\[?\1\]?', i.op_str): continue
+            if g in ('nop', 'int3') or re.fullmatch(r'lea (\w+), (?:dword ptr )?\[\1\]|mov (\w+), \2', f'{g} {i.op_str}'): continue
             if g[0] == 'j' and i.operands[0].type == 2:
                 a = i.operands[0].imm; out.append(f' {g} {a:x}' if a in f.idx else f' {g} {s.callname(f, i, st) or hex(a)}'); continue
             if g == 'jmp' and i.address in f.jt: out.append(f' jmp switch[{i.op_str.split("[")[1].split("*")[0]}] ' + ' '.join(f'{k}:{x:x}' for k, x in enumerate(f.jt[i.address]))); continue

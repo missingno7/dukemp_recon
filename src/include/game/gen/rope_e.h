@@ -15,12 +15,13 @@ public:
 	vec3_t curve;	// 0xa88
 	vec3_t curve_target;	// 0xa94
 	int resolution;	// 0xaa0
-	char unk_aa4[4];
-	int field_aa8;	// 0xaa8
-	int field_aac;	// 0xaac
-	int field_ab0;	// 0xab0
-	char unk_ab4[24];
-	c_item_t *field_acc;	// 0xacc
+	entity_t *target_entity;	// 0xaa4: names from here on ours
+	vec3_t *points;	// 0xaa8
+	unsigned short *indices;	// 0xaac
+	vec2_t *texcoords;	// 0xab0
+	vec3_t curve_dir;	// 0xab4: curve relative to the place of the rope
+	vec3_t curve_target_dir;	// 0xac0
+	c_item_t *material;	// 0xacc
 	rope_e();
 	virtual ~rope_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_resolution; }

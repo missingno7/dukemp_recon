@@ -198,6 +198,13 @@ public:
 	virtual void vf_211();	// slot 211
 	virtual void vf_212();	// slot 212
 	virtual void vf_213();	// slot 213
+	// Turning on the spot, or about to. Existence and name inferred: tested together everywhere.
+	bool is_turning() const { return anim == 13 || anim == 14 || state == 12 || state == 13; }
+	// The one-byte message code lies in a slot of four bytes, like an inlined parameter (0x2d420, 0x2f3f0). Name ours.
+	void send_byte(unsigned char n) { net_send(&n, sizeof(n), true); }
+	// Existence and name inferred: vec3_t::set is called in 0x2ebb0, which needs a call one level deeper.
+	void stop() { field_c38 = 0.0f; velocity.set(0.0f, 0.0f, 0.0f); }
+
 	float get_scale() const { return scale; }	// existence and name inferred: 0x23920
 	void sub_2ea30(float time, bool set);
 	void sub_305b0();

@@ -48,7 +48,7 @@ public:
 	virtual void vf_119(class_137378 *a1, camera_shot_t *a2);
 	virtual void vf_120(class_137378 *a1, const vec3_t &a2);
 	virtual bool vf_121(class_137378 *a1);
-	virtual bool vf_122(actor_player_e *a1, float *a2, float *a3, bool *a4);
+	virtual bool vf_122(class_137378 *a1, float *a2, float *a3, bool *a4);
 	virtual void vf_123(vec3_t *a1);
 	virtual void vf_124(vec3_t *a1, const vec3_t &a2, int a3, int a4);	// slot 124
 	virtual void vf_125(vec3_t *a1, const vec3_t &a2, int a3, int a4);	// slot 125

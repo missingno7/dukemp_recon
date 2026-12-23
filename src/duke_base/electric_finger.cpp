@@ -1,4 +1,5 @@
 // Lightning bolts of weapons, monsters and force fields (0xc8f50..0xca640). The file name and all names but the class name are ours.
+#include "game/menu_command.h"
 #include <math.h>
 #include "game/electric_finger.h"
 #include "game/gen/game_module_t.h"

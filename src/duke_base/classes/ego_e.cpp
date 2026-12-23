@@ -1,5 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
 #include "game/gen/ego_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
@@ -11,6 +13,16 @@ static const char *enum_health_type[] = { "Small Health", (const char *)0, "Larg
 static int def_health_type = 0;
 
 evalue_def_t ego_e::evd_health_type = { actor_model_e::last_evalue_def(), "health_type", 0, &def_health_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(ego_e, health_type), -1, -1, 0, ME_INT, (void *)enum_health_type };
+
+ego_e::ego_e()
+{
+	health_type = def_health_type;
+	vf_98(vec3_t(24.0f, 24.0f, 24.0f));
+}
+
+ego_e::~ego_e()
+{
+}
 
 unsigned long ego_e::get_edit_color()
 {

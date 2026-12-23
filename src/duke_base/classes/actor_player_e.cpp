@@ -1,9 +1,14 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/loop_forever.h"
 #include "p3/if_rend.h"
 #include "p3/p3_collide.h"
 #include "p3/p3_defs.h"
 #include "p3/p3_system.h"
 #include "game/gen/actor_player_e.h"
+#include "game/gen/ui_window_e.h"
 #include "game/gen/actor_camera_e.h"
 #include "game/gen/actor_forcefield_e.h"
 #include "game/gen/actor_gibs_e.h"
@@ -13,7 +18,10 @@
 #include "game/gen/actor_jetpack_e.h"
 #include "game/gen/actor_proj_pbomb_e.h"
 #include "game/gen/area_teleport_e.h"
+#include "game/gen/area_switch_e.h"
+#include "game/gen/game_track_auto_e.h"
 #include "game/gen/arrow_e.h"
+#include "game/gen/monkey_bar_e.h"
 #include "game/game_material.h"
 #include "game/gen/flashlight_e.h"
 #include "game/gen/map_settings_e.h"
@@ -34,9 +42,6 @@
 
 const char *classname_actor_player = "actor_player";
 
-// Ammunition of the weapons: kind and amount of one shot.
-extern int ammo_type[10];
-extern int ammo_use[10];
 
 // Shaders of the body: plain, berserk, shielded, both.
 static const char *player_skins[] = {
@@ -155,9 +160,6 @@ static player_anim_set_t player_anims;
 static player_additive_set_t player_additive_anims;
 static player_pain_set_t player_pain_anims;
 
-static const double pose_time = FLT_MAX;	// of the bend of the spine
-static const float hurt_scale = 0.5f;
-static const float push_scale = 2.0f;
 static const float fade_time = 0.2f;	// seconds that the picture takes to fade in and out
 static const float push_force = 15.0f;
 static const float decay_time = 0.75f;	// seconds for one point of the health above the maximum
@@ -684,7 +686,7 @@ void actor_player_e::build_camera_matrices(matrix_t *a1, matrix_t *a2)
 	*a2 = axial.inverse;
 }
 
-void actor_player_e::vf_97(int a1)
+void actor_player_e::vf_97(entity_proc_t *a1)
 {
 	class_137378::vf_97(a1);
 	field_b20 = 0;
@@ -791,6 +793,83 @@ void actor_player_e::sub_77fb0(const char *a1, float a2, bool a3, bool a4)
 	if (field_ee4)
 		snd_play(field_ee4);
 	field_10f9 = false;
+}
+
+void actor_player_e::sub_78170(entity_t *a1)
+{
+	hint_arrow_t *hint = 0;
+	float yaw = 0.0f;
+	bool on_ground = false;
+	int end = 0;
+	bool show = true;
+	if (a1 && atoi(cvar_get("g_hint_arrows")->get_value())) {
+		game_track_auto_e *track = (game_track_auto_e *)a1;
+		vec3_t pos;
+		vec3_t ground;
+		float to_start, to_end;
+		if ((a1->type & 0x20) && (a1->type_user & 1) && track->vf_112() == 2) {
+			show = track->hint_arrow;
+			track->vf_122(this, &to_start, &to_end, 0);
+			if (to_start < to_end) {
+				end = 1;
+				pos = track->route_point[0];
+			} else {
+				end = 2;
+				pos = track->route_point[track->route_point_count - 1];
+			}
+			pos[1] = mass.r_position[1];
+		} else {
+			if ((a1->type & 0x20) && (a1->type_user & 0x20))
+				show = ((area_switch_e *)a1)->hint_arrow;
+			pos = ((object_e *)a1)->get_world_pos();
+		}
+		if (show) {
+			vptrlist_t::node_t *n = field_eb0->get_first();
+			while (n && !hint) {
+				hint_arrow_t *h = (hint_arrow_t *)n->ptr;
+				if (h->target == a1 && h->field_10 == end)
+					hint = h;
+				n = n->next;
+			}
+			if (!hint) {
+				if (field_b20)
+					field_b20->vf_123(&pos);
+				colldesc_t *desc = phys_ray_test(server, pos, pos - vec3_t(0.0f, 3000.0f, 0.0f), &mass.stop_matcher, &mass.stop_matcher);
+				if (desc)
+					pos = desc->local_pos + vec3_t(0.0f, mass.dimensions[1], 0.0f);
+				if (end == 1 || end == 2) {
+					class_137378 walker;
+					vec3_t dir;
+					float distance = track->arrow_dist_start;
+					on_ground = true;
+					walker.mass.r_position = pos;
+					walker.set_transforms_dirty();
+					track->vf_116(&walker);
+					track->vf_114(&walker, &dir);
+					if (to_start > to_end) {
+						dir[1] += 180.0f;
+						distance = track->arrow_dist_end;
+					}
+					yaw = dir[1] + 180.0f;
+					ypr_2_cartes(&dir, dir);
+					dir *= V_MIN(distance, V_MAX(to_start, to_end));
+					track->vf_113(&walker, &dir);
+					ground = dir + pos;
+				}
+				pos[1] += 86.0f;
+				hint = (hint_arrow_t *)mem_sys_alloc(sizeof(hint_arrow_t));
+				hint->arrow = create_arrow(server, pos, 0.0f, on_ground, ground, yaw);
+				hint->alpha = 0.0f;
+				hint->target = a1;
+				hint->server = server;
+				hint->field_10 = end;
+				if (hint->arrow)
+					hint->arrow->refs++;
+				field_eb0->append(hint);
+			}
+			hint->visible = true;
+		}
+	}
 }
 
 void actor_player_e::sub_785f0()
@@ -1105,7 +1184,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 		if (!field_111c->have_weapon[0])
 			text = "@@w_golden_eagle@@";
 		field_111c->have_weapon[0] = true;
-		sub_792f0(2, 0, 25, show, false);
+		sub_792f0(2, 0, ammo_pack[0], show, false);
 		if (show && change)
 			cmd_execute("weap 0");
 		break;
@@ -1113,7 +1192,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 		if (!field_111c->have_weapon[2])
 			text = "@@w_shotgun@@";
 		field_111c->have_weapon[2] = true;
-		sub_792f0(2, 0, 25, show, false);
+		sub_792f0(2, 0, ammo_pack[0], show, false);
 		if (show && change)
 			cmd_execute("weap 2");
 		break;
@@ -1121,7 +1200,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 		if (!field_111c->have_weapon[3])
 			text = "@@w_arifle@@";
 		field_111c->have_weapon[3] = true;
-		sub_792f0(2, 0, 25, show, false);
+		sub_792f0(2, 0, ammo_pack[0], show, false);
 		if (show && change)
 			cmd_execute("weap 3");
 		break;
@@ -1129,7 +1208,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 		if (!field_111c->have_weapon[4])
 			text = "@@w_gray@@";
 		field_111c->have_weapon[4] = true;
-		sub_792f0(2, 2, 50, show, false);
+		sub_792f0(2, 2, ammo_pack[2], show, false);
 		if (show && change)
 			cmd_execute("weap 4");
 		break;
@@ -1145,7 +1224,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 		if (!field_111c->have_weapon[6])
 			text = "@@w_pcannon@@";
 		field_111c->have_weapon[6] = true;
-		sub_792f0(2, 2, 50, show, false);
+		sub_792f0(2, 2, ammo_pack[2], show, false);
 		if (show && change)
 			cmd_execute("weap 6");
 		break;
@@ -1156,7 +1235,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 
 void actor_player_e::sub_799c0(bool show)
 {
-	field_111c->power[2] = 30.0f;
+	field_111c->power[2] = max_power[2];
 	if (show)
 		sub_7b9a0("@@p_berserk@@", 0xffcc99, -1.0f);
 	sub_77fb0("double_damage", 1.5f, false, false);
@@ -1248,14 +1327,14 @@ void actor_player_e::sub_79d10(int sub, bool show)
 
 void actor_player_e::sub_79dd0(bool show)
 {
-	field_111c->power[1] = 30.0f;
+	field_111c->power[1] = max_power[1];
 	if (show)
 		sub_7b9a0("@@p_forcefield@@", 0xffcc99, -1.0f);
 }
 
 void actor_player_e::sub_79e00(bool show)
 {
-	field_111c->power[0] = 20.0f;
+	field_111c->power[0] = max_power[0];
 	if (show)
 		sub_7b9a0("@@p_jetpack@@", 0xffcc99, -1.0f);
 }
@@ -1764,7 +1843,7 @@ void actor_player_e::sub_7ba90()
 {
 	char buffer[1024];
 	vptrlist_t::node_t *node;
-	for (node = field_a50.get_first(); node; node = node->next) {
+	for (node = popups.get_first(); node; node = node->next) {
 		popup_text_t *popup = (popup_text_t *)node->ptr;
 		if (popup) {
 			ui_text_e *window = (ui_text_e *)popup->window->vf_74(1);
@@ -1783,12 +1862,12 @@ void actor_player_e::sub_7ba90()
 			}
 		}
 	}
-	node = field_a50.get_first();
+	node = popups.get_first();
 	while (node) {
 		popup_text_t *popup = (popup_text_t *)node->ptr;
 		if (popup->alpha <= 0.0f) {
 			sub_8c030(popup);
-			node = field_a50.get_first();
+			node = popups.get_first();
 		} else {
 			node = node->next;
 		}
@@ -1860,7 +1939,7 @@ void actor_player_e::sub_7bdc0(class_130c50 *a1)
 		weapon = next;
 		if (next < 0 || next >= 8)
 			break;
-		if (field_111c->have_weapon[weapon] && weapon != 1 && weapon != 4 && field_111c->ammo[ammo_type[weapon]] >= ammo_use[weapon])
+		if (field_111c->have_weapon[weapon] && weapon != 1 && weapon != 4 && field_111c->ammo[weapon_ammo[weapon]] >= weapon_shot_ammo[weapon])
 			best = weapon;
 		if (weapon == 0 || weapon >= 7) {
 			if (step >= 0)
@@ -1869,7 +1948,7 @@ void actor_player_e::sub_7bdc0(class_130c50 *a1)
 		}
 	}
 	if (best == -1) {
-		if (!field_111c->have_weapon[4] || field_111c->ammo[ammo_type[4]] < ammo_use[4])
+		if (!field_111c->have_weapon[4] || field_111c->ammo[weapon_ammo[4]] < weapon_shot_ammo[4])
 			return;
 		best = 4;
 	}
@@ -1900,7 +1979,7 @@ void actor_player_e::sub_7bea0()
 		n = 0;
 		i = 0;
 		while (i < 12 && field_d24[i]) {
-			if (field_c0c != field_c10 && !field_d8d && skmod_get_anim_parm(model_inst, field_d24[i], 3) == pose_time)
+			if (field_c0c != field_c10 && !field_d8d && skmod_get_anim_parm(model_inst, field_d24[i], 3) == loop_forever)
 				field_cf4[n++] = field_d24[i++];
 			else
 				skmod_remove_anim(model_inst, field_d24[i++]);
@@ -1951,7 +2030,7 @@ void actor_player_e::sub_7bea0()
 		n = 0;
 		i = 0;
 		while (field_c60[i] && i < 12) {
-			if (skmod_get_anim_parm(model_inst, field_c60[i], 3) == pose_time)
+			if (skmod_get_anim_parm(model_inst, field_c60[i], 3) == loop_forever)
 				field_c30[n++] = field_c60[i++];
 			else
 				skmod_remove_anim(model_inst, field_c60[i++]);
@@ -2056,7 +2135,7 @@ void actor_player_e::sub_7c7f0()
 			}
 		}
 		if (!field_de8 && field_de4) {
-			field_de8 = skmod_add_pose_animation(model_inst, field_de4, pose_time);
+			field_de8 = skmod_add_pose_animation(model_inst, field_de4, loop_forever);
 			skmod_anim_priority(model_inst, field_de8, 1000.0);
 		}
 		skmod_set_pose_rotation(field_de4, 0, vec3_t(0.0f, field_dec, 0.0f), 0);
@@ -2080,6 +2159,74 @@ void actor_player_e::sub_7c9e0()
 		}
 	}
 	mass.stair_height = player_cvars[6].value;
+}
+
+void actor_player_e::sub_7ca70()
+{
+	float dt = get_tdelta();
+	float now = get_time();
+	vec3_t previous = field_e40;
+	bool ground = on_ground;
+	float rate;
+	if (sub_775b0(22) > 0.0f)
+		ground = true;
+	if (ground && field_e34.length_squared() < 0.0001)
+		rate = sub_775b0(11) * friction_scale;
+	else if (field_b7c == 10 && field_e34.length_squared() < 0.0001)
+		rate = sub_775b0(11) * friction_scale;
+	else if (ground)
+		rate = sub_775b0(10) * friction_scale;
+	else if (field_e34.length_squared() < 0.0001)
+		rate = sub_775b0(9);
+	else
+		rate = sub_775b0(8);
+	if (field_c10 == 2) {
+		float time = now - field_e24;
+		if (states[field_b7c]->sub_89160(model_inst, field_d24) <= 0.0f)
+			sub_77610(1);
+		else if (time > 0.11f)
+			field_e34.reset();
+	}
+	vec3_t v[2];	// direction of the change, next value
+	v[0] = field_e34 - field_e40;
+	v[0].normalize();
+	vec3_t accel = v[0] * rate;
+	v[1] = field_e40 + accel * dt;
+	if ((v[1] - field_e40).length_squared() > (field_e34 - field_e40).length_squared()) {
+		if (field_e40.length_squared() > 0.0001f && field_e40.length_squared() < 0.0001f)
+			sub_7e7c0();
+		field_e40 = field_e34;
+	} else {
+		field_e40 = v[1];
+	}
+	if (field_e4c.length_squared() > 0.0f) {
+		v[0] = field_e4c;
+		v[0].normalize();
+		v[0].negate();
+		v[1] = field_e4c + v[0] * 800.0f * dt;
+		float left = (v[1] - field_e4c).length_squared();
+		if (field_e4c.length_squared() < left) {
+			field_e4c.reset();
+			field_e5c = server->loc_time;
+		} else {
+			field_e4c = v[1];
+		}
+	}
+	if (field_e40.length_squared() > 0.0001) {
+		move_along_ground(field_e40 * (float)server->loc_tdelta);
+		previous.normalize();
+		v[0] = field_e40;
+		v[0].normalize();
+		if ((previous + v[0]).length() > 1.0f)
+			field_e20 += dt;
+		else
+			field_e20 = 0.0f;
+		if (now - field_e10 > 2.0f && field_e20 > 0.75f)
+			field_e28 += dt;
+	} else {
+		field_e28 = 0.0f;
+		field_e20 = 0.0f;
+	}
 }
 
 void actor_player_e::sub_7cfb0()
@@ -2305,7 +2452,7 @@ float sub_7dfe0()
 {
 	float force = push_force;
 	if (game_module->state->field_1bc > 0.0f)
-		force = push_scale * push_force;
+		force = power_scale * push_force;
 	if (game_module->state->stats.power[2] > 0.0f)
 		force *= 10.0f;
 	return force;
@@ -2469,7 +2616,7 @@ void actor_player_e::sub_7e280()
 			next = 0;
 		else if (next < 0)
 			next = count - 1;
-		if (field_111c->have_weapon[next] && field_111c->ammo[ammo_type[next]] >= ammo_use[next])
+		if (field_111c->have_weapon[next] && field_111c->ammo[weapon_ammo[next]] >= weapon_shot_ammo[next])
 			found = true;
 		if (next == weapon)
 			found = true;
@@ -2581,6 +2728,142 @@ void actor_player_e::sub_7e7c0()
 		net_send_u8(12, true);
 		net_send(&mass.r_position, sizeof(mass.r_position), true);
 		net_send(&mass.c_rotation, sizeof(mass.c_rotation), true);
+	}
+}
+
+void actor_player_e::vf_106(unsigned char a1)
+{
+	unsigned long id = 0;
+	unsigned char type, reset, sub, show, sound;
+	vec3_t pos, rot, angles, side, position, rotation;
+	int b58, b5c;
+	switch (a1) {
+	case 1:
+		net_receive(&field_e00, sizeof(field_e00));
+		break;
+	case 12: {
+		net_receive(&position, sizeof(position));
+		net_receive(&rotation, sizeof(rotation));
+		if (!(server->flags & 8)) {
+			mass.r_position = position;
+			mass.c_rotation = rotation;
+			set_transforms_dirty();
+		}
+		break;
+	}
+	case 3: {
+		short amount;
+		net_receive(&type, 1);
+		net_receive(&sub, 1);
+		net_receive(&amount, 2);
+		net_receive(&show, 1);
+		net_receive(&sound, 1);
+		sub_793a0(type, sub, amount, show != 0, sound != 0);
+		break;
+	}
+	case 4: {
+		int kind;
+		float damage;
+		vec3_t dir;
+		net_receive(&kind, 4);
+		net_receive(&damage, 4);
+		net_receive(&dir, sizeof(dir));
+		vf_143(kind, damage, dir, 0, 0);
+		break;
+	}
+	case 2: {
+		net_receive_u32(&id);
+		vf_144(id);
+		break;
+	}
+	case 5: {
+		net_receive(&pos, sizeof(pos));
+		net_receive(&rot, sizeof(rot));
+		net_receive_u32(&id);
+		spawn_search("s=%d?t=%d?u=%d", sid, 1, id);
+		field_bd4 = (object_e *)spawn_search_get();
+		mass.c_rotation = rot;
+		spawn_search_stop();
+		if (field_bd4) {
+			sub_775d0(8);
+			vec3_t target = pos + field_bd4->get_world_pos();
+			move_along_ground(target - get_world_pos());
+		}
+		break;
+	}
+	case 6:
+	case 7:
+		net_receive(&id, 4);
+		spawn_search("s=%d?t=%d?u=%d", sid, 1, id);
+		field_bc8 = spawn_search_get();
+		spawn_search_stop();
+		sub_775d0(11);
+		break;
+	case 8: {
+		net_receive(&pos, sizeof(pos));
+		net_receive_u32(&id);
+		spawn_search("s=%d?t=%d?g=%d?u=%d", sid, 0x200000, 1, id);
+		field_bd0 = (monkey_bar_e *)spawn_search_get();
+		spawn_search_stop();
+		if (field_bd0) {
+			sub_775d0(10);
+			vec3_t target = pos + field_bd0->get_world_pos();
+			move_along_ground(target - get_world_pos());
+		}
+		break;
+	}
+	case 9: {
+		net_receive(&pos, sizeof(pos));
+		net_receive(&rot, sizeof(rot));
+		net_receive(&angles, sizeof(angles));
+		net_receive(&side, sizeof(side));
+		net_receive(&b58, 4);
+		net_receive(&b5c, 4);
+		net_receive(&reset, 1);
+		net_receive(&id, 4);
+		spawn_search("s=%d?t=%d?g=%d?u=%d", sid, 0x20, 1, id);
+		field_b20 = (class_138490 *)spawn_search_get();
+		spawn_search_stop();
+		field_b1c = false;
+		sub_775d0(4);
+		field_be0 = pos;
+		field_bec = rot;
+		field_bf8 = side;
+		mass.c_rotation = angles;
+		field_b58 = b58;
+		field_b5c = b5c;
+		if (reset && field_b20)
+			field_b20->vf_116(this);
+		break;
+	}
+	case 10: {
+		net_receive(&pos, sizeof(pos));
+		net_receive(&rot, sizeof(rot));
+		net_receive(&angles, sizeof(angles));
+		net_receive(&id, 4);
+		if (vf_100()[1] < 0.0f)
+			sub_77e60(12, 1);
+		spawn_search("s=%d?t=%d?g=%d?u=%d", sid, 0x20, 0x40, id);
+		field_bcc = (area_ladder_e *)spawn_search_get();
+		spawn_search_stop();
+		field_c04 = 0;
+		field_bec = pos;
+		mass.c_rotation = rot;
+		field_bf8 = angles;
+		sub_775d0(5);
+		break;
+	}
+	case 11:
+		net_receive(&pos, sizeof(pos));
+		net_receive(&rot, sizeof(rot));
+		net_receive(&id, 4);
+		spawn_search("s=%d?t=%d?g=%d?u=%d", sid, 0x20, 0x80, id);
+		field_bdc = (area_teleport_e *)spawn_search_get();
+		spawn_search_stop();
+		field_be0 = pos;
+		mass.c_rotation = rot;
+		sub_775d0(7);
+		break;
 	}
 }
 

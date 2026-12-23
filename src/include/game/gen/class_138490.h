@@ -22,7 +22,7 @@ public:
 	virtual void vf_119(class_137378 *a1, camera_shot_t *a2) = 0;	// slot 119
 	virtual void vf_120(class_137378 *a1, const vec3_t &a2) = 0;	// slot 120
 	virtual bool vf_121(class_137378 *a1) = 0;	// slot 121
-	virtual bool vf_122(actor_player_e *a1, float *a2, float *a3, bool *a4) = 0;	// slot 122
+	virtual bool vf_122(class_137378 *a1, float *a2, float *a3, bool *a4) = 0;	// slot 122
 	virtual void vf_123(vec3_t *a1) = 0;	// slot 123
 	static evalue_def_t evd_camera_trans;
 	static evalue_def_t *last_evalue_def() { return &evd_camera_trans; }

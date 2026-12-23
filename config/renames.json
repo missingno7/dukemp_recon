@@ -97,5 +97,14 @@
 {"at": "duke_base:0xcfb80", "old": "?sub_cfb80@explo_effect1_e@@QAEXXZ", "new": "?add_sphere@explo_effect1_e@@QAEXXZ", "why": "the class is identified; descriptive name instead of the address, both ours"},
 {"at": "duke_base:0xd0470", "old": "?sub_d0470@explo_effect1_e@@QAEXPAVvec3_t@@0MM@Z", "new": "?place_on_ring@explo_effect1_e@@QAEXPAVvec3_t@@0MM@Z", "why": "the class is identified; descriptive name instead of the address, both ours"},
 {"at": "duke_base:0xd0620", "old": "?sub_d0620@explo_effect1_e@@QAEXXZ", "new": "?draw_flash@explo_effect1_e@@QAEXXZ", "why": "the class is identified; descriptive name instead of the address, both ours"},
-{"at": "duke_base:0x66030", "old": "?sub_66030@class_130c50@@QAEXPBDH@Z", "new": "?precache_sound@actor_model_e@@QAEXPBDH@Z", "why": "actor_debris_e calls it too, so it is a member of the common base; descriptive name, ours"}
+{"at": "duke_base:0x66030", "old": "?sub_66030@class_130c50@@QAEXPBDH@Z", "new": "?precache_sound@actor_model_e@@QAEXPBDH@Z", "why": "actor_debris_e calls it too, so it is a member of the common base; descriptive name, ours"},
+{"at": "duke_base:0xe7f10", "old": "?sub_e7f10@game_module_t@@QAEXHHH@Z", "new": "?sub_e7f10@game_module_t@@QAEXHPBDH@Z", "why": "the second argument is the name of a shader: 0x95d0, 0xa990 and 0xc4c0 pass ui/shd_hud/pc_ico_*.shd"},
+{"at": "duke_base:0x77db0", "old": "?vf_97@actor_player_e@@UAEXH@Z", "new": "?vf_97@actor_player_e@@UAEXPAVentity_proc_t@@@Z", "why": "argument type from the bodies: the server or the filmed object (0x8b350, 0x8c920)"},
+{"at": "duke_base:0x8cc80", "old": "?sub_8cc80@actor_camera_e@@QAEXH@Z", "new": "?sub_8cc80@actor_camera_e@@QAEXPAVclass_137000@@@Z", "why": "argument type from the bodies: the server or the filmed object (0x8b350, 0x8c920)"},
+{"at": "duke_base:0x8d590", "old": "?sub_8d590@actor_camera_e@@QAEHH@Z", "new": "?sub_8d590@actor_camera_e@@QAEPAVclass_137000@@PAV2@@Z", "why": "argument type from the bodies: the server or the filmed object (0x8b350, 0x8c920)"},
+{"at": "duke_base:0x8d5c0", "old": "?sub_8d5c0@actor_camera_e@@QAEXH@Z", "new": "?sub_8d5c0@actor_camera_e@@QAEXPAVclass_137000@@@Z", "why": "argument type from the bodies: the server or the filmed object (0x8b350, 0x8c920)"},
+{"at": "duke_base:0xc0330", "old": "?vf_121@mover_sub_e@@UAEXH@Z", "new": "?vf_121@mover_sub_e@@UAEXPAVobject_e@@@Z", "why": "the only caller 0x8b9e0 passes the blocked object"},
+{"at": "duke_base:0x98af0", "old": "?vf_122@game_track_e@@UAE_NPAVactor_player_e@@PAM1PA_N@Z", "new": "?vf_122@game_track_e@@UAE_NPAVclass_137378@@PAM1PA_N@Z", "why": "class_137378::vf_132 (0x8e0f0) passes itself"},
+{"at": "duke_base:0x4a80", "old": "?sub_4a80@boss_mechnukem_head_e@@QAEXPAVmover_elect_e@@@Z", "new": "?set_platform@boss_mechnukem_head_e@@QAEXPAVmover_elect_e@@@Z", "why": "descriptive name instead of the address, both ours; called when the player steps on the platform"},
+{"at": "duke_base:0xa4f70", "old": "?sub_a4f70@@YAXXZ", "new": "?sub_a4f70@ui_hdl_newgame_e@@QAEXXZ", "why": "0xa4d20 calls it with ecx = this: a member function"}
 ]

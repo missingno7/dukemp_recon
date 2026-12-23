@@ -1,5 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
+#include "game/particles_class.h"
 #include "game/gen/particles_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/game_types.h"
@@ -11,7 +11,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-const char *classname_particles = "particles";
 
 static const float def_x_scale = 0.2f;
 static const float def_y_scale = 0.2f;

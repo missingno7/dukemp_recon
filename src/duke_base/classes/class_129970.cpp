@@ -1,7 +1,11 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/menu_command.h"
+#include "game/particles_class.h"
+#include "game/gen/particles_e.h"
 #include "game/gen/class_129970.h"
 #include "game/gen/game_module_t.h"
-#include "game/gen/particles_e.h"
 #include "game/gen/lens_flare_e.h"
 #include "game/gen/free_light_e.h"
 #include "game/gen/actor_debris_e.h"
@@ -18,7 +22,6 @@ extern const char *classname_actor_debris;
 extern const char *classname_monst_hovermech1;
 extern const char *classname_monst_hovermech2;
 extern const char *classname_monst_hovermech3;
-static const char *trail_class = "particles";	// name ours
 
 monst_anim_set_t class_129970::anims;
 
@@ -113,7 +116,7 @@ void class_129970::init()
 	hyper_mode->spark_radius = 2.0f;
 
 	float effects = game_module->sub_e7f40();
-	trail = (particles_e *)game_module->sub_e9120(server, trail_class, 0);
+	trail = (particles_e *)game_module->sub_e9120(server, particles_classname, 0);
 	trail->rate_min = effects * 5.0f;
 	trail->rate_max = effects * 10.0f;
 	trail->spawn_min = (int)effects;

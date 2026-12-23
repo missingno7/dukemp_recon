@@ -1,4 +1,8 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/state_dirs.h"
+#include "game/menu_command.h"
+#include "game/weapon_states.h"
+#include "game/loop_forever.h"
 #include "p3/if_ci.h"
 #include "p3/if_rend.h"
 #include "p3/p3_defs.h"
@@ -12,7 +16,6 @@
 
 const char *classname_actor_forcefield = "actor_forcefield";
 
-static const double loop_time = FLT_MAX;
 static const float hit_mesh_size = 170.0f;
 static const float shield_radius = 50.0f;
 
@@ -140,12 +143,12 @@ void actor_forcefield_e::c_handler()
 			} else if (anim_state == 1 && anim && skmod_anim_finished(model, anim)) {
 				skmod_release_anim(model, anim);
 				anim = skmod_add_animation(model, anims[1]);
-				skmod_set_anim_parm(model, anim, 3, loop_time);
+				skmod_set_anim_parm(model, anim, 3, loop_forever);
 				skmod_set_anim_parm(model, anim, 4, 1.0);
 				if (crouch_anim)
 					skmod_remove_anim(model, crouch_anim);
 				crouch_anim = skmod_add_animation(model, anims[3]);
-				skmod_set_anim_parm(model, crouch_anim, 3, loop_time);
+				skmod_set_anim_parm(model, crouch_anim, 3, loop_forever);
 				skmod_set_anim_parm(model, crouch_anim, 4, 0.0);
 				anim_state = 2;
 			}

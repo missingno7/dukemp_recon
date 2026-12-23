@@ -1,4 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/menu_command.h"
 #include "game/gen/class_129cd8.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/class_138490.h"
@@ -50,6 +53,118 @@ class_129cd8::class_129cd8()
 
 class_129cd8::~class_129cd8()
 {
+}
+
+void class_129cd8::init()
+{
+	int i;
+	seat_moved = false;
+	chopper = 0;
+	class_12b838::init();
+	sounds.voice[MSND_IDLE].set("sounds/e01/monst/pigoid_idle.ogg", server);
+	sounds.voice[MSND_IDLE].set_delay(6.0f, 14.0f);
+	sounds.voice[MSND_PAIN].set("sounds/e01/monst/pigoid_pain.ogg", server);
+	sounds.voice[MSND_PAIN].priority = 1;
+	sounds.voice[MSND_PAIN].interval = 1.0f;
+	sounds.voice[MSND_DEATH].set("sounds/e01/monst/pigoid_death.ogg", server);
+	sounds.voice[MSND_DEATH].priority = 2;
+	sounds.voice[MSND_NOTICE].set("sounds/e01/monst/pigoid_notice.ogg", server);
+	sounds.voice[MSND_NOTICE].priority = 10000;
+	sounds.voice[MSND_NOTICE].interval = 1.0f;
+	cock_sound = snd_new("sounds/e01/monst/pigoid_gun-cock.ogg", 1, server);
+	if (cock_sound)
+		snd_distances(cock_sound, 1000.0f, 3000.0f);
+	fire_sound = snd_new("sounds/e01/monst/pigoid_fire.ogg", 1, server);
+	if (fire_sound)
+		snd_distances(fire_sound, 1000.0f, 3000.0f);
+	if (model_inst) {
+		skmod_set_part_visible_by_name(model_inst, "helmet_packs", false);
+		skmod_set_part_visible_by_name(model_inst, "pads_gun", false);
+		skmod_set_part_visible_by_name(model_inst, "goggles_packs", false);
+		skmod_set_part_visible_by_name(model_inst, "shield", false);
+		if (get_classname() == classname_monst_pigoid1) {
+			skmod_set_part_visible_by_name(model_inst, "shield", true);
+		} else {
+			skmod_set_part_visible_by_name(model_inst, "helmet_packs", true);
+			skmod_set_part_visible_by_name(model_inst, "pads_gun", true);
+			if (get_classname() == classname_monst_pigoid3)
+				skmod_set_part_visible_by_name(model_inst, "goggles_packs", true);
+		}
+	}
+	attach_model("Bip01 L Finger0", "weapon", "models/e01/monst/pigoid_hhammer.grn", "models/e01/monst/pigoid_hhammer.shd");
+	set_alpha(1.0f);
+	int count = vf_206()->id_count;
+	for (i = 0; i < count; i++) {
+		anim_desc_t *desc = vf_206()->get_anim(i, 0);
+		bool has_special = desc && desc->special[0];
+		if (has_special && stricmp(desc->special, "attack_group") == 0)
+			desc->speed *= attack_speed;
+	}
+	map_settings_e *settings = game_module->sub_e7020(server);
+	if (settings)
+		gravity_scale = settings->gravity_scale * 0.01f;
+	pee_gravity *= gravity_scale;
+	pee.coll_matcher.reset_rules(false);
+	pee.stop_matcher.reset_rules(false);
+	pee.stop_matcher.deny_superset(0x100, 0x10000, false);
+	pee.stop_matcher.deny_superset(0x100, 0x20000, false);
+	pee.stop_matcher.accept_superset(0x100, 0, true);
+	pee.set_shader("shaders/particles/pee.shd");
+	pee.alloc(80, 0);
+	pee.gravity = pee_gravity;
+	idle_delay = 0.0f;
+	field_bb4 = 0.0f;
+	melee_hit_delay = 0.6f;
+	melee_sound_delay = 0.6f;
+	flags.punch_flash = true;
+	punch_flash_pos.set(0.0f, 0.0f, 70.0f);
+	flash_shader = mm_precache("shaders/effects/pigcop_weapon_flash.shd");
+	flash_uv[0].set(0.0f, 0.0f);
+	flash_uv[1].set(1.0f, 0.0f);
+	flash_uv[2].set(0.0f, 1.0f);
+	flash_uv[3].set(1.0f, 0.0f);
+	flash_uv[4].set(1.0f, 1.0f);
+	flash_uv[5].set(0.0f, 1.0f);
+	flash_colors[0] = 0;
+	flash_colors[1] = 0;
+	flash_colors[2] = 0;
+	flash_colors[3] = 0;
+	flash_colors[4] = 0;
+	flash_colors[5] = 0;
+	flash_vertices[0].set(0.0f, 15.0f, -15.0f);
+	flash_vertices[1].set(0.0f, 15.0f, 15.0f);
+	flash_vertices[2].set(0.0f, -15.0f, -15.0f);
+	flash_vertices[3].set(0.0f, 15.0f, 15.0f);
+	flash_vertices[4].set(0.0f, -15.0f, 15.0f);
+	flash_vertices[5].set(0.0f, -15.0f, -15.0f);
+	flash_position_high.set(-13.0f, 8.0f, 46.0f);
+	flash_position_low.set(-13.0f, -15.0f, 38.0f);
+	muzzle_low *= scale;
+	muzzle_high *= get_scale();
+	casing = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+	casing->set_name("casingdebris");
+	casing->set_value("auto_reset", "true");
+	casing->set_value("number_of_uses", "0");
+	casing->set_value("type", "3");
+	casing->set_value("start_active", "false");
+	casing->sub_65780("force_multiplier", 1.0f);
+	casing->sub_65780("amount_min", 1.0f);
+	casing->sub_65780("amount_max", 1.0f);
+	casing->sub_65780("scale_min", 1.0f);
+	casing->sub_65780("scale_max", 1.0f);
+	casing->sub_65780("flare_deg", 0.0f);
+	casing->particles.sprite_width = 0.2f;
+	casing->particles.sprite_height = 0.1f;
+	casing->sub_66250("shaders/particles/pigoid_shell_casing.shd");
+	casing->sub_66270("sounds/e01/other/sg_shell.ogg");
+	casing->init();
+	casing_offset.set(-20.0f, 23.0f, 6.0f);
+	casing_side = 0.0f;
+	riding = false;
+	jumped = false;
+	from_chopper = false;
+	landed = false;
+	srv_kill(server, srv_spawn_script(server, "scripts/pwrup/sbullet.sc", 0));
 }
 
 void class_129cd8::destroy()
@@ -726,8 +841,8 @@ void class_129cd8::sub_25ff0(boss_porkchopper_e *a1)
 	mass.coll_matcher.deny_ptr(this);
 	mass.coll_matcher.accept_superset(2, 0x100, true);
 	mass.stop_imatcher.accept_superset(2, 0x100, true);
-	if (a1->field_15ac)
-		field_b20 = a1->field_15ac->field_b20;
+	if (a1->player)
+		field_b20 = a1->player->field_b20;
 	else
 		field_b20 = 0;
 	state = 19;

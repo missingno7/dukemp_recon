@@ -1,4 +1,9 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/particles_class.h"
+#include "game/state_dirs.h"
+#include "game/gen/particles_e.h"
 #include "game/gen/boss_porkchopper_child_e.h"
 #include "p3/p3_defs.h"
 #include "p3/p3_collide.h"
@@ -6,7 +11,6 @@
 #include "game/gen/actor_debris_e.h"
 #include "game/gen/actor_explo_e.h"
 #include "game/gen/actor_proj_fm_bolt_e.h"
-#include "game/gen/particles_e.h"
 #include "game/gen/game_module_t.h"
 #include <string.h>
 
@@ -165,14 +169,14 @@ void boss_porkchopper_child_e::pre_draw()
 					parent->play_damage_anim(1.0f);
 					snd_position(parent->lose_part_sound, parent->get_world_pos());
 					snd_play(parent->lose_part_sound);
-					parent->field_1549 = false;
+					parent->vulcan_fire = false;
 					parent->vulcan_lost_time = (float)server->loc_time;
 				}
 			}
 		}
 		break;
 	case 'e':	// porkchopper_engine
-		if (parent->vulnerable && parent->field_14bc <= 0 && parent->health > 0.0f) {
+		if (parent->vulnerable && parent->drop_pig_num <= 0 && parent->health > 0.0f) {
 			spawn_bolt(parent->bone_engine_spawn, 50.0f, 2.0f);
 			parent->health -= damage;
 			game_module->sub_e7f30((int)parent->health);

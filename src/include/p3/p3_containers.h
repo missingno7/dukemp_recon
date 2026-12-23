@@ -295,7 +295,8 @@ public:
     int quad_count;  // 0x285c
     int shader_count;  // 0x2860
     c_item_t *current;  // 0x2864
-    int unk_2868[2];
+    int unk_2868;
+    float height;  // 0x286c  of a line; pml_render
     char default_kern;  // 0x2870
     void alloc_buffers();
     void free_buffers();

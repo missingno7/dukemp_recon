@@ -4,11 +4,13 @@
 #include "game/gen/ui_handler_default_e.h"
 
 class ui_view_e;
+class game_state_t;
+
 class ui_hdl_loadgame_e : public ui_handler_default_e {	// size 0x1e0
 public:
-	int field_1d4;	// 0x1d4
-	int field_1d8;	// 0x1d8
-	int field_1dc;	// 0x1dc
+	int first;	// 0x1d4: saved game in the first of the four lines; names of the members are ours
+	int count;	// 0x1d8
+	game_state_t *games;	// 0x1dc
 	ui_hdl_loadgame_e();
 	virtual ~ui_hdl_loadgame_e();
 	virtual void handler();
@@ -18,7 +20,14 @@ public:
 	virtual void vf_70();
 	void sub_a32f0();
 	void sub_a3640();
-	void sub_a3ed0(int a1);
+	void read_games();	// 0xa33c0
+	void update_games();	// 0xa3670
+	void sub_a3ed0(bool force);	// pictures
+	void get_awards_text(int index, char *str, int size);	// 0xa40d0
+	void get_powers_text(int index, char *str, int size);	// 0xa4370
+	void update_arrows();	// 0xa44c0
+	void load_selected();	// 0xa45e0
+	int get_selected();	// 0xa4630
 };
 
 #endif

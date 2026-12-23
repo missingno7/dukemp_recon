@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/gen/mechnukem_crane_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/rope_e.h"
@@ -102,14 +103,14 @@ void mechnukem_crane_e::c_handler()
 		boss_mechnukem_head_e *actor = 0;
 		if ((load->type & 2) && (load->type_user & 0x1000000))
 			actor = (boss_mechnukem_head_e *)load;
-		if (actor && (actor->field_f4c == 1 || actor->field_f4c == 0)) {
+		if (actor && (actor->state == 1 || actor->state == 0)) {
 			float height = mass.r_position[1];
 			mass.r_position.set(0.0f, 0.0f, -100.0f);
 			((object_e *)load)->mass.axial.matrix.mult_point(&mass.r_position);
 			mass.r_position[1] = height;
 			set_transforms_dirty();
 		}
-		if (actor && (actor->field_f4c == 2 || actor->field_f4c == 5)) {
+		if (actor && (actor->state == 2 || actor->state == 5)) {
 			finished = true;
 			for (i = 0; i < 4; i++) {
 				if (ropes[i])

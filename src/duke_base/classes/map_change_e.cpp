@@ -1,5 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
 #include "game/gen/map_change_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/api.h"

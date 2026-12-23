@@ -1,4 +1,5 @@
 // 0x8ae80: member function of a class that is not known yet; called by actor_player_e::physics (0x7d090) and 0x81d20.
+#include "game/menu_command.h"
 #include "game/game_types.h"
 #include <math.h>
 

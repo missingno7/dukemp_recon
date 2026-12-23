@@ -1,4 +1,6 @@
 // State of the player, of the finished parts and of saved games. File name and all names are ours.
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
@@ -18,13 +20,10 @@ enum {
 	SAVE_POS_SLOT2 = 0x328710
 };
 
-static const int start_ammo[5] = { 25, 1, 50 };
 static const int save_version = 3;
 static const int scramble_key[12] = { 45, 120, 34, 67, 78, 12, 243, 27, 105, 88, 33, 99 };
 static const char save_magic[3] = "MZ";
 
-const char *map_dir = "state";
-const char *save_dir = "save";
 // Pairs of property and RESULT_...
 static const char *result_names[] = {
 	"nukecount", (const char *)RESULT_NUKES,
@@ -74,7 +73,7 @@ void player_stats_t::restart(int skill)
 				found = true;
 		}
 		if (found)
-			ammo[i] = start_ammo[i] > ammo[i] ? start_ammo[i] : ammo[i];
+			ammo[i] = ammo_pack[i] > ammo[i] ? ammo_pack[i] : ammo[i];
 	}
 	memset(power, 0, sizeof(power));
 }
@@ -149,7 +148,7 @@ void game_state_t::reset(int skill)
 	name[0] = '\0';
 	difficulty = skill;
 	field_2a770 = false;
-	memset(&unk_1b8, 0, 256);
+	memset(&field_1b8, 0, 256);
 	memset(unk_24, 0, sizeof(unk_24));
 	memset(finished, 0, sizeof(finished));
 	checkpoint_map[0] = '\0';

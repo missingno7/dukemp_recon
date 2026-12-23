@@ -1,4 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
+#include "game/loop_forever.h"
 #include "game/gen/model_e.h"
 #include "p3/p3_collide.h"
 #include <float.h>
@@ -22,7 +24,6 @@ static vec3_t def_model_scale(1.0f, 1.0f, 1.0f);
 static vec4_t def_model_color(255.0f, 255.0f, 255.0f, 0.0f);
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 
-static const double loop_time = FLT_MAX;
 
 evalue_def_t model_e::evd_model_path = { &object_e::evd_useable, "model_path", 0, "", ET_SKMOD, 0x0, 64, -1, offsetof(model_e, model_path), -1, -1, 0, ME_STRING, 0 };
 evalue_def_t model_e::evd_skin_path = { &model_e::evd_model_path, "skin_path", 0, "", ET_SKIN, 0x2, 64, 1, 0xab4, -1, 0xab8, 0, ME_STRING, 0 };
@@ -193,7 +194,7 @@ void model_e::c_handler()
 				anim = skmod_add_animation(model_inst, anim_data[anim_index]);
 				if (anim) {
 					if (anim_looped && animation_count == 1)
-						skmod_set_anim_parm(model_inst, anim, 3, loop_time);
+						skmod_set_anim_parm(model_inst, anim, 3, loop_forever);
 					else
 						skmod_set_anim_parm(model_inst, anim, 3, 1.0);
 				}

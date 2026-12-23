@@ -1,5 +1,4 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
 #include "game/ui_event.h"
 #include "game/gen/ui_menuitem_e.h"
 #include "game/gen/game_module_t.h"
@@ -110,4 +109,66 @@ bool ui_menuitem_e::vf_72(const char *a1)
 		return true;
 	}
 	return false;
+}
+
+void ui_menuitem_e::vf_70()
+{
+	ui_view_e::vf_70();
+	if (!(window && window->field_20c) && !field_23c && !area_set) {
+		ui_set_pml_ref(this);
+		pml_set_bounds(&screen_coords);
+		char line[1024];
+		v_snprintf(line, sizeof(line), s_pml.get_text(), text.get_text());
+		line[sizeof(line) - 1] = 0;
+		rect_t bounds;
+		pml_get_bounds(line, &bounds);
+		v_snprintf(line, sizeof(line), n_pml.get_text(), text.get_text());
+		line[sizeof(line) - 1] = 0;
+		rect_t other;
+		pml_get_bounds(line, &other);
+		bounds.unite(&other);
+		screen_area = bounds;
+		area.l = csystem_width(screen_area.l - screen_coords.l) + coords.l;
+		area.r = csystem_width((float)screen_area.width()) + area.l;
+		area.b = csystem_height(screen_area.b - screen_coords.b) + coords.b;
+		area.t = csystem_height((float)screen_area.height()) + area.b;
+		field_23c = true;
+	}
+	if (!is_visible()) {
+		return;
+	}
+	if (dynamic_csystem || !(cached[0] && cached[1] && cached[2])) {
+		ui_set_pml_ref(this);
+		char line[1024];
+		if (dynamic_csystem || !cached[0]) {
+			pml_set_bounds(&screen_coords);
+			v_snprintf0(line, sizeof(line), n_pml.get_text(), text.get_text());
+			pml_render(line);
+			pml_buffer_get(&buffers[0]);
+			cached[0] = true;
+		}
+		if (dynamic_csystem || !cached[1]) {
+			pml_set_bounds(&screen_coords);
+			v_snprintf0(line, sizeof(line), s_pml.get_text(), text.get_text());
+			pml_render(line);
+			pml_buffer_get(&buffers[1]);
+			cached[1] = true;
+		}
+		if (dynamic_csystem || !cached[2]) {
+			pml_set_bounds(&screen_coords);
+			v_snprintf0(line, sizeof(line), d_pml.get_text(), text.get_text());
+			pml_render(line);
+			pml_buffer_get(&buffers[2]);
+			cached[2] = true;
+		}
+	}
+	if (is_enabled()) {
+		if (is_selected()) {
+			pml_buffer_flush(&buffers[1], 0, 0);
+		} else {
+			pml_buffer_flush(&buffers[0], 0, 0);
+		}
+	} else {
+		pml_buffer_flush(&buffers[2], 0, 0);
+	}
 }

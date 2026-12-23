@@ -15,7 +15,11 @@
 #include "p3/p3_system.h"
 #include <stddef.h>
 
-extern const char *classname_punch_flash;
+#include "game/game_material.h"
+#include "game/gen/actor_proj_plasma_e.h"
+#include "game/gen/actor_gibs_e.h"
+
+extern const char *classname_punch_flash, *classname_actor_proj_prpg, *classname_actor_proj_pbomb, *classname_actor_proj_plasma;
 
 static const char *enum_path_type[] = { "Stand", (const char *)0, "Bounce", (const char *)1, "Loop", (const char *)2, "Patrol", (const char *)3, "Run Once", (const char *)4, "WarpBegin", (const char *)5, 0 };
 static int def_path_type = 3;
@@ -33,6 +37,15 @@ struct attachment_def_t {	// size 0x20
 	const char *child_bone;	// 0xc
 	char unk_10[16];
 };
+
+static __inline float dist_xz_sq(vec3_t a, vec3_t b)
+{
+	float z = b[2] - a[2];
+	float x = b[0] - a[0];
+	float d = z * z;
+	d += x * x;
+	return d;
+}
 
 evalue_def_t class_12b838::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
 evalue_def_t class_12b838::evd_always_awake = { &class_12b838::evd_rotation, "always_awake", 0, &def_always_awake, ET_BOOL, 0x0, 1, -1, offsetof(class_12b838, always_awake), -1, -1, 0, ME_BOOL, 0 };
@@ -174,14 +187,12 @@ class_12b838::class_12b838()
 	c_role = NET_simulated;
 }
 
-
 class_12b838::~class_12b838()
 {
 	mem_sys_free(path_point);
 	if (talker_mgr)
 		talker_mgr->remove(this, false);
 }
-
 
 void class_12b838::init()
 {
@@ -370,7 +381,6 @@ void class_12b838::init()
 	}
 }
 
-
 void class_12b838::post_init()
 {
 	static bool target_loading = false;
@@ -382,7 +392,6 @@ void class_12b838::post_init()
 	}
 }
 
-
 void class_12b838::vf_143()
 {
 	if (game_module->sub_e6d10(DEF_MONSTERS)) {
@@ -393,7 +402,6 @@ void class_12b838::vf_143()
 		}
 	}
 }
-
 
 void class_12b838::load_model()
 {
@@ -422,7 +430,6 @@ void class_12b838::load_model()
 		}
 	}
 }
-
 
 void class_12b838::load_attachments()
 {
@@ -460,7 +467,6 @@ void class_12b838::vf_144()
 	mass.coll_matcher.deny_superset(2, 0x400, false);
 	mass.coll_matcher.deny_superset(2, 128, false);
 }
-
 
 void class_12b838::destroy()
 {
@@ -537,7 +543,6 @@ void class_12b838::destroy()
 	}
 }
 
-
 void class_12b838::s_handler()
 {
 	if (flags.restored) {
@@ -552,7 +557,6 @@ void class_12b838::s_handler()
 	vf_147();
 	vf_148();
 }
-
 
 void class_12b838::vf_147()
 {
@@ -581,13 +585,10 @@ void class_12b838::vf_147()
 	}
 }
 
-
 void class_12b838::vf_148()
 {
 	if (sent_anim != anim || flags.resend) {
-		unsigned char message[4];
-		message[0] = 0x81;
-		net_send(message, 1, true);
+		send_byte(0x81);
 		int n = anim;
 		net_send(&n, sizeof(n), true);
 		net_send(&mass.r_position, sizeof(vec3_t), true);
@@ -598,7 +599,6 @@ void class_12b838::vf_148()
 		flags.resend = false;
 	}
 }
-
 
 void class_12b838::c_handler()
 {
@@ -707,7 +707,6 @@ void class_12b838::c_handler()
 	}
 }
 
-
 void class_12b838::vf_107(double a1, unsigned char a2)
 {
 	player = game_module->sub_e7060(server);
@@ -738,7 +737,6 @@ void class_12b838::vf_107(double a1, unsigned char a2)
 		break;
 	}
 }
-
 
 void class_12b838::vf_149()
 {
@@ -778,7 +776,6 @@ void class_12b838::vf_149()
 	vf_166();
 	vf_165();
 }
-
 
 void class_12b838::vf_154()
 {
@@ -870,6 +867,145 @@ void class_12b838::vf_154()
 	}
 }
 
+void class_12b838::vf_150()
+{
+	if (is_turning())
+		return;
+	if (anim >= 24 && anim <= 40) {
+		vf_152();
+		return;
+	}
+	if (!vf_158(player->mass.r_position)) {
+		vf_153();
+		return;
+	}
+	if (!vf_156() && !vf_157() && (!hyper_mode || !hyper_mode->active)) {
+		if (flags.sees_player)
+			vf_152();
+		else
+			vf_151();
+	} else {
+		vf_151();
+	}
+}
+
+void class_12b838::vf_152()
+{
+	float now = get_time();
+	if (!flags.sees_player) {
+		vf_151();
+		return;
+	}
+	float d = dist_xz_sq(mass.r_position, player->mass.r_position);
+	if (d < ranged_dist * ranged_dist && d > melee_dist * melee_dist) {
+		if (!(anim >= 24 && anim <= 40) && now > next_attack_time)
+			state = 14;
+		else
+			state = 3;
+	} else if (d <= melee_dist * melee_dist) {
+		if (!(anim >= 24 && anim <= 40) && now > next_attack_time)
+			state = 15;
+		else
+			state = 3;
+	} else {
+		if (vf_181(0)) {
+			vec3_t dir;
+			ypr_2_cartes(&dir, mass.c_rotation);
+			vf_182(mass.r_position + dir * 50.0f);
+		}
+		state = 6;
+	}
+}
+
+void class_12b838::vf_153()
+{
+	if (!is_turning() && flags.turn_clear) {
+		flags.want_turn = true;
+		flags.arrived = true;
+	} else {
+		vf_151();
+	}
+}
+
+void class_12b838::vf_151()
+{
+	float now = get_time();
+	if (!flags.blocked) {
+		if (next_state_time <= now) {
+			bool walking = anim >= 15 && anim <= 16;
+			if (!walking) {
+				if (vf_181(0)) {
+					vec3_t dir;
+					ypr_2_cartes(&dir, mass.c_rotation);
+					vf_182(mass.r_position + dir * 133.0f);
+				}
+				state = 6;
+			} else if (vf_158(player->mass.r_position)) {
+				vf_182(mass.r_position);
+				state = 3;
+			} else {
+				vf_182(mass.r_position);
+				if (!is_turning() && flags.turn_clear)
+					flags.want_turn = true;
+			}
+			next_state_time = sub_35420(((rand() & 2) + state_change_time) * 0.5f) + now;
+		}
+	} else {
+		vf_182(mass.r_position);
+		state = 3;
+		if (next_state_time < now) {
+			if (!is_turning() && flags.turn_clear)
+				flags.want_turn = true;
+			next_state_time = sub_35420(((rand() & 2) + state_change_time) * 0.5f) + now;
+		}
+	}
+}
+
+void class_12b838::vf_168()
+{
+	switch (state) {
+	case 0:
+		vf_169();
+		break;
+	case 1:
+	case 2:
+	case 3:
+		vf_170();
+		break;
+	case 5:
+		vf_171();
+		break;
+	case 12:
+	case 13:
+		vf_172();
+		break;
+	case 20:
+		vf_173();
+		break;
+	case 6:
+		vf_174();
+		break;
+	case 14:
+	case 15:
+		vf_175();
+		break;
+	case 16:
+	case 17:
+		vf_176();
+		break;
+	case 18:
+		vf_177();
+		break;
+	case 7:
+	case 8:
+		vf_178();
+		break;
+	case 19:
+		vf_179();
+		break;
+	}
+}
+
 void class_12b838::vf_171()
 {
 	next_anim = 15;
@@ -881,6 +1017,39 @@ void class_12b838::vf_172()
 		next_anim = 14;
 	} else {
 		next_anim = 13;
+	}
+}
+
+void class_12b838::vf_173()
+{
+	if (death_type == 0) {
+		next_anim = 60;
+	} else if (death_type == 2) {
+		next_anim = 61;
+	} else if (death_type == 1) {
+		next_anim = 62;
+	} else if (death_type == 3) {
+		if (next_anim != 63) {
+			next_anim = 63;
+			unsigned int part = skmod_get_part_count(model_inst);
+			const char *shader = vapor_shader;
+			while (part) {
+				part--;
+				set_part_skin(part, shader);
+				skmod_set_model_draw_time(model_inst, part, 0);
+			}
+			for (int i = 0; i < attachment_count; i++) {
+				part = skmod_get_part_count(attachments[i]);
+				while (part) {
+					part--;
+					skmod_set_shader_by_name(attachments[i], shader, part);
+					skmod_set_model_draw_time(attachments[i], part, 0);
+				}
+			}
+			gravity_disabled = true;
+			fade_rate = 1.42f;
+			fade_time = server->loc_time;
+		}
 	}
 }
 
@@ -915,9 +1084,446 @@ void class_12b838::vf_178()
 	}
 }
 
+void class_12b838::sub_2ea30(float time, bool set)
+{
+	if (time > 0.0f) {
+		if (field_b71) {
+			if (!flags.alert && !flags.boss) {
+				if (monst_type == 10) {
+					if (!(rand() & 3)) {
+						sounds.request(MSND_NOTICE);
+						next_anim = 5;
+					}
+				} else {
+					sounds.request(MSND_NOTICE);
+				}
+			}
+			flags.alert = true;
+			if (set)
+				alert_time = time;
+			else if (alert_time < time)
+				alert_time = time;
+		}
+	} else {
+		alert_time = 0.0f;
+		flags.alert = false;
+	}
+}
+
+void class_12b838::sub_2f1b0(vec3_t direction, int speed)
+{
+	knock_back = direction;
+	vec3_normalize_fast(&knock_back, knock_back);
+	knock_back *= (float)speed;
+	flags.knocked_back = true;
+}
+
+void class_12b838::sub_2f210()
+{
+	float time = server->loc_tdelta;
+	if (knock_back.length_squared() > 0.001f) {
+		if (gravity_disabled)
+			set_delta(knock_back * time);
+		else
+			move_along_ground(knock_back * time);
+		vec3_t dir = knock_back;
+		vec3_normalize_fast(&dir, dir);
+		dir.negate();
+		vec3_t rest;
+		rest = dir * 800.0f * time + knock_back;
+		if ((rest - knock_back).length_squared() > knock_back.length_squared())
+			knock_back.set(0.0f, 0.0f, 0.0f);
+		else
+			knock_back = rest;
+	} else {
+		flags.knocked_back = false;
+	}
+}
+
+void class_12b838::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+{
+	if (server->flags & 8) {
+		int n;
+		send_byte(0x82);
+		net_send(&a1, sizeof(a1), true);
+		net_send(&a2, sizeof(a2), true);
+		net_send(&a3, sizeof(a3), true);
+		n = 0;
+		if (a4) {
+			if ((a4->type & 1) && !vf_158(a4->mass.r_position))
+				n |= 1;
+			if (a4->get_classname() == classname_actor_proj_prpg || (a4->get_classname() == classname_actor_proj_pbomb && a4->get_world_pos().dist(mass.r_position) <= ((class_12d858 *)a4)->damage_radius))
+				n |= 4;
+			if (a4->get_classname() == classname_actor_proj_pbomb)
+				n |= 8;
+			if (a4->get_classname() == classname_actor_proj_plasma && ((actor_proj_plasma_e *)a4)->field_27b8 > 0)
+				n |= 2;
+		}
+		net_send(&n, sizeof(n), true);
+		if (a5)
+			n = a5->uid;
+		else
+			n = -1;
+		net_send(&n, sizeof(n), true);
+	}
+}
+
+
+void class_12b838::vf_191(int type, float damage, const vec3_t &dir, int how, entity_t *who)
+{
+	float old_health = health;
+	bool in_front = !(how & 1);
+	float reward;
+	if (type == 1) {
+		if (flags.shrunk)
+			reward = 1.0f;
+		else
+			reward = health_reward * 2.0f;
+	} else {
+		reward = health_reward;
+	}
+	if (flags.dead && (type == 7 || type == 8 || type == 6))
+		return;
+	switch (type) {
+	case 3:
+		if (flags.shrunk && !(health <= 0.0f) && (!morph || !morph->active)) {
+			morph_health -= damage;
+			if (morph_health <= 0.0f) {
+				morph_health = 0.0f;
+				if ((server->flags & 8) && !morph->requested)
+					vf_209();
+			}
+		}
+		break;
+	case 4:
+		if (!flags.shrunk && !(health <= 0.0f) && (!morph || !morph->active) && (!hyper_mode || !hyper_mode->active)) {
+			morph_health -= damage;
+			if (morph_health <= 0.0f) {
+				if (!flags.dead && who == game_module->sub_e7060(server))
+					game_module->sub_e7060(server)->sub_792f0(1, 0, (int)reward, true, false);
+				morph_health = 0.0f;
+				if (flags.explodes)
+					vf_213();
+				else if ((server->flags & 8) && !morph->requested)
+					vf_209();
+			} else {
+				sub_2ea30(20.0f, false);
+				if (player) {
+					vec3_t look_at;
+					if (!flags.shrunk)
+						look_at = player->mass.r_position - mass.r_position;
+					else
+						look_at = mass.r_position - player->mass.r_position;
+					look_at[1] = 0.0f;
+					look_at.normalize();
+					look_at[0] += mass.r_position[0];
+					look_at[1] += mass.r_position[1];
+					look_at[2] += mass.r_position[2];
+					if (flags.turn_clear && !is_turning() && !vf_158(look_at))
+						flags.want_turn = true;
+				}
+			}
+		}
+		break;
+	default:
+		if (damage > 0.0f) {
+			if (health > 0.0f) {
+				if (flags.face_attacker && anim >= 15 && anim <= 16) {
+					vf_182(mass.r_position);
+					state = 3;
+				}
+				if (player) {
+					vec3_t look_at;
+					if (!flags.shrunk)
+						look_at = player->mass.r_position - mass.r_position;
+					else
+						look_at = mass.r_position - player->mass.r_position;
+					look_at[1] = 0.0f;
+					look_at.normalize();
+					look_at += mass.r_position;
+					if (flags.turn_clear && !is_turning() && !vf_158(look_at))
+						flags.want_turn = true;
+				}
+				sub_2ea30(20.0f, false);
+				if (in_front)
+					hurt_anim = 56;
+				else
+					hurt_anim = 58;
+			}
+			health -= damage;
+		}
+		if (flags.boss)
+			game_module->sub_e7f30((int)health);
+		if (health <= 0.0f) {
+			if (!flags.dead && !flags.shrunk)
+				sub_2f1b0(dir, 350);
+			if (!flags.dead && who == game_module->sub_e7060(server))
+				game_module->sub_e7060(server)->sub_792f0(1, 0, (int)reward, true, false);
+			bool gib = (how & 4) != 0;
+			if (!gib)
+				gib = type == 9 && flags.shrunk;
+			int chance;
+			if (how & 2)
+				chance = -1;
+			else
+				chance = rand() % 100 + 1;
+			if (flags.shrunk && type == 1) {
+				flags.stomped = true;
+				snd_position(squish_sound, get_world_pos());
+				snd_play(squish_sound);
+			}
+			vf_192(gib, in_front, chance, type);
+			if (death_type == 3) {
+				snd_position(vapor_sound, get_world_pos());
+				snd_play(vapor_sound);
+			} else if (death_type == 2 && who == game_module->sub_e7060(server) && ((actor_player_e *)who)->field_c1c == 4) {
+				death_type = 0;
+			}
+			if (!flags.bit_30) {
+				if (!flags.explodes && (how & 8))
+					game_module->sub_e6cf0(server)->monster_seen(this, 4);
+				if (gib || (old_health > -30.0f && flags.gibbed))
+					game_module->sub_e6cf0(server)->monster_seen(this, 3);
+				else if (old_health > 0.0f)
+					game_module->sub_e6cf0(server)->monster_seen(this, 2);
+			}
+		} else {
+			flags.hurt = true;
+			field_c7c = V_MIN(1.0f, damage + field_c7c);
+			if (type == 1)
+				sub_2f1b0(dir, 300);
+			sounds.request(MSND_PAIN);
+		}
+		if (!damage_effect && damage_effect_t::sub_cc360(type)) {
+			damage_effect = new damage_effect_t;
+			damage_effect->sub_cc420(this, type, 2.5f);
+		}
+		break;
+	}
+}
+
+
+void class_12b838::vf_192(bool gib, bool in_front, int chance, int type)
+{
+	if (!dead.value)
+		dead.send(sid, uid, 1);
+	type_user |= 0x80;
+	mass.stop_matcher.deny_superset(2, 0x100, false);
+	mass.coll_matcher.deny_superset(2, 0x100, false);
+	if (hyper_sound && snd_playing(hyper_sound))
+		snd_stop(hyper_sound);
+	if (flags.gun_light && gun_light && gun_light->state) {
+		gun_light->state = 0;
+		gun_light->light->activate.send(sid, uid, 0);
+	}
+	if (flags.boss)
+		game_module->sub_e7f10(0, 0, 0);
+	if (flags.dead) {
+		vf_194(gib);
+		return;
+	}
+	if (talker_mgr) {
+		talker_mgr->remove(this, false);
+		talker_mgr = 0;
+	}
+	fade_time = (float)server->loc_time + 1.0f;
+	gravity_disabled = false;
+	if (player)
+		player->field_111c->kills += 1.0f;
+	vf_189();
+	sounds.play(MSND_DEATH);
+	state = 20;
+	if (type == 10 && chance == -1)
+		death_type = 3;
+	else if (anim >= 24 && anim <= 40)
+		death_type = 2;
+	else if (!in_front)
+		death_type = 1;
+	else
+		death_type = 0;
+	if (!flags.dead && death_type != 3 && !flags.explodes)
+		flags.alarm_others = true;
+	flags.dead = true;
+	if (gib || health <= -30.0f)
+		vf_194(gib);
+}
+
+
+void class_12b838::vf_194(bool gib)
+{
+	if (!flags.gibbed && death_type != 3 && (gib || !(health > -30.0f))) {
+		if (!flags.explodes) {
+			if (atoi(cvar_get("g_gore")->get_value())) {
+				actor_gibs_e *gibs = (actor_gibs_e *)game_module->sub_e9120(server, classname_actor_gibs, 0);
+				if (gibs) {
+					gibs->sub_6b5c0("chunks");
+					gibs->spread = true;
+					gibs->space = mass.dimensions;
+					gibs->force_multiplier = 1.0f;
+					gibs->size_min = 0.5f;
+					gibs->size_max = 1.5f;
+					gibs->flare_degree = 180.0f;
+					gibs->amount_min = 15;
+					gibs->amount_max = 15;
+					gibs->mass.r_position = mass.r_position;
+					gibs->puss = flags.bit_14;
+					gibs->init();
+				}
+				flags.gibbed = true;
+				draw_enabled = false;
+				field_b80 = 1;
+			}
+		} else {
+			flags.gibbed = true;
+			vf_188();
+		}
+		mass.physics = 0;
+	}
+}
+
 void class_12b838::vf_193()
 {
 	srv_kill(server, this);
+}
+
+
+void class_12b838::vf_197(const vec3_t &position)
+{
+	monst_alert_t alert;
+	alert.kind = 3;
+	alert.position = position;
+	alert.monster = this;
+	spawn_search("s=%d?t=%d?g=%d", sid, 2, 0x40);
+	class_12b838 *monst;
+	while ((monst = (class_12b838 *)spawn_search_get()) != 0) {
+		if (!(position.dist_squared(monst->get_world_pos()) > 250000.0f))
+			monst->vf_190(&alert);
+	}
+	spawn_search_stop();
+}
+
+
+void class_12b838::vf_190(const monst_alert_t *alert)
+{
+	if (flags.dead)
+		return;
+	monst_event_t data;
+	switch (alert->kind) {
+	case 1:
+		data.position = alert->position;
+		sub_33d50(0.1f, 0, &data);
+		break;
+	case 0:
+		data.position = alert->position;
+		sub_33d50(0.1f, 1, &data);
+		break;
+	}
+}
+
+
+void class_12b838::vf_185()
+{
+	float time = server->loc_tdelta;
+	float speed;
+	switch (anim) {
+	case 15:
+		speed = move_speed * walking_speed;
+		break;
+	case 16:
+	case 19:
+	case 20:
+	case 23:
+		speed = move_speed * running_speed;
+		break;
+	default:
+		speed = 0.0f;
+		break;
+	}
+	if (hyper_mode && hyper_mode->active == true)
+		speed *= hyper_mode->speed;
+	if (speed != field_c38) {
+		field_c38 = speed;
+		vf_183(speed);
+	}
+	vec3_t delta = velocity * time;
+	if (flags.moving) {
+		if (get_world_pos().dist_squared(destination) <= delta.length_squared()) {
+			delta = destination - get_world_pos();
+			flags.moving = false;
+			flags.arrived = true;
+			next_state_time = server->loc_time;
+			velocity.set(0.0f, 0.0f, 0.0f);
+			field_c38 = 0.0f;
+		}
+	}
+	if (gravity_disabled)
+		set_delta(delta);
+	else
+		move_along_ground(delta);
+}
+
+
+vec3_t class_12b838::vf_100()
+{
+	if (owner && (owner->type & 2))
+		return velocity + ((class_137000 *)owner)->vf_100();
+	return velocity;
+}
+
+
+void class_12b838::sub_305b0()
+{
+	vec3_t from, to;
+	from[0] = to[0] = 0.0f;
+	from[1] = mass.dimensions[1];
+	to[1] = -mass.dimensions[1];
+	from[2] = to[2] = 0.0f;
+	from += mass.r_position;
+	to += mass.r_position;
+	vec3_t size(mass.dimensions[0], 0.1f, mass.dimensions[2]);
+	vec3_t hit;
+	if (phys_bound_collide(server, from, to, size, &hit, &mass.stop_matcher, &mass.stop_matcher))
+		mass.r_position[1] = hit[1] - to[1] + mass.r_position[1] + 0.1f;
+	mass.position_velocity.set(0.0f, 0.0f, 0.0f);
+	set_transforms_dirty();
+}
+
+
+bool class_12b838::sub_30690(const vec3_t &position)
+{
+	vec3_t from = position;
+	vec3_t to = from;
+	to[1] += 0.1f;
+	if (!server->pending_signal && phys_bound_test(server, from, to, mass.dimensions, &mass.stop_matcher, &mass.stop_matcher))
+		return false;
+	return true;
+}
+
+
+bool class_12b838::vf_156()
+{
+	if (!player)
+		return false;
+	bool above = false;
+	if (player->on_ground) {
+		if (player->mass.r_position[1] - player->mass.dimensions[1] > mass.dimensions[1] + mass.r_position[1])
+			above = true;
+	} else if (player->field_e10 + 1.5f > (float)server->loc_time) {
+		if (player->field_e6c[1] - player->mass.dimensions[1] > mass.dimensions[1] + mass.r_position[1])
+			above = true;
+	}
+	return above;
+}
+
+
+bool class_12b838::vf_157()
+{
+	if (!player)
+		return false;
+	bool below = false;
+	if (player->mass.dimensions[1] + player->mass.r_position[1] < mass.r_position[1] - mass.dimensions[1])
+		below = true;
+	return below;
 }
 
 bool class_12b838::vf_158(const vec3_t &a1)

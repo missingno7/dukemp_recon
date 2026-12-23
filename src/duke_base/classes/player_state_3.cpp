@@ -61,7 +61,7 @@ void player_state_3_t::think(actor_player_e *p)
 			p->sub_77610(19);
 			if (!sub_8a390(p))
 				p->mass.c_rotation.negate();
-			vec3_t dir;
+			vec3_t dir, back;
 			ypr_2_cartes(&dir, p->mass.c_rotation);
 			p->move_along_ground(dir * speed * p->server->loc_tdelta);
 		}
@@ -73,6 +73,98 @@ void player_state_3_t::physics(actor_player_e *p)
 {
 	if (p->sub_775b0(22) <= 0.0f)
 		p->apply_gravity();
+}
+
+void player_state_3_t::vf_19(actor_player_e *p)
+{
+	bool keep = false;
+	vec3_t end;
+	if ((p->field_c10 == 5 || p->field_c10 == 8) && sub_89160(p->model_inst, p->field_d24) > 0.0f) {
+		keep = true;
+		p->sub_77610(p->field_c10);
+	}
+	if (p->field_c0c == 5 || p->field_c0c == 8)
+		keep = true;
+	if (p->field_c10 >= 5 && p->field_c10 <= 7) {
+		vec2_t side(p->vf_100()[0], p->vf_100()[2]);
+		float speed = (float)sqrt(side[0] * side[0] + side[1] * side[1]);
+		speed = speed / p->sub_775b0(0);
+		speed = V_MAX(0.0f, V_MIN(1.0f, speed));
+		for (int i = 0; p->field_d24[i]; i++) {
+			float age = (float)skmod_get_time() - (float)skmod_get_anim_parm(p->model_inst, p->field_d24[i], 0);
+			float t = V_MAX(0.0f, V_MIN(1.0f, age * 3.3333333f));
+			if (*p->field_d54[i] == 'm') {
+				float weight = t * speed;
+				if (skmod_get_anim_parm(p->model_inst, p->field_d24[i], 4) != weight)
+					skmod_set_anim_parm(p->model_inst, p->field_d24[i], 4, weight);
+			} else if (*p->field_d54[i] == 'i') {
+				float weight = (1.0f - speed) * t;
+				if (skmod_get_anim_parm(p->model_inst, p->field_d24[i], 4) != weight)
+					skmod_set_anim_parm(p->model_inst, p->field_d24[i], 4, weight);
+			}
+		}
+	}
+	if (!keep && !p->on_ground) {
+		vec3_t to = p->mass.r_position - vec3_t(0.0f, 10.0f, 0.0f);
+		if (!phys_bound_collide(p->server, p->mass.r_position, to, p->mass.dimensions, &end, &p->mass.stop_matcher, &p->mass.stop_matcher)) {
+			p->sub_77610(6);
+			if (p->sub_775b0(1) * -0.5f > p->mass.position_velocity[1]) {
+				p->sub_77610(7);
+				if (p->field_c10 != 7)
+					p->field_e84 = p->get_world_pos();
+			}
+		}
+	}
+}
+
+void player_state_3_t::vf_20(actor_player_e *p)
+{
+	if (field_4 > 0.0f && field_8 > -1) {
+		if (sub_89160(p->model_inst, p->field_c60) == 0.0f) {
+			if (--field_8 >= 0) {
+				p->field_d8c = true;
+				p->sub_77620(13);
+				switch (talks[field_c][field_8]) {
+				case 0:
+					p->sub_77fb0("talkintomeA", 1.0f, false, false);
+					break;
+				case 1:
+					p->sub_77fb0("talkintomeB", 1.0f, false, false);
+					break;
+				case 2:
+					p->sub_77fb0("talkintomeC", 1.0f, false, false);
+					break;
+				}
+			} else {
+				field_4 = 0.0f;
+			}
+		}
+	} else if (field_4 > 45.0f) {
+		if (p->field_c1c >= 12 && p->field_c1c <= 14 && sub_89160(p->model_inst, p->field_c60) == 0.0f) {
+			field_4 = 0.0f;
+		} else if (p->field_c1c < 12 || p->field_c1c > 14) {
+			int i = rand() % 3 + 12;
+			p->sub_77620(i);
+			if (i - 12 == 1 && p->field_df0 && p->field_df0->weapon == 0) {
+				field_8 = 2;
+				field_c = rand() % 6;
+				switch (talks[field_c][field_8]) {
+				case 0:
+					p->sub_77fb0("talkintomeA", 1.0f, false, false);
+					break;
+				case 1:
+					p->sub_77fb0("talkintomeB", 1.0f, false, false);
+					break;
+				case 2:
+					p->sub_77fb0("talkintomeC", 1.0f, false, false);
+					break;
+				}
+			}
+		}
+	} else {
+		p->sub_77620(1);
+		field_8 = -1;
+	}
 }
 
 // Sends the server what the player asks for: switches, teleports, ladders, tracks, bars, items and edges.

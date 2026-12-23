@@ -1,5 +1,4 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
 #include "game/gen/warn_light_e.h"
 #include "p3/if_rend.h"
 #include "game/gen/game_module_t.h"

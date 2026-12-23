@@ -1,5 +1,4 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
 #include "game/gen/decal_pmd_e.h"
 #include "p3/if_pmd.h"
 #include "game/gen/game_module_t.h"

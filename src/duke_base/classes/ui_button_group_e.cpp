@@ -1,5 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
+#include "game/menu_command.h"
 #include "game/gen/ui_button_group_e.h"
 #include "game/gen/ui_window_e.h"
 #include "game/game_process.h"

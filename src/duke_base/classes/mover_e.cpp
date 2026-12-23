@@ -1,5 +1,4 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
 #include "game/gen/mover_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/map_resources.h"
@@ -414,6 +413,45 @@ bool mover_e::edit_val_changed(const char *name, int index, const char *new_valu
 		return true;
 	}
 	return false;
+}
+
+void mover_e::edit_set_initial(evalue_def_t *def, int index)
+{
+	if (stricmp(def->name, "way_curve") == 0) {
+		if (way_curve_count == 1) {
+			way_point[index] = mass.r_position;
+			way_point[index][0] += 32.0f;
+			way_curve[index] = way_point[index];
+			way_curve[index][0] += 32.0f;
+			way_curve[index][2] += 32.0f;
+		} else if (index > 0 && index < (int)way_point_count - 1) {
+			vec3_lerp(&way_point[index], &way_point[index - 1], &way_point[index + 1], 0.5f);
+			vec3_lerp(&way_curve[index], &way_curve[index - 1], &way_curve[index + 1], 0.5f);
+		} else if (way_point_count > 0 && index == 0) {
+			vec3_lerp(&way_point[0], &way_curve[1], &way_point[1], 1.6f);
+			way_curve[0] = way_curve[1] - way_point[1];
+			way_curve[0] = way_point[0] + way_curve[0];
+		} else {
+			if (path_type == 0) {
+				vec3_t step(0.0f, 0.0f, 32.0f);
+				if (way_point_count > 2)
+					vec3_lerp(&way_point[index], &way_point[index - 2], &way_point[index - 1], 2.0f);
+				else
+					way_point[index] = way_point[index - 1] + step;
+			} else
+				vec3_lerp(&way_point[index], &way_point[index - 1], &way_curve[index - 1], 1.5f);
+			way_curve[index] = way_curve[index - 1] - way_point[index - 1];
+			way_curve[index] = way_point[index] + way_curve[index];
+		}
+	} else if (stricmp(def->name, "way_rot") == 0) {
+		if (way_rot_count == 1)
+			way_rot[index].set(0.0f, 0.0f, 0.0f);
+		else if (index == 0 && way_point_count > 1)
+			way_rot[0] = way_rot[1];
+		else
+			way_rot[index] = way_rot[index - 1];
+	} else if (stricmp(def->name, "way_speed") == 0)
+		way_speed[index] = speed;
 }
 
 bool mover_e::edit_evalue_valid(evalue_def_t *def)

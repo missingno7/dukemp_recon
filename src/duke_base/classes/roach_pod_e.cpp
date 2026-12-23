@@ -1,5 +1,8 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/loop_forever.h"
 #include "game/gen/roach_pod_e.h"
 #include <float.h>
 #include "game/gen/spawner_entity_e.h"
@@ -11,7 +14,6 @@ const char *classname_roach_pod = "roach_pod";
 
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 
-static const double loop_time = FLT_MAX;
 
 evalue_def_t roach_pod_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
 
@@ -180,7 +182,7 @@ void roach_pod_e::restore_user_state(void *a1)
 	if (is_hatched && model_inst && hatched_data) {
 		hatched_anim = skmod_add_animation(model_inst, hatched_data);
 		if (hatched_anim) {
-			skmod_set_anim_parm(model_inst, hatched_anim, 3, loop_time);
+			skmod_set_anim_parm(model_inst, hatched_anim, 3, loop_forever);
 			skmod_release_anim(model_inst, hatched_anim);
 		}
 	}

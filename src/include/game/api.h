@@ -26,7 +26,8 @@ struct trigger_t {	// size 0x240
 	char unk_40[24];
 	float axis[9];	// 0x58
 	int buttons[32];	// 0x7c, size not proven
-	char unk_fc[324];
+	char unk_fc[320];
+	bool has_force;	// 0x23c
 };
 
 P3_IF(void, message, (const char *, ...));
@@ -40,12 +41,17 @@ P3_IF(impulse_t *, inp_impulse_get, (int));
 P3_IF(trigger_t *, inp_trigger, (int));
 P3_IF(trigger_t *, inp_trigger_impulsealias, (const char *, int, trigger_t *));
 P3_IF(int, inp_joy_get_count, ());
+P3_IF(bool, inp_joy_get_name, (int, char *, int));
+P3_IF(void, bind_add_imp, (const char *, const char *, int, bool));
+P3_IF(void, bind_del_impulsealias, (const char *, int));
+P3_IF(void, bind_del_impulsealias_rng, (const char *, int, int, int));
 P3_IF(void, inp_add_constant_force, (int, int, int, float));
 P3_IF(float, sys_get_timedelta, (void *));
 P3_IF(void, spawn_search_stop, ());
 P3_IF(void, spawn_set_pin, (int, int, const char *, unsigned long));
 
 P3_IF(void, snd_play, (snd_element_t *));
+P3_IF(void, snd_apply, ());
 P3_IF(void, snd_stop, (snd_element_t *));
 P3_IF(void, snd_delete, (snd_element_t *));
 P3_IF(void, snd_pause, (snd_element_t *));
@@ -66,6 +72,8 @@ P3_IF(entity_t *, srv_spawn_child_script, (entity_proc_t *, const char *, const 
 P3_IF(entity_t *, srv_spawn_script_ex, (entity_proc_t *, const char *, const char *, ent_role_t, ent_role_t));
 
 P3_IF(cvar_t *, cvar_get, (const char *));
+P3_IF(void, srv_insert, (entity_proc_t *, entity_t *));
+P3_IF(void, srv_remove, (entity_proc_t *, entity_t *));
 P3_IF(void, cmd_execute, (const char *));
 P3_IF(int, cmd_argc, ());
 P3_IF(const char **, cmd_argv, ());
@@ -111,6 +119,7 @@ P3_IF(void, skmod_rmv_pose_animation, (skmod_model_t *, skmod_anim_t *));
 P3_IF(int, skmod_get_part_count, (skmod_model_t *));
 P3_IF(int, skmod_get_part_index, (skmod_model_t *, const char *));
 P3_IF(const char *, skmod_get_part_name, (skmod_model_t *, int));
+P3_IF(bool, skmod_get_part_visible_by_name, (skmod_model_t *, const char *));
 P3_IF(bool, skmod_get_part_visible, (skmod_model_t *, int));
 P3_IF(void, skmod_set_part_visible, (skmod_model_t *, int, bool));
 P3_IF(void, skmod_set_part_visible_by_name, (skmod_model_t *, const char *, bool));
@@ -119,6 +128,7 @@ P3_IF(void, skmod_get_bone_transform, (skmod_model_t *, int, matrix_t *));
 P3_IF(void, skmod_set_shader_by_name, (skmod_model_t *, const char *, int));
 P3_IF(void, skmod_set_shader_by_part_name, (skmod_model_t *, const char *, const char *));
 P3_IF(void, skmod_set_color, (skmod_model_t *, int, unsigned long));
+P3_IF(void, skmod_set_model_draw_time, (skmod_model_t *, int, float));
 P3_IF(void, skmod_set_model_enabled, (skmod_model_t *, bool));
 P3_IF(void, skmod_set_light_limit, (skmod_model_t *, int));
 P3_IF(void, skmod_attach_model, (skmod_model_t *, const char *, skmod_model_t *, const char *));
@@ -147,7 +157,7 @@ P3_IF(material_t *, material_get_data, (unsigned short));
 P3_IF(void, material_set_data, (int, material_t *));
 P3_IF(void, material_set_default_data, (material_t *));
 P3_IF(unsigned short, material_name2idx, (const char *));
-P3_IF(const char *, material_idx2name, (int));
+P3_IF(const char *, material_idx2name, (unsigned short));
 P3_IF(void *, decal_place, (entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *, const char *, const decal_params_t *, int, float));
 P3_IF(void, decal_remove_from, (const tmatcher_t &, entity_proc_t *));
 P3_IF(void, material_db_request, ());

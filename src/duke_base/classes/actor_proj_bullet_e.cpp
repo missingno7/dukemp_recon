@@ -1,4 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
+#include "game/weapon_states.h"
 #include "game/gen/actor_proj_bullet_e.h"
 #include <stdlib.h>
 #include <string.h>

@@ -1,4 +1,5 @@
 // Damage that covers a body, with its light and sound (0xcc2c0..0xcca90). The file name and all names are ours.
+#include "game/menu_command.h"
 #include <math.h>
 #include "game/effects.h"
 #include "game/model_effect.h"

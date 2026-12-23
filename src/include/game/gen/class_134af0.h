@@ -12,7 +12,7 @@ public:
 	int scheme_type;	// 0xb84
 	bool ambient;	// 0xb88
 	pin_t destroyed;	// 0xb8c
-	int field_bf4;	// 0xbf4
+	int field_bf4;	// 0xbf4, kind of container
 	int field_bf8;	// 0xbf8
 	float field_bfc;	// 0xbfc
 	snd_element_t *field_c00;	// 0xc00
@@ -40,6 +40,8 @@ public:
 	virtual void vf_144();	// slot 144
 	virtual void vf_145(int a1);	// slot 145
 	void sub_683d0(const char *a1, int a2);
+	void sub_68230();	// makes the spawner of the contents
+	const char *get_content_script(int index);	// 0x684b0, name ours
 	void sub_68a50();
 	static evalue_def_t evd_contents, evd_rotation, evd_scheme_type, evd_ambient;
 	static evalue_def_t *last_evalue_def() { return &evd_ambient; }

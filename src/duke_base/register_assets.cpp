@@ -1,5 +1,7 @@
 // Script classes the module offers: factories and their registration with the engine (0xf9510-0xfb466).
 // The names of the classes are original strings; the file name and the identifiers of the functions are ours.
+#include "game/particles_class.h"
+#include "game/gen/particles_e.h"
 #include "game/game.h"
 #include "game/map_resources.h"
 #include "p3/p3_process.h"
@@ -38,7 +40,6 @@
 #include "game/gen/nand_e.h"
 #include "game/gen/not_e.h"
 #include "game/gen/or_e.h"
-#include "game/gen/particles_e.h"
 #include "game/gen/pendulum_e.h"
 #include "game/gen/plain_light_e.h"
 #include "game/gen/plainsound_e_145d18.h"
@@ -66,7 +67,6 @@
 typedef entity_base_t *(*entity_factory_t)(const char *);
 P3_IF(void, script_register, (const char *, const char *, int, int, entity_base_t *(*)(const char *, entity_factory_t), void (*)(entity_base_t *), entity_factory_t));
 
-static const char *particles_script_name = "particles";
 
 static void (*process_lock_hook)();
 static void (*process_unlock_hook)();
@@ -440,7 +440,7 @@ void register_assets()
 	script_register("free_light", "light", 0, 1, create_asset_entity, delete_asset_entity, new_asset_free_light_e);
 	script_register("spot_light", "light", 0, 0, create_asset_entity, delete_asset_entity, new_asset_spot_light_e);
 	script_register("waves_light", "light", 0, 1, create_asset_entity, delete_asset_entity, new_asset_waves_light_e);
-	script_register(particles_script_name, "object", 0, 1, create_asset_entity, delete_asset_entity, new_asset_particles_e);
+	script_register(particles_classname, "object", 0, 1, create_asset_entity, delete_asset_entity, new_asset_particles_e);
 	script_register("gen_sprite", "object", 0, 1, create_asset_entity, delete_asset_entity, new_asset_gen_sprite_e);
 	script_register("sprite", "object", 0, 1, create_asset_entity, delete_asset_entity, new_asset_sprite_e);
 	script_register("static_cam", "camera", 0, 1, create_asset_entity, delete_asset_entity, new_asset_static_cam_e);

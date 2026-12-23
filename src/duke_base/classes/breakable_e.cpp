@@ -1,5 +1,4 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
 #include "game/gen/breakable_e.h"
 #include "game/map_resources.h"
 #include "p3/if_rend.h"

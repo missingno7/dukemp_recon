@@ -486,9 +486,18 @@ class Target:
         s.module, s.rva, s.file, s.top = module, rva, Path(file).resolve(), top; t = text if text is not None else s.file.read_text(encoding='latin1'); s.input = t.replace('\r\n', '\n')
         s.tree = next((q for q in s.file.parents if (q / 'config').is_dir() and (q / 'src').is_dir() and (q / 'tools').is_dir()), ROOT); s.sub = name; s.before = before
         if rva not in match.extents(module): raise Fail(f'{module} has no function at {rva:#x}')
+        s.little = ''
+        if module not in ('duke_base', 'prism3d', 'p3shared') and (s.tree / 'src/include/plugins/byte_order.h').exists():          # readers of data files: the conversions of byte_order.h may be used
+            s.little = '#include "plugins/byte_order.h"\n'
+            if INC.search(s.input): s.input = s.with_little(s.input)
         s.host()
         if len(s.input) > 400000: raise Fail('file too large')
         s.isolate()
+
+    def with_little(s, t):
+        h = list(re.finditer(r'(?m)^[ \t]*#[ \t]*include[^\n]*\n', t)); first = min([q[1] for q in items(t) if q[0]] or [len(t)]); h = [q for q in h if q.end() <= first]
+        if 'plugins/byte_order.h' in t: s.little = ''
+        return t[:h[-1].end()] + s.little + t[h[-1].end():] if h else t
 
     def pick(s, defs, name):
         name = plain(name)
@@ -514,7 +523,7 @@ class Target:
                 own = [s.tree / f for (mm, f) in units(s.tree) if mm == s.module and f.endswith('.cpp')]; pat = re.compile(rf'\b{cls}::~?\w+\(' if cls else rf'\b{re.escape(s.title)}\s*\(')
                 hit = sorted(((len(pat.findall(p.read_text(encoding='latin1'))), p) for p in own if p.exists()), key=lambda x: -x[0]); q = hit[0][1] if hit and hit[0][0] else None
             if q is None: raise Fail('only a function: no unit found for it (name src/... in the first comment)')
-            u = q.read_text(encoding='latin1').replace('\r\n', '\n'); mine = {(title(d[3]), re.sub(r'\s+', '', d[3])) for d in defs}; at = len(u)
+            u = q.read_text(encoding='latin1').replace('\r\n', '\n'); u = s.with_little(u) if s.little else u; mine = {(title(d[3]), re.sub(r'\s+', '', d[3])) for d in defs}; at = len(u)
             for f, a, b, h, _ in reversed(items(u)):                                                  # definitions the file brings along replace those of the unit
                 if f and ((title(h), re.sub(r'\s+', '', h)) in mine or title(h) == s.title and sum(title(d[3]) == s.title for d in items(u) if d[0]) == 1): u = u[:a] + u[b:]; at = a
             s.src = q; s.shift = at + 1; t = u[:at] + '\n' + s.input + '\n' + u[at:]; rel = q.relative_to(s.tree).as_posix()
@@ -636,7 +645,7 @@ class Target:
 
     def file_text(s, func):
         """the input file with the function replaced"""
-        k = getattr(s, 'moved', 0); return s.input[:s.a - s.shift - k] + func + s.input[s.b - s.shift - k:]
+        k = getattr(s, 'moved', 0); t = s.input[:s.a - s.shift - k] + func + s.input[s.b - s.shift - k:]; return t if not s.little or 'LITTLE_' in t else t.replace(s.little, '', 1)
     def confirm(s, func):
         """judgement of the ordinary build of the whole file"""
         try: return judge(s.full(s.text[:s.a] + func + s.text[s.b:]), s.name, s.module, s.rva)
@@ -801,7 +810,7 @@ class Edits(Body):
     """every edit is (kind, ((start, end, new text), ...))"""
     def all(s):
         out = {}
-        for f in (s.moves, s.decls, s.temps, s.inlines, s.types_, s.exprs, s.branches, s.returns, s.loops, s.assigns, s.vectors, s.switches, s.locals2, s.orders):
+        for f in (s.moves, s.decls, s.temps, s.inlines, s.types_, s.exprs, s.branches, s.returns, s.loops, s.assigns, s.vectors, s.switches, s.locals2, s.orders, s.bytes):
             try:
                 for kind, parts in f():
                     parts = tuple(sorted(parts)); new = put(s.t, parts)
@@ -873,6 +882,31 @@ class Edits(Body):
                     if all(c[q].k == 'expr' for q in range(i, i + n)) and all(s.free(E[p], E[q]) for p, q in itertools.combinations(range(i, i + n), 2)):
                         for w in itertools.permutations(range(i, i + n)):
                             if w[0] != i and w[-1] != i + n - 1: yield 'orders', self_order(s, c, i, i + n - 1, list(w))
+
+    def bytes(s):
+        """x = LITTLE_LONG(x); on members just read from a file: no code on this machine, but it counts for the order of operands"""
+        W = {'int': 'LONG', 'unsigned int': 'LONG', 'long': 'LONG', 'unsigned long': 'LONG', 'short': 'SHORT', 'unsigned short': 'SHORT', 'float': 'FLOAT'}; have = s.know['little']
+        if not have: return
+        for b in s.blocks():
+            for k, st in enumerate(b.c):
+                heads = [st] if st.k in ('expr', 'decl', 'return') else st.c[:1] if st.k in ('if', 'while') else st.c[:2] if st.k == 'for' else []; ef = [s.eff(h) for h in heads]; base = {}
+                for h in heads:
+                    for n in h.walk():
+                        if n.k != 'field' or W.get(s.ty(n)) not in have or not s.pure(n) or '(' in s.T(n) or not ('->' in s.T(n) or '[' in s.T(n)): continue
+                        u, q = n.up, n; ok = not (u is not None and (u.k == 'un' and u.op in ('&', '++', '--') or u.k == 'post' or u.k == 'assign' and u.c[0] is n))
+                        while ok and u is not None and q is not h: ok = not (u.k == 'bin' and u.op in ('&&', '||') and u.c[0] is not q or u.k == 'cond' and u.c[0] is not q); q, u = u, u.up
+                        if ok and not any(clash(w, x, s.exposed) for e in ef for w in e[1] for x in s.eff(n)[0]) and not any(id(z) in s.bind and st.a <= s.bind[id(z)].decl.a < st.b for z in n.walk() if s.bind.get(id(z)) and s.bind[id(z)].decl is not None): base.setdefault(s.S(n.c[0]), []).append(n)
+                row = lambda x, ty: f'{x} = LITTLE_{W[ty]}({x});'; i = s.ind(st)
+                for v, ns in base.items():
+                    own = {s.T(n): s.ty(n) for n in ns}; own = {x: y for x, y in own.items() if row(x, y) not in s.t}
+                    for x, y in own.items(): yield 'bytes', [(st.a, st.a, f'{row(x, y)}\n{i}')]
+                    if any(clash(w, x, s.exposed) for z in b.c[k:] for w in s.eff(z)[1] for x in s.eff(ns[0].c[0])[0]): continue
+                    every = {}
+                    for z in b.c[k:]:
+                        for n in z.walk():
+                            if n.k == 'field' and s.S(n.c[0]) == v and W.get(s.ty(n)) in have and row(s.T(n), s.ty(n)) not in s.t: every.setdefault(s.T(n), s.ty(n))
+                    for g in (own, every):
+                        if len(g) > 1: yield 'bytes', [(st.a, st.a, ''.join(f'{row(x, y)}\n{i}' for x, y in g.items()))]
 
     # ---- declarations
     def drop(s, v):
@@ -1028,7 +1062,7 @@ class Edits(Body):
             if plain:
                 if not val or e.k == 'id' and len(val) < 2: continue
                 for ty in ([t] if t != 'double' else ['float', 'double']):
-                    yield ('temp' if len(val) > 1 else 'temp1'), [(st.a, st.a, f'{ty}{"" if ptr else " "}{n} = {x};\n{i}')] + [(q.a, q.b, n) for q in val]
+                    yield ('clock' if s.S(e) in s.know['far'] else 'temp' if len(val) > 1 else 'temp1'), [(st.a, st.a, f'{ty}{"" if ptr else " "}{n} = {x};\n{i}')] + [(q.a, q.b, n) for q in val]
             else:
                 obj = s.object(e); every = [q for q in use if not (q.up.k == 'cast')]
                 if not every: continue
@@ -1223,6 +1257,10 @@ class Edits(Body):
                     if i == 'negate': yield 'vector', [(n.a, n.b, f'{o} = -{w}')]
                     for m, z in (('addm', '+'), ('subm', '-'), ('mulm', '*')):
                         if i == m: yield 'vector', [(n.a, n.b, f'{o} = {x} {z} {s.T(a[1])}')]
+        elif n.k == 'field' and s.S(n) in k['far'] and not (up is not None and (up.k == 'assign' and up.c[0] is n or up.k == 'post' or up.k == 'un' and up.op in ('&', '++', '--'))):
+            for g in k['far'][s.S(n)][:3]:
+                yield 'getter', [(n.a, n.b, f'{g}()')]; every = [q for q in s.tree.walk() if q.k == 'field' and s.S(q) == s.S(n)]
+                if len(every) > 1 and every[0] is n: yield 'getter', [(q.a, q.b, f'{g}()') for q in every]
         elif n.op in k['mem'] and not (up is not None and (up.k == 'call' and up.c[0] is n or up.k == 'assign' and up.c[0] is n and up.op != '=' or up.k in ('post', 'item') or up.k == 'un' and up.op in ('&', '++', '--'))) and id(n) not in s.bind:
             base = s.t[n.a:n.b - len(n.op)] if n.k == 'field' else ''
             if up is not None and up.k == 'assign' and up.c[0] is n:
@@ -1573,10 +1611,13 @@ def put(t, parts):
 
 def knowledge(heads):
     """from the headers: names of types, functions with a body of one return (getter), of one store (setter)"""
-    K = dict(types=set(), get={}, set={}, mem=collections.defaultdict(list), put=collections.defaultdict(list), one={}, call=set())
+    K = dict(types=set(), get={}, set={}, mem=collections.defaultdict(list), put=collections.defaultdict(list), one={}, call=set(), far=collections.defaultdict(list), little=set())
     for h in heads:
         h = re.sub(r'/\*.*?\*/|//[^\n]*', '', h, flags=re.S)
         K['types'].update(re.findall(r'\b(?:class|struct|union|enum)\s+(?:\w+_API\s+)?(\w+)', h)); K['types'].update(re.findall(r'\btypedef\b[^;{}]*?\b(\w+)\s*;', h)); K['types'].update(re.findall(r'\}\s*(\w+)\s*;', h)); K['types'].update(re.findall(r'\btypedef\b[^;]*?\(\s*\w*\s*\*\s*(\w+)\s*\)', h))
+        K['little'].update(re.findall(r'(?m)^[ \t]*#[ \t]*define\s+LITTLE_(\w+)\(', h))
+        for g, m in re.findall(r'\b(\w+)\s*\(\s*(?:void)?\s*\)\s*(?:const)?\s*\{\s*return\s+(\w+->\w+)\s*;\s*\}', h):
+            if g not in K['far'][m] and not m.startswith('this'): K['far'][m].append(g)
         for g, m in re.findall(r'\b(\w+)\s*\(\s*(?:void)?\s*\)\s*(?:const)?\s*\{\s*return\s+([A-Za-z_][\w.]*)\s*;\s*\}', h):
             if m in ('true', 'false', 'this', 'NULL'): continue
             K['one'][g] = g not in K['get'] or K['get'][g] == m; K['get'][g] = m
@@ -1589,7 +1630,7 @@ def knowledge(heads):
 # ---- the search
 
 PRIOR = dict(move=3, move2=1, split=2, join=2, sink=1, hoist=.7, temp=1.5, temp1=.6, ref=1, inline=2, inline1=2, swap=2, mirror=1.5, order=1.5, group=1, compound=2, steps=1.5, ternary=2, nest=1, early=2, elseless=.7, loop=2, guard=1, type=2, vector=2, test=.5, literal=1, paren=1.5, cast=1, accessor=1, both=1, tail=1.5, tail2=.6)
-PRIOR['share'] = .3; PRIOR['orders'] = .3; PRIOR['return'] = 2; PRIOR['else'] = 2
+PRIOR['share'] = .3; PRIOR['getter'] = 6; PRIOR['clock'] = .15; PRIOR['bytes'] = 1.5; PRIOR['orders'] = .3; PRIOR['return'] = 2; PRIOR['else'] = 2
 
 
 FLOW = {'move', 'move2', 'orders', 'temp', 'temp1', 'ref', 'inline', 'inline1', 'share', 'own', 'sink', 'hoist', 'join', 'split', 'result', 'walk'}
@@ -1598,6 +1639,7 @@ FLOW = {'move', 'move2', 'orders', 'temp', 'temp1', 'ref', 'inline', 'inline1', 
 class Search:
     def __init__(s, T, ex, jobs, seconds, seed=1):
         s.T, s.ex, s.jobs, s.end, s.t0, s.rng = T, ex, max(1, jobs), time.time() + seconds, time.time(), random.Random(seed); s.know = knowledge([*T.heads, T.text]); s.types = {}; s.seen = {}; s.keys = {}; s.nodes = []; s.n = 0; s.bad = 0
+        s.know['far'] = {e: g for e, g in s.know['far'].items() if e in T.start}
         s.gain, s.dull = {}, collections.Counter(); s.tried, s.good = collections.Counter(), collections.Counter()
     def probe(s, text):
         """types of all expressions, read from the messages of the compiler: struct q_t cannot be initialised with any of them"""
@@ -1742,8 +1784,15 @@ class Search:
                 q = rng.choice(k); x = put(base['text'], [z for i in q[1] for z in E[i][1]]) if rng.random() < .8 else s.T.start; base = dict(text=x, r=s.seen.get(x) or s.keys_of(x), up=base if x != s.T.start else None, kind=' '.join(E[i][0] for i in q[1]), todo=None, w=0, cold=0)
         return s.best
 
+    def getters(s):
+        """keeps the getters that the class of the function has"""
+        t = s.T.start; k = s.know; todo = [(e, g, t.replace(e, g + '()')) for e, gs in k['far'].items() if e in t for g in gs]; k['far'] = {}
+        if todo:
+            for (e, g, _), (_, log) in zip(todo, compile_many(context(s.T.ctx), [x for _, _, x in todo], ['-Zs'])):
+                if 'error' not in log: k['far'].setdefault(e, []).append(g)
+
     def begin(s):
-        s.probe(s.T.start); r = s.T.real; s.start = {**r, 'warn': work(s.T.ctx, [s.T.start])[0]['warn']}; s.best = s.add(s.T.start, s.start, None, ''); s.seen[s.T.start] = s.start; s.keys[r['key']] = s.T.start
+        s.probe(s.T.start); s.getters(); r = s.T.real; s.start = {**r, 'warn': work(s.T.ctx, [s.T.start])[0]['warn']}; s.best = s.add(s.T.start, s.start, None, ''); s.seen[s.T.start] = s.start; s.keys[r['key']] = s.T.start
     def solve(s, mode):
         s.begin(); end = s.end
         if s.best['r']['equal'] or mode == 'climb': return s.climb() if not s.best['r']['equal'] else s.best
@@ -1776,6 +1825,16 @@ class Search:
                 if size(new) >= size(text): break
                 text = new
         return text
+    def prefer(s, text):
+        """an inline getter in place of a new variable for the value it returns, if the code stays the same"""
+        want = s.keys_of(text)['key']
+        for e, gs in s.know['far'].items():
+            for m in list(re.finditer(rf'(?m)^[ \t]*(?:const )?(?:float|double) (\w+) = (?:\((?:float|double)\))?{re.escape(e)};\n', text)):
+                if re.search(rf'\b{m[1]}\b', s.T.start) or m[0] not in text: continue
+                rest = text.replace(m[0], '', 1); T = []
+                for g in gs: T += [re.sub(rf'\b{m[1]}\b', f'{g}()', rest), re.sub(rf'\b{m[1]}\b', f'(float){g}()', rest), text.replace(m[0], m[0].replace(e, g + '()'), 1)]
+                got = s.many(T); text = next((x for x in T if got[x] and got[x]['key'] == want), text)
+        return text
     def keys_of(s, text): return s.many([text])[text]
     def count(s, text):
         try: B = Body(text, s.types, s.know)
@@ -1783,11 +1842,11 @@ class Search:
         return collections.Counter(B.S(n) for n in B.tree.walk() if n.k in ('expr', 'return', 'decl', 'raw'))
 
 
-def run(module, rva, file, name, ex, jobs, minutes, top, seed=1, out=None, mode='mix', before=()):
+def run(module, rva, file, name, ex, jobs, minutes, top, seed=1, out=None, mode='climb', before=()):
     """dict of the outcome; the best text is written to a file"""
     t = time.time(); T = Target(module, rva, file, name, top, before=before); S = Search(T, ex, jobs, minutes * 60 - (time.time() - t), seed); b = S.solve(mode); took = time.time() - t; text = b['text']; kinds = []
     while b['up']: kinds.append(b['kind']); b = b['up']
-    if text != T.start: text = S.shrink(text)
+    if text != T.start: text = S.prefer(S.shrink(text))
     r = T.confirm(text) if text != T.start else T.real
     if r is None or r['score'] > T.real['score']: text, r = T.start, T.real
     out = Path(out) if out else ROOT / f'build/x/search_{module}_{rva:x}.cpp'; out.parent.mkdir(parents=True, exist_ok=True); out.write_text(T.file_text(text), encoding='latin1')
@@ -1827,7 +1886,7 @@ def tasks(p, top):
             if r in match.extents(x):
                 try: T = Target(x, r, p, '', top); best.append((-T.real['agree'], x, r, ''))
                 except Fail as e: best.append((1, x, r, str(e)))
-        if not best: return [(m, r, 'no function of the census at this address')]
+        if not best: return [(m, r, '!no function of the census at this address')]
         b = min(best); return [(b[1], b[2], '' if b[0] < 1 else '!' + b[3])]
     m = m or 'duke_base'; out = []                                         # a whole class file: every open function with a known address
     try: T = Target.__new__(Target); T.module, T.rva, T.file, T.top, T.sub, T.before = m, 0, p.resolve(), top, '', (); T.input = p.read_text(encoding='latin1').replace('\r\n', '\n'); T.tree = ROOT; T.host(); o = T.full()
@@ -1847,12 +1906,12 @@ def many_files(a, ex, top):
     say(f"{'module':10} {'address':8} {'size':>5} {'start':>8} {'best':>8}  bytes differ      result    variants  file: function, edits")
     for p in fs:
         try: todo = tasks(p, top)
-        except (OSError, ValueError, IndexError, KeyError, struct.error) as e: todo = [('?', 0, f'!{type(e).__name__} {e}')]
+        except Exception as e: todo = [('?', 0, f'!{type(e).__name__} {e}')]
         for m, r, n in todo:
             if n[:1] == '!' or not r: say(f'{m or "?":10} {r or 0:<#8x} {"":5} {"":8} {"":8}  {"":16}  skipped             {p.parent.parent.name}/{p.name}: {n[1:160]}'); continue
             if r in {int(k.split(':')[1], 16) for k in json.loads((ROOT / 'config/accepted.json').read_text()) if k.startswith(m + ':')}: say(f'{m:10} {r:<#8x} {"":5} {"":8} {"":8}  {"":16}  accepted by now     {p.parent.parent.name}/{p.name}'); continue
             try: R = run(m, r, p, n, ex, a.jobs, a.minutes, top, a.seed, None, a.mode)
-            except (Fail, OSError) as e: say(f'{m:10} {r:<#8x} {"":5} {"":8} {"":8}  {"":16}  skipped             {p.parent.parent.name}/{p.name}: {str(e)[:160]}'); continue
+            except Exception as e: say(f'{m:10} {r:<#8x} {"":5} {"":8} {"":8}  {"":16}  skipped             {p.parent.parent.name}/{p.name}: {type(e).__name__} {str(e)[:160]}'); continue
             s, b = R['start'], R['best']; v = 'EQUAL' if b['equal'] else 'better' if b['score'] < s['score'] - .5 else 'same'; rows.append(v)
             say(f"{m:10} {r:<#8x} {R['size']:5} {s['score']:8} {b['score']:8}  {s['diff']:6} -> {b['diff']:6}  {v:8} {R['n']:9}  {p.parent.parent.name}/{p.name}: {R['name']} {' '.join(R['kinds']) if v != 'same' else ''}")
             if b['equal'] and a.found and not s['equal']: Path(a.found).mkdir(parents=True, exist_ok=True); shutil.copyfile(R['out'], Path(a.found) / f'{m}_{r:x}.cpp')
@@ -1909,7 +1968,7 @@ def main():
     import argparse
     from concurrent.futures import ProcessPoolExecutor
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('args', nargs='*'); p.add_argument('-f', default=''); p.add_argument('-o'); p.add_argument('--minutes', type=float, default=1); p.add_argument('--jobs', type=int, default=8); p.add_argument('--seed', type=int, default=1)
-    p.add_argument('--mode', choices=('climb', 'evolve', 'mix'), default='mix'); p.add_argument('--before', nargs='*', default=(), help='functions of the unit, or near miss .cpp files, that must stand in front of the target'); p.add_argument('--edits', type=int, default=0, help='with --plant: this number of edits in every function'); p.add_argument('--all', nargs='+'); p.add_argument('--table'); p.add_argument('--found'); p.add_argument('--plant', type=int); p.add_argument('--parallel', type=int, default=4); p.add_argument('--prove', type=int); a = p.parse_args(); calm(); top = scratch()
+    p.add_argument('--mode', choices=('climb', 'evolve', 'mix'), default='climb', help='mix: 40 %% of the time climbing, then evolution'); p.add_argument('--before', nargs='*', default=(), help='functions of the unit, or near miss .cpp files, that must stand in front of the target'); p.add_argument('--edits', type=int, default=0, help='with --plant: this number of edits in every function'); p.add_argument('--all', nargs='+'); p.add_argument('--table'); p.add_argument('--found'); p.add_argument('--plant', type=int); p.add_argument('--parallel', type=int, default=4); p.add_argument('--prove', type=int); a = p.parse_args(); calm(); top = scratch()
     try:
         with ProcessPoolExecutor(max(1, a.jobs), initializer=calm) as ex:
             if a.all: many_files(a, ex, top)

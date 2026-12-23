@@ -10,7 +10,7 @@ public:
 	bool field_b1c;	// 0xb1c
 	bool field_b1d;	// 0xb1d
 	class_138490 *field_b20;	// 0xb20: track that the object follows
-	int field_b24;	// 0xb24
+	class_138490 *field_b24;	// 0xb24: the track before
 	class_138490 *field_b28;	// 0xb28: track that the camera comes from
 	vec3_t field_b2c;	// 0xb2c
 	vec3_t field_b38;	// 0xb38

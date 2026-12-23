@@ -157,7 +157,7 @@ static void *psm_mem_load(c_item_t *item)
 	psm_data_t *data;
 	unsigned int i, j;
 	unsigned int mem_size;
-	unsigned int size;
+	int size;
 	int version;
 	unsigned int num_skeletons;
 	unsigned int num_parts;
@@ -423,7 +423,7 @@ eof:
 	return -11;
 }
 
-// Not matched yet: the registers of fptr and anim are exchanged, and the original rounds the size of the frames before it copies them.
+// Copies the animation block of a file to mem, which psm_adata_mem_size measured.
 static psm_adata_t *psm_read_adata(char *mem, const char *fptr)
 {
 	psm_adata_t *adata = (psm_adata_t *)mem;
@@ -451,9 +451,11 @@ static psm_adata_t *psm_read_adata(char *mem, const char *fptr)
 			fptr += sizeof(int);
 			READ_BLOCK(track->bones, unsigned char, track->bone_count);
 			track->frames = (psm_xform_t *)mem;
-			memcpy(track->frames, fptr, anim->num_frames * track->bone_count * sizeof(psm_xform_t));
-			fptr += anim->num_frames * track->bone_count * sizeof(psm_xform_t);
-			mem += ALIGN4(anim->num_frames * track->bone_count * sizeof(psm_xform_t));
+			int frames_size = anim->num_frames * track->bone_count * sizeof(psm_xform_t);
+			int frames_mem = ALIGN4(anim->num_frames * track->bone_count * sizeof(psm_xform_t));
+			memcpy(mem, fptr, frames_size);
+			fptr += frames_size;
+			mem += frames_mem;
 		}
 		int times_size = anim->num_frames * sizeof(float);
 		anim->frame_times = (float *)mem;

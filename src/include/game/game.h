@@ -36,9 +36,6 @@ inline rect_t::rect_t(float _l, float _r, float _t, float _b) { l = _l; r = _r; 
 // Bodies inferred from the inlined copies.
 inline rect_t &rect_t::offset(float x, float y) { l += x; r += x; t += y; b += y; return *this; }
 
-// Command that opens the main menu. The data of 200 translation units of the module holds this pointer: static object of a header.
-static const char *main_menu_command = "ui s menu_main:screen:ui_hdl_mainmenu ui/scripts/scr_mmenu.sc";	// name ours
-
 // Every allocation of the module goes through the engine heap (inline: each user calls the pointer directly).
 inline void *operator new(size_t size) { return mem_sys_alloc(size); }
 inline void operator delete(void *p) { mem_sys_free(p); }

@@ -1,5 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
 #include "game/gen/key_hole_e.h"
 #include "game/game_process.h"
 #include <stdio.h>

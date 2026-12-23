@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/gen/actor_mover_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_camera_e.h"
@@ -6,7 +7,7 @@
 
 const char *classname_actor_mover = "actor_mover";
 
-static const float gravity = 52.0f;	// name ours
+extern const float units_per_meter;	// 0x145b90: 52, defined in another object; name ours
 
 actor_mover_e::actor_mover_e()
 {
@@ -38,7 +39,7 @@ void actor_mover_e::check_ground()
 		vec3_t from, to, size, normal;
 		from = get_world_pos() - vec3_t(0.0f, 0.1f, 0.0f);
 		to = get_world_pos() - vec3_t(0.0f, mass.dimensions[1], 0.0f) + vec3_t(0.0f, 0.1f, 0.0f);
-		to[1] -= gravity * 0.06f;
+		to[1] -= units_per_meter * 0.06f;
 		size = mass.dimensions;
 		size[1] = 0.1f;
 		colldesc_t *hit = phys_bound_test(server, from, to, size, &mass.stop_matcher, &mass.stop_matcher);

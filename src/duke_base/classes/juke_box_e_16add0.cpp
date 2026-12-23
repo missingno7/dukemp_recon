@@ -1,9 +1,12 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/gen/juke_box_e_16add0.h"
 #include "game/game_process.h"
 #include <stdlib.h>
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+
+const char *classname_juke_box = "juke_box";	// read by register_classes (0xd7aa0)
 
 static const bool def_start_active = true;
 static const bool def_start_fresh = false;

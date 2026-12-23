@@ -1,5 +1,8 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
+#include "game/loop_forever.h"
 #include "game/gen/babe_e.h"
 #include "p3/if_ci.h"
 #include "game/gen/game_module_t.h"
@@ -12,7 +15,6 @@
 
 const char *classname_babe = "babe";
 
-static const double FOREVER = FLT_MAX;	// name ours; an object in the read-only data of the original
 
 static const int NUM_BABE_SOUNDS = 9;
 
@@ -243,7 +245,7 @@ void babe_e::sub_60c30(skmod_anim_data_t *data, bool loop)
 	}
 	field_e30 = skmod_add_animation(model_inst, data);
 	if (field_e30 && loop) {
-		skmod_set_anim_parm(model_inst, field_e30, 3, FOREVER);
+		skmod_set_anim_parm(model_inst, field_e30, 3, loop_forever);
 	}
 }
 
@@ -262,7 +264,7 @@ void babe_e::restore_user_state(void *a1)
 			}
 			field_e40 = skmod_add_animation(field_e3c, field_e38);
 			if (field_e40) {
-				skmod_set_anim_parm(field_e3c, field_e40, 3, FOREVER);
+				skmod_set_anim_parm(field_e3c, field_e40, 3, loop_forever);
 			}
 			if (field_e44 > 0) {
 				skmod_set_color(field_e3c, field_e44, 0);

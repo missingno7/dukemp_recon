@@ -22,7 +22,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual int vf_112();
-	virtual bool vf_122(actor_player_e *a1, float *a2, float *a3, bool *a4);
+	virtual bool vf_122(class_137378 *a1, float *a2, float *a3, bool *a4);
 	static evalue_def_t evd_auto_type, evd_hint_arrow, evd_arrow_dist_start, evd_arrow_dist_end;
 	static evalue_def_t *last_evalue_def() { return &evd_arrow_dist_end; }
 };

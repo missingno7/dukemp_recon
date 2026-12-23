@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/gen/mover_sub_e.h"
 #include "game/game_types.h"
 #include "p3/if_ci.h"
@@ -135,7 +136,7 @@ void mover_sub_e::vf_118(int a1)
 	}
 }
 
-void mover_sub_e::vf_121(int a1)
+void mover_sub_e::vf_121(object_e *a1)
 {
 	float distance = path->vf_113(cur_point, next_point, way_position.dist(mass.r_position));
 	if (path != this) {

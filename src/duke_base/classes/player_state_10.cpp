@@ -80,3 +80,36 @@ int player_state_10_t::sub_85190(float t, const float *y, const float *x, int co
 	}
 	return k;
 }
+
+void player_state_10_t::physics(actor_player_e *p)
+{
+	vec3_t moved;
+	vec3_t pos = p->get_world_pos();
+	float height = p->mass.dimensions[1] * 1.35f;
+	float old_y = pos[1];
+	pos += delta;
+	if (p->field_bd0) {
+		vec3_t line[2], dirs[2], dir;
+		p->field_bd0->vf_94(&line[0], &line[1]);
+		p->field_bd0->vf_95(&dirs[0], &dirs[1]);
+		pos[1] += height;
+		get_line_point_squaredist(line[0], line[1], pos, &pos);
+		if (point_on_line_xz(line[0], line[1], pos) == 2) {
+			vec3_t part;
+			smooth_curve(line[0], dirs[0], line[1], dirs[1], (pos - line[0]).length() / (line[0] - line[1]).length(), &pos, &dir);
+			delta[1] += pos[1] - height - old_y;
+		} else {
+			p->sub_775d0(3);
+			delta.reset();
+		}
+		if (p->field_bd0) {
+			moved = p->field_bd0->get_world_pos() - bar_pos;
+			delta += moved;
+			start += moved;
+			start[1] = 0.0f;
+			bar_pos = p->field_bd0->get_world_pos();
+		}
+	}
+	p->set_delta(delta);
+	delta.set(0.0f, 0.0f, 0.0f);
+}

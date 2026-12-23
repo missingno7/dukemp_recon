@@ -1,5 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
 #include "game/gen/help_area_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/api.h"
@@ -79,7 +80,7 @@ void help_area_e::system()
 				impulses[i] = inp_impulse_value(101 + i, 0);
 			}
 			if (pressed) {
-				if (!strcmp(game_module->game->help_message, message))
+				if (!strcmp(game_module->game->help_message.get_text(), message))
 					game_module->game->sub_e52a0(message, 0.0f, pause_game);
 				game_module->game->sub_e4a20(false);
 				showing = false;
@@ -93,7 +94,7 @@ void help_area_e::handler()
 	class_1379c8::handler();
 	if (showing) {
 		if (time >= display_time) {
-			if (!strcmp(game_module->game->help_message, message))
+			if (!strcmp(game_module->game->help_message.get_text(), message))
 				game_module->game->sub_e52a0(message, 0.0f, pause_game);
 			showing = false;
 		} else {

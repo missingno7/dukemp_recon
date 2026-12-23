@@ -1,4 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/menu_command.h"
 #include "game/weapon_anims.h"
 #include "game/gen/actor_weap_prpg_e.h"
 #include "game/gen/actor_player_e.h"
@@ -11,7 +14,6 @@
 #include "p3/p3_defs.h"
 
 static weapon_anim_set_t weapon_anims;
-static const float DOUBLE_DAMAGE = 2.0f;	// name ours
 const char *classname_actor_weap_prpg = "actor_weap_prpg";
 
 actor_weap_prpg_e::actor_weap_prpg_e()
@@ -227,7 +229,7 @@ void actor_weap_prpg_e::launch()
 			}
 			if (rocket->type & 2 && rocket->type_user & 0x400) {
 				if (game_module->state->stats.power[2] > 0.0f)
-					rocket->damage = proj_damage * DOUBLE_DAMAGE;
+					rocket->damage = proj_damage * power_scale;
 				else
 					rocket->damage = proj_damage;
 				rocket->launch_position = pos;
@@ -367,6 +369,36 @@ void actor_weap_prpg_e::start_puff(const vec3_t &dir)
 		puff->trail_time = 0.05f;
 		puff->trail_pos = pos;
 		puff->kind = 0;
+	}
+}
+
+void actor_weap_prpg_e::add_trail(prpg_puff_t *puff)
+{
+	vec3_t end = puff->pos;
+	vec3_t step = end - puff->trail_pos;
+	float length = step.length();
+	vec3_t pos = puff->trail_pos;
+	int count = 1 - (int)(length * -0.1f);
+	float step_length = length / count;
+
+	step.normalize();
+	step *= step_length;
+	puff->trail_pos = end;
+	for (int i = 0; i < count; i++) {
+		prpg_puff_t *p = new_puff();
+		if (!p)
+			break;
+		p->velocity.set(0.0f, (float)(rand() % 60), 0.0f);
+		p->pos = pos;
+		p->life = 1.0f;
+		p->size = 1.0f;
+		p->shrink_speed = -0.5f;
+		p->gray = 0;
+		p->alpha = 1.0f;
+		p->fade_speed = 1.0f;
+		p->spin_speed = 0.0f;
+		p->kind = 1;
+		pos += step;
 	}
 }
 

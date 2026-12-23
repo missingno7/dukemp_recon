@@ -6,6 +6,8 @@
 extern const char *classname_actor_explo;
 extern const char *classname_actor_proj_pc_rocket;
 
+class boss_porkchopper_e;
+
 class actor_proj_pc_rocket_e : public class_12da78 {	// size 0xc20
 public:
 	snd_element_t *field_bd4;	// 0xbd4
@@ -16,7 +18,9 @@ public:
 	int field_c10;	// 0xc10
 	bool field_c14;	// 0xc14
 	bool field_c15;	// 0xc15
-	int field_c18;	// 0xc18
+	char unk_c16[1];
+	bool last;	// 0xc17, drops ammunition
+	boss_porkchopper_e *chopper;	// 0xc18
 	char unk_c1c[4];
 	actor_proj_pc_rocket_e();
 	virtual ~actor_proj_pc_rocket_e();
@@ -29,6 +33,7 @@ public:
 	virtual void touch(colldesc_t *);
 	virtual void vf_136();	// slot 136
 	void sub_4c250();
+	void sub_4c3f0(vec3_t start, vec3_t target, float time, float speed);	// falls from above
 };
 
 #endif

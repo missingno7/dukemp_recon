@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/gen/sprite_explosion_e.h"
 #include "p3/if_ci.h"
 #include "p3/if_rend.h"

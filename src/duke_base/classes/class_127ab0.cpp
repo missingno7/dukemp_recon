@@ -1,4 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/menu_command.h"
 #include "game/gen/class_127ab0.h"
 #include "p3/p3_collide.h"
 #include "p3/if_rend.h"
@@ -6,6 +9,7 @@
 #include "game/gen/actor_player_e.h"
 #include "game/gen/class_12da78.h"
 #include "game/gen/game_module_t.h"
+#include "game/gen/free_light_e.h"
 
 extern const char *classname_monst_femech3, *classname_monst_femechB, *classname_actor_proj_fm_bolt2;
 
@@ -127,6 +131,32 @@ void class_127ab0::destroy()
 		ci_dec_refs(flash_shader);
 	flash_shader = 0;
 	sparks.release();
+}
+
+void class_127ab0::c_handler()
+{
+	if (field_a14) {
+		class_137378::c_handler();
+		return;
+	}
+	sub_1a390();
+	sub_34e30();
+	float delta = get_tdelta();
+	if (notice_time > 0.0f) {
+		noticed = true;
+		notice_time -= delta;
+	} else {
+		noticed = false;
+	}
+	class_12b838::c_handler();
+	if (pending_signal != SIG_term && model_inst) {
+		sub_1a890();
+		if (flash == true)
+			sub_1a650();
+		sparks.update(server);
+		if (get_height_scale() > 0.71f)
+			set_height_scale(0.71f);
+	}
 }
 
 void class_127ab0::vf_149()
@@ -486,6 +516,37 @@ void class_127ab0::sub_1a650()
 	flash_colors[3] = color;
 	flash_colors[4] = color;
 	flash_colors[5] = color;
+}
+
+void class_127ab0::sub_1a6d0(const vec3_t &position)
+{
+	vec3_t v1(90.0f, 0.0f, 0.0f);
+	for (int i = 0; i < 5; i++) {
+		psys_particle_t *particle = sparks.add_particle();
+		if (!particle)
+			break;
+		particle->pos = position;
+		float yaw = rand() % 101;
+		yaw *= 0.01;
+		yaw *= 30.0f;
+		vec3_t v2(0.0f, 0.0f, (float)(rand() % 360));
+		particle->velocity.set(0.0f, 0.0f, 1.0f);
+		particle->velocity.rotate_yaw(yaw);
+		particle->velocity.rotate(v2);
+		particle->velocity.rotate(v1);
+		particle->velocity *= (rand() % 100 + 20.0f);
+		particle->velocity *= 2.0f;
+		particle->life = 1.0f;
+		particle->shrink = 0.0f;
+		particle->size = 1.0f;
+		particle->alpha = 1.0f;
+		particle->fade = 1.0f;
+		particle->gravity = true;
+		particle->additive = 2;
+		particle->collision = 0;
+		particle->ground_state = 1;
+		particle->is_trail = 0;
+	}
 }
 
 // Stretches the three trails between neighbouring bones of the model.

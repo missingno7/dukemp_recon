@@ -1,4 +1,9 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/particles_class.h"
+#include "game/loop_forever.h"
 #include "p3/if_rend.h"
 #include "p3/p3_defs.h"
 #include "p3/p3_collide.h"
@@ -16,10 +21,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char *classname_smoke = "particles";
 const char *classname_actor_jetpack = "actor_jetpack";
 
-static const double end_time = FLT_MAX;	// the animations stay at their end
 
 actor_jetpack_e::actor_jetpack_e()
 {

@@ -5,6 +5,8 @@
 
 class boss_porkchopper_e;
 
+extern const char *classname_boss_porkchopper_child;
+
 class boss_porkchopper_child_e : public actor_mover_e {	// size 0xb38
 public:
 	boss_porkchopper_e *parent;	// 0xb1c

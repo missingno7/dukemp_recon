@@ -231,6 +231,17 @@ def filled(f, names, m, a, size, y0, end, seen):
         bad = []; h = dict(f.hints); check(f, names, m, i, lo, hi, a, bad, dict(seen), False)
         if not bad: return True
         f.hints.clear(); f.hints.update(h)
+    return any(o is not o_ and opens(o, m, a, size, names) for o in PEERS.get(f.module, ()))
+
+
+PEERS = {}                                                                          # module -> objects of the build (settle)
+def opens(o, m, a, size, names):
+    """Does the gap hold the data that opens the read-only data of another unit of the build? Its own .rdata section must be the whole gap (at most zeros up to the 8-aligned
+    end missing), and the first COMDAT .rdata behind it in that object must have a name bound independently to the address at which the gap ends."""
+    for i, q in enumerate(o.sections):
+        if q.name != '.rdata' or q.chars & 0x1080 or q.relocs or not any(q.data) or not len(q.data) <= size < len(q.data) + 8 or m.read(a, size) != q.data.ljust(size, b'\0'): continue
+        z = next((k for k, x in enumerate(o.sections[i + 1:], i + 2) if x.chars & 0x1000 and x.name == '.rdata'), None)
+        if z and any(y.section == z and y.value == 0 and not y.name.startswith('.') and names.get(y.name, (0,))[0] == a + size for y in o.symbols.values()): return True
     return False
 
 
@@ -368,6 +379,7 @@ def settle(fns, exclude=()):
     """Compare everything and close proofs over the whole build. Mutates fns."""
     per = defaultdict(list)
     for f in fns: per[f.module].append(f)
+    PEERS.clear(); PEERS.update({k: list({id(f.obj): f.obj for f in fs}.values()) for k, fs in per.items()})
     for key, fs in per.items():
         names = {n: v for n, v in known(key).items() if n not in exclude}
         for f in fs:

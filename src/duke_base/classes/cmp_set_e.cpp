@@ -1,5 +1,8 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/cmp_set_e.h"
+#include <string.h>
+#include "p3/if_mm.h"
+#include "p3/p3_system.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
@@ -29,10 +32,24 @@ cmp_set_e::cmp_set_e()
 	compare_type = def_compare_type;
 	signal_type = def_signal_type;
 	pass_through = def_pass_through;
-	field_1c4 = 0;
-	field_1c8 = 0;
+	count = 0;
+	set = 0;
 }
 
 cmp_set_e::~cmp_set_e()
 {
+}
+
+void cmp_set_e::handler()
+{
+	if (input.changed) {
+		input.reset();
+		bool result = sub_abf40();
+		if (!signal_type || (signal_type == 1 && result) || (signal_type == 2 && !result)) {
+			if (pass_through && result)
+				output.send(sid, uid, input.value);
+			else
+				output.send(sid, uid, result);
+		}
+	}
 }

@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/gen/actor_debris_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/map_settings_e.h"
@@ -12,11 +13,9 @@
 
 const char *classname_actor_debris = "actor_debris";
 
-inline void str_copy(char *d, const char *s) { while ((*d++ = *s++) != 0) { } }
-
+static bool def_start_active = true;
 static const char *enum_type[] = { "Glopp Particles", (const char *)0, "Pipe Bomb Scrap", (const char *)1, "Smoke", (const char *)2, "Bullet Casing", (const char *)3, "Brick", (const char *)4, "Metal", (const char *)5, "Wood", (const char *)6, "Sparks", (const char *)7, "Generic", (const char *)8, "Cinder Block", (const char *)9, "Glass", (const char *)10, "Earth", (const char *)11, "Robot", (const char *)12, 0 };
 
-static bool def_start_active = true;
 evalue_def_t actor_debris_e::evd_start_active = { actor_model_e::last_evalue_def(), "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(actor_debris_e, start_active), -1, -1, 0, ME_BOOL, 0 };
 static int def_type = 8;
 evalue_def_t actor_debris_e::evd_type = { &actor_debris_e::evd_start_active, "type", 0, &def_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(actor_debris_e, type), -1, -1, 0, ME_INT, (void *)enum_type };
@@ -38,6 +37,63 @@ static float def_flare_degree = 13.0f;
 evalue_def_t actor_debris_e::evd_flare_degree = { &actor_debris_e::evd_force_multiplier, "flare_degree", 0, &def_flare_degree, ET_REAL, 0x0, 4, -1, offsetof(actor_debris_e, flare_degree), -1, -1, 0, ME_REAL, 0 };
 static bool def_use_gravity = true;
 evalue_def_t actor_debris_e::evd_use_gravity = { &actor_debris_e::evd_flare_degree, "use_gravity", 0, &def_use_gravity, ET_BOOL, 0x0, 1, -1, offsetof(actor_debris_e, use_gravity), -1, -1, 0, ME_BOOL, 0 };
+
+actor_debris_e::actor_debris_e()
+{
+	type_user |= 0x80000;
+	strcpy(name, classname_actor_debris);
+	storeable_state = 0;
+	field_bed = true;
+	debug_draw_level = 3;
+	mass.physics = 0;
+	mass.c_rotation = def_rotation;
+	mass.position_velocity.set(0.0f, 0.0f, 0.0f);
+	vf_98(vec3_t(50.0f, 50.0f, 50.0f));
+	field_f90 = true;
+	radius_squared = 10000.0f;
+	field_c1c = false;
+	field_f68 = 1.0f;
+	gravity.set(0.0f, -800.0f, 0.0f);
+	field_f6c = -900.0f;
+	use_gravity = def_use_gravity;
+	field_c0c = 0.5f;
+	field_c10 = 1.5f;
+	flare_degree = def_flare_degree;
+	force_multiplier = def_force_multiplier;
+	amount_min = def_amount_min;
+	amount_max = def_amount_max;
+	type = def_type;
+	number_of_uses = def_number_of_uses;
+	field_c08 = false;
+	auto_reset = def_auto_reset;
+	activate.assign((pin_assign_t)1);
+	activate.set_type((pin_type_t)0);
+	regp(&activate, "active");
+	output.assign((pin_assign_t)2);
+	output.set_type((pin_type_t)0);
+	regp(&output, "output");
+	start_active = def_start_active;
+	field_f50 = 0;
+	delay = def_delay;
+	field_f58 = 0.0f;
+	field_f60 = delay;
+	field_c00 = 1.0f;
+	field_f4c = false;
+	field_f4d = false;
+	field_c0a = false;
+	field_c25 = false;
+	field_c18 = -1;
+	particles.debris_type = 1;
+	particles.color = 0xffffff;
+	field_c20 = 0.0f;
+	field_f88 = 0.0f;
+	field_f8c = 0.0f;
+	field_f84 = 0;
+	use_shader_name = false;
+	field_c24 = true;
+	sound_name = "sounds/e01/weap/casing.ogg";
+	sound = 0;
+}
 
 actor_debris_e::~actor_debris_e()
 {
@@ -749,6 +805,26 @@ void actor_debris_e::spawn()
 	field_f60 = delay;
 }
 
+int actor_debris_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t, const vec3_t &)
+{
+	int command_count = 0;
+	int point_count = 0;
+	points[point_count] = mass.c_rotation;
+	ypr_2_cartes(&points[point_count], points[point_count]);
+	points[point_count] *= mass.dimensions[2] * 2.0f;
+	const vec3_t &position = mass.r_position;
+	points[point_count] += position;
+	points[point_count + 1] = mass.r_position;
+	commands[command_count].type = DTE_LINE;
+	commands[command_count].offset = point_count;
+	commands[command_count].count = 2;
+	commands[command_count].color = 0xff80ff80;
+	point_count += 2;
+	command_count++;
+	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff80ff80);
+	return command_count;
+}
+
 void actor_debris_e::draw(const vec3_t &camera)
 {
 	if (draw_enabled) {
@@ -1047,6 +1123,25 @@ void actor_model_e::precache_model(const char *path)
 void actor_debris_e::get_radius(float *radius)
 {
 	*radius = (float)sqrt(radius_squared);
+}
+
+void actor_debris_e::vf_101(int, float, const damage_source_t *source)
+{
+	if (!source->blast)
+		return;
+	double radius = source->radius;
+	vec3_t pos = source->pos;
+	float radius_squared = radius * radius;
+	psys_debris_t *piece = particles.first_debris;
+	for (; piece; piece = piece->next) {
+		if (piece->position.dist_squared(pos) <= radius_squared && piece->velocity.length_squared() < 100.0f) {
+			vec3_t direction = piece->position - pos;
+			direction *= (source->radius - piece->position.dist(pos)) * 0.2f;
+			piece->velocity = direction;
+			piece->stopped = false;
+			piece->collision = 2;
+		}
+	}
 }
 
 void actor_debris_e::sub_66250(const char *name)

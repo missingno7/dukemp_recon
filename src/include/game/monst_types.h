@@ -148,6 +148,18 @@ struct monst_sounds_t {	// size 0xec
 			priority = -1;
 		}
 	}
+	// Plays a voice at once instead of the others.
+	void play(int n)
+	{
+		if (voice[n].sound) {
+			for (int i = 0; i < MSND_COUNT; i++) {
+				if (voice[i].sound && snd_playing(voice[i].sound))
+					snd_stop(voice[i].sound);
+			}
+			snd_position(voice[n].sound, position);
+			snd_play(voice[n].sound);
+		}
+	}
 	// Plays a voice at the next update unless a more important one is playing.
 	void request(int n)
 	{

@@ -1,8 +1,9 @@
-"""Stack slots of one function (diagnostic; rules in docs/idioms.md): python -I tools/slots.py FILE.cpp -f NAME  -> offset (from esp after the prologue), size, uses, key, members"""
-import sys
+"""Stack slots of one function (diagnostic; rules in docs/idioms.md): python -I tools/slots.py FILE.cpp [-f NAME] [--exe] [-Iextra or other flags]  (flags of the unit if FILE is one)  -> offset (from esp after the prologue), size, uses, key, members"""
+import sys, json
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from inl import *
+import cc, match
 def slots(src,flags,include,sub):
     out={}; cur=['']
     def root(d,g): cur[0]=d.st(d.u32(d.u32(g['esi'])+0x18))
@@ -15,8 +16,11 @@ def slots(src,flags,include,sub):
     Dbg().run(src,list(flags),{0x1074764f:entry,0x107479fd:mem},include)
     return out
 if __name__=='__main__':
-    a=sys.argv[1:]; i=a.index('-f'); f=a[i+1]
-    r=slots(Path(a[0]),['-O2','-G6','-MD','-W3','-GX'],(cc.ROOT/'src',cc.ROOT/'src/include'),f)
+    a=sys.argv[1:]
+    if not a or a[0] in ('-h','--help'): sys.exit(__doc__)
+    f=a.pop(a.index('-f')+1) if '-f' in a else ''; exe='--exe' in a; extra=[x for x in a[1:] if x not in ('-f','--exe')]; R=cc.ROOT.resolve(); p=Path(a[0]).resolve()
+    u=next((u for q in (R/'config').glob('units*.json') for u in json.loads(q.read_text())['units'] if (R/u['src']).resolve()==p),None)
+    r=slots(Path(a[0]),(match.PROFILES['exe'] if exe or u and u['module']=='prism3d' else ['-O2','-G6','-MD','-W3']+(u.get('flags',[]) if u else ['-GX']))+extra,(cc.ROOT/'src',cc.ROOT/'src/include'),f)
     for fn,c in r.items():
         print(fn)
         for k in sorted(c):

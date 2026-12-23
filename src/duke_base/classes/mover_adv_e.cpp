@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/gen/mover_adv_e.h"
 #include "game/gen/class_137000.h"
 #include "pmd/engine_inline.h"

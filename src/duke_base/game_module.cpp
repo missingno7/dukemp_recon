@@ -1,5 +1,7 @@
 // The game module object: definition files, materials, helpers that the entities share. File name and all names are ours except where
 // the headers say otherwise.
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -475,10 +477,10 @@ void game_module_t::sub_e7e00(object_e *object, vec3_t *gravity)
 	}
 }
 
-void game_module_t::sub_e7f10(int a1, int a2, int a3)
+void game_module_t::sub_e7f10(int amount, const char *icon, int a3)
 {
-	state->stats.field_14c = a1;
-	state->stats.field_150 = a2;
+	state->stats.field_14c = amount;
+	state->stats.field_150 = icon;
 }
 
 void game_module_t::sub_e7f30(int a1)

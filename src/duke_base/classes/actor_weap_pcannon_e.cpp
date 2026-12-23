@@ -1,4 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/menu_command.h"
 #include "game/weapon_anims.h"
 #include "game/gen/actor_weap_pcannon_e.h"
 #include "game/gen/actor_debris_e.h"
@@ -6,12 +9,11 @@
 #include "game/gen/actor_proj_plasma_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/game_state.h"
+#include "game/loop_forever.h"
 #include "p3/p3_defs.h"
 #include <float.h>
 
 static weapon_anim_set_t weapon_anims;
-static const float DOUBLE_DAMAGE = 2.0f;	// names of the constants are ours
-static const double OPEN_LOOPS = FLT_MAX;
 static const float CHARGE_TIME = 4.0f;
 static const float PROJ_DISTANCE = 10.0f;
 const char *classname_actor_weap_pcannon = "actor_weap_pcannon";
@@ -282,7 +284,7 @@ void actor_weap_pcannon_e::run()
 			}
 			float damage = (proj_damage - proj_min_damage) * charge + proj_min_damage;
 			if (game_module->state->stats.power[2] > 0.0f)
-				ball->vf_131("proj_damage", damage * DOUBLE_DAMAGE);
+				ball->vf_131("proj_damage", damage * power_scale);
 			else
 				ball->vf_131("proj_damage", damage);
 			ball->vf_131("scale", __max(0.1f, damage / proj_damage));
@@ -300,7 +302,7 @@ void actor_weap_pcannon_e::run()
 					skmod_remove_anim(model_inst, chamber_anim);
 				chamber_anim = skmod_add_animation(model_inst, open_anim);
 				if (chamber_anim) {
-					skmod_set_anim_parm(model_inst, chamber_anim, 3, OPEN_LOOPS);
+					skmod_set_anim_parm(model_inst, chamber_anim, 3, loop_forever);
 					skmod_set_anim_parm(model_inst, chamber_anim, 6, 0.0);
 					skmod_set_anim_parm(model_inst, chamber_anim, 8, 0.0);
 				}

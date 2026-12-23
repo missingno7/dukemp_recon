@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
 #include "game/gen/trigger_porkchopper_e.h"
 #include "game/gen/boss_porkchopper_e.h"
 #include "game/gen/game_module_t.h"

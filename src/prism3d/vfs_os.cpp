@@ -144,7 +144,7 @@ vfs_inode *vfs_new_os_inode(const char *path)
 	return n;
 }
 
-int os_scan(char *path, int left, vfs_inode *dir, vfs_mount *m, int order);
+static int os_scan(char *path, int left, vfs_inode *dir, vfs_mount *m, int order);
 
 static int os_mount(vfs_inode *dir, vfs_mount *m, int order)
 {
@@ -154,6 +154,73 @@ static int os_mount(vfs_inode *dir, vfs_mount *m, int order)
 	strcpy(path, m->name);
 	r = os_scan(path, sizeof(path) - strlen(path), dir, m, order);
 	return VFS_IS_ERR(r) ? r : 0;
+}
+
+// Makes entries for the files and directories under path; left is the free space behind it.
+static int os_scan(char *path, int left, vfs_inode *dir, vfs_mount *m, int order)
+{
+	struct _stat st;
+	WIN32_FIND_DATA fd;
+	HANDLE h;
+	int base = strlen(path);
+	vfs_dirent *e, *up;
+
+	if (v_snprintf(path + base, left, "*", m->name) >= left)
+		return -EINVAL;
+	h = FindFirstFile(path, &fd);
+	if (h == INVALID_HANDLE_VALUE)
+		return -ENOENT;
+	do {
+		int length = strlen(fd.cFileName);
+
+		if ((length == 1 && fd.cFileName[0] == '.') || (length == 2 && fd.cFileName[0] == '.' && fd.cFileName[1] == '.'))
+			continue;
+		if (v_snprintf(path + base, left, "%s", fd.cFileName) >= left)
+			continue;
+		if (_stat(path, &st) < 0)
+			continue;
+		if (VFS_IS_DIR(st.st_mode)) {
+			if (left < 2)
+				continue;
+			strcpy(path + base + length, "/");
+			e = vfs_find_dir(dir, fd.cFileName, length);
+			if (VFS_IS_ERR(e)) {
+				e = vfs_new_dirent(fd.cFileName, length);
+				if (VFS_IS_ERR(e))
+					continue;
+				e->inode = vfs_new_dir();
+				if (VFS_IS_ERR(e->inode)) {
+					vfs_free_dirent(e);
+					continue;
+				}
+				e->order = order;
+				vfs_add_dirent(dir, e);
+				e->inode->parent = dir;
+				up = vfs_new_dirent("..", 2);
+				up->order = 0xffff;
+				up->inode = dir;
+				dir->refs++;
+				vfs_add_dirent(e->inode, up);
+			}
+			vfs_mount_add(m, e->inode);
+			os_scan(path, left - length - 1, e->inode, m, order);
+		} else {
+			e = vfs_new_dirent(fd.cFileName, length);
+			if (VFS_IS_ERR(e))
+				continue;
+			e->inode = vfs_new_os_inode(path + strlen(m->name));
+			if (VFS_IS_ERR(e->inode)) {
+				vfs_free_dirent(e);
+				continue;
+			}
+			e->inode->mode = _S_IFREG;
+			e->order = order;
+			vfs_mount_add(m, e->inode);
+			vfs_add_dirent(dir, e);
+		}
+	} while (FindNextFile(h, &fd));
+	FindClose(h);
+	return 0;
 }
 
 static int os_probe(const char *path)

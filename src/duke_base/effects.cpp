@@ -1,4 +1,5 @@
 // Electricity, fire and glowing slime on spheres, meshes and models (0xca650..0xcc2b0). The file name and all names are ours.
+#include "game/menu_command.h"
 #include <math.h>
 #include "game/effects.h"
 #include "game/gen/game_module_t.h"

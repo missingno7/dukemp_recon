@@ -1,4 +1,7 @@
 // The scheduler of the monsters and the sounds of explosions (0xc4670..0xc53e6). The file name is ours; see the header.
+#include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
 #include <stdlib.h>
 #include <string.h>
 #include "game/ai_server.h"

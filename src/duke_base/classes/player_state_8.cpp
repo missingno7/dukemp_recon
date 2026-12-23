@@ -64,3 +64,19 @@ void player_state_8_t::physics(actor_player_e *p)
 }
 
 // Whether the player fell far to the side before the edge and hangs high above the ground.
+
+bool player_state_8_t::sub_803a0(actor_player_e *p)
+{
+	vec3_t line[2];
+	line[0] = p->field_e6c;
+	line[1] = p->get_world_pos();
+	line[1][1] = 0.0f;
+	line[0][1] = 0.0f;
+	if (line[0].dist(line[1]) >= 300.0f) {
+		line[0] = p->get_world_pos();
+		line[1] = line[0] - vec3_t(0.0f, 400.0f, 0.0f);
+		if (!phys_bound_test(p->server, line[0], line[1], p->mass.dimensions, &p->mass.stop_matcher, &p->mass.stop_matcher))
+			return true;
+	}
+	return false;
+}

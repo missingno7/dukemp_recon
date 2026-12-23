@@ -1,4 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
+#include "game/weapon_states.h"
 #include "game/gen/force_field_e.h"
 #include "game/gen/class_137000.h"
 #include "pmd/engine_inline.h"

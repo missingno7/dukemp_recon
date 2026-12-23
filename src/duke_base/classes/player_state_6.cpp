@@ -127,8 +127,3 @@ void player_state_6_t::think(actor_player_e *p)
 void player_state_6_t::physics(actor_player_e *p)
 {
 }
-
-static inline float get_height(actor_player_e *p)
-{
-	return p->mass.dimensions[1];
-}

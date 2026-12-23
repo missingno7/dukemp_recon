@@ -109,3 +109,111 @@ void wave_set_t::shift_noise(wave_t *w)
 }
 
 // The waves of a strip run along the z axis; the first vertex stays where it is and with a length they fade out towards the end.
+
+void wave_set_t::apply(float time, vec3_t *in, vec3_t *out, int n, float length)
+{
+	float inverse;
+	double l = length;
+	if ((float)l > 0)
+		inverse = 1.0f / (float)l;
+	else
+		inverse = 0;
+	for (int i = 0; i < count; i++) {
+		wave_t *w = &waves[i];
+		switch (w->type) {
+		case WAVE_SINE: {
+			float amplitude = w->amplitude;
+			float inverse_length = w->inverse_length;
+			float speed = w->speed;
+			float t = speed * time;
+			float start = (float)sin(t * -6.283f) * amplitude;
+			for (int j = 0; j < n; j++) {
+				float y = (float)sin((inverse_length * in[j][2] + t) * -6.283f) * amplitude;
+				y -= start;
+				if (in[j][2] >= 0.0f) {
+					float z = in[j][2];
+					float f = 1.0f - z * inverse;
+					if (f > 0.0f)
+						out[j][1] = f * y + in[j][1];
+				} else
+					out[j][1] = y + in[j][1];
+			}
+			break;
+		}
+		case WAVE_TRIANGLE: {
+			float amplitude = w->amplitude;
+			float inverse_length = w->inverse_length;
+			float speed = w->speed;
+			float t = speed * time;
+			float start = triangle(t * -6.283f);
+			start *= amplitude;
+			for (int j = 0; j < n; j++) {
+				float y = triangle((inverse_length * in[j][2] + t) * -6.283f) * amplitude;
+				y -= start;
+				if (in[j][2] >= 0.0f) {
+					float z = in[j][2];
+					float f = 1.0f - z * inverse;
+					if (f > 0.0f)
+						out[j][1] = f * y + in[j][1];
+				} else
+					out[j][1] = y + in[j][1];
+			}
+			break;
+		}
+		case WAVE_NOISE: {
+			if (time >= w->next_time) {
+				w->next_time = time + 0.1f;
+				shift_noise(w);
+			}
+			float amplitude = w->amplitude;
+			float inverse_length = w->inverse_length;
+			float speed = w->speed;
+			float t = speed * time;
+			float first = w->noise[0];
+			float start = first * amplitude;
+			for (int j = 0; j < n; j++) {
+				float pos = (float)fmod((inverse_length * in[j][2] + t) * 6.283f, 19.0);
+				int k = (int)pos;
+				float a = w->noise[k];
+				float b;
+				if (k > 0)
+					b = w->noise[k - 1];
+				else
+					b = a;
+				float y = ((float)fmod(pos, 1.0) * (b - a) + a) * amplitude;
+				y -= start;
+				if (in[j][2] >= 0.0f) {
+					float z = in[j][2];
+					float f = 1.0f - z * inverse;
+					if (f > 0.0f)
+						out[j][1] = f * y + in[j][1];
+				} else
+					out[j][1] = y + in[j][1];
+			}
+			break;
+		}
+		case WAVE_PLANE: {
+			float t = w->phase + time;
+			int axis = w->axis;
+			int a, b;
+			switch (axis) {
+			case 0:
+				a = 1;
+				b = 2;
+				break;
+			case 1:
+				a = 0;
+				b = 2;
+				break;
+			default:
+				a = 1;
+				b = 0;
+				break;
+			}
+			for (int j = 0; j < n; j++)
+				out[j][axis] = t_sin_r((in[j][b] + in[j][a]) * w->inverse_length + t * w->speed) * w->amplitude + in[j][axis];
+			break;
+		}
+		}
+	}
+}

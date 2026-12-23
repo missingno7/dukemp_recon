@@ -9,13 +9,12 @@ class class_12d858;
 class monst_hovermech3_e;
 
 // Text that floats above an object for a while; name ours.
-class ui_view_e;
 struct popup_text_t {	// size 0x128
 	bool local;	// 0x0: position is relative to the object
 	vec3_t pos;	// 0x4
 	float width;	// 0x10
 	float height;	// 0x14
-	ui_view_e *window;	// 0x18
+	ui_window_e *window;	// 0x18
 	char text[256];	// 0x1c
 	float alpha;	// 0x11c
 	unsigned long color;	// 0x120
@@ -36,13 +35,12 @@ public:
 	class_137000 *field_a18;	// 0xa18, the object this one is linked to (0x8b520)
 	int field_a1c;	// 0xa1c
 	attached_object_t *field_a20;	// 0xa20
-	int field_a24;	// 0xa24
-	int field_a28;	// 0xa28
-	char unk_a2c[8];
-	int field_a34;	// 0xa34
-	bmem_manager field_a38;	// 0xa38
-	char unk_a4c[4];
-	vptrlist_t field_a50;	// 0xa50, of popup_text_t
+	struct projectile_list_t {	// size 0x2c; no object_list_t: it has a destructor of its own (0x8b190)
+		vptrlist_t list;	// 0x0
+		bmem_manager mm;	// 0x14
+		vptrlist_t::node_t *pos;	// 0x28, position of the running loop
+	} projectiles;	// 0xa24: they know this object
+	vptrlist_t popups;	// 0xa50, of popup_text_t
 	class_137000();
 	virtual ~class_137000();
 	virtual void c_handler();
@@ -61,7 +59,7 @@ public:
 	virtual vec3_t vf_94(float *radius);	// slot 94
 	virtual void vf_95();	// slot 95
 	virtual void vf_96();	// slot 96
-	virtual void vf_97(int a1);	// slot 97
+	virtual void vf_97(entity_proc_t *a1);	// slot 97: moves it to another server
 	virtual void vf_98(const vec3_t &a1);	// slot 98
 	virtual void vf_99(camera_shot_t *a1);	// slot 99
 	virtual vec3_t vf_100();	// slot 100
@@ -73,6 +71,8 @@ public:
 	virtual void vf_106(unsigned char a1);	// slot 106
 	void sub_8ba80(class_12d858 *projectile);
 	void sub_8bab0(class_12d858 *projectile);
+	bool sub_8bae0(class_12d858 *projectile);	// known already
+	void sub_8bb20();	// the projectiles forget this object
 	void sub_8bb60(float distance);
 	float sub_8bc30(vec3_t pos, object_e *object, float radius);
 	popup_text_t *sub_8bfc0();

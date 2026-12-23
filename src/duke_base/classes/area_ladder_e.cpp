@@ -12,9 +12,9 @@
 const char *classname_area_ladder = "area_ladder";
 
 extern const char **denum_top_type(void *);
+static const char *enum_type[] = { "Perpendicular", (const char *)0, "With track", (const char *)1, "Against track", (const char *)2, 0 };
 static const char *enum_top_type[] = { "Stop", (const char *)0, "Climb up", (const char *)1, 0 };
 static const char *enum_top_type_perpendicular[] = { "Stop", (const char *)0, 0 };
-static const char *enum_type[] = { "Perpendicular", (const char *)0, "With track", (const char *)1, "Against track", (const char *)2, 0 };
 static int def_top_type = 1;
 static int def_type = 0;
 

@@ -119,12 +119,12 @@ P3_EXPORT void ui_wremove3d(entity_proc_t *world, ui_window_e *w)
 	srv_kill(world, w);
 }
 
-void ui_begin_3d(vec3_t origin, vec3_t right, vec3_t up, float scale);
+void ui_begin_3d(vec3_t origin, vec3_t right, vec3_t up, bool face_camera);
 void ui_end_3d();
 
-P3_EXPORT void ui_wdraw3d(ui_window_e *w, vec3_t origin, vec3_t right, vec3_t up, float scale)
+P3_EXPORT void ui_wdraw3d(ui_window_e *w, vec3_t origin, vec3_t right, vec3_t up, bool face_camera)
 {
-	ui_begin_3d(origin, right, up, scale);
+	ui_begin_3d(origin, right, up, face_camera);
 	w->vf_70();
 	ui_end_3d();
 }

@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
 #include "game/gen/area_damage_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/boss_mechnukem_head_e.h"
@@ -61,7 +62,7 @@ void area_damage_e::handler()
 	if (area_active.changed) {
 		area_active.reset();
 		if (mechnuke_target && field_b10) {
-			((boss_mechnukem_head_e *)field_b10)->sub_64c0(this, area_active.value != 0);
+			((boss_mechnukem_head_e *)field_b10)->set_target(this, area_active.value != 0);
 		}
 	}
 	vf_112();

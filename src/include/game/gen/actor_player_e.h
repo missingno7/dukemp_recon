@@ -160,7 +160,7 @@ public:
 	virtual void block(object_e *, object_e *);
 	virtual void vf_95();
 	virtual void vf_96();
-	virtual void vf_97(int a1);
+	virtual void vf_97(entity_proc_t *a1);
 	virtual void vf_99(camera_shot_t *a1);
 	virtual vec3_t vf_100();
 	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);

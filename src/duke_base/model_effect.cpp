@@ -1,4 +1,5 @@
 // Burning, electrified and glowing models: one effect for each part of the model (0xccaa0..0xcda00). The file name and all names are ours.
+#include "game/menu_command.h"
 #include "game/effects.h"
 #include "game/model_effect.h"
 #include "pmd/engine_inline.h"

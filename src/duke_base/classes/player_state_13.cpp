@@ -1,6 +1,10 @@
 // State 13 of the player: on the rope of the pork chopper. Class, file and member names are ours; every class is a file of its own, because the originals follow each other in another order than the numbers.
+#include "game/menu_command.h"
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
 #include "p3/p3_asm.h"
 #include "p3/p3_defs.h"
+#include "game/gen/boss_porkchopper_child_e.h"
 #include "p3/p3_system.h"
 #include "game/api.h"
 #include "game/game_process.h"
@@ -34,9 +38,9 @@ void player_state_13_t::enter(actor_player_e *p, int previous)
 		p->mass.r_position = points[p->field_bd8->seat_count - 1];
 		p->mass.c_rotation.set(0.0f, 0.0f, 0.0f);
 		p->set_transforms_dirty();
-		p->mass.stop_matcher.deny_ptr(p->field_bd8->field_15b8[0]);
-		p->mass.stop_matcher.deny_ptr(p->field_bd8->field_15b8[1]);
-		p->mass.stop_matcher.deny_ptr(p->field_bd8->field_15b8[2]);
+		p->mass.stop_matcher.deny_ptr(p->field_bd8->vulcan);
+		p->mass.stop_matcher.deny_ptr(p->field_bd8->wing);
+		p->mass.stop_matcher.deny_ptr(p->field_bd8->engine);
 	}
 }
 
@@ -44,9 +48,9 @@ void player_state_13_t::leave(actor_player_e *p, int next)
 {
 	p->field_e90.set(0.0f, 0.0f, 0.0f);
 	p->set_transforms_dirty();
-	p->mass.stop_matcher.accept_ptr(p->field_bd8->field_15b8[0]);
-	p->mass.stop_matcher.accept_ptr(p->field_bd8->field_15b8[1]);
-	p->mass.stop_matcher.accept_ptr(p->field_bd8->field_15b8[2]);
+	p->mass.stop_matcher.accept_ptr(p->field_bd8->vulcan);
+	p->mass.stop_matcher.accept_ptr(p->field_bd8->wing);
+	p->mass.stop_matcher.accept_ptr(p->field_bd8->engine);
 	p->field_bd8->drop(p);
 	p->field_bd8->mass.axial.matrix.mult_point(&p->mass.r_position);
 	ypr_2_cartes(&p->mass.c_rotation, p->mass.c_rotation);

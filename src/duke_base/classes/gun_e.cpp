@@ -1,5 +1,8 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
+#include "game/loop_forever.h"
 #include "game/gen/gun_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
@@ -14,6 +17,18 @@ static int def_gun_type = 0;
 
 evalue_def_t gun_e::evd_gun_type = { actor_model_e::last_evalue_def(), "gun_type", 0, &def_gun_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(gun_e, gun_type), -1, -1, 0, ME_INT, (void *)enum_gun_type };
 
+gun_e::gun_e()
+{
+	gun_type = def_gun_type;
+	pwrup_animation = 0;
+	vf_98(vec3_t(32.0f, 32.0f, 32.0f));
+	type_user |= 0x8000000;
+}
+
+gun_e::~gun_e()
+{
+}
+
 unsigned long gun_e::get_edit_color()
 {
 	return 0xff0000ff;
@@ -24,7 +39,6 @@ const char **get_gun_type_enum()
 	return enum_gun_type;
 }
 
-static const double FOREVER = FLT_MAX;	// name ours; an object in the read-only data of the original
 
 void gun_e::init()
 {
@@ -54,7 +68,7 @@ void gun_e::init()
 		pwrup_animation = skmod_load_animation(animation);
 		if (pwrup_animation) {
 			skmod_anim_t *anim = skmod_add_animation(model_inst, pwrup_animation);
-			skmod_set_anim_parm(model_inst, anim, 3, FOREVER);
+			skmod_set_anim_parm(model_inst, anim, 3, loop_forever);
 			skmod_release_anim(model_inst, anim);
 		}
 	}

@@ -1,4 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/state_dirs.h"
+#include "game/menu_command.h"
 #include "game/gen/ui_hdl_part_end_e.h"
 #include "game/gen/ui_window_e.h"
 #include "game/gen/game_module_t.h"

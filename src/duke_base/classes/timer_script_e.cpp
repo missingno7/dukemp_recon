@@ -1,8 +1,11 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
 #include "game/gen/timer_script_e.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+#include <malloc.h>
+#include <math.h>
 
 const char *classname_timer_script = "timer_script";
 
@@ -28,12 +31,59 @@ timer_script_e::timer_script_e()
 	start_active = def_start_active;
 	run_once = def_run_once;
 	script.set("1");
-	field_1bc = 0;
-	field_1c0 = 0;
-	field_1c4 = 0;
-	field_1c8 = 0.0f;
+	delays = 0;
+	delay_count = 0;
+	delay_index = 0;
+	elapsed = 0.0f;
 }
 
 timer_script_e::~timer_script_e()
 {
+}
+
+void timer_script_e::init()
+{
+	entity_t::init();
+	on = start_on;
+	active.receive(sid, uid, start_active);
+	sub_b72b0();
+}
+
+void timer_script_e::sub_b72b0()
+{
+	char *text = (char *)_alloca(script.get_length() + 1);
+	strcpy(text, script.get_text());
+	delay_count = 1;
+	for (int i = 0; i < (int)script.get_length(); i++)
+		delay_count += text[i] == ',';
+	mem_sys_free(delays);
+	delays = (float *)mem_sys_alloc(delay_count * sizeof(float));
+	int n = 0;
+	char *token = strtok(text, ", ");
+	while (token && n < delay_count) {
+		delays[n++] = (float)fabs(strtod(token, 0));
+		token = strtok(0, ", ");
+	}
+	delay_count = n;
+}
+
+void timer_script_e::destroy()
+{
+	entity_t::destroy();
+	mem_sys_free(delays);
+}
+
+void timer_script_e::handler()
+{
+	if (active.value && delay_index < delay_count) {
+		elapsed += (float)server->loc_tdelta;
+		if (elapsed > delays[delay_index]) {
+			elapsed -= delays[delay_index];
+			delay_index++;
+			if (!run_once && delay_index > delay_count - 1)
+				delay_index = 0;
+			on = !on;
+			signal.send(sid, uid, on);
+		}
+	}
 }

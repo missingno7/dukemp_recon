@@ -6,12 +6,9 @@
 class ui_fade_text_e : public ui_text_e {	// size 0x388
 public:
 	char unk_20c[4];
-	double field_210;	// 0x210
-	int field_218;	// 0x218
-	float field_21c;	// 0x21c
-	float field_220;	// 0x220
-	float field_224;	// 0x224
-	float field_228;	// 0x228
+	double state_time;	// 0x210
+	int state;	// 0x218: 0 nothing, 1 waits, 2 fades; names of the members without a property are ours
+	rect_t start;	// 0x21c: coordinates before the movement
 	float time;	// 0x22c
 	float delay;	// 0x230
 	float scale;	// 0x234

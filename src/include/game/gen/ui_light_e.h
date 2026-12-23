@@ -5,7 +5,7 @@
 
 class ui_light_e : public ui_view_e {	// size 0x204
 public:
-	int field_1e4;	// 0x1e4
+	light_e *light;	// 0x1e4, name ours
 	vec3_t position;	// 0x1e8
 	vec3_t color;	// 0x1f4
 	float distance;	// 0x200

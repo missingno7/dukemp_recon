@@ -1,4 +1,8 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/menu_command.h"
+#include "game/particles_class.h"
 #include "game/gen/monst_hovermech3_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
@@ -54,10 +58,10 @@ void monst_hovermech3_e::vf_186()
 			bolt->sub_39000(this, 10.0f, true, true);
 			bolt->vf_131("beam_length", 60.0f);
 			bolt->vf_131("update", 1.0f);
-			if (bolt->field_c64)
-				ci_dec_refs(bolt->field_c64);
-			bolt->field_c64 = 0;
-			bolt->field_c64 = mm_precache("shaders/particles/proj_laserbolt_hm3.shd");
+			if (bolt->beam.shader)
+				ci_dec_refs(bolt->beam.shader);
+			bolt->beam.shader = 0;
+			bolt->beam.shader = mm_precache("shaders/particles/proj_laserbolt_hm3.shd");
 			direction = direction * -1.0f;
 			vec3_t rotation(0.0f, 0.0f, 1.0f);
 			vec3_t turn(60.0f, rand() % 5 + 15.0f, 0.0f);

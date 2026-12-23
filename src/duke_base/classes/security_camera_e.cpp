@@ -1,4 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
+#include "game/weapon_states.h"
 #include "game/gen/security_camera_e.h"
 #include "p3/if_rend.h"
 #include "p3/p3_defs.h"

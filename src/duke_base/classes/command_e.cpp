@@ -1,6 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
+#include "game/menu_command.h"
 #include "game/gen/command_e.h"
+#include "game/api.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
@@ -19,4 +20,14 @@ command_e::command_e()
 
 command_e::~command_e()
 {
+}
+
+void command_e::c_handler()
+{
+	if (execute.changed) {
+		execute.reset();
+		if (execute.value) {
+			cmd_execute(command.get_text());
+		}
+	}
 }

@@ -549,6 +549,64 @@ void memory_manager::insert_free_mb(mem_block *b)
 			(b)->f.nexts->f.prevs = (b)->f.prevs; \
 	} while (0)
 
+void *memory_manager::alloc_mem(unsigned int size, c_item_t *item)
+{
+	mem_block *b, *n;
+
+	if (size < 8)
+		size = 8;
+	size = (size + 3) & ~3;
+	if (!f_freemem)
+		mlru_free_last();
+	while (f_freemem->size < size)
+		if (mlru_free_last() < 0)
+			break;
+	if (f_freemem->size < size)
+		defragment(size);
+	for (b = f_freemem; b->f.nexts && b->f.nexts->size >= size; b = b->f.nexts)
+		;
+	if (b->f.firstsame) {
+		n = b->f.firstsame;
+		b->f.firstsame = n->f.nexts;
+		if (b->f.firstsame)
+			b->f.firstsame->f.prevs = b;
+		b = n;
+	} else if (f_freemem == b) {
+		if ((f_freemem = f_freemem->f.nexts) != 0)
+			f_freemem->f.prevs = 0;
+	} else {
+		b->f.prevs->f.nexts = b->f.nexts;
+		if (b->f.prevs->f.nexts)
+			b->f.nexts->f.prevs = b->f.prevs;
+	}
+	if (b->size - size >= sizeof(mem_block)) {
+		if (!item) {
+			n = b;
+			b = (mem_block *)((char *)b + (b->size - size));
+			n->size = (char *)b - (char *)n - BLOCK_HEADER;
+			b->next = n->next;
+			if (b->next)
+				b->next->prev = b;
+			b->prev = n;
+			n->next = b;
+		} else {
+			n = (mem_block *)((char *)b + size + BLOCK_HEADER);
+			n->size = b->size - size - BLOCK_HEADER;
+			n->next = b->next;
+			if (n->next)
+				n->next->prev = n;
+			n->prev = b;
+			b->next = n;
+		}
+		insert_free_mb(n);
+	} else if (!b->next)
+		size = b->size;
+	b->size = size | BLOCK_USED;
+	b->u.item = item;
+	mal_allocated += size;
+	return (char *)b + BLOCK_HEADER;
+}
+
 void memory_manager::sremove_free_mb(mem_block *b)
 {
 	if (b->f.firstsame) {

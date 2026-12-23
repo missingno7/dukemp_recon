@@ -29,7 +29,7 @@ def lines(data, rel):
 def measure(obj, module, rva, sub):
     fs = [f for f in match.functions(obj, module) if sub in f.name]
     if not fs: return f"no function '{sub}'; the file has " + ', '.join(f.name for f in match.functions(obj, module))[:900]
-    if len(fs) > 1: fs = [f for f in fs if f.rva == rva] or [f for f in fs if f.name.startswith(f'?{sub}@')] or fs
+    if len(fs) > 1: fs = [f for f in fs if f.rva == rva] or [f for f in fs if f.name == f'_{sub}' or f.name.startswith(f'?{sub}@')] or fs
     f = fs[0]; size = match.extents(module)[rva]; m = pelib.mod(module); d = f.data; n = len(d)
     while n > size and d[n - 1] in (0x90, 0xcc): n -= 1
     d = d[:n]; raw = m.read(rva, size); rel = {q: y.name for q, y, t in f.relocs if q < n}; names = odis.names(module); orel = {}

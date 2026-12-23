@@ -1,7 +1,11 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/particles_class.h"
+#include "game/gen/particles_e.h"
+#include "game/menu_command.h"
 #include "game/gen/class_128f48.h"
 #include "game/gen/game_module_t.h"
-#include "game/gen/particles_e.h"
 
 #include "game/gen/actor_player_e.h"
 #include "game/game_state.h"
@@ -11,7 +15,6 @@
 extern const char *classname_actor_proj_glopp;
 
 monst_anim_set_t class_128f48::anims;
-static const char *drool_class = "particles";	// name ours
 
 class_128f48::class_128f48()
 {
@@ -57,7 +60,7 @@ void class_128f48::init()
 	if (get_classname() == classname_monst_gloppoid1)
 		skmod_set_part_visible_by_name(model_inst, "gloppoid_extras", false);
 
-	drool = (particles_e *)game_module->sub_e9120(server, drool_class, 0);
+	drool = (particles_e *)game_module->sub_e9120(server, particles_classname, 0);
 	drool->rate_min = 3.0f;
 	drool->rate_max = 4.0f;
 	drool->spawn_min = 1;

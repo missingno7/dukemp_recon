@@ -8,7 +8,7 @@
 #define V3_ADD(d, a, b)   do { (d)[0] = (a)[0] + (b)[0]; (d)[1] = (a)[1] + (b)[1]; (d)[2] = (a)[2] + (b)[2]; } while (0)
 #define V3_SUB(d, a, b)   do { (d)[0] = (a)[0] - (b)[0]; (d)[1] = (a)[1] - (b)[1]; (d)[2] = (a)[2] - (b)[2]; } while (0)
 #define V3_SCALE(d, a, f) do { (d)[0] = (a)[0] * (f); (d)[1] = (a)[1] * (f); (d)[2] = (a)[2] * (f); } while (0)
-#define V3_MUL(d, f)      do { (d)[0] *= (f); (d)[1] *= (f); (d)[2] *= (f); } while (0)
+#define V3_MUL(d, f)      do { (d)[0] *= f; (d)[1] *= f; (d)[2] *= f; } while (0)
 #define V3_INC(d, s)      do { (d)[0] += (s)[0]; (d)[1] += (s)[1]; (d)[2] += (s)[2]; } while (0)
 #define V3_DEC(d, s)      do { (d)[0] -= (s)[0]; (d)[1] -= (s)[1]; (d)[2] -= (s)[2]; } while (0)
 #define V3_DOT(a, b)      ((a)[0] * (b)[0] + (a)[1] * (b)[1] + (a)[2] * (b)[2])
@@ -89,14 +89,14 @@ public:
     vec3_t &operator-=(const vec3_t &v) { V3_DEC(dp(), v.dp()); return *this; }
     vec3_t &operator*=(const vec3_t &v) { do { dp()[0] *= v.dp()[0]; dp()[1] *= v.dp()[1]; dp()[2] *= v.dp()[2]; } while (0); return *this; }
     vec3_t &operator*=(float f) { V3_MUL(dp(), f); return *this; }
-    vec3_t &operator/=(float f) { V3_MUL(dp(), 1.0f / f); return *this; }
+    vec3_t &operator/=(float f) { V3_MUL(dp(), (1.0f / f)); return *this; }
     vec3_t &set(float _x, float _y, float _z) { dp()[0] = _x; dp()[1] = _y; dp()[2] = _z; return *this; }
     vec3_t &reset() { set(0.0f, 0.0f, 0.0f); return *this; }
     vec3_t &add(const vec3_t &v) { V3_INC(dp(), v.dp()); return *this; }
     vec3_t &sub(const vec3_t &v) { V3_DEC(dp(), v.dp()); return *this; }
     vec3_t &mul(const float f) { V3_MUL(dp(), f); return *this; }
     vec3_t &mul(const vec3_t &);
-    vec3_t &div(const float f) { V3_MUL(dp(), 1.0f / f); return *this; }
+    vec3_t &div(const float f) { V3_MUL(dp(), (1.0f / f)); return *this; }
     vec3_t &addm(const vec3_t &a, const vec3_t &b) { V3_ADD(dp(), a.dp(), b.dp()); return *this; }
     vec3_t &subm(const vec3_t &a, const vec3_t &b) { V3_SUB(dp(), a.dp(), b.dp()); return *this; }
     vec3_t &mulm(const vec3_t &v, float f) { V3_SCALE(dp(), v.dp(), f); return *this; }  // body inferred

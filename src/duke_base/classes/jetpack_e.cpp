@@ -1,5 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
 #include "game/gen/jetpack_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
@@ -30,7 +32,7 @@ int jetpack_e::pick_up(actor_player_e *player)
 void jetpack_e::c_handler()
 {
 	class_132820::c_handler();
-	if (pick_up_time > 0.0f && (float)server->loc_time - pick_up_time > 20.0) {
+	if (pick_up_time > 0.0f && get_time() - pick_up_time > max_power[0]) {
 		if (respawn_state == 0) {
 			start_respawn();
 		} else if (respawn_state == 2) {

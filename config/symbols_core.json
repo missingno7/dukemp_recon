@@ -443,6 +443,26 @@
   "??0vec3_t@@QAE@XZ": {
    "rva": "0x16600",
    "evidence": "pushed at 0x163d7 in mass_t::mass_t (0x16370) for the vector constructor iterator over the 8 elements of 12 bytes at bbox.transformed; body mov eax, ecx; ret, folded with collision_history_t::get_list"
+  },
+  "src/p3shared/inflate.cpp|?huft_build@@YAHPAIIIPBI1PAPAUz_huft_t@@0PAU1@00@Z": {
+   "rva": "0x2e450",
+   "evidence": "called at 0x2e3f4 in z_inflate_global_init (0x2e360) with the tables of zlib; text of huft_build"
+  },
+  "src/p3shared/inflate.cpp|?inflate_codes_new@@YAHPAUz_inflate_state_t@@IIPAUz_huft_t@@1@Z": {
+   "rva": "0x2ef80",
+   "evidence": "called at 0x2ea80 in z_inflate_block (0x2e900) with the fixed tables"
+  },
+  "src/p3shared/inflate.cpp|?inflate_codes@@YAHPAUz_inflate_state_t@@@Z": {
+   "rva": "0x2efb0",
+   "evidence": "called at 0x2eef7 in z_inflate_block (0x2e900) in the states of the codes"
+  },
+  "src/p3shared/inflate.cpp|?inflate_trees_bits@@YAHPAI0PAPAUz_huft_t@@PAU1@@Z": {
+   "rva": "0x2f330",
+   "evidence": "called at 0x2ec61 in z_inflate_block (0x2e900) after the code lengths are read"
+  },
+  "src/p3shared/inflate.cpp|?inflate_trees_dynamic@@YAHIIPAI00PAPAUz_huft_t@@1PAU1@@Z": {
+   "rva": "0x2f390",
+   "evidence": "called at 0x2eeac in z_inflate_block (0x2e900) with nine and six bits"
   }
  }
 }

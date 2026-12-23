@@ -1,4 +1,5 @@
 // Writes a picture as a .bmp file (0xc5e60). File name and names are ours.
+#include "game/menu_command.h"
 #include <windows.h>
 #include "game/game.h"
 #include "game/api.h"

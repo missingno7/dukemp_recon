@@ -1,4 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/menu_command.h"
 #include "game/weapon_anims.h"
 #include "game/gen/actor_weap_pbomb_e.h"
 #include "game/gen/class_130c50.h"
@@ -9,7 +12,6 @@
 #include "p3/p3_collide.h"
 #include "p3/p3_defs.h"
 
-static const float DOUBLE_DAMAGE = 2.0f;	// name ours
 static weapon_anim_set_t weapon_anims;
 const char *classname_actor_weap_pbomb = "actor_weap_pbomb";
 
@@ -314,7 +316,7 @@ void actor_weap_pbomb_e::throw_bomb()
 				if (bomb->type & 2 && bomb->type_user & 0x400) {
 					game_state_t *game = game_module->state;
 					if (game->stats.power[2] > 0.0f)
-						bomb->damage = proj_damage * DOUBLE_DAMAGE;
+						bomb->damage = proj_damage * power_scale;
 					else
 						bomb->damage = proj_damage;
 					bomb->mass.r_position = pos;

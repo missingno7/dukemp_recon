@@ -1,5 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
 #include "game/gen/game_track_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_camera_e.h"
@@ -290,6 +291,136 @@ void game_track_e::vf_113(class_137378 *a1, vec3_t *a2)
 	}
 }
 
+void game_track_e::adjust_offset(class_137378 *object, vec3_t *offset, int segment, int step, int *new_segment, int *new_step)
+{
+	vec3_t line[2];
+	vec3_t part[2];
+	vec3_t pos, target, end, nearest;
+	float distance = 0.0f;
+	float length = 0.0f;
+	int at = segment;
+	int at_step = step;
+	int s = 0;
+	int t = 0;
+	pos = object->mass.r_position;
+	pos[1] = 0.0f;
+	target = *offset;
+	target[1] = 0.0f;
+	end = pos + target;
+	end[1] = 0.0f;
+	get_line(segment, step, &line[0], &line[1]);
+	get_line_point_squaredist(line[0], line[1], end, &nearest);
+	int side = point_on_line_xz(line[0], line[1], nearest);
+	if (side == 1) {
+		distance = end.dist(line[0]);
+		bool past_end = segment == -2;
+		if (distance > 0.0f) {
+			if (past_end) {
+				s = route_point_count - 2;
+				t = step_count[route_point_count - 2] - 1;
+			} else {
+				s = segment;
+				t = step - 1;
+			}
+			while (s >= 0 && distance > 0.0f) {
+				for (; t >= 0; t--) {
+					get_line(s, t, &part[0], &part[1]);
+					length = part[0].dist(part[1]);
+					if (distance <= length) {
+						vec3_lerp(&target, &part[1], &part[0], distance / length);
+						target = target - pos;
+						at = s;
+						at_step = t;
+						s = -1;
+						t = -1;
+					}
+					distance -= length;
+				}
+				if (looped && s - 1 < 0)
+					s = route_point_count;
+				s--;
+				t = step_count[s] - 1;
+			}
+			if (distance > 0.0f) {
+				get_line(-1, -3, &line[0], &line[1]);
+				target = line[0] - line[1];
+				vec3_normalize_fast(&target, target);
+				target.mul(distance);
+				if (segment == -1)
+					target = line[0] + target - pos;
+				else
+					target = line[1] + target - pos;
+				at = -1;
+				at_step = -3;
+			}
+		}
+	} else if (side == 3) {
+		distance = end.dist(line[1]);
+		if (distance > 0.0f) {
+			if (segment == -1) {
+				s = 0;
+				t = 0;
+			} else {
+				s = segment;
+				t = step + 1;
+			}
+			do {
+				if ((s >= route_point_count - 1 || s == -2) && (!looped || s >= route_point_count))
+					break;
+				for (; s >= 0 && s < route_point_count && distance > 0.0f && t < step_count[s]; t++) {
+					get_line(s, t, &part[0], &part[1]);
+					length = part[0].dist(part[1]);
+					if (distance <= length) {
+						target.lerp(part[0], part[1], distance / length);
+						target = target - pos;
+						at = s;
+						at_step = t;
+						t = step_count[s];
+						s = route_point_count;
+					}
+					distance -= length;
+				}
+				if (looped && s + 1 > route_point_count - 1)
+					s = 0;
+				else
+					s++;
+				t = 0;
+			} while (distance > 0.0f);
+			if (distance > 0.0f) {
+				get_line(-2, -3, &line[0], &line[1]);
+				target = line[1] - line[0];
+				vec3_normalize_fast(&target, target);
+				target.mul(distance);
+				if (segment == -2)
+					target = line[1] + target - pos;
+				else
+					target = line[0] + target - pos;
+				at = -2;
+				at_step = -3;
+			}
+		}
+	} else if (side == 2) {
+		target = nearest - pos;
+		at = segment;
+		at_step = step;
+	} else {
+		error("ERROR: _adjust_offset (%s) : off section! this should not happen!", object->name);
+		at = object->field_b58;
+		at_step = object->field_b5c;
+	}
+	if (at >= 0 && at > route_point_count - 1) {
+		error("ERROR: _adjust_offset (%s) : off track! this should not happen!", object->name);
+		at = object->field_b58;
+		at_step = object->field_b5c;
+	}
+	if (new_segment)
+		*new_segment = at;
+	if (new_step)
+		*new_step = at_step;
+	(*offset)[0] = target[0];
+	(*offset)[2] = target[2];
+}
+
 void game_track_e::vf_123(vec3_t *a1)
 {
 	class_137378 object;
@@ -351,7 +482,7 @@ unsigned int game_track_e::edit_camera_ctrl()
 	return route_point_count;
 }
 
-bool game_track_e::vf_122(actor_player_e *a1, float *a2, float *a3, bool *a4)
+bool game_track_e::vf_122(class_137378 *a1, float *a2, float *a3, bool *a4)
 {
 	if (a2)
 		*a2 = 0.0f;

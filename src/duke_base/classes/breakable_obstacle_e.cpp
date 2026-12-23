@@ -1,4 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
 #include "game/gen/breakable_obstacle_e.h"
 #include "game/gen/utility_track_e.h"
 #include "game/gen/class_137000.h"
@@ -95,6 +98,27 @@ void breakable_obstacle_e::post_init()
 			return;
 		}
 		manager = 0;
+	}
+}
+
+void breakable_obstacle_e::handler()
+{
+	breakable_e::handler();
+	if (respawn_time > 0.0f && destroyed && get_time() >= respawn_at) {
+		destroyed = false;
+		vf_109(health - field_b0c);
+		debris = true;
+		if (manager)
+			manager->obstacles.append(this);
+	}
+	if (mass.physics && loop_sound) {
+		snd_position(loop_sound, mass.r_position);
+		if (!snd_playing(loop_sound))
+			snd_play(loop_sound);
+	}
+	if (!track && manager && manager->track) {
+		track = (utility_track_e *)manager->track;
+		mass.r_position = *track->route_point;
 	}
 }
 

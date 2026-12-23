@@ -13,8 +13,8 @@ public:
 	int compare_type;	// 0xf0
 	pin_t input;	// 0xf4
 	pin_t output;	// 0x15c
-	int field_1c4;	// 0x1c4
-	int field_1c8;	// 0x1c8
+	int count;	// 0x1c4, name ours
+	int *set;	// 0x1c8: the numbers in values, name ours
 	cmp_set_e();
 	virtual ~cmp_set_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_signal_type; }

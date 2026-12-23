@@ -9,13 +9,13 @@ class monkey_bar_e : public object_e {	// size 0xa64
 public:
 	vec3_t bar_end;	// 0xa14
 	vec3_t bar_curve;	// 0xa20
-	char unk_a2c[24];
-	bool field_a44;	// 0xa44
+	vec3_t tangents[2];	// 0xa2c: of the curve at both ends, name ours
+	bool tangents_dirty;	// 0xa44: name ours
 	bool field_a45;	// 0xa45
 	char unk_a46[2];
 	float field_a48;	// 0xa48: time of the last use
-	char unk_a4c[12];
-	vec3_t field_a58;	// 0xa58
+	vec3_t old_pos;	// 0xa4c: names of these two ours
+	vec3_t velocity;	// 0xa58
 	monkey_bar_e();
 	virtual ~monkey_bar_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_bar_end; }

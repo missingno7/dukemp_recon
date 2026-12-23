@@ -333,5 +333,8 @@
 {"module": "duke_base", "src": "src/duke_base/ai_server.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/anim_set.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/bitmap_file.cpp", "flags": ["-GX"]},
-{"module": "duke_base", "src": "src/duke_base/wave_set.cpp", "flags": ["-GX"]}
+{"module": "duke_base", "src": "src/duke_base/wave_set.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/game_process.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/game_callbacks.cpp", "flags": ["-GX"]},
+{"module": "duke_base", "src": "src/duke_base/game_dll.cpp", "flags": ["-GX"]}
 ]}

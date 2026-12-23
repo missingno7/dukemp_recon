@@ -239,6 +239,33 @@ def f4(): return tail(T3[1] + T3[0] + T3[2])
 def f5(): return tail('static int n[3] = { 0x10159e10, 0x10159e08, 0x10159e80 };\n')
 
 
+# --- the gap behind ego_e's table is the data that opens the next unit (match.opens) -----------------------------------
+NEXT = """static const int max_power[%s] = { %s };
+class %s { public: %s(); virtual int limit(int i); };
+%s::%s() { }
+int %s::limit(int i) { return max_power[i]; }
+"""
+def ego(values='20, 30, 30', count='10', cls='forcefield_e'):
+    peer = [(NEXT % ((count, values) + (cls,) * 5), DLL)] if values else []
+    return res(settle('duke_base', ((FZ / 'ego_e.cpp').read_text(encoding='latin1'), DLL + ['-GX'], 'src/duke_base/classes/ego_e.cpp'), *peer), '??0ego_e@')
+@attack('data of the next unit (positive control)', 'the unit that follows opens with { 20, 30, 30 } and its virtual table is bound to the end of the gap')
+def o0(): return [('STRICT (control)' if s in ('STRICT', 'FLAGGED') else 'ERROR', n, w) for s, n, w in ego()]
+@attack('data of the next unit: no such unit', 'nothing in the build defines what stands behind the table')
+def o1(): return ego('')
+@attack('data of the next unit: one value', 'the array holds 31 instead of 30')
+def o2(): return ego('20, 30, 31')
+@attack('data of the next unit: too short', 'the array is 3 values long; zeros up to the end of the gap are missing')
+def o3(): return ego(count='3')
+@attack('data of the next unit: one zero more', '11 values: the last zero may as well be alignment; undecidable')
+def o4(): return ego(count='11')
+@attack('data of the next unit: too long', 'the array is 12 values long and reaches into the next table')
+def o7(): return ego(count='12')
+@attack('data of the next unit: unit elsewhere', 'same array, but the virtual table behind it is bound to another place')
+def o5(): return ego(cls='jetpack_e')
+@attack('data of the next unit: unbound', 'same array, but nothing proves where the unit stands')
+def o6(): return ego(cls='some_unit_e')
+
+
 # --- assembly as a shortcut (tools/asmlist.py) --------------------------------------------------------------------------
 import asmlist
 SW = 'inline int swap_color(int color)\n{\n\t__asm {\n\t\tmov eax, color\n\t\trol eax, 8\n\t\tbswap eax\n\t\tmov color, eax\n\t}\n\treturn color;\n}\n'

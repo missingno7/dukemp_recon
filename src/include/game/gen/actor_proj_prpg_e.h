@@ -27,6 +27,8 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void vf_136(vec3_t position);	// slot 136: explodes
+	void sub_42cc0(vec3_t &velocity, const vec3_t &direction, float rate, float dt);	// turns velocity
+	void sub_491c0(vec3_t &ypr);	// wraps pitch and yaw into -180..180
 };
 
 #endif

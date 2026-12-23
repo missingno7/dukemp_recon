@@ -35,7 +35,7 @@ public:
 	int difficulty;	// 0x20
 	bool unk_24[SKILL_COUNT];	// 0x24
 	bool finished[SKILL_COUNT][EPISODE_COUNT][PART_COUNT];	// 0x28
-	int unk_1b8;	// 0x1b8
+	float field_1b8;	// 0x1b8
 	float field_1bc;	// 0x1bc
 	float field_1c0;	// 0x1c0
 	float field_1c4;	// 0x1c4

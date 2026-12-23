@@ -6,14 +6,15 @@
 class ui_view_e;
 class ui_hdl_newgame_e : public ui_handler_default_e {	// size 0x1d8
 public:
-	char unk_1d4[4];
+	bool accepted;	// 0x1d4, name ours
 	ui_hdl_newgame_e();
 	virtual ~ui_hdl_newgame_e();
 	virtual bool vf_64(int id, int message, void *a3, void *a4);
 	virtual bool vf_65(ui_view_e *view, int message, void *a3, void *a4);
 	virtual void vf_70();
 	virtual void vf_71();
-	void sub_a4e80();
+	void sub_a4f70();	// close
+	void start_game();	// 0xa4e80
 };
 
 #endif

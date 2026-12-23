@@ -1,6 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
+#include "game/menu_command.h"
 #include "game/gen/plainsound_e.h"
+#include <stdlib.h>
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
@@ -21,4 +22,41 @@ plainsound_e::plainsound_e()
 
 plainsound_e::~plainsound_e()
 {
+}
+
+void plainsound_e::init()
+{
+	sound_e::init();
+	volume_ctrl.value = volume;
+}
+
+void plainsound_e::handler()
+{
+	sound_e::handler();
+	if (volume_ctrl.changed) {
+		volume_ctrl.reset();
+		volume_ctrl.value = __min(100, volume_ctrl.value);
+		volume = volume_ctrl.value;
+		for (vptrlist_t::node_t *node = sounds.get_first(); node; node = node->next) {
+			if (node->ptr)
+				snd_volume((snd_element_t *)node->ptr, volume * 0.01f);
+		}
+	}
+}
+
+void plainsound_e::system()
+{
+	sound_e::system();
+	if (pausable) {
+		for (vptrlist_t::node_t *node = sounds.get_first(); node; node = node->next) {
+			if (server->state == PS_alive && (active.value || multi_play)) {
+				if (snd_paused((snd_element_t *)sounds.get_ptr(node)))
+					snd_resume((snd_element_t *)sounds.get_ptr(node));
+			} else if (server->state != PS_alive) {
+				snd_element_t *sound = (snd_element_t *)sounds.get_ptr(node);
+				if (!snd_paused(sound) && snd_playing((snd_element_t *)sounds.get_ptr(node)))
+					snd_pause((snd_element_t *)sounds.get_ptr(node));
+			}
+		}
+	}
 }

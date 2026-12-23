@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "p3/if_rend.h"
 #include "p3/p3_defs.h"
 #include "game/gen/actor_gibs_e.h"

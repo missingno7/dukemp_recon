@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/gen/breakable_adv_e.h"
 #include "game/gen/actor_debris_e.h"
 #include "game/ai_server.h"

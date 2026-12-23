@@ -2,6 +2,7 @@
 #ifndef GAME_ACTOR_PROJ_GLOPP_E_H
 #define GAME_ACTOR_PROJ_GLOPP_E_H
 #include "game/gen/class_12da78.h"
+#include "game/puddle.h"
 #include "game/particle_system.h"
 
 extern const char *classname_actor_proj_glopp;
@@ -34,7 +35,9 @@ struct glopp_hit_t {
 
 class actor_proj_glopp_e : public class_12da78 {	// size 0x1040
 public:
-	char unk_bd4[96];
+	puddle_setup_t puddle;	// 0xbd4
+	char unk_be4[76];
+	int field_c30;	// 0xc30
 	float field_c34;	// 0xc34
 	float field_c38;	// 0xc38
 	float field_c3c;	// 0xc3c

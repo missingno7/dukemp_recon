@@ -1,5 +1,4 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
 #include "game/gen/mover_lin_e.h"
 #include "game/gen/game_module_t.h"
 #include "p3/if_rend.h"
@@ -79,6 +78,38 @@ unsigned int mover_lin_e::edit_camera_ctrl()
 	} else {
 		return way_point_count;
 	}
+}
+
+bool mover_lin_e::edit_get_camera(vec3_t *position, vec3_t *rotation, float *fov, float time)
+{
+	int from, to;
+	switch (loop_type) {
+	case 0:
+		time *= way_point_count;
+		from = (unsigned int)floor(time) % way_point_count;
+		to = (unsigned int)ceil(time) % way_point_count;
+		break;
+	case 1:
+	case 2:
+		time *= way_point_count - 1;
+		from = floor(time);
+		to = ceil(time);
+		break;
+	default:
+		from = to = 0;
+		time = 0.0f;
+		error("unknown loop_type");
+		break;
+	}
+	time -= from;
+	position->lerp(way_point[from], way_point[to], time);
+	rot_from.set_ypr(way_rot[from]);
+	rot_to.set_ypr(way_rot[to]);
+	quat_t q;
+	q.slerp(rot_from, rot_to, time);
+	*rotation = q.get_ypr();
+	*fov = 90.0f;
+	return true;
 }
 
 void mover_lin_e::store_user_state(void *a1)

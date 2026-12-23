@@ -1,4 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
 #include "game/gen/mover_elect_e.h"
 #include "game/gen/class_137000.h"
 #include "p3/p3_memory.h"
@@ -86,7 +88,7 @@ void mover_elect_e::touch(colldesc_t *desc)
 			((class_137000 *)desc->entity)->vf_102(7, (float)((game_module->state->difficulty + 1) * damage_per_diff), direction, this, this);
 		}
 		if (mechnukem && field_1004 && desc->entity->type_user & 0x100)
-			field_1004->sub_4a80(this);
+			field_1004->set_platform(this);
 	}
 }
 

@@ -24,7 +24,7 @@ public:
 	snd_element_t *loop_sound;	// 0x10ec
 	int field_10f0;	// 0x10f0
 	int field_10f4;	// 0x10f4
-	int field_10f8;	// 0x10f8
+	float field_10f8;	// 0x10f8
 	vec3_t velocity;	// 0x10fc
 	bool field_1108;	// 0x1108
 	breakable_obstacle_e();

@@ -1,5 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
 #include "game/gen/firework_e.h"
 #include "p3/p3_collide.h"
 #include <string.h>
@@ -7,6 +9,11 @@
 #include "game/gen/game_module_t.h"
 
 const char *classname_firework = "firework";
+
+firework_e::firework_e()
+{
+	storeable_state = false;
+}
 
 firework_e::~firework_e()
 {

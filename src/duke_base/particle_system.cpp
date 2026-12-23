@@ -1,4 +1,5 @@
 // Particles and debris of projectiles, dissolving monsters and effects (0xc5fc0..0xc8ee0). The file name and all names are ours; see the header.
+#include "game/menu_command.h"
 #include <math.h>
 #include "game/particle_system.h"
 #include "game/gen/game_module_t.h"
@@ -204,6 +205,39 @@ void particle_system_t::remove_particle(psys_particle_t *p)
 		p->next = unused;
 		unused = p;
 		count--;
+	}
+}
+
+// Fills the way since the last call with particles.
+void particle_system_t::add_trail(psys_particle_t *p)
+{
+	float size = p->alpha * p->size;
+	vec3_t end = p->pos;
+	int additive = p->additive;
+	float spin = p->spin;
+	vec3_t step = end - p->trail_position;
+	float length = step.length();
+	vec3_t position = p->trail_position;
+	int n = 1 - (int)(game_module->sub_e7f40() * length * -0.2f);
+	length /= n;
+	step.normalize();
+	step *= length;
+	p->trail_position = end;
+	for (int i = 0; i < n; i++) {
+		psys_particle_t *q = add_particle();
+		if (!q)
+			break;
+		q->velocity.set(0.0f, (float)(rand() % 10), 0.0f);
+		q->pos = position;
+		q->life = 1.0f;
+		q->size = size;
+		q->shrink = -0.5f;
+		q->additive = additive;
+		q->alpha = 1.0f;
+		q->fade = 1.0f;
+		q->is_trail = 1;
+		q->spin = spin;
+		position += step;
 	}
 }
 

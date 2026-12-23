@@ -83,7 +83,7 @@ public:
 	void sub_e7d00();	// letterbox on
 	void sub_e7d70();	// letterbox off
 	void sub_e7e00(object_e *object, vec3_t *gravity);
-	void sub_e7f10(int a1, int a2, int a3);
+	void sub_e7f10(int amount, const char *icon, int a3);
 	void sub_e7f30(int a1);
 	float sub_e7f40();	// level of the effects, 0.33 to 1
 	int sub_e8030();	// the same as 0, 1, 2

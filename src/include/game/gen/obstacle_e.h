@@ -23,7 +23,7 @@ public:
 	snd_element_t *field_15ac;	// 0x15ac
 	int field_15b0;	// 0x15b0
 	int field_15b4;	// 0x15b4
-	int field_15b8;	// 0x15b8
+	float field_15b8;	// 0x15b8
 	vec3_t field_15bc;	// 0x15bc
 	bool field_15c8;	// 0x15c8
 	obstacle_e();

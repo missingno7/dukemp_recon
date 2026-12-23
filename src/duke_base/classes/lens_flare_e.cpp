@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/gen/lens_flare_e.h"
 #include "game/gen/game_module_t.h"
 #include "p3/p3_asm.h"

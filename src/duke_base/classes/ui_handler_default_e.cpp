@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/gen/ui_handler_default_e.h"
 #include "p3/p3_system.h"
 #include "game/gen/ui_window_e.h"

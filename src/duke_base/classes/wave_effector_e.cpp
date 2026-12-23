@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/menu_command.h"
 #include "game/gen/wave_effector_e.h"
 #include "pmd/engine_inline.h"
 #include "game/map_resources.h"

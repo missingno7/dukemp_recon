@@ -1,4 +1,7 @@
 // Sets of animations that are read from .def files (0xc53f0..0xc5e53). The file name is ours; see the header.
+#include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/loop_forever.h"
 #include <float.h>
 #include <stdlib.h>
 #include <string.h>
@@ -155,7 +158,6 @@ void anim_set_t::grow_groups(int count)
 	}
 }
 
-static const double loop_always = FLT_MAX;	// "loop" of -1
 
 // The value with the index of the animation, else the one without an index, else the default.
 #define READ_VALUE(member, key, index, value) do { \
@@ -170,3 +172,51 @@ static const double loop_always = FLT_MAX;	// "loop" of -1
 			member = value; \
 	} \
 } while (0)
+
+void anim_set_t::parse(def_obj_t *def)
+{
+	int count = 0;
+	while (strlen(def->get_value("anim", count)))
+		count++;
+	anim_group_t *group;
+	if (strlen(def->get_value("trans_from", -1))) {
+		group_count++;
+		grow_groups(group_count);
+		group = &groups[group_count - 1];
+		group->id = -1;
+	} else {
+		int id = find_id(def->get_value("state", -1));
+		bool valid = id >= 0 && id < id_count;
+		if (!valid)
+			return;
+		group = &by_id[id];
+		group->id = id;
+	}
+	group->count = count;
+	const char *name = def->get_value("trans_from", -1);
+	if (*name)
+		group->id = find_id(name);
+	name = def->get_value("trans_to", -1);
+	if (*name)
+		group->sub_id = find_id(name);
+	else
+		group->sub_id = -1;
+	v_strncpy(group->class_name, def->get_value("class", -1), sizeof(group->class_name));
+	v_strncpy(group->special, def->get_value("special", -1), sizeof(group->special));
+	group->anims = (anim_desc_t *)mem_sys_alloc(count * sizeof(anim_desc_t));
+	for (int i = 0; i < count; i++) {
+		group->anims[i].anim = skmod_load_animation(def->get_value("anim", i));
+		READ_VALUE(group->anims[i].priority, "priority", i, 100.0f);
+		READ_VALUE(group->anims[i].speed, "speed", i, 1.0f);
+		READ_VALUE(group->anims[i].weight, "weight", i, 1.0f);
+		READ_VALUE(group->anims[i].ease_in, "ease_in", i, 0.0f);
+		READ_VALUE(group->anims[i].ease_in_time, "ease_in_time", i, 0.1f);
+		READ_VALUE(group->anims[i].ease_out, "ease_out", i, 0.0f);
+		READ_VALUE(group->anims[i].ease_out_time, "ease_out_time", i, 0.1f);
+		READ_VALUE(group->anims[i].loop, "loop", i, -1.0f);
+		if (group->anims[i].loop == -1.0)
+			group->anims[i].loop = loop_forever;
+		v_strncpy(group->anims[i].class_name, def->get_value("class", i), sizeof(group->anims[i].class_name));
+		v_strncpy(group->anims[i].special, def->get_value("special", i), sizeof(group->anims[i].special));
+	}
+}

@@ -6,7 +6,7 @@
 class ui_view_e;
 class ui_hdl_msgbox_e : public ui_handler_default_e {	// size 0x1d8
 public:
-	bool field_1d4;	// 0x1d4
+	bool accepted;	// 0x1d4, name ours
 	ui_hdl_msgbox_e();
 	virtual ~ui_hdl_msgbox_e();
 	virtual bool vf_64(int id, int message, void *a3, void *a4);

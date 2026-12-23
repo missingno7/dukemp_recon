@@ -13,13 +13,14 @@ public:
 	bool run_once;	// 0xea
 	pin_t active;	// 0xec
 	pin_t signal;	// 0x154
-	int field_1bc;	// 0x1bc
-	int field_1c0;	// 0x1c0
-	int field_1c4;	// 0x1c4
-	float field_1c8;	// 0x1c8
-	bool field_1cc;	// 0x1cc
+	float *delays;	// 0x1bc: numbers of the script, name ours
+	int delay_count;	// 0x1c0, name ours
+	int delay_index;	// 0x1c4, name ours
+	float elapsed;	// 0x1c8, name ours
+	bool on;	// 0x1cc, name ours
 	timer_script_e();
 	virtual ~timer_script_e();
+	void sub_b72b0();	// reads the script
 	virtual evalue_def_t *get_evalue_root() { return &evd_run_once; }
 	virtual const char *get_classname() { return classname_timer_script; }
 	virtual const char *get_default_name() { return classname_timer_script; }

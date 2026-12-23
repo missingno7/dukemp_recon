@@ -1,5 +1,4 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/weapon_states.h"
 #include "game/gen/obstacle_mgr_e.h"
 #include <stdlib.h>
 #include "game/gen/utility_track_e.h"
@@ -22,11 +21,6 @@ evalue_def_t obstacle_mgr_e::evd_use_next_track = { &obstacle_mgr_e::evd_interva
 evalue_def_t obstacle_mgr_e::evd_use_track_speed = { &obstacle_mgr_e::evd_use_next_track, "use_track_speed", 0, &def_use_track_speed, ET_BOOL, 0x0, 1, -1, offsetof(obstacle_mgr_e, use_track_speed), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t obstacle_mgr_e::evd_use_track_orient = { &obstacle_mgr_e::evd_use_track_speed, "use_track_orient", 0, &def_use_track_orient, ET_BOOL, 0x0, 1, -1, offsetof(obstacle_mgr_e, use_track_orient), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t obstacle_mgr_e::evd_track_name = { &obstacle_mgr_e::evd_use_track_orient, "track_name", 0, "", ET_STRING, 0x0, 1024, -1, offsetof(obstacle_mgr_e, track_name), -1, -1, 0, ME_STRING, 0 };
-
-void obstacle_mgr_e::vf_94(object_e *obstacle)
-{
-	moving.remove_ptr_try(obstacle);
-}
 
 obstacle_mgr_e::obstacle_mgr_e()
 {
@@ -84,6 +78,102 @@ void obstacle_mgr_e::destroy()
 	while (moving.get_count())
 		moving.remove_first();
 	entity_t::destroy();
+}
+
+void obstacle_mgr_e::c_handler()
+{
+	bool start = false;
+	entity_t::c_handler();
+	double now = server->loc_time;
+	if (interval >= 0.0f && now >= last_time + interval) {
+		last_time = now;
+		if (random_interval) {
+			interval = interval_max * 100.0f - interval_min * 100.0f;
+			interval = (rand() % (int)interval) * 0.01f + interval_min;
+		}
+		start = true;
+	}
+	if (force.value) {
+		(&force)->receive(sid, uid, 0);
+		start = true;
+	}
+	int count;
+	if (start && (count = obstacles.get_count()) != 0) {
+		int i = rand() % count;
+		vptrlist_t::node_t *n = obstacles.get_first();
+		while (i-- > 0)
+			n = n->next;
+		obstacles.remove_pos(n);
+		object_e *object = (object_e *)n->ptr;
+		if ((object->type & 0x200000) && (object->type_user & 0x4000)) {
+			breakable_obstacle_e *breakable = (breakable_obstacle_e *)object;
+			moving.append(breakable);
+			breakable->track = track;
+			breakable->field_10f0 = 0;
+			breakable->field_10f8 = 0.0f;
+			breakable->mass.physics = true;
+		} else {
+			obstacle_e *obstacle = (obstacle_e *)object;
+			moving.append(obstacle);
+			obstacle->track = track;
+			obstacle->field_15b0 = 0;
+			obstacle->field_15b8 = 0.0f;
+			obstacle->draw_enabled = true;
+			obstacle->mass.physics = true;
+		}
+	}
+	for (vptrlist_t::node_t *n = moving.get_first(); n; n = n->next) {
+		object_e *object = (object_e *)n->ptr;
+		if ((object->type & 0x200000) && (object->type_user & 0x4000)) {
+			breakable_obstacle_e *breakable = (breakable_obstacle_e *)object;
+			if (breakable->track) {
+				if (!breakable->track->sub_b7c90(breakable, &breakable->field_10f0, &breakable->field_10f8, &breakable->field_10f4, track_flags, &breakable->speed, &breakable->velocity)) {
+					if (breakable->track->next_track && (track_flags & 0x80)) {
+						breakable->track = breakable->track->next_track;
+						breakable->mass.r_position = breakable->track->route_point[0];
+						breakable->field_10f0 = 0;
+						breakable->field_10f8 = 0.0f;
+						breakable->set_transforms_dirty();
+					} else {
+						breakable->mass.physics = false;
+						moving.remove_pos(n);
+						obstacles.append(n->ptr);
+						breakable->mass.r_position = track->route_point[0];
+						breakable->set_transforms_dirty();
+					}
+				}
+			} else
+				message("track not found! [%s]", track_name);
+		} else {
+			obstacle_e *obstacle = (obstacle_e *)object;
+			if (obstacle->track) {
+				if (!obstacle->track->sub_b7c90(obstacle, &obstacle->field_15b0, &obstacle->field_15b8, &obstacle->field_15b4, track_flags, &obstacle->speed, &obstacle->field_15bc)) {
+					if (obstacle->track->next_track && (track_flags & 0x80)) {
+						obstacle->track = obstacle->track->next_track;
+						obstacle->mass.r_position = obstacle->track->route_point[0];
+						obstacle->field_15b0 = 0;
+						obstacle->field_15b8 = 0.0f;
+						obstacle->set_transforms_dirty();
+					} else {
+						obstacle->draw_enabled = false;
+						obstacle->mass.physics = false;
+						moving.remove_pos(n);
+						obstacles.append(n->ptr);
+						obstacle->mass.r_position = track->route_point[0];
+						obstacle->set_transforms_dirty();
+					}
+				}
+				if (obstacle->mass.r_position[0] < -100000.0f || obstacle->mass.r_position[0] > 100000.0f)
+					message("oops!");
+			} else
+				message("track not found! [%s]", track_name);
+		}
+	}
+}
+
+void obstacle_mgr_e::vf_94(object_e *obstacle)
+{
+	moving.remove_ptr_try(obstacle);
 }
 
 void obstacle_mgr_e::store_user_state(void *a1)

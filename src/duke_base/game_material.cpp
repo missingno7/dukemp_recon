@@ -1,5 +1,6 @@
 // Properties of the surface materials. In the original this code follows the game module object in one file; all names are ours except the
 // keys of the definition file.
+#include "game/menu_command.h"
 #include <stdlib.h>
 #include <string.h>
 #include "game/game_material.h"

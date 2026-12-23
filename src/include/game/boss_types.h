@@ -48,4 +48,8 @@ struct boss_drop_t {	// size 0xc
 	pin_t *picked_up;	// 0x8, connected to the object
 };
 
+// Disabled consistency check, as LIST_CHECK in p3_containers.h. STRONG: in the constructors 0x11c0 and 0x1dc0 the code behind the search
+// for the definition is aligned as the start of a loop, which an empty `do { } while (0)' explains. Name and condition are not known.
+#define CHECK_DEF() do { } while (0)
+
 #endif

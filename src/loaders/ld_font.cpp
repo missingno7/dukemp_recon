@@ -107,6 +107,10 @@ void ld_font_auto_index(int width, int height, glyph_t *glyphs)
 	}
 }
 
+// Our names: the (float) round trip of the original shows inline functions that return float.
+static inline float rect_width(const rect_t &r) { return (float)fabs(r.l - r.r); }
+static inline float rect_height(const rect_t &r) { return (float)fabs(r.b - r.t); }
+
 void *ld_font_load(c_item_t *item)
 {
 	text_parser_t parser;
@@ -156,13 +160,12 @@ void *ld_font_load(c_item_t *item)
 	int width, height;
 	((shader_t *)ci_get_mem_nofail(font->shaders[0]))->layer_sizes(&width, &height);
 	for (int k = 0; k < 256; k++) {
-		glyph_t *glyph = &font->glyphs[k];
-		glyph->width = (int)(float)fabs(glyph->rect.l - glyph->rect.r);
-		glyph->height = (int)(float)fabs(glyph->rect.b - glyph->rect.t);
-		glyph->rect.l /= (float)width;
-		glyph->rect.t /= (float)height;
-		glyph->rect.r /= (float)width;
-		glyph->rect.b /= (float)height;
+		font->glyphs[k].width = (int)rect_width(font->glyphs[k].rect);
+		font->glyphs[k].height = (int)rect_height(font->glyphs[k].rect);
+		font->glyphs[k].rect.l /= (float)width;
+		font->glyphs[k].rect.t /= (float)height;
+		font->glyphs[k].rect.r /= (float)width;
+		font->glyphs[k].rect.b /= (float)height;
 	}
 	((font_data_t *)font)->select_shader(0);
 	mm_free_mem(buffer);

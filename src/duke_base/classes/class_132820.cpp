@@ -1,4 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/loop_forever.h"
 #include "game/gen/class_132820.h"
 #include "p3/if_ci.h"
 #include <float.h>
@@ -82,7 +85,6 @@ class_132820::~class_132820()
 	mem_sys_free(mote_sprites);
 }
 
-static const double FOREVER = FLT_MAX;	// name ours; an object in the read-only data of the original
 
 void class_132820::init()
 {
@@ -95,7 +97,7 @@ void class_132820::init()
 			if (model_animation) {
 				skmod_anim_t *v2 = skmod_add_animation(model_inst, model_animation);
 				if (v2) {
-					skmod_set_anim_parm(model_inst, v2, 3, FOREVER);
+					skmod_set_anim_parm(model_inst, v2, 3, loop_forever);
 					skmod_release_anim(model_inst, v2);
 				}
 			}

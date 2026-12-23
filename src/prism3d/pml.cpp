@@ -1,0 +1,744 @@
+// Text with markup: <font>, <align>, <img> and so on. The items of a text are collected in a buffer and drawn together. Also the
+// transformation for windows inside the world. Addresses 0x15a00-0x19710. File name and names of what is not exported: ours.
+#include <math.h>
+#include <string.h>
+#include "prism3d/pml.h"
+#include "prism3d/new.h"
+#include "prism3d/rend.h"
+#include "p3/p3_containers.h"
+#include "p3/p3_math.h"
+#include "p3/p3_system.h"
+#include "p3/if_mm.h"
+#include "plugins/p3_inl.h"
+
+P3_EXPORT const char *lcl_translate(const char *text, int, int);
+
+#define PML_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define PML_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define PML_COPY(dst, src) (*v_stpncpy(dst, src, sizeof(dst) - 1) = 0)
+#define PML_DEPTH 16
+#define PML_FONTS 64
+
+enum { PML_FONT = 0, PML_ALIGN = 1, PML_SCISSOR = 3 };                     // stacks
+enum { ALIGN_LEFT = 0, ALIGN_CENTER = 1, ALIGN_RIGHT = 2 };                // horizontal
+enum { ALIGN_MIDDLE = 4, ALIGN_TOP = 8, ALIGN_BOTTOM = 16 };               // vertical
+enum { IMG_STRETCH_X = 1, IMG_STRETCH_Y = 2, IMG_REPEAT_X = 4, IMG_REPEAT_Y = 8 };
+enum { ITEM_REPEAT_X = 2, ITEM_REPEAT_Y = 4, ITEM_HIDDEN = 8, ITEM_BLANK = 16 };
+enum { USER_SHADER = 1, USER_FONT = 2 };                                   // first word of c_item_t::user_p
+
+struct pml_font_t {  // state of <font>; size 0x58
+	float xscale;        // 0x0
+	float yscale;        // 0x4
+	float spacing;       // 0x8
+	bool blanks;         // 0xc  blanks fill the spacing
+	int type;            // 0x10
+	char face[64];       // 0x14
+	unsigned short hash;  // 0x54
+};
+
+struct pml_align_t {  // state of <align>; size 0x10
+	int h;               // 0x0
+	int v;               // 0x4
+	char *start;         // 0x8  in the buffer
+	int count;           // 0xc  items of the current line
+};
+
+struct pml_scissor_t {  // size 0x14
+	rect_t rect;         // 0x0
+	bool on;             // 0x10
+};
+
+struct pml_res_t {  // font or shader in use; size 0x48
+	char name[64];       // 0x0
+	unsigned short hash;  // 0x40
+	c_item_t *item;      // 0x44
+};
+
+static pml_scissor_t scissor;
+static pml_align_t align_stack[PML_DEPTH];
+static int stack_depth[4];
+static rect_t img_uv;
+static float lowest;         // lower edge of the current line
+static float ref_width;
+static float saved_y;
+static char img_name[64];
+static pml_align_t align;
+static rect_t bounds;
+static pml_font_t font;
+static float saved_x;
+static pml_buffer_t *buffer;
+static float yunit;          // height of a pixel
+static float xunit;
+static float pos_y;
+static float pos_x;
+static float ref_height;
+static pml_scissor_t scissor_stack[PML_DEPTH];
+static pml_font_t font_stack[PML_DEPTH];
+static int img_flags;
+static bool img_pending;
+static bool verbatim;
+static bool in_3d;
+static r_pool_t *pool;
+static bool localized;
+static bmem_manager resource_mm;
+static vdatalist_t resources;
+
+static unsigned long color = 0xffffffff;
+static unsigned long img_color = 0xffffffff;
+
+static void pop(int what)
+{
+	if (stack_depth[what]) {
+		int depth = stack_depth[what] - 1;
+		stack_depth[what] = depth;
+		switch (what) {
+		case PML_SCISSOR:
+			scissor = scissor_stack[depth];
+			break;
+		case PML_ALIGN:
+			align = align_stack[depth];
+			break;
+		case PML_FONT:
+			font = font_stack[depth];
+			break;
+		}
+	}
+}
+
+static void push(int what)
+{
+	if (stack_depth[what] < PML_DEPTH) {
+		switch (what) {
+		case PML_SCISSOR:
+			scissor_stack[stack_depth[PML_SCISSOR]] = scissor;
+			scissor.on = false;
+			break;
+		case PML_ALIGN:
+			align_stack[stack_depth[PML_ALIGN]] = align;
+			align.count = 0;
+			align.start = 0;
+			break;
+		case PML_FONT:
+			font_stack[stack_depth[PML_FONT]] = font;
+			break;
+		}
+		stack_depth[what]++;
+	}
+}
+
+void pml_init()
+{
+	buffer = new pml_buffer_t(0x20000);
+	buffer->reset();
+	ref_width = 640.0f;
+	ref_height = 480.0f;
+	pos_x = -1.0f;
+	pos_y = 1.0f;
+	resources.init_mm(sizeof(pml_res_t), 64, &resource_mm);
+	scissor.on = false;
+	pml_reset();
+}
+
+void pml_shutdown()
+{
+	vdatalist_t::node_t *n;
+
+	while ((n = resources.get_first()) != 0) {
+		ci_dec_refs(((pml_res_t *)vdatalist_t::get_data(n))->item);
+		resources.remove_first();
+	}
+	delete buffer;
+	buffer = 0;
+}
+
+static unsigned short hash_name(const char *name);
+
+static c_item_t *get_resource(const char *name, unsigned short hash)
+{
+	vdatalist_t::node_t *n;
+	pml_res_t *r;
+
+	if (!hash)
+		hash = hash_name(name);
+	for (n = resources.get_first(); n; n = resources.get_next(n)) {
+		r = (pml_res_t *)vdatalist_t::get_data(n);
+		if (r->hash == hash && !_stricmp(r->name, name))
+			break;
+	}
+	if (!n) {
+		if (resources.get_count() == PML_FONTS) {
+			pml_res_t *first = (pml_res_t *)vdatalist_t::get_data(resources.get_first());
+			if (first->item->size && *(int *)first->item->user_p == USER_FONT) {
+				font_data_t *f = (font_data_t *)ci_get_mem_fix(first->item);
+				if (f) {
+					f->flush();
+					ci_unfix(first->item);
+				}
+			}
+			ci_dec_refs(first->item);
+			resources.remove_first();
+		}
+		r = (pml_res_t *)vdatalist_t::get_data(resources.append());
+		PML_COPY(r->name, name);
+		r->hash = hash;
+		r->item = mm_precache(r->name);
+		return r->item;
+	}
+	return r->item;
+}
+
+#define CRC_BIT(crc) if ((crc) & 0x8000) crc = ((crc) << 1) ^ 0x1021; else crc <<= 1
+
+static unsigned short hash_name(const char *name)
+{
+	unsigned int crc = 0;
+
+	while (*name) {
+		crc ^= *name++ << 8;
+		CRC_BIT(crc);
+		CRC_BIT(crc);
+		CRC_BIT(crc);
+		CRC_BIT(crc);
+		CRC_BIT(crc);
+		CRC_BIT(crc);
+		CRC_BIT(crc);
+		CRC_BIT(crc);
+	}
+	return crc;
+}
+
+// Moves the items of the finished line to the middle or to the right.
+static void align_line()
+{
+	float shift;
+	int i;
+
+	if (!align.count)
+		return;
+	if (align.h & ALIGN_CENTER)
+		shift = (1.0f - pos_x) / 2.0f;
+	else if (align.h & ALIGN_RIGHT)
+		shift = 1.0f - pos_x;
+	else
+		return;
+	if (shift == 0.0f)
+		return;
+	if (align.count < 0) {
+		align.count = 0;
+		return;
+	}
+	for (i = align.count; i; i--)
+		buffer->unget();
+	while (align.count) {
+		pml_item_t *item = buffer->get();
+		item->bounds.l += shift;
+		item->bounds.r += shift;
+		align.count--;
+	}
+}
+
+// Moves everything since <align> down.
+static void align_block()
+{
+	if (!align.start || lowest <= -1.0f)
+		return;
+	if (align.v & (ALIGN_MIDDLE | ALIGN_BOTTOM)) {
+		float shift = 0.0f;
+		int count = 0;
+		while (buffer->position > align.start) {
+			buffer->unget();
+			count++;
+		}
+		if (align.v & ALIGN_BOTTOM)
+			shift = lowest + 1.0f;
+		else if (align.v & ALIGN_MIDDLE)
+			shift = (lowest + 1.0f) / 2.0f;
+		for (; count; count--) {
+			pml_item_t *item = buffer->get();
+			item->bounds.t -= shift;
+			item->bounds.b -= shift;
+			float bottom = item->bounds.b;
+			pos_y = PML_MIN(pos_y, bottom);
+		}
+		lowest = PML_MIN(lowest, pos_y);
+		align.start = buffer->position;
+	}
+}
+
+P3_EXPORT void pml_set_ref(float width, float height)
+{
+	ref_width = width;
+	ref_height = height;
+}
+
+P3_EXPORT void pml_set_bounds(const rect_t *r)
+{
+	float width = (r->r - r->l) * ref_width * 0.5f;
+	float height = (r->t - r->b) * ref_height * 0.5f;
+
+	bounds = *r;
+	xunit = 2.0f / width;
+	yunit = 2.0f / height;
+	pml_reset();
+}
+
+P3_EXPORT void pml_scissor(const rect_t *r)
+{
+	push(PML_SCISSOR);
+	scissor.rect = *r;
+	scissor.on = in_3d || r->l > -1.0f || r->r < 1.0f || r->b > -1.0f || r->t < 1.0f;
+}
+
+P3_EXPORT void pml_scissor_pop()
+{
+	pop(PML_SCISSOR);
+}
+
+static unsigned long escape_color(char c);
+
+// Executes the tag at s. Returns what follows it, s when it is no tag, null at the end of the text.
+// Static in the original as far as known; not here, because pml_render does not match yet.
+const char *parse_tag(const char *s, bool *in_word)
+{
+	arg_t args, sub;
+	char tmp[16];
+	const char *end;
+	float value;
+	int i;
+
+	if (!verbatim && *s == '\\') {
+		const char *next = s + 1;
+		if (*next != '\\') {
+			color = escape_color(*next);
+			return s + 2;
+		}
+		return next;
+	}
+	end = strchr(s, '>');
+	if (s == end || !end)
+		return 0;
+	args.separate(s + 1, ' ', end - s - 1, true, false);
+	if (!args.argc)
+		return s;
+	if (verbatim) {
+		if (!_stricmp(args.argv[0], "/verbatim")) {
+			verbatim = false;
+			return end + 1;
+		}
+		return s;
+	}
+	if (!_stricmp(args.argv[0], "font")) {
+		push(PML_FONT);
+		for (i = 1; i < args.argc; i++) {
+			sub.separate(args.argv[i], '=', -1, true, false);
+			if (!_stricmp(sub.argv[0], "face") && sub.argc >= 2) {
+				v_snprintf(font.face, sizeof(font.face), "fonts/%s", sub.argv[1]);
+				font.face[sizeof(font.face) - 1] = 0;
+				font.hash = hash_name(font.face);
+				if (!get_resource(font.face, font.hash)) {
+					PML_COPY(font.face, "fonts/default.font");
+					font.hash = hash_name(font.face);
+				}
+				font.type = 0;
+			} else if (!_stricmp(sub.argv[0], "type") && sub.argc >= 2)
+				font.type = v_atoi(sub.argv[1]);
+			else if (!_stricmp(sub.argv[0], "xscale") && sub.argc >= 2)
+				font.xscale = v_atof(sub.argv[1]);
+			else if (!_stricmp(sub.argv[0], "yscale") && sub.argc >= 2)
+				font.yscale = v_atof(sub.argv[1]);
+			else if (!_stricmp(sub.argv[0], "spacing") && sub.argc >= 2)
+				font.spacing = v_atof(sub.argv[1]) * xunit;
+			else if (!_stricmp(sub.argv[0], "blanks") && sub.argc >= 2) {
+				if (!_stricmp(sub.argv[1], "true"))
+					font.blanks = true;
+			}
+		}
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "/font")) {
+		pop(PML_FONT);
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "center")) {
+		push(PML_ALIGN);
+		align.h = ALIGN_CENTER;
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "/center")) {
+		align_line();
+		pop(PML_ALIGN);
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "right")) {
+		push(PML_ALIGN);
+		align.h = ALIGN_RIGHT;
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "/right")) {
+		align_line();
+		pop(PML_ALIGN);
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "align")) {
+		push(PML_ALIGN);
+		for (i = 1; i < args.argc; i++) {
+			sub.separate(args.argv[i], '=', -1, true, false);
+			if (!_stricmp(sub.argv[0], "hstyle") && sub.argc >= 2) {
+				if (!_stricmp(sub.argv[1], "center"))
+					align.h = ALIGN_CENTER;
+				else if (!_stricmp(sub.argv[1], "right"))
+					align.h = ALIGN_RIGHT;
+				else if (!_stricmp(sub.argv[1], "left"))
+					align.h = ALIGN_LEFT;
+			}
+			if (!_stricmp(sub.argv[0], "vstyle") && sub.argc >= 2) {
+				if (!_stricmp(sub.argv[1], "center")) {
+					align.v = ALIGN_MIDDLE;
+					align.start = buffer->position;
+				} else if (!_stricmp(sub.argv[1], "top")) {
+					align.v = ALIGN_TOP;
+					align.start = buffer->position;
+				} else if (!_stricmp(sub.argv[1], "bottom")) {
+					align.v = ALIGN_BOTTOM;
+					align.start = buffer->position;
+				}
+			}
+		}
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "/align")) {
+		align_line();
+		align_block();
+		pop(PML_ALIGN);
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "br")) {
+		value = 0.0f;
+		*in_word = false;
+		bool given = false;
+		for (i = 1; i < args.argc; i++) {
+			sub.separate(args.argv[i], '=', -1, true, false);
+			if (!_stricmp(sub.argv[0], "offset") && sub.argc >= 2) {
+				value = v_atof(sub.argv[1]);
+				given = true;
+			}
+		}
+		align_line();
+		if (lowest != pos_y || value != 0.0f) {
+			if (!given)
+				value = 2.0f;
+			pos_x = -1.0f;
+			pos_y = lowest - yunit * value;
+			lowest = pos_y;
+		}
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "ret")) {
+		*in_word = false;
+		align_line();
+		align_block();
+		lowest = pos_y = saved_y;
+		pos_x = saved_x;
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "offset")) {
+		for (i = 1; i < args.argc; i++) {
+			sub.separate(args.argv[i], '=', -1, true, false);
+			if (!_stricmp(sub.argv[0], "hshift") && sub.argc >= 2)
+				pos_x += v_atof(sub.argv[1]) * xunit;
+			if (!_stricmp(sub.argv[0], "vshift") && sub.argc >= 2)
+				pos_y -= v_atof(sub.argv[1]) * yunit;
+		}
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "verbatim")) {
+		verbatim = true;
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "color")) {
+		for (i = 1; i < args.argc; i++) {
+			sub.separate(args.argv[i], '=', -1, true, false);
+			if (!_stricmp(sub.argv[0], "value") && sub.argc >= 2) {
+				v_snprintf(tmp, sizeof(tmp), "0x%s", sub.argv[1]);
+				tmp[sizeof(tmp) - 1] = 0;
+				color = v_atoi(tmp);
+			}
+		}
+		return end + 1;
+	}
+	if (!_stricmp(args.argv[0], "img")) {
+		img_color = color;
+		img_flags = 0;
+		img_uv.l = 0.0f;
+		img_uv.t = 0.0f;
+		img_uv.r = 1.0f;
+		img_uv.b = 1.0f;
+		for (i = 1; i < args.argc; i++) {
+			sub.separate(args.argv[i], '=', -1, true, false);
+			if (!_stricmp(sub.argv[0], "src") && sub.argc >= 2) {
+				PML_COPY(img_name, sub.argv[1]);
+				img_pending = true;
+			} else if (!_stricmp(sub.argv[0], "color") && sub.argc >= 2) {
+				v_snprintf(tmp, sizeof(tmp), "0x%s", sub.argv[1]);
+				tmp[sizeof(tmp) - 1] = 0;
+				img_color = v_atoi(tmp);
+			} else if (!_stricmp(sub.argv[0], "left") && sub.argc >= 2) {
+				value = v_atof(sub.argv[1]);
+				img_uv.l = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
+			} else if (!_stricmp(sub.argv[0], "top") && sub.argc >= 2) {
+				value = v_atof(sub.argv[1]);
+				img_uv.t = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
+			} else if (!_stricmp(sub.argv[0], "right") && sub.argc >= 2) {
+				value = v_atof(sub.argv[1]);
+				img_uv.r = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
+			} else if (!_stricmp(sub.argv[0], "bottom") && sub.argc >= 2) {
+				value = v_atof(sub.argv[1]);
+				img_uv.b = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
+			} else if (!_stricmp(sub.argv[0], "xscale") && sub.argc >= 2) {
+				img_flags &= ~(IMG_STRETCH_X | IMG_REPEAT_X);
+				if (!_stricmp(sub.argv[1], "stretch"))
+					img_flags |= IMG_STRETCH_X;
+				else if (!_stricmp(sub.argv[1], "repeat"))
+					img_flags |= IMG_REPEAT_X;
+			} else if (!_stricmp(sub.argv[0], "yscale") && sub.argc >= 2) {
+				img_flags &= ~(IMG_STRETCH_Y | IMG_REPEAT_Y);
+				if (!_stricmp(sub.argv[1], "stretch"))
+					img_flags |= IMG_STRETCH_Y;
+				else if (!_stricmp(sub.argv[1], "repeat"))
+					img_flags |= IMG_REPEAT_Y;
+			}
+		}
+		return end + 1;
+	}
+	return s;
+}
+
+static unsigned long escape_color(char c)
+{
+	unsigned long rgb;
+
+	switch (c) {
+	case 'r':
+		rgb = 0x0000ff;
+		break;
+	case 'g':
+		rgb = 0x00ff00;
+		break;
+	case 'b':
+		rgb = 0xff6464;
+		break;
+	case 'y':
+		rgb = 0x00ffff;
+		break;
+	case 'c':
+		rgb = 0xffff00;
+		break;
+	case 'w':
+		rgb = 0xffffff;
+		break;
+	case 'm':
+		rgb = 0xff00ff;
+		break;
+	case '0':
+		rgb = 0;
+		break;
+	default:
+		rgb = 0;
+		break;
+	}
+	return rgb | 0xff000000;
+}
+
+P3_EXPORT void pml_localized(bool on)
+{
+	localized = on;
+}
+
+static inline r_pool_t *get_pool()
+{
+	if (!pool)
+		pool = (r_pool_t *)rend_get_pool("translucent");
+	return pool;
+}
+
+// Inline in the original: draw() has two expanded copies.
+void draw_image(c_item_t *item, const rect_t &r, const rect_t &uv, unsigned long c)
+{
+	if (!in_3d)
+		rend_sub_bitmap(item, r, uv, c);
+	else {
+		vec3_t point[4];
+		vec2_t coord[4];
+		unsigned long diffuse[4];
+		r_geomentry_t g;
+		int width, height;
+
+		((shader_t *)ci_get_mem_fix(item))->layer_sizes(&width, &height);
+		ci_unfix(item);
+		float offset = rend_texel_offset();
+		float u = offset / (float)width;
+		float v = offset / (float)height;
+		point[0].set(r.l, r.b, 0.0f);
+		point[1].set(r.l, r.t, 0.0f);
+		point[2].set(r.r, r.b, 0.0f);
+		point[3].set(r.r, r.t, 0.0f);
+		coord[0].set(u + uv.l, uv.b + v);
+		coord[1].set(u + uv.l, uv.t + v);
+		coord[2].set(u + uv.r, uv.b + v);
+		coord[3].set(u + uv.r, uv.t + v);
+		diffuse[0] = diffuse[1] = diffuse[2] = diffuse[3] = c;
+		g.vertex_flags = 0x45;
+		g.packet_flags = 1;
+		g.proto_flags = 0;
+		g.time = -1.0f;
+		g.type = G_TRIANGLE_STRIP;
+		g.shader = item;
+		g.vertex_count = 4;
+		g.point[0] = point;
+		g.diffuse[0] = diffuse;
+		g.coord[0] = coord;
+		g.center = point[0];
+		g.radius = vec3_dist(point[0], point[2]);
+		g.color = 0;
+		g.index = 0;
+		g.index_count = 0;
+		rend_cache_data(&g, get_pool());
+	}
+}
+
+void draw(pml_buffer_t *b, float x, float y);  // 0x17e20, does not match yet
+
+P3_EXPORT void pml_flush()
+{
+	draw(buffer, 0.0f, 0.0f);
+	buffer->reset();
+	pml_reset();
+}
+
+P3_EXPORT void pml_buffer_get(pml_buffer_t *b)
+{
+	b->copy_from(buffer);
+	buffer->reset();
+}
+
+P3_EXPORT void pml_buffer_flush(pml_buffer_t *b, float x, float y)
+{
+	draw(b, x, y);
+	pml_reset();
+}
+
+inline void rect_t::unite(rect_t *other)  // body inferred; the same as in game/ui_draw.h
+{
+	l = PML_MIN(l, other->l);
+	b = PML_MIN(b, other->b);
+	r = PML_MAX(r, other->r);
+	t = PML_MAX(t, other->t);
+}
+
+P3_EXPORT void pml_get_bounds(const char *text, rect_t *r)
+{
+	bool first = true;
+	char *start;
+	pml_item_t *item;
+
+	buffer->push_state();
+	buffer->set_position(1, 0);
+	start = buffer->position;
+	pml_render(text);
+	r->l = r->r = bounds.l;
+	r->t = r->b = bounds.t;
+	buffer->set_position(2, start);
+	while ((item = buffer->get()) != 0) {
+		if (!(item->flags & ITEM_HIDDEN)) {
+			rect_t b = item->bounds;
+			if (item->flags & ITEM_REPEAT_X)
+				b.r = item->clip_r;
+			if (item->flags & ITEM_REPEAT_Y)
+				b.b = item->clip_b;
+			if (first) {
+				*r = b;
+				first = false;
+			} else {
+				r->unite(&b);
+			}
+		}
+	}
+	buffer->pop_state();
+	pml_reset();
+}
+
+P3_EXPORT void pml_reset()
+{
+	int i;
+
+	for (i = PML_FONT; i <= PML_ALIGN; i++)
+		stack_depth[i] = 0;
+	strcpy(font.face, "fonts/default.font");
+	font.xscale = 1.0f;
+	font.yscale = 1.0f;
+	font.spacing = 0.0f;
+	font.blanks = false;
+	font.type = 0;
+	align.h = ALIGN_LEFT;
+	align.v = ALIGN_TOP;
+	align.count = 0;
+	align.start = 0;
+	color = 0xffffffff;
+	img_pending = false;
+	img_flags = 0;
+	verbatim = false;
+	pos_x = -1.0f;
+	pos_y = 1.0f;
+	lowest = 1.0f;
+}
+
+P3_EXPORT r_pool_t *pml_rpool()
+{
+	if (in_3d)
+		return get_pool();
+	return 0;
+}
+
+void ui_end_3d()
+{
+	if (in_3d) {
+		rend_pop();
+		in_3d = false;
+	}
+}
+
+// The window lies in the plane of right and up; the lengths of the two are its size. face_camera: they are given in the space of the camera.
+void ui_begin_3d(vec3_t origin, vec3_t right, vec3_t up, bool face_camera)
+{
+	axial_t place, turn;
+
+	in_3d = true;
+	vec3_t scale(right.length(), up.length(), 1.0f);
+	right.normalize();
+	up.normalize();
+	vec3_t normal;
+	normal.cross_product(up, right);
+	if (face_camera) {
+		axial_t camera;
+		vec3_t v[3];  // axes of the camera
+		v[0].set(1.0f, 0.0f, 0.0f);
+		v[1].set(0.0f, 1.0f, 0.0f);
+		v[2].set(0.0f, 0.0f, 1.0f);
+		matrix_t m;
+		mult_matrix_matrix_no(&m, *rend_camera_inverse(), *rend_get_inverse());
+		m.mult_vector(&v[0]);
+		m.mult_vector(&v[1]);
+		m.mult_vector(&v[2]);
+		camera.set(v[0], v[1], v[2]);
+		place.translate(origin);
+		turn.set(right, up, normal);
+		turn.mult(&camera.matrix, &camera.inverse);
+		place.mult(&turn.inverse, &turn.matrix);
+	} else {
+		place.translate(origin);
+		turn.set(right, up, normal);
+		place.mult(&turn.inverse, &turn.matrix);
+	}
+	place.scale(scale);
+	rend_push_mult(&place.matrix, &place.inverse);
+}

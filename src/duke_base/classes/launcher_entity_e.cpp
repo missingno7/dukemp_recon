@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
 #include "game/gen/launcher_entity_e.h"
 #include "game/gen/class_137378.h"
 #include <string.h>

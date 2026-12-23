@@ -4,13 +4,22 @@
 #include "p3_math.h"
 
 #pragma pack(push, 1)
+struct pml_face_t {  // follows an item that uses another font or shader than the one before
+    char name[64];
+    unsigned short hash;     // 0x40
+};
+
 class pml_item_t {  // size 0x34; the text follows, and after it one byte with the size of both. Names of the members are ours
 public:
-    unsigned char field_0[0x14];
+    int type;                // 0x0   of the font
+    rect_t uv;               // 0x4
     rect_t bounds;           // 0x14
-    unsigned char field_24[0xd];
+    float clip_b;            // 0x24
+    float clip_r;            // 0x28
+    unsigned long color;     // 0x2c
+    unsigned char flags;     // 0x30
     unsigned char length;    // 0x31  of the text
-    unsigned char field_32[2];
+    unsigned char text[2];   // 0x32  pml_face_t
 };
 #pragma pack(pop)
 
@@ -29,7 +38,6 @@ public:
     P3_API void reset();
     P3_API void set_position(int, char *);
     P3_API pml_item_t *unget();
-private:
     int size;           // 0x0
     char *position;     // 0x4  where get() reads
     char *end;          // 0x8

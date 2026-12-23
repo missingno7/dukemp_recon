@@ -1,5 +1,8 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
+#include "game/loop_forever.h"
 #include "game/gen/boss_queenroach_e.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_qr_acid_e.h"
@@ -25,7 +28,6 @@
 
 const char *classname_boss_queenroach = "boss_queenroach";
 
-static const double FOREVER = FLT_MAX;	// name ours; an object in the read-only data of the original
 
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 
@@ -230,7 +232,7 @@ void boss_queenroach_e::load_model()
 			if (!anim_def->get_int("modl", -1))
 				anims[j].model = model_inst;
 			anims[j].data = skmod_load_animation(anim_def->get_value("anim", -1));
-			anims[j].loops = anim_def->get_int("loop", -1) == -1 ? FOREVER : anim_def->get_int("loop", -1);
+			anims[j].loops = anim_def->get_int("loop", -1) == -1 ? loop_forever : anim_def->get_int("loop", -1);
 			anims[j].ease_in = anim_def->get_real("ease_in", -1);
 			anims[j].ease_in_time = anim_def->get_real("ease_in_time", -1);
 			anims[j].ease_out = anim_def->get_real("ease_out", -1);

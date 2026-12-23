@@ -405,6 +405,46 @@ void physics_t::simulate_step(object_e *object, vec3_t *delta, collision_history
 	simulate(object, false, true, delta, h);
 }
 
+void physics_t::link_bound(const vec3_t &from, const vec3_t &to, const vec3_t &size)
+{
+	unsigned __int64 start = tmr_get_cycles();
+	float radius;
+	vec3_mag_rgh(&radius, size);
+	radius += 1.0f;
+	float length = vec3_dist(from, to);
+
+	for (vptrlist_t::node_t *n = objects.get_first(); n; n = objects.get_next(n)) {
+		object_e *object = (object_e *)vptrlist_t::get_ptr(n);
+		if (current == object || !object->mass.physics)
+			continue;
+		bool stop = false;
+		bool coll = false;
+		if (coll_matcher->validate(object) && (!current || !object->mass.coll_imatcher.validate(current)))
+			coll = true;
+		if (stop_matcher->validate(object) && (!current || !object->mass.stop_imatcher.validate(current)))
+			stop = true;
+		if (stop || coll) {
+			vec3_t box = size;
+			vec3_t pos = object->get_world_pos();
+			vec3_t rfrom, rto;
+			rfrom.subm(from, pos);
+			rto.subm(to, pos);
+			if (!object->mass.bsphere.overlap_edge(rfrom, rto, radius, &length))
+				continue;
+			cdata_t *clist = object->link_clist(rfrom, rto, box);
+			if (clist) {
+				phys_link_t *l = (phys_link_t *)vdatalist_t::get_data(links->append());
+				l->object = object;
+				l->hit = false;
+				l->clist = clist;
+				l->stop = stop;
+				object->lock();
+			}
+		}
+	}
+	link_cycles[current == 0] += tmr_get_cycles() - start;
+}
+
 void physics_t::unlink_bound()
 {
 	unsigned __int64 start = tmr_get_cycles();

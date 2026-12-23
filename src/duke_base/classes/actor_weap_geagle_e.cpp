@@ -1,4 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/menu_command.h"
 #include "game/weapon_anims.h"
 #include "game/gen/actor_weap_geagle_e.h"
 #include "game/gen/actor_debris_e.h"
@@ -10,7 +13,6 @@
 #include "p3/p3_defs.h"
 
 static weapon_anim_set_t weapon_anims;
-static const float power_scale = 2.0f;	// damage while power 2 (berserk) lasts
 const char *classname_actor_weap_geagle = "actor_weap_geagle";
 
 actor_weap_geagle_e::actor_weap_geagle_e()

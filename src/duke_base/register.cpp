@@ -1,5 +1,9 @@
 // Entity classes the module offers to the engine: factories and their registration. Generated from the original by tools/classgen.py;
 // class names, categories and flags are original strings and values, the identifiers of functions and types are ours.
+#include "game/menu_command.h"
+#include "game/weapon_states.h"
+#include "game/state_dirs.h"
+#include "game/particles_class.h"
 #include "game/game.h"
 #include "p3/p3_process.h"
 #include "game/gen/game_module_t.h"

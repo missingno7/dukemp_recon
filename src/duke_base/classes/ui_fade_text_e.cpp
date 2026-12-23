@@ -1,5 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/ui_fade_text_e.h"
+#include "game/api.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
@@ -18,13 +19,66 @@ evalue_def_t ui_fade_text_e::evd_font = { &ui_fade_text_e::evd_fade_text, "font"
 evalue_def_t ui_fade_text_e::evd_color = { &ui_fade_text_e::evd_font, "color", 0, "", ET_STRING, 0x0, 7, -1, offsetof(ui_fade_text_e, color), -1, -1, 0, ME_STRING, 0 };
 evalue_def_t ui_fade_text_e::evd_scale = { &ui_fade_text_e::evd_color, "scale", 0, &def_scale, ET_REAL, 0x0, 4, -1, offsetof(ui_fade_text_e, scale), -1, -1, 0, ME_REAL, 0 };
 
+ui_fade_text_e::ui_fade_text_e()
+{
+	time = def_time;
+	delay = def_delay;
+	move_x = def_move_x;
+	move_y = def_move_y;
+	scale = def_scale;
+	visible = false;
+	fade_text[0] = 0;
+	font[0] = 0;
+	color[0] = 0;
+	state_time = 0;
+	state = 0;
+	type_user |= 0x40000000;
+}
+
 ui_fade_text_e::~ui_fade_text_e()
 {
 }
 
+void ui_fade_text_e::init()
+{
+	ui_text_e::init();
+	start = coords;
+}
+
+void ui_fade_text_e::handler()
+{
+	ui_text_e::handler();
+	switch (state) {
+	case 2: {
+		double t = (sys_get_time() - state_time);
+		if (t > time) {
+			sub_ab8e0();
+		} else {
+			t /= time;
+			int x = (int)(move_x * t);
+			int y = (int)(move_y * t);
+			coords.b = start.b + y;
+			coords.t = start.t + y;
+			coords.r = start.r + x;
+			coords.l = start.l + x;
+			vf_84((unsigned char)((1.0 - t) * 255.0));
+		}
+		break;
+	}
+	case 1: {
+		double t = sys_get_time() - state_time;
+		if (t > delay) {
+			state = 2;
+			state_time = sys_get_time();
+		}
+		break;
+	}
+	}
+}
+
 void ui_fade_text_e::sub_ab8e0()
 {
-	field_218 = 0;
+	state = 0;
 	visible = false;
 }
 

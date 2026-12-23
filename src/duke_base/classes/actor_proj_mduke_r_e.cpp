@@ -1,5 +1,10 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/state_dirs.h"
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/particles_class.h"
+#include "game/api.h"
+#include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_mduke_r_e.h"
 #include "game/gen/game_module_t.h"
 
@@ -28,4 +33,61 @@ void actor_proj_mduke_r_e::destroy()
 		snd_delete(field_c08);
 	}
 	field_c08 = 0;
+}
+
+static const float mduke_r_turn_rate = 140.0f;	// name ours
+
+void actor_proj_mduke_r_e::init()
+{
+	actor_proj_prpg_e::init();
+	vf_98(vec3_t(20.0f, 20.0f, 20.0f));
+	mass.coll_matcher.reset_rules(true);
+	mass.stop_matcher.reset_rules(true);
+	mass.coll_matcher.deny_superset(0x100, 0x10000, false);
+	mass.stop_matcher.deny_superset(0x100, 0x10000, false);
+	mass.coll_matcher.deny_superset(0x100, 0x20000, false);
+	mass.stop_matcher.deny_superset(0x100, 0x20000, false);
+	mass.coll_matcher.deny_superset(2, 0x20000000, false);
+	mass.stop_matcher.deny_superset(2, 0x20000000, false);
+	field_c08 = snd_new("sounds/e08/weap/mduke_r_loop.ogg", 5, server);
+}
+
+void actor_proj_mduke_r_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+{
+	if (a4 != this && a5 != this && !a1)
+		vf_136(get_world_pos());
+}
+
+void actor_proj_mduke_r_e::c_handler()
+{
+	float dt = get_tdelta();
+	actor_proj_prpg_e::c_handler();
+	field_c0c -= dt;
+	field_c10 -= dt;
+	if (field_c08) {
+		snd_position(field_c08, get_world_pos());
+		if (!snd_playing(field_c08))
+			snd_play(field_c08);
+		if (field_c10 <= 0.0f)
+			snd_rate(field_c08, 1.5f);
+	}
+	vec3_t target, velocity;
+	vec3_t offset(0.0f, 0.0f, 0.0f);	// unused, removed by the compiler; the constructor counts for inlining
+	if (game_module->sub_e7060(server)) {
+		target = game_module->sub_e7060(server)->get_world_pos();
+		target[1] -= game_module->sub_e7060(server)->mass.dimensions[1] * 0.5f;
+	}
+	if (field_c0c <= 0.0f && field_c10 > 0.0f) {
+		vec3_t dir = target - get_world_pos();
+		sub_42cc0(mass.position_velocity, dir, mduke_r_turn_rate, dt);
+	}
+	if (field_c10 <= 0.0f) {
+		velocity = mass.position_velocity;
+		velocity.normalize();
+		mass.position_velocity += velocity * 1500.0f * get_tdelta();
+	}
+	mass.c_rotation = mass.position_velocity;
+	mass.c_rotation.normalize();
+	cartes_2_ypr(&mass.c_rotation, mass.c_rotation);
+	set_transforms_dirty();
 }

@@ -2,6 +2,10 @@
 #ifndef GAME_ACTOR_EXPLO_E_H
 #define GAME_ACTOR_EXPLO_E_H
 #include "game/gen/actor_mover_e.h"
+#include "game/puddle.h"
+
+class flashlight_e;
+
 
 extern const char *classname_actor_explo;
 extern const char *classname_actor_proj_explo;
@@ -15,18 +19,17 @@ public:
 	bool start_active;	// 0xb1e
 	pin_t field_b20;	// 0xb20
 	pin_t field_b88;	// 0xb88
-	char unk_bf0[16];
-	object_e *field_c00;	// 0xc00
-	float field_c04;	// 0xc04
-	float field_c08;	// 0xc08
-	int field_c0c;	// 0xc0c
-	int field_c10;	// 0xc10
-	int field_c14;	// 0xc14
-	int field_c18;	// 0xc18
-	char unk_c1c[12];
+	puddle_setup_t puddle;	// 0xbf0
+	flashlight_e *light;	// 0xc00, the flash of the explosion
+	float field_c04;	// 0xc04, time the light has left in its phase
+	float field_c08;	// 0xc08, length of the phase
+	int field_c0c;	// 0xc0c, phase of the light: 0 off, 1 waiting, 2 fading
+	vec3_t light_pos;	// 0xc10
+	vec3_t field_c1c;	// 0xc1c
 	float damage_amount;	// 0xc28
 	float damage_radius;	// 0xc2c
-	char unk_c30[8];
+	float field_c30;	// 0xc30
+	int field_c34;	// 0xc34
 	bool field_c38;	// 0xc38
 	int explosion_type;	// 0xc3c
 	int field_c40;	// 0xc40
@@ -42,7 +45,7 @@ public:
 	virtual void c_handler();
 	virtual void init();
 	virtual void destroy();
-	virtual void vf_131(int a1);	// slot 131
+	virtual void vf_131(float delay);	// slot 131
 	virtual void vf_132(const char *a1);	// slot 132
 	virtual void vf_133(int a1);	// slot 133
 	void sub_66b20();
