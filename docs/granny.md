@@ -150,7 +150,7 @@ Names ours unless RTTI; from strict functions unless marked.
 - The reader of a list of sections is a function template `ReadList(source, array, First, Wanted)` that indexes with `List[First++]`.
 - A class with virtual functions and a `real64` member has its first member at 0x08: no filler word at 0x04.
 - `granny_file` 0xbc: string tables at 0 and 0x10, `file_origin` 0x20, ten arrays 0x6c-0xb4; bits 1 to 10 of a flag word choose the sections to read. `shape` 0x24, `triangle_group` 0x18, `point_lists` 0x18, `triangle_set` 0x10.
-- `controller` 0x38: time, two `owner_list`s (skeletons, affectors). 0x17a50 is `~frame_scope`. `cas::rst_affector` (RTTI) 0x88. `read_lock<rst_controller>` at 0x19b50: HYPOTHESIS, by analogy.
+- `controller` 0x38: time, two `owner_list`s (skeletons, affectors). 0x17a50 is `~frame_scope`. `cas::rst_affector` (RTTI) 0x88. 0x19b50 is `~read_lock<texture>` (it calls `texture::Unload` 0x29b90; STRONG), not of `rst_controller` as first assumed.
 - Open with one likely cause, the budget for inline functions in the shared containers: 0x17020, 0x172f0, 0x15600, 0x15af0, 0x16520 and 0x15d20 (both can be equal, but then 0x14150 is not), 0x26020, 0x2da40, 0x31640,
   seven of the unit 0x18640, and 0x26fc0, 0x274f0, 0x278d0, 0x27df0 through `vector_types.h`.
 
