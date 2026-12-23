@@ -1,4 +1,5 @@
 // Loaders of the files of a map and the packets of its meshes. File name and all names are ours; see the header.
+#include <stddef.h>
 #include <malloc.h>
 #include <string.h>
 #include <sys/types.h>
@@ -531,13 +532,13 @@ int visible_node_size(mbio_t *in)
 	in->read(&inner, sizeof(inner));
 	if (inner) {
 		in->seek(16, 1);
-		size = 24 + visible_node_size(in);
+		size = sizeof(visible_node_t) + visible_node_size(in);
 		size += visible_node_size(in);
 	} else {
 		unsigned short count;
 		in->read(&count, sizeof(count));
 		in->seek(count * 2, 1);
-		size = ALIGN4(10 + count * 2);
+		size = ALIGN4(offsetof(visible_node_t, list.indexes) + count * 2);
 	}
 	return size;
 }
@@ -550,13 +551,13 @@ int sector_node_size(mbio_t *in)
 	in->read(&inner, sizeof(inner));
 	in->seek(16, 1);
 	if (inner) {
-		size = 24 + sector_node_size(in);
+		size = offsetof(sector_node_t, list) + sector_node_size(in);
 		size += sector_node_size(in);
 	} else {
 		unsigned short count;
 		in->read(&count, sizeof(count));
 		in->seek(count * 2, 1);
-		size = ALIGN4(26 + count * 2);
+		size = ALIGN4(offsetof(sector_node_t, list.indexes) + count * 2);
 	}
 	return size;
 }
@@ -570,7 +571,7 @@ sector_node_t *read_sector_node(mbio_t *in, mbio_t *out)
 	sector_node_t *node = (sector_node_t *)out->tell();
 	in->read(&node->center, sizeof(node->center));
 	in->read(&node->radius, sizeof(node->radius));
-	out->seek(24, 1);
+	out->seek(offsetof(sector_node_t, list), 1);
 	if (inner) {
 		node->back = read_sector_node(in, out);
 		node->front = read_sector_node(in, out);
@@ -592,7 +593,7 @@ visible_node_t *read_visible_node(mbio_t *in, mbio_t *out)
 	in->read(&inner, sizeof(inner));
 	out->align(4);
 	visible_node_t *node = (visible_node_t *)out->tell();
-	out->seek(8, 1);
+	out->seek(offsetof(visible_node_t, plane), 1);
 	if (inner) {
 		out->seek(16, 1);
 		in->read(node->plane, sizeof(node->plane));
@@ -652,13 +653,13 @@ int box_node_size(mbio_t *in)
 	in->read(&inner, sizeof(inner));
 	in->seek(24, 1);
 	if (inner) {
-		size = 32 + box_node_size(in);
+		size = offsetof(box_node_t, next) + box_node_size(in);
 		size += box_node_size(in);
 	} else {
 		unsigned short count;
 		in->read(&count, sizeof(count));
 		in->seek(count * 4, 1);
-		size = ALIGN4(40 + count * 4);
+		size = ALIGN4(offsetof(box_node_t, triangles) + count * 4);
 	}
 	return size;
 }
@@ -670,7 +671,7 @@ box_node_t *read_box_node(mbio_t *in, mbio_t *out)
 	in->read(&inner, sizeof(inner));
 	out->align(4);
 	box_node_t *node = (box_node_t *)out->tell();
-	out->seek(32, 1);
+	out->seek(offsetof(box_node_t, next), 1);
 	in->read(&node->min, sizeof(node->min));
 	in->read(&node->max, sizeof(node->max));
 	if (inner) {
@@ -683,8 +684,8 @@ box_node_t *read_box_node(mbio_t *in, mbio_t *out)
 		leaf->next = 0;
 		leaf->count = 0;
 		in->read(&leaf->count, 2);
-		in->read(leaf + 1, leaf->count * 4);
-		out->seek(sizeof(box_leaf_t) + leaf->count * 4, 1);
+		in->read(node->triangles, leaf->count * 4);
+		out->seek(offsetof(box_node_t, triangles) - offsetof(box_node_t, next) + leaf->count * 4, 1);
 	}
 	return node;
 }

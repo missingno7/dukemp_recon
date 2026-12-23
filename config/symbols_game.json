@@ -5088,7 +5088,7 @@
 "?vf_143@actor_player_e@@UAEXHMABVvec3_t@@PAVentity_t@@1@Z": {"evidence": "vtable slot 143 at 0x136ce4; class and member names: see tools/classgen.py", "rva": "0x78f10"},
 "?vf_143@class_12b838@@UAEXXZ": {"evidence": "vtable slot 143 at 0x12ba74; class and member names: see tools/classgen.py", "rva": "0x2cd00"},
 "?vf_143@class_130c50@@UAEHPBD@Z": {"evidence": "vtable slot 143 at 0x130e8c; class and member names: see tools/classgen.py", "rva": "0x50870"},
-"?vf_143@class_134af0@@UAEXH@Z": {"evidence": "vtable slot 143 at 0x134d2c; class and member names: see tools/classgen.py", "rva": "0x618e0"},
+"?vf_143@class_134af0@@UAEXPBD@Z": {"evidence": "vtable slot 143 at 0x134d2c; class and member names: see tools/classgen.py", "rva": "0x618e0"},
 "?vf_144@actor_player_e@@UAEXH@Z": {"evidence": "vtable slot 144 at 0x136ce8; class and member names: see tools/classgen.py", "rva": "0x7a500"},
 "?vf_144@barrel_e@@UAEXXZ": {"evidence": "vtable slot 144 at 0x134468; class and member names: see tools/classgen.py", "rva": "0x61700"},
 "?vf_144@class_12aab0@@UAEXXZ": {"evidence": "vtable slot 144 at 0x12acf0; class and member names: see tools/classgen.py", "rva": "0x288b0"},

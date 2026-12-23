@@ -16,7 +16,7 @@ static const char *enum_axis[] = { "X axis", (const char *)0, "Y axis", (const c
 static vec3_t position_default(0.0f, 0.0f, 0.0f);
 static vec3_t rot_vector_default(0.0f, 1.0f, 0.0f);
 
-evalue_def_t rotor_e::evd_position = { class_145ea0::last_evalue_def(), "position", 0, &position_default, ET_POINT, 0x0, sizeof(vec3_t), -1, 0x18c, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t rotor_e::evd_position = { class_145ea0::last_evalue_def(), "position", 0, &position_default, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(rotor_e, mass.r_position), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t rotor_e::evd_speed = { &rotor_e::evd_position, "speed", 0, &def_speed, ET_REAL, 0x0, 4, -1, offsetof(rotor_e, speed), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t rotor_e::evd_clockwise = { &rotor_e::evd_speed, "clockwise", 0, &def_clockwise, ET_BOOL, 0x0, 1, -1, offsetof(rotor_e, clockwise), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t rotor_e::evd_start_running = { &rotor_e::evd_clockwise, "start_running", 0, &def_start_running, ET_BOOL, 0x0, 1, -1, offsetof(rotor_e, start_running), -1, -1, 0, ME_BOOL, 0 };

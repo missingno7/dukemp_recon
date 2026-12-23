@@ -11,12 +11,12 @@
 #include "game/ui_draw.h"
 
 
-evalue_def_t ui_button_e::evd_n_pml = { ui_view_e::last_evalue_def(), "n_pml", 0, "", ET_STRING, 0x0, 4, -1, 0x1e4, 0x248, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_button_e::evd_s_pml = { &ui_button_e::evd_n_pml, "s_pml", 0, "", ET_STRING, 0x0, 4, -1, 0x1e8, 0x249, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_button_e::evd_s2_pml = { &ui_button_e::evd_s_pml, "s2_pml", 0, "", ET_STRING, 0x0, 4, -1, 0x1ec, 0x24a, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_button_e::evd_d_pml = { &ui_button_e::evd_s2_pml, "d_pml", 0, "", ET_STRING, 0x0, 4, -1, 0x1f0, 0x24b, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_button_e::evd_p_pml = { &ui_button_e::evd_d_pml, "p_pml", 0, "", ET_STRING, 0x0, 4, -1, 0x1f4, 0x24c, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_button_e::evd_commands = { &ui_button_e::evd_p_pml, "commands", 0, "", ET_STRING, 0x0, 4, 16, 0x1f8, -1, 0x250, 0, ME_DSTRING, 0 };
+evalue_def_t ui_button_e::evd_n_pml = { ui_view_e::last_evalue_def(), "n_pml", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_button_e, n_pml), offsetof(ui_button_e, n_pml_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_button_e::evd_s_pml = { &ui_button_e::evd_n_pml, "s_pml", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_button_e, s_pml), offsetof(ui_button_e, s_pml_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_button_e::evd_s2_pml = { &ui_button_e::evd_s_pml, "s2_pml", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_button_e, s2_pml), offsetof(ui_button_e, s2_pml_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_button_e::evd_d_pml = { &ui_button_e::evd_s2_pml, "d_pml", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_button_e, d_pml), offsetof(ui_button_e, d_pml_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_button_e::evd_p_pml = { &ui_button_e::evd_d_pml, "p_pml", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_button_e, p_pml), offsetof(ui_button_e, p_pml_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_button_e::evd_commands = { &ui_button_e::evd_p_pml, "commands", 0, "", ET_STRING, 0x0, sizeof(dstring_t), 16, offsetof(ui_button_e, commands), -1, offsetof(ui_button_e, commands_count), 0, ME_DSTRING, 0 };
 evalue_def_t ui_button_e::evd_type = { &ui_button_e::evd_commands, "type", 0, "", ET_STRING, 0x0, 16, -1, offsetof(ui_button_e, type), -1, -1, 0, ME_STRING, 0 };
 
 ui_button_e::ui_button_e()

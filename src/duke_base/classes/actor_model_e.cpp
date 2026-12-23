@@ -13,13 +13,13 @@ const char *classname_actor_model = "actor_model";
 static vec3_t def_model_scale(1.0f, 1.0f, 1.0f);
 
 evalue_def_t actor_model_e::evd_model_path = { &object_e::evd_useable, "model_path", 0, "", ET_SKMOD, 0x1, 64, -1, offsetof(actor_model_e, model_path), -1, -1, 0, ME_STRING, 0 };
-evalue_def_t actor_model_e::evd_skin_path = { &actor_model_e::evd_model_path, "skin_path", 0, "", ET_SKIN, 0x3, 64, 1, 0xab4, -1, 0xab8, 0, ME_STRING, 0 };
-evalue_def_t actor_model_e::evd_skin_part = { &actor_model_e::evd_skin_path, "skin_part", 0, "", ET_STRING, 0x3, 32, 1, 0xabc, -1, 0xac0, 0, ME_STRING, 0 };
+evalue_def_t actor_model_e::evd_skin_path = { &actor_model_e::evd_model_path, "skin_path", 0, "", ET_SKIN, 0x3, 64, 1, offsetof(actor_model_e, skin_path), -1, offsetof(actor_model_e, skin_path_count), 0, ME_STRING, 0 };
+evalue_def_t actor_model_e::evd_skin_part = { &actor_model_e::evd_skin_path, "skin_part", 0, "", ET_STRING, 0x3, 32, 1, offsetof(actor_model_e, skin_part), -1, offsetof(actor_model_e, skin_part_count), 0, ME_STRING, 0 };
 evalue_def_t actor_model_e::evd_model_scale = { &actor_model_e::evd_skin_part, "model_scale", 0, &def_model_scale, ET_POINT, 0x1, sizeof(vec3_t), -1, offsetof(actor_model_e, model_scale), -1, -1, 0, ME_POINT, 0 };
-evalue_def_t actor_model_e::evd_att_bone_prnt = { &actor_model_e::evd_model_scale, "att_bone_prnt", 0, "", ET_STRING, 0x3, 32, 1, 0xac4, -1, 0xac8, 0, ME_STRING, 0 };
-evalue_def_t actor_model_e::evd_att_bone_chld = { &actor_model_e::evd_att_bone_prnt, "att_bone_chld", 0, "", ET_STRING, 0x3, 32, 1, 0xacc, -1, 0xad0, 0, ME_STRING, 0 };
-evalue_def_t actor_model_e::evd_att_model = { &actor_model_e::evd_att_bone_chld, "att_model", 0, "", ET_SKMOD, 0x3, 64, 1, 0xad4, -1, 0xad8, 0, ME_STRING, 0 };
-evalue_def_t actor_model_e::evd_att_skin = { &actor_model_e::evd_att_model, "att_skin", 0, "", ET_SKIN, 0x3, 64, 1, 0xadc, -1, 0xae0, 0, ME_STRING, 0 };
+evalue_def_t actor_model_e::evd_att_bone_prnt = { &actor_model_e::evd_model_scale, "att_bone_prnt", 0, "", ET_STRING, 0x3, 32, 1, offsetof(actor_model_e, att_bone_prnt), -1, offsetof(actor_model_e, att_bone_prnt_count), 0, ME_STRING, 0 };
+evalue_def_t actor_model_e::evd_att_bone_chld = { &actor_model_e::evd_att_bone_prnt, "att_bone_chld", 0, "", ET_STRING, 0x3, 32, 1, offsetof(actor_model_e, att_bone_chld), -1, offsetof(actor_model_e, att_bone_chld_count), 0, ME_STRING, 0 };
+evalue_def_t actor_model_e::evd_att_model = { &actor_model_e::evd_att_bone_chld, "att_model", 0, "", ET_SKMOD, 0x3, 64, 1, offsetof(actor_model_e, att_model), -1, offsetof(actor_model_e, att_model_count), 0, ME_STRING, 0 };
+evalue_def_t actor_model_e::evd_att_skin = { &actor_model_e::evd_att_model, "att_skin", 0, "", ET_SKIN, 0x3, 64, 1, offsetof(actor_model_e, att_skin), -1, offsetof(actor_model_e, att_skin_count), 0, ME_STRING, 0 };
 evalue_def_t actor_model_e::evd_attach = { &actor_model_e::evd_att_skin, "attach", 0, 0, ET_STRUCT, 0x1, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"att_bone_prnt att_bone_chld att_model att_skin" };
 evalue_def_t actor_model_e::evd_skins = { &actor_model_e::evd_attach, "skins", 0, 0, ET_STRUCT, 0x1, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"skin_path skin_part" };
 

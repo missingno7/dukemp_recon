@@ -1,0 +1,109 @@
+cmake_minimum_required(VERSION 3.22)
+project(dukemp LANGUAGES C CXX)
+# The port of Duke Nukem: Manhattan Project: src/ as it is, with a layer on SDL3. docs/ARCHITECTURE.md; how to build: docs/BUILD.md
+get_filename_component(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(DUKEMP_SDL_ANDROID "" CACHE PATH "Android: unpacked SDL3-*.aar of the official package SDL3-devel-*-android.zip")
+if(DUKEMP_SDL_ANDROID)
+    set(modules "${DUKEMP_SDL_ANDROID}/prefab/modules")
+    add_library(SDL3::SDL3 SHARED IMPORTED)
+    set_target_properties(SDL3::SDL3 PROPERTIES IMPORTED_LOCATION "${modules}/SDL3-shared/libs/android.${ANDROID_ABI}/libSDL3.so"
+        INTERFACE_INCLUDE_DIRECTORIES "${modules}/SDL3-Headers/include")
+else()
+    find_package(SDL3 REQUIRED CONFIG)
+endif()
+set(DUKEMP_XIPH "D:/Prog/icytower_rerecon/third_party" CACHE PATH "Folder with the sources libogg-1.1.3 and libvorbis-1.2.0 (BSD licence)")
+set(OGG "${DUKEMP_XIPH}/libogg-1.1.3")
+set(VORBIS "${DUKEMP_XIPH}/libvorbis-1.2.0")
+if(NOT EXISTS "${OGG}/src/framing.c" OR NOT EXISTS "${VORBIS}/lib/vorbisfile.c")
+    message(FATAL_ERROR "DUKEMP_XIPH: no libogg-1.1.3 and libvorbis-1.2.0 in ${DUKEMP_XIPH}")
+endif()
+file(GLOB XIPH "${OGG}/src/*.c" "${VORBIS}/lib/*.c")
+list(FILTER XIPH EXCLUDE REGEX "/(psytune|barkmel|tone)\\.c$")
+file(WRITE "${CMAKE_BINARY_DIR}/xiph/ogg/config_types.h" "#include <stdint.h>\ntypedef int16_t ogg_int16_t;\ntypedef uint16_t ogg_uint16_t;\ntypedef int32_t ogg_int32_t;\ntypedef uint32_t ogg_uint32_t;\ntypedef int64_t ogg_int64_t;\n")  # made by its configure
+add_library(xiph STATIC ${XIPH})
+target_include_directories(xiph PUBLIC "${CMAKE_BINARY_DIR}/xiph" "${OGG}/include" "${VORBIS}/include")
+target_compile_options(xiph PRIVATE -w)
+set(PY ${Python3_EXECUTABLE} -I)
+set(OVERLAY "${CMAKE_BINARY_DIR}/overlay")
+if(ANDROID)
+    get_filename_component(DUKEMP_BINUTILS "${CMAKE_CXX_COMPILER}" DIRECTORY)
+else()
+    set(DUKEMP_BINUTILS "C:/msys64/mingw64/bin" CACHE PATH "Folder with nm, ar and objcopy for the target")
+endif()
+
+# Changed copies of some files of src/ (tools/overlay.py); the compiler sees them in the place of the originals.
+execute_process(COMMAND ${PY} "${ROOT}/port/tools/overlay.py" "${OVERLAY}" COMMAND_ERROR_IS_FATAL ANY)
+file(GLOB FUNCTIONS CONFIGURE_DEPENDS functions/*.cpp)  # a new one can change a file that had no copy before
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/port/overlay.json" ${FUNCTIONS})
+add_custom_target(overlay COMMAND ${PY} "${ROOT}/port/tools/overlay.py" "${OVERLAY}" BYPRODUCTS "${OVERLAY}/overlay.yaml" "${OVERLAY}/headers.stamp" VERBATIM)
+
+add_library(engine-flags INTERFACE)
+target_compile_options(engine-flags INTERFACE
+    -std=gnu++98 -fms-extensions -nostdinc++ -ivfsoverlay "${OVERLAY}/overlay.yaml" -include "${ROOT}/port/include/prelude.h"
+    -fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit
+    # What Visual C++ 6 promised and a compiler of today does not:
+    -fsigned-char -fwrapv -fno-strict-aliasing -fno-delete-null-pointer-checks -fno-strict-return -ffp-contract=off -fno-strict-enums
+    -Wno-everything -Werror=return-type-c-linkage)
+target_include_directories(engine-flags INTERFACE "${ROOT}/port/include" "${ROOT}/port/platform" $<$<PLATFORM_ID:Android>:${ROOT}/port/include/posix> "${ROOT}/src" "${ROOT}/src/include")
+
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/config/link.json" "${ROOT}/port/replaced.txt" "${ROOT}/port/tools/modules.py")
+execute_process(COMMAND ${PY} "${ROOT}/port/tools/modules.py" units OUTPUT_VARIABLE UNITS COMMAND_ERROR_IS_FATAL ANY)
+string(REGEX MATCHALL "[^\r\n]+" UNITS "${UNITS}")
+set(DUKEMP_MODULES "" CACHE STRING "Only these modules (empty: all)")
+set(MODULES "")
+foreach(line ${UNITS})
+    # a line is "module;unit": the list splits it into two elements
+    if(NOT DEFINED module)
+        set(module ${line})
+        continue()
+    endif()
+    if(NOT DUKEMP_MODULES OR module IN_LIST DUKEMP_MODULES)
+        list(APPEND SOURCES_${module} "${ROOT}/${line}")
+        list(APPEND MODULES ${module})
+        set_property(SOURCE "${ROOT}/${line}" APPEND PROPERTY OBJECT_DEPENDS "${OVERLAY}/headers.stamp")
+        if(EXISTS "${OVERLAY}/files/${line}")
+            set_property(SOURCE "${ROOT}/${line}" APPEND PROPERTY OBJECT_DEPENDS "${OVERLAY}/files/${line}")
+        endif()
+    endif()
+    unset(module)
+endforeach()
+list(REMOVE_DUPLICATES MODULES)
+
+set(ARCHIVES "")
+foreach(m ${MODULES})
+    add_library(${m}-objects OBJECT ${SOURCES_${m}})
+    target_link_libraries(${m}-objects PRIVATE engine-flags)
+    add_dependencies(${m}-objects overlay)
+    set(libs "")
+    if(m STREQUAL "duke_base")  # config/link.json: linked with the import library of pmd
+        set(libs "${CMAKE_BINARY_DIR}/modules/pmd.a")
+    endif()
+    file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/modules/${m}.txt" CONTENT "$<JOIN:$<TARGET_OBJECTS:${m}-objects>,\n>\n")
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/modules/${m}.a"
+        COMMAND ${PY} "${ROOT}/port/tools/modules.py" isolate ${m} "${CMAKE_BINARY_DIR}/modules/${m}.a" "${DUKEMP_BINUTILS}" ${libs} < "${CMAKE_BINARY_DIR}/modules/${m}.txt"
+        DEPENDS $<TARGET_OBJECTS:${m}-objects> "${CMAKE_BINARY_DIR}/modules/${m}.txt" ${libs} "${ROOT}/port/tools/modules.py")
+    list(APPEND ARCHIVES "${CMAKE_BINARY_DIR}/modules/${m}.a")
+endforeach()
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/modules_table.cpp"
+    COMMAND ${PY} "${ROOT}/port/tools/modules.py" table "${CMAKE_BINARY_DIR}/modules_table.cpp" "${DUKEMP_BINUTILS}" ${ARCHIVES} DEPENDS ${ARCHIVES} "${ROOT}/port/tools/modules.py")
+
+# Libraries that a module of the original imports by name
+add_library(granny OBJECT granny/granny.cpp)
+target_link_libraries(granny PRIVATE engine-flags)
+add_dependencies(granny overlay)
+
+set(PROGRAM $<TARGET_OBJECTS:granny> engine/modules.cpp platform/sdl_files.cpp platform/sdl_system.cpp platform/sdl_window.cpp platform/sdl_sound.cpp platform/sdl_gamepad.cpp platform/sdl_main.cpp platform/pc_crash.cpp "${CMAKE_BINARY_DIR}/modules_table.cpp")
+if(ANDROID)
+    add_library(main SHARED ${PROGRAM})
+else()
+    add_executable(main ${PROGRAM})
+    set_target_properties(main PROPERTIES OUTPUT_NAME dukemp)
+endif()
+target_include_directories(main PRIVATE platform engine)  # not include/: that is for src/
+target_compile_options(main PRIVATE -std=gnu++17 -nostdinc++ -fno-exceptions -fno-rtti -fno-threadsafe-statics -Wall)
+target_link_options(main PRIVATE -Wl,--whole-archive ${ARCHIVES} -Wl,--no-whole-archive)
+target_link_libraries(main PRIVATE xiph SDL3::SDL3)
+if(NOT ANDROID)
+    add_custom_command(TARGET main POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:main>)
+endif()

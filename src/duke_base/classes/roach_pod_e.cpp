@@ -1,4 +1,5 @@
 // Names: see the header.
+#include <stddef.h>
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
@@ -15,7 +16,7 @@ const char *classname_roach_pod = "roach_pod";
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 
 
-evalue_def_t roach_pod_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t roach_pod_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(roach_pod_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 
 roach_pod_e::roach_pod_e()
 {

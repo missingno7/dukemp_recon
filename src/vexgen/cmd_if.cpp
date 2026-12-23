@@ -12,7 +12,7 @@ extern "C" { int (*cmd_argc)(); }
 extern "C" { void (*cmd_register_command)(cmd_t *); }
 extern "C" { void (*cmd_unregister_command)(cmd_t *); }
 extern "C" { void (*cmd_add)(const char *); }
-extern "C" { void (*cvar_register_variable)(); }
+extern "C" { void (*cvar_register_variable)(cvar_t *, bool); }
 extern "C" { void (*cvar_link)(cvar_t *, cvar_t *); }
 extern "C" { cvar_t *(*cvar_get)(const char *); }
 extern "C" { cvar_t * (*cvar_get_list)(); }

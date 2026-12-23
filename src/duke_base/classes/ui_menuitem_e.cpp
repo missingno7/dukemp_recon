@@ -1,4 +1,5 @@
 // Names: see the header.
+#include <stddef.h>
 #include "game/ui_event.h"
 #include "game/gen/ui_menuitem_e.h"
 #include "game/gen/game_module_t.h"
@@ -11,11 +12,11 @@
 #include "game/gen/ui_window_e.h"
 
 
-evalue_def_t ui_menuitem_e::evd_n_pml = { ui_view_e::last_evalue_def(), "n_pml", 0, "", ET_STRING, 0x0, 4, -1, 0x1e8, 0x235, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_menuitem_e::evd_s_pml = { &ui_menuitem_e::evd_n_pml, "s_pml", 0, "", ET_STRING, 0x0, 4, -1, 0x1ec, 0x236, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_menuitem_e::evd_d_pml = { &ui_menuitem_e::evd_s_pml, "d_pml", 0, "", ET_STRING, 0x0, 4, -1, 0x1f0, 0x237, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_menuitem_e::evd_text = { &ui_menuitem_e::evd_d_pml, "text", 0, "", ET_STRING, 0x0, 4, -1, 0x1e4, 0x234, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_menuitem_e::evd_commands = { &ui_menuitem_e::evd_text, "commands", 0, "", ET_STRING, 0x0, 4, 16, 0x1f4, -1, 0x238, 0, ME_DSTRING, 0 };
+evalue_def_t ui_menuitem_e::evd_n_pml = { ui_view_e::last_evalue_def(), "n_pml", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_menuitem_e, n_pml), offsetof(ui_menuitem_e, n_pml_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_menuitem_e::evd_s_pml = { &ui_menuitem_e::evd_n_pml, "s_pml", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_menuitem_e, s_pml), offsetof(ui_menuitem_e, s_pml_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_menuitem_e::evd_d_pml = { &ui_menuitem_e::evd_s_pml, "d_pml", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_menuitem_e, d_pml), offsetof(ui_menuitem_e, d_pml_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_menuitem_e::evd_text = { &ui_menuitem_e::evd_d_pml, "text", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_menuitem_e, text), offsetof(ui_menuitem_e, text_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_menuitem_e::evd_commands = { &ui_menuitem_e::evd_text, "commands", 0, "", ET_STRING, 0x0, sizeof(dstring_t), 16, offsetof(ui_menuitem_e, commands), -1, offsetof(ui_menuitem_e, commands_count), 0, ME_DSTRING, 0 };
 
 ui_menuitem_e::ui_menuitem_e()
 {

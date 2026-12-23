@@ -6,11 +6,14 @@
 #define WMF_PLANAR 4	// all faces lie in one plane
 
 struct world_mesh_t {
-	char unk_0[24];
+	int unk_0[3];
+	void *unk_c[2];
+	int unk_14;
 	vec4_t plane;	// 0x18
 	vec3_t center;	// 0x28
 	float radius;	// 0x34
-	char unk_38[32];
+	void *unk_38[6];
+	int unk_50[2];
 	unsigned int flags;	// 0x58
 };
 

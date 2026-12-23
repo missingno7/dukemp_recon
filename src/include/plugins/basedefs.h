@@ -6,7 +6,7 @@ extern "C" void *(*mem_sys_alloc)(unsigned int size);
 extern "C" void (*mem_sys_free)(void *addr);
 
 // Global operators of the engine heap.
-inline void *operator new(unsigned int size) { return mem_sys_alloc(size); }
+inline void *operator new(size_t size) { return mem_sys_alloc(size); }
 inline void operator delete(void *addr) { mem_sys_free(addr); }
 
 #endif

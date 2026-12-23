@@ -1,0 +1,83 @@
+# Casts between pointer and int in src/ that lose bits with 64-bit pointers and do no harm: the value is a number. Everything else is an error in port/tools/survey.py.
+
+src/duke_base/classes/ui_hdl_help_e.cpp  # one character
+	strcpy(format, texts[(int)key[0]].get_text());
+	ui_text_e *view = (ui_text_e *)window->vf_74((int)key[0]);
+
+src/duke_base/game_state.cpp  # table of names and numbers in turn; the number was put in as int
+	if ((int)result_names[i + 1] == result)
+
+src/duke_base/map_resources.cpp  # index of a part in user[0] of a render packet
+	return ((mesh_table_t *)ci_get_mem_val(packet->get_item()))->meshes[(unsigned int)packet->user[0]];
+
+src/duke_base/map_resources.cpp  # number of light maps
+	child->user_p = (void *)layers;
+
+src/duke_base/map_resources.cpp  # index from the file, replaced by the pointer here
+	mesh->shader = textures->entries[(int)mesh->shader].item;
+
+src/duke_base/classes/map_e.cpp  # number of light maps, put in as number by map_resources.cpp
+	else if ((unsigned int)mesh->lmap->user_p > 1)
+
+src/duke_base/classes/map_e.cpp  # index of a part in user[0] of a render packet
+	packet->user[0] = (void *)i;
+
+src/p3shared/gdata.cpp  # offset or index from the file, replaced by the pointer later
+	mesh->shader = (c_item_t *)m->shader;
+	offsets[i] = (char *)table + (int)offsets[i];
+	offsets[i] = (void *)size;
+
+src/p3shared/r_device.cpp  # number of light maps
+	if (count || (int)reg.proto->lmap_item->user_p > 1 || (bitmap->flags & 0x2000)) {
+
+src/pmd/pmd_loader.cpp  # index of a part in user[0] of a render packet
+	int part = (int)pkt->user[0];
+	packet->user[0] = (void *)ii;
+	return (const float *)inst->model_data->texcoords[(int)pkt->user[0]];
+	return inst->model_data->tri_indices[(int)pkt->user[0]];
+	return inst->normals[(int)pkt->user[0]];
+	return inst->vertices[(int)pkt->user[0]];
+
+src/prism3d/vfs.cpp  # -errno in a pointer, see VFS_IS_ERR
+	errno = -(int)e;
+	errno = -(int)f;
+	errno = -(int)m;
+	errno = -(int)n;
+
+src/prism3d/vfs_os.cpp  # -errno in a pointer, see VFS_IS_ERR
+	return (vfs_file *)-errno;
+
+src/prism3d/vfs_zip.cpp  # -errno in a pointer, see VFS_IS_ERR
+	return (vfs_file *)-errno;
+	return (vfs_mount *)-errno;
+
+src/prism3d/memory.cpp  # difference of two addresses in one pool, right modulo 2^32
+	b->size = next->size - (unsigned int)b + (unsigned int)next;
+	n->size = b->size - (unsigned int)n + (unsigned int)b;
+	prev->size = b->size - (unsigned int)prev + (unsigned int)b;
+	prev->size = next->size - (unsigned int)prev + (unsigned int)next;
+
+src/prism3d/memory.cpp  # only a hash of the address
+	item->name_hash = (unsigned short)((unsigned long)citems[num_citas] + i);
+
+src/psm/psm_loader.cpp  # index of a part in user[0] of a render packet
+	int part = (int)pkt->user[0];
+	part->packet->user[0] = (void *)i;
+	psm_part_t *part = &data->parts[(int)pkt->user[0]];
+	return (const float *)data->parts[(int)pkt->user[0]].texcoords;
+	return data->parts[(int)pkt->user[0]].indices;
+	return data->parts[(int)pkt->user[0]].num_triangles * 3;
+	return data->parts[(int)pkt->user[0]].num_vertices;
+
+src/skmod/skmod.cpp  # index of a part in user[0] of a render packet
+	index_packet->user[0] = (void *)i;
+	packet->user[0] = (void *)i;
+	proto->user[0] = (void *)i;
+	return (const float *)inst->tc_buffers[(int)packet->user[0]];
+	return inst->i_counts[(int)packet->user[0]];
+	return inst->v_counts[(int)packet->user[0]];
+	while (inst->current < (int)proto->user[0]) {
+	} else if (inst->current < (int)proto->user[0]) {
+
+src/skmod/skmod.cpp  # a colour as an address, as in the original: nobody can read this stream
+	return (const unsigned long *)inst->colors[(int)packet->user[0]];

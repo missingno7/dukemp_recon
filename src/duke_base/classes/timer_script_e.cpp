@@ -13,7 +13,7 @@ static bool def_start_active = true;
 static bool def_start_on = false;
 static bool def_run_once = false;
 
-evalue_def_t timer_script_e::evd_script = { &entity_t::evd_run_visible, "script", 0, "", ET_STRING, 0x0, 4, -1, offsetof(timer_script_e, script), -1, -1, 0, ME_DSTRING, 0 };
+evalue_def_t timer_script_e::evd_script = { &entity_t::evd_run_visible, "script", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(timer_script_e, script), -1, -1, 0, ME_DSTRING, 0 };
 evalue_def_t timer_script_e::evd_start_active = { &timer_script_e::evd_script, "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(timer_script_e, start_active), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t timer_script_e::evd_start_on = { &timer_script_e::evd_start_active, "start_on", 0, &def_start_on, ET_BOOL, 0x0, 1, -1, offsetof(timer_script_e, start_on), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t timer_script_e::evd_run_once = { &timer_script_e::evd_start_on, "run_once", 0, &def_run_once, ET_BOOL, 0x0, 1, -1, offsetof(timer_script_e, run_once), -1, -1, 0, ME_BOOL, 0 };

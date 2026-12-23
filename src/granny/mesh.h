@@ -27,7 +27,7 @@ struct mesh_bone {                                               // 0x7c bytes
 };
 
 struct mesh_point : public vector3 {                             // its default constructor clears it, that of vector3 does not
-	mesh_point() : vector3(Zero) {}
+	mesh_point(zero_tag const &Tag = Zero) : vector3(Tag) {}
 };
 
 class mesh {                                                     // 0x70 bytes

@@ -1,4 +1,5 @@
 // Names: see the header.
+#include <stddef.h>
 #include "game/gen/ui_frame_e.h"
 #include "game/gen/game_module_t.h"
 #include "p3/if_ci.h"
@@ -16,16 +17,16 @@ static const float def_hrep = 1.0f;
 static const uint def_color = 4294967295;
 static const bool def_tile = true;
 
-evalue_def_t ui_frame_e::evd_color = { ui_view_e::last_evalue_def(), "color", 0, &def_color, ET_U32, 0x0, 4, -1, 0x1e4, 0x209, -1, 0, ME_U32, 0 };
-evalue_def_t ui_frame_e::evd_corner = { &ui_frame_e::evd_color, "corner", 0, "", ET_STRING, 0x0, 4, -1, 0x1e8, 0x209, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_frame_e::evd_vline = { &ui_frame_e::evd_corner, "vline", 0, "", ET_STRING, 0x0, 4, -1, 0x1ec, 0x209, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_frame_e::evd_hline = { &ui_frame_e::evd_vline, "hline", 0, "", ET_STRING, 0x0, 4, -1, 0x1f0, 0x209, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_frame_e::evd_vtip = { &ui_frame_e::evd_hline, "vtip", 0, "", ET_STRING, 0x0, 4, -1, 0x1f4, 0x209, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_frame_e::evd_htip = { &ui_frame_e::evd_vtip, "htip", 0, "", ET_STRING, 0x0, 4, -1, 0x1f8, 0x209, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_frame_e::evd_inside = { &ui_frame_e::evd_htip, "inside", 0, "", ET_STRING, 0x0, 4, -1, 0x1fc, 0x209, -1, 0, ME_DSTRING, 0 };
-evalue_def_t ui_frame_e::evd_hrep = { &ui_frame_e::evd_inside, "hrep", 0, &def_hrep, ET_REAL, 0x0, 4, -1, 0x200, 0x209, -1, 0, ME_REAL, 0 };
-evalue_def_t ui_frame_e::evd_vrep = { &ui_frame_e::evd_hrep, "vrep", 0, &def_vrep, ET_REAL, 0x0, 4, -1, 0x204, 0x209, -1, 0, ME_REAL, 0 };
-evalue_def_t ui_frame_e::evd_tile = { &ui_frame_e::evd_vrep, "tile", 0, &def_tile, ET_BOOL, 0x0, 1, -1, 0x208, 0x209, -1, 0, ME_BOOL, 0 };
+evalue_def_t ui_frame_e::evd_color = { ui_view_e::last_evalue_def(), "color", 0, &def_color, ET_U32, 0x0, 4, -1, offsetof(ui_frame_e, color), offsetof(ui_frame_e, color_flags), -1, 0, ME_U32, 0 };
+evalue_def_t ui_frame_e::evd_corner = { &ui_frame_e::evd_color, "corner", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_frame_e, corner), offsetof(ui_frame_e, color_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_frame_e::evd_vline = { &ui_frame_e::evd_corner, "vline", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_frame_e, vline), offsetof(ui_frame_e, color_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_frame_e::evd_hline = { &ui_frame_e::evd_vline, "hline", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_frame_e, hline), offsetof(ui_frame_e, color_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_frame_e::evd_vtip = { &ui_frame_e::evd_hline, "vtip", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_frame_e, vtip), offsetof(ui_frame_e, color_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_frame_e::evd_htip = { &ui_frame_e::evd_vtip, "htip", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_frame_e, htip), offsetof(ui_frame_e, color_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_frame_e::evd_inside = { &ui_frame_e::evd_htip, "inside", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_frame_e, inside), offsetof(ui_frame_e, color_flags), -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_frame_e::evd_hrep = { &ui_frame_e::evd_inside, "hrep", 0, &def_hrep, ET_REAL, 0x0, 4, -1, offsetof(ui_frame_e, hrep), offsetof(ui_frame_e, color_flags), -1, 0, ME_REAL, 0 };
+evalue_def_t ui_frame_e::evd_vrep = { &ui_frame_e::evd_hrep, "vrep", 0, &def_vrep, ET_REAL, 0x0, 4, -1, offsetof(ui_frame_e, vrep), offsetof(ui_frame_e, color_flags), -1, 0, ME_REAL, 0 };
+evalue_def_t ui_frame_e::evd_tile = { &ui_frame_e::evd_vrep, "tile", 0, &def_tile, ET_BOOL, 0x0, 1, -1, offsetof(ui_frame_e, tile), offsetof(ui_frame_e, color_flags), -1, 0, ME_BOOL, 0 };
 
 inline void release_image(c_item_t *&item)
 {

@@ -21,7 +21,7 @@ entity_proc_t::entity_proc_t()
 	vars[0] = 0;
 	flag_0 = 0;
 	flag_4 = 0;
-	vdatalist_t::init_mm_only(20, 32, &data_mm);
+	vdatalist_t::init_mm_only(sizeof(vptrlist_t), 32, &data_mm);
 	data_list.init_mm(&data_mm);
 	vptrlist_t::init_mm_only(128, &list_mm);
 	roots.init_mm(&list_mm);

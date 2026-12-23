@@ -1,4 +1,5 @@
 // Names: see the header.
+#include <stddef.h>
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
 #include "game/boss_types.h"
@@ -53,7 +54,7 @@ static const float special_interval = 25.0f;
 
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 
-evalue_def_t boss_mechnukem_head_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t boss_mechnukem_head_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(boss_mechnukem_head_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 
 boss_mechnukem_head_e::boss_mechnukem_head_e()
 {

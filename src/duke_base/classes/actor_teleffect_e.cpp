@@ -17,11 +17,22 @@
 const char *classname_actor_teleffect = "actor_teleffect";
 
 // Memory of a model instance, as far as this file needs it
+#include "plugins/granny.h"
 struct skmod_model_mem_t {
-	char unk_0[0x114];
+	int unk_0;	// members: skmod_inst_t in src/skmod/skmod.cpp
+	void *unk_4;
+	granny_sequence_t unk_8;
+	granny_state_t unk_10;
+	granny_rendering_t unk_dc;
+	bool unk_e4;
+	int unk_e8;
+	vec3_t unk_ec;
+	float unk_f8;
+	void *unk_fc;
+	int unk_100[5];
 	int *vertex_counts;	// 0x114, of the parts
 	int *index_counts;	// 0x118
-	char unk_11c[8];
+	void *unk_11c[2];
 	vec2_t **coords;	// 0x124
 };
 

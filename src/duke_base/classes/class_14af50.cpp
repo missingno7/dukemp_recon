@@ -1,4 +1,5 @@
 // Names: see the header.
+#include <stddef.h>
 #include "game/gen/class_14af50.h"
 #include "game/gen/game_module_t.h"
 #include "game/map_resources.h"
@@ -7,7 +8,7 @@
 
 static vec3_t def_position(0.0f, 0.0f, 0.0f);
 
-evalue_def_t class_14af50::evd_position = { &world_e::evd_path, "position", 0, &def_position, ET_POINT, 0x0, sizeof(vec3_t), -1, 0x18c, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t class_14af50::evd_position = { &world_e::evd_path, "position", 0, &def_position, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(class_14af50, mass.r_position), -1, -1, 0, ME_POINT, 0 };
 
 class_14af50::class_14af50()
 {

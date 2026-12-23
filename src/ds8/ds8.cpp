@@ -527,6 +527,18 @@ int ds8_device_t::start_sound(snd_element_t *sound)
 	return 0;
 }
 
+int ds8_device_t::snd_add_sound(snd_element_t *sound)
+{
+	if (sound->flags & SEF_MUTED)
+		return 0;
+	if (!start_sound(sound)) {
+		if ((sound->flags & SEF_TYPE_MASK) == SEF_TYPE_3D)
+			playing.append(sound);
+		return 0;
+	}
+	return -1;
+}
+
 void ds8_device_t::stop_sound(snd_element_t *sound)
 {
 	if (sound->flags & SEF_HW) {
@@ -569,18 +581,6 @@ void ds8_device_t::stop_sound(snd_element_t *sound)
 		loaded.remove_pos(loaded.find_ptr(sound, 0));
 		sound->flags &= ~SEF_HW;
 	}
-}
-
-int ds8_device_t::snd_add_sound(snd_element_t *sound)
-{
-	if (sound->flags & SEF_MUTED)
-		return 0;
-	if (!start_sound(sound)) {
-		if ((sound->flags & SEF_TYPE_MASK) == SEF_TYPE_3D)
-			playing.append(sound);
-		return 0;
-	}
-	return -1;
 }
 
 void ds8_device_t::snd_rem_sound(snd_element_t *sound)
@@ -875,19 +875,6 @@ void ds8_device_t::snd_dev_info()
 	message("--------------------------------");
 }
 
-void ds8_device_t::play_stream(snd_element_t *sound)
-{
-	if (!(sound->flags & SEF_MUTED)) {
-		if (sound->buffer->Play(0, 0, DSBPLAY_LOOPING) == DSERR_BUFFERLOST) {
-			HRESULT hr = sound->buffer->Restore();
-			if (FAILED(hr))
-				error("<ds8> cannot restore lost buffer.(%s) [%s]", sound->item->name, DXGetErrorString8(hr));
-		}
-		if (sound->flags & SEF_PAUSED)
-			snd_pause(sound);
-	}
-}
-
 bool ds8_device_t::parse_wav(void *file, WAVEFORMATEX **format, void **samples, int *size)
 {
 	if (!file)
@@ -977,6 +964,19 @@ bool ds8_device_t::fill_buffer(void *samples, snd_element_t *sound)
 	}
 	buffer->SetCurrentPosition(0);
 	return true;
+}
+
+void ds8_device_t::play_stream(snd_element_t *sound)
+{
+	if (!(sound->flags & SEF_MUTED)) {
+		if (sound->buffer->Play(0, 0, DSBPLAY_LOOPING) == DSERR_BUFFERLOST) {
+			HRESULT hr = sound->buffer->Restore();
+			if (FAILED(hr))
+				error("<ds8> cannot restore lost buffer.(%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+		}
+		if (sound->flags & SEF_PAUSED)
+			snd_pause(sound);
+	}
 }
 
 // Unlike stream_close this one closes the file with the stream.

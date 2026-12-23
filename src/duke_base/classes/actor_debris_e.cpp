@@ -30,7 +30,7 @@ evalue_def_t actor_debris_e::evd_number_of_uses = { &actor_debris_e::evd_amount_
 static bool def_auto_reset = false;
 evalue_def_t actor_debris_e::evd_auto_reset = { &actor_debris_e::evd_number_of_uses, "auto_reset", 0, &def_auto_reset, ET_BOOL, 0x0, 1, -1, offsetof(actor_debris_e, auto_reset), -1, -1, 0, ME_BOOL, 0 };
 static vec3_t def_rotation(90.0f, 0.0f, 0.0f);
-evalue_def_t actor_debris_e::evd_rotation = { &actor_debris_e::evd_auto_reset, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t actor_debris_e::evd_rotation = { &actor_debris_e::evd_auto_reset, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(actor_debris_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 static float def_force_multiplier = 1.0f;
 evalue_def_t actor_debris_e::evd_force_multiplier = { &actor_debris_e::evd_rotation, "force_multiplier", 0, &def_force_multiplier, ET_REAL, 0x0, 4, -1, offsetof(actor_debris_e, force_multiplier), -1, -1, 0, ME_REAL, 0 };
 static float def_flare_degree = 13.0f;

@@ -1,0 +1,408 @@
+{
+ "note": "Places that a 64-bit compiler must read differently (all but \"port_only\" keep the machine code of Visual C++ 6). Applied to copies by port/tools/overlay.py, never to src/",
+ "changes": [
+  {
+   "why": "the variable of a for statement is used behind the loop, as Visual C++ 6 allows",
+   "edits": [
+    [
+     "src/duke_base/classes/force_field_e.cpp",
+     "\tcenter.reset();\n\tfor (unsigned int i = 0; i < model->count; i++) {\n\t\tmesh_t *mesh = model->meshes[i];",
+     "\tcenter.reset();\n\tunsigned int i;\n\tfor (i = 0; i < model->count; i++) {\n\t\tmesh_t *mesh = model->meshes[i];"
+    ],
+    [
+     "src/p3shared/cd_object.cpp",
+     "\tray_delta.subm(ray_to, ray_from);\n\tfor (int i = 0;",
+     "\tray_delta.subm(ray_to, ray_from);\n\tint i;\n\tfor (i = 0;"
+    ],
+    [
+     "src/p3shared/jpeg.cpp",
+     "\tfor (int i = 0; i < 16; i++) {",
+     "\tint i;\n\tfor (i = 0; i < 16; i++) {"
+    ],
+    [
+     "src/p3shared/textpars.cpp",
+     "\tlast_ptr = ptr;\n\tfor (int i = 0; i < n; i++) {\n\t\tif (!read_token(buf, sizeof(buf)))\n\t\t\treturn -1;\n\t\tv[i] = strtol",
+     "\tlast_ptr = ptr;\n\tint i;\n\tfor (i = 0; i < n; i++) {\n\t\tif (!read_token(buf, sizeof(buf)))\n\t\t\treturn -1;\n\t\tv[i] = strtol"
+    ],
+    [
+     "src/psm/psm_info.cpp",
+     "\tfor (int i = info->anim_count - 1; i >= 0; i--) {",
+     "\tint i;\n\tfor (i = info->anim_count - 1; i >= 0; i--) {"
+    ],
+    [
+     "src/p3shared/png.cpp",
+     "\n\t\t\tfor (unsigned int i = 0; i < bytes; i++)",
+     "\n\t\t\tunsigned int i;\n\t\t\tfor (i = 0; i < bytes; i++)",
+     1
+    ],
+    [
+     "src/p3shared/png.cpp",
+     "\n\t\t\t\tfor (unsigned int i = 0; i < bytes; i++)",
+     "\n\t\t\t\tunsigned int i;\n\t\t\t\tfor (i = 0; i < bytes; i++)",
+     4
+    ]
+   ]
+  },
+  {
+   "why": "a pointer to a function becomes a pointer to data only with a cast",
+   "edits": [
+    [
+     "src/prism3d/script.cpp",
+     "e->kill_fn = c->kill;",
+     "e->kill_fn = (void *)c->kill;"
+    ]
+   ]
+  },
+  {
+   "why": "a pointer is compared with the number 0 by <, which newer compilers refuse",
+   "edits": [
+    [
+     "src/duke_base/classes/model_e.cpp",
+     "anim > 0)",
+     "(size_t)anim > 0)"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_nuke_e.cpp",
+     "glass_anim > 0 &&",
+     "(size_t)glass_anim > 0 &&"
+    ]
+   ]
+  },
+  {
+   "why": "addresses are calculated in unsigned int or unsigned long; size_t is the same with Visual C++ 6 and as wide as a pointer elsewhere",
+   "edits": [
+    [
+     "src/include/p3/p3_memory.h",
+     "unsigned long mem_offset;",
+     "size_t mem_offset;"
+    ],
+    [
+     "src/include/prism3d/vfs.h",
+     "((unsigned long)(x) > (unsigned long)-1024)",
+     "((size_t)(x) > (size_t)-1024)"
+    ],
+    [
+     "src/prism3d/memory.cpp",
+     "item->mem_offset -= (unsigned long)item->parent->mem_data;",
+     "item->mem_offset -= (size_t)item->parent->mem_data;"
+    ],
+    [
+     "src/prism3d/memory.cpp",
+     "(((unsigned int)memories[i]->mem + 7) & ~7)",
+     "(((size_t)memories[i]->mem + 7) & ~7)"
+    ],
+    [
+     "src/duke_base/map_resources.cpp",
+     "item->mem_offset += (unsigned long)base;",
+     "item->mem_offset += (size_t)base;"
+    ],
+    [
+     "src/loaders/ld_plain.cpp",
+     "(char *)item->mem_data + (unsigned int)base",
+     "(char *)item->mem_data + (size_t)base"
+    ],
+    [
+     "src/p3shared/mbio.cpp",
+     "(char *)(((unsigned int)ptr + n - 1) & ~(n - 1))",
+     "(char *)(((size_t)ptr + n - 1) & ~((size_t)n - 1))"
+    ],
+    [
+     "src/p3shared/gdata.cpp",
+     "(void *)(((unsigned int)out.tell() + 3) & ~3)",
+     "(void *)(((size_t)out.tell() + 3) & ~3)"
+    ]
+   ]
+  },
+  {
+   "why": "the size of a structure with pointers is written as a number",
+   "edits": [
+    [
+     "src/prism3d/memory.cpp",
+     "#define BLOCK_HEADER 16  //",
+     "#define BLOCK_HEADER (sizeof(mem_block) - 2 * sizeof(mem_block *))  //"
+    ],
+    [
+     "src/prism3d/memory.cpp",
+     "\tsize = (size + 3) & ~3;\n\tif (!f_freemem)",
+     "\tsize = (size + sizeof(void *) - 1) & ~(sizeof(void *) - 1);\n\tif (!f_freemem)"
+    ]
+   ]
+  },
+  {
+   "why": "long has 64 bits on Android; the port makes int of the word, but not of the ending ul",
+   "edits": [
+    [
+     "near/duke_base_10ce10.cpp",
+     ", 255ul);",
+     ", (unsigned long)255);"
+    ]
+   ]
+  },
+  {
+   "why": "the tag of a sound is the address of its server; as int its bit 31 makes the test `tag > -1' fail for some servers",
+   "edits": [
+    [
+     "src/include/prism3d/snd.h",
+     "\tint tag;                    // 0x54",
+     "\tptrdiff_t tag;              // 0x54: entity_proc_t *, or -1"
+    ],
+    [
+     "src/include/prism3d/snd.h",
+     "P3_EXPORT snd_element_t *snd_new(const char *name, unsigned int flags, int tag);",
+     "P3_EXPORT snd_element_t *snd_new(const char *name, unsigned int flags, ptrdiff_t tag);"
+    ],
+    [
+     "src/include/prism3d/snd.h",
+     "P3_EXPORT snd_element_t *snd_new_i(c_item_t *item, unsigned int flags, int tag);",
+     "P3_EXPORT snd_element_t *snd_new_i(c_item_t *item, unsigned int flags, ptrdiff_t tag);"
+    ],
+    [
+     "src/include/prism3d/snd.h",
+     "#include \"prism3d/prism3d.h\"\n",
+     "#include <stddef.h>\n#include \"prism3d/prism3d.h\"\n"
+    ],
+    [
+     "src/p3shared/snd_device.cpp",
+     "#include <fcntl.h>\n",
+     "#include <fcntl.h>\n#include <stddef.h>\n"
+    ],
+    [
+     "src/p3shared/snd_device.cpp",
+     "\tint tag;                    // 0x54",
+     "\tptrdiff_t tag;              // 0x54"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "static int current_tag = -1;",
+     "static ptrdiff_t current_tag = -1;"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "snd_new(const char *name, unsigned int flags, int tag)\n",
+     "snd_new(const char *name, unsigned int flags, ptrdiff_t tag)\n"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "snd_new_i(c_item_t *item, unsigned int flags, int tag)\n",
+     "snd_new_i(c_item_t *item, unsigned int flags, ptrdiff_t tag)\n"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "snd_set_current_tag(int tag)",
+     "snd_set_current_tag(ptrdiff_t tag)"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "snd_enable_tag(int tag,",
+     "snd_enable_tag(ptrdiff_t tag,"
+    ]
+   ]
+  },
+  {
+   "why": "the numbers of animations and poses travel as pointers; the upper half of a pointer is undefined when the function returns int",
+   "edits": [
+    [
+     "src/skmod/skmod.cpp",
+     "#include <float.h>\n",
+     "#include <float.h>\n#include <stddef.h>\n"
+    ],
+    [
+     "src/skmod/skmod.cpp",
+     "SKMOD_API int skmod_add_animation(",
+     "SKMOD_API ptrdiff_t skmod_add_animation("
+    ],
+    [
+     "src/skmod/skmod.cpp",
+     "SKMOD_API int skmod_open_pose(",
+     "SKMOD_API ptrdiff_t skmod_open_pose("
+    ],
+    [
+     "src/skmod/skmod.cpp",
+     "SKMOD_API int skmod_add_pose_animation(",
+     "SKMOD_API ptrdiff_t skmod_add_pose_animation("
+    ]
+   ]
+  },
+  {
+   "why": "the way between two blocks of memory does not fit into an int",
+   "edits": [
+    [
+     "src/duke_base/map_resources.cpp",
+     "\tint offset = (char *)mem - (char *)item->mem_data;",
+     "\tptrdiff_t offset = (char *)mem - (char *)item->mem_data;"
+    ],
+    [
+     "src/duke_base/map_resources.cpp",
+     "\tint offset = (char *)mem - (char *)table;",
+     "\tptrdiff_t offset = (char *)mem - (char *)table;"
+    ],
+    [
+     "src/duke_base/map_resources.cpp",
+     "\tint offset = (char *)mem - (char *)tree;",
+     "\tptrdiff_t offset = (char *)mem - (char *)tree;"
+    ],
+    [
+     "src/duke_base/map_resources.cpp",
+     "void move_sector_node(sector_node_t *node, int offset)",
+     "void move_sector_node(sector_node_t *node, ptrdiff_t offset)"
+    ],
+    [
+     "src/duke_base/map_resources.cpp",
+     "void move_box_node(box_node_t *node, int offset)",
+     "void move_box_node(box_node_t *node, ptrdiff_t offset)"
+    ],
+    [
+     "src/loaders/ld_shd.cpp",
+     "#include <malloc.h>\n",
+     "#include <malloc.h>\n#include <stddef.h>\n"
+    ],
+    [
+     "src/loaders/ld_shd.cpp",
+     "\tint delta = (char *)",
+     "\tptrdiff_t delta = (char *)"
+    ],
+    [
+     "src/loaders/shd_proc.cpp",
+     "#include \"p3/p3_math.h\"\n",
+     "#include <stddef.h>\n#include \"p3/p3_math.h\"\n"
+    ],
+    [
+     "src/loaders/shd_proc.cpp",
+     "\tint inst_delta = (char *)",
+     "\tptrdiff_t inst_delta = (char *)"
+    ],
+    [
+     "src/loaders/shd_proc.cpp",
+     "\tint layer_delta = (char *)",
+     "\tptrdiff_t layer_delta = (char *)"
+    ],
+    [
+     "src/loaders/shd_proc.cpp",
+     "\tint resource_delta = (char *)",
+     "\tptrdiff_t resource_delta = (char *)"
+    ],
+    [
+     "src/p3shared/id_sys.cpp",
+     "\tint delta = (char *)p",
+     "\tptrdiff_t delta = (char *)p"
+    ],
+    [
+     "src/prism3d/memory.cpp",
+     "\tint delta = (char *)mem",
+     "\tptrdiff_t delta = (char *)mem"
+    ],
+    [
+     "src/pmd/pmd_drv.cpp",
+     "#include \"pmd/pmd_export.h\"\n",
+     "#include <stddef.h>\n#include \"pmd/pmd_export.h\"\n"
+    ],
+    [
+     "src/pmd/pmd_drv.cpp",
+     "\tint diff = (char *)",
+     "\tptrdiff_t diff = (char *)"
+    ],
+    [
+     "src/pmd/pmd_loader.cpp",
+     "#include \"pmd/pmd_model.h\"\n",
+     "#include <stddef.h>\n#include \"pmd/pmd_model.h\"\n"
+    ],
+    [
+     "src/pmd/pmd_loader.cpp",
+     "\tint diff = (char *)",
+     "\tptrdiff_t diff = (char *)"
+    ],
+    [
+     "src/psm/psm.cpp",
+     "#include <malloc.h>\n",
+     "#include <malloc.h>\n#include <stddef.h>\n"
+    ],
+    [
+     "src/psm/psm.cpp",
+     "\tint diff = (char *)",
+     "\tptrdiff_t diff = (char *)"
+    ],
+    [
+     "src/psm/psm_loader.cpp",
+     "#include \"plugins/psm.h\"\n",
+     "#include <stddef.h>\n#include \"plugins/psm.h\"\n"
+    ],
+    [
+     "src/psm/psm_loader.cpp",
+     "\tint diff = (char *)",
+     "\tptrdiff_t diff = (char *)"
+    ],
+    [
+     "src/psm/psm_loader.cpp",
+     "fix_pointers(psm_adata_t *adata, int diff);",
+     "fix_pointers(psm_adata_t *adata, ptrdiff_t diff);"
+    ],
+    [
+     "src/psm/psm_loader.cpp",
+     "fix_pointers(psm_adata_t *adata, int diff)\n",
+     "fix_pointers(psm_adata_t *adata, ptrdiff_t diff)\n"
+    ]
+   ]
+  },
+  {
+   "why": "a dstring_t through `...': VC6 copies its four bytes, the pointer; for the language it is undefined and Clang stops the program there. The size of the code stays, but not every byte: only for the port",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/script_entity_e.cpp",
+     "sid, 2, entity_name[i]);",
+     "sid, 2, entity_name[i].get_text());"
+    ],
+    [
+     "src/duke_base/classes/script_entity_e.cpp",
+     "0x80, target_track[i]);",
+     "0x80, target_track[i].get_text());"
+    ],
+    [
+     "src/duke_base/classes/script_entity_e.cpp",
+     "sid, 2, entity_name[current]);",
+     "sid, 2, entity_name[current].get_text());"
+    ],
+    [
+     "src/duke_base/classes/script_entity_e.cpp",
+     "not found.\", entity_name[current]);",
+     "not found.\", entity_name[current].get_text());"
+    ],
+    [
+     "src/duke_base/game_process.cpp",
+     "requesting map '%s'\", map_name);",
+     "requesting map '%s'\", map_name.get_text());"
+    ]
+   ]
+  },
+  {
+   "why": "tables of meshes: gdata.cpp writes the number and the pointers one behind the other, without a gap",
+   "edits": [
+    [
+     "src/duke_base/electric_effect.cpp",
+     "struct effect_model_t {\n\tint mesh_count;\t// 0x0\n\teffect_mesh_t *meshes[1];\t// 0x4\n};",
+     "#pragma pack(push, 4)\t// see mesh_table_t in game/map_resources.h\nstruct effect_model_t {\n\tint mesh_count;\t// 0x0\n\teffect_mesh_t *meshes[1];\t// 0x4\n};\n#pragma pack(pop)"
+    ],
+    [
+     "src/include/game/map_resources.h",
+     "struct mesh_table_t {\t// mesh.gdt\n\tunsigned int count;\t// 0x0\n\tmesh_t *meshes[1];\t// 0x4\n};",
+     "#pragma pack(push, 4)\t// gdata.cpp writes the number and the pointers one behind the other\nstruct mesh_table_t {\t// mesh.gdt\n\tunsigned int count;\t// 0x0\n\tmesh_t *meshes[1];\t// 0x4\n};\n#pragma pack(pop)"
+    ],
+    [
+     "src/duke_base/classes/class_12d858.cpp",
+     "struct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};",
+     "#pragma pack(push, 4)\t// see mesh_table_t in game/map_resources.h\nstruct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};\n#pragma pack(pop)"
+    ],
+    [
+     "src/duke_base/classes/stairs_e.cpp",
+     "struct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};",
+     "#pragma pack(push, 4)\t// see mesh_table_t in game/map_resources.h\nstruct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};\n#pragma pack(pop)"
+    ],
+    [
+     "src/include/game/world_mesh.h",
+     "struct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};",
+     "#pragma pack(push, 4)\t// see mesh_table_t in game/map_resources.h\nstruct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};\n#pragma pack(pop)"
+    ]
+   ]
+  }
+ ]
+}

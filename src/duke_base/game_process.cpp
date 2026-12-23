@@ -93,9 +93,18 @@ struct cmd_t {	// see prism3d/cmd.h
 // The user interface process, see ui_mgr_t in src/include/prism3d/ui.h
 class ui_process_t {
 public:
-	char unk_0[984];
+	vprocess_t unk_0;
+	int unk_c8[4];
+	void *unk_d8[3];	// members up to world: prism3d/entity_proc.h and srv.h
+	vptrlist_t unk_e4[33];
+	bmem_manager unk_378;
+	vdatalist_t unk_38c;
+	bmem_manager unk_39c;
+	vptrlist_t unk_3b0[2];
 	int panel_count;	// 0x3d8
-	char unk_3dc[68];
+	vptrlist_t unk_3dc[2];
+	bmem_manager unk_404;
+	void *unk_418[2];
 	ui_window_e *panels[5];	// 0x420
 	void show_panel(int i) { if (i < panel_count) panels[i]->vf_77(true); }
 	void hide_panel(int i) { if (i < panel_count) panels[i]->vf_77(false); }
@@ -499,7 +508,7 @@ void game_base_proc_t::handler()
 
 void game_base_proc_t::check_cheats()
 {
-	for (cvar_t *v = cvar_get_list(); v; v = (cvar_t *)v->unk_c4) {
+	for (cvar_t *v = cvar_get_list(); v; v = v->next) {
 		if (!game_module || game_module->state->unk_24[game_module->state->difficulty])
 			return;
 		if (v->unk_6a && strcmp(v->value, v->def_value)) {
@@ -1807,7 +1816,7 @@ void game_base_proc_t::precache(entity_proc_t *map)
 	list.init_mm(16, &game_module->mm);
 	for (i = 0; i < 256; i++) {
 		material_t *data = material_get_data(i);
-		game_material_t *material = data ? (game_material_t *)((char *)data - 4) : 0;
+		game_material_t *material = (game_material_t *)data;
 		bool found = false;
 		for (vptrlist_t::node_t *node = list.get_first(); !found && node; node = node->next) {
 			if (node->ptr == material)

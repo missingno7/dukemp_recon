@@ -1,0 +1,15 @@
+# Units of src/ that the port does not compile, and what takes their place ("-": nothing). Read by port/tools/modules.py and port/tools/survey.py.
+# Units of which only single functions are replaced: port/functions/.
+src/ds8/ds8_dll.cpp        port/platform/sound.cpp        DirectSound device: new device on SDL audio
+src/ds8/ds8.cpp            port/platform/sound.cpp
+src/dx8/dx8_dll.cpp        -                              Direct3D 8 device: one renderer is enough
+src/dx8/dx8.cpp            -
+src/gl/gl_dll.cpp          port/platform/render.cpp       OpenGL 1.x device: new device with shaders
+src/gl/gl.cpp              port/platform/render.cpp
+src/gl/gl_read.cpp         port/platform/render.cpp
+src/input/input.cpp        port/platform/input.cpp        DirectInput device: new device on SDL events
+src/input/input_dll.cpp    port/platform/input.cpp
+src/prism3d/wndproc.cpp    port/engine/window.cpp         window class and window procedure
+src/prism3d/msjexhnd.cpp   -                              crash log of Windows
+src/prism3d/net_udp.cpp    -                              sockets of Windows; nothing in the game registers this interface
+src/p3shared/cpuid.cpp     port/engine/cpuid.cpp          CPUID instruction

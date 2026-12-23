@@ -19,8 +19,8 @@ public:
     const char *def_value;  // 0xb8
     cvar_t *target;  // 0xbc
     cvar_t *source;  // 0xc0
-    int unk_c4;
-    int unk_c8;
+    cvar_t *next;  // 0xc4
+    cvar_t *prev;  // 0xc8
     void *user;  // 0xcc
     const char *get_value();
     const char *get_default();

@@ -152,7 +152,7 @@ void class_137378::vf_142()
 		match.accept_any(0x100, 0, true);
 		match.deny_superset(0x100, 0x10000, false);
 		match.deny_superset(0x100, 0x20000, false);
-		field_b68 = (int)decal_place(server, from, to, &match, vf_139(), &params, 0, -1.0f);
+		field_b68 = decal_place(server, from, to, &match, vf_139(), &params, 0, -1.0f);
 		from = get_world_pos() + vec3_t(0.0f, mass.dimensions[1], 0.0f);
 		to = from - vec3_t(0.0f, mass.dimensions[1] * 2.0f, 0.0f);
 		match.reset_rules(false);
@@ -175,7 +175,7 @@ void class_137378::vf_142()
 			}
 			params.no_decal_materials = materials;
 			if (ground->surface_decal.get_length() > 0)
-				field_b6c = (int)decal_place(server, from, to, &match, ground->surface_decal.get_text(), &params, 0, -1.0f);
+				field_b6c = decal_place(server, from, to, &match, ground->surface_decal.get_text(), &params, 0, -1.0f);
 			mem_sys_free(materials);
 		}
 	}

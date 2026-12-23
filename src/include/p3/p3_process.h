@@ -33,17 +33,17 @@ public:
     P3_API void warning(const char *, ...);
     P3_API void error(const char *, ...);
     P3_API void verbose(const char *, ...);
-    P3_API void vmessage(const char *, char *);
-    P3_API void vwarning(const char *, char *);
-    P3_API void verror(const char *, char *);
-    P3_API void vverbose(const char *, char *);
+    P3_API void vmessage(const char *, va_list);
+    P3_API void vwarning(const char *, va_list);
+    P3_API void verror(const char *, va_list);
+    P3_API void vverbose(const char *, va_list);
     // compiler generated: operator=, __local_vftable_ctor_closure, __vecDelDtor (vslot 0)
 };
 
 class dlguard_proc_t : public vprocess_t {  // size 0xd0, CV 0x1882
 public:
     void *dll_handle;  // 0xc8
-    P3_API static void *operator new(unsigned int);
+    P3_API static void *operator new(size_t);
     P3_API static void operator delete(void *);
     P3_API dlguard_proc_t(void *);
     dlguard_proc_t(const dlguard_proc_t &);

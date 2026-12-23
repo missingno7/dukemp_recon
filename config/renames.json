@@ -152,5 +152,6 @@
 {"at": "granny:0x1f100", "old": "?Create@motion_handler_proxy@cas@@UAEPAVmotion@2@PAX@Z", "new": "?Find@motion_handler_proxy@cas@@UAEPAVmotion_handler@2@I@Z", "why": "the same slots of cas::raw_motion_handler (0x2e0f0, 0x2e110) and cas::bspline_motion_handler (0x1b6e0, 0x1b700): the first compares a number and returns the object itself"},
 {"at": "granny:0x1f130", "old": "?Open@motion_handler_proxy@cas@@UAEPAVmotion@2@PAX00@Z", "new": "?Open@motion_handler_proxy@cas@@UAEPAVmotion@2@IIPBX@Z", "why": "the same slots of cas::raw_motion_handler (0x2e110) and cas::bspline_motion_handler (0x1b700): kind, size, data"},
 {"at": "granny:0x20b10", "old": "?GetStrings@section@@QBEPBVstring_table@@XZ", "new": "?GetStrings@section@@QBEPAVstring_table@@XZ", "why": "0x21210 hands the table to a method that is not const"},
-{"at": "granny:0x20bb0", "old": "??0section@@QAE@PBVsection_file@@PBVstring_table@@_N@Z", "new": "??0section@@QAE@PBVsection_file@@PAVstring_table@@_N@Z", "why": "0x21210 hands the table to a method that is not const"}
+{"at": "granny:0x20bb0", "old": "??0section@@QAE@PBVsection_file@@PBVstring_table@@_N@Z", "new": "??0section@@QAE@PBVsection_file@@PAVstring_table@@_N@Z", "why": "0x21210 hands the table to a method that is not const"},
+{"at": "duke_base:0x618e0", "old": "?vf_143@class_134af0@@UAEXH@Z", "new": "?vf_143@class_134af0@@UAEXPBD@Z", "why": "hands its argument to sub_683d0 as const char *"}
 ]

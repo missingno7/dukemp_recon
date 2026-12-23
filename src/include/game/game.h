@@ -13,9 +13,16 @@
 class entity_proc_t : public vprocess_t {
 public:
 	unsigned char flags;	// 0xc8: 8 with the connection to other computers (test in 0x792f0)
-	char unk_cc[8];
+	int unk_cc[2];
 	int sid;	// 0xd4: number of the server, the `s=' of a search (use in 0xe70e0)
-	char unk_d8[776];
+	void *unk_d8[3];	// members up to world: prism3d/entity_proc.h and srv.h
+	vptrlist_t unk_e4[33];
+	bmem_manager unk_378;
+	vdatalist_t unk_38c;
+	bmem_manager unk_39c;
+	vptrlist_t unk_3b0[2];
+	float unk_3d8;
+	void *unk_3dc;
 	world_e *world;	// 0x3e0: the map of the server (stored at 0xee2c8); name ours
 	bmem_manager object_mm;	// 0x3e4: nodes of the lists of objects of the sectors (use in 0xed7b2); name ours
 	char unk_3f8[128];

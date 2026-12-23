@@ -325,7 +325,7 @@ void ai_server_t::monster_seen(entity_t *monst, int kind)
 	if (kind == 2 || kind == 3) {
 		memmove(&state->kill_times[1], &state->kill_times[0], 7 * sizeof(float));
 		state->kill_times[0] = sys_get_time();
-		if (sys_get_time() - state->kill_times[4] <= 1.0f && rand() % 2 == 0)
+		if ((float)sys_get_time() - state->kill_times[4] <= 1.0f && rand() % 2 == 0)
 			player->sub_7bbe0(monst, 5);
 	}
 }

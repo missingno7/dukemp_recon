@@ -6,13 +6,7 @@
 template <class T> class owned_pointer {                         // 4 bytes
 public:
 	owned_pointer() : Bits(0) {}
-	owned_pointer(bool Owned, bool Array, T *Pointer) : Bits((uint32)Pointer)
-	{
-		if (Owned)
-			Bits |= OwnedBit;
-		if (Array)
-			Bits |= ArrayBit;
-	}
+	owned_pointer(bool Owned, bool Array, T *Pointer) { Set(Owned, Array, Pointer); }
 	owned_pointer(owned_pointer &Other) : Bits(Other.Bits) { Other.Bits &= ~OwnedBit; }
 	~owned_pointer()
 	{
@@ -21,6 +15,16 @@ public:
 				delete[] Detach();
 			else
 				delete Detach();
+		}
+	}
+	void Set(bool Owned, bool Array, T *Pointer)                 // 0x16b10, does not free the old pointer
+	{
+		Bits = (uint32)Pointer;
+		if (Owned) {
+			Bits |= OwnedBit;
+		}
+		if (Array) {
+			Bits |= ArrayBit;
 		}
 	}
 	bool IsOwned() const { return (Bits & OwnedBit) == OwnedBit; }

@@ -15,7 +15,7 @@ static int def_signal_type = 0;
 static bool def_pass_through = false;
 
 evalue_def_t cmp_set_e::evd_compare_type = { &entity_t::evd_run_visible, "compare_type", 0, &def_compare_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(cmp_set_e, compare_type), -1, -1, 0, ME_INT, (void *)enum_compare_type };
-evalue_def_t cmp_set_e::evd_values = { &cmp_set_e::evd_compare_type, "values", 0, "1", ET_STRING, 0x0, 4, -1, offsetof(cmp_set_e, values), -1, -1, 0, ME_DSTRING, 0 };
+evalue_def_t cmp_set_e::evd_values = { &cmp_set_e::evd_compare_type, "values", 0, "1", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(cmp_set_e, values), -1, -1, 0, ME_DSTRING, 0 };
 evalue_def_t cmp_set_e::evd_pass_through = { &cmp_set_e::evd_values, "pass_through", 0, &def_pass_through, ET_BOOL, 0x0, 1, -1, offsetof(cmp_set_e, pass_through), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t cmp_set_e::evd_signal_type = { &cmp_set_e::evd_pass_through, "signal_type", 0, &def_signal_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(cmp_set_e, signal_type), -1, -1, 0, ME_INT, (void *)enum_signal_type };
 

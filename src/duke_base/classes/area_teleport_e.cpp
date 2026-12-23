@@ -21,7 +21,7 @@ static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 static float def_delay = 0.0f;
 static int def_fade_style = 0;
 
-evalue_def_t area_teleport_e::evd_rotation = { class_1379c8::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t area_teleport_e::evd_rotation = { class_1379c8::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(area_teleport_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t area_teleport_e::evd_target = { &area_teleport_e::evd_rotation, "target", 0, "", ET_STRING, 0x0, 32, -1, offsetof(area_teleport_e, target), -1, -1, 0, ME_STRING, 0 };
 evalue_def_t area_teleport_e::evd_start_on = { &area_teleport_e::evd_target, "start_on", 0, &def_start_on, ET_BOOL, 0x0, 1, -1, offsetof(area_teleport_e, start_on), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t area_teleport_e::evd_effect_type = { &area_teleport_e::evd_start_on, "effect_type", 0, &def_effect_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_teleport_e, effect_type), -1, -1, 0, ME_INT, (void *)enum_effect_type };

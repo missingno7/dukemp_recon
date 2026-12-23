@@ -1,4 +1,5 @@
 // Names: see the header.
+#include <stddef.h>
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
@@ -31,7 +32,7 @@ const char *classname_boss_queenroach = "boss_queenroach";
 
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 
-evalue_def_t boss_queenroach_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t boss_queenroach_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(boss_queenroach_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 
 boss_queenroach_e::boss_queenroach_e()
 {

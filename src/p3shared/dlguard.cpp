@@ -23,7 +23,7 @@ dlguard_proc_t::~dlguard_proc_t()
 	sys_unload_library(this);
 }
 
-void *dlguard_proc_t::operator new(unsigned int size)
+void *dlguard_proc_t::operator new(size_t size)
 {
 	return malloc(size);
 }

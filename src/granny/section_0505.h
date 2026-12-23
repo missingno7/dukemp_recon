@@ -13,6 +13,7 @@ struct section_0506_data {                                       // 0x44 bytes
 
 class section_0506 {                                             // 8 bytes
 public:
+	uint32 GetParent() const;                                    // 0x10980
 	real32 const *GetPosition() const;                           // 0x22270
 	real32 const *GetRotation() const;                           // 0x22280
 	real32 const *GetScale() const;                              // 0x22290

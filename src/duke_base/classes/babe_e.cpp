@@ -30,7 +30,7 @@ static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 static int def_model = 0;
 static int def_skin = 0;
 
-evalue_def_t babe_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t babe_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(babe_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t babe_e::evd_model = { &babe_e::evd_rotation, "model", 0, &def_model, ET_ENUM, 0x0, sizeof(int), -1, offsetof(babe_e, model), -1, -1, 0, ME_INT, (void *)enum_model };
 evalue_def_t babe_e::evd_skin = { &babe_e::evd_model, "skin", 0, &def_skin, ET_ENUM, 0x0, sizeof(int), -1, offsetof(babe_e, skin), -1, -1, 0, ME_INT, (void *)enum_skin };
 

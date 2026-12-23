@@ -31,11 +31,11 @@ static bool def_looped = false;
 static const float min_length = 0.001f;	// 0x138680, name ours
 static const float max_steps = 32.0f;	// 0x138684, name ours
 
-evalue_def_t game_track_e::evd_route_point = { class_138490::last_evalue_def(), "route_point", 0, &def_val_route_point, ET_POINT, 0x382, sizeof(vec3_t), 8, 0xaf8, -1, 0xafc, 0, ME_POINT, 0 };
-evalue_def_t game_track_e::evd_route_dir = { &game_track_e::evd_route_point, "route_dir", 0, &def_val_route_dir, ET_POINT, 0x122, sizeof(vec3_t), 8, 0xb00, -1, 0xb04, 0, ME_POINT, 0 };
-evalue_def_t game_track_e::evd_camera_offset = { &game_track_e::evd_route_dir, "camera_offset", 0, &def_val_camera_offset, ET_POINT, 0x122, sizeof(vec3_t), 8, 0xb08, -1, 0xb0c, 0, ME_POINT, 0 };
-evalue_def_t game_track_e::evd_no_offset = { &game_track_e::evd_camera_offset, "no_offset", 0, &def_no_offset, ET_BOOL, 0x2, 1, 8, 0xb10, -1, 0xb14, 0, ME_BOOL, 0 };
-evalue_def_t game_track_e::evd_add_offset = { &game_track_e::evd_no_offset, "add_offset", 0, &def_val_add_offset, ET_POINT, 0x2, sizeof(vec3_t), 8, 0xb18, -1, 0xb1c, 0, ME_POINT, 0 };
+evalue_def_t game_track_e::evd_route_point = { class_138490::last_evalue_def(), "route_point", 0, &def_val_route_point, ET_POINT, 0x382, sizeof(vec3_t), 8, offsetof(game_track_e, route_point), -1, offsetof(game_track_e, route_point_count), 0, ME_POINT, 0 };
+evalue_def_t game_track_e::evd_route_dir = { &game_track_e::evd_route_point, "route_dir", 0, &def_val_route_dir, ET_POINT, 0x122, sizeof(vec3_t), 8, offsetof(game_track_e, route_dir), -1, offsetof(game_track_e, route_dir_count), 0, ME_POINT, 0 };
+evalue_def_t game_track_e::evd_camera_offset = { &game_track_e::evd_route_dir, "camera_offset", 0, &def_val_camera_offset, ET_POINT, 0x122, sizeof(vec3_t), 8, offsetof(game_track_e, camera_offset), -1, offsetof(game_track_e, camera_offset_count), 0, ME_POINT, 0 };
+evalue_def_t game_track_e::evd_no_offset = { &game_track_e::evd_camera_offset, "no_offset", 0, &def_no_offset, ET_BOOL, 0x2, 1, 8, offsetof(game_track_e, no_offset), -1, offsetof(game_track_e, no_offset_count), 0, ME_BOOL, 0 };
+evalue_def_t game_track_e::evd_add_offset = { &game_track_e::evd_no_offset, "add_offset", 0, &def_val_add_offset, ET_POINT, 0x2, sizeof(vec3_t), 8, offsetof(game_track_e, add_offset), -1, offsetof(game_track_e, add_offset_count), 0, ME_POINT, 0 };
 evalue_def_t game_track_e::evd_sync_cameras = { &game_track_e::evd_add_offset, "sync_cameras", 0, &def_sync_cameras, ET_ENUM, 0x0, sizeof(int), -1, offsetof(game_track_e, sync_cameras), -1, -1, 0, ME_INT, (void *)enum_sync_cameras };
 evalue_def_t game_track_e::evd_looped = { &game_track_e::evd_sync_cameras, "looped", 0, &def_looped, ET_BOOL, 0x0, 1, -1, offsetof(game_track_e, looped), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t game_track_e::evd_track = { &game_track_e::evd_looped, "track", 0, 0, ET_STRUCT, 0x100, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"route_point route_dir camera_offset no_offset add_offset" };

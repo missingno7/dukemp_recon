@@ -20,7 +20,7 @@ static bool def_bad_language = false;
 
 evalue_def_t voice_over_e::evd_sound = { &object_e::evd_useable, "sound", 0, "", ET_FILE, 0x0, 64, -1, offsetof(voice_over_e, sound), -1, -1, 0, ME_STRING, (void *)".ogg|/sounds/" };
 evalue_def_t voice_over_e::evd_delay = { &voice_over_e::evd_sound, "delay", 0, &def_delay, ET_REAL, 0x0, 4, -1, offsetof(voice_over_e, delay), -1, -1, 0, ME_REAL, 0 };
-evalue_def_t voice_over_e::evd_subtitle = { &voice_over_e::evd_delay, "subtitle", 0, "", ET_STRING, 0x0, 4, -1, offsetof(voice_over_e, subtitle), -1, -1, 0, ME_DSTRING, 0 };
+evalue_def_t voice_over_e::evd_subtitle = { &voice_over_e::evd_delay, "subtitle", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(voice_over_e, subtitle), -1, -1, 0, ME_DSTRING, 0 };
 evalue_def_t voice_over_e::evd_subtitle_time = { &voice_over_e::evd_subtitle, "subtitle_time", 0, &def_subtitle_time, ET_REAL, 0x0, 4, -1, offsetof(voice_over_e, subtitle_time), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t voice_over_e::evd_force = { &voice_over_e::evd_subtitle_time, "force", 0, &def_force, ET_BOOL, 0x0, 1, -1, offsetof(voice_over_e, force), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t voice_over_e::evd_character = { &voice_over_e::evd_force, "character", 0, &def_character, ET_ENUM, 0x0, sizeof(int), -1, offsetof(voice_over_e, character), -1, -1, 0, ME_INT, (void *)enum_character };

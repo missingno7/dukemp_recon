@@ -15,7 +15,7 @@ static const int def_car_number = 0;
 evalue_def_t mover_sub_train_car_e::evd_car_number = { mover_sub_e::last_evalue_def(), "car_number", 0, &def_car_number, ET_INT, 0x0, sizeof(int), -1, offsetof(mover_sub_train_car_e, car_number), -1, -1, 0, ME_INT, 0 };
 evalue_def_t mover_sub_train_car_e::evd_tstart_sound = { &mover_sub_train_car_e::evd_car_number, "tstart_sound", 0, "", ET_SOUND, 0x0, 64, -1, offsetof(mover_sub_train_car_e, tstart_sound), -1, -1, 0, ME_STRING, 0 };
 evalue_def_t mover_sub_train_car_e::evd_trun_sound = { &mover_sub_train_car_e::evd_tstart_sound, "trun_sound", 0, "", ET_SOUND, 0x0, 64, -1, offsetof(mover_sub_train_car_e, trun_sound), -1, -1, 0, ME_STRING, 0 };
-evalue_def_t mover_sub_train_car_e::evd_derail_track_name = { &mover_sub_train_car_e::evd_trun_sound, "derail_track_name", 0, "", ET_STRING, 0x0, 4, -1, offsetof(mover_sub_train_car_e, derail_track_name), -1, -1, 0, ME_DSTRING, 0 };
+evalue_def_t mover_sub_train_car_e::evd_derail_track_name = { &mover_sub_train_car_e::evd_trun_sound, "derail_track_name", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(mover_sub_train_car_e, derail_track_name), -1, -1, 0, ME_DSTRING, 0 };
 
 mover_sub_train_car_e::mover_sub_train_car_e()
 {

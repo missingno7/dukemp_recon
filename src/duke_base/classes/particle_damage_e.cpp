@@ -23,8 +23,8 @@ static const int def_min = 3;
 static const int def_max = 10;
 static vec3_t def_color(1.0f, 1.0f, 1.0f);
 
-evalue_def_t particle_damage_e::evd_sound = { &particle_e::evd_max_particles, "sound", 0, "", ET_STRING, 0x0, 4, -1, offsetof(particle_damage_e, sound), -1, -1, 0, ME_DSTRING, 0 };
-evalue_def_t particle_damage_e::evd_spray_decal = { &particle_damage_e::evd_sound, "spray_decal", 0, "", ET_STRING, 0x2, 4, 4, 0xa7c, -1, 0xa80, 0, ME_DSTRING, 0 };
+evalue_def_t particle_damage_e::evd_sound = { &particle_e::evd_max_particles, "sound", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(particle_damage_e, sound), -1, -1, 0, ME_DSTRING, 0 };
+evalue_def_t particle_damage_e::evd_spray_decal = { &particle_damage_e::evd_sound, "spray_decal", 0, "", ET_STRING, 0x2, sizeof(dstring_t), 4, offsetof(particle_damage_e, spray_decal), -1, offsetof(particle_damage_e, spray_decal_count), 0, ME_DSTRING, 0 };
 evalue_def_t particle_damage_e::evd_face_velocity = { &particle_damage_e::evd_spray_decal, "face_velocity", 0, &def_face_velocity, ET_BOOL, 0x0, 1, -1, offsetof(particle_damage_e, face_velocity), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t particle_damage_e::evd_smoke = { &particle_damage_e::evd_face_velocity, "smoke", 0, &def_smoke, ET_BOOL, 0x0, 1, -1, offsetof(particle_damage_e, smoke), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t particle_damage_e::evd_scale = { &particle_damage_e::evd_smoke, "scale", 0, &def_scale, ET_REAL, 0x0, 4, -1, offsetof(particle_damage_e, scale), -1, -1, 0, ME_REAL, 0 };

@@ -21,8 +21,8 @@ void cvar_t::reset()
 	unk_6c = 0;
 	target = NULL;
 	source = NULL;
-	unk_c4 = 0;
-	unk_c8 = 0;
+	next = 0;
+	prev = 0;
 }
 
 void cvar_t::print()

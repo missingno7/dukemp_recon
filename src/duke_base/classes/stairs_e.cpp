@@ -34,9 +34,12 @@ void stairs_e::init()
 #define EXTEND_HI(d, v) do { (d) = V_MAX(d, v); } while (0)
 struct world_vertex_t { float x, y, z; };
 struct world_mesh_t {
-	char unk_0[72];
+	int unk_0[3];	// see mesh_t in p3/p3_mesh.h
+	void *unk_c[2];
+	int unk_14[9];
+	void *unk_38[4];
 	world_vertex_t *vertices;	// 0x48
-	int unk_4c;	// 0x4c
+	void *unk_4c;	// 0x4c
 	int vertex_count;	// 0x50
 };
 

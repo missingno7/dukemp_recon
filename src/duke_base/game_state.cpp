@@ -1,4 +1,5 @@
 // State of the player, of the finished parts and of saved games. File name and all names are ours.
+#include <stddef.h>
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
 #include <stdio.h>
@@ -132,7 +133,7 @@ void player_stats_t::clear_results(int)
 
 game_state_t &game_state_t::operator=(const game_state_t &s)
 {
-	memcpy(this, &s, 0x2b8);
+	memcpy(this, &s, offsetof(game_state_t, results));
 	stats = s.stats;
 	field_22278 = s.field_22278;
 	field_22530 = s.field_22530;

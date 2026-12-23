@@ -12,9 +12,12 @@
 
 // Data of a static model, as far as it is used here
 struct effect_mesh_t {
-	char unk_0[72];
+	int unk_0[3];	// see mesh_t in p3/p3_mesh.h
+	void *unk_c[2];
+	int unk_14[9];
+	void *unk_38[4];
 	vec3_t *vertices;	// 0x48
-	char unk_4c[4];
+	void *unk_4c;
 	unsigned int vertex_count;	// 0x50
 };
 

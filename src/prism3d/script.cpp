@@ -43,9 +43,9 @@ P3_EXPORT void script_init()
 	message("<cor> scriptman initialized");
 	class_list = 0;
 	ptr_node_mm = new bmem_manager;
-	ptr_node_mm->set_pars(12, 256);
+	ptr_node_mm->set_pars(vptrlist_t::get_node_size(), 256);
 	latch_node_mm = new bmem_manager;
-	latch_node_mm->set_pars(76, 256);
+	latch_node_mm->set_pars(vdatalist_t::get_node_size(sizeof(latch_t)), 256);
 }
 
 P3_EXPORT void script_link_dlls(const char *dir, bool client)

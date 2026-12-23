@@ -11,7 +11,7 @@
 
 
 evalue_def_t ui_modelview_e::evd_model = { ui_view_e::last_evalue_def(), "model", 0, "", ET_PMD, 0x0, 64, -1, offsetof(ui_modelview_e, model), -1, -1, 0, ME_STRING, 0 };
-evalue_def_t ui_modelview_e::evd_skins = { &ui_modelview_e::evd_model, "skins", 0, "", ET_SHADER, 0x0, 64, 10, 0x224, -1, 0x4a4, 0, ME_STRING, 0 };
+evalue_def_t ui_modelview_e::evd_skins = { &ui_modelview_e::evd_model, "skins", 0, "", ET_SHADER, 0x0, 64, 10, offsetof(ui_modelview_e, skins), -1, offsetof(ui_modelview_e, skins_count), 0, ME_STRING, 0 };
 
 ui_modelview_e::ui_modelview_e()
 {

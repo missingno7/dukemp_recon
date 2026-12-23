@@ -11,7 +11,7 @@
 const char *classname_cvar = "cvar";
 
 
-evalue_def_t cvar_e::evd_cvar = { &object_e::evd_useable, "cvar", 0, "", ET_STRING, 0x0, 4, -1, offsetof(cvar_e, cvar), -1, -1, 0, ME_DSTRING, 0 };
+evalue_def_t cvar_e::evd_cvar = { &object_e::evd_useable, "cvar", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(cvar_e, cvar), -1, -1, 0, ME_DSTRING, 0 };
 
 cvar_e::cvar_e()
 {

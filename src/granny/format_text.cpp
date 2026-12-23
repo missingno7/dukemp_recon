@@ -54,7 +54,42 @@ static uint32 WriteUnsigned(uint32 Size, char *To, uint32 Value, uint32 Base, ch
 	return Length;
 }
 
-uint32 WriteReal(uint32 Size, char *To, real64 Value, real64 Base, uint32 Precision, char const *Digits);        // 0x267f0
+static uint32 WriteReal(uint32 Size, char *To, real64 Value, real64 Base, uint32 Precision, char const *Digits)
+{
+	uint32 Length = 0;
+	real64 Rest = Value;
+	if (Value < 0.0) {
+		Length = WriteCharacter(Size, To, '-');
+		Rest = -Value;
+	}
+	if (Rest >= 1.0) {
+		char *Start = To + Length;
+		while (Rest >= 1.0) {
+			Length += WriteCharacter(Size - Length, To + Length, Digits[(uint8)fmod(Rest, Base)]);
+			Rest /= Base;
+		}
+		char *First = Start;
+		char *Last = To + Length - 1;
+		while (First < Last) {
+			char Character = *Last;
+			*Last = *First;
+			*First = Character;
+			++First;
+			--Last;
+		}
+	} else {
+		Length += WriteCharacter(Size - Length, To + Length, Digits[0]);
+	}
+	Rest = Value;
+	if (Value > 0.0) {
+		Length += WriteCharacter(Size - Length, To + Length, '.');
+		while (Rest > 0.0 && Precision--) {
+			Rest = fmod(Rest * Base, Base);
+			Length += WriteCharacter(Size - Length, To + Length, Digits[(uint8)Rest]);
+		}
+	}
+	return Length;
+}
 
 static uint32 WriteArguments(uint32 Size, char *To, char const *Format, va_list const &FirstArgument)
 {

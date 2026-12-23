@@ -28,6 +28,30 @@ void MultiplyVector(real32 const *A, real32 *B);
 
 matrix_transform::matrix_transform() : Rotation(0.0f, 0.0f, 0.0f, 1.0f), Position(Zero), Matrix(Identity) {}
 
+void MultiplyMatrices(real32 const *A, real32 const *B, real32 *Result)                 // 0x27b90
+{
+	for (uint32 Row = 0; Row < 3; ++Row) {
+		Result[0] = (A[0] * B[0] + A[1] * B[3] + A[2] * B[6]);
+		real32 Left = A[0];
+		Result[1] = Left * B[1] + A[1] * B[4] + A[2] * B[7];
+		Result[2] = A[0] * B[2] + A[1] * B[5] + A[2] * B[8];
+		A += 3;
+		Result += 3;
+	}
+}
+
+void MultiplyTransposed(real32 const *A, real32 const *B, real32 *Result)       // 0x27c00, A transposed
+{
+	for (uint32 Row = 0; Row < 3; ++Row) {
+		Result[0] = (A[0] * B[0] + A[3] * B[3] + A[6] * B[6]);
+		real32 Left = A[0];
+		Result[1] = Left * B[1] + A[3] * B[4] + A[6] * B[7];
+		Result[2] = A[0] * B[2] + A[3] * B[5] + A[6] * B[8];
+		++A;
+		Result += 3;
+	}
+}
+
 void MultiplyVector(real32 const *A, real32 *B)                                // 0x27c70
 {
 	real32 X = B[0];

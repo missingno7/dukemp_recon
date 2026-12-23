@@ -12,9 +12,9 @@ static const bool def_all_at_once = false;
 static vec3_t def_position_value(0.0f, 0.0f, 0.0f);
 static vec3_t def_rotation_value(0.0f, 0.0f, 0.0f);
 
-evalue_def_t launcher_entity_e::evd_position = { &object_e::evd_useable, "position", 0, &def_position_value, ET_POINT, 0x0, sizeof(vec3_t), -1, 0x18c, -1, -1, 0, ME_POINT, 0 };
-evalue_def_t launcher_entity_e::evd_rotation = { &launcher_entity_e::evd_position, "rotation", 0, &def_rotation_value, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
-evalue_def_t launcher_entity_e::evd_launch_list = { &launcher_entity_e::evd_rotation, "launch_list", 0, "", ET_STRING, 0x2, 4, 1, 0xa14, -1, 0xa18, 0, ME_DSTRING, 0 };
+evalue_def_t launcher_entity_e::evd_position = { &object_e::evd_useable, "position", 0, &def_position_value, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(launcher_entity_e, mass.r_position), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t launcher_entity_e::evd_rotation = { &launcher_entity_e::evd_position, "rotation", 0, &def_rotation_value, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(launcher_entity_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t launcher_entity_e::evd_launch_list = { &launcher_entity_e::evd_rotation, "launch_list", 0, "", ET_STRING, 0x2, sizeof(dstring_t), 1, offsetof(launcher_entity_e, launch_list), -1, offsetof(launcher_entity_e, launch_list_count), 0, ME_DSTRING, 0 };
 evalue_def_t launcher_entity_e::evd_all_at_once = { &launcher_entity_e::evd_launch_list, "all_at_once", 0, &def_all_at_once, ET_BOOL, 0x0, 1, -1, offsetof(launcher_entity_e, all_at_once), -1, -1, 0, ME_BOOL, 0 };
 
 launcher_entity_e::launcher_entity_e()

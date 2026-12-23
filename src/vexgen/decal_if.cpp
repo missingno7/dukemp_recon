@@ -10,7 +10,7 @@ extern "C" { entity_t * (*decal_place_single)(entity_proc_t *, const vec3_t &, c
 extern "C" { entity_t * (*decal_place_fast)(entity_proc_t *, const colldesc_t *, const char *, void *, bool); }
 extern "C" { void (*decal_remove)(tmatcher_t &, entity_proc_t *); }
 extern "C" { void (*decal_remove_from)(const tmatcher_t &, entity_proc_t *); }
-extern "C" { void (*decal_remove_single)(entity_proc_t *, int); }
+extern "C" { void (*decal_remove_single)(entity_proc_t *, void *); }
 extern "C" { void (*decal_remove_all)(); }
 extern "C" { void (*decal_unregister)(decal_e *, bool); }
 extern "C" { void (*decal_register)(entity_proc_t *, entity_t *, int); }
@@ -27,7 +27,7 @@ void decal_if_init(void *handle)
 	decal_place_fast = (entity_t * (*)(entity_proc_t *, const colldesc_t *, const char *, void *, bool))GetProcAddress((HMODULE)handle, "decal_place_fast");
 	decal_remove = (void (*)(tmatcher_t &, entity_proc_t *))GetProcAddress((HMODULE)handle, "decal_remove");
 	decal_remove_from = (void (*)(const tmatcher_t &, entity_proc_t *))GetProcAddress((HMODULE)handle, "decal_remove_from");
-	decal_remove_single = (void (*)(entity_proc_t *, int))GetProcAddress((HMODULE)handle, "decal_remove_single");
+	decal_remove_single = (void (*)(entity_proc_t *, void *))GetProcAddress((HMODULE)handle, "decal_remove_single");
 	decal_remove_all = (void (*)())GetProcAddress((HMODULE)handle, "decal_remove_all");
 	decal_unregister = (void (*)(decal_e *, bool))GetProcAddress((HMODULE)handle, "decal_unregister");
 	decal_register = (void (*)(entity_proc_t *, entity_t *, int))GetProcAddress((HMODULE)handle, "decal_register");

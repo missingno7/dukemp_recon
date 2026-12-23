@@ -197,7 +197,9 @@ bool class_12d858::sub_39430(vec3_t from, vec3_t to, float offset, tmatcher_t *m
 
 // Geometry of a world item as this function reads it; names ours.
 struct world_mesh_t {
-	char unk_0[40];
+	int unk_0[3];
+	void *unk_c[2];
+	int unk_14[5];
 	vec3_t center;	// 0x28
 };
 

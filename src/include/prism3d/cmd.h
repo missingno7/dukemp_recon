@@ -14,7 +14,11 @@ public:
 	P3_API void reset();
 	P3_API void set_buffer(const void *, unsigned long);
 private:
-	char unk_0[0x1c];
+	unsigned long size;    // 0x0, members: p3/p3_defs.h
+	const char *start, *ptr, *end;
+	int line;              // 0x10
+	const char *last_ptr;
+	int last_line;         // 0x18
 };
 
 class cvar_t {
@@ -47,7 +51,7 @@ public:
 	cvar_t *linked_by;     // 0xc0
 	cvar_t *next;          // 0xc4
 	cvar_t *prev;          // 0xc8
-	int unk_cc;
+	void *user;            // 0xcc
 };
 
 struct cmd_t {

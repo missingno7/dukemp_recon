@@ -194,10 +194,10 @@ public:
     P3_API void warning(const char *, ...);
     P3_API void error(const char *, ...);
     P3_API void verbose(const char *, ...);
-    P3_API void vmessage(const char *, char *);
-    P3_API void vwarning(const char *, char *);
-    P3_API void verror(const char *, char *);
-    P3_API void vverbose(const char *, char *);
+    P3_API void vmessage(const char *, va_list);
+    P3_API void vwarning(const char *, va_list);
+    P3_API void verror(const char *, va_list);
+    P3_API void vverbose(const char *, va_list);
     P3_API static evalue_def_t evd_run_visible;
     static evalue_def_t *last_evalue_def(void) { return &evd_run_visible; }
     // compiler generated: operator=, __local_vftable_ctor_closure, __vecDelDtor (vslot 2)

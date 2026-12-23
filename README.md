@@ -37,7 +37,7 @@ Not part of the game and not counted above: `granny.dll`, a library of a third p
 
 | Library | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| granny.dll, part the game uses | `██████░░░░░░░░░░░░░░░░░░░░░░░░` 22.7% | 1,235 / 2,503 | 52,095 / 228,694 |
+| granny.dll, part the game uses | `███████░░░░░░░░░░░░░░░░░░░░░░░` 25.1% | 1,285 / 2,503 | 57,442 / 228,694 |
 
 <!-- progress:end -->
 
@@ -50,7 +50,8 @@ Third-party code is left out of the totals: the Microsoft C runtime, Granny, Ogg
 **Sound libraries: done.** `ogg.dll`, `vorbis.dll` and `vorbisfile.dll` did not need to be reconstructed. Compiled from the public Xiph.Org source of
 December 2001, all three files are identical to the originals except for the build time stamps ([details](docs/sources.md)).
 
-**What it does not show.** The numbers compare function by function. The linked programs are compared too, but are not identical files yet ([docs/linking.md](docs/linking.md)).
+**What it does not show.** The numbers compare function by function. The linked programs are compared too, and `loaders.dll` and `input.dll` are identical files except for the build time stamps; the others are not yet
+([docs/linking.md](docs/linking.md)).
 
 ## How it works
 
@@ -76,6 +77,11 @@ A few rules keep the result honest:
 - A name we had to invent is never presented as original.
 - The checker is tested with deliberate mistakes that it has to reject.
 - Results that were accepted once are checked again on every run.
+
+## Port (started)
+
+[`port/`](port) turns the same source into a 64-bit program, with Android as the goal. Window, picture, sound and input are written on SDL3 instead of DirectX. It is a separate layer: it never changes
+`src/`, which stays the reconstruction ([design](port/docs/ARCHITECTURE.md), [building](port/docs/BUILD.md)). On a 64-bit PC all 63 levels load, draw and save. Characters are not visible yet, and nobody has played it. On Android it compiles but has not run.
 
 ## What you need
 
@@ -106,6 +112,7 @@ python -I tools/readme.py             # update the progress table above
 | [`src/ds8`](src/ds8), [`src/input`](src/input), [`src/client`](src/client) | Sound, input and client |
 | [`src/vexgen`](src/vexgen) | Functions that connect the modules, shared by several programs |
 | [`src/include`](src/include) | Headers |
+| [`port`](port) | The 64-bit port on SDL3 |
 | [`tools`](tools) | Comparison, analysis and generators |
 | [`config`](config) | Compiler and game file hashes, list of source files, accepted functions |
 | [`db`](db) | Generated lists of functions and names |

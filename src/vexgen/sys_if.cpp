@@ -11,8 +11,8 @@ extern "C" { void (*sys_get_system_string)(); }
 extern "C" { void (*sys_detect_caps)(); }
 extern "C" { void (*sys_query_cap)(); }
 extern "C" { void (*sys_set_time)(); }
-extern "C" { float (*sys_get_time)(); }
-extern "C" { float (*sys_get_timedelta)(void *); }
+extern "C" { double (*sys_get_time)(); }
+extern "C" { double (*sys_get_timedelta)(void *); }
 extern "C" { void (*sys_get_lastdelta)(); }
 extern "C" { float (*sys_rand)(); }
 extern "C" { unsigned int (*sys_get_random_seed)(); }
@@ -37,8 +37,8 @@ void sys_if_init(void *handle)
 	sys_detect_caps = (void (*)())GetProcAddress((HMODULE)handle, "sys_detect_caps");
 	sys_query_cap = (void (*)())GetProcAddress((HMODULE)handle, "sys_query_cap");
 	sys_set_time = (void (*)())GetProcAddress((HMODULE)handle, "sys_set_time");
-	sys_get_time = (float (*)())GetProcAddress((HMODULE)handle, "sys_get_time");
-	sys_get_timedelta = (float (*)(void *))GetProcAddress((HMODULE)handle, "sys_get_timedelta");
+	sys_get_time = (double (*)())GetProcAddress((HMODULE)handle, "sys_get_time");
+	sys_get_timedelta = (double (*)(void *))GetProcAddress((HMODULE)handle, "sys_get_timedelta");
 	sys_get_lastdelta = (void (*)())GetProcAddress((HMODULE)handle, "sys_get_lastdelta");
 	sys_rand = (float (*)())GetProcAddress((HMODULE)handle, "sys_rand");
 	sys_get_random_seed = (unsigned int (*)())GetProcAddress((HMODULE)handle, "sys_get_random_seed");

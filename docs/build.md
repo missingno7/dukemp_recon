@@ -17,7 +17,7 @@ State 2026-12-23: all 12 modules link without undefined names and without a link
 | what | where it comes from |
 |---|---|
 | `granny.dll` | RAD Game Tools, no source. The import library for skmod is made from the names in our skmod object. To run the game the original DLL is needed |
-| C runtime, Windows and DirectX libraries | the pinned toolchain; DirectX is 8.0, the original used the libraries of 8.1 for dx8, input, ds8 |
+| C runtime, Windows and DirectX libraries | the pinned toolchain; headers and libraries of the DirectX 8.1 SDK for dx8, input, ds8 |
 | ogg, vorbis, vorbisfile | public source, as in `tools/libsrc.py` |
 | resources of `prism3d.exe` | missing, see below |
 | game data, `DukeNukemMP.exe` (launcher) | not part of the build |
@@ -46,14 +46,14 @@ Numbers are bytes outside the time stamps. One function at another place moves e
 | module | bytes that differ / size | why |
 |---|---|---|
 | ogg, vorbis, vorbisfile | 0 | identical |
-| input | 266 / 36864 | headers only, all sections are identical: DirectX libraries of 8.0 instead of 8.1 |
+| input | 0 | **identical** |
 | client | 666 / 28672 | trace of removed functions, see docs/linking.md |
 | skmod | 2287 / 45056 | 0x2f80, place of 2 functions |
 | loaders | 0 | **identical** |
 | psm | 2277 / 57344 | 0x4d10 |
-| dx8 | 8983 / 53248 | place of 3 functions, import library of 8.1 |
+| dx8 | 8920 / 53248 | place of 3 functions; 8 bytes of zeros in `.rdata` (0x7180) that nothing refers to |
 | gl | 4988 / 61440 | place of 1 function |
-| ds8 | 34588 / 69632, ours 49152 | `DXGetErrorString8A` of 8.1 is 4392 bytes of code longer and knows more error texts. `.data` agrees completely |
+| ds8 | 4241 / 69632 | place of 1 function of 16 bytes (0x2170, destructor of a list); everything behind it is identical, `.data` and the Rich header too |
 | pmd | 40941 / 290048, ours 84208 | 206 KB of debug data in the original |
 | prism3d | 158992 / 487424, ours 479232 | no resources; place of about 10 functions (server, pml, 0x1f8f0); `.data` differs only in 146 bytes, all addresses |
 | p3shared | 166800 / 327680 | place of 4 functions (0x1000, 0x5e10, 0x18850, 0x218a0); in `.data` and `.rdata` only addresses |

@@ -444,7 +444,7 @@ found:
 		GrannyUnlockRendering(rendering);
 	}
 
-	unsigned int size = ALIGN4(inst->part_count * 4) * 6 + ALIGN4(inst->part_count * 8) * 2 + ALIGN4(inst->part_count);
+	unsigned int size = ALIGN4(inst->part_count * sizeof(void *)) * 6 + ALIGN4(inst->part_count * 8) * 2 + ALIGN4(inst->part_count);
 	char *mem = (char *)mem_sys_alloc(size);
 	memset(mem, 0, size);
 	inst->v_counts = (unsigned int *)mem;

@@ -112,7 +112,7 @@ int v_snprintf0(char *buf, unsigned int size, const char *format, ...)
 	return n;
 }
 
-int v_vsnprintf(char *buf, unsigned int size, const char *format, char *args)
+int v_vsnprintf(char *buf, unsigned int size, const char *format, va_list args)
 {
 	int n = _vsnprintf(buf, size, format, args);
 	if (n < 0)

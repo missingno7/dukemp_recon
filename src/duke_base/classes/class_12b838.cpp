@@ -51,12 +51,12 @@ static __inline float dist_xz_sq(vec3_t a, vec3_t b)
 	return d;
 }
 
-evalue_def_t class_12b838::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation_value, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t class_12b838::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation_value, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(class_12b838, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t class_12b838::evd_always_awake = { &class_12b838::evd_rotation, "always_awake", 0, &def_always_awake, ET_BOOL, 0x0, 1, -1, offsetof(class_12b838, always_awake), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t class_12b838::evd_specify_path = { &class_12b838::evd_always_awake, "specify_path", 0, &def_specify_path, ET_BOOL, 0x0, 1, -1, offsetof(class_12b838, specify_path), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t class_12b838::evd_path_type = { &class_12b838::evd_specify_path, "path_type", 0, &def_path_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(class_12b838, path_type), -1, -1, 0, ME_INT, (void *)enum_path_type };
-evalue_def_t class_12b838::evd_spawnscript = { &class_12b838::evd_path_type, "spawnscript", 0, "", ET_FILE, 0x2, 64, 1, 0xca0, -1, 0xca4, 0, ME_STRING, (void *)".sc|/scripts/" };
-evalue_def_t class_12b838::evd_path_point = { &class_12b838::evd_spawnscript, "path_point", 0, &def_path_point_value, ET_POINT, 0x82, sizeof(vec3_t), 1, 0xc24, -1, 0xc28, 0, ME_POINT, 0 };
+evalue_def_t class_12b838::evd_spawnscript = { &class_12b838::evd_path_type, "spawnscript", 0, "", ET_FILE, 0x2, 64, 1, offsetof(class_12b838, spawnscript), -1, offsetof(class_12b838, spawnscript_count), 0, ME_STRING, (void *)".sc|/scripts/" };
+evalue_def_t class_12b838::evd_path_point = { &class_12b838::evd_spawnscript, "path_point", 0, &def_path_point_value, ET_POINT, 0x82, sizeof(vec3_t), 1, offsetof(class_12b838, path_point), -1, offsetof(class_12b838, path_point_count), 0, ME_POINT, 0 };
 
 // Names of the animations of the monsters; name of the array ours.
 const char *monst_anim_names[] = {

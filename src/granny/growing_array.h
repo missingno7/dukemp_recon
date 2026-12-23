@@ -10,6 +10,7 @@ template <class T> inline void ConstructAt(T *To, T const &From) { new (To) T(Fr
 template <class T> class growing_array {                         // 12 bytes
 public:
 	growing_array() : Count(0), Capacity(0), Data(0) {}
+	growing_array(uint32 NewCount, T const &Default) : Count(0), Capacity(0), Data(0) { SetCount(NewCount, Default); }
 	growing_array(growing_array const &Other) : Count(0), Capacity(0), Data(0) { *this = Other; }
 	~growing_array()
 	{
@@ -100,7 +101,7 @@ public:
 				ConstructAt(Data + Index, OldData[Index]);
 			}
 			for (uint32 Old = 0; Old < Count; ++Old) {
-				OldData[Old].~T();
+				DestroyAt(OldData[Old]);
 			}
 			delete (void *)OldData;
 			Capacity = NewCapacity;

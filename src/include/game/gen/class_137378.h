@@ -21,8 +21,8 @@ public:
 	int field_b5c;	// 0xb5c
 	float field_b60;	// 0xb60
 	float field_b64;	// 0xb64
-	int field_b68;	// 0xb68
-	int field_b6c;	// 0xb6c
+	void *field_b68;	// 0xb68
+	void *field_b6c;	// 0xb6c
 	bool field_b70;	// 0xb70
 	bool field_b71;	// 0xb71, in view
 	float field_b74;	// 0xb74, time of the last view

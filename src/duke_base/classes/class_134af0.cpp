@@ -30,8 +30,8 @@ static int def_contents = 0;
 static int def_scheme_type = 0;
 static bool def_ambient = false;
 
-evalue_def_t class_134af0::evd_contents = { actor_model_e::last_evalue_def(), "contents", 0, &def_contents, ET_DENUM, 0x2, 4, 1, 0xb7c, -1, 0xb80, 0, ME_INT, (void *)denum_contents };
-evalue_def_t class_134af0::evd_rotation = { &class_134af0::evd_contents, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t class_134af0::evd_contents = { actor_model_e::last_evalue_def(), "contents", 0, &def_contents, ET_DENUM, 0x2, 4, 1, offsetof(class_134af0, contents), -1, offsetof(class_134af0, contents_count), 0, ME_INT, (void *)denum_contents };
+evalue_def_t class_134af0::evd_rotation = { &class_134af0::evd_contents, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(class_134af0, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t class_134af0::evd_scheme_type = { &class_134af0::evd_rotation, "scheme_type", 0, &def_scheme_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(class_134af0, scheme_type), -1, -1, 0, ME_INT, (void *)enum_scheme_type };
 evalue_def_t class_134af0::evd_ambient = { &class_134af0::evd_scheme_type, "ambient", 0, &def_ambient, ET_BOOL, 0x0, 1, -1, offsetof(class_134af0, ambient), -1, -1, 0, ME_BOOL, 0 };
 

@@ -35,7 +35,7 @@ evalue_def_t mover_adv_e::evd_no_grab = { &mover_adv_e::evd_always_collide, "no_
 evalue_def_t mover_adv_e::evd_damage = { &mover_adv_e::evd_no_grab, "damage", 0, &def_damage, ET_INT, 0x0, sizeof(int), -1, offsetof(mover_adv_e, damage_), -1, -1, 0, ME_INT, 0 };
 evalue_def_t mover_adv_e::evd_damage_type = { &mover_adv_e::evd_damage, "damage_type", 0, &def_damage_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(mover_adv_e, damage_type), -1, -1, 0, ME_INT, (void *)enum_damage_type };
 evalue_def_t mover_adv_e::evd_when_blocked = { &mover_adv_e::evd_damage_type, "when_blocked", 0, &def_when_blocked, ET_ENUM, 0x0, sizeof(int), -1, offsetof(mover_adv_e, when_blocked), -1, -1, 0, ME_INT, (void *)enum_when_blocked };
-evalue_def_t mover_adv_e::evd_way_sound = { &mover_adv_e::evd_when_blocked, "way_sound", 0, "", ET_SOUND, 0x2, 64, 8, 0xec8, -1, 0xecc, 0, ME_STRING, 0 };
+evalue_def_t mover_adv_e::evd_way_sound = { &mover_adv_e::evd_when_blocked, "way_sound", 0, "", ET_SOUND, 0x2, 64, 8, offsetof(mover_adv_e, way_sound), -1, offsetof(mover_adv_e, way_sound_count), 0, ME_STRING, 0 };
 evalue_def_t mover_adv_e::evd_path_struct = { &mover_adv_e::evd_way_sound, "path_struct", 0, 0, ET_STRUCT, 0x100, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"way_point way_rot way_curve way_factor way_pause way_speed way_loop way_loop_on way_ramp_time way_sound" };
 
 mover_adv_e::mover_adv_e()

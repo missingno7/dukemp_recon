@@ -23,7 +23,8 @@ struct impulse_t {	// size 0x54
 struct trigger_t {	// size 0x240
 	char key[16];	// 0x0: name of the key alone
 	char name[48];	// 0x10: without the device
-	char unk_40[24];
+	void *unk_40[5];
+	bool unk_54[4];
 	float axis[9];	// 0x58
 	int buttons[32];	// 0x7c, size not proven
 	char unk_fc[320];
@@ -46,7 +47,7 @@ P3_IF(void, bind_add_imp, (const char *, const char *, int, bool));
 P3_IF(void, bind_del_impulsealias, (const char *, int));
 P3_IF(void, bind_del_impulsealias_rng, (const char *, int, int, int));
 P3_IF(void, inp_add_constant_force, (int, int, int, float));
-P3_IF(float, sys_get_timedelta, (void *));
+P3_IF(double, sys_get_timedelta, (void *));
 P3_IF(void, spawn_search_stop, ());
 P3_IF(bool, spawn_set_pin, (const char *, unsigned long, unsigned long, long));
 
@@ -79,7 +80,7 @@ P3_IF(int, cmd_argc, ());
 P3_IF(const char **, cmd_argv, ());
 P3_IF(entity_t *, wm_get_object, (int));
 P3_IF(entity_t *, wm_get_input, (int));
-P3_IF(float, sys_get_time, ());
+P3_IF(double, sys_get_time, ());
 P3_IF(float, sys_rand, ());
 P3_IF(void, sys_unregister_var, (const char *));
 P3_IF(void, lcl_api_release, ());

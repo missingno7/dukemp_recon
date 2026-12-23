@@ -1,4 +1,5 @@
 // Names: see the header.
+#include <stddef.h>
 #include "game/menu_command.h"
 #include "game/gen/player_start_e.h"
 #include "p3/if_rend.h"
@@ -9,7 +10,7 @@ const char *classname_player_start = "player_start";
 
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 
-evalue_def_t player_start_e::evd_rotation = { &object_e::evd_useable, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t player_start_e::evd_rotation = { &object_e::evd_useable, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(player_start_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 
 player_start_e::player_start_e()
 {

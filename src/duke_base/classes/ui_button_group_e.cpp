@@ -1,4 +1,5 @@
 // Names: see the header.
+#include <stddef.h>
 #include "game/menu_command.h"
 #include "game/gen/ui_button_group_e.h"
 #include "game/gen/ui_window_e.h"
@@ -6,7 +7,7 @@
 #include "game/api.h"
 #include "game/gen/game_module_t.h"
 
-evalue_def_t ui_button_group_e::evd_text = { ui_group_e::last_evalue_def(), "text", 0, "", ET_STRING, 0x0, 4, -1, 0x1e8, 0x1ec, -1, 0, ME_DSTRING, 0 };
+evalue_def_t ui_button_group_e::evd_text = { ui_group_e::last_evalue_def(), "text", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(ui_button_group_e, text), offsetof(ui_button_group_e, text_flags), -1, 0, ME_DSTRING, 0 };
 
 ui_button_group_e::ui_button_group_e()
 {

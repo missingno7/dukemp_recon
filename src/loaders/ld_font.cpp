@@ -22,14 +22,15 @@ struct glyph_t {  // size 0x20
 };
 
 struct font_t {  // size 0x2874, layout of font_data_t
-	char unk_0[24];        // 0x0
+	float unk_0[2];        // 0x0
+	void *unk_8[4];        // 0x8
 	c_item_t *shaders[16]; // 0x18
 	glyph_t glyphs[256];   // 0x58
 	kern_t kerns[1024];    // 0x2058
 	int kern_count;        // 0x2858
 	int unk_285c;          // 0x285c
 	int shader_count;      // 0x2860
-	int unk_2864;          // 0x2864
+	void *unk_2864;          // 0x2864
 	float width;           // 0x2868
 	float height;          // 0x286c
 	char default_kern;     // 0x2870

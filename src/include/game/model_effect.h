@@ -8,10 +8,20 @@ class fire_effect_t;
 class glow_effect_t;
 
 // Data of a skeletal model, as far as it is used here
+#include "plugins/granny.h"
 struct effect_skin_t {
-	char unk_0[0x100];
+	int unk_0;	// members: skmod_inst_t in src/skmod/skmod.cpp
+	void *unk_4;
+	granny_sequence_t unk_8;
+	granny_state_t unk_10;
+	granny_rendering_t unk_dc;
+	bool unk_e4;
+	int unk_e8;
+	vec3_t unk_ec;
+	float unk_f8;
+	void *unk_fc;
 	int part_count;	// 0x100
-	char unk_104[0x10];
+	int unk_104[4];
 	int *vertex_counts;	// 0x114
 	unsigned int *index_counts;	// 0x118
 };

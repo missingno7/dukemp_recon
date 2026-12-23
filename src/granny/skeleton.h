@@ -22,7 +22,7 @@ struct bone {                                                    // 0x12c bytes
 	string Name;                                                 // 0x00
 	string field_4;                                              // 0x04
 	string field_8;                                              // 0x08
-	uint32 field_c;                                              // 0x0c
+	real32 field_c;                                              // 0x0c
 	vector3 field_10;                                            // 0x10
 	uint32 FirstChild;                                           // 0x1c
 	uint32 NextSibling;                                          // 0x20

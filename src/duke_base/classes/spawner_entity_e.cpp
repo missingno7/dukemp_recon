@@ -30,8 +30,8 @@ evalue_def_t spawner_entity_e::evd_spawn_type = { &spawner_entity_e::evd_spawn_d
 evalue_def_t spawner_entity_e::evd_spawn_speed = { &spawner_entity_e::evd_spawn_type, "spawn_speed", 0, &def_spawn_speed, ET_REAL, 0x0, 4, -1, offsetof(spawner_entity_e, spawn_speed), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t spawner_entity_e::evd_spawn_on_start = { &spawner_entity_e::evd_spawn_speed, "spawn_on_start", 0, &def_spawn_on_start, ET_BOOL, 0x0, 1, -1, offsetof(spawner_entity_e, spawn_on_start), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t spawner_entity_e::evd_teleport = { &spawner_entity_e::evd_spawn_on_start, "teleport", 0, &def_teleport, ET_BOOL, 0x0, 1, -1, offsetof(spawner_entity_e, teleport), -1, -1, 0, ME_BOOL, 0 };
-evalue_def_t spawner_entity_e::evd_spawnscript = { &spawner_entity_e::evd_teleport, "spawnscript", 0, "", ET_FILE, 0x2, 64, 1, 0xa14, -1, 0xa18, 0, ME_STRING, (void *)".sc|/scripts/" };
-evalue_def_t spawner_entity_e::evd_monst_spawnscr = { &spawner_entity_e::evd_spawnscript, "monst_spawnscr", 0, "", ET_FILE, 0x2, 64, 1, 0xa1c, -1, 0xa20, 0, ME_STRING, (void *)".sc|/scripts/" };
+evalue_def_t spawner_entity_e::evd_spawnscript = { &spawner_entity_e::evd_teleport, "spawnscript", 0, "", ET_FILE, 0x2, 64, 1, offsetof(spawner_entity_e, spawnscript), -1, offsetof(spawner_entity_e, spawnscript_count), 0, ME_STRING, (void *)".sc|/scripts/" };
+evalue_def_t spawner_entity_e::evd_monst_spawnscr = { &spawner_entity_e::evd_spawnscript, "monst_spawnscr", 0, "", ET_FILE, 0x2, 64, 1, offsetof(spawner_entity_e, monst_spawnscr), -1, offsetof(spawner_entity_e, monst_spawnscr_count), 0, ME_STRING, (void *)".sc|/scripts/" };
 
 spawner_entity_e::spawner_entity_e()
 {

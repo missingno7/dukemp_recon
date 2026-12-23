@@ -36,7 +36,7 @@ public:
 	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual const char *vf_103(float *);
 	virtual void vf_106(unsigned char message);
-	virtual void vf_143(int a1) { sub_683d0((const char *)a1, 0); }	// slot 143
+	virtual void vf_143(const char *type_name) { sub_683d0(type_name, 0); }	// slot 143
 	virtual void vf_144();	// slot 144
 	virtual void vf_145(int how);	// slot 145
 	void sub_683d0(const char *type_name, int variant);

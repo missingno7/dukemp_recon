@@ -20,8 +20,8 @@ static const double FOREVER = FLT_MAX;	// name ours; an object in the read-only 
 
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 
-evalue_def_t boss_mechnukem_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
-evalue_def_t boss_mechnukem_e::evd_final_track = { &boss_mechnukem_e::evd_rotation, "final_track", 0, "", ET_STRING, 0x0, 4, -1, offsetof(boss_mechnukem_e, final_track), -1, -1, 0, ME_DSTRING, 0 };
+evalue_def_t boss_mechnukem_e::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(boss_mechnukem_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t boss_mechnukem_e::evd_final_track = { &boss_mechnukem_e::evd_rotation, "final_track", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(boss_mechnukem_e, final_track), -1, -1, 0, ME_DSTRING, 0 };
 
 boss_mechnukem_e::boss_mechnukem_e()
 {

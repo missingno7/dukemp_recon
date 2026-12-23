@@ -74,5 +74,5 @@ It runs translated original machine code of the European **CD** version, not of 
 - Private names of the game code (above).
 - A preview, beta or press build of the PC game would help most. None is known to be freely available. ModDB refused automated access and was not inspected.
 - The two source files of `client.dll` that leave almost no trace: [linking.md](linking.md). The place of `operator delete` is explained (automatic precompiled headers).
-- dx8, input and ds8 were linked with libraries of the DirectX 8.1 SDK. We have those of 8.0.
+- dx8, input and ds8 were built with the DirectX 8.1 SDK (`C:/tools/dx81sdk`, source and hash in its PROVENANCE.md).
 - Near misses: 0xc81c0, 0x35120, 0x7b730, 0x8cca0 (10 bytes differ), 0x96070, 0xb8700, 0x3f190.

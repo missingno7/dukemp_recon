@@ -8,7 +8,15 @@
 
 class entity_proc_t : public vprocess_t {
 public:
-	char unk_c8[0x3e0 - 0xc8];
+	int unk_c8[4];
+	void *unk_d8[3];	// members up to world: prism3d/entity_proc.h and srv.h
+	vptrlist_t unk_e4[33];
+	bmem_manager unk_378;
+	vdatalist_t unk_38c;
+	bmem_manager unk_39c;
+	vptrlist_t unk_3b0[2];
+	float unk_3d8;
+	void *unk_3dc;
 	world_e *world;  // 0x3e0
 };
 

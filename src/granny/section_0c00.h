@@ -14,6 +14,7 @@ struct section_0c0a_data {
 
 class section_0c08 {                                             // 0x14 bytes
 public:
+	uint32 Get0() const;                                         // 0x10980, the first number of the data
 	uint32 GetCount() const;                                     // 0xf100
 	uint32 GetNumber(uint32 Index) const;                        // 0xf110, 0 if there is no such number
 	void Read(section const &Source);                            // 0xf140
@@ -31,6 +32,7 @@ private:
 
 class section_0c0a {                                             // 4 bytes
 public:
+	uint32 Get0() const;                                         // 0x10980, the first number of the data
 	real32 Get4() const;                                         // 0xf270
 	vector3 const &Get8() const;                                 // 0xf290
 	vector3 const &Get14() const;                                // 0xf2a0
@@ -45,6 +47,7 @@ private:
 
 class section_0c03 {                                             // 0x14 bytes
 public:
+	uint32 Get0() const;                                         // 0x10980, the first number of the data
 	section_0c0a *GetPart(uint32 Index);                         // 0xf300
 	void Read(section const &Source);                            // 0xf330
 	section_0c03();                                              // 0xf510

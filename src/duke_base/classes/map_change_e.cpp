@@ -22,7 +22,7 @@ static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 static int def_change_type = 0;
 static int def_fade_style = 0;
 
-evalue_def_t map_change_e::evd_rotation = { class_1379c8::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t map_change_e::evd_rotation = { class_1379c8::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(map_change_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t map_change_e::evd_target_map = { &map_change_e::evd_rotation, "target_map", 0, "", ET_STRING, 0x0, 64, -1, offsetof(map_change_e, target_map), -1, -1, 0, ME_STRING, 0 };
 evalue_def_t map_change_e::evd_target_dest = { &map_change_e::evd_target_map, "target_dest", 0, "", ET_STRING, 0x0, 64, -1, offsetof(map_change_e, target_dest), -1, -1, 0, ME_STRING, 0 };
 evalue_def_t map_change_e::evd_change_type = { &map_change_e::evd_target_dest, "change_type", 0, &def_change_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(map_change_e, change_type), -1, -1, 0, ME_INT, (void *)enum_change_type };

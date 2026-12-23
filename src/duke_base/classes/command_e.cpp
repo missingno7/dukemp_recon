@@ -8,7 +8,7 @@
 const char *classname_command = "command";
 
 
-evalue_def_t command_e::evd_command = { &object_e::evd_useable, "command", 0, "", ET_STRING, 0x0, 4, -1, offsetof(command_e, command), -1, -1, 0, ME_DSTRING, 0 };
+evalue_def_t command_e::evd_command = { &object_e::evd_useable, "command", 0, "", ET_STRING, 0x0, sizeof(dstring_t), -1, offsetof(command_e, command), -1, -1, 0, ME_DSTRING, 0 };
 
 command_e::command_e()
 {

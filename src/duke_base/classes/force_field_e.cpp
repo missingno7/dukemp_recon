@@ -46,7 +46,7 @@ static const char *enum_key_type[] = { "Key Blue", (const char *)0, "Key Yellow"
 static vec3_t def_rotation_value(0.0f, 0.0f, 0.0f);
 static int def_key_type = 0;
 
-evalue_def_t force_field_e::evd_rotation = { class_145ea0::last_evalue_def(), "rotation", 0, &def_rotation_value, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t force_field_e::evd_rotation = { class_145ea0::last_evalue_def(), "rotation", 0, &def_rotation_value, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(force_field_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t force_field_e::evd_key_type = { &force_field_e::evd_rotation, "key_type", 0, &def_key_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(force_field_e, key_type), -1, -1, 0, ME_INT, (void *)enum_key_type };
 evalue_def_t force_field_e::evd_start_active = { &force_field_e::evd_key_type, "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(force_field_e, start_active), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t force_field_e::evd_visible = { &force_field_e::evd_start_active, "visible", 0, &def_visible, ET_BOOL, 0x0, 1, -1, offsetof(force_field_e, visible_), -1, -1, 0, ME_BOOL, 0 };

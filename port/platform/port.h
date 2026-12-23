@@ -1,0 +1,80 @@
+// The border between the engine and the system: everything the port needs from SDL3 goes through these functions. The side of the engine
+// (src/, port/engine, port/functions) sees no header of SDL, the side of SDL (port/platform/sdl_*.cpp) none of the game.
+#ifndef PORT_H
+#define PORT_H
+#include <stddef.h>
+
+// Files (sdl_files.cpp). The game names its files relative to its folder. The port has two: the current folder, where it writes, and the
+// folder with the data of the game (environment variable DUKEMP_DATA), which it only reads.
+enum { PORT_READ, PORT_REPLACE, PORT_CHANGE };                                // CHANGE: a file of the data folder is copied first
+const char *port_path(char *buf, size_t size, const char *name, int use);     // gives name itself or buf
+bool port_list(const char *dir, void (*each)(void *user, const char *name), void *user);  // names of both folders, sorted; false: no such folder
+void port_set_data(const char *dir);
+
+// Clock and computer (sdl_system.cpp)
+unsigned int port_ms();
+unsigned long long port_counter();
+unsigned int port_counts_per_us();
+const char *port_platform();
+int port_ram_mb();
+size_t port_block_size(void *p);                                              // of malloc
+
+// Modules (modules.cpp). A handle is what HINSTANCE is in the original.
+struct HINSTANCE__ *port_open_module(const char *name);                       // runs its static constructors once; 0: not in this program
+extern "C" int port_main(int argc, char **argv);                              // WinMain, port/functions/winmain.cpp; called through GetProcAddress
+
+// Window and events (sdl_window.cpp). Coordinates are pixels of the picture the engine draws (port_view_size).
+enum port_event_type_t { PE_KEY_DOWN, PE_KEY_UP, PE_BUTTON_DOWN, PE_BUTTON_UP, PE_POINTER, PE_WHEEL, PE_FOCUS, PE_BLUR, PE_RECT, PE_CLOSE };
+struct port_event_t {
+	port_event_type_t type;
+	int code;          // key: number of the PC keyboard (set 1, 0x80 added for the second block), as in DirectInput; button 0-2 left, middle, right; wheel 1 or -1
+	int repeat;
+	int shift, ctrl, alt;
+	char text[3];      // characters of the key
+	int x, y;          // pointer; PE_RECT: place
+	int dx, dy;        // pointer: way since the last event; PE_RECT: size
+};
+bool port_next_event(port_event_t *e);
+struct HWND__ *port_window_open(const char *title);
+void port_window_close();
+void port_window_mode(int width, int height, bool fullscreen);
+void port_screen_size(int *width, int *height);
+void port_pointer_grab(bool on);                                              // hidden and without borders
+void port_view_size(int width, int height);                                     // size of the picture the engine draws
+void port_view(int *x, int *y, int *width, int *height);                      // where it stands in the window: whole, in the middle
+bool port_gl_open(int *width, int *height);
+void port_gl_close();
+void port_gl_swap(int interval);
+extern void (*port_on_swap)();                                                // tests: called when a picture is complete
+void *port_gl_proc(const char *name);
+
+// Sound (sdl_sound.cpp): voices with a volume for each side, mixed on a thread of SDL. Samples have 16 bits; a frame has one of each channel.
+struct port_voice_t;
+const char *port_sound_open(int rate);                                        // 0, or the error
+void port_sound_close();                                                      // deletes the voices
+const char *port_sound_driver();
+port_voice_t *port_voice_new(const short *samples, int frames, int channels, int rate);  // copies the samples
+port_voice_t *port_voice_stream(const void *file, int size);                  // Ogg Vorbis, decoded while it plays; copies the file; 0: not such a file
+void port_voice_delete(port_voice_t *v);
+void port_voice_play(port_voice_t *v, bool on, bool loop);                    // off and on again goes on at the same place
+bool port_voice_playing(port_voice_t *v);
+void port_voice_gain(port_voice_t *v, float left, float right);
+void port_voice_rate(port_voice_t *v, float rate);                            // frames per second
+void port_voice_seek(port_voice_t *v, int position);
+void port_voice_info(port_voice_t *v, int *rate, int *frames, int *position);
+struct port_ogg_t { void *ogg; int channels, rate, frames; };
+bool port_ogg_open(port_ogg_t *o, const void *file, int size);
+int port_ogg_read(port_ogg_t *o, short *samples);                             // all frames; closes o; gives the number of frames
+
+// Gamepads (sdl_gamepad.cpp)
+enum { PORT_PADS = 10 };
+struct port_pad_t { float x, y, z, rx, ry; int right, down; unsigned int buttons; };  // -1 to 1, down and right positive; z: triggers, left - right
+int port_pads_open();                                                         // number of them
+void port_pads_close();
+const char *port_pad_name(int i);
+void port_pad_read(int i, port_pad_t *p);
+bool port_pad_can_rumble(int i);
+void port_pad_rumble(int i, float strength);
+void port_pad_test(float x, float y, int buttons);                            // tests, with DUKEMP_TEST_PAD
+
+#endif

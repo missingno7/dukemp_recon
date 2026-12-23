@@ -14,7 +14,7 @@
 static const bool def_start_on = true;
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 
-evalue_def_t spot_light_e::evd_rotation = { &light_e::evd_separate_map, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t spot_light_e::evd_rotation = { &light_e::evd_separate_map, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(spot_light_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t spot_light_e::evd_start_on = { &spot_light_e::evd_rotation, "start_on", 0, &def_start_on, ET_BOOL, 0x0, 1, -1, offsetof(spot_light_e, start_on), -1, -1, 0, ME_BOOL, 0 };
 
 spot_light_e::spot_light_e()

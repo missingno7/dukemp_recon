@@ -8,7 +8,7 @@ void ld_def_free(c_item_t *item);
 
 c_item_ops ld_def_ops = { ld_def_load, ld_def_free, 0, 0, 0, ld_destroy, -1, -1 };
 
-#define DEF_POOL_SIZE 0xe0  // def_pool_t is declared without its members in p3_defs.h
+#define DEF_POOL_SIZE sizeof(def_pool_t)  // def_pool_t is declared without its members in p3_defs.h
 
 void *ld_def_load(c_item_t *item)
 {

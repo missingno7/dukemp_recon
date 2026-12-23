@@ -25,10 +25,8 @@ public:
 	T const &operator[](uint32 Index) const { return Data[Index]; }
 	void Fill(T const &Value)
 	{
-		uint32 FillCount = Count;
-		T *To = Data;
-		for (uint32 Index = 0; Index < FillCount; ++Index) {
-			To[Index] = Value;
+		for (uint32 Index = 0; Index < Count; ++Index) {
+			Data[Index] = Value;
 		}
 	}
 	T *Begin() { return Data; }
