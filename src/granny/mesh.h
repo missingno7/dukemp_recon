@@ -5,14 +5,9 @@
 #include "granny/granny_string.h"
 #include "granny/growing_array.h"
 #include "granny/transform.h"
+#include "granny/weight_word.h"
 
 class mesh_binding;
-
-// Runs of points, one after the other: number of points to skip, number of points, one real32 per point.
-union weight_word {
-	uint32 Number;
-	real32 Weight;
-};
 
 struct mesh_bone {                                               // 0x7c bytes
 	mesh_bone();                                                 // 0x29f90

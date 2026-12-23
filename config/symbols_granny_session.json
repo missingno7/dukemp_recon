@@ -360,10 +360,6 @@
    "rva": "0x33c00",
    "evidence": "called in 0x9ea0"
   },
-  "?GetPoseUserData@session@@QAEIPAIIUgranny_pose@@AAVcall_log_entry@@@Z": {
-   "rva": "0x33e60",
-   "evidence": "called in 0xe1d0"
-  },
   "?GetSequenceEnabled@session@@QAEIPAIABUgranny_sequence@@AAVcall_log_entry@@@Z": {
    "rva": "0x341a0",
    "evidence": "called in 0xa8d0"
@@ -487,6 +483,50 @@
   "?Find@?$splay_tree@IPAUpose_entry@@@@QAEHABI@Z": {
    "rva": "0x3bf20",
    "evidence": "called in 0x33730 with the tree of the poses"
+  },
+  "?LockNextRenderingState@session@@QAEIPAUrendering_state@@ABUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x35fa0",
+   "evidence": "called in 0x44f0"
+  },
+  "?TransformModel@session@@QAEIABUgranny_model@@PBM1AAVcall_log_entry@@@Z": {
+   "rva": "0x368f0",
+   "evidence": "called in 0x53b0"
+  },
+  "?TransformAnimation@session@@QAEIABUgranny_animation@@PBM1AAVcall_log_entry@@@Z": {
+   "rva": "0x36af0",
+   "evidence": "called in 0x5600"
+  },
+  "?LockSequenceForRayIntersection@session@@QAEIABUgranny_sequence@@PBM1PAU2@AAVcall_log_entry@@@Z": {
+   "rva": "0x37780",
+   "evidence": "called in 0xbb90"
+  },
+  "?AddBoxCorners@session@@AAEXAAUvector3@@0ABU2@ABUmatrix3@@1@Z": {
+   "rva": "0x39790",
+   "evidence": "called in 0x36fa0"
+  },
+  "?WriteMatrix@session@@AAEXPAMABUmatrix3@@I@Z": {
+   "rva": "0x39660",
+   "evidence": "called in 0x39cd0"
+  },
+  "?WriteMatrix@session@@AAEXPAY03MABUmatrix3@@ABUvector3@@I@Z": {
+   "rva": "0x396b0",
+   "evidence": "called in 0x35fa0"
+  },
+  "?HasAlpha@texture@@QAE_NXZ": {
+   "rva": "0x29b80",
+   "evidence": "called in 0x35fa0 with a locked texture"
+  },
+  "?ReadSkeleton@@YA_NAAUmesh_store@@AAVskeleton@@AAUtexture_store@@AAVsection_file@@@Z": {
+   "rva": "0x113e0",
+   "evidence": "called in 0x31f00"
+  },
+  "?Transform@mesh@@QAEXABUvector3@@ABUmatrix3@@@Z": {
+   "rva": "0x2a580",
+   "evidence": "called in 0x368f0 with a locked mesh"
+  },
+  "?WriteBone@session@@AAEXAAUgranny_transform_state@@ABUtransform@@ABUmatrix_transform@@@Z": {
+   "rva": "0x39cd0",
+   "evidence": "called in 0x36fa0"
   }
  }
 }

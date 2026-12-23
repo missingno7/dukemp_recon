@@ -16,6 +16,39 @@
 
 bool ReadSkeleton(mesh_store &Meshes, skeleton &Skeleton, texture_store &Textures, section_file &File);         // 0x113e0
 
+bool IntersectTriangle(vector3 const &Origin, vector3 const &Direction, vector3 const &A, vector3 const &B, vector3 const &C, real32 &T, real32 &U, real32 &V);        // 0x311a0
+extern real32 const IdentityMatrix[16];                          // 0x6f618
+
+static vector3 const LargestVector(Largest32, Largest32, Largest32);
+static vector3 const SmallestVector = -LargestVector;
+
+template <class T> inline T Minimum(T const &A, T const &B)
+{
+	return A < B ? A : B;
+}
+
+template <class T> inline T Maximum(T const &A, T const &B)
+{
+	return A > B ? A : B;
+}
+
+inline vector3 &operator+=(vector3 &A, vector3 const &B)
+{
+	for (uint32 Index = 0; Index < 3; ++Index) {
+		A[Index] += B[Index];
+	}
+	return A;
+}
+
+inline vector3 GetColumn(matrix3 const &A, uint32 Column)
+{
+	vector3 Result;
+	for (uint32 Row = 0; Row < 3; ++Row) {
+		Result[Row] = A[Row][Column];
+	}
+	return Result;
+}
+
 inline real32 Length(quaternion const &Q)
 {
 	real32 Sum = Q[0] * Q[0];
@@ -421,7 +454,7 @@ granny_result session::AddControlledPose(granny_sequence Sequence, granny_pose P
 }
 
 // GrannySetPoseUserData calls this one, too.
-granny_result session::GetPoseUserData(uint32 *Data, uint32 Index, granny_pose Pose, call_log_entry &Call)
+granny_result session::GetPoseUserData(granny_pose Pose, uint32 *Data, uint32 Index, call_log_entry &Call)
 {
 	pose_entry *Entry;
 	if (!Poses.Get(Pose.Pose, Entry)) {
@@ -855,13 +888,176 @@ granny_result session::GetRenderingStatesLeft(uint32 *Count, granny_sequence con
 	return Call.End(GrannyOK);
 }
 
+granny_result session::LockNextRenderingState(rendering_state *State, granny_sequence const &Lock, call_log_entry &Call)
+{
+	granny_sequence Sequence = Lock;
+	sequence_entry *Entry;
+	if (!Sequences.Get(Sequence.Sequence, Entry)) {
+		return Call.End(GrannyInvalidHandle);
+	}
+	skeleton *Object = Entry->Object;
+	if (!Rendering) {
+		return Call.End(GrannyInvalidCall);
+	}
+	if (Rendering != Object) {
+		return Call.End(GrannyMismatchedHandles);
+	}
+	if (LockedState) {
+		return Call.End(GrannyInvalidCall);
+	}
+	if (StatesLeft == 0) {
+		return Call.End(GrannyInvalidCall);
+	}
+	LockedState = State;
+	State->Lock = Lock;
+	State->Sequence = Sequence;
+	State->Present = RenderingPresent;
+	bool PointsWanted = (RenderingPresent & 1) != 0;
+	bool NormalsWanted = (RenderingPresent & 0x10) != 0;
+	bool MeshIsNew = false;
+	bool IsDeformed = true;
+	uint32 MeshCookie;
+	if (!MeshLock.GetPointer()) {
+		MeshIsNew = true;
+		MeshLock.Exchange(new read_lock<mesh>(RenderingMesh->Mesh), false);
+		if (!MeshLock.GetPointer()) {
+			return Call.End(GrannyOutOfMemory);
+		}
+		mesh *Mesh = MeshLock.GetPointer()->GetObject();
+		MeshCookie = Mesh->field_68[RenderingTriangles];
+		if (Mesh->IsRigid() && MeshCookie) {
+			IsDeformed = false;
+		} else {
+			Mesh->Deform(RenderingMesh->Binding, DeformedPoints, PointsWanted, DeformedNormals, NormalsWanted, NormalizeNormals != 0);
+		}
+	}
+	mesh *Mesh = MeshLock.GetPointer()->GetObject();
+	MeshCookie = Mesh->field_68[RenderingTriangles];
+	if (Mesh->IsRigid() && MeshCookie) {
+		IsDeformed = false;
+	}
+	bool TextureKnown;
+	bool HasAlpha;
+	if (RenderingTriangles < RenderingMesh->Textures.GetCount()) {
+		read_lock<texture> Texture(RenderingMesh->Textures[RenderingTriangles]);
+		State->TextureCookie = Texture.GetObject()->field_64;
+		TextureKnown = Texture.GetObject()->field_68;
+		HasAlpha = Texture.GetObject()->HasAlpha();
+	} else {
+		State->TextureCookie = 0;
+		TextureKnown = true;
+		HasAlpha = false;
+	}
+	State->TextureUnknown = !TextureKnown;
+	State->IsDeformed = IsDeformed;
+	State->MeshCookie = MeshCookie;
+	if (IsDeformed) {
+		State->MeshIsNew = MeshIsNew;
+		State->Matrix = IdentityMatrix;
+		State->Points.Present = MeshIsNew && PointsWanted;
+		State->Points.Type = 6;
+		State->Points.ComponentCount = 3;
+		State->Points.Count = Mesh->Points.GetCount();
+		State->Points.field_10 = 0;
+		State->Points.Data = DeformedPoints.Begin();
+		State->field_44.Present = MeshIsNew;
+		State->field_44.Type = 6;
+		State->field_44.ComponentCount = 3;
+		State->field_44.Count = Mesh->field_30.GetCount();
+		State->field_44.field_10 = 0;
+		State->field_44.Data = Mesh->field_30.Begin();
+		State->field_5c.Present = MeshIsNew && (State->Present & 4);
+		State->field_5c.Type = 6;
+		State->field_5c.ComponentCount = 3;
+		State->field_5c.Count = Mesh->field_30.GetCount();
+		State->field_5c.field_10 = 0;
+		State->field_5c.Data = Mesh->field_30.Begin();
+		State->field_74.Present = MeshIsNew && (State->Present & 8);
+		State->field_74.Type = 6;
+		State->field_74.ComponentCount = 3;
+		State->field_74.Count = Mesh->field_28.GetCount();
+		State->field_74.field_10 = 0;
+		State->field_74.Data = Mesh->field_28.Begin();
+		State->Normals.Present = MeshIsNew && NormalsWanted;
+		State->Normals.Type = 6;
+		State->Normals.ComponentCount = 3;
+		State->Normals.Count = Mesh->Normals.GetCount();
+		State->Normals.field_10 = 0;
+		State->Normals.Data = DeformedNormals.Begin();
+		State->Triangles.Present = MeshIsNew && (State->Present & 0x20);
+		State->Triangles.Type = 3;
+		State->Triangles.ComponentCount = 3;
+		State->Triangles.field_10 = 0;
+		if (RenderingTriangles < Mesh->Triangles.GetCount()) {
+			array<uint16> &Triangles = Mesh->Triangles[RenderingTriangles];
+			State->Triangles.Count = Triangles.GetCount() / 3;
+			State->Triangles.Data = Triangles.Begin();
+		} else {
+			State->Triangles.Count = 0;
+			State->Triangles.Data = 0;
+		}
+	} else {
+		State->MeshIsNew = true;
+		State->Matrix = RigidMatrix[0];
+		Mesh->Deform(RenderingMesh->Binding, DeformedPoints, false, DeformedNormals, false, false);
+		mesh_bone *Bone = Mesh->GetBones();
+		WriteMatrix(RigidMatrix, Bone->Matrix, Bone->Position, RigidOrder);
+		State->Points.Present = 0;
+		State->Points.Type = 0;
+		State->Points.ComponentCount = 0;
+		State->Points.Count = 0;
+		State->Points.field_10 = 0;
+		State->Points.Data = 0;
+		State->field_44.Present = 0;
+		State->field_44.Type = 0;
+		State->field_44.ComponentCount = 0;
+		State->field_44.Count = 0;
+		State->field_44.field_10 = 0;
+		State->field_44.Data = 0;
+		State->field_5c.Present = 0;
+		State->field_5c.Type = 0;
+		State->field_5c.ComponentCount = 0;
+		State->field_5c.Count = 0;
+		State->field_5c.field_10 = 0;
+		State->field_5c.Data = 0;
+		State->field_74.Present = 0;
+		State->field_74.Type = 0;
+		State->field_74.ComponentCount = 0;
+		State->field_74.Count = 0;
+		State->field_74.field_10 = 0;
+		State->field_74.Data = 0;
+		State->Normals.Present = 0;
+		State->Normals.Type = 0;
+		State->Normals.ComponentCount = 0;
+		State->Normals.Count = 0;
+		State->Normals.field_10 = 0;
+		State->Normals.Data = 0;
+		State->Triangles.Present = 0;
+		State->Triangles.Type = 0;
+		State->Triangles.ComponentCount = 0;
+		State->Triangles.field_10 = 0;
+		State->Triangles.Count = 0;
+		State->Triangles.Data = 0;
+	}
+	if (HasAlpha) {
+		State->SourceBlend = 6;
+		State->DestinationBlend = 7;
+	} else {
+		State->SourceBlend = 1;
+		State->DestinationBlend = 0;
+	}
+	State->field_c4 = 0;
+	State->field_c8 = 0;
+	return Call.End(GrannyOK);
+}
+
 granny_result session::UnlockRenderingState(rendering_state const *State, call_log_entry &Call)
 {
 	if (State != LockedState) {
 		return Call.End(GrannyInvalidPointer);
 	}
 	sequence_entry *Entry;
-	if (!Sequences.Get(State->Sequence, Entry)) {
+	if (!Sequences.Get(State->Sequence.Sequence, Entry)) {
 		return Call.End(GrannyInvalidHandle);
 	}
 	skeleton *Object = Entry->Object;
@@ -879,6 +1075,49 @@ granny_result session::UnlockRenderingState(rendering_state const *State, call_l
 		RenderingTriangles = 0;
 	}
 	--StatesLeft;
+	return Call.End(GrannyOK);
+}
+
+granny_result session::TransformModel(granny_model const &Model, real32 const *Move, real32 const *Matrix, call_log_entry &Call)
+{
+	splay_iterator<uint32, model_entry *> Found = Models.Search(Model.Model);
+	if (!Found.Node) {
+		return Call.End(GrannyInvalidHandle);
+	}
+	model_entry *Entry = Found.Node->Value;
+	vector3 Offset(Move);
+	matrix3 Turn((vector3 const *)Matrix);
+	if (InputOrder == 1) {
+		Turn = Transpose(Turn);
+	}
+	for (skeleton_mesh *Mesh = Entry->Skeleton.GetPointer()->GetFirstMesh(); Mesh != Entry->Skeleton.GetPointer()->GetEndMesh(); ++Mesh) {
+		lock<mesh> Lock(Mesh->Mesh);
+		Lock.GetObject()->Transform(Offset, Turn);
+	}
+	{
+		for (bone *Bone = Entry->Skeleton.GetPointer()->GetFirstBone(); Bone != Entry->Skeleton.GetPointer()->GetEndBone(); ++Bone) {
+			Bone->ChangeBasis(Offset.E, Turn[0]);
+		}
+	}
+	for (bone *Bone = Entry->Skeleton.GetPointer()->GetFirstBone(); Bone != Entry->Skeleton.GetPointer()->GetEndBone(); ++Bone) {
+		Bone->Start(*Entry->Skeleton.GetPointer());
+	}
+	return Call.End(GrannyOK);
+}
+
+granny_result session::TransformAnimation(granny_animation const &Animation, real32 const *Move, real32 const *Matrix, call_log_entry &Call)
+{
+	animation_entry *Entry;
+	if (!AnimationEntries.Get(Animation.Animation, Entry)) {
+		return Call.End(GrannyInvalidHandle);
+	}
+	vector3 Offset(Move);
+	matrix3 Turn((vector3 const *)Matrix);
+	if (InputOrder == 1) {
+		Turn = Transpose(Turn);
+	}
+	lock<cas::rst_controller> Lock(Entry->Animation);
+	Lock.GetObject()->ChangeBasis(Offset.E, Turn[0]);
 	return Call.End(GrannyOK);
 }
 
@@ -904,6 +1143,133 @@ granny_result session::GetBoneIndexFromName(uint32 *Index, char const *Name, gra
 	return Call.End(GrannyOK);
 }
 
+granny_result session::GetBoneState(granny_transform_state *State, granny_sequence const &Sequence, uint32 Bone, uint32 Present, call_log_entry &Call)
+{
+	splay_iterator<uint32, sequence_entry *> Found = Sequences.Search(Sequence.Sequence);
+	if (!Found.Node) {
+		return Call.End(GrannyInvalidHandle);
+	}
+	skeleton *Object = Found.Node->Value->Object;
+	if (Bone >= Object->GetBoneCount()) {
+		return Call.End(GrannyInvalidIndex);
+	}
+	bone *Source = Object->GetBone(Bone);
+	State->Sequence = Sequence;
+	State->Bone = Bone;
+	State->Name = Source->Name.GetText();
+	State->field_14 = Source->field_4.GetText();
+	State->field_18 = Source->field_8.GetText();
+	State->ParentIndex = Source->Parent - Object->GetBone(0);
+	if (State->ParentIndex >= Object->GetBoneCount()) {
+		State->ParentIndex = 0;
+	}
+	State->Present = Present;
+	WriteBone(*State, Source->Current, Source->CurrentMatrix);
+	if (State->Present & RadiusPresent) {
+		vector3 Radius = Multiply(Source->CurrentMatrix.Matrix, vector3(Source->field_c, Source->field_c, Source->field_c));
+		State->Radius = Maximum((real32)fabs(Radius[0]), Maximum((real32)fabs(Radius[1]), (real32)fabs(Radius[2])));
+	}
+	if (State->Present & BoxPresent) {
+		vector3 BoxMinimum = LargestVector;
+		vector3 BoxMaximum = SmallestVector;
+		AddBoxCorners(BoxMinimum, BoxMaximum, Source->CurrentMatrix.Position, Source->CurrentMatrix.Matrix, Source->field_10);
+		MemoryCopy(State->BoxMinimum, &BoxMinimum, sizeof(BoxMinimum));
+		MemoryCopy(State->BoxMaximum, &BoxMaximum, sizeof(BoxMaximum));
+	}
+	if (State->Present & OrientedBoxPresent) {
+		MemoryCopy(State->OrientedBoxExtent, &Source->field_10, sizeof(Source->field_10));
+		MemoryCopy(State->OrientedBoxPosition, State->Position, sizeof(State->Position));
+	}
+	return Call.End(GrannyOK);
+}
+
+// Finds all triangles of a sequence that a ray goes through and keeps them in the order of their distances.
+granny_result session::LockSequenceForRayIntersection(granny_sequence const &Sequence, real32 const *Origin, real32 const *Direction, granny_sequence *Lock, call_log_entry &Call)
+{
+	splay_iterator<uint32, sequence_entry *> Found = Sequences.Search(Sequence.Sequence);
+	if (!Found.Node) {
+		return Call.End(GrannyInvalidHandle);
+	}
+	skeleton *Object = Found.Node->Value->Object;
+	if (Intersected) {
+		return Call.End(GrannyInvalidCall);
+	}
+	vector3 Start(Origin);
+	vector3 Ray(Direction);
+	real32 Length = (real32)sqrt(Dot(Ray, Ray));
+	if (Length > 0.00001) {
+		Ray *= 1.0f / Length;
+		array<mesh_point> OwnPoints;
+		array<mesh_point> OwnNormals;
+		for (skeleton_mesh *Mesh = Object->GetFirstMesh(); Mesh != Object->GetEndMesh(); ++Mesh) {
+			read_lock<mesh> MeshLock(Mesh->Mesh);
+			mesh *Shape = MeshLock.GetObject();
+			array<mesh_point> *Points = &OwnPoints;
+			array<mesh_point> *Normals = &OwnNormals;
+			if (Mesh == RenderingMesh) {
+				Points = &DeformedPoints;
+				Normals = &DeformedNormals;
+			} else {
+				Shape->Deform(Mesh->Binding, OwnPoints, true, OwnNormals, true, true);
+			}
+			for (uint32 Triangle = 0; Triangle < Shape->field_38.GetCount() / 3; ++Triangle) {
+				uint16 const *Corners = &Shape->field_38[3 * Triangle];
+				uint32 A = Corners[0];
+				uint32 B = Corners[1];
+				uint32 C = Corners[2];
+				real32 Distance;
+				real32 U;
+				real32 V;
+				if (IntersectTriangle(Start, Ray, (*Points)[A], (*Points)[B], (*Points)[C], Distance, U, V) && Distance >= 0.0f) {
+					vector3 const &NormalA = (*Normals)[A];
+					vector3 const &NormalB = (*Normals)[B];
+					vector3 const &NormalC = (*Normals)[C];
+					vector3 Position = Start + Ray * Distance;
+					real32 W = 1.0f - U - V;
+					vector3 Normal = NormalA * W + NormalB * U + NormalC * V;
+					Normal = Normal * (1.0f / (real32)sqrt(Dot(Normal, Normal)));
+					real32 Cosine = Dot(Normal, Ray);
+					intersection_record Record;
+					MemoryCopy(Record.Position, &Position, sizeof(Record.Position));
+					MemoryCopy(Record.Normal, &Normal, sizeof(Record.Normal));
+					Record.field_18 = 0;
+					Record.Ray = 0;
+					Record.field_20 = 1;
+					MemoryCopy(Record.OwnRay.Origin, Origin, sizeof(Record.OwnRay.Origin));
+					MemoryCopy(Record.OwnRay.Direction, Direction, sizeof(Record.OwnRay.Direction));
+					Record.OwnRay.Entering = Cosine < 0.0f;
+					Record.OwnRay.Distance = Distance;
+					Record.OwnBone.Sequence = Sequence;
+					uint32 Nearest = A;
+					if (U > W) {
+						if (U > V) {
+							Nearest = B;
+						} else {
+							Nearest = C;
+						}
+					} else if (V > W) {
+						Nearest = C;
+					}
+					Record.OwnBone.Bone = Mesh->Binding.GetBoneOfPoint(Nearest);
+					list<intersection_record>::iterator Place = Intersections.Begin();
+					while (Place != Intersections.End() && !((*Place).OwnRay.Distance > Record.OwnRay.Distance)) {
+						++Place;
+					}
+					Intersections.Insert(Place, Record);
+				}
+			}
+		}
+	}
+	bool Entering = true;
+	for (list<intersection_record>::iterator Each = Intersections.Begin(); Each != Intersections.End(); ++Each) {
+		(*Each).OwnRay.Entering = Entering;
+		Entering = !Entering;
+	}
+	*Lock = Sequence;
+	Intersected = Lock;
+	return Call.End(GrannyOK);
+}
+
 granny_result session::GetIntersectionsLeft(granny_sequence const &Sequence, uint32 *Count, call_log_entry &Call)
 {
 	if (!Intersected) {
@@ -923,8 +1289,8 @@ granny_result session::GetNextIntersection(granny_sequence const &Sequence, inte
 	}
 	list<intersection_record>::iterator First = Intersections.Begin();
 	Intersection = *First;
-	Intersection.field_1c = Intersection.field_28;
-	Intersection.field_24 = Intersection.field_48;
+	Intersection.Ray = &Intersection.OwnRay;
+	Intersection.Bone = &Intersection.OwnBone;
 	*Result = Intersection;
 	Intersections.Remove(First);
 	return Call.End(GrannyOK);
@@ -1005,7 +1371,7 @@ granny_result session::SetPreference(uint32 Value, uint32 Preference, call_log_e
 			}
 			break;
 		case 3:
-			NormalizeNormals = Value != 0;
+			NormalizeNormals = Value ? true : false;
 			break;
 		default:
 			Result = GrannyInvalidIndex;
@@ -1067,28 +1433,28 @@ bool session::ResetFileSystem(void *Context)
 session::~session()
 {
 	while ((uint32)Models.Count > 0) {
-		model_entry *Entry = Models.Root->GetFirst()->Value;
-		Models.Remove(Models.Root->GetFirst());
+		model_entry *Entry = Models.Begin()->Value;
+		Models.Remove(Models.Begin().Node);
 		delete Entry;
 	}
 	while ((uint32)AnimationEntries.Count > 0) {
-		animation_entry *Entry = AnimationEntries.Root->GetFirst()->Value;
-		AnimationEntries.Remove(AnimationEntries.Root->GetFirst());
+		animation_entry *Entry = AnimationEntries.Begin()->Value;
+		AnimationEntries.Remove(AnimationEntries.Begin().Node);
 		delete Entry;
 	}
 	while ((uint32)Sequences.Count > 0) {
-		sequence_entry *Entry = Sequences.Root->GetFirst()->Value;
-		Sequences.Remove(Sequences.Root->GetFirst());
+		sequence_entry *Entry = Sequences.Begin()->Value;
+		Sequences.Remove(Sequences.Begin().Node);
 		delete Entry;
 	}
 	while ((uint32)Controls.Count > 0) {
-		control_entry *Entry = Controls.Root->GetFirst()->Value;
-		Controls.Remove(Controls.Root->GetFirst());
+		control_entry *Entry = Controls.Begin()->Value;
+		Controls.Remove(Controls.Begin().Node);
 		delete Entry;
 	}
 	while ((uint32)Poses.Count > 0) {
-		pose_entry *Entry = Poses.Root->GetFirst()->Value;
-		Poses.Remove(Poses.Root->GetFirst());
+		pose_entry *Entry = Poses.Begin()->Value;
+		Poses.Remove(Poses.Begin().Node);
 		Entry->Pose->Release();
 		delete Entry;
 	}
@@ -1179,6 +1545,137 @@ granny_result session::FinishNewTexture(granny_new_texture const *Texture, uint3
 	TextureLock.Exchange(0, false);
 	Textures.GetPointer()->Hold(Done);
 	return Call.End(GrannyOK);
+}
+
+// Order 1: the columns come first.
+void session::WriteMatrix(real32 *To, matrix3 const &From, uint32 Order)
+{
+	if (Order == 0) {
+		MemoryCopy(To, &From, sizeof(From));
+	} else {
+		for (uint32 Column = 0; Column < 3; ++Column) {
+			for (uint32 Row = 0; Row < 3; ++Row) {
+				*To++ = From[Row][Column];
+			}
+		}
+	}
+}
+
+void session::WriteMatrix(real32 (*To)[4], matrix3 const &From, vector3 const &Position, uint32 Order)
+{
+	if (Order == 0) {
+		for (uint32 Row = 0; Row < 3; ++Row) {
+			(vector3 &)To[Row] = (vector3 const &)From.E[Row];
+			To[Row][3] = Position[Row];
+			To[3][Row] = 0.0f;
+		}
+	} else {
+		for (uint32 Row = 0; Row < 3; ++Row) {
+			for (uint32 Column = 0; Column < 3; ++Column) {
+				To[Row][Column] = From[Column][Row];
+			}
+			To[3][Row] = Position[Row];
+			To[Row][3] = 0.0f;
+		}
+	}
+	To[3][3] = 1.0f;
+}
+
+void session::AddBoxCorners(vector3 &Smallest, vector3 &Largest, vector3 const &Position, matrix3 const &Matrix, vector3 const &Extent)
+{
+	for (int X = 0; X < 2; ++X) {
+		for (int Y = 0; Y < 2; ++Y) {
+			for (int Z = 0; Z < 2; ++Z) {
+				vector3 Corner = Position;
+				Corner += GetColumn(Matrix, 0) * ((X ? 1.0f : -1.0f) * Extent[0]);
+				Corner += GetColumn(Matrix, 1) * ((Y ? 1.0f : -1.0f) * Extent[1]);
+				Corner += GetColumn(Matrix, 2) * ((Z ? 1.0f : -1.0f) * Extent[2]);
+				for (uint32 Axis = 0; Axis < 3; ++Axis) {
+					Smallest[Axis] = Minimum(Smallest[Axis], Corner[Axis]);
+					Largest[Axis] = Maximum(Largest[Axis], Corner[Axis]);
+				}
+			}
+		}
+	}
+}
+
+void session::WriteBone(granny_transform_state &State, transform const &Local, matrix_transform const &World)
+{
+	bool IsLocal = (State.Present & LocalTransform) != 0;
+	if (State.Present & PositionPresent) {
+		MemoryCopy(State.Position, IsLocal ? &Local.Position : &World.Position, sizeof(State.Position));
+	}
+	if (State.Present & RotationMatrixPresent) {
+		matrix3 Matrix = ToMatrix(IsLocal ? Local.Rotation : World.Rotation);
+		WriteMatrix(State.RotationMatrix, Matrix, OutputOrder);
+	}
+	if (State.Present & RotationPresent) {
+		MemoryCopy(State.Rotation, IsLocal ? &Local.Rotation : &World.Rotation, sizeof(State.Rotation));
+	}
+	if (State.Present & ScalePresent) {
+		if (IsLocal) {
+			WriteMatrix(State.Scale, Local.Scale, OutputOrder);
+		} else {
+			matrix3 Scale = ToMatrix(Conjugate(World.Rotation));
+			Scale = Multiply(Scale, World.Matrix);
+			WriteMatrix(State.Scale, Scale, OutputOrder);
+		}
+	}
+	if (State.Present & MatrixPresent) {
+		if (IsLocal) {
+			WriteMatrix(State.Matrix, Multiply(ToMatrix(Local.Rotation), Local.Scale), OutputOrder);
+		} else {
+			WriteMatrix(State.Matrix, World.Matrix, OutputOrder);
+		}
+	}
+}
+
+// Takes the present transform of the bone with the same name; a relative pose gets what differs from the rest pose.
+bool session::CopyBone(pose *Pose, skeleton *Object, uint32 Bone)
+{
+	uint32 Index = 0;
+	if (Object->FindBone(Pose->GetName(Bone).GetText(), Index)) {
+		bone *Source = Object->GetBone(Index);
+		transform Current = Source->Current;
+		if (Pose->Get4()) {
+			Current = Multiply(Inverse(Source->Rest), Current);
+		}
+		Pose->SetPosition(Bone, Current.Position);
+		Pose->SetRotation(Bone, Current.Rotation);
+		Pose->SetScale(Bone, Current.Scale);
+		return true;
+	}
+	return false;
+}
+
+void session::Combine(transform const &Old, uint32 Operation, vector3 &Position)
+{
+	switch (Operation) {
+		case TransformOperation: {
+			transform New;
+			New.SetPosition(Position);
+			Position = Multiply(Old, New).Position;
+			break;
+		}
+		case AddOperation:
+			Position += Old.Position;
+			break;
+	}
+}
+
+void session::Combine(transform const &Old, uint32 Operation, quaternion &Rotation)
+{
+	switch (Operation) {
+		case TransformOperation: {
+			transform New;
+			New.SetRotation(Rotation);
+			Rotation = Multiply(Old, New).Rotation;
+			break;
+		}
+		case AddOperation:
+			Rotation = Multiply(Rotation, Old.GetRotation());
+			break;
+	}
 }
 
 static uint32 __stdcall OpenDefaultFile(void *Context, char const *Name, void **File)

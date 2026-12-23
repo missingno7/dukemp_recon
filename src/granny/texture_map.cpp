@@ -1,5 +1,5 @@
 // granny.dll 0x296a0-0x29a90: the map from the numbers in a file to textures. File and function names are ours.
-#include "granny/texture_store.h"
+#include "granny/texture_map.h"
 
 reference<texture> *texture_map::Find(uint32 Number)
 {

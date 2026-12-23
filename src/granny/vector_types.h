@@ -29,6 +29,7 @@ struct quaternion {
 	real32 E[4];
 
 	quaternion() {}
+	quaternion(zero_tag const &);                                // 0x3b8f0
 	quaternion(real32 const *Source);
 	quaternion(real32 const &X, real32 const &Y, real32 const &Z, real32 const &W);        // 0x13a90
 	real32 &operator[](int Index) { return E[Index]; }
@@ -85,6 +86,13 @@ inline vector4::vector4(real32 const &X, real32 const &Y, real32 const &Z, real3
 	(*this)[1] = Y;
 	(*this)[2] = Z;
 	(*this)[3] = W;
+}
+
+inline quaternion::quaternion(zero_tag const &)
+{
+	for (uint32 Index = 0; Index < 4; ++Index) {
+		(*this)[Index] = 0.0f;
+	}
 }
 
 inline quaternion::quaternion(real32 const *Source)

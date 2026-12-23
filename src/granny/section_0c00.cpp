@@ -1,7 +1,7 @@
 // granny.dll 0xf010-0xfc80. The file name is ours.
 #include "granny/section_0c00.h"
 
-static vector3 NoVector;
+static real32 NoVector[3];
 
 uint32 section_0c08::GetCount() const { return SecondCount; }
 
@@ -56,18 +56,18 @@ real32 section_0c0a::Get4() const
 
 vector3 const &section_0c0a::Get8() const
 {
-	vector3 const *Result = &NoVector;
+	real32 const *Result = NoVector;
 	if (Data)
-		Result = &Data->field_8;
-	return *Result;
+		Result = Data->field_8;
+	return *(vector3 const *)Result;
 }
 
 vector3 const &section_0c0a::Get14() const
 {
-	vector3 const *Result = &NoVector;
+	real32 const *Result = NoVector;
 	if (Data)
-		Result = &Data->field_14;
-	return *Result;
+		Result = Data->field_14;
+	return *(vector3 const *)Result;
 }
 
 void section_0c0a::Read(section const &Source)

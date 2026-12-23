@@ -54,6 +54,7 @@ public:
 	iterator End() { return &Head; }
 	bool Add(T Value) { return Insert(Value) != End(); }
 	iterator Insert(T const &Value);
+	iterator Insert(iterator const &Before, T const &Value);     // 0x3b000 for the intersections
 	void Clear()
 	{
 		while (Head.Next != &Head)
@@ -70,6 +71,12 @@ template <class T> list_iterator<T> list<T>::Insert(T const &Value)
 {
 	++Count;
 	return new list_node<T>(Head.Next, &Head, Value);
+}
+
+template <class T> list_iterator<T> list<T>::Insert(iterator const &Before, T const &Value)
+{
+	++Count;
+	return new list_node<T>(Before.GetNode()->Previous->Next, Before.GetNode()->Previous, Value);
 }
 
 #endif

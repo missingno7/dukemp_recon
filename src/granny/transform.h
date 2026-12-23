@@ -15,6 +15,7 @@ struct transform {                                               // 0x40 bytes
 	vector3 const &GetPosition() const { return Position; }
 	void SetPosition(vector3 const &NewPosition) { Position = NewPosition; }
 	quaternion const &GetRotation() const { return Rotation; }
+	void SetRotation(quaternion const &NewRotation) { Rotation = NewRotation; }
 	matrix3 const &GetScale() const { return Scale; }
 	void Blend(real32 Weight, transform const &Other);           // 0x27650
 	void Multiply(transform const &Other);                       // 0x278d0, first this one, then Other

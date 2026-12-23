@@ -3,13 +3,14 @@
 #define GRANNY_SECTION_0C00_H
 #include "granny/array.h"
 #include "granny/section.h"
-#include "granny/vector_types.h"
+
+struct vector3;                                                  // no vector_types.h here: the original unit has only the six constants of granny_types.h
 
 struct section_0c0a_data {
 	uint32 field_0;
 	real32 field_4;
-	vector3 field_8;
-	vector3 field_14;
+	real32 field_8[3];
+	real32 field_14[3];
 };
 
 class section_0c08 {                                             // 0x14 bytes

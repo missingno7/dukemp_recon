@@ -28,6 +28,7 @@ enum {                                                           // the type has
 	GrannyInvalidFlags = 8,
 	GrannyInvalidString = 9,
 	GrannyMismatchedHandles = 10,
+	GrannyMismatchedVersions = 11,
 	GrannyNoTextureFormats = 12,
 	GrannyUnableToReadFromFile = 13,
 	GrannyUnableToParseFile = 14,
@@ -52,19 +53,88 @@ struct granny_control {                                          // 12 bytes
 	uint32 Sequence;
 	uint32 Control;
 };
-struct rendering_state {                                         // only what the session reads of it
-	uint32 field_0[3];
-	uint32 Sequence;                                             // 0x0c
+struct vertex_array {                                            // 0x18 bytes, one array of a mesh for the application
+	uint32 Present;                                              // 0x00
+	uint32 Type;                                                 // 0x04, 6: real32, 3: uint16
+	uint32 ComponentCount;                                       // 0x08
+	uint32 Count;                                                // 0x0c
+	uint32 field_10;                                             // 0x10, always 0
+	void const *Data;                                            // 0x14
+};
+struct rendering_state {                                         // 0xcc bytes
+	granny_sequence Lock;                                        // 0x00
+	granny_sequence Sequence;                                    // 0x08
+	uint32 Present;                                              // 0x10, what the application asked for
+	uint32 TextureUnknown;                                       // 0x14, the application has not taken the texture yet
+	uint32 TextureCookie;                                        // 0x18
+	uint32 MeshIsNew;                                            // 0x1c, the arrays are not those of the state before
+	real32 const *Matrix;                                        // 0x20
+	uint32 IsDeformed;                                           // 0x24, 0: the application holds the mesh, only the matrix is needed
+	uint32 MeshCookie;                                           // 0x28
+	vertex_array Points;                                         // 0x2c
+	vertex_array field_44;                                       // 0x44
+	vertex_array field_5c;                                       // 0x5c, the same array as the one before
+	vertex_array field_74;                                       // 0x74
+	vertex_array Normals;                                        // 0x8c
+	vertex_array Triangles;                                      // 0xa4
+	uint32 SourceBlend;                                          // 0xbc, 6 and 7 with an alpha channel, 1 and 0 without
+	uint32 DestinationBlend;                                     // 0xc0
+	uint32 field_c4;                                             // 0xc4
+	uint32 field_c8;                                             // 0xc8
+};
+
+enum {                                                           // the bits of Present in a granny_transform_state
+	PositionPresent = 0x1,
+	RotationMatrixPresent = 0x2,
+	RotationPresent = 0x4,
+	ScalePresent = 0x8,
+	MatrixPresent = 0x10,
+	RadiusPresent = 0x20,
+	BoxPresent = 0x40,
+	OrientedBoxPresent = 0x80,
+	LocalTransform = 0x100                                       // from the parent, not from the root
+};
+struct granny_transform_state {                                  // 0xdc bytes, the type name is from the log
+	granny_sequence Sequence;                                    // 0x00
+	uint32 Bone;                                                 // 0x08
+	uint32 Present;                                              // 0x0c
+	char const *Name;                                            // 0x10
+	char const *field_14;                                        // 0x14
+	char const *field_18;                                        // 0x18
+	uint32 ParentIndex;                                          // 0x1c
+	real32 Position[3];                                          // 0x20
+	real32 RotationMatrix[9];                                    // 0x2c
+	real32 Rotation[4];                                          // 0x50
+	real32 Scale[9];                                             // 0x60
+	real32 Matrix[9];                                            // 0x84, rotation and scale
+	real32 Radius;                                               // 0xa8
+	real32 BoxMinimum[3];                                        // 0xac
+	real32 BoxMaximum[3];                                        // 0xb8
+	real32 OrientedBoxPosition[3];                               // 0xc4
+	real32 OrientedBoxExtent[3];                                 // 0xd0
+};
+
+struct ray_part {                                                // 0x20 bytes
+	real32 Origin[3];                                            // 0x00
+	real32 Direction[3];                                         // 0x0c, as it was given
+	uint32 Entering;                                             // 0x18, else the ray leaves the mesh here
+	real32 Distance;                                             // 0x1c
+};
+struct bone_part {                                               // 0x0c bytes
+	granny_sequence Sequence;                                    // 0x00
+	uint32 Bone;                                                 // 0x08
 };
 struct intersection_info {                                       // 0x28 bytes, what GetNextIntersection gives out
-	uint32 field_0[7];
-	uint32 const *field_1c;
-	uint32 field_20;
-	uint32 const *field_24;
+	real32 Position[3];                                          // 0x00
+	real32 Normal[3];                                            // 0x0c
+	uint32 field_18;                                             // 0x18, always 0
+	ray_part const *Ray;                                         // 0x1c
+	uint32 field_20;                                             // 0x20, always 1
+	bone_part const *Bone;                                       // 0x24
 };
-struct intersection_record : intersection_info {                 // 0x54 bytes; the two pointers are set to the two arrays
-	uint32 field_28[8];
-	uint32 field_48[3];
+struct intersection_record : intersection_info {                 // 0x54 bytes; the two pointers are set to the two parts
+	ray_part OwnRay;                                             // 0x28
+	bone_part OwnBone;                                           // 0x48
 };
 struct granny_pose {
 	granny Granny;
@@ -86,7 +156,6 @@ struct granny_new_texture {                                      // 0x2c bytes, 
 };
 
 class pose;
-struct granny_transform_state;                                   // 0xdc bytes, the type name is from the log
 namespace cas {
 
 class animation_affector;
@@ -137,6 +206,12 @@ struct pose_entry {                                              // 0x24 bytes
 	uint32 UserData[8];
 };
 
+enum {                                                           // how a new value of a pose goes together with the old one
+	ReplaceOperation,
+	AddOperation,                                                // the new value after the old one
+	TransformOperation                                           // the old transform after the new value
+};
+
 enum { TextureFormatCount = 16 };
 extern image_layout const TextureLayouts[TextureFormatCount];    // 0x6f658, the pixel formats the application can ask for
 
@@ -159,12 +234,9 @@ extern uint32 const HandleSteps[8];                              // 0x6f1d8
 template <class V> inline bool AddHandle(splay_tree<uint32, V> &Tree, uint32 &Handle, V const &Object)
 {
 	bool Free = false;
-	for (uint32 Try = 0; Try < 0x1000; ++Try) {
+	for (uint32 Try = 0; !Free && Try < 0x1000; ++Try) {
 		LastHandle += HandleSteps[((uint32)Object >> 2) & 7];
 		Free = Tree.Search(LastHandle).Node == 0;
-		if (Free) {
-			break;
-		}
 	}
 	if (Free) {
 		Handle = LastHandle;
@@ -203,7 +275,6 @@ public:
 	granny_result SetPoseBonePosition(granny_pose const &Pose, uint32 Bone, real32 const *Position, uint32 Operation, call_log_entry &Call);        // 0x33660
 	granny_result SetPoseBoneOrientationQ(granny_pose Pose, uint32 Bone, real32 const *Orientation, uint32 Operation, call_log_entry &Call);        // 0x33730
 	granny_result AddControlledPose(granny_sequence Sequence, granny_pose Pose, real64 Duration, granny_control *Control, call_log_entry &Call);    // 0x33c00
-	granny_result GetPoseUserData(uint32 *Data, uint32 Index, granny_pose Pose, call_log_entry &Call);      // 0x33e60
 	granny_result GetSequenceEnabled(uint32 *Enabled, granny_sequence const &Sequence, call_log_entry &Call);       // 0x341a0
 	granny_result GetSequenceAccumulating(uint32 *Accumulating, granny_sequence const &Sequence, call_log_entry &Call);     // 0x34280
 	granny_result SetSequenceAccumulating(uint32 Accumulating, granny_sequence const &Sequence, call_log_entry &Call);      // 0x342f0
@@ -221,6 +292,11 @@ public:
 	granny_result SetPreference(uint32 Value, uint32 Preference, call_log_entry &Call);     // 0x383f0
 	granny_result RegisterTextureHandler(cas::texture_handler *Handler, call_log_entry &Call);      // 0x38500
 	granny_result RegisterTextureConverter(cas::texture_converter *Converter, call_log_entry &Call);        // 0x38520
+	granny_result LockNextRenderingState(rendering_state *State, granny_sequence const &Lock, call_log_entry &Call);       // 0x35fa0
+	granny_result TransformModel(granny_model const &Model, real32 const *Move, real32 const *Matrix, call_log_entry &Call);        // 0x368f0
+	granny_result TransformAnimation(granny_animation const &Animation, real32 const *Move, real32 const *Matrix, call_log_entry &Call);    // 0x36af0
+	granny_result GetBoneState(granny_transform_state *State, granny_sequence const &Sequence, uint32 Bone, uint32 Present, call_log_entry &Call);      // 0x36fa0
+	granny_result LockSequenceForRayIntersection(granny_sequence const &Sequence, real32 const *Origin, real32 const *Direction, granny_sequence *Lock, call_log_entry &Call);   // 0x37780
 	granny_result OpenInvisibleSequence(granny_sequence *Sequence, call_log_entry &Call);   // 0x328f0
 	granny_result GetCurrentTime(real64 *Time, call_log_entry &Call);               // 0x35520
 	granny_result AdvanceTime(real32 Time, call_log_entry &Call);                   // 0x35540
@@ -249,11 +325,6 @@ public:
 	granny_result UnlockIntersection(granny_sequence const &Sequence, call_log_entry &Call);   // 0x37f20
 	granny_result GetIntersectionsLeft(granny_sequence const &Sequence, uint32 *Count, call_log_entry &Call);   // 0x37e30
 	granny_result ReleaseControlledAnimation(granny_control const &Control, call_log_entry &Call);   // 0x34de0
-	granny_result LockNextRenderingState(rendering_state *State, granny_sequence const &Lock, call_log_entry &Call);   // 0x35fa0
-	granny_result TransformModel(granny_model const &Model, real32 const *Rotation, real32 const *Translation, call_log_entry &Call);   // 0x368f0
-	granny_result TransformAnimation(granny_animation const &Animation, real32 const *Rotation, real32 const *Translation, call_log_entry &Call);   // 0x36af0
-	granny_result GetBoneState(granny_transform_state *State, granny_sequence const &Sequence, uint32 Bone, uint32 Present, call_log_entry &Call);   // 0x36fa0
-	granny_result LockSequenceForRayIntersection(granny_sequence const &Sequence, real32 const *Origin, real32 const *Direction, granny_sequence *Lock, call_log_entry &Call);   // 0x37780
 	granny_result LockRenderingStateTexture(granny_new_texture *Texture, rendering_state *State, call_log_entry &Call);   // 0x364e0
 	granny_result UnlockRenderingStateTexture(granny_new_texture *Texture, rendering_state *State, uint32 Cookie, call_log_entry &Call);   // 0x36590
 	granny_result GetToolCoordinateSystemForModel(granny_model const &Model, real32 *Position, real32 *Orientation, call_log_entry &Call);   // 0x36790
@@ -278,6 +349,10 @@ public:
 private:
 	cas::animation_affector *Play(skeleton *Object, animation_entry *Animation, skeleton *From, skeleton *To);      // 0x390b0
 	granny_result StartNewTexture(granny_new_texture *Texture, reference<texture> const &Source, call_log_entry &Call);     // 0x391c0
+	void WriteMatrix(real32 *To, matrix3 const &From, uint32 Order);                // 0x39660
+	void WriteMatrix(real32 (*To)[4], matrix3 const &From, vector3 const &Position, uint32 Order);  // 0x396b0
+	void AddBoxCorners(vector3 &Smallest, vector3 &Largest, vector3 const &Position, matrix3 const &Matrix, vector3 const &Extent); // 0x39790
+	void WriteBone(granny_transform_state &State, transform const &Local, matrix_transform const &World);       // 0x39cd0
 	bool CopyBone(pose *Pose, skeleton *Object, uint32 Bone);                       // 0x3a070
 	void Combine(transform const &Old, uint32 Operation, vector3 &Position);        // 0x3a3d0
 	void Combine(transform const &Old, uint32 Operation, quaternion &Rotation);     // 0x3a670
@@ -303,7 +378,7 @@ private:
 	splay_tree<uint32, sequence_entry *> Sequences;              // 0x94
 	splay_tree<uint32, control_entry *> Controls;                // 0xa0
 	splay_tree<uint32, pose_entry *> Poses;                      // 0xac
-	skeleton *Intersected;                                       // 0xb8, the object of the intersection lock
+	granny_sequence *Intersected;                                // 0xb8, the lock of the application
 	intersection_record Intersection;                            // 0xbc, the one given out last
 	list<intersection_record> Intersections;                     // 0x110
 	granny_new_texture const *PendingTexture;                    // 0x170

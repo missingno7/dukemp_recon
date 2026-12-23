@@ -567,7 +567,7 @@ GRANNY_EXPORT GrannyLockNextRenderingState(granny_sequence Lock, rendering_state
 	call_log_entry Call(Log, "GrannyLockNextRenderingState");
 	if (Call.IsDetailed()) {
 		Call.Argument("granny_rendering_lock", sizeof(Lock), &Lock, true);
-		Call.Argument("granny_rendering_state", 0xcc, State, false);
+		Call.Argument("granny_rendering_state", sizeof(*State), State, false);
 	}
 	try {
 		session *Session;
@@ -588,7 +588,7 @@ GRANNY_EXPORT GrannyLockRenderingStateTexture(rendering_state *State, granny_new
 	entrance Entrance(Entrances);
 	call_log_entry Call(Log, "GrannyLockRenderingStateTexture");
 	if (Call.IsDetailed()) {
-		Call.Argument("granny_rendering_state", 0xcc, State, false);
+		Call.Argument("granny_rendering_state", sizeof(*State), State, false);
 		Call.Argument("granny_new_texture", sizeof(*Texture), Texture, false);
 	}
 	try {
@@ -599,10 +599,10 @@ GRANNY_EXPORT GrannyLockRenderingStateTexture(rendering_state *State, granny_new
 			return Call.End(GrannyInvalidPointer);
 		}
 		session *Session;
-		if (!Sessions.Get(State->field_0[2], Session)) {
+		if (!Sessions.Get(State->Sequence.Granny, Session)) {
 			return Call.End(GrannyInvalidHandle);
 		}
-		Texture->Granny = State->field_0[2];
+		Texture->Granny = State->Sequence.Granny;
 		return Session->LockRenderingStateTexture(Texture, State, Call);
 	} catch (...) {
 		return Call.End(GrannyUnknownError);
@@ -614,7 +614,7 @@ GRANNY_EXPORT GrannyUnlockRenderingStateTexture(rendering_state *State, granny_n
 	entrance Entrance(Entrances);
 	call_log_entry Call(Log, "GrannyUnlockRenderingStateTexture");
 	if (Call.IsDetailed()) {
-		Call.Argument("granny_rendering_state", 0xcc, State, false);
+		Call.Argument("granny_rendering_state", sizeof(*State), State, false);
 		Call.Argument("granny_new_texture", sizeof(*Texture), Texture, false);
 		Call.Argument("granny_uint32", sizeof(Cookie), &Cookie, true);
 	}
@@ -626,7 +626,7 @@ GRANNY_EXPORT GrannyUnlockRenderingStateTexture(rendering_state *State, granny_n
 			return Call.End(GrannyInvalidPointer);
 		}
 		session *Session;
-		if (!Sessions.Get(State->field_0[2], Session)) {
+		if (!Sessions.Get(State->Sequence.Granny, Session)) {
 			return Call.End(GrannyInvalidHandle);
 		}
 		return Session->UnlockRenderingStateTexture(Texture, State, Cookie, Call);
@@ -640,14 +640,14 @@ GRANNY_EXPORT GrannyUnlockRenderingState(rendering_state const *State)
 	entrance Entrance(Entrances);
 	call_log_entry Call(Log, "GrannyUnlockRenderingState");
 	if (Call.IsDetailed()) {
-		Call.Argument("granny_rendering_state", 0xcc, State, false);
+		Call.Argument("granny_rendering_state", sizeof(*State), State, false);
 	}
 	try {
 		if (!IsPointer(State)) {
 			return Call.End(GrannyInvalidPointer);
 		}
 		session *Session;
-		if (!Sessions.Get(State->field_0[2], Session)) {
+		if (!Sessions.Get(State->Sequence.Granny, Session)) {
 			return Call.End(GrannyInvalidHandle);
 		}
 		return Session->UnlockRenderingState(State, Call);
@@ -849,7 +849,7 @@ GRANNY_EXPORT GrannyLockNextNewMesh(granny Granny, uint32 Present, rendering_sta
 	if (Call.IsDetailed()) {
 		Call.Argument("granny", sizeof(Granny), &Granny, true);
 		Call.Argument("granny_rendering_state_present", sizeof(Present), &Present, true);
-		Call.Argument("granny_rendering_state", 0xcc, State, false);
+		Call.Argument("granny_rendering_state", sizeof(*State), State, false);
 	}
 	try {
 		session *Session;
@@ -862,7 +862,7 @@ GRANNY_EXPORT GrannyLockNextNewMesh(granny Granny, uint32 Present, rendering_sta
 		if (!IsPointer(State)) {
 			return Call.End(GrannyInvalidPointer);
 		}
-		State->field_0[0] = Granny;
+		State->Lock.Granny = Granny;
 		return Session->LockNextNewMesh(Present, State, Call);
 	} catch (...) {
 		return Call.End(GrannyUnknownError);
@@ -874,7 +874,7 @@ GRANNY_EXPORT GrannyUnlockNewMesh(rendering_state const *State, uint32 Cookie)
 	entrance Entrance(Entrances);
 	call_log_entry Call(Log, "GrannyUnlockNewMesh");
 	if (Call.IsDetailed()) {
-		Call.Argument("granny_rendering_state", 0xcc, State, false);
+		Call.Argument("granny_rendering_state", sizeof(*State), State, false);
 		Call.Argument("granny_uint32", sizeof(Cookie), &Cookie, true);
 	}
 	try {
@@ -882,7 +882,7 @@ GRANNY_EXPORT GrannyUnlockNewMesh(rendering_state const *State, uint32 Cookie)
 			return Call.End(GrannyInvalidPointer);
 		}
 		session *Session;
-		if (!Sessions.Get(State->field_0[0], Session)) {
+		if (!Sessions.Get(State->Lock.Granny, Session)) {
 			return Call.End(GrannyInvalidHandle);
 		}
 		return Session->UnlockNewMesh(State, Cookie, Call);
@@ -1863,7 +1863,7 @@ GRANNY_EXPORT GrannyGetBoneState(granny_sequence Sequence, uint32 Bone, uint32 P
 		Call.Argument("granny_sequence", sizeof(Sequence), &Sequence, true);
 		Call.Argument("granny_uint32", sizeof(Bone), &Bone, true);
 		Call.Argument("granny_transform_state_present", sizeof(Present), &Present, true);
-		Call.Argument("granny_transform_state", 0xdc, State, false);
+		Call.Argument("granny_transform_state", sizeof(*State), State, false);
 	}
 	try {
 		session *Session;
@@ -1890,7 +1890,7 @@ GRANNY_EXPORT GrannyGetBoneTreeState(granny_sequence Sequence, uint32 Bone, uint
 		Call.Argument("granny_sequence", sizeof(Sequence), &Sequence, true);
 		Call.Argument("granny_uint32", sizeof(Bone), &Bone, true);
 		Call.Argument("granny_transform_state_present", sizeof(Present), &Present, true);
-		Call.Argument("granny_transform_state", 0xdc, State, false);
+		Call.Argument("granny_transform_state", sizeof(*State), State, false);
 	}
 	try {
 		session *Session;

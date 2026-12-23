@@ -147,7 +147,7 @@ void mesh::Deform(mesh_binding const &Binding, array<mesh_point> &NewPoints, boo
 	vector3 const *FromNormals = 0;
 	vector3 *ToNormals = 0;
 	if (PointsWanted) {
-		if (NewPoints.GetCount() < PointCount) {
+		if (PointCount > NewPoints.GetCount()) {
 			NewPoints.Allocate(PointCount, false);
 		}
 		MemorySet(NewPoints.Begin(), 0, PointCount * sizeof(vector3));
@@ -155,7 +155,7 @@ void mesh::Deform(mesh_binding const &Binding, array<mesh_point> &NewPoints, boo
 		ToPoints = NewPoints.Begin();
 	}
 	if (NormalsWanted) {
-		if (NewNormals.GetCount() < PointCount) {
+		if (PointCount > NewNormals.GetCount()) {
 			NewNormals.Allocate(PointCount, false);
 		}
 		MemorySet(NewNormals.Begin(), 0, PointCount * sizeof(vector3));

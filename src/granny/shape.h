@@ -2,7 +2,7 @@
 // skeleton reader uses (units 0x24ff0 and 0x25a10). All names are ours.
 #ifndef GRANNY_SHAPE_H
 #define GRANNY_SHAPE_H
-#include "granny/mesh_binding.h"
+#include "granny/weight_word.h"
 #include "granny/array.h"
 #include "granny/section.h"
 

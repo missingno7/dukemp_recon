@@ -146,6 +146,8 @@ template <class K, class V> inline int splay_node<K, V>::FindAndSplay(K const &W
 
 template <class K, class V> struct splay_iterator {             // one node, or 0; our name
 	splay_iterator(splay_node<K, V> *NewNode) : Node(NewNode) {}
+	splay_node<K, V> *operator->() const { return Node; }
+	bool operator!=(splay_iterator const &Other) const { return Node != Other.Node; }
 
 	splay_node<K, V> *Node;                                      // 0x00
 };
@@ -153,6 +155,7 @@ template <class K, class V> struct splay_iterator {             // one node, or 
 template <class K, class V> class splay_tree {
 public:
 	typedef splay_node<K, V> node;
+	typedef splay_iterator<K, V> iterator;
 
 	splay_tree(compare<K> const &NewCompare = compare<K>()) : Count(0), Root(0), Compare(NewCompare) {}
 	// Near inside 0x31640: the second search inlines one rotation more than the original (same cause as FindAndSplay 0x3c090).
@@ -163,7 +166,7 @@ public:
 			Remove(Removed);
 		}
 	}
-	void Remove(node *Removed)
+	splay_tree &Remove(node *const &Removed)                     // 0xe9f0, near by inline budget
 	{
 		if (Root && Root->Splay(Removed->Key, Root, Compare) == 0) {
 			node *Left = Root->Left;
@@ -184,10 +187,45 @@ public:
 			delete Removed;
 			--Count;
 		}
+		return *this;
 	}
-	node *Set(K const &Key, V const &Value);
-	int Find(K const &Key);
-	splay_iterator<K, V> Search(K const &Key);                   // 0x3b930, returned in memory; body not equal yet
+	iterator Set(K const &Key, V const &Value)                   // 0x31ac0, near by inline budget: the original calls node::Find
+	{
+		if (Root) {
+			node *Nearest = 0;
+			switch (Root->Find(Key, Nearest, Compare)) {
+				case -1:
+					Nearest->Left = new node(Nearest, Key, Value);
+					++Count;
+					break;
+				case 0:
+					Nearest->Value = Value;
+					break;
+				case 1:
+					Nearest->Right = new node(Nearest, Key, Value);
+					++Count;
+					break;
+			}
+		} else {
+			Root = new node(0, Key, Value);
+			++Count;
+		}
+		Root->Splay(Key, Root, Compare);
+		return Root;
+	}
+	int Find(K const &Key);                                      // 0x3bf20
+	iterator Search(K const &Key)                                // 0x3b930; End() if there is no such key
+	{
+		node *Result = 0;
+		if (Root) {
+			if (Find(Key) == 0) {
+				Result = Root;
+			}
+		}
+		return iterator(Result);
+	}
+	iterator Begin() const { return Root ? Root->GetFirst() : 0; } // 0x3ba30
+	iterator End() const { return iterator(0); }
 	bool Get(K Key, V &Result)
 	{
 		if (Root && Find(Key) == 0 && Root) {
