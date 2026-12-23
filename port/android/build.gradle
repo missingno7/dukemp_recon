@@ -35,7 +35,7 @@ android {
         applicationId "org.dukemp.port"
         minSdk 29
         targetSdk 36
-        versionCode 1
+        versionCode 2
         versionName "0.1"
         ndk {
             // -Pabi=x86_64: only the one of the emulator on a PC
@@ -66,7 +66,7 @@ android {
             buildConfigField "boolean", "TESTS", "true"
         }
         release {
-            // Not debuggable. Signed with the debug key of the computer, so that it goes over an installed debug build and keeps the data of the game.
+            // Not debuggable. Signed with the debug key of the computer, so that it goes over an installed debug build; port/tools/sign_apk.py then gives a release its own key.
             signingConfig signingConfigs.debug
             minifyEnabled false
             buildConfigField "boolean", "TESTS", providers.gradleProperty("tests").getOrElse("false")     // -Ptests=true: a release build that the checks can drive

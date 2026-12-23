@@ -287,6 +287,15 @@ HWND__ *port_window_open(const char *title)
 		placed = false;
 		if (!window)
 			SDL_Log("window: %s", SDL_GetError());
+#if !defined(_WIN32) && !defined(__ANDROID__)  // these take the icon out of the program
+		char path[2048];
+		const char *base = SDL_GetBasePath();
+		SDL_snprintf(path, sizeof(path), "%sdukemp.png", base ? base : "");
+		SDL_Surface *icon = window ? SDL_LoadPNG(path) : 0;
+		if (icon)
+			SDL_SetWindowIcon(window, icon);
+		SDL_DestroySurface(icon);
+#endif
 	}
 	return (HWND__ *)window;
 }

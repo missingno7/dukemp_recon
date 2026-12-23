@@ -10,3 +10,7 @@ __pycache__/
 .claude/settings.local.json
 /port/android/local.properties
 /port/android/.gradle/
+# keys
+*.p12
+*.jks
+*.keystore

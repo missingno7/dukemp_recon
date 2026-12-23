@@ -10,6 +10,7 @@
     <!-- Back comes to the program as a key (SDL_ANDROID_TRAP_BACK_BUTTON); with the newer callbacks of Android 13 it would not. -->
     <application
         android:label="DukeMP port"
+        android:icon="@mipmap/icon"
         android:appCategory="game"
         android:allowBackup="false"
         android:hasFragileUserData="true"

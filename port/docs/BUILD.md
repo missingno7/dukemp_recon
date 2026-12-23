@@ -34,7 +34,10 @@ Needs Clang (21 was used), binutils and Python 3. `-DDUKEMP_SYSROOT=` takes head
 ## A release
 
 Build all three from a clean copy of the committed source, strip the program for Linux, then `port/tools/release.py`. It packs the programs with their instructions and licences and stops when one of them names a folder of this computer.
-The APK is signed with the debug key of the computer: an update must come from the same one.
+It signs the APK with the key of the releases (`port/tools/sign_apk.py`), which lies outside the repository, in `dukemp-signing` of the user's home folder. An APK signed with it goes over the first one of version 0.1, which had
+the debug key; afterwards no build with the debug key goes over it any more, so APKs for that device need `sign_apk.py` too.
+
+The icon is drawn by `port/tools/icon.py` and is our own; `--check` shows whether the files of `port/icon/` and `port/android/src/main/res/` still are what it draws.
 
 ## Android (Android 10 and newer, arm64-v8a and x86_64)
 

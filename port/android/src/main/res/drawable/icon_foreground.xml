@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sun and city. Made by port/tools/icon.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M28 47a26 26 0 1 0 52 0a26 26 0 1 0 -52 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="54" android:centerY="47" android:gradientRadius="26">
+                <item android:offset="0" android:color="#fff06a" />
+                <item android:offset="0.6" android:color="#ffc21a" />
+                <item android:offset="1" android:color="#f08a00" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M49.4 47a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM61.50 47.00L75.50 47.00A21.5 21.5 0 0 0 64.75 28.38L57.75 40.50A7.5 7.5 0 0 1 61.50 47.00ZM50.25 40.50L43.25 28.38A21.5 21.5 0 0 0 32.50 47.00L46.50 47.00A7.5 7.5 0 0 1 50.25 40.50Z" android:fillColor="#0b0f0c" />
+    <path android:pathData="M0 108V70H9V62H17V66H24V57H32V63H40V60H49V60H70V55H78V62H87V57H95V66H108V108Z" android:fillColor="#1d3f14" />
+    <path android:pathData="M0 108V80H13V72H22V76H31V66H40V73H47V70H69V64H79V73H87V68H96V78H108V108ZM46 108V78H47.8V69H49.6V63H51.2V59.5H52.6V57H53.5V53.6H54.5V57H55.4V59.5H56.8V63H58.4V69H60.2V78H62V108Z" android:fillColor="#0b0f0c" />
+    <path android:pathData="M33.5 70h1.6v2.2h-1.6ZM36.5 74h1.6v2.2h-1.6ZM33.5 78h1.6v2.2h-1.6ZM71.5 68h1.6v2.2h-1.6ZM75 72h1.6v2.2h-1.6ZM71.5 76h1.6v2.2h-1.6ZM52 71h1.6v2.2h-1.6ZM55 74.5h1.6v2.2h-1.6ZM15.5 76h1.6v2.2h-1.6ZM90 72h1.6v2.2h-1.6ZM92.5 76h1.6v2.2h-1.6ZM55 78h1.6v2.2h-1.6ZM24.5 80h1.6v2.2h-1.6ZM81.5 77h1.6v2.2h-1.6ZM42.5 77h1.6v2.2h-1.6ZM64 74h1.6v2.2h-1.6Z" android:fillColor="#ffd23c" />
+</vector>

@@ -1,9 +1,10 @@
-"""Packs what the three builds made into the files of a release.  python -I port/tools/release.py VERSION OUT --windows DIR --linux DIR --apk FILE --sdl-licence FILE --xiph DIR --mingw DIR
+"""Packs what the three builds made into the files of a release.  python -I port/tools/release.py VERSION OUT --windows DIR --linux DIR --apk FILE --sdl-licence FILE --xiph DIR --mingw DIR [--key DIR]
 
 DIR: the folder with dukemp.exe and SDL3.dll, or dukemp and libSDL3.so.0. The programs are stripped, get no console window, and no text in them may name a folder of this computer.
-None of the files has data of the game."""
-import argparse, hashlib, io, re, subprocess, tarfile, time, zipfile
+The APK gets the key of the releases (sign_apk.py). None of the files has data of the game."""
+import argparse, hashlib, io, re, subprocess, sys, tarfile, time, zipfile
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent)); from sign_apk import sign
 
 README = '''Duke Nukem: Manhattan Project, port {version}
 
@@ -22,7 +23,7 @@ WINDOWS = '''1. Copy the whole folder "{folder}" into the folder where the game 
 The program is not signed, so Windows may ask before the first start.
 '''
 LINUX = '''1. Install or unpack the game, for example the GOG installer with innoextract, and put the whole folder "{folder}" into the folder with prism3d.ini and the folder "duke".
-2. Start ./dukemp in it.
+2. Start ./dukemp in it. dukemp.png is the icon, for a shortcut of your own.
 '''
 BAD = re.compile(rb'(?i)[a-z]:[\\/]+(?:prog|users)\b|/home/|/mnt/[a-z]/|\\users\\')
 
@@ -52,10 +53,10 @@ def clean(name, b):
 def main():
     p = argparse.ArgumentParser(); p.add_argument('version'); p.add_argument('out', type=Path); p.add_argument('--strip', default='C:/msys64/mingw64/bin/strip.exe')
     for n in ('windows', 'linux', 'apk', 'sdl-licence', 'xiph', 'mingw'): p.add_argument('--' + n, type=Path, required=True)
-    a = p.parse_args(); a.out.mkdir(parents=True, exist_ok=False); made = []
+    p.add_argument('--key', type=Path); a = p.parse_args(); a.out.mkdir(parents=True, exist_ok=False); made = []
 
-    folder = f'dukemp-{a.version}-windows-x64'; exe = a.out / 'dukemp.tmp'; subprocess.run([a.strip, '-o', exe, a.windows / 'dukemp.exe'], check=True)
-    dll = a.out / 'sdl.tmp'; subprocess.run([a.strip, '--strip-unneeded', '-o', dll, a.windows / 'SDL3.dll'], check=True)
+    folder = f'dukemp-{a.version}-windows-x64'; exe = a.out / 'dukemp.tmp'; subprocess.run([a.strip, '-p', '-o', exe, a.windows / 'dukemp.exe'], check=True)
+    dll = a.out / 'sdl.tmp'; subprocess.run([a.strip, '-p', '--strip-unneeded', '-o', dll, a.windows / 'SDL3.dll'], check=True)
     files = {'dukemp.exe': clean('dukemp.exe', no_console(exe.read_bytes())), 'SDL3.dll': clean('SDL3.dll', dll.read_bytes()), 'THIRD-PARTY.txt': licences(a, False).replace('\n', '\r\n').encode(),
              'README.txt': README.format(version=a.version, how=WINDOWS.format(folder=folder), where='the folder of the program', needs='Needs 64-bit Windows 10 or newer and OpenGL 3.3.\n').replace('\n', '\r\n').encode()}
     exe.unlink(); dll.unlink()
@@ -64,7 +65,7 @@ def main():
     made.append(f'{folder}.zip')
 
     folder = f'dukemp-{a.version}-linux-x64'     # stripped already by the build in Linux: the strip for Windows does not know these files
-    files = {'dukemp': clean('dukemp', (a.linux / 'dukemp').read_bytes()), 'libSDL3.so.0': clean('libSDL3.so.0', (a.linux / 'libSDL3.so.0').read_bytes()), 'THIRD-PARTY.txt': licences(a, True).encode(),
+    files = {'dukemp': clean('dukemp', (a.linux / 'dukemp').read_bytes()), 'libSDL3.so.0': clean('libSDL3.so.0', (a.linux / 'libSDL3.so.0').read_bytes()), 'dukemp.png': (a.linux / 'dukemp.png').read_bytes(), 'THIRD-PARTY.txt': licences(a, True).encode(),
              'README.txt': README.format(version=a.version, how=LINUX.format(folder=folder), where='the folder of the program', needs='Needs 64-bit x86, glibc 2.34 or newer (Ubuntu 22.04, Debian 12, Fedora 35) and OpenGL 3.3.\n').encode()}
     if b'.debug_info' in files['dukemp']: raise SystemExit('dukemp for Linux is not stripped')
     with tarfile.open(a.out / f'{folder}.tar.gz', 'w:gz', compresslevel=9) as t:
@@ -72,12 +73,12 @@ def main():
             i = tarfile.TarInfo(f'{folder}/{n}'); i.size = len(b); i.mtime = int(time.time()); i.mode = 0o755 if n == 'dukemp' else 0o644; t.addfile(i, io.BytesIO(b))
     made.append(f'{folder}.tar.gz')
 
-    name = f'dukemp-{a.version}-android.apk'; b = a.apk.read_bytes()
+    name = f'dukemp-{a.version}-android.apk'; sign(a.apk, a.out / name, a.key); b = (a.out / name).read_bytes()
     with zipfile.ZipFile(io.BytesIO(b)) as z:
         for n in z.namelist():
             clean(n, z.read(n))
             if n.endswith('.zipfs'): raise SystemExit(f'{n}: data of the game')
-    (a.out / name).write_bytes(b); made.append(name); (a.out / 'THIRD-PARTY.txt').write_bytes(licences(a, False).encode())
+    made.append(name); (a.out / 'THIRD-PARTY.txt').write_bytes(licences(a, False).encode())
     lines = [f'{hashlib.sha256((a.out / n).read_bytes()).hexdigest()}  {n}' for n in made]; (a.out / 'SHA256SUMS.txt').write_text('\n'.join(lines) + '\n', newline='\n')
     print('\n'.join(f'{(a.out / n).stat().st_size:>10,}  {n}' for n in made)); print('\n'.join(lines))
 

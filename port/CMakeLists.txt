@@ -122,11 +122,16 @@ elseif(DUKEMP_SAN)  # only for tests, tests/sanitize/toolchain-linux.cmake
 elseif(NOT WIN32)  # Linux, toolchain-linux.cmake; libSDL3.so.0 is looked for beside the program first
     target_link_libraries(main PRIVATE -static-libstdc++ -static-libgcc -lm)
     set_target_properties(main PROPERTIES BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH "$ORIGIN")
-    add_custom_command(TARGET main POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> "$<TARGET_FILE_DIR:main>/$<TARGET_SONAME_FILE_NAME:SDL3::SDL3>")
+    add_custom_command(TARGET main POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> "$<TARGET_FILE_DIR:main>/$<TARGET_SONAME_FILE_NAME:SDL3::SDL3>"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/icon/dukemp.png" $<TARGET_FILE_DIR:main>)  # for the window
 else()
     target_link_libraries(main PRIVATE -static-libgcc -Wl,-Bstatic -lsupc++ -lstdc++ -lwinpthread -Wl,-Bdynamic)
 endif()
 if(WIN32)
+    # SDL gives the window the first icon of the program
+    file(WRITE "${CMAKE_BINARY_DIR}/icon.rc" "1 ICON \"${CMAKE_CURRENT_SOURCE_DIR}/icon/dukemp.ico\"\n")
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/icon.obj" COMMAND "${DUKEMP_BINUTILS}/windres" -O coff "${CMAKE_BINARY_DIR}/icon.rc" "${CMAKE_BINARY_DIR}/icon.obj" DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/icon/dukemp.ico" VERBATIM)
+    target_sources(main PRIVATE "${CMAKE_BINARY_DIR}/icon.obj")
     add_custom_command(TARGET main POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:main>)
 endif()
 
