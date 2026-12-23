@@ -4,6 +4,7 @@
 #include "p3/p3_math.h"
 #include "p3/p3_containers.h"
 #include "p3/if_snd.h"
+#include "p3/if_snd2.h"
 #include "p3/if_vfs.h"
 #include "p3/if_message.h"
 #include "heap.h"

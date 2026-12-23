@@ -16,21 +16,21 @@
 const char *classname_game_track = "game_track";
 
 static const char *enum_sync_cameras[] = { "Don't Edit Sync", (const char *)0, "Literal Offset", (const char *)1, "Length Scale", (const char *)2, 0 };
-static vec3_t def_route_point(0.0f, 0.0f, 0.0f);
-static vec3_t def_route_dir(0.0f, 0.0f, 0.0f);
-static vec3_t def_camera_offset(300.0f, 0.0f, 0.0f);
-static vec3_t def_add_offset(0.0f, 0.0f, 0.0f);
+static vec3_t def_val_route_point(0.0f, 0.0f, 0.0f);
+static vec3_t def_val_route_dir(0.0f, 0.0f, 0.0f);
+static vec3_t def_val_camera_offset(300.0f, 0.0f, 0.0f);
+static vec3_t def_val_add_offset(0.0f, 0.0f, 0.0f);
 static bool def_no_offset = false;
 static bool def_sync_cameras = false;
 static bool def_looped = false;
 static const float min_length = 0.001f;	// 0x138680, name ours
 static const float max_steps = 32.0f;	// 0x138684, name ours
 
-evalue_def_t game_track_e::evd_route_point = { class_138490::last_evalue_def(), "route_point", 0, &def_route_point, ET_POINT, 0x382, sizeof(vec3_t), 8, 0xaf8, -1, 0xafc, 0, ME_POINT, 0 };
-evalue_def_t game_track_e::evd_route_dir = { &game_track_e::evd_route_point, "route_dir", 0, &def_route_dir, ET_POINT, 0x122, sizeof(vec3_t), 8, 0xb00, -1, 0xb04, 0, ME_POINT, 0 };
-evalue_def_t game_track_e::evd_camera_offset = { &game_track_e::evd_route_dir, "camera_offset", 0, &def_camera_offset, ET_POINT, 0x122, sizeof(vec3_t), 8, 0xb08, -1, 0xb0c, 0, ME_POINT, 0 };
+evalue_def_t game_track_e::evd_route_point = { class_138490::last_evalue_def(), "route_point", 0, &def_val_route_point, ET_POINT, 0x382, sizeof(vec3_t), 8, 0xaf8, -1, 0xafc, 0, ME_POINT, 0 };
+evalue_def_t game_track_e::evd_route_dir = { &game_track_e::evd_route_point, "route_dir", 0, &def_val_route_dir, ET_POINT, 0x122, sizeof(vec3_t), 8, 0xb00, -1, 0xb04, 0, ME_POINT, 0 };
+evalue_def_t game_track_e::evd_camera_offset = { &game_track_e::evd_route_dir, "camera_offset", 0, &def_val_camera_offset, ET_POINT, 0x122, sizeof(vec3_t), 8, 0xb08, -1, 0xb0c, 0, ME_POINT, 0 };
 evalue_def_t game_track_e::evd_no_offset = { &game_track_e::evd_camera_offset, "no_offset", 0, &def_no_offset, ET_BOOL, 0x2, 1, 8, 0xb10, -1, 0xb14, 0, ME_BOOL, 0 };
-evalue_def_t game_track_e::evd_add_offset = { &game_track_e::evd_no_offset, "add_offset", 0, &def_add_offset, ET_POINT, 0x2, sizeof(vec3_t), 8, 0xb18, -1, 0xb1c, 0, ME_POINT, 0 };
+evalue_def_t game_track_e::evd_add_offset = { &game_track_e::evd_no_offset, "add_offset", 0, &def_val_add_offset, ET_POINT, 0x2, sizeof(vec3_t), 8, 0xb18, -1, 0xb1c, 0, ME_POINT, 0 };
 evalue_def_t game_track_e::evd_sync_cameras = { &game_track_e::evd_add_offset, "sync_cameras", 0, &def_sync_cameras, ET_ENUM, 0x0, sizeof(int), -1, offsetof(game_track_e, sync_cameras), -1, -1, 0, ME_INT, (void *)enum_sync_cameras };
 evalue_def_t game_track_e::evd_looped = { &game_track_e::evd_sync_cameras, "looped", 0, &def_looped, ET_BOOL, 0x0, 1, -1, offsetof(game_track_e, looped), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t game_track_e::evd_track = { &game_track_e::evd_looped, "track", 0, 0, ET_STRUCT, 0x100, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"route_point route_dir camera_offset no_offset add_offset" };
@@ -501,6 +501,54 @@ void game_track_e::vf_117(vec3_t *a1, class_137378 *a2)
 {
 	if (route_point_count > 1)
 		vf_124(a1, a2->mass.r_position, a2->field_b58, a2->field_b5c);
+}
+
+void game_track_e::vf_119(class_137378 *a1, camera_shot_t *a2)
+{
+	a1->get_world_pos();
+	if (a2 && (a1->type & 2) && (a1->type_user & 0x10)) {
+		int segment = a1->field_b58;
+		int step = a1->field_b5c;
+		vec3_t origin, offset, add, camera, look;
+		origin = a1->get_world_pos();
+		offset = a1->field_b2c;
+		offset.rotate_yaw(a1->mass.c_rotation[1]);
+		adjust_offset(a1, &offset, a1->field_b58, a1->field_b5c, &segment, &step);
+		vf_125(&add, a1->get_world_pos() + offset, segment, step);
+		if (add.length_squared() > min_length) {
+			offset += add;
+			adjust_offset(a1, &offset, segment, step, &segment, &step);
+		}
+		vec3_t pos;
+		pos = origin + offset;
+		vf_124(&camera, origin, a1->field_b58, a1->field_b5c);
+		vec3_t start;
+		start = origin + camera;
+		vf_124(&camera, pos, segment, step);
+		look = camera + pos;
+		camera.mulm(look - pos, a1->field_b50);
+		look = pos + camera;
+		tmatcher_t match;
+		match.reset_rules(false);
+		match.accept_superset(0x100, 0, true);
+		match.deny_superset(0x100, 0x8000, false);
+		match.deny_superset(0x100, 0x10000, false);
+		match.deny_superset(0x100, 0x20000, false);
+		match.deny_superset(0x100, 0x400, false);
+		if (!a2->field_28 && start.dist_squared(look) > 0.1f) {
+			colldesc_t *hit = phys_bound_test(server, start, look, vec3_t(16.0f, 16.0f, 16.0f), &match, &match);
+			if (hit) {
+				if (v_atoi(cvar_get("g_debug")->value) > 0) {
+					static int count;
+					message("CAMERA COLLIDING with '%s'! [%d]", hit->entity ? hit->entity->name : "UNKNOWN", count++);
+				}
+				pos -= look - hit->local_pos;
+				look = hit->local_pos;
+			}
+		}
+		a2->rotation = pos;
+		a2->position = look;
+	}
 }
 
 void game_track_e::edit_set_initial(evalue_def_t *a1, int a2)

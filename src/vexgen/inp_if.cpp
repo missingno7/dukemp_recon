@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <sys/stat.h>
 #include "p3/if_inp.h"
+#include "p3/if_impulse.h"
 
 extern "C" { void (*inp_register)(); }
 extern "C" { void (*inp_set_active)(); }

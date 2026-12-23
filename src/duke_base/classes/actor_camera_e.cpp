@@ -142,8 +142,6 @@ void actor_camera_e::build_camera_matrices(matrix_t *a1, matrix_t *a2)
 	*a2 = axial.inverse;
 }
 
-static float camera_direction = -1.0f;
-
 void actor_camera_e::process_input(int a1)
 {
 	if (a1 >= 0) {
@@ -156,7 +154,7 @@ void actor_camera_e::process_input(int a1)
 		delta[1] -= inp_impulse_value(0x70, a1);
 		delta[2] += inp_impulse_value(0x67, a1);
 		delta[2] -= inp_impulse_value(0x68, a1);
-		delta *= camera_direction * dt;
+		delta *= camera_vars[CAM_FLY_SPEED].value * dt;
 		mass.axial.matrix.mult_vector(&delta);
 		mass.r_position += delta;
 		vec3_t turn(inp_impulse_value(0xcc, a1) - inp_impulse_value(0xcb, a1), inp_impulse_value(0xc9, a1) - inp_impulse_value(0xca, a1), 0.0f);

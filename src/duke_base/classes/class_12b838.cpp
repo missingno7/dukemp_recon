@@ -1,5 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/state_dirs.h"
 #include "p3/p3_defs.h"
 #include "p3/p3_collide.h"
 #include "p3/if_rend.h"
@@ -25,11 +27,10 @@ extern const char *classname_punch_flash, *classname_actor_proj_prpg, *classname
 
 static const char *enum_path_type[] = { "Stand", (const char *)0, "Bounce", (const char *)1, "Loop", (const char *)2, "Patrol", (const char *)3, "Run Once", (const char *)4, "WarpBegin", (const char *)5, 0 };
 static int def_path_type = 3;
-static vec3_t def_path_point(0.0f, 0.0f, 0.0f);
-static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
+static vec3_t def_path_point_value(0.0f, 0.0f, 0.0f);
+static vec3_t def_rotation_value(0.0f, 0.0f, 0.0f);
 static bool def_always_awake = false;
 static bool def_specify_path = false;
-static const char *vapor_shader = "shaders/effects/vaporize.shd";	// name ours
 
 // One attached model as the .def file describes it. The size is that of the stack object in 0x2cef0; the use of the rest is unknown.
 struct attachment_def_t {	// size 0x20
@@ -49,12 +50,28 @@ static __inline float dist_xz_sq(vec3_t a, vec3_t b)
 	return d;
 }
 
-evalue_def_t class_12b838::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t class_12b838::evd_rotation = { actor_model_e::last_evalue_def(), "rotation", 0, &def_rotation_value, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
 evalue_def_t class_12b838::evd_always_awake = { &class_12b838::evd_rotation, "always_awake", 0, &def_always_awake, ET_BOOL, 0x0, 1, -1, offsetof(class_12b838, always_awake), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t class_12b838::evd_specify_path = { &class_12b838::evd_always_awake, "specify_path", 0, &def_specify_path, ET_BOOL, 0x0, 1, -1, offsetof(class_12b838, specify_path), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t class_12b838::evd_path_type = { &class_12b838::evd_specify_path, "path_type", 0, &def_path_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(class_12b838, path_type), -1, -1, 0, ME_INT, (void *)enum_path_type };
 evalue_def_t class_12b838::evd_spawnscript = { &class_12b838::evd_path_type, "spawnscript", 0, "", ET_FILE, 0x2, 64, 1, 0xca0, -1, 0xca4, 0, ME_STRING, (void *)".sc|/scripts/" };
-evalue_def_t class_12b838::evd_path_point = { &class_12b838::evd_spawnscript, "path_point", 0, &def_path_point, ET_POINT, 0x82, sizeof(vec3_t), 1, 0xc24, -1, 0xc28, 0, ME_POINT, 0 };
+evalue_def_t class_12b838::evd_path_point = { &class_12b838::evd_spawnscript, "path_point", 0, &def_path_point_value, ET_POINT, 0x82, sizeof(vec3_t), 1, 0xc24, -1, 0xc28, 0, ME_POINT, 0 };
+
+// Names of the animations of the monsters; name of the array ours.
+const char *monst_anim_names[] = {
+	"AS_none", "AS_stand_pass", "AS_idle_1", "AS_idle_2", "AS_idle_3", "AS_pass2aggr", "AS_stand_aggr", "AS_stand_aggr_uzi", "AS_drink", "AS_piss",
+	"AS_stand2crouch", "AS_crouch", "AS_crouch2stand", "AS_turn_pass", "AS_turn_aggr", "AS_walk", "AS_run", "AS_jump", "AS_fall", "AS_roll",
+	"AS_roll2stand_part1", "AS_roll2stand_part2", "AS_stand2roll_part1", "AS_stand2roll_part2", "AS_load_weapon1_stand", "AS_ready_weapon1_stand",
+	"AS_ready_weapon1_hold_stand", "AS_fire_weapon1_stand", "AS_fire_weapon1burst_stand", "AS_unready_weapon1_stand", "AS_load_weapon2_stand",
+	"AS_ready_weapon2_stand", "AS_ready_weapon2_hold_stand", "AS_fire_weapon2_stand", "AS_unready_weapon2_stand", "AS_load_weapon1_crouch",
+	"AS_ready_weapon1_crouch", "AS_ready_weapon1_hold_crouch", "AS_fire_weapon1_crouch", "AS_fire_weapon1burst_crouch", "AS_unready_weapon1_crouch",
+	"AS_jump_kick_prepare", "AS_jump_kick_start", "AS_jump_kick_hold", "AS_jump_kick_land", "AS_jump_hold", "AS_jump_land", "AS_jump_forward_start",
+	"AS_jump_forward_hold", "AS_jump_forward_land", "AS_jump_back_start", "AS_jump_back_hold", "AS_jump_back_land", "AS_script_chopper_out",
+	"AS_script_chopper_ladder_slide", "AS_script_chopper_ladder_land", "AS_pain_f1", "AS_pain_f2", "AS_pain_b1", "AS_pain_b2", "AS_death_f1", "AS_death_f2",
+	"AS_death_b1", "AS_death_b2", "AS_morph", "AS_hyper"
+};
+
+static const char *vapor_shader = "shaders/effects/vaporize.shd";	// name ours
 
 class_12b838::class_12b838()
 {

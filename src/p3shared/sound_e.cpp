@@ -2,6 +2,7 @@
 #define P3_API __declspec(dllexport)
 #include "p3/p3_entities.h"
 #include "p3/if_snd.h"
+#include "p3/if_snd2.h"
 #include "p3/if_vfs.h"
 #include "p3/p3_system.h"
 #include "heap.h"

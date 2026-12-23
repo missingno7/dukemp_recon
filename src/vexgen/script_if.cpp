@@ -2,6 +2,7 @@
 // Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
 #include <windows.h>
 #include "p3/if_script.h"
+#include "p3/if_prog.h"
 
 extern "C" { void (*script_init)(); }
 extern "C" { void (*script_link_dlls)(); }

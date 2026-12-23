@@ -18,10 +18,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "game/gravity.h"
 #include "p3/p3_rotatem.h"
 
 const char *classname_actor_proj_homing_grenade = "actor_proj_homing_grenade";
+#include "game/gravity.h"	// here: its variables stand behind the class name in the original
 
 static inline void vec3_scale(vec3_t *r, const vec3_t &v, float f)
 {

@@ -1,4 +1,5 @@
 // Sum of up to four waves that moves a strip or a grid of vertices. All names are ours.
+#include "game/menu_command.h"
 #include "game/wave_set.h"
 #include <stdlib.h>
 #include <math.h>

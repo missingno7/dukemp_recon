@@ -295,3 +295,5 @@ const vec3_t &boss_porkchopper_child_e::get_world_pos()
 	get_bone_world_pos(&center, center_bone);
 	return center;
 }
+
+const char *classname_boss_porkchopper_child = "boss_porkchopper_child";

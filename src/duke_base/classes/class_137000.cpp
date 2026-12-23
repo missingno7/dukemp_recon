@@ -1,8 +1,9 @@
 
 
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "p3/p3_collide.h"
 #include "game/menu_command.h"
+#include "game/weapon_states.h"
+#include "p3/p3_collide.h"
 #include "game/gen/class_137000.h"
 #include "game/monst_types.h"
 #include "game/ui_window3d.h"

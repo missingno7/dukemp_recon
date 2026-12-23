@@ -14,7 +14,7 @@
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
-static vec3_t generator_offset(-10.0f, 15.0f, 5.0f);	// of the generator model
+static vec3_t def_generator_offset_value(-10.0f, 15.0f, 5.0f);	// of the generator model
 
 // Order for qsort in init (0xbca70, passed at 0xbcd8f): along x, then y; z is not compared. Not static only because init is not in this file yet.
 int compare_vertices(const void *a, const void *b)
@@ -43,10 +43,10 @@ static const bool def_visible = true;
 static const bool def_projection = true;
 static const bool def_generator = true;
 static const char *enum_key_type[] = { "Key Blue", (const char *)0, "Key Yellow", (const char *)1, "Key Red", (const char *)2, 0 };
-static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
+static vec3_t def_rotation_value(0.0f, 0.0f, 0.0f);
 static int def_key_type = 0;
 
-evalue_def_t force_field_e::evd_rotation = { class_145ea0::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t force_field_e::evd_rotation = { class_145ea0::last_evalue_def(), "rotation", 0, &def_rotation_value, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
 evalue_def_t force_field_e::evd_key_type = { &force_field_e::evd_rotation, "key_type", 0, &def_key_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(force_field_e, key_type), -1, -1, 0, ME_INT, (void *)enum_key_type };
 evalue_def_t force_field_e::evd_start_active = { &force_field_e::evd_key_type, "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(force_field_e, start_active), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t force_field_e::evd_visible = { &force_field_e::evd_start_active, "visible", 0, &def_visible, ET_BOOL, 0x0, 1, -1, offsetof(force_field_e, visible_), -1, -1, 0, ME_BOOL, 0 };
@@ -326,7 +326,7 @@ void force_field_e::draw(const vec3_t &camera)
 		axial.unify();
 		axial.translate(mass.r_position);
 		axial.rotate(mass.c_rotation);
-		axial.translate(generator_offset);
+		axial.translate(def_generator_offset_value);
 		rend_push_mult(&axial.matrix, &axial.inverse);
 		skmod_draw(field_c9c);
 		rend_pop();
@@ -373,7 +373,7 @@ int force_field_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit
 		matrix.unify();
 		matrix.translate(mass.r_position);
 		matrix.rotate(mass.c_rotation);
-		matrix.translate(generator_offset);
+		matrix.translate(def_generator_offset_value);
 		points[point_count].set(0.0f, 0.0f, 0.0f);
 		points[point_count + 1].set(0.0f, 0.0f, mass.dimensions[2] * -2.0f);
 		mult_point_matrix(&points[point_count], &points[point_count], &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
@@ -384,7 +384,7 @@ int force_field_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit
 		commands[command_count].color = 0xff00a000;
 		point_count += 2;
 		command_count++;
-		game_module->sub_e71f0(this, generator_offset, commands, &command_count, points, &point_count, 0xff00a000);
+		game_module->sub_e71f0(this, def_generator_offset_value, commands, &command_count, points, &point_count, 0xff00a000);
 	}
 	return command_count;
 }

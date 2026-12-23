@@ -1,12 +1,11 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/particle_rain_e.h"
+#include "game/menu_command.h"
 #include "game/gen/game_module_t.h"
 #include "game/game_types.h"
 #include "p3/if_rend.h"
 #include <stdlib.h>
 #include <math.h>
-
-const char *classname_particle_rain = "particle_rain";
 
 particle_rain_e::particle_rain_e()
 {

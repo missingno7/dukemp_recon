@@ -1,5 +1,41 @@
 // duke_base.dll: registration of the entity classes, then registration of the module in the host. One source file in the original (its inline functions 0xe03a0 stand behind
 // the interface tables). File name: ours.
+// Order of the interfaces: variables without initializer stand in .bss by a hash of their names, and of two names with the same hash the later declared one comes first. All 132
+// such pairs of the original (0x183a2c..0x18423c) agree with this order.
+#include "p3/if_script.h"
+#include "p3/if_cmd.h"
+#include "p3/if_lcl.h"
+#include "p3/if_sys.h"
+#include "p3/if_ci.h"
+#include "p3/if_cdl.h"
+#include "p3/if_process.h"
+#include "p3/if_core.h"
+#include "p3/if_pmd.h"
+#include "p3/if_hw.h"
+#include "p3/if_psm.h"
+#include "p3/if_vfs.h"
+#include "p3/if_message.h"
+#include "p3/if_cvar.h"
+#include "p3/if_mm.h"
+#include "p3/if_inp.h"
+#include "p3/if_ui.h"
+#include "p3/if_snd.h"
+#include "p3/if_phys.h"
+#include "p3/if_pml.h"
+#include "p3/if_client.h"
+#include "p3/if_ent.h"
+#include "p3/if_rend.h"
+#include "p3/if_srv.h"
+#include "p3/if_snd2.h"
+#include "p3/if_prog.h"
+#include "p3/if_impulse.h"
+#include "p3/if_wm.h"
+#include "p3/if_material.h"
+#include "p3/if_tmr.h"
+#include "p3/if_spawn.h"
+#include "p3/if_skmod.h"
+#include "p3/if_decal.h"
+#include "p3/if_bind.h"
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
@@ -533,7 +569,6 @@ extern const char *classname_area_hide;
 extern const char *classname_area_ice;
 extern const char *classname_area_ladder;
 extern const char *classname_area_mutate;
-extern const char *classname_area_rain_2;
 extern const char *classname_area_resist;
 extern const char *classname_area_secret;
 extern const char *classname_area_switch;
@@ -632,7 +667,6 @@ extern const char *classname_obstacle_mgr;
 extern const char *classname_particle_damage;
 extern const char *classname_particle_dust_gen;
 extern const char *classname_particle_jetwash;
-extern const char *classname_particle_rain_2;
 extern const char *classname_particles_2;
 extern const char *classname_plainsound;
 extern const char *classname_platform_entity;
@@ -793,7 +827,7 @@ void register_classes()
 	register_class(classname_map_change, "areas.events", 0, 1, new_map_change_e);
 	register_class(classname_area_waypoint, "areas.events", 0, 1, new_area_waypoint_e);
 	register_class(classname_area_teleport, "areas.events", 0, 1, new_area_teleport_e);
-	register_class(classname_area_rain_2, "areas", 0, 1, new_area_rain_e);
+	register_class(classname_area_rain, "areas", 0, 1, new_area_rain_e);
 	register_class(classname_actor_camera, "internal", 0, 0, new_actor_camera_e);
 	register_class(classname_actor_player, "internal", 0, 0, new_actor_player_e);
 	register_class(classname_flashlight, "internal", 0, 0, new_flashlight_e);
@@ -832,7 +866,7 @@ void register_classes()
 	register_class(classname_actor_weap_gray, "internal", 0, 0, new_actor_weap_gray_e);
 	register_class(classname_actor_weap_pcannon, "internal", 0, 0, new_actor_weap_pcannon_e);
 	register_class(classname_actor_weap_prpg, "internal", 0, 0, new_actor_weap_prpg_e);
-	register_class(classname_particle_rain_2, "internal", 0, 0, new_particle_rain_e);
+	register_class(classname_particle_rain, "internal", 0, 0, new_particle_rain_e);
 	register_class("particle_debris", "internal", 0, 0, new_particle_debris_e);
 	register_class(classname_particle_damage, "internal", 0, 0, new_particle_damage_e);
 	register_class(classname_particle_dust_gen, "internal", 0, 0, new_particle_dust_gen_e);

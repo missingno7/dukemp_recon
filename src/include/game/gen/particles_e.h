@@ -1,9 +1,8 @@
 // particles: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
 #ifndef GAME_PARTICLES_E_H
 #define GAME_PARTICLES_E_H
+#include "game/particles_class.h"
 #include "game/game.h"
-
-extern const char *classname_particles;
 
 class particles_e : public particle_e {	// size 0xc68
 public:
@@ -49,11 +48,11 @@ public:
 	particles_e();
 	virtual ~particles_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_bounds; }
-	virtual const char *get_classname() { return classname_particles; }
+	virtual const char *get_classname() { return particles_classname; }
 	virtual bool edit_evalue_valid(evalue_def_t *);
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual bool edit_val_changed(const char *, int, const char *, const char *);
-	virtual const char *get_default_name() { return classname_particles; }
+	virtual const char *get_default_name() { return particles_classname; }
 	virtual void handler();
 	virtual void system();
 	virtual void init();

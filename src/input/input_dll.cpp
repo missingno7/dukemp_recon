@@ -1,6 +1,7 @@
 // input.dll: registration in the host. A separate object in the original (Rich header, order of the variables). File name: ours.
 #include "plugins/basedefs.h"
 #include "p3/if_inp.h"
+#include "p3/if_impulse.h"
 #include "p3/if_hw.h"
 #include "p3/if_sys.h"
 #include "p3/if_message.h"

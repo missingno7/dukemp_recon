@@ -4,6 +4,7 @@
 #include "p3/if_sys.h"
 #include "p3/if_message.h"
 #include "p3/if_snd.h"
+#include "p3/if_snd2.h"
 #include "p3/if_rend.h"
 #include "plugins/plugin.h"
 #include "plugins/cview.h"

@@ -1,4 +1,6 @@
 // State 17 of the player: no gravity, moves with the view. Class, file and member names are ours; every class is a file of its own, because the originals follow each other in another order than the numbers.
+#include "game/menu_command.h"
+#include "game/weapon_states.h"
 #include "p3/p3_defs.h"
 #include "p3/p3_system.h"
 #include "game/api.h"

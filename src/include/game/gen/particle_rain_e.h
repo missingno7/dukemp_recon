@@ -3,7 +3,7 @@
 #define GAME_PARTICLE_RAIN_E_H
 #include "game/game.h"
 
-extern const char *classname_particle_rain;
+static const char *classname_particle_rain = "particle_rain";	// as classname_area_rain
 
 class particle_rain_e : public particle_e {	// size 0xb18
 public:

@@ -6,6 +6,10 @@
 typedef bool uchar_or_bool;  // CodeView of VC6 does not separate bool from unsigned char
 #endif
 
+class skmod_model_t;	// model instance handle (name ours)
+class skmod_anim_t;	// animation running on a model instance (name ours)
+class skmod_anim_data_t;	// loaded animation (name ours)
+
 P3_IF(bool, skmod_base_transform, (const matrix_t *));
 P3_IF(skmod_model_t *, skmod_alloc, (const char *, const char **, int));
 P3_IF(void, skmod_flush_models, ());

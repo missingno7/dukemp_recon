@@ -100,8 +100,6 @@ public:
 
 extern const char *classname_player_start;
 extern const int state_version;
-static const char *checkpoint_prefix = "~~quick_save_point";	// name ours
-
 P3_IF(entity_proc_t *, spawn_allocate_server, ());
 P3_IF(entity_proc_t *, spawn_allocate_world, (const char *));
 P3_IF(void, spawn_deallocate_world, (entity_proc_t *));
@@ -171,6 +169,7 @@ static cmd_t use_command = { "use", command_use };
 static cmd_t credits_command = { "credits", command_credits };
 static cmd_t nuke_crash_command = { "nuke_crash", command_nuke_crash };
 static cmd_t skip_command = { "skip", command_skip };
+static const char *checkpoint_prefix = "~~quick_save_point";	// name ours
 
 game_base_proc_t::game_base_proc_t()
 {

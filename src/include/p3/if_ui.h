@@ -8,6 +8,9 @@ typedef bool uchar_or_bool;  // CodeView of VC6 does not separate bool from unsi
 
 class ui_window_e;
 
+struct ui_event_t;
+typedef int (*ui_ctrl_proc_t)(ui_event_t *);	// what the pressed control means for the menus (name ours)
+
 P3_IF_UNPROVEN(ui_command);  // at least 0 argument words (callee)
 P3_IF_UNPROVEN(ui_winsert_ptr);  // at least 5 argument words (callee)
 P3_IF(ui_window_e *, ui_winsert_src, (const char *, const char *, int, const char *, const char *));

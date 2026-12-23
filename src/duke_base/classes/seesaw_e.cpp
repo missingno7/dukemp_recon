@@ -13,11 +13,11 @@ static const int def_rot_type = 1;
 static const bool def_start_active = true;
 static const bool def_outside_lit = true;
 static const char *enum_rot_type[] = { "Linear", (const char *)0, "Smooth", (const char *)1, 0 };
-static vec3_t def_rot_begin(0.0f, 0.0f, 0.0f);
-static vec3_t def_rot_end(0.0f, 0.0f, 0.0f);
+static vec3_t rot_begin_default(0.0f, 0.0f, 0.0f);
+static vec3_t rot_end_default(0.0f, 0.0f, 0.0f);
 
-evalue_def_t seesaw_e::evd_rot_begin = { class_145ea0::last_evalue_def(), "rot_begin", 0, &def_rot_begin, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(seesaw_e, rot_begin), -1, -1, 0, ME_POINT, 0 };
-evalue_def_t seesaw_e::evd_rot_end = { &seesaw_e::evd_rot_begin, "rot_end", 0, &def_rot_end, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(seesaw_e, rot_end), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t seesaw_e::evd_rot_begin = { class_145ea0::last_evalue_def(), "rot_begin", 0, &rot_begin_default, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(seesaw_e, rot_begin), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t seesaw_e::evd_rot_end = { &seesaw_e::evd_rot_begin, "rot_end", 0, &rot_end_default, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(seesaw_e, rot_end), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t seesaw_e::evd_cycle_time = { &seesaw_e::evd_rot_end, "cycle_time", 0, &def_cycle_time, ET_REAL, 0x0, 4, -1, offsetof(seesaw_e, cycle_time), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t seesaw_e::evd_rot_type = { &seesaw_e::evd_cycle_time, "rot_type", 0, &def_rot_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(seesaw_e, rot_type), -1, -1, 0, ME_INT, (void *)enum_rot_type };
 evalue_def_t seesaw_e::evd_start_active = { &seesaw_e::evd_rot_type, "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(seesaw_e, start_active), -1, -1, 0, ME_BOOL, 0 };
@@ -26,8 +26,8 @@ evalue_def_t seesaw_e::evd_outside_lit = { &seesaw_e::evd_start_active, "outside
 seesaw_e::seesaw_e()
 {
 	type |= 0x200000;
-	rot_begin = def_rot_begin;
-	rot_end = def_rot_end;
+	rot_begin = rot_begin_default;
+	rot_end = rot_end_default;
 	cycle_time = def_cycle_time;
 	rot_type = def_rot_type;
 	start_active = def_start_active;

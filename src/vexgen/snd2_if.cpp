@@ -2,6 +2,7 @@
 // Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
 #include <windows.h>
 #include "p3/if_snd.h"
+#include "p3/if_snd2.h"
 
 extern "C" { void (*snd_sys_get_sound_ops)(); }
 extern "C" { void (*snd_sys_get_hw_type)(); }

@@ -3,7 +3,7 @@
 #define GAME_AREA_RAIN_E_H
 #include "game/gen/class_1379c8.h"
 
-extern const char *classname_area_rain;
+static const char *classname_area_rain = "area_rain";	// a static object of the header: area_rain_e.cpp, particle_rain_e.cpp and game_dll.cpp hold copies in front of or behind the other header data (0x1673f0, 0x170a20, 0x170ac0)
 
 class area_rain_e : public class_1379c8 {	// size 0xb08
 public:

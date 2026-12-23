@@ -47,3 +47,5 @@ void actor_proj_explo_e::destroy()
 {
 	class_12d858::destroy();
 }
+
+const char *classname_actor_proj_explo = "actor_proj_explo";

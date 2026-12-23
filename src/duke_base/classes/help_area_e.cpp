@@ -12,7 +12,6 @@
 #include <ctype.h>
 #include <stddef.h>
 
-const char *classname_help_area = "help_area";
 
 static bool def_show_multiple = true;
 static float def_display_time = 2.0f;
@@ -140,3 +139,5 @@ void help_area_e::destroy()
 {
 	entity_t::destroy();
 }
+
+const char *classname_help_area = "help_area";

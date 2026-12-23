@@ -1,8 +1,9 @@
 
 
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/ai_server.h"
 #include "game/menu_command.h"
+#include "game/state_dirs.h"
+#include "game/ai_server.h"
 #include "game/gen/class_136e40.h"
 #include "game/gen/game_module_t.h"
 

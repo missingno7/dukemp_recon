@@ -16,6 +16,12 @@
 #include <string.h>
 
 const char **denum_contents(void *data);
+static const char *enum_contents_nothing[] = { "Nuke", (const char *)0, 0 };
+static const char *enum_contents_ego[] = { "Nuke", (const char *)0, "Small Ego", (const char *)1, "Large Ego", (const char *)2, 0 };
+static const char *enum_contents_nuke[] = { "Nuke", (const char *)0, 0 };
+static const char *enum_contents_bullet[] = { "Nuke", (const char *)0, "Small Bullet", (const char *)1, "Large Bullet", (const char *)2, "Small Ego", (const char *)3, "Large Ego", (const char *)4, 0 };
+static const char *enum_contents_c5[] = { "Nuke", (const char *)0, "Small C5", (const char *)1, "Large C5", (const char *)2, 0 };
+static const char *enum_contents_glopp[] = { "Nuke", (const char *)0, "Small Glopp", (const char *)1, "Large Glopp", (const char *)2, 0 };
 static const char *enum_scheme_type[] = { "Map Default", (const char *)0, "01:Towering Terror", (const char *)1, "02:Chinatown Chiller", (const char *)2, "03:Metro Madness", (const char *)3, "04:Unholy Underworld", (const char *)4, "05:Fearsome Factory", (const char *)5, "06:Shipping Strain", (const char *)6, "07:Deviant Drilling", (const char *)7, "08:Orbital Oblivion", (const char *)8, 0 };
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 static int def_contents = 0;
@@ -26,13 +32,6 @@ evalue_def_t class_134af0::evd_contents = { actor_model_e::last_evalue_def(), "c
 evalue_def_t class_134af0::evd_rotation = { &class_134af0::evd_contents, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
 evalue_def_t class_134af0::evd_scheme_type = { &class_134af0::evd_rotation, "scheme_type", 0, &def_scheme_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(class_134af0, scheme_type), -1, -1, 0, ME_INT, (void *)enum_scheme_type };
 evalue_def_t class_134af0::evd_ambient = { &class_134af0::evd_scheme_type, "ambient", 0, &def_ambient, ET_BOOL, 0x0, 1, -1, offsetof(class_134af0, ambient), -1, -1, 0, ME_BOOL, 0 };
-
-static const char *enum_contents_nothing[] = { "Nuke", (const char *)0, 0 };
-static const char *enum_contents_ego[] = { "Nuke", (const char *)0, "Small Ego", (const char *)1, "Large Ego", (const char *)2, 0 };
-static const char *enum_contents_nuke[] = { "Nuke", (const char *)0, 0 };
-static const char *enum_contents_bullet[] = { "Nuke", (const char *)0, "Small Bullet", (const char *)1, "Large Bullet", (const char *)2, "Small Ego", (const char *)3, "Large Ego", (const char *)4, 0 };
-static const char *enum_contents_c5[] = { "Nuke", (const char *)0, "Small C5", (const char *)1, "Large C5", (const char *)2, 0 };
-static const char *enum_contents_glopp[] = { "Nuke", (const char *)0, "Small Glopp", (const char *)1, "Large Glopp", (const char *)2, 0 };
 
 void class_134af0::vf_143(int a1)
 {

@@ -1,14 +1,11 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
-#include "game/menu_command.h"
 #include "game/gen/area_rain_e.h"
+#include "game/gen/particle_rain_e.h"
+#include "game/menu_command.h"
 #include "game/gen/game_module_t.h"
 #include "game/api.h"
-#include "game/gen/particle_rain_e.h"
 #include <stdlib.h>
 #include <stddef.h>
-
-const char *classname_area_rain = "area_rain";
-static const char *drops_classname = "particle_rain";	// a copy of its own: the original does not use classname_particle_rain here
 
 static int def_num_drops = 100;
 static int def_ramp_up = 100;
@@ -53,7 +50,7 @@ void area_rain_e::sub_9b620()
 	mult_point_matrixf(&range[0], &range[0], &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 	mult_point_matrixf(&range[1], &range[1], &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 	if (num_drops > 0) {
-		particle_rain_e *rain = (particle_rain_e *)game_module->sub_e9120(server, drops_classname, 0);
+		particle_rain_e *rain = (particle_rain_e *)game_module->sub_e9120(server, classname_particle_rain, 0);
 		if (rain) {
 			char buffer[12];
 			rain->set_value("max_particles", 0, _itoa(num_drops, buffer, 10));

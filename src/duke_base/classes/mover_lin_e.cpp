@@ -10,15 +10,15 @@ static const int def_loop_type = 0;
 static const bool def_start_running = true;
 static const bool def_stop_at_point = false;
 static const char *enum_loop_type[] = { "loop", (const char *)0, "bounce", (const char *)1, "once", (const char *)2, 0 };
-static vec3_t def_way_point(0.0f, 0.0f, 0.0f);
-static vec3_t def_way_rot(0.0f, 0.0f, 0.0f);
+static vec3_t def_way_point_value(0.0f, 0.0f, 0.0f);
+static vec3_t def_way_rot_value(0.0f, 0.0f, 0.0f);
 
 evalue_def_t mover_lin_e::evd_start_running = { class_145ea0::last_evalue_def(), "start_running", 0, &def_start_running, ET_BOOL, 0x0, 1, -1, offsetof(mover_lin_e, start_running), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t mover_lin_e::evd_stop_at_point = { &mover_lin_e::evd_start_running, "stop_at_point", 0, &def_stop_at_point, ET_BOOL, 0x0, 1, -1, offsetof(mover_lin_e, stop_at_point), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t mover_lin_e::evd_speed = { &mover_lin_e::evd_stop_at_point, "speed", 0, &def_speed, ET_REAL, 0x0, 4, -1, offsetof(mover_lin_e, speed), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t mover_lin_e::evd_loop_type = { &mover_lin_e::evd_speed, "loop_type", 0, &def_loop_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(mover_lin_e, loop_type), -1, -1, 0, ME_INT, (void *)enum_loop_type };
-evalue_def_t mover_lin_e::evd_way_point = { &mover_lin_e::evd_loop_type, "way_point", 0, &def_way_point, ET_POINT, 0xb82, sizeof(vec3_t), 8, 0xb08, -1, 0xb10, 0, ME_POINT, 0 };
-evalue_def_t mover_lin_e::evd_way_rot = { &mover_lin_e::evd_way_point, "way_rot", 0, &def_way_rot, ET_ANGLEPOINT, 0x142, sizeof(vec3_t), 8, 0xb0c, -1, 0xb14, 0, ME_POINT, 0 };
+evalue_def_t mover_lin_e::evd_way_point = { &mover_lin_e::evd_loop_type, "way_point", 0, &def_way_point_value, ET_POINT, 0xb82, sizeof(vec3_t), 8, 0xb08, -1, 0xb10, 0, ME_POINT, 0 };
+evalue_def_t mover_lin_e::evd_way_rot = { &mover_lin_e::evd_way_point, "way_rot", 0, &def_way_rot_value, ET_ANGLEPOINT, 0x142, sizeof(vec3_t), 8, 0xb0c, -1, 0xb14, 0, ME_POINT, 0 };
 evalue_def_t mover_lin_e::evd_way_path = { &mover_lin_e::evd_way_rot, "way_path", 0, 0, ET_STRUCT, 0x100, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"way_point way_rot" };
 
 mover_lin_e::mover_lin_e()
