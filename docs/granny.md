@@ -161,6 +161,23 @@ Names ours unless RTTI; from strict functions unless marked.
 - Two lookups in one function use two variables `entry`. A `vector3` made from the `real32 const *` of an export is a named local.
 - Open: `splay_tree::Find` seems to measure about 250-270 inline units and `splay_node::Splay` about 250-450 (trial with dead statements, not kept: nine lookup functions became equal). The source with these sizes is not known.
 
+## Facts from G7 (rst_controller)
+Class name RTTI, vtable 0x5fe84; all other names ours. Layout PROVEN by strict constructor 0x2c2e0 and destructor 0x2c3c0, 0x60 bytes:
+`Duration` real64 0x08, `Tracks` growing_array<rst_track> 0x10 (file of the old kind), `Names` growing_array<string> 0x1c (bone count = its count),
+`Motions` array<motion *> 0x28 (file of the new kind), `Origin` vector3 0x30, `Axes` matrix3 0x3c.
+`rst_track` 0x50: a list of `rst_key` {Time real32, transform} (node 0x4c), sorted by time. The list has a copy constructor `*this = Other`, so it is its
+own class here (key_list.h). HYPOTHESIS: it is owner_list with a copy constructor and operator= (request to the owner of owner_list.h: add them there).
+Files: Load 0x2c4e0 takes a file system, a name and the motion handler. A first entry of type 0xca5e0100 is the old kind (sections 0200 texts, 0400 bone
+count, 0500 bone name, 0501 key: time, bone, position, quaternion, 3x3 scale); else a granny_file read with flags 0x40e, motions from section_1200 part 1.
+`motion::Sample` takes (real64, bool Loop, transform &): the bool is passed on without extension (renames.json).
+
+Proven patterns:
+- `bool Result = false; if (X) { ...; Result = true; } return Result;` and early `return true` give other code (0x2c080).
+- `Found = Insert(..); (*Found).Time = Time; } return *Found;` gives `mov [eax+8]; add eax,8` and two epilogues (0x2b640).
+- A copy constructor that calls operator= is one inline layer: the default value of the list head is then still expanded (0x2d2e0).
+- A reader of a list expanded into its caller is a template with `(source, array, First, Wanted)`, the same text as ReadList (0x10a00 STRICT).
+- Empty destructors visible in front of a function remove the unwinding of its `new T[n]`: define them behind it (section_1200.cpp).
+
 ## Avoid
 - Names from later Granny versions (2.x) or from memory of the SDK. Only what this file or `skmod` proves counts as original.
 - `-Ob2` habits of the game's code: a helper that is called in the original is not `inline` here.
