@@ -6,6 +6,8 @@ void (*port_on_swap)();
 void (*port_on_hide)();
 port_control_t port_controls[PORT_CONTROLS];
 bool port_controls_shown;
+bool port_controls_in_shot;
+port_situation_t port_situation;
 extern Uint64 hidden_ns, frames;  // sdl_system.cpp
 extern float sync_rate;
 Uint64 fixed_step();

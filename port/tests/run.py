@@ -66,19 +66,85 @@ def start(a):
 def play(a, name, script, timeout=60, env={}): return Run(a, name, [], {'script.txt': script}, {'DUKEMP_SCRIPT': 'script.txt', **env}, timeout)
 
 
-TOUCH = ['left', 'right', 'up', 'down', 'right up', 'jump', 'attack', 'kick', 'pipebomb', 'prev', 'next', 'look', 'escape']     # what check_touch in engine/check.cpp does
+# What check_touch in engine/check.cpp does: the impulses while a finger is down, and those after it. The key Space skips films; input.cfg has it for kick, too
+TOUCH = [w + ' | ' for w in ('left', 'right', 'up', 'down', 'right up', 'jump', 'attack', 'kick', 'up', 'pipebomb')] + ['| next ', '| prev ', '| next ', 'look | ', 'kick space| ', 'escape| ']
+PLACES = dict(pad=(.23, .27), jump=(-.12, .2), fire=(-.33, .205), kick=(-.12, .395), use=(-.32, .41), bomb=(-.1, .57), weapon=(-.27, .59), look=(-.1, .715), go=(-.12, -.12), menu=(.09, -.09), places=(-.08, -.08))    # touch_at_* in engine/touch.cpp
+
+
+def finger(name, dx=0.0, dy=0.0, w=1280, h=720):
+    """Place of a control, moved by parts of the height (down positive), as the scripts of engine/check.cpp want it"""
+    x, y = PLACES[name]; return f'{round((x + (w / h if x < 0 else 0) + dx) * h)} {round(((1 if y > 0 else 0) - y + dy) * h)}'
+
+
+def offers(r):
+    """The lines of the script word offers: (time, state of the player, his weapon, controls that do something, those that are seen, held ones, impulses)"""
+    f = r.dir / 'offers.txt'; out = []
+    for l in f.read_text().splitlines() if f.exists() else []:
+        m = re.match(r'(\d+) (-?\d+)/(\d+)([^:]*):([^|]*)\|([^|]*)\|(.*)', l); seen = m[5].split()
+        out.append((int(m[1]), int(m[2]), int(m[3]), {x for x in seen if x[0] != '-'}, {x.lstrip('-') for x in seen}, m[6].split(), m[7].split()))
+    return out
+
+
+WALK = 'pad jump fire kick menu'
+SCENES = {
+    # name: (level, script, [(what, time, state, controls that do something)]); every row of the table in docs/TOUCH.md
+    'walk': ('e01p01_a01', f'''17000 touch 0 {finger('pad')}\n17100 slide 0 {finger('pad', .1)}\n19000 lift 0 0 0\n19500 touch 0 {finger('pad')}\n19600 slide 0 {finger('pad', 0, .1)}\n21000 lift 0 0 0
+21500 give weap 2\n23000 give weap 1\n23100 give ammo\n24000 give jetpack\n26000 key 0x01\n28000 quit\n''', [
+        ('film that cannot be skipped', 12000, 0, ''), ('stands', 16900, 3, WALK + ' look'), ('walks', 18900, 3, WALK), ('crouches', 20900, 3, WALK.replace(' kick', '')),
+        ('two weapons', 22900, 3, WALK + ' weapon look'), ('bombs', 23900, 3, WALK + ' weapon bomb look'), ('jetpack', 25900, 12, 'pad jump fire weapon bomb menu'), ('menu', 27900, -1, '')]),
+    'ladder': ('e01p01_a01', f'''16000 put 2848 -300 128\n18000 touch 0 {finger('use')}\n20000 lift 0 0 0\n22000 kill\n23800 quit\n''', [
+        ('ladder', 17900, 3, WALK + ' use look'), ('climbs', 19900, 6, 'pad jump fire menu'), ('rests on it', 21900, 6, 'pad jump fire look menu'), ('dead', 23700, 0, '')]),
+    'switches': ('e01p01_a02', '16000 put 8344 -1336 128\n18000 put 8160 -1352 128\n20000 put 7906 -1724 128\n22000 put 5156 -1440 128\n24000 quit\n', [
+        ('switch', 17900, 3, WALK + ' use look'), ('babe', 19900, 3, WALK + ' use look'), ('lock', 21900, 3, WALK + ' use look'), ('locked door', 23900, 3, WALK + ' look')]),
+    'teleporter': ('e05p03_a01', '16000 put 2172 -276 -152\n18000 quit\n', [('teleporter', 17900, 3, WALK + ' use look')]),
+    'bars': ('e02p02_a02', '15000 put 2000 372 -64\n18000 quit\n', [('monkey bars', 17900, 10, 'pad jump fire look menu')]),
+    'hang': ('e04p01_a01', '15000 put -2500 -1598 -1856\n18000 quit\n', [('hangs on an edge', 17900, 8, 'pad jump look menu')]),
+    'all': ('e01p01_a01', '16000 uset touch_all 1\n18000 uset touch_all 0\n22000 uset touch_all 1\n23000 kill\n24800 quit\n', [
+        ('"always show everything"', 17900, 3, WALK + ' use bomb weapon look'), ('switched off again', 21900, 3, WALK + ' look'), ('dead with it', 24700, 0, '')]),
+    'film': ('e01_intro', f'''9000 touch 0 600 300\n9100 lift 0 600 300\n14000 touch 0 {finger('go')}\n14100 lift 0 {finger('go')}\n30000 quit\n''', [
+        ('"press any key"', 8900, 0, 'go'), ('film that can be skipped', 13900, 0, 'go'), ('skipped to the first level', 29900, 3, WALK + ' look')]),
+}
+# One level for what fingers do: (time, the controls they hold, impulses)
+FINGERS = f'''16000 give all\n16500 touch 0 {finger('jump')}\n16700 slide 0 {finger('jump', 0, -.1)}\n16800 slide 0 {finger('kick')}\n17000 lift 0 0 0
+18000 touch 1 {finger('weapon')}\n18100 lift 1 0 0\n20000 touch 1 {finger('weapon')}\n20100 slide 1 {finger('weapon', -.08)}\n20200 lift 1 0 0\n22000 touch 1 {finger('weapon')}\n22100 slide 1 {finger('weapon', 0, -.14)}
+22200 slide 1 {finger('weapon', .0, -.27)}\n22300 lift 1 0 0\n25000 put 2848 -300 128\n25500 touch 0 200 500\n25600 slide 0 200 420\n26500 touch 1 {finger('use')}\n28500 lift 0 0 0\n29000 lift 1 0 0\n30500 quit\n'''
+HOLD = [(16600, 'jump', 'jump'), (16900, 'kick', 'kick'), (17400, '', ''), (18050, 'weapon', ''), (22150, 'weapon', ''), (25550, 'pad', ''), (26400, 'pad', 'up'), (28400, 'pad use', 'up'), (28900, 'use', 'up'), (29900, '', '')]
+FLICKER = '16000 put 2848 -300 128\n' + ''.join(f'{17000 + 250 * i} put {2848 if i % 2 else 2700} -300 128\n' for i in range(12)) + '21500 quit\n'     # in and out of the ladder
 
 
 @check
 def touch(a):
-    """The controls for fingers: each gives its impulse of input.cfg and nothing else, and nothing when it is let go; none with a gamepad. In the menu a finger is the pointer: QUIT, YES"""
-    r = Run(a, 'touch', ['-portcheck'], env={'DUKEMP_TOUCH': '1', 'DUKEMP_TEST_PAD': '1'}); f = r.dir / 'touch.out'; got = f.read_text().splitlines() if f.exists() else []; want = [w + ('| ' if w == 'escape' else ' | ') for w in TOUCH] + ['1 gamepad, controls hidden']
-    with ThreadPoolExecutor(2) as ex:
+    """The controls for fingers: each gives its impulse of input.cfg and nothing else, and nothing when it is let go; none with a gamepad. In the menu a finger is the pointer: QUIT, YES.
+    In the levels each situation of docs/TOUCH.md shows its own controls and no other"""
+    r = Run(a, 'touch', ['-portcheck'], env={'DUKEMP_TOUCH': '1', 'DUKEMP_TEST_PAD': '1'}); f = r.dir / 'touch.out'; got = f.read_text().splitlines() if f.exists() else []; want = TOUCH + ['1 gamepad, controls hidden']
+    env = {'DUKEMP_TOUCH': '1', 'DUKEMP_WINDOW': '1280x720'}; level = lambda n, l, s: ex.submit(play, a, 'touch_' + n, MENU + f'5000 map {l}\n5100 offers offers.txt\n' + s, 60, env)
+    page = f'''4500 touch 0 {finger('places')}\n4600 lift 0 0 0\n5000 offers offers.txt\n5500 touch 0 {finger('fire')}\n5600 slide 0 {finger('fire', -.2, -.05)}\n5700 lift 0 0 0\n6000 touch 0 {round(640 - .085 * 720)} {round(.15 * 720)}
+6100 lift 0 0 0\n6500 touch 0 {round(640 + .255 * 720)} {round(.32 * 720)}\n6600 lift 0 0 0\n7000 quit\n'''
+    with ThreadPoolExecutor(6) as ex:
         m = ex.submit(play, a, 'finger', MENU + '4500 touch 0 320 392\n4600 lift 0 320 392\n6500 touch 0 426 326\n6600 lift 0 426 326\n', 20, {'DUKEMP_TOUCH': '1'})
-        lost = ex.submit(play, a, 'lost', MENU + '5000 shot before.ppm\n5500 lost\n7500 shot after.ppm\n8000 quit\n'); m, lost = m.result(), lost.result()
+        lost = ex.submit(play, a, 'lost', MENU + '5000 shot before.ppm\n5500 lost\n7500 shot after.ppm\n8000 quit\n')
+        scenes = {n: level(n, l, s) for n, (l, s, _) in SCENES.items()}; hold = level('fingers', 'e01p01_a01', FINGERS); edge = level('edge', 'e01p01_a01', FLICKER)
+        page = ex.submit(play, a, 'touch_page', MENU + page, 20, env); m, lost, hold, edge, page = (x.result() for x in (m, lost, hold, edge, page)); scenes = {n: x.result() for n, x in scenes.items()}
     d = difference(lost.dir / 'before.ppm', lost.dir / 'after.ppm', 280)     # below the chosen entry, which pulses like the logo
-    return [(got == want, f'{max(len(got) - 1, 0)} touches: ' + ('each its own impulse, hidden with a gamepad' if got == want else str(got))), (m.code == 0, f'finger on QUIT and YES: exit code {m.code} after {m.time:.1f} s'),
-            (lost.code == 0 and d < 0.5 and lost.pictures['after'][2] > 300, f'GL context lost: the menu before and after differs by {d:.2f} of 255')]
+    out = [(got == want, f'{max(len(got) - 1, 0)} touches: ' + ('each its own impulse, hidden with a gamepad' if got == want else str(got))), (m.code == 0, f'finger on QUIT and YES: exit code {m.code} after {m.time:.1f} s'),
+           (lost.code == 0 and d < 0.5 and lost.pictures['after'][2] > 300, f'GL context lost: the menu before and after differs by {d:.2f} of 255')]
+    at = lambda lines, t: next((x for x in reversed(lines) if x[0] <= t), (0, None, 0, None, None, None, None)); bad, count = [], 0
+    for n, (_, _, rows) in SCENES.items():
+        lines = offers(scenes[n])
+        if scenes[n].code: bad.append(f'{n}: exit code {scenes[n].code}')
+        for what, t, state, controls in rows:
+            x = at(lines, t); count += 1     # one that a finger holds is seen, too
+            if (x[1], x[3], x[4]) != (state, set(controls.split()), set(controls.split()) | set(x[5] or [])): bad.append(f'{what}: state {x[1]}, {x[3]}, seen {x[4]}')
+    out.append((not bad, f'{count} situations, each with its own controls' if not bad else '; '.join(bad)))
+    lines = offers(hold); wrong = [(t, x[5:]) for t, h, i in HOLD if (x := at(lines, t))[5:] != (h.split(), i.split())]; weapons = [at(lines, t)[2] for t in (17900, 19900, 21900, 24900)]
+    out += [(hold.code == 0 and not wrong, 'the thumb slides from jump to kick; pad and "use" are held together' if not wrong else str(wrong)), (weapons == [0, 1, 0, 6], f'weapons after a tap, a short way to the left and a choice from the list: {weapons}')]
+    climb = [x for x in lines if 26500 <= x[0] < 29000 and 'use' in x[5]]; off = [x[0] for x in climb if not x[6]]; on = [x[0] for x in climb if x[6] == ['up']]
+    out += [(bool(climb) and climb[-1][1] == 6 and all('use' in x[4] and 'use' not in x[3] for x in climb), 'the button "use" that a finger holds stays while Duke climbs'), (bool(off and on) and off[-1] < on[0] < off[0] + 100, f'up is let go before "use" presses it again: {on[0] - off[0] if off and on else 0} ms')]
+    lines = [x for x in offers(edge) if 17000 <= x[0] < 20000]; shown = ['use' in x[4] for x in lines]; changes = sum(('use' in x[3]) != ('use' in y[3]) for x, y in zip(lines, lines[1:]))
+    out.append((edge.code == 0 and changes > 5 and all(shown), f'at the edge of an area "use" comes and goes {changes} times and is always seen' if all(shown) else 'it flickers at the edge of an area'))
+    lines = offers(page); kept = dict(re.findall(r'uset (touch_\w+) "(.*?)"', (page.dir / 'duke/base/config.cfg').read_text(encoding='latin1'))) if (page.dir / 'duke/base/config.cfg').exists() else {}
+    moved = [float(x) for x in kept.get('touch_at_fire', '0 0').split()]; ok = kept.get('touch_size') == '110' and abs(moved[0] + .53) < .003 and abs(moved[1] - .255) < .003 and kept.get('touch_at_jump') == '-0.12 0.20'
+    return out + [(page.code == 0 and ok, f'page for the places: size {kept.get("touch_size")}, fire at {moved}, kept in config.cfg')]
 
 
 @check

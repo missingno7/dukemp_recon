@@ -154,7 +154,7 @@ private:
 	GLuint present_program;
 	GLint present_gamma;
 	GLuint control_program;         // the controls for fingers
-	GLint control_line, control_look;
+	GLint control_line, control_look, control_tone;
 	texture_t *bound[UNITS];
 	unsigned int bad_states;        // messages given once
 
@@ -555,15 +555,20 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	present_gamma = gl.GetUniformLocation(present_program, "gamma");
 	control_program = build(
 		"out vec2 tc;\nvoid main() {\n\ttc = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);\n\tgl_Position = vec4(tc, 0.0, 1.0);\n}\n",
-		// look: number of lines, size of a pixel, 1 when pressed, half width of a line. A disc with a ring at its edge and the lines on it
-		"in vec2 tc;\nuniform vec4 line[8];\nuniform vec4 look;\nout vec4 result;\nvoid main() {\n\tfloat d = length(tc), n = 1.0;\n"
+		// look: number of lines, size of a pixel, 1 when pressed, half width of a line; tone: strength, and that of a dark ground without anything on it.
+		// A disc with a ring at its edge and the lines on it; both have a dark edge, so that they are seen before a bright wall
+		"in vec2 tc;\nuniform vec4 line[12];\nuniform vec4 look, tone;\nout vec4 result;\nvoid main() {\n\tfloat d = length(tc), n = 1.0;\n"
+		"\tif (tone.y > 0.0) {\n\t\tresult = vec4(0.0, 0.0, 0.0, tone.y);\n\t\treturn;\n\t}\n"
 		"\tfor (int i = 0; i < int(look.x); i++) {\n\t\tvec2 a = tc - line[i].xy, b = line[i].zw - line[i].xy;\n"
 		"\t\tn = min(n, length(a - b * clamp(dot(a, b) / dot(b, b), 0.0, 1.0)));\n\t}\n"
 		"\tfloat a = mix(0.18, 0.5, look.z) * (1.0 - smoothstep(1.0 - look.y, 1.0, d));\n"
 		"\ta = max(a, 0.6 * (1.0 - smoothstep(0.4 * look.w, 0.4 * look.w + look.y, abs(d - 0.98 + 0.4 * look.w))));\n"
-		"\ta = max(a, 0.8 * (1.0 - smoothstep(look.w, look.w + look.y, n)));\n\tresult = vec4(1.0, 1.0, 1.0, a);\n}\n");
+		"\ta = max(a, 0.8 * (1.0 - smoothstep(look.w, look.w + look.y, n)));\n"
+		"\tfloat e = 0.45 * max(1.0 - smoothstep(look.w, 2.5 * look.w, n), 1.0 - smoothstep(0.4 * look.w, 2.0 * look.w, abs(d - 0.98 + 0.4 * look.w)));\n"
+		"\te *= 1.0 - smoothstep(1.0 - look.y, 1.0, d);\n\tfloat both = a + e * (1.0 - a);\n\tresult = vec4(vec3(a / max(both, 0.001)), both * tone.x);\n}\n");
 	control_line = gl.GetUniformLocation(control_program, "line[0]");
 	control_look = gl.GetUniformLocation(control_program, "look");
+	control_tone = gl.GetUniformLocation(control_program, "tone");
 	gl_gamma.read_only = windowed;
 	gl_wireframe.user = this;
 	if (!open_frame(mode->x_res, mode->y_res))
@@ -605,8 +610,12 @@ void render_device_t::draw_controls()
 	gl.BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	for (int k = 0; k < PORT_CONTROLS; k++) {
 		const port_control_t &c = port_controls[k];
+		if (c.alpha <= 0.0f)
+			continue;
 		gl.Viewport((GLint)(c.x - c.r), (GLint)(h - c.y - c.r), (GLint)(2.0f * c.r), (GLint)(2.0f * c.r));
-		gl.Uniform4fv(control_line, c.line_count, c.lines[0]);
+		if (c.line_count)
+			gl.Uniform4fv(control_line, c.line_count, c.lines[0]);
+		gl.Uniform4f(control_tone, c.alpha, c.shade, 0.0f, 0.0f);
 		gl.Uniform4f(control_look, (float)c.line_count, 1.5f / c.r, c.down ? 1.0f : 0.0f, 0.004f * h / c.r);
 		gl.DrawArrays(GL_TRIANGLES, 0, 3);
 	}
@@ -618,8 +627,16 @@ void render_device_t::present()
 	float gamma = current_renderer->is_windowed ? 1.0f : v_clamp(v_atof(gl_gamma.get_value()), 0.25f, 2.0f);
 
 	finish_world();
-	if (port_on_swap)
+	if (port_on_swap) {
+		if (port_controls_in_shot && port_controls_shown) {
+			gl.BindFramebuffer(GL_FRAMEBUFFER, frame.id);
+			gl.Disable(GL_DEPTH_TEST);
+			gl.Disable(GL_CULL_FACE);
+			gl.DisableVertexAttribArray(A_POSITION);
+			draw_controls();
+		}
 		port_on_swap();
+	}
 	port_window_size(&w, &h);
 	gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
 	gl.Viewport(0, 0, w, h);

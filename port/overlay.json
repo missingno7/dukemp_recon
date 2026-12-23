@@ -497,6 +497,22 @@
      "\tif (false) {  // the file of the game says dx8, which the port has not: ACCEPT would only change that and forget the rest\n\t\tcvar = cvar_get(\"r_device\");"
     ]
    ]
+  },
+  {
+   "why": "controls for fingers: what the player can do now, asked once in a frame; port/include/touch_situation.h only reads the game",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/game_process.cpp",
+     "\tif (world)\n\t\tenter_map();\n}\n",
+     "\tif (world)\n\t\tenter_map();\n\ttouch_situation(this);\n}\n"
+    ],
+    [
+     "src/duke_base/game_process.cpp",
+     "#include \"p3/if_decal.h\"\n",
+     "#include \"p3/if_decal.h\"\n#include \"touch_situation.h\"\n"
+    ]
+   ]
   }
  ]
 }

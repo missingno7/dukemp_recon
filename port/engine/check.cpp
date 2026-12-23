@@ -21,6 +21,7 @@
 void port_touch(const port_event_t &p);  // touch.cpp
 void port_touch_frame();
 extern bool port_touch_draw;
+void port_touch_state(char *text, int size);
 
 static unsigned int crc32(unsigned int crc, const unsigned char *p, int n)
 {
@@ -36,14 +37,19 @@ static unsigned int crc32(unsigned int crc, const unsigned char *p, int n)
 // Puts a finger on each control of port/engine/touch.cpp and writes the impulses and the key Escape that the engine then sees to touch.out
 static void check_touch()
 {
-	static const float way[5][2] = { { -0.8f, 0 }, { 0.8f, 0 }, { 0, -0.8f }, { 0, 0.8f }, { 0.6f, -0.6f } };  // on the cross
+	static const float way[5][2] = { { -0.8f, 0 }, { 0.8f, 0 }, { 0, -0.8f }, { 0, 0.8f }, { 0.6f, -0.6f } };  // on the pad
+	static const int others[] = { 2, 3, 4, 5, 6, 7, 7, 7, 8, 9, 10 };  // numbers in port_controls: jump, fire, kick, use, bomb, weapon (three times), look, go, menu
+	enum { WEAPON = 7, GO = 9 };
 	FILE *out = fopen("touch.out", "wb");
 	port_event_t e;
 
+	port_situation.offer = ~0;
 	port_touch_frame();
 	memset(&e, 0, sizeof(e));
-	for (int i = 0; out && port_controls_shown && i < 5 + PORT_CONTROLS - 1; i++) {
-		const port_control_t &c = port_controls[i < 5 ? 0 : i - 4];
+	for (int i = 0; out && port_controls_shown && i < 5 + (int)(sizeof(others) / sizeof(others[0])); i++) {
+		int n = i < 5 ? 1 : others[i - 5];
+		const port_control_t c = port_controls[n];  // as it is before the touch: the pad follows the finger
+		port_situation.skip = n == GO;
 		e.type = PE_FINGER_DOWN;
 		e.x = (int)c.x;
 		e.y = (int)c.y;
@@ -53,6 +59,10 @@ static void check_touch()
 			e.x += (int)(way[i][0] * c.r);
 			e.y += (int)(way[i][1] * c.r);
 			port_touch(e);
+		} else if (n == WEAPON && i > 10) {  // after a tap: a short way to the left, and to the right
+			e.type = PE_FINGER_MOVE;
+			e.x += (int)((i == 11 ? -1.2f : 1.2f) * c.r);
+			port_touch(e);
 		}
 		for (int up = 0; up < 2; up++) {
 			inp_reset_impulses();
@@ -60,7 +70,7 @@ static void check_touch()
 			for (int k = 0; k < IMPULSES; k++)
 				if (inp_impulse_value(k, 0) != 0.0f)
 					fprintf(out, "%s ", inp_impulse_get(k)->alias);
-			fprintf(out, "%s", inp_trigger(1)->down ? "escape" : "");
+			fprintf(out, "%s%s", inp_trigger(1)->down ? "escape" : "", inp_trigger(0x39)->down ? "space" : "");
 			fprintf(out, up ? "\n" : "| ");
 			e.type = PE_FINGER_UP;
 			if (!up)
@@ -130,20 +140,43 @@ static void shot()
 	message("<port> shot %s", shot_name);
 }
 
+static FILE *offers_file;
+
+// One line for every change of the controls for fingers: milliseconds, and what port_touch_state says
+static void offers(unsigned int time)
+{
+	static char last[512];
+	char text[512];
+
+	port_touch_state(text, sizeof(text));
+	if (strcmp(text, last)) {
+		strcpy(last, text);
+		fprintf(offers_file, "%u %s\n", time, text);
+		fflush(offers_file);
+	}
+}
+
 static FILE *where_file;
+
+static object_e *search_player()
+{
+	object_e *player = 0;
+	entity_t *e;
+
+	spawn_search("%s", "");
+	while ((e = spawn_search_get()) != 0 && !player)
+		if (e->get_classname() && !strcmp(e->get_classname(), "actor_player"))
+			player = (object_e *)e;
+	spawn_search_stop();
+	return player;
+}
 
 static object_e *find_player()
 {
 	static object_e *player;
-	entity_t *e;
 
-	if (!player) {
-		spawn_search("%s", "");
-		while ((e = spawn_search_get()) != 0 && !player)
-			if (e->get_classname() && !strcmp(e->get_classname(), "actor_player"))
-				player = (object_e *)e;
-		spawn_search_stop();
-	}
+	if (!player)
+		player = search_player();
 	return player;
 }
 
@@ -160,6 +193,22 @@ static void reach()
 	port_reach(player->mass.r_position, &right, &left);
 	message("<port> reach %.1f %.1f", right, left);
 	reach_wanted = false;
+}
+
+// The word put waits for him, too; it searches each time, because a level that begins again has another one
+static bool put_wanted;
+static float put_place[3];
+
+static void put()
+{
+	object_e *player = search_player();
+
+	if (!player)
+		return;
+	player->mass.r_position = vec3_t(put_place[0], put_place[1], put_place[2]);
+	player->mass.position_velocity = vec3_t(0.0f, 0.0f, 0.0f);
+	player->set_transforms_dirty();
+	put_wanted = false;
 }
 
 // One line for every frame: milliseconds of the game, and the place of the player
@@ -179,7 +228,8 @@ static void where()
 // Environment variable DUKEMP_SCRIPT: a file with lines "MILLISECONDS WHAT", the time counted from the first call. WHAT is key NUMBER (down and
 // up 50 ms later; numbers of port_event_t), keydown, keyup, pointer X Y, button NUMBER, touch, slide or lift FINGER X Y (pixels of
 // the window), pad X Y BUTTONS, lost (as if Android had taken the GL context), controls (draws those for fingers), shot FILE.ppm,
-// where FILE (from now on the place of the player in every frame; until where alone, before the level goes), reach (how far a shot flies to both sides), size WIDTH HEIGHT (of the window), or a command of the console.
+// look FILE.ppm (with the controls), offers FILE (from now on the controls that are there, are held, and what they drive),
+// where FILE (from now on the place of the player in every frame; until where alone, before the level goes), reach (how far a shot flies to both sides), put X Y Z (the player to another place), size WIDTH HEIGHT (of the window), or a command of the console.
 // Called with the events of every frame; true: e is one more event.
 bool port_script(port_event_t *e)
 {
@@ -198,8 +248,12 @@ bool port_script(port_event_t *e)
 	}
 	if (where_file)
 		where();
+	if (offers_file)
+		offers(now - start);
 	if (reach_wanted)
 		reach();
+	if (put_wanted)
+		put();
 	if (up_time && now >= up_time) {
 		*e = up;
 		up_time = 0;
@@ -226,8 +280,13 @@ bool port_script(port_event_t *e)
 		arg = strchr(what, ' ');
 		int word = arg ? (int)(arg++ - what) : 0;
 		memset(e, 0, sizeof(*e));
-		if (word == 4 && !strncmp(what, "shot", 4)) {
+		if (word == 6 && !strncmp(what, "offers", 6)) {
+			offers_file = fopen(arg, "w");
+			continue;
+		}
+		if (word == 4 && (!strncmp(what, "shot", 4) || !strncmp(what, "look", 4))) {
 			v_strncpy0(shot_name, arg, sizeof(shot_name));
+			port_controls_in_shot = what[0] == 'l';
 			port_on_swap = shot;
 			continue;
 		}
@@ -242,6 +301,10 @@ bool port_script(port_event_t *e)
 		}
 		if (!strcmp(what, "reach")) {
 			reach_wanted = true;
+			continue;
+		}
+		if (word == 3 && !strncmp(what, "put", 3)) {
+			put_wanted = sscanf(arg, "%f %f %f", &put_place[0], &put_place[1], &put_place[2]) == 3;
 			continue;
 		}
 		if (word == 4 && !strncmp(what, "size", 4)) {

@@ -68,12 +68,30 @@ struct port_control_t {
 	const float (*lines)[4];     // picture: x, y, x, y from -1 to 1, up positive
 	int line_count;              // up to PORT_LINES
 	bool down;
+	float alpha;                 // 0: is not there
+	float shade;                 // not 0: no control, but a dark ground of this strength
 };
-enum { PORT_CONTROLS = 9, PORT_LINES = 8 };
+enum { PORT_CONTROLS = 21, PORT_LINES = 12 };
 extern port_control_t port_controls[PORT_CONTROLS];
 extern bool port_controls_shown;
+extern bool port_controls_in_shot;                                            // tests: port_on_swap sees them, too
 bool port_wants_controls();                                                   // a screen for fingers and no gamepad
 void port_finger_area(int *x, int *y, int *width, int *height);               // of the window, without the holes for cameras
+
+// What the player can do now: include/touch_situation.h asks the game once in a frame, engine/touch.cpp shows the controls for it
+enum port_offer_t { PO_PAD = 1, PO_JUMP = 2, PO_FIRE = 4, PO_KICK = 8, PO_USE = 0x10, PO_BOMB = 0x20, PO_WEAPON = 0x40, PO_LOOK = 0x80, PO_GO = 0x100, PO_MENU = 0x200 };
+enum port_use_t { PU_HAND, PU_WAY, PU_LADDER_UP, PU_LADDER_DOWN };             // the last one is the impulse down, the others are up
+struct port_situation_t {
+	unsigned int frame;          // counts the frames of the game
+	int offer;                   // port_offer_t
+	port_use_t use;
+	bool skip;                   // PO_GO: skips a film; otherwise it ends the view of a camera
+	bool jetpack;                // PO_JUMP throws it away
+	bool menu;                   // the menu is open
+	int weapon, weapons;         // number in the hand, and a bit for each that can be chosen
+	int state;                   // of the player, -1: there is none; for the tests
+};
+extern port_situation_t port_situation;
 
 // Sound (sdl_sound.cpp): voices with a volume for each side, mixed on a thread of SDL. Samples have 16 bits; a frame has one of each channel.
 struct port_voice_t;

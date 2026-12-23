@@ -138,10 +138,10 @@ In dialogs of the game only up and down of a gamepad move the choice (`duke_base
 | Back | Escape. Volume keys belong to the system |
 | Rotation, unfolding | Landscape only, both ways round; a new size is taken over at once |
 
-**Controls for fingers**: `engine/touch.cpp` (rules, places, pictures as lines) and `render.cpp` (one shader draws them over the finished picture). In menus and dialogs a finger is the pointer. In the game there
-are: move (left, right, up, down; down crouches), jump, attack, kick, pipe bomb, look, previous and next weapon, menu. Each drives the impulse with that name in `input.cfg`, so the keys the player
-binds do not matter and nothing is written to the settings. `input.cfg` has no "use". They are hidden while a gamepad is connected. On a wide screen most stand beside the 4:3 part with menus and displays.
-Not there: a keyboard for text fields, a second set of places, a size to choose.
+**Controls for fingers**: `docs/TOUCH.md` has the rules and what the source says about them. `include/touch_situation.h` is called once in a frame at the end of `game_base_proc_t::handler` (entry in `overlay.json`)
+and only reads: state of the player, weapons, areas around him. It fills `port_situation`; `engine/touch.cpp` shows the controls for it and `render.cpp` draws them, as lines, with one shader over the finished picture.
+In menus and dialogs a finger is the pointer. Each control drives the impulse with its name in `input.cfg`, so the keys the player binds do not matter. They are hidden while a gamepad is connected.
+Size, strength, places and the rest of the settings are kept in `config.cfg`. Not there: a keyboard for text fields, a button for the impulse `zoom`.
 
 **Where Android's C library differs** (`include/crt_posix.h`, `prelude.h`): `src/` has Microsoft's numbers for the flags of `open` (0x101), so `_O_*` keep them and are translated at the call. Android has a
 `sincos` of its own, which the compiler calls for a pair of `sin` and `cos`; the engine's is renamed. SDL takes relative names from another folder than the C library, so `sdl_files.cpp` makes them absolute.
