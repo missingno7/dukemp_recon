@@ -56,7 +56,7 @@ static void put_bones(const char *tag)
 		if (!good(GrannyGetBoneState(sequence, i, 0xff, &state), "GrannyGetBoneState"))
 			break;
 		// session.h, granny_transform_state: number of the parent; rotation as quaternion, scale, both as matrix, radius, box, box of the bone
-		float f[1 + 0x8c / 4] = { (float)*(const int *)state.unk_1c };
+		float f[1 + 0x8c / 4] = { (float)state.parent };
 		memcpy(f + 1, state.unk_50, 0x8c);
 		put("BONE", f, sizeof(f));
 	}
@@ -176,11 +176,11 @@ static void do_rest()
 		for (unsigned int k = hits; k; k--, to += 9) {
 			granny_intersection_t hit;
 			good(GrannyGetNextIntersection(lock, &hit), "GrannyGetNextIntersection");
-			const unsigned int *ray = (const unsigned int *)hit.unk_1c;
+			const unsigned int *ray = (const unsigned int *)hit.ray;
 			memcpy(to, hit.point, 24);  // point and normal
 			to[6] = (float)ray[6];
 			to[7] = ((const float *)ray)[7];
-			to[8] = (float)((const unsigned int *)hit.unk_24)[sizeof(granny_sequence_t) / 4];
+			to[8] = (float)((const unsigned int *)hit.bone)[sizeof(granny_sequence_t) / 4];
 		}
 		good(GrannyUnlockIntersection(lock), "GrannyUnlockIntersection");
 		put("RAYS", all, (6 + hits * 9) * sizeof(float));
@@ -265,7 +265,7 @@ static void do_model(const char *name)
 		if (n[5])  // else the numbers are what the memory held before
 			put("SIZE", n, 24);
 		if (n[5])
-			put("PIXL", texture.unk_28, n[5]);
+			put("PIXL", texture.pixels, n[5]);
 		good(GrannyUnlockNewTexture(&texture, j), "GrannyUnlockNewTexture");
 	}
 	put_bones("REST");

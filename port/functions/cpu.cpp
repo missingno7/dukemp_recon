@@ -1,7 +1,8 @@
 // unit: src/p3shared/cpu_init.cpp
 // replaces: void p3d_init_cpu_trampoline(unsigned int flags, bool warn, bool force_default)
 // Port: always the C++ versions of the game (its option -nocpu). The seven assembler files of src/p3shared/simd are not part of the port.
-static void *cpu_memcpy(void *d, const void *s, unsigned int size) { return memcpy(d, s, size); }  // of the library, whose size has 64 bits
+// The size of the library's function has 64 bits. memmove: memory_manager::defragment moves blocks by less than their size, which Microsoft's memcpy allows.
+static void *cpu_memcpy(void *d, const void *s, unsigned int size) { return memmove(d, s, size); }
 
 void p3d_init_cpu_trampoline(unsigned int flags, bool warn, bool force_default)
 {

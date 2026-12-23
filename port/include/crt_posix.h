@@ -33,7 +33,11 @@ inline int port_posix_flags(int f)
 #define _S_IFMT S_IFMT
 #define _S_IFDIR S_IFDIR
 #define _S_IFREG S_IFREG
+#ifdef __ANDROID__
 #define _iobuf __sFILE  // struct behind FILE: bionic
+#else
+#define _iobuf _IO_FILE
+#endif
 #define _isnan isnan
 #define _copysign copysign
 #define _stricmp strcasecmp

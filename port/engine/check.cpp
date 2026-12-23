@@ -417,7 +417,7 @@ bool port_script(port_event_t *e)
 		reach();
 	if (put_wanted)
 		put();
-	if (up_time && now >= up_time) {
+	if (up_time && (int)(now - up_time) >= 0) {
 		*e = up;
 		up_time = 0;
 		return true;

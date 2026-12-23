@@ -32,6 +32,9 @@ Android Studio would write `port/android/local.properties` and `port/android/.gr
 
 To play: copy the folder of the game (with `prism3d.ini` and `duke` in it) to the device, start the app and choose that folder. The app copies it (227 MB) into its own storage; the original can then be deleted.
 
+For a phone that is used for playing: `gradle --offline -p port/android assembleRelease` gives `outputs/apk/release/dukemp-release.apk`. The native program is the same file as in the debug APK (`-O2`, stripped; the symbols for `trace.py`
+stay in `build/run/android/cmake`). It is not debuggable, ignores the variables for tests, and is signed with the debug key too, so it goes over an installed debug build without losing the data of the game. `-Ptests=true`: a release build that `android.py --apk ...` can drive.
+
 An emulator of its own for the tests, without a window; the folder keeps it apart from other ones:
 
     set ANDROID_AVD_HOME=<repository>/build/run/avd
@@ -64,13 +67,24 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... android.py screen`, `level` | menu and level against the pictures of the PC program; state saved; clean end |
 | `... android.py touch` | real touches: Duke walks, the menu button opens the menu |
 | `... android.py pause`, `lost`, `back` | Home and return, lost GL context, Back is Escape |
+| `python -I port/tests/android_moments.py` | the app is left while it loads, shows a film, saves, fights; turned, resized, ended by the system; no sound, no room, nothing writable; about ten minutes |
+| `python -I port/tests/sanitize.py [menu fight saves pool levels]` | AddressSanitizer and UndefinedBehaviorSanitizer find nothing but the places listed in it; see below |
+| `python3 port/tests/sanitize/linux.py ~/lin_memory/dukemp GAME [levels]` | in Linux: MemorySanitizer, nothing is used that was never written |
+| `python -I port/tests/soak.py EXE GAME --hours 5 --seeds 1 2 3` | hours of play with random but reproducible keys; memory, open files, errors |
 | `python -I port/tools/survey.py --target android` (or `mingw`) | every unit compiles, no unlisted loss of pointer bits |
 | `python -I port/tools/layouts.py`, `interfaces.py` | classes and functions that are declared more than once agree |
 | `python -I port/tools/check_changes.py` | the entries of `overlay.json` keep the machine code of Visual C++ 6 |
 
 `survey.py` and the tools after it read the copies in `build/run/overlay`: run `python -I port/tools/overlay.py build/run/overlay` first.
 
-Environment variables for tests: `DUKEMP_HIDDEN=1`, `DUKEMP_WINDOW=1600x720` (a window of that size in the place of the whole screen), `DUKEMP_STEP=8333` (every frame lasts that many microseconds), `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1`, `DUKEMP_TALK=1` (lines of the script come on standard input and are answered on standard output, `engine/check.cpp`; together with `DUKEMP_STEP` nothing is shown and the game runs as fast as it can),
+The builds for the sanitizers are only for tests:
+
+    cmake -S port -B build/run/san -G Ninja -DCMAKE_TOOLCHAIN_FILE=<absolute path>/port/tests/sanitize/toolchain.cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo          # needs an LLVM for Windows, DUKEMP_LLVM
+    cmake -S port -B ~/lin_memory -G Ninja -DCMAKE_TOOLCHAIN_FILE=<absolute path>/port/tests/sanitize/toolchain-linux.cmake -DDUKEMP_SAN=memory -DCMAKE_BUILD_TYPE=RelWithDebInfo     # in Linux or WSL; also thread, address, none
+
+The one for Linux draws nothing and does not wait for the screen: with `none` it plays an hour in some minutes, for `soak.py`.
+
+Environment variables for tests: `DUKEMP_HIDDEN=1`, `DUKEMP_WINDOW=1600x720` (a window of that size in the place of the whole screen), `DUKEMP_STEP=8333` (every frame lasts that many microseconds), `DUKEMP_CLOCK=4294940` (the clock starts as if the program had run that many seconds: 2147460 and 4294940 are shortly before the ends of 31 and 32 bits of milliseconds), `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1`, `DUKEMP_TALK=1` (lines of the script come on standard input and are answered on standard output, `engine/check.cpp`; together with `DUKEMP_STEP` nothing is shown and the game runs as fast as it can),
 `DUKEMP_TOUCH=1` (controls for fingers on the PC). The debug APK takes them from the intent: `am start -n org.dukemp.port/.GameActivity --es DUKEMP_SCRIPT script.txt`.
 A crash prints addresses on stderr; `python -I port/tools/trace.py dukemp.exe < stderr.txt` names them.
 

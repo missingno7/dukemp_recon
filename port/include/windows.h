@@ -73,7 +73,7 @@ typedef size_t WPARAM, LPARAM;
 // Drives: duke_base/game_module.cpp looks for the CD
 enum { DRIVE_UNKNOWN, DRIVE_NO_ROOT_DIR, DRIVE_REMOVABLE, DRIVE_FIXED, DRIVE_REMOTE, DRIVE_CDROM };
 inline int GetDriveType(const char *) { return DRIVE_NO_ROOT_DIR; }
-inline unsigned int GetLogicalDriveStrings(unsigned int, char *) { return 0; }
+inline unsigned int GetLogicalDriveStrings(unsigned int size, char *names) { if (size) *names = 0; return 1; }  // an empty list ends with a zero, too
 inline BOOL GetVolumeInformation(const char *, char *, unsigned int, unsigned int *, unsigned int *, unsigned int *, char *, unsigned int) { return FALSE; }
 
 // duke_base/bitmap_file.cpp: head of a .bmp file

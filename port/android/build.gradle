@@ -60,6 +60,18 @@ android {
             buildStagingDirectory new File(output, "cmake")
         }
     }
+    buildTypes {
+        // TESTS: the app takes the variables of port/tests/android.py from the start command. The program is the same in both: -O2, the symbols stay on the computer.
+        debug {
+            buildConfigField "boolean", "TESTS", "true"
+        }
+        release {
+            // Not debuggable. Signed with the debug key of the computer, so that it goes over an installed debug build and keeps the data of the game.
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            buildConfigField "boolean", "TESTS", providers.gradleProperty("tests").getOrElse("false")     // -Ptests=true: a release build that the checks can drive
+        }
+    }
     buildFeatures {
         buildConfig true
     }

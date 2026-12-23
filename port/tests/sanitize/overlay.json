@@ -1,0 +1,15 @@
+{
+ "note": "Only for the program with AddressSanitizer (toolchain.cmake beside this file), after port/overlay.json: tells it which parts of the pool of memory_manager are in use. 16 bytes behind each block, its header, and free blocks are forbidden; memory.cpp itself is compiled without the checks.",
+ "changes": [
+  {"why": "blocks of the pool", "edits": [
+   ["src/prism3d/memory.cpp", "#include \"p3/p3_system.h\"\n", "#include \"p3/p3_system.h\"\nextern \"C\" void __asan_poison_memory_region(void const *, size_t);\nextern \"C\" void __asan_unpoison_memory_region(void const *, size_t);\nstatic int moving;  // defragment() writes over blocks that it has freed\n"],
+   ["src/prism3d/memory.cpp", "\tif (size < 2 * sizeof(mem_block *))", "\tunsigned int wanted = size;\n\tsize += 16;\n\tif (size < 2 * sizeof(mem_block *))"],
+   ["src/prism3d/memory.cpp", "\tmal_allocated += size;\n", "\tmal_allocated += size;\n\t__asan_poison_memory_region(b, BLOCK_HEADER + size);\n\tmemset((char *)b + BLOCK_HEADER, 0xbe, wanted);\n\t__asan_unpoison_memory_region((char *)b + BLOCK_HEADER, wanted);\n"],
+   ["src/prism3d/memory.cpp", "\tb->size &= ~BLOCK_USED;\n\tmal_freed -= b->size;\n", "\tb->size &= ~BLOCK_USED;\n\tmal_freed -= b->size;\n\tif (!moving) {\n\t\tmemset(mem, 0xdd, b->size);\n\t\t__asan_poison_memory_region(b, BLOCK_HEADER + b->size);\n\t}\n"],
+   ["src/prism3d/memory.cpp", "\tinsert_free_mb(b);\n\treturn i;\n", "\tinsert_free_mb(b);\n\t__asan_poison_memory_region(mem, size);\n\treturn i;\n"],
+   ["src/prism3d/memory.cpp", "\t\tmem_sys_free(memories[id]);\n", "\t\t__asan_unpoison_memory_region(b, memories[id]->size);\n\t\tmem_sys_free(memories[id]);\n"],
+   ["src/prism3d/memory.cpp", "\t\tdefragment(size);\n\tfor (b = f_freemem;", "\t\tdefragment(size);\n\tif (!f_freemem || f_freemem->size < size)\n\t\tmessage(\"*** ERROR *** the pool is full: %u bytes wanted\", size);\n\tfor (b = f_freemem;"],
+   ["src/prism3d/memory.cpp", "void memory_manager::defragment(unsigned int size)\n{\n", "struct pool_guard_t {\n\ttypedef memory_manager::mem_block mem_block;\n\tmemory_manager *m;\n\tpool_guard_t(memory_manager *p) : m(p)\n\t{\n\t\tmoving++;\n\t\tfor (unsigned int i = 0; i < m->num_mems; i++)\n\t\t\tif (m->memories[i])\n\t\t\t\t__asan_unpoison_memory_region(m->memories[i]->mem, m->memories[i]->size);\n\t}\n\t~pool_guard_t()\n\t{\n\t\tmoving--;\n\t\tfor (unsigned int i = 0; i < m->num_mems; i++)\n\t\t\tfor (mem_block *b = m->memories[i] ? (mem_block *)m->memories[i]->amem : 0; b; b = b->next) {\n\t\t\t\tunsigned int n = b->size & ~BLOCK_USED;\n\t\t\t\t__asan_poison_memory_region(b, BLOCK_HEADER + n);\n\t\t\t\tif (b->size & BLOCK_USED)\n\t\t\t\t\t__asan_unpoison_memory_region((char *)b + BLOCK_HEADER, b->u.item ? b->u.item->size : n);\n\t\t\t}\n\t}\n};\n\nvoid memory_manager::defragment(unsigned int size)\n{\n\tpool_guard_t guard(this);\n"]
+  ]}
+ ]
+}

@@ -4,7 +4,8 @@
 #define P3_ASM_H
 #include "p3/p3_math.h"
 
-inline int round_int(float value) { return (int)__builtin_rintf(value); }
+// Too large, or no number: the instruction of the x86 gives 0x80000000, that of ARM something else.
+inline int round_int(float value) { return value >= -2147483648.0f && value < 2147483648.0f ? (int)__builtin_rintf(value) : (int)0x80000000; }
 // The result of the instruction for 0 is undefined; nobody asks for it (the operand of __builtin_clz must not be 0 either).
 inline int highest_bit(unsigned int x) { return 31 - __builtin_clz(x); }
 inline int lowest_bit(unsigned int x) { return __builtin_ctz(x); }

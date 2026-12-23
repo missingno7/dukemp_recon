@@ -1,6 +1,7 @@
 """Changed copies of files of src/ for the port build; src/ itself is never written.
 
   python -I port/tools/overlay.py OUT      writes OUT/files/... and OUT/overlay.yaml (for clang -ivfsoverlay: each copy is seen at the path of the original)
+  ... OUT EXTRA.json                       with more entries like those of port/overlay.json, last of all (port/tests/sanitize)
 
 Five sources, meant to become empty except for port/functions/:
   port/overlay.json   lines that Visual C++ 6 and a 64-bit compiler must read differently. Every entry has its reason; it keeps the
@@ -92,6 +93,11 @@ def main():
         i = t.find('\n' + d['before']) + 1 if 'before' in d else len(t)
         if not i: raise SystemExit(f'port/drafts.json: no line "{d["before"]}" in {u}')
         text[u] = t[:i] + f'// from {f}\n'.replace('//', '/*' if u.endswith('.c') else '//').replace('\n', ' */\n' if u.endswith('.c') else '\n') + x + t[i:]
+    for x in sys.argv[2:]:
+        for c in json.loads(Path(x).read_text(encoding='utf8'))['changes']:
+            for f, old, new in c['edits']:
+                if get(f).count(old) != 1: raise SystemExit(f'{x}: not once in {f}: {old}')
+                text[f] = get(f).replace(old, new)
     roots = []; headers = not (out / 'headers.stamp').exists()
     for f, t in text.items():
         if f.startswith('near/') and f not in whole: continue

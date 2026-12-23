@@ -1,0 +1,22 @@
+# The program for Linux with MemorySanitizer: finds every value that is used although nothing was ever stored in it. Only for tests (port/tests/sanitize/linux.py); the port has no version for Linux.
+# Needs Clang with its runtimes, SDL3 for developers and Mesa, as Ubuntu has them; also in the Linux of Windows (WSL).
+set(CMAKE_C_COMPILER clang)
+set(CMAKE_CXX_COMPILER clang++)
+set(DUKEMP_SAN "memory" CACHE STRING "memory, thread, address or none")
+set(CMAKE_TRY_COMPILE_PLATFORM_VARIABLES DUKEMP_SAN)
+set(flags "-fno-omit-frame-pointer -gline-tables-only")
+if(NOT DUKEMP_SAN STREQUAL "none")
+    string(APPEND flags " -fsanitize=${DUKEMP_SAN} -fsanitize-recover=all")
+endif()
+if(DUKEMP_SAN STREQUAL "memory")
+    string(APPEND flags " -fsanitize-memory-track-origins=2")
+    set(DUKEMP_SANITIZE "${CMAKE_CURRENT_LIST_DIR}/overlay-linux.json" CACHE INTERNAL "")
+endif()
+set(CMAKE_C_FLAGS_INIT "${flags}")
+set(CMAKE_CXX_FLAGS_INIT "${flags}")
+set(wrap SDL_GL_GetProcAddress SDL_GL_CreateContext SDL_GL_GetCurrentContext SDL_GL_DestroyContext SDL_GL_SwapWindow SDL_GL_SetSwapInterval
+    SDL_DelayPrecise SDL_CreateWindow SDL_PollEvent SDL_GetWindowSize SDL_GetWindowSizeInPixels SDL_GetWindowPosition SDL_GetPathInfo SDL_snprintf SDL_sscanf SDL_strlcpy SDL_strlcat)
+list(TRANSFORM wrap PREPEND "-Wl,--wrap=")
+list(JOIN wrap " " wrap)
+set(CMAKE_EXE_LINKER_FLAGS_INIT "${wrap}")
+set(DUKEMP_BINUTILS "/usr/bin" CACHE PATH "")

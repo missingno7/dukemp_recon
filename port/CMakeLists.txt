@@ -33,10 +33,13 @@ else()
 endif()
 
 # Changed copies of some files of src/ (tools/overlay.py); the compiler sees them in the place of the originals.
-execute_process(COMMAND ${PY} "${ROOT}/port/tools/overlay.py" "${OVERLAY}" COMMAND_ERROR_IS_FATAL ANY)
+if(DUKEMP_SANITIZE)  # only the programs for tests, tests/sanitize/toolchain.cmake and toolchain-linux.cmake
+    set(EXTRA "${DUKEMP_SANITIZE}")
+endif()
+execute_process(COMMAND ${PY} "${ROOT}/port/tools/overlay.py" "${OVERLAY}" ${EXTRA} COMMAND_ERROR_IS_FATAL ANY)
 file(GLOB FUNCTIONS CONFIGURE_DEPENDS functions/*.cpp)  # a new one can change a file that had no copy before
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/port/overlay.json" "${ROOT}/port/drafts.json" ${FUNCTIONS})
-add_custom_target(overlay COMMAND ${PY} "${ROOT}/port/tools/overlay.py" "${OVERLAY}" BYPRODUCTS "${OVERLAY}/overlay.yaml" "${OVERLAY}/headers.stamp" VERBATIM)
+add_custom_target(overlay COMMAND ${PY} "${ROOT}/port/tools/overlay.py" "${OVERLAY}" ${EXTRA} BYPRODUCTS "${OVERLAY}/overlay.yaml" "${OVERLAY}/headers.stamp" VERBATIM)
 
 add_library(engine-flags INTERFACE)
 target_compile_options(engine-flags INTERFACE
@@ -48,7 +51,7 @@ target_compile_options(engine-flags INTERFACE
     # What Visual C++ 6 promised and a compiler of today does not:
     -fsigned-char -fwrapv -fno-strict-aliasing -fno-delete-null-pointer-checks -fno-strict-return -ffp-contract=off -fno-strict-enums
     -Wno-everything -Werror=return-type-c-linkage)
-target_include_directories(engine-flags INTERFACE "${ROOT}/port/include" "${ROOT}/port/platform" $<$<PLATFORM_ID:Android>:${ROOT}/port/include/posix> "${ROOT}/src" "${ROOT}/src/include")
+target_include_directories(engine-flags INTERFACE "${ROOT}/port/include" "${ROOT}/port/platform" $<$<NOT:$<PLATFORM_ID:Windows>>:${ROOT}/port/include/posix> "${ROOT}/src" "${ROOT}/src/include")
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/config/link.json" "${ROOT}/config/units_granny.json" "${ROOT}/port/replaced.txt" "${ROOT}/port/tools/modules.py")
 execute_process(COMMAND ${PY} "${ROOT}/port/tools/modules.py" units OUTPUT_VARIABLE UNITS COMMAND_ERROR_IS_FATAL ANY)
@@ -113,15 +116,27 @@ target_link_options(main PRIVATE -Wl,--whole-archive ${ARCHIVES} -Wl,--no-whole-
 target_link_libraries(main PRIVATE xiph SDL3::SDL3)
 if(ANDROID)  # what throw and catch in granny.dll need; the program has no other C++ library
     target_link_libraries(main PRIVATE -lc++abi)
+elseif(NOT WIN32)  # only for tests, tests/sanitize/toolchain-linux.cmake
+    target_sources(main PRIVATE tests/sanitize/linux.cpp)
+    target_link_libraries(main PRIVATE -lsupc++ -lm)
 else()
     target_link_libraries(main PRIVATE -static-libgcc -Wl,-Bstatic -lsupc++ -lstdc++ -lwinpthread -Wl,-Bdynamic)
 endif()
-if(NOT ANDROID)
+if(WIN32)
     add_custom_command(TARGET main POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:main>)
 endif()
 
+if(DUKEMP_SANITIZE AND WIN32)
+    set_property(SOURCE "${ROOT}/src/prism3d/memory.cpp" APPEND PROPERTY COMPILE_OPTIONS -fno-sanitize=all -fno-access-control)
+    add_library(sanitize-runtime OBJECT tests/sanitize/runtime.c)
+    target_compile_options(sanitize-runtime PRIVATE -fno-sanitize=all)
+    target_compile_options(xiph PRIVATE -fno-sanitize=undefined,float-cast-overflow)
+    target_link_libraries(main PRIVATE $<TARGET_OBJECTS:sanitize-runtime> "${DUKEMP_ASAN}")
+    add_custom_command(TARGET main POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DUKEMP_ASAN}" $<TARGET_FILE_DIR:main>)
+endif()
+
 # The module granny alone, for port/tests/run.py granny
-if(NOT ANDROID AND TARGET granny-objects)
+if(WIN32 AND TARGET granny-objects)
     add_library(granny_guard OBJECT EXCLUDE_FROM_ALL tests/granny_guard.cpp)  # without the flags of the engine: it includes the windows.h of the system
     target_compile_options(granny_guard PRIVATE -nostdinc++)
     add_library(granny_dump-objects OBJECT EXCLUDE_FROM_ALL tests/granny_dump.cpp)

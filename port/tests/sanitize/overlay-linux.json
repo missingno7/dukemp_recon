@@ -1,0 +1,35 @@
+{
+ "note": "Only for the program with MemorySanitizer (toolchain-linux.cmake beside this file), after port/overlay.json: what the two allocators of the engine give out again counts as never written.",
+ "changes": [
+  {
+   "why": "blocks of the pool",
+   "edits": [
+    [
+     "src/prism3d/memory.cpp",
+     "#include \"p3/p3_system.h\"\n",
+     "#include \"p3/p3_system.h\"\nextern \"C\" void forget_memory(void *, unsigned int);  // linux.cpp\n"
+    ],
+    [
+     "src/prism3d/memory.cpp",
+     "\tmal_allocated += size;\n",
+     "\tmal_allocated += size;\n\tforget_memory((char *)b + BLOCK_HEADER, size);\n"
+    ]
+   ]
+  },
+  {
+   "why": "small items",
+   "edits": [
+    [
+     "src/p3shared/bmem.cpp",
+     "#include \"heap.h\"\n",
+     "#include \"heap.h\"\nextern \"C\" void forget_memory(void *, unsigned int);  // linux.cpp\n"
+    ],
+    [
+     "src/p3shared/bmem.cpp",
+     "\tf_free_item = *(void **)f_free_item;\n",
+     "\tf_free_item = *(void **)f_free_item;\n\tforget_memory(r, str_size);\n"
+    ]
+   ]
+  }
+ ]
+}

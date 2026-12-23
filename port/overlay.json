@@ -775,6 +775,767 @@
      "\t\tif (screen && screen->handler_entity && !strcmp(screen->handler_entity->get_classname(), \"ui_hdl_credits\"))\n\t\t\t"
     ]
    ]
+  },
+  {
+   "why": "a number with a point into unsigned or into a byte: Visual C++ 6 converts to 64 bits and takes the lower ones, so -1 becomes 255 and 300 becomes 44 (waves of shaders, fading colours). For the language that is undefined, and the processors differ: ARM gives 0 for every negative number. By way of __int64, which is what the original computes, also for numbers from 2^31 on and for those that are none all do the same",
+   "edits": [
+    [
+     "src/duke_base/classes/actor_debris_e.cpp",
+     "particles.color = (particles.color & 0xff00ffff) | ((unsigned char)(value * 255.0f) << 16);",
+     "particles.color = (particles.color & 0xff00ffff) | ((unsigned char)(__int64)(value * 255.0f) << 16);"
+    ],
+    [
+     "src/duke_base/classes/actor_debris_e.cpp",
+     "particles.color = (particles.color & 0xffff00ff) | ((unsigned char)(value * 255.0f) << 8);",
+     "particles.color = (particles.color & 0xffff00ff) | ((unsigned char)(__int64)(value * 255.0f) << 8);"
+    ],
+    [
+     "src/duke_base/classes/actor_debris_e.cpp",
+     "particles.color = (particles.color & 0xffffff00) | (unsigned char)(value * 255.0f);",
+     "particles.color = (particles.color & 0xffffff00) | (unsigned char)(__int64)(value * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/actor_forcefield_e.cpp",
+     "char c = (char)(trails[i][j].size * 255.0f);",
+     "char c = (char)(__int64)(trails[i][j].size * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/actor_forcefield_e.cpp",
+     "unsigned char fade = (unsigned char)(dt * 765.0f);",
+     "unsigned char fade = (unsigned char)(__int64)(dt * 765.0f);"
+    ],
+    [
+     "src/duke_base/classes/actor_groundfire_e.cpp",
+     "unsigned char c = (unsigned char)(flame->alpha * 255.0f);",
+     "unsigned char c = (unsigned char)(__int64)(flame->alpha * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/actor_player_e.cpp",
+     "unsigned char c = hint->alpha * 255.0f;",
+     "unsigned char c = (__int64)(hint->alpha * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_plasma_e.cpp",
+     "particles[i].color = PACK_COLOR((char)(brightness * 255.0f), (char)(brightness * 255.0f), (char)(brightness * 255.0f), (char)(brightness * 255.0f));",
+     "particles[i].color = PACK_COLOR((char)(__int64)(brightness * 255.0f), (char)(__int64)(brightness * 255.0f), (char)(__int64)(brightness * 255.0f), (char)(__int64)(brightness * 255.0f));"
+    ],
+    [
+     "src/duke_base/classes/actor_teleffect_e.cpp",
+     "unsigned char alpha = (unsigned char)((float)((t - alpha_in) / alpha_period) * 255.0f);",
+     "unsigned char alpha = (unsigned char)(__int64)((float)((t - alpha_in) / alpha_period) * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/actor_teleffect_e.cpp",
+     "alpha = (unsigned char)((reverse ? part : 1.0f - part) * 255.0f);",
+     "alpha = (unsigned char)(__int64)((reverse ? part : 1.0f - part) * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/actor_teleffect_e.cpp",
+     "alpha = t <= part_in || t >= part_out ? 0 : (unsigned char)(f * 255.0f);",
+     "alpha = t <= part_in || t >= part_out ? 0 : (unsigned char)(__int64)(f * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/babe_e.cpp",
+     "char c = field_e48 * 255.0f;",
+     "char c = (__int64)(field_e48 * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/babe_e.cpp",
+     "sprite.color = field_e50 * 255.0f;",
+     "sprite.color = (__int64)(field_e50 * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/class_132820.cpp",
+     "unsigned char c = (unsigned char)(f * 255.0);",
+     "unsigned char c = (unsigned char)(__int64)(f * 255.0);"
+    ],
+    [
+     "src/duke_base/classes/class_132820.cpp",
+     "unsigned char c = (unsigned char)(255.0 - f * 255.0);",
+     "unsigned char c = (unsigned char)(__int64)(255.0 - f * 255.0);"
+    ],
+    [
+     "src/duke_base/classes/class_132820.cpp",
+     "unsigned char c = (unsigned char)((1.0f - motes[i].fade) * 255.0f);",
+     "unsigned char c = (unsigned char)(__int64)((1.0f - motes[i].fade) * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/class_132820.cpp",
+     "unsigned char c = (unsigned char)(motes[i].fade * 255.0f);",
+     "unsigned char c = (unsigned char)(__int64)(motes[i].fade * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/class_137378.cpp",
+     "params.color_1 = ((char)(field_b64 * 255.0f) << 24) | 0xffffff;",
+     "params.color_1 = ((char)(__int64)(field_b64 * 255.0f) << 24) | 0xffffff;"
+    ],
+    [
+     "near/duke_base_10ce10.cpp",
+     "unsigned long a = v_min((unsigned long)((params->color_1 >> 24) * g + (params->color_2 >> 24) * f), (unsigned long)255);",
+     "unsigned long a = v_min((unsigned long)(__int64)((params->color_1 >> 24) * g + (params->color_2 >> 24) * f), (unsigned long)255);"
+    ],
+    [
+     "near/duke_base_10ce10.cpp",
+     "unsigned long r = (unsigned long)red;",
+     "unsigned long r = (unsigned long)(__int64)red;"
+    ],
+    [
+     "near/duke_base_10ce10.cpp",
+     "unsigned long gr = (unsigned long)green;",
+     "unsigned long gr = (unsigned long)(__int64)green;"
+    ],
+    [
+     "near/duke_base_10ce10.cpp",
+     "unsigned long b = (unsigned long)blue;",
+     "unsigned long b = (unsigned long)(__int64)blue;"
+    ],
+    [
+     "src/duke_base/classes/dist_fog_e.cpp",
+     "return ((0xffffff00 | byte_limit((unsigned int)color[2])) << 8 | byte_limit((unsigned int)color[1])) << 8 | byte_limit((unsigned int)color[0]);",
+     "return ((0xffffff00 | byte_limit((unsigned int)(__int64)color[2])) << 8 | byte_limit((unsigned int)(__int64)color[1])) << 8 | byte_limit((unsigned int)(__int64)color[0]);"
+    ],
+    [
+     "src/duke_base/classes/mover_curve_e.cpp",
+     "from = (unsigned int)floor(time) % way_point_count;",
+     "from = (unsigned int)(__int64)floor(time) % way_point_count;"
+    ],
+    [
+     "src/duke_base/classes/mover_curve_e.cpp",
+     "to = (unsigned int)ceil(time) % way_point_count;",
+     "to = (unsigned int)(__int64)ceil(time) % way_point_count;"
+    ],
+    [
+     "src/duke_base/classes/mover_lin_e.cpp",
+     "from = (unsigned int)floor(time) % way_point_count;",
+     "from = (unsigned int)(__int64)floor(time) % way_point_count;"
+    ],
+    [
+     "src/duke_base/classes/mover_lin_e.cpp",
+     "to = (unsigned int)ceil(time) % way_point_count;",
+     "to = (unsigned int)(__int64)ceil(time) % way_point_count;"
+    ],
+    [
+     "src/duke_base/classes/particle_damage_e.cpp",
+     "unsigned long rgb = PACK_COLOR((unsigned char)(color[0] * 255.0f), (unsigned char)(color[1] * 255.0f), (unsigned char)(color[2] * 255.0f), 0);",
+     "unsigned long rgb = PACK_COLOR((unsigned char)(__int64)(color[0] * 255.0f), (unsigned char)(__int64)(color[1] * 255.0f), (unsigned char)(__int64)(color[2] * 255.0f), 0);"
+    ],
+    [
+     "src/duke_base/classes/particle_damage_e.cpp",
+     "p->sprite->color = PACK_COLOR((unsigned char)((unsigned char)(rgb >> 16) * fade), (unsigned char)((unsigned char)(rgb >> 8) * fade), (unsigned char)((unsigned char)rgb * fade), (unsigned char)(255.0f * fade));",
+     "p->sprite->color = PACK_COLOR((unsigned char)(__int64)((unsigned char)(rgb >> 16) * fade), (unsigned char)(__int64)((unsigned char)(rgb >> 8) * fade), (unsigned char)(__int64)((unsigned char)rgb * fade), (unsigned char)(__int64)(255.0f * fade));"
+    ],
+    [
+     "src/duke_base/classes/particle_dust_gen_e.cpp",
+     "p->sprite->color = (char)(p->life * 255.0f);",
+     "p->sprite->color = (char)(__int64)(p->life * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/particle_jetwash_e.cpp",
+     "p->sprite->color = ((char)(p->life * 255.0f) << 24) | 0xffffff;",
+     "p->sprite->color = ((char)(__int64)(p->life * 255.0f) << 24) | 0xffffff;"
+    ],
+    [
+     "src/duke_base/classes/particles_e.cpp",
+     "unsigned char r = (unsigned char)random(color_min[0], color_max[0]);",
+     "unsigned char r = (unsigned char)(__int64)random(color_min[0], color_max[0]);"
+    ],
+    [
+     "src/duke_base/classes/particles_e.cpp",
+     "unsigned char g = (unsigned char)random(color_min[1], color_max[1]);",
+     "unsigned char g = (unsigned char)(__int64)random(color_min[1], color_max[1]);"
+    ],
+    [
+     "src/duke_base/classes/particles_e.cpp",
+     "unsigned char b = (unsigned char)random(color_min[2], color_max[2]);",
+     "unsigned char b = (unsigned char)(__int64)random(color_min[2], color_max[2]);"
+    ],
+    [
+     "src/duke_base/classes/platform_entity_e.cpp",
+     "set_alpha((unsigned char)((1.0 - t / destroy_time) * (255 - fade_to) + fade_to));",
+     "set_alpha((unsigned char)(__int64)((1.0 - t / destroy_time) * (255 - fade_to) + fade_to));"
+    ],
+    [
+     "src/duke_base/classes/platform_entity_e.cpp",
+     "set_alpha((unsigned char)(t / destroy_time * (255 - fade_to) + fade_to));",
+     "set_alpha((unsigned char)(__int64)(t / destroy_time * (255 - fade_to) + fade_to));"
+    ],
+    [
+     "src/duke_base/classes/platform_entity_e.cpp",
+     "set_alpha((unsigned char)((1.0 - t * 2.0) * 255.0));",
+     "set_alpha((unsigned char)(__int64)((1.0 - t * 2.0) * 255.0));"
+    ],
+    [
+     "src/duke_base/classes/ui_fade_text_e.cpp",
+     "vf_84((unsigned char)((1.0 - t) * 255.0));",
+     "vf_84((unsigned char)(__int64)((1.0 - t) * 255.0));"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_black_e.cpp",
+     "unsigned int alpha = (unsigned int)(amount * 255.0f);",
+     "unsigned int alpha = (unsigned int)(__int64)(amount * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_hud_e.cpp",
+     "color |= (unsigned int)(((from & masks[i]) >> shifts[i]) * s + ((to & masks[i]) >> shifts[i]) * t) << shifts[i];",
+     "color |= (unsigned int)(__int64)(((from & masks[i]) >> shifts[i]) * s + ((to & masks[i]) >> shifts[i]) * t) << shifts[i];"
+    ],
+    [
+     "src/duke_base/game_material.cpp",
+     "return ((((~0 << 8) | (unsigned char)(color_b * 255.0f)) << 8 | (unsigned char)(color_g * 255.0f)) << 8) | (unsigned char)(color_r * 255.0f);",
+     "return ((((~0 << 8) | (unsigned char)(__int64)(color_b * 255.0f)) << 8 | (unsigned char)(__int64)(color_g * 255.0f)) << 8) | (unsigned char)(__int64)(color_r * 255.0f);"
+    ],
+    [
+     "src/p3shared/def_pool.cpp",
+     "key[0] = (char)(rnd() * 3.0f) % 3;",
+     "key[0] = (char)(__int64)(rnd() * 3.0f) % 3;"
+    ],
+    [
+     "src/p3shared/def_pool.cpp",
+     "key[1] = (char)(rnd() * 256.0f);",
+     "key[1] = (char)(__int64)(rnd() * 256.0f);"
+    ],
+    [
+     "src/p3shared/def_pool.cpp",
+     "key[0] = (char)(rnd() * 256.0f);",
+     "key[0] = (char)(__int64)(rnd() * 256.0f);"
+    ],
+    [
+     "src/p3shared/r_ops.cpp",
+     "unsigned char a = (unsigned char)(wave(r->proto->time, r->inst->arg[0].i, r->inst->arg[1].f, r->inst->arg[2].f, r->inst->arg[3].f, r->inst->arg[4].f, 0.0f) * 255.0f);",
+     "unsigned char a = (unsigned char)(__int64)(wave(r->proto->time, r->inst->arg[0].i, r->inst->arg[1].f, r->inst->arg[2].f, r->inst->arg[3].f, r->inst->arg[4].f, 0.0f) * 255.0f);"
+    ],
+    [
+     "src/p3shared/r_ops.cpp",
+     "unsigned int a = (unsigned int)(wave(r->proto->time, r->inst->arg[0].i, r->inst->arg[1].f, r->inst->arg[2].f, r->inst->arg[3].f, r->inst->arg[4].f,",
+     "unsigned int a = (unsigned int)(__int64)(wave(r->proto->time, r->inst->arg[0].i, r->inst->arg[1].f, r->inst->arg[2].f, r->inst->arg[3].f, r->inst->arg[4].f,"
+    ],
+    [
+     "src/psm/psm.cpp",
+     "unsigned int loops = (unsigned int)floor(time / anim->length);",
+     "unsigned int loops = (unsigned int)(__int64)floor(time / anim->length);"
+    ],
+    [
+     "src/include/p3/p3_render.h",
+     "c_item_t *get_resource(float time) { return flags & 0x200 ? resources[(unsigned int)(time / anim_rate) % resource_count] : resources[0]; }",
+     "c_item_t *get_resource(float time) { return flags & 0x200 ? resources[(unsigned int)(__int64)(time / anim_rate) % resource_count] : resources[0]; }"
+    ],
+    [
+     "src/duke_base/particle_system.cpp",
+     "((((((unsigned char)(a) << 8) | (unsigned char)(r)) << 8 | (unsigned char)(g)) << 8) | (unsigned char)(b))",
+     "((((((unsigned char)(__int64)(a) << 8) | (unsigned char)(__int64)(r)) << 8 | (unsigned char)(__int64)(g)) << 8) | (unsigned char)(__int64)(b))"
+    ]
+   ]
+  },
+  {
+   "why": "the shared empty text is the byte behind empty_buf, which belongs to whatever the linker puts there; now to the array",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/p3/p3_containers.h",
+     "    static buf_t empty_buf;",
+     "    static buf_t empty_buf[2];"
+    ],
+    [
+     "src/include/p3/p3_containers.h",
+     "{ return &empty_buf; }",
+     "{ return empty_buf; }"
+    ],
+    [
+     "src/p3shared/dstring.cpp",
+     "dstring_t::buf_t dstring_t::empty_buf;",
+     "dstring_t::buf_t dstring_t::empty_buf[2];"
+    ]
+   ]
+  },
+  {
+   "why": "numbers with a point into int where a division or a degenerate face can give infinity or no number at all: the original takes the lower half of a 64-bit conversion, which is 0 for these; a 32-bit conversion gives -2^31 on x86-64 and up to 2^31 - 1 on ARM, as the bound of a loop too",
+   "edits": [
+    [
+     "src/duke_base/classes/camera_quake_e.cpp",
+     "\t\tlevel = (int)((now - start_time) / ramp_time) * intensity;",
+     "\t\tlevel = (int)(__int64)((now - start_time) / ramp_time) * intensity;"
+    ],
+    [
+     "src/duke_base/classes/camera_quake_e.cpp",
+     "\t\tlevel = intensity - (int)((now - start_time) / ramp_time * intensity);",
+     "\t\tlevel = intensity - (int)(__int64)((now - start_time) / ramp_time * intensity);"
+    ],
+    [
+     "src/duke_base/classes/spot_light_e.cpp",
+     "\t\t\t\tint cols = (int)(radius / points[1].length() + 1.0f);",
+     "\t\t\t\tint cols = (int)(__int64)(radius / points[1].length() + 1.0f);"
+    ],
+    [
+     "src/duke_base/classes/spot_light_e.cpp",
+     "\t\t\t\tint rows = (int)(radius / points[2].length() + 1.0f);",
+     "\t\t\t\tint rows = (int)(__int64)(radius / points[2].length() + 1.0f);"
+    ],
+    [
+     "src/duke_base/classes/spot_light_e.cpp",
+     "\t\t\t\tint center_x = (int)s;",
+     "\t\t\t\tint center_x = (int)(__int64)s;"
+    ],
+    [
+     "src/duke_base/classes/spot_light_e.cpp",
+     "\t\t\t\tint center_y = (int)t;",
+     "\t\t\t\tint center_y = (int)(__int64)t;"
+    ],
+    [
+     "src/duke_base/classes/particle_rain_e.cpp",
+     "\t\tcount = (int)(phase_time / ramp_up * count);",
+     "\t\tcount = (int)(__int64)(phase_time / ramp_up * count);"
+    ],
+    [
+     "src/duke_base/classes/particle_rain_e.cpp",
+     "\t\tcount = (int)(phase_time / ramp_down * count);",
+     "\t\tcount = (int)(__int64)(phase_time / ramp_down * count);"
+    ],
+    [
+     "src/duke_base/classes/particles_e.cpp",
+     "\tint i = (int)(time / span * n);",
+     "\tint i = (int)(__int64)(time / span * n);"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_gray_e.cpp",
+     "\t\t\tint needed = (int)(length / meshes[m].spacing) * 6;",
+     "\t\t\tint needed = (int)(__int64)(length / meshes[m].spacing) * 6;"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_mduke_ray_e.cpp",
+     "\t\t\tint count = (int)(length / meshes[m].spacing) * 6;",
+     "\t\t\tint count = (int)(__int64)(length / meshes[m].spacing) * 6;"
+    ],
+    [
+     "src/duke_base/classes/actor_weap_base_e.cpp",
+     "\t\t\tframes_per_second = (1.0f / delta) * frames;",
+     "\t\t\tframes_per_second = (int)(__int64)((1.0f / delta) * frames);"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "\t\t\tint shots = (int)floor((now - vulcan_last_shot) / vulcan_shot_time);",
+     "\t\t\tint shots = (int)(__int64)floor((now - vulcan_last_shot) / vulcan_shot_time);"
+    ],
+    [
+     "src/duke_base/classes/jet_exhaust_e.cpp",
+     "\t\t\tint count = 1 - (int)(dist * density * -0.045f);",
+     "\t\t\tint count = 1 - (int)(__int64)(dist * density * -0.045f);"
+    ],
+    [
+     "src/duke_base/classes/jet_exhaust_e.cpp",
+     "\t\tint c = (int)(p->life / p->life_span * 255.0f);",
+     "\t\tint c = (int)(__int64)(p->life / p->life_span * 255.0f);"
+    ],
+    [
+     "src/duke_base/classes/actor_teleffect_e.cpp",
+     "\t\t\ttotal += (int)(mem->vertex_counts[k] * (1.0f / step));",
+     "\t\t\ttotal += (int)(__int64)(mem->vertex_counts[k] * (1.0f / step));"
+    ],
+    [
+     "src/duke_base/classes/player_state_14.cpp",
+     "\t\t\t\t\tp->sub_7acb0(dir, (int)(1.0f - distance / length) * 400);",
+     "\t\t\t\t\tp->sub_7acb0(dir, (int)(__int64)(1.0f - distance / length) * 400);"
+    ],
+    [
+     "src/duke_base/classes/game_track_e.cpp",
+     "\tint segment = (int)(part * (float)((unsigned int)route_point_count - 1));",
+     "\tint segment = (int)(__int64)(part * (float)((unsigned int)route_point_count - 1));"
+    ],
+    [
+     "src/duke_base/classes/game_track_e.cpp",
+     "\tint step = (int)(step_count[segment] * t);",
+     "\tint step = (int)(__int64)(step_count[segment] * t);"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_hud_e.cpp",
+     "\t\t\t\t\twidth = __min(ammo_width, ((int)(ammo_width * level) + 4) & ~3);",
+     "\t\t\t\t\twidth = __min(ammo_width, ((int)(__int64)(ammo_width * level) + 4) & ~3);"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_hud_e.cpp",
+     "\t\t\t\t\twidth = __min(power_width, ((int)(power_width * level) + 4) & ~3);",
+     "\t\t\t\t\twidth = __min(power_width, ((int)(__int64)(power_width * level) + 4) & ~3);"
+    ],
+    [
+     "src/duke_base/classes/actor_groundfire_e.cpp",
+     "\t\tint count = (int)(way.length() * 0.02f);",
+     "\t\tint count = (int)(__int64)(way.length() * 0.02f);"
+    ],
+    [
+     "src/duke_base/classes/actor_weap_prpg_e.cpp",
+     "\tint count = 1 - (int)(length * -0.1f);",
+     "\tint count = 1 - (int)(__int64)(length * -0.1f);"
+    ],
+    [
+     "src/duke_base/classes/explo_effect1_e.cpp",
+     "\tint n = 1 - (int)((p->size > 0.5f ? -0.2f : -0.4f) * length);",
+     "\tint n = 1 - (int)(__int64)((p->size > 0.5f ? -0.2f : -0.4f) * length);"
+    ],
+    [
+     "src/duke_base/classes/input_history_t.cpp",
+     "\t\tcount = (int)(offset_vars[OFF_WINDOW].value / key_interval) + 1;",
+     "\t\tcount = (int)(__int64)(offset_vars[OFF_WINDOW].value / key_interval) + 1;"
+    ],
+    [
+     "src/duke_base/classes/particle_dust_gen_e.cpp",
+     "\tparticles = (int)(game_module->sub_e7f40() * particles);",
+     "\tparticles = (int)(__int64)(game_module->sub_e7f40() * particles);"
+    ],
+    [
+     "src/pmd/model_inst.cpp",
+     "\t\tint cnt = (int)(model_time / anim_time);",
+     "\t\tint cnt = (int)(__int64)(model_time / anim_time);"
+    ],
+    [
+     "src/p3shared/mapping.cpp",
+     "\t*left = (int)s0;",
+     "\t*left = (int)(__int64)s0;"
+    ],
+    [
+     "src/p3shared/mapping.cpp",
+     "\t*top = (int)t0;",
+     "\t*top = (int)(__int64)t0;"
+    ],
+    [
+     "src/p3shared/mapping.cpp",
+     "\t*width = (int)floor(s1 - s0);",
+     "\t*width = (int)(__int64)floor(s1 - s0);"
+    ],
+    [
+     "src/p3shared/mapping.cpp",
+     "\t*height = (int)floor(t1 - t0);",
+     "\t*height = (int)(__int64)floor(t1 - t0);"
+    ],
+    [
+     "src/p3shared/r_ops.cpp",
+     "\tunsigned int a = (int)(wave(r->proto->time, r->inst->arg[0].i, r->inst->arg[1].f, r->inst->arg[2].f, r->inst->arg[3].f, r->inst->arg[4].f, 0.0f) * 255.0f) << 8;",
+     "\tunsigned int a = (int)(__int64)(wave(r->proto->time, r->inst->arg[0].i, r->inst->arg[1].f, r->inst->arg[2].f, r->inst->arg[3].f, r->inst->arg[4].f, 0.0f) * 255.0f) << 8;"
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\tswitch ((int)x) {",
+     "\tswitch ((int)(__int64)x) {"
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\t\t\t\tint k = (int)pos;",
+     "\t\t\t\tint k = (int)(__int64)pos;"
+    ],
+    [
+     "src/duke_base/particle_system.cpp",
+     "\tint n = 1 - (int)(game_module->sub_e7f40() * length * -0.2f);",
+     "\tint n = 1 - (int)(__int64)(game_module->sub_e7f40() * length * -0.2f);"
+    ],
+    [
+     "src/duke_base/fire_effect.cpp",
+     "\t\tint n = (int)(time * rate);",
+     "\t\tint n = (int)(__int64)(time * rate);"
+    ],
+    [
+     "src/duke_base/glow_effect.cpp",
+     "\t\tint n = (int)(time * rate);",
+     "\t\tint n = (int)(__int64)(time * rate);"
+    ],
+    [
+     "src/duke_base/classes/warn_light_e.cpp",
+     "\t\t\t\t\tint level = (int)(vec3_dot(dir, d) * mass.scale);",
+     "\t\t\t\t\tint level = (int)(__int64)(vec3_dot(dir, d) * mass.scale);"
+    ],
+    [
+     "src/duke_base/classes/warn_light_e.cpp",
+     "\t\t\t\t\tint level = (int)(f * f / d.length_squared() * mass.scale);",
+     "\t\t\t\t\tint level = (int)(__int64)(f * f / d.length_squared() * mass.scale);"
+    ],
+    [
+     "src/duke_base/classes/waves_light_e.cpp",
+     "\t\t\t\t*p++ = (int)((sin((sqrt_rgh(u * u + v * v) + field_a80) * 6.2831855f) * amplitude + min) * mass.scale) >> 8;",
+     "\t\t\t\t*p++ = (int)(__int64)((sin((sqrt_rgh(u * u + v * v) + field_a80) * 6.2831855f) * amplitude + min) * mass.scale) >> 8;"
+    ]
+   ]
+  },
+  {
+   "why": "the same for the lights of a face; only for the port, because Visual C++ makes other code of it",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/free_light_e.cpp",
+     "\t\t\tint x_extent = (int)(radius / vec3_length(axis[1])) + 1;",
+     "\t\t\tint x_extent = (int)(__int64)(radius / vec3_length(axis[1])) + 1;"
+    ],
+    [
+     "src/duke_base/classes/free_light_e.cpp",
+     "\t\t\tint y_extent = (int)(radius / vec3_length(axis[2])) + 1;",
+     "\t\t\tint y_extent = (int)(__int64)(radius / vec3_length(axis[2])) + 1;"
+    ],
+    [
+     "src/duke_base/classes/free_light_e.cpp",
+     "\t\t\tint x = (int)s;",
+     "\t\t\tint x = (int)(__int64)s;"
+    ],
+    [
+     "src/duke_base/classes/free_light_e.cpp",
+     "\t\t\tint y = (int)t;",
+     "\t\t\tint y = (int)(__int64)t;"
+    ]
+   ]
+  },
+  {
+   "why": "values that the original reads before anybody has stored one: `started' of the first menu (the byte lies in a slot of the stack that only earlier calls have written, and counts only with a map before the first menu exists); whether the camera of a security camera may go through walls, 0x58 in the frame of 0x737f0, which lies in the unused end of the text buffer of spawn_search() (false, as actor_camera_e has it); fields of particles that fire_effect_t does not set and the list of visible waters before the first picture, both from malloc; the context for the files of Granny is a parameter that is gone when it is read (nobody uses it)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/game_process.cpp",
+     "\tbool visible, ready, started;",
+     "\tbool visible = false, ready = false, started = false;"
+    ],
+    [
+     "src/granny/session.cpp",
+     "\tFileSystem.Exchange(new cas::callback_file_system(Context,",
+     "\tstatic void *Kept;\n\tKept = Context;\n\tFileSystem.Exchange(new cas::callback_file_system(Kept,"
+    ],
+    [
+     "src/duke_base/classes/security_camera_e.cpp",
+     "\t\tcamera_shot_t shot;\n",
+     "\t\tcamera_shot_t shot;\n\t\tshot.field_28 = false;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_player_e.cpp",
+     "\t\tcamera_shot_t shot;\n\t\tmatrix_t matrix;",
+     "\t\tcamera_shot_t shot;\n\t\tshot.field_28 = false;\n\t\tmatrix_t matrix;"
+    ],
+    [
+     "src/duke_base/classes/water_e.cpp",
+     "\t\t\tvisible = (bool *)mem_sys_alloc(table->count * sizeof(bool));\n",
+     "\t\t\tvisible = (bool *)mem_sys_alloc(table->count * sizeof(bool));\n\t\t\tmemset(visible, 0, table->count * sizeof(bool));\n"
+    ],
+    [
+     "src/duke_base/particle_system.cpp",
+     "\t\t\tfor (int i = 0; i < max_particles; i++) {\n\t\t\t\tparticles[i].uv0",
+     "\t\t\tmemset((void *)particles, 0, max_particles * sizeof(psys_particle_t));\n\t\t\tfor (int i = 0; i < max_particles; i++) {\n\t\t\t\tparticles[i].uv0"
+    ],
+    [
+     "src/duke_base/particle_system.cpp",
+     "\t\t\tdebris = (psys_debris_t *)mem_sys_alloc(max_debris * sizeof(psys_debris_t));\n",
+     "\t\t\tdebris = (psys_debris_t *)memset(mem_sys_alloc(max_debris * sizeof(psys_debris_t)), 0, max_debris * sizeof(psys_debris_t));\n"
+    ]
+   ]
+  },
+  {
+   "why": "the end of a graph of particles: the x87 computes time / span with 80 bits and stays below 1, with 32 bits it can become 1, and then a value behind the table is read",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/particles_e.cpp",
+     "\tfloat start = i * step;",
+     "\tif (i > count - 2)\n\t\ti = count - 2;\n\tfloat start = i * step;"
+    ]
+   ]
+  },
+  {
+   "why": "a shift by 32 bits is undefined; the x86 takes the lower five bits of the number",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/vfs_zip.cpp",
+     "\treturn (v >> (32 - n)) | (v << n);",
+     "\treturn (v >> (-n & 31)) | (v << n);"
+    ],
+    [
+     "src/granny/texture_converter.cpp",
+     "\t\treturn Value << Shift;",
+     "\t\treturn Value << (Shift & 31);"
+    ],
+    [
+     "src/granny/texture_converter.cpp",
+     "\t\treturn Value >> -Shift;",
+     "\t\treturn Value >> (-Shift & 31);"
+    ]
+   ]
+  },
+  {
+   "why": "the same for what MemorySanitizer found: the turn of the picture on a force field that needs a key (0x3c in the frame of 0xbd400, which earlier calls have left), and members that no constructor sets: way and speed of the helicopter before it flies, the end of a taunt of a femech, the waiting time of a juke box that starts silent",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/force_field_e.cpp",
+     "\t\t\t\tsprite.size = 0.2f;\n",
+     "\t\t\t\tsprite.size = 0.2f;\n\t\t\t\tsprite.rotation = 0.0f;\n"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "\ttype_user |= 0x2000;\n\tdef = 0;\n",
+     "\ttype_user |= 0x2000;\n\ttrack_dir.set(0.0f, 0.0f, 0.0f);\n\ttrack_speed = 0.0f;\n\tdef = 0;\n"
+    ],
+    [
+     "src/duke_base/classes/monst_femech.cpp",
+     "\tnotice_time = 0.0f;\n\tnoticed = false;\n\trun_chance",
+     "\tnotice_time = 0.0f;\n\ttaunt_end_time = 0.0f;\n\tnoticed = false;\n\trun_chance"
+    ],
+    [
+     "src/duke_base/classes/juke_box_e_178668.cpp",
+     "\tloop_delay = 0.0f;\n",
+     "\tloop_delay = 0.0f;\n\twaited = 0.0f;\n"
+    ]
+   ]
+  },
+  {
+   "why": "the log: its text is used as a format a second time, so a per cent sign in a name would read values that are not there; and one line in every frame (while the question for the name of a game waits, two with a map behind it) would fill the storage of a phone in some hours, so the file ends after 32 MB",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/log.cpp",
+     "\tv_snprintf0(buf + n, sizeof(buf) - n, s);\n\tif (log_enabled && log_name[0] && log_file) {\n\t\tfputs(buf, log_file);\n",
+     "\tv_snprintf0(buf + n, sizeof(buf) - n, \"%s\", s);\n\tstatic unsigned int written;\n\tif (log_enabled && log_name[0] && log_file && written < 32 << 20) {\n\t\twritten += strlen(buf) + 1;\n\t\tfputs(buf, log_file);\n"
+    ]
+   ]
+  },
+  {
+   "why": "texts and lists that are moved by one place with strcpy and memcpy: those of the PC do it from the front, the strcpy of Android for ARM reads blocks and may read what it has just written",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/barrel_e.cpp",
+     "\t\tif (kind == 0) {\n\t\t\tfor (int i = contents_count - 1; i >= 0; i--) {\n\t\t\t\tif (contents[i] > 0) {\n\t\t\t\t\tif (i < contents_count - 1) {\n\t\t\t\t\t\tmemcpy(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));",
+     "\t\tif (kind == 0) {\n\t\t\tfor (int i = contents_count - 1; i >= 0; i--) {\n\t\t\t\tif (contents[i] > 0) {\n\t\t\t\t\tif (i < contents_count - 1) {\n\t\t\t\t\t\tmemmove(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));"
+    ],
+    [
+     "src/duke_base/classes/barrel_e.cpp",
+     "\t\t} else {\n\t\t\tfor (int i = contents_count - 1; i >= 0; i--) {\n\t\t\t\tif (contents[i] > 0) {\n\t\t\t\t\tif (i < contents_count - 1) {\n\t\t\t\t\t\tmemcpy(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));",
+     "\t\t} else {\n\t\t\tfor (int i = contents_count - 1; i >= 0; i--) {\n\t\t\t\tif (contents[i] > 0) {\n\t\t\t\t\tif (i < contents_count - 1) {\n\t\t\t\t\t\tmemmove(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));"
+    ],
+    [
+     "src/duke_base/classes/crate_e.cpp",
+     "\t\tif (kind == 0) {\n\t\t\tfor (int i = contents_count - 1; i >= 0; i--) {\n\t\t\t\tif (contents[i] > 0) {\n\t\t\t\t\tif (i < contents_count - 1) {\n\t\t\t\t\t\tmemcpy(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));",
+     "\t\tif (kind == 0) {\n\t\t\tfor (int i = contents_count - 1; i >= 0; i--) {\n\t\t\t\tif (contents[i] > 0) {\n\t\t\t\t\tif (i < contents_count - 1) {\n\t\t\t\t\t\tmemmove(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));"
+    ],
+    [
+     "src/duke_base/classes/crate_e.cpp",
+     "\t\t} else if (kind == 1) {\n\t\t\tfor (int i = contents_count - 1; i >= 0; i--) {\n\t\t\t\tif (contents[i] > 0) {\n\t\t\t\t\tif (i < contents_count - 1) {\n\t\t\t\t\t\tmemcpy(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));",
+     "\t\t} else if (kind == 1) {\n\t\t\tfor (int i = contents_count - 1; i >= 0; i--) {\n\t\t\t\tif (contents[i] > 0) {\n\t\t\t\t\tif (i < contents_count - 1) {\n\t\t\t\t\t\tmemmove(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));"
+    ],
+    [
+     "src/duke_base/classes/crate_e.cpp",
+     "\t\t} else {\n\t\t\tfor (int i = contents_count - 1; i >= 0; i--) {\n\t\t\t\tif (contents[i] > 0) {\n\t\t\t\t\tif (i < contents_count - 1) {\n\t\t\t\t\t\tmemcpy(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));",
+     "\t\t} else {\n\t\t\tfor (int i = contents_count - 1; i >= 0; i--) {\n\t\t\t\tif (contents[i] > 0) {\n\t\t\t\t\tif (i < contents_count - 1) {\n\t\t\t\t\t\tmemmove(&contents[i], &contents[i + 1], (contents_count - i - 1) * sizeof(int));"
+    ],
+    [
+     "src/duke_base/classes/actor_player_e.cpp",
+     "\tmemcpy(&field_dc0[0], &field_dc0[1], 2 ",
+     "\tmemmove(&field_dc0[0], &field_dc0[1], 2 "
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_newgame_e.cpp",
+     "\t\t\t\t\tstrcpy(&str[i], &str[i + 1]);",
+     "\t\t\t\t\tmemmove(&str[i], &str[i + 1], strlen(&str[i + 1]) + 1);"
+    ]
+   ]
+  },
+  {
+   "why": "a saved game that ends within its picture (the storage was full, or the program was stopped while it wrote): the loop would wait for the rest for ever when this game is loaded",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/game_state.cpp",
+     "\t\t\tint n = vfs_read(file, block, size < V_FILE_BLOCK ? size : V_FILE_BLOCK);\n\t\t\tsize -= n;\n\t\t\tif (target)",
+     "\t\t\tint n = vfs_read(file, block, size < V_FILE_BLOCK ? size : V_FILE_BLOCK);\n\t\t\tif (n <= 0)\n\t\t\t\tbreak;\n\t\t\tsize -= n;\n\t\t\tif (target)"
+    ]
+   ]
+  },
+  {
+   "why": "a saved game that is too short or is no saved game (after a loss of power or on full storage a file may be empty, cut or full of zeros): its difficulty was used as an index, which ended the program; now it cannot be loaded, as if the file were not there",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/game_state.cpp",
+     "\t\t\t\tvfs_read(file, &results[i][j][k], 0x148);",
+     "\t\t\t\tcount = vfs_read(file, &results[i][j][k], 0x148);"
+    ],
+    [
+     "src/duke_base/game_state.cpp",
+     "\tif ((what & SAVE_PICTURE) && picture[0]) {",
+     "\tif (count != 0x148 || difficulty < 0 || difficulty >= SKILL_COUNT) {\n\t\treset(1);\n\t\treturn false;\n\t}\n\tcount = 0;\n\tif ((what & SAVE_PICTURE) && picture[0]) {"
+    ]
+   ]
+  },
+  {
+   "why": "the gatoroids: the time of the next leap has no value before the first one, and with a large one in the used memory they never leap",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/monst_gatoroid.cpp",
+     "\tmoves.near_player = false;\n\tflags.can_morph = true;",
+     "\tmoves.near_player = false;\n\tmoves.can_leap = false;\n\tleap_time = 0.0f;\n\tflags.can_morph = true;"
+    ]
+   ]
+  },
+  {
+   "why": "a box that is already inside a thing when it moves: the clip gives no plane, and what lay on the stack was taken for one; the grenade, which bounced from it anywhere, has a way of its own for a plane that is zero",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/physics.cpp",
+     "\tvec3_t hit;\n\tvec4_t plane;\n\tfloat best = vec3_dist_squared(from, to) + 5.0f;",
+     "\tvec3_t hit;\n\tvec4_t plane(0.0f, 0.0f, 0.0f, 0.0f);\n\tfloat best = vec3_dist_squared(from, to) + 5.0f;"
+    ]
+   ]
+  },
+  {
+   "why": "the light of a babe's bonds and that of the boss's torpedo: their angle was never set",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/babe_e.cpp",
+     "\t\t\tsprite.size = 0.1f;\n\t\t\tsprite.pos = flare + to_camera;",
+     "\t\t\tsprite.size = 0.1f;\n\t\t\tsprite.rotation = 0.0f;\n\t\t\tsprite.pos = flare + to_camera;"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_mduke_torp_e.cpp",
+     "\tsprite.size = 1.0f;\n",
+     "\tsprite.size = 1.0f;\n\tsprite.rotation = 0.0f;\n"
+    ]
+   ]
+  },
+  {
+   "why": "full storage or a folder that cannot be written: the file for the state of a level was closed although it could not be made, which ended the program at the save or at the end of the level; a state that was only written in part, there or in a saved game, is deleted: the level then begins anew, read from it the program would end (a write that fails sets errno to 1: vfs_write() takes the -1 of the system for an error number)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/game_process.cpp",
+     "\tif (f)\n\t\tsrv_gs_store(map, f);\n\tif (!file)\n\t\tvfs_close(f);\n",
+     "\terrno = 0;\n\tif (f)\n\t\tsrv_gs_store(map, f);\n\tif (!file && f) {\n\t\tbool failed = errno == 1;\n\t\tvfs_close(f);\n\t\tif (failed) {\n\t\t\tchar path[64];\n\t\t\tsprintf(path, \"%s/%s.msv\", map_dir, map->name);\n\t\t\tstrlwr(path);\n\t\t\tvfs_unlink(path);\n\t\t}\n\t}\n"
+    ],
+    [
+     "src/duke_base/game_state.cpp",
+     "\tvfs_read(file, name, length);\n\tvfs_read(file, &st.st_size, sizeof(st.st_size));",
+     "\tvfs_read(file, name, length);\n\tst.st_size = 1;\n\tvfs_read(file, &st.st_size, sizeof(st.st_size));"
+    ],
+    [
+     "src/duke_base/game_state.cpp",
+     "\t\twhile ((n = vfs_read(file, block, (unsigned int)st.st_size > V_FILE_BLOCK ? V_FILE_BLOCK : st.st_size)) != 0) {\n\t\t\tvfs_write(map, block, n);\n\t\t\tst.st_size -= n;\n\t\t}\n\t\tvfs_close(map);\n",
+     "\t\tbool whole = true;\n\t\twhile ((n = vfs_read(file, block, (unsigned int)st.st_size > V_FILE_BLOCK ? V_FILE_BLOCK : st.st_size)) > 0) {\n\t\t\twhole &= vfs_write(map, block, n) == n;\n\t\t\tst.st_size -= n;\n\t\t}\n\t\tvfs_close(map);\n\t\tif (st.st_size || !whole)\n\t\t\tvfs_unlink(path);\n"
+    ]
+   ]
+  },
+  {
+   "why": "a security camera that follows somebody: the place of the target before has no value at first, so that the camera stood anywhere for one frame",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/security_camera_e.cpp",
+     "\tcamera_pos.set(0.0f, 0.0f, 0.0f);\n\thave_pre_draw = true;",
+     "\tcamera_pos.set(0.0f, 0.0f, 0.0f);\n\told_target.set(0.0f, 0.0f, 0.0f);\n\told_pos.set(0.0f, 0.0f, 0.0f);\n\thave_pre_draw = true;"
+    ]
+   ]
+  },
+  {
+   "why": "touching Wozma: the direction of the blow is a member that nobody ever sets, and it goes into the speed of the player",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/boss_wozma_e.cpp",
+     "\tvoice = 0;\n\tgravity_disabled = true;",
+     "\tvoice = 0;\n\tfield_b20.set(0.0f, 0.0f, 0.0f);\n\tgravity_disabled = true;"
+    ]
+   ]
   }
  ]
 }

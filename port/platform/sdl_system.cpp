@@ -15,10 +15,18 @@ Uint64 fixed_step()
 	return step;
 }
 
+// Tests: so many seconds have already passed when the program starts
+static Uint64 clock_start()
+{
+	static const char *s = SDL_getenv("DUKEMP_CLOCK");
+	static const Uint64 start = s ? SDL_strtoull(s, 0, 10) * 1000000 : 0;
+	return start;
+}
+
 unsigned long long port_us()
 {
 	Uint64 step = fixed_step();
-	return step ? 1000000 + frames * step : (SDL_GetTicksNS() - hidden_ns) / 1000;
+	return clock_start() + (step ? 1000000 + frames * step : (SDL_GetTicksNS() - hidden_ns) / 1000);
 }
 
 unsigned int port_ms() { return (unsigned int)(port_us() / 1000); }

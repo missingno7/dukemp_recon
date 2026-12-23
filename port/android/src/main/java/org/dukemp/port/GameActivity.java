@@ -60,7 +60,7 @@ public class GameActivity extends SDLActivity {
         // port/platform/sdl_main.cpp reads these. Files that the game writes go to home, those of the game are only read.
         set("DUKEMP_HOME", home.getPath());
         set("DUKEMP_DATA", data.getPath());
-        if (BuildConfig.DEBUG)
+        if (BuildConfig.TESTS)
             tests(getIntent());
         super.onCreate(saved);
         if (mBrokenLibraries)
