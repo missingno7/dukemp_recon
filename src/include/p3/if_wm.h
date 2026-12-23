@@ -11,12 +11,12 @@ P3_IF(void, wm_close, (int));
 P3_IF(void, wm_show, (int));
 P3_IF(void, wm_hide, (int));
 P3_IF(void, wm_object, (int, object_e *));
-P3_IF(entity_t *, wm_get_object, (int));
-P3_IF_UNPROVEN(wm_alt_object);  // 2 argument words (call sites)
+P3_IF(entity_t *, wm_get_object, (int));  // not object_e *: 0xe8540 of duke_base needs the conversion at the call
+P3_IF(void, wm_alt_object, (int, object_e *));
 P3_IF(void, wm_input, (int, entity_t *));
 P3_IF(entity_t *, wm_get_input, (int));
 P3_IF(void, wm_profile, (int, int));
-P3_IF_UNPROVEN(wm_close_inst);  // at least 2 argument words (callee)
-P3_IF_UNPROVEN(wm_draw);  // at least 0 argument words (callee)
+P3_IF(void, wm_close_inst, (int, object_e *));
+P3_IF(void, wm_draw, ());
 
 #endif

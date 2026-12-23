@@ -132,6 +132,7 @@ float mover_sub_e::vf_122()
 			if (mover->type_user & 0x10) {
 				distance = mover->mass.r_position.dist(mass.r_position) + mover->vf_122();
 			} else {
+				// the plain distance; the bytes show this order of the squares, the way it is written is ours
 				float squared = (mover->mass.r_position[2] - mass.r_position[2]) * (mover->mass.r_position[2] - mass.r_position[2]);
 				squared += (mover->mass.r_position[0] - mass.r_position[0]) * (mover->mass.r_position[0] - mass.r_position[0])
 					+ (mover->mass.r_position[1] - mass.r_position[1]) * (mover->mass.r_position[1] - mass.r_position[1]);
@@ -241,7 +242,7 @@ void mover_sub_e::vf_118(int point)
 	}
 }
 
-void mover_sub_e::vf_121(object_e *a1)
+void mover_sub_e::vf_121(object_e *object)
 {
 	float distance = path->vf_113(cur_point, next_point, way_position.dist(mass.r_position));
 	if (path != this) {

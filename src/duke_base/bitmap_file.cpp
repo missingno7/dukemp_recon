@@ -3,7 +3,6 @@
 #include "game/game.h"
 #include "game/api.h"
 #include "p3/p3_render.h"
-#include "game/game.h"
 
 bool write_bmp(void *file, const hbmp_t *bmp)
 {

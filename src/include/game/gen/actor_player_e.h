@@ -177,8 +177,8 @@ public:
 	virtual int vf_138(int kind);
 	virtual const char *vf_139();
 	virtual void vf_143(int type, float damage, const vec3_t &direction, entity_t *source, entity_t *owner);	// slot 143
-	virtual void vf_144(int a1);	// slot 144
-	virtual void vf_145(const char *a1, const char *a2);	// slot 145
+	virtual void vf_144(int weapon);	// slot 144
+	virtual void vf_145(const char *map, const char *name);	// slot 145
 	virtual void vf_146();	// slot 146
 	virtual void vf_147();	// slot 147
 	virtual void vf_148(const char *what, const char *count);	// slot 148
@@ -187,12 +187,12 @@ public:
 	void sub_77560();
 	float sub_775b0(int index);
 	void sub_775d0(int new_state);
-	void sub_77610(int a1);
-	void sub_77620(int a1);
-	void sub_776b0(int a1);
-	void sub_776d0(entity_t *a1);
-	void sub_77800(bool a1);
-	void sub_778c0(bool a1);
+	void sub_77610(int value);
+	void sub_77620(int state);
+	void sub_776b0(int value);
+	void sub_776d0(entity_t *entity);
+	void sub_77800(bool stop_push);
+	void sub_778c0(bool on);
 	void sub_77a70();
 	bool sub_77e30(int index);
 	void sub_77e60(int event, int channel);
@@ -213,10 +213,10 @@ public:
 	void sub_79dd0(bool show);
 	void sub_79e00(bool show);
 	void sub_79e70(int type, const vec3_t *dir, float amount);
-	void sub_7a2d0(bool a1);
+	void sub_7a2d0(bool die);
 	void sub_7a300(bool a1);
 	void sub_7a840();
-	void sub_7acb0(vec3_t push, int a2);
+	void sub_7acb0(vec3_t push, int speed);
 	void sub_7adf0(vec3_t point);
 	float sub_7b310();
 	bool sub_7b350();
@@ -226,7 +226,7 @@ public:
 	void sub_7b730();
 	void sub_7b9a0(const char *text, unsigned long color, float duration);
 	void sub_7ba90();
-	int sub_7bbe0(entity_t *a1, int a2);
+	int sub_7bbe0(entity_t *monst, int kind);
 	void sub_7bdc0(class_130c50 *gun);
 	void sub_7bea0();
 	void sub_7c9e0();
@@ -242,8 +242,8 @@ public:
 	void sub_7e190();
 	void sub_7e200();
 	void sub_7e280();
-	void sub_7e370(vec3_t *a1);
-	void sub_7e3a0(int a1, float a2, int a3);
+	void sub_7e370(vec3_t *force);
+	void sub_7e3a0(int uid, float time, int kind);
 	void sub_7e7c0();
 	void sub_7efc0(vec3_t *out);
 	bool sub_7f030();

@@ -5,11 +5,11 @@
 
 struct impulse_t;
 
-P3_IF_UNPROVEN(inp_reset_impulses);  // 0 argument words (call sites and callee)
-P3_IF_UNPROVEN(inp_init_impulses);  // 0 argument words (call sites and callee)
+P3_IF(void, inp_reset_impulses, ());
+P3_IF(void, inp_init_impulses, ());
 P3_IF(float, inp_impulse_value, (int, int));
-P3_IF_UNPROVEN(inp_impulse_getaliased);  // 1 argument words (call sites)
+P3_IF(impulse_t *, inp_impulse_getaliased, (const char *));
 P3_IF(impulse_t *, inp_impulse_get, (int));
-P3_IF_UNPROVEN(inp_impulse_set);  // at least 3 argument words (callee)
+P3_IF(void, inp_impulse_set, (int, int, float));
 
 #endif

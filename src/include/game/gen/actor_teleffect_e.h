@@ -58,7 +58,7 @@ public:
 	void sub_74f50();
 	void sub_74ff0();
 	void sub_75240();
-	void sub_75370(bool a1);
+	void sub_75370(bool measure);
 	void sub_75660();
 	void sub_75b50();
 	void sub_75e00();

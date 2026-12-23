@@ -273,7 +273,7 @@ void babe_e::restore_user_state(void *file)
 	}
 }
 
-void babe_e::sub_60de0(bool a1)
+void babe_e::sub_60de0(bool at_end)
 {
 	if (field_e3c && field_e34) {
 		if (field_e40) {
@@ -282,7 +282,7 @@ void babe_e::sub_60de0(bool a1)
 		field_e40 = skmod_add_animation(field_e3c, field_e34);
 		if (field_e40) {
 			skmod_set_anim_parm(field_e3c, field_e40, 3, 1.0);
-			if (a1) {
+			if (at_end) {
 				skmod_set_anim_parm(field_e3c, field_e40, 1, skmod_get_anim_parm(field_e3c, field_e40, 0));
 			}
 		}

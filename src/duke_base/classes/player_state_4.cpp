@@ -62,8 +62,7 @@ void player_state_4_t::think(actor_player_e *p)
 		step = p->mass.c_rotation;
 		ypr_2_cartes(&step, step);
 		step *= p->sub_775b0(0);
-		float t = dt;
-		step *= V_MIN(0.1f, t);
+		step *= V_MIN(0.1f, dt);
 		if (!p->field_b1c) {
 			p->mass.c_rotation = p->field_be0 - pos;
 			direction_to_angles(&p->mass.c_rotation);
@@ -78,7 +77,7 @@ void player_state_4_t::think(actor_player_e *p)
 					rotation[1] += 180.0f;
 				ypr_2_cartes(&p->mass.c_rotation, rotation);
 				step = p->mass.c_rotation * p->sub_775b0(0);
-				step *= V_MIN(0.1f, t);
+				step *= V_MIN(0.1f, dt);
 				cartes_2_ypr(&p->mass.c_rotation, p->mass.c_rotation);
 			}
 			p->move_along_ground(step);

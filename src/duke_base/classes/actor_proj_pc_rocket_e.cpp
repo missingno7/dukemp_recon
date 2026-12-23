@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game/gen/game_module_t.h"
+#include "game/point_dist.h"
 #include "pmd/engine_inline.h"
 
 const char *classname_actor_proj_pc_rocket = "actor_proj_pc_rocket";
@@ -147,13 +148,6 @@ void actor_proj_pc_rocket_e::sub_4c250()
 		}
 		death_time = server->loc_time + 10.0;
 	}
-}
-
-// Squared distance of two points; name ours.
-static __inline float point_dist_squared(const vec3_t &a, const vec3_t &b)
-{
-	float d = a.dist_squared(b);
-	return d;
 }
 
 // The rocket starts to fall on the target; it notes how far from here the start of the fall lies.

@@ -205,7 +205,7 @@ void class_132820::touch(colldesc_t *desc)
 
 int class_132820::pick_up(actor_player_e *player)
 {
-	pickup_desc_t *desc = get_desc();
+	pickup_desc_t *desc = get_desc();	// not used, but the call is in the original
 	pick_up_time = server->loc_time;
 	mass.physics = 0;
 	if (!picked_up_pin.value)

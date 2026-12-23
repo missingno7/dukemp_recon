@@ -150,8 +150,8 @@ public:
 	virtual bool vf_157();	// slot 157
 	virtual bool vf_158(const vec3_t &point);	// slot 158
 	virtual bool vf_159(const vec3_t &point);	// slot 159
-	virtual bool vf_160(object_e *a1);	// slot 160
-	virtual bool vf_161(object_e *a1);	// slot 161
+	virtual bool vf_160(object_e *object);	// slot 160
+	virtual bool vf_161(object_e *object);	// slot 161
 	virtual bool vf_162();	// slot 162
 	virtual bool vf_163();	// slot 163
 	virtual bool vf_164();	// slot 164
@@ -187,7 +187,7 @@ public:
 	virtual void vf_194(bool gib);	// slot 194
 	virtual bool vf_195();	// slot 195
 	virtual bool vf_196();	// slot 196
-	virtual void vf_197(const vec3_t &a1);	// slot 197
+	virtual void vf_197(const vec3_t &position);	// slot 197
 	virtual void vf_198();	// slot 198
 	virtual void vf_199(int anim);	// slot 199
 	virtual void vf_200();	// slot 200
@@ -200,7 +200,7 @@ public:
 	virtual void vf_207(int event, const monst_event_t *data);	// slot 207
 	virtual void vf_208();	// slot 208
 	virtual void vf_209();	// slot 209
-	virtual void vf_210(class_12b838 *a1);	// slot 210
+	virtual void vf_210(class_12b838 *other);	// slot 210
 	virtual void vf_211();	// slot 211
 	virtual void vf_212();	// slot 212
 	virtual void vf_213();	// slot 213
@@ -226,7 +226,7 @@ public:
 	entity_t *sub_347a0();
 	void sub_34c20();
 	void sub_34e30();
-	void sub_34e70(const vec3_t &a1);
+	void sub_34e70(const vec3_t &camera);
 	void sub_34f60();
 	void sub_35120(int count, vec3_t position);
 	void sub_35330(int count, vec3_t position);

@@ -40,7 +40,7 @@ public:
 	void sub_72570();
 	void sub_727e0();
 	void sub_728b0();
-	void sub_72950(vec3_t position, bool a2);
+	void sub_72950(vec3_t position, bool large);
 	virtual evalue_def_t *get_evalue_root() { return &evd_rotation; }
 	static evalue_def_t evd_rotation;
 	static evalue_def_t *last_evalue_def() { return &evd_rotation; }

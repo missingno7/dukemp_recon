@@ -26,7 +26,7 @@ public:
 	class_134af0();
 	virtual ~class_134af0();
 	virtual evalue_def_t *get_evalue_root();
-	virtual int edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4) { return 0; }
+	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &) { return 0; }
 	virtual void c_handler();
 	virtual void init();
 	virtual void post_init();

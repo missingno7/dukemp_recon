@@ -416,12 +416,10 @@ void ui_hdl_loadgame_e::sub_a3ed0(bool force)
 						} else {
 							sprintf(str, "<IMG SRC=ui/shd_loadgame/unknown_sel.shd>");
 						}
+					} else if (found) {
+						sprintf(str, "<IMG SRC=ui/shd_loadgame/game%02d.shd XSCALE=STRETCH YSCALE=STRETCH>", line);
 					} else {
-						if (found) {
-							sprintf(str, "<IMG SRC=ui/shd_loadgame/game%02d.shd XSCALE=STRETCH YSCALE=STRETCH>", line);
-						} else {
-							sprintf(str, "<IMG SRC=ui/shd_loadgame/unknown.shd>");
-						}
+						sprintf(str, "<IMG SRC=ui/shd_loadgame/unknown.shd>");
 					}
 					if (strcmp(image->text.get_text(), str) || force) {
 						image->text = str;

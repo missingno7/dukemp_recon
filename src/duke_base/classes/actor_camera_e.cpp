@@ -118,7 +118,7 @@ void actor_camera_e::build_camera_matrices(matrix_t *matrix, matrix_t *inverse)
 	vec3_t pos(0.0f, 0.0f, 0.0f);
 	vec3_t rot(0.0f, 0.0f, 0.0f);
 	vec3_t shake(0.0f, 0.0f, 0.0f);
-	tmatcher_t match;
+	tmatcher_t match;	// not used; its constructor and destructor are in the original
 	map_settings_e *settings = game_module->sub_e7020(server);
 	axial.unify();
 	update_transforms();

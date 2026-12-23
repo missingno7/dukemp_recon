@@ -304,11 +304,11 @@ void actor_teleffect_e::sub_75240()
 	}
 }
 
-void actor_teleffect_e::sub_75370(bool a1)
+void actor_teleffect_e::sub_75370(bool measure)
 {
 	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
 	if (model) {
-		if (a1) {
+		if (measure) {
 			maxs.set(-99999.0f, -99999.0f, -99999.0f);
 			mins.set(99999.0f, 99999.0f, 99999.0f);
 		}
@@ -324,7 +324,7 @@ void actor_teleffect_e::sub_75370(bool a1)
 				if (_isnan(normals[j][2]))
 					normals[j][2] = 0.0f;
 			}
-			if (a1) {
+			if (measure) {
 				for (int j = 0; j < mem->vertex_counts[i]; j++) {
 					if (part_mesh[i][j][0] > maxs[0])
 						maxs[0] = part_mesh[i][j][0];

@@ -22,7 +22,7 @@ public:
 	virtual evalue_def_t *get_evalue_root() { return &evd_scale; }
 	virtual void handler();
 	virtual void init();
-	virtual void vf_84(unsigned char a1);	// slot 84
+	virtual void vf_84(unsigned char alpha);	// slot 84
 	void sub_ab8e0();
 	static evalue_def_t evd_time, evd_delay, evd_move_x, evd_move_y, evd_fade_text, evd_font, evd_color, evd_scale;
 	static evalue_def_t *last_evalue_def() { return &evd_scale; }

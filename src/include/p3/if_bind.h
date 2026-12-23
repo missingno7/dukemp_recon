@@ -6,13 +6,14 @@
 typedef bool uchar_or_bool;  // CodeView of VC6 does not separate bool from unsigned char
 #endif
 
-P3_IF_UNPROVEN(bind_add_cmd);  // 4 argument words (call sites)
+struct bind_t;
+P3_IF(void, bind_add_cmd, (const char *, const char *, bool, bool));
 P3_IF(void, bind_add_imp, (const char *, const char *, int, bool));
-P3_IF_UNPROVEN(bind_get);  // 1 argument words (call sites and callee)
-P3_IF_UNPROVEN(bind_del);  // 1 argument words (call sites)
+P3_IF(bind_t *, bind_get, (const char *));
+P3_IF(bool, bind_del, (bind_t *));
 P3_IF(void, bind_del_impulsealias, (const char *, int));
 P3_IF(void, bind_del_impulsealias_rng, (const char *, int, int, int));
-P3_IF_UNPROVEN(bind_del_command);  // at least 1 argument words (callee)
-P3_IF_UNPROVEN(bind_execute);  // 1 argument words (call sites)
+P3_IF(bool, bind_del_command, (const char *));
+P3_IF(void, bind_execute, (bind_t *));
 
 #endif

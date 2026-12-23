@@ -700,7 +700,7 @@ void boss_mechnukem_head_e::run_hover()
 // The head sits on the torso and launches a torpedo.
 void boss_mechnukem_head_e::run_link()
 {
-	actor_player_e *player = game_module->sub_e7060(server);
+	actor_player_e *player = game_module->sub_e7060(server);	// not used, but the call is in the original
 	move_state = 0;
 	if (finger)
 		finger->active = false;
@@ -1045,7 +1045,7 @@ void boss_mechnukem_head_e::launch_torpedo()
 // The rays of the eyes: they end at the target, or do not leave the eyes while they are charged.
 void boss_mechnukem_head_e::aim_rays()
 {
-	actor_player_e *player = game_module->sub_e7060(server);
+	actor_player_e *player = game_module->sub_e7060(server);	// not used, but the call is in the original
 	if (!left_ray) {
 		left_ray = (actor_proj_mduke_ray_e *)game_module->sub_e9120(server, classname_actor_proj_mduke_ray, 0);
 		left_ray->init();

@@ -1,5 +1,5 @@
 // Interface table: pointers to functions of the host executable. File and function name: pmd.dll debug information.
-// Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
+// Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet; others from the definitions in src/prism3d.
 #include <windows.h>
 #include "p3/if_process.h"
 

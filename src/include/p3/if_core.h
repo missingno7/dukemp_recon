@@ -6,8 +6,8 @@
 typedef bool uchar_or_bool;  // CodeView of VC6 does not separate bool from unsigned char
 #endif
 
-P3_IF_UNPROVEN(core_create_context_window);  // at least 0 argument words (callee)
-P3_IF_UNPROVEN(core_create_context_gwindow);  // 0 argument words (call sites and callee)
-P3_IF_UNPROVEN(core_destroy_context_gwindow);  // 1 argument words (call sites)
+P3_IF(struct HWND__ *, core_create_context_window, ());
+P3_IF(struct HWND__ *, core_create_context_gwindow, ());
+P3_IF(void, core_destroy_context_gwindow, (struct HWND__ *));
 
 #endif

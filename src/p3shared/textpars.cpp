@@ -109,14 +109,13 @@ unsigned long text_parser_t::read_line(char *buf, unsigned long max)
 {
 	last_line = line;
 	last_ptr = ptr;
-	char *text = buf;
 	do {
 		skip_spaces();
 		if (!read_one_line(buf, max) && finished_reading()) {
 			*buf = '\0';
 			break;
 		}
-		char *comment = strchr(text, '#');
+		char *comment = strchr(buf, '#');
 		if (comment)
 			*comment = '\0';
 		while (ptr < end && (*ptr == '\r' || *ptr == '\n')) {

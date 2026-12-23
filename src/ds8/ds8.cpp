@@ -487,16 +487,14 @@ void ds8_device_t::check_distance(snd_element_t *sound)
 		} else {
 			sound->buffer->SetVolume(DSBVOLUME_MIN);
 		}
-	} else {
-		if (sound->flags & SEF_LOOP) {
-			if (sound->flags & SEF_MUTED) {
-				sound->flags &= ~SEF_MUTED;
-				start_sound(sound);
-			}
-		} else {
-			IDirectSoundBuffer *buffer = sound->buffer;
-			buffer->SetVolume(get_ds_volume(sound));
+	} else if (sound->flags & SEF_LOOP) {
+		if (sound->flags & SEF_MUTED) {
+			sound->flags &= ~SEF_MUTED;
+			start_sound(sound);
 		}
+	} else {
+		IDirectSoundBuffer *buffer = sound->buffer;
+		buffer->SetVolume(get_ds_volume(sound));
 	}
 }
 

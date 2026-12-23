@@ -10,13 +10,6 @@
 #include <stddef.h>
 #include <string.h>
 
-typedef bmem_manager *(__cdecl *snd_get_msnd_mgr_t)();
-typedef snd_element_t *(__cdecl *snd_new_t)(const char *, unsigned int, entity_proc_t *);
-typedef void (__cdecl *snd_element_f)(snd_element_t *);
-typedef bool (__cdecl *snd_playing_t)(snd_element_t *);
-typedef void (__cdecl *snd_real_t)(snd_element_t *, float);
-typedef void (__cdecl *snd_distances_t)(snd_element_t *, float, float);
-typedef void (__cdecl *snd_position_t)(snd_element_t *, const vec3_t &);
 
 enum {  // flags of snd_new; names: ours
 	SND_3D = 1,
@@ -105,7 +98,7 @@ sound_e::sound_e()
 	rate = def_rate;
 	min_dist = def_min_dist;
 	max_dist = def_max_dist;
-	sounds.init_mm(4, ((snd_get_msnd_mgr_t)snd_get_msnd_mgr)());
+	sounds.init_mm(4, snd_get_msnd_mgr());
 	type |= 0x800;
 	flags = 0;
 }
@@ -122,7 +115,7 @@ sound_e::~sound_e()
 void sound_e::destroy()
 {
 	while (sounds.get_first()) {
-		((snd_element_f)snd_delete)((snd_element_t *)sounds.get_ptr(sounds.get_first()));
+		snd_delete((snd_element_t *)sounds.get_ptr(sounds.get_first()));
 		sounds.remove_first();
 	}
 }
@@ -141,7 +134,7 @@ void sound_e::init()
 		flags |= SND_LOOPED;
 	if (streamed)
 		flags |= SND_STREAMED;
-	sounds.append(((snd_new_t)snd_new)(file, flags, server));
+	sounds.append(snd_new(file, flags, server));
 	if (start_running)
 		active.receive(sid, uid, start_running);
 }
@@ -161,7 +154,7 @@ void sound_e::handler()
 	if (!ambient) {
 		for (vptrlist_t::node_t *n = sounds.get_first(); n; n = sounds.get_next(n)) {
 			snd_element_t *s = (snd_element_t *)sounds.get_ptr(n);
-			((snd_position_t)snd_position)(s, get_world_pos());
+			snd_position(s, get_world_pos());
 		}
 	}
 }
@@ -176,28 +169,28 @@ void sound_e::play()
 	snd_element_t *s = NULL;
 	if (multi_play && !looped) {
 		for (vptrlist_t::node_t *n = sounds.get_first(); n && !s; n = sounds.get_next(n)) {
-			if (!((snd_playing_t)snd_playing)((snd_element_t *)sounds.get_ptr(n)))
+			if (!snd_playing((snd_element_t *)sounds.get_ptr(n)))
 				s = (snd_element_t *)sounds.get_ptr(n);
 		}
 		if (!s) {
-			s = ((snd_new_t)snd_new)(file, flags, server);
+			s = snd_new(file, flags, server);
 			sounds.append(s);
 		}
 	} else
 		s = (snd_element_t *)sounds.get_ptr(sounds.get_first());
 	if (s) {
-		((snd_distances_t)snd_distances)(s, min_dist, max_dist);
-		((snd_real_t)snd_volume)(s, volume * 0.01f);
-		((snd_real_t)snd_rate)(s, rate);
-		((snd_element_f)snd_play)(s);
+		snd_distances(s, min_dist, max_dist);
+		snd_volume(s, volume * 0.01f);
+		snd_rate(s, rate);
+		snd_play(s);
 	}
 }
 
 void sound_e::stop()
 {
 	for (vptrlist_t::node_t *n = sounds.get_first(); n; n = sounds.get_next(n)) {
-		if (((snd_playing_t)snd_playing)((snd_element_t *)sounds.get_ptr(n)))
-			((snd_element_f)snd_stop)((snd_element_t *)sounds.get_ptr(n));
+		if (snd_playing((snd_element_t *)sounds.get_ptr(n)))
+			snd_stop((snd_element_t *)sounds.get_ptr(n));
 	}
 }
 

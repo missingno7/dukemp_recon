@@ -57,7 +57,7 @@ public:
 	virtual void vf_109();	// slot 109
 	virtual void vf_110();	// slot 110
 	void sub_8c2f0();
-	void sub_8cbb0(camera_shot_t *a1);
+	void sub_8cbb0(camera_shot_t *new_shot);
 	void sub_8cc80(class_137000 *target);
 	class_137000 *sub_8d590(class_137000 *target);
 	void sub_8d5c0(class_137000 *target);

@@ -37,7 +37,7 @@ public:
 	virtual void physics();
 	virtual void touch(colldesc_t *);
 	virtual void vf_134(const vec3_t &velocity);
-	virtual void vf_136(int a1);	// slot 136
+	virtual void vf_136(int amount);	// slot 136
 	virtual void vf_137();	// slot 137
 	void set_spin();	// 0x44420
 	bool find_plane(entity_t *entity, vec3_t *pos, vec4_t *plane, float *dist);	// 0x44670

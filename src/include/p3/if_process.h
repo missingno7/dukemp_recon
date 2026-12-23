@@ -12,6 +12,6 @@ P3_IF(void, process_delete_all, ());
 P3_IF(vprocess_t *, process_get, (const char *));
 P3_IF(void, process_sleep, (vprocess_t *));
 P3_IF(void, process_wakeup, (vprocess_t *));
-P3_IF_UNPROVEN(process_pid_get);  // at least 1 argument words (callee)
+P3_IF(vprocess_t *, process_pid_get, (unsigned int));
 
 #endif

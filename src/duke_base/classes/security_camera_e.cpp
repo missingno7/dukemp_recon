@@ -235,7 +235,7 @@ void security_camera_e::system()
 
 void security_camera_e::c_handler()
 {
-	actor_player_e *player = game_module->sub_e7060(0);
+	actor_player_e *player = game_module->sub_e7060(0);	// not used, but the call is in the original
 	bool moved = false;
 	class_137000::c_handler();
 	if (wm_get_object(0) != this)

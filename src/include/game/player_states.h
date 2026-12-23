@@ -269,7 +269,7 @@ public:
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
 	virtual void vf_16(actor_player_e *p);
-	void sub_82b70(actor_player_e *p, bool a2);
+	void sub_82b70(actor_player_e *p, bool wall);
 };
 
 // State 15: sliding kick.

@@ -12,9 +12,9 @@ P3_IF(void, pml_get_bounds, (const char *, rect_t *));
 P3_IF(void, pml_scissor, (const rect_t *));
 P3_IF(void, pml_scissor_pop, ());
 P3_IF(void, pml_render, (const char *));
-P3_IF_UNPROVEN(pml_flush);  // at least 0 argument words (callee)
+P3_IF(void, pml_flush, ());
 P3_IF(void, pml_reset, ());
-P3_IF_UNPROVEN(pml_rpool);  // at least 0 argument words (callee)
+P3_IF(r_pool_t *, pml_rpool, ());
 P3_IF(void, pml_buffer_get, (pml_buffer_t *));
 P3_IF(void, pml_buffer_flush, (pml_buffer_t *, float, float));
 P3_IF(void, pml_localized, (bool));

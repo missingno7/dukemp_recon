@@ -149,11 +149,9 @@ void actor_weap_pbomb_e::sub_550a0()
 			state = WPS_NONE;
 			status &= ~WPF_DRAWN;
 		}
-	} else {
-		if (!(command & WPF_DRAWN)) {
-			if (vf_135(WPS_HOLSTERING)) {
-				state = WPS_HOLSTERING;
-			}
+	} else if (!(command & WPF_DRAWN)) {
+		if (vf_135(WPS_HOLSTERING)) {
+			state = WPS_HOLSTERING;
 		}
 	}
 }

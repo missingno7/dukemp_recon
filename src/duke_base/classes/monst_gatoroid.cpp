@@ -520,8 +520,8 @@ bool class_1284e8::sub_1cb40()
 			vec3_t target_dir, view;
 			ypr_2_cartes(&target_dir, player->mass.c_rotation);
 			ypr_2_cartes(&view, mass.c_rotation);
-			vec3_t a = target_dir;
-			float dot = a ^ view;
+			const vec3_t &look = target_dir;	// without this second name the operands of the product change places
+			float dot = look ^ view;
 			if (dot < -0.75f)
 				return true;
 			if (dot < 0.0f && (rand() & 2))

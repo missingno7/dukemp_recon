@@ -16,7 +16,7 @@ public:
 	virtual evalue_def_t *get_evalue_root() { return &evd_morph_target_level; }
 	virtual void init();
 	virtual void destroy();
-	virtual void touch(colldesc_t *a1) { class_137378::touch(a1); }
+	virtual void touch(colldesc_t *desc) { class_137378::touch(desc); }
 	virtual void vf_144();
 	virtual void vf_149();
 	virtual vec3_t vf_184(int index);

@@ -90,10 +90,10 @@ void counter_e::handler()
 	float step = 1.0f / frequency;
 	if (field_2a0 >= step) {
 		int n = 0;
-		do {
+		while (field_2a0 >= step) {
 			field_2a0 -= step;
 			n++;
-		} while (field_2a0 >= step);
+		}
 		if (field_29c == 1) {
 			field_29c = 0;
 			field_298 = count_from;
@@ -133,38 +133,36 @@ void counter_e::handler()
 					}
 				}
 			}
-		} else {
-			if (count_to > count_from) {
-				field_298 -= n;
-				if (field_298 < count_from) {
-					if (repeat) {
-						if (bounce) {
-							field_298 = count_from * 2 - field_298;
-							field_2a8 = 1;
-						} else
-							field_29c = 1;
-					} else {
-						field_298 = count_to;
-						field_2a4 = 0;
+		} else if (count_to > count_from) {
+			field_298 -= n;
+			if (field_298 < count_from) {
+				if (repeat) {
+					if (bounce) {
+						field_298 = count_from * 2 - field_298;
 						field_2a8 = 1;
+					} else
 						field_29c = 1;
-					}
+				} else {
+					field_298 = count_to;
+					field_2a4 = 0;
+					field_2a8 = 1;
+					field_29c = 1;
 				}
-			} else {
-				field_298 += n;
-				if (field_298 > count_from) {
-					if (repeat) {
-						if (bounce) {
-							field_298 = count_from * 2 - field_298;
-							field_2a8 = 1;
-						} else
-							field_29c = 1;
-					} else {
-						field_298 = count_to;
-						field_2a4 = 0;
+			}
+		} else {
+			field_298 += n;
+			if (field_298 > count_from) {
+				if (repeat) {
+					if (bounce) {
+						field_298 = count_from * 2 - field_298;
 						field_2a8 = 1;
+					} else
 						field_29c = 1;
-					}
+				} else {
+					field_298 = count_to;
+					field_2a4 = 0;
+					field_2a8 = 1;
+					field_29c = 1;
 				}
 			}
 		}

@@ -1,5 +1,5 @@
 // Interface table: pointers to functions of the host executable. File and function name: ours.
-// Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet.
+// Signatures: pmd.dll debug information where known; void (*)() stands for a signature not established yet; others from the definitions in src/prism3d.
 #include <windows.h>
 #include "p3/if_sys.h"
 #include "p3/if_tmr.h"
@@ -17,7 +17,7 @@ extern "C" { void (*sys_get_lastdelta)(); }
 extern "C" { float (*sys_rand)(); }
 extern "C" { unsigned int (*sys_get_random_seed)(); }
 extern "C" { dlguard_proc_t * (*sys_library)(const char *, bool); }
-extern "C" { void (*sys_unload_library)(); }
+extern "C" { int (*sys_unload_library)(vprocess_t *); }
 extern "C" { void (*sys_unload_libs)(); }
 extern "C" { void (*sys_register_var_ptr)(const char *, void *); }
 extern "C" { void (*sys_register_var_data)(); }
@@ -43,7 +43,7 @@ void sys_if_init(void *handle)
 	sys_rand = (float (*)())GetProcAddress((HMODULE)handle, "sys_rand");
 	sys_get_random_seed = (unsigned int (*)())GetProcAddress((HMODULE)handle, "sys_get_random_seed");
 	sys_library = (dlguard_proc_t * (*)(const char *, bool))GetProcAddress((HMODULE)handle, "sys_library");
-	sys_unload_library = (void (*)())GetProcAddress((HMODULE)handle, "sys_unload_library");
+	sys_unload_library = (int (*)(vprocess_t *))GetProcAddress((HMODULE)handle, "sys_unload_library");
 	sys_unload_libs = (void (*)())GetProcAddress((HMODULE)handle, "sys_unload_libs");
 	sys_register_var_ptr = (void (*)(const char *, void *))GetProcAddress((HMODULE)handle, "sys_register_var_ptr");
 	sys_register_var_data = (void (*)())GetProcAddress((HMODULE)handle, "sys_register_var_data");

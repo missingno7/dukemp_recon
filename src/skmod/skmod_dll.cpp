@@ -4,7 +4,6 @@
 #include "p3/if_message.h"
 #include "plugins/plugin.h"
 #include "plugins/skmod.h"
-#include "p3/if_message.h"
 #include "p3/p3_image.h"
 #include <windows.h>
 

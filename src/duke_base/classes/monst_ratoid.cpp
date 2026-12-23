@@ -335,12 +335,10 @@ entity_t *monst_ratoid3_e::vf_214()
 	int chance = rand();
 	if ((chance & 127) >= 100) {
 		return srv_spawn_script(server, "scripts/proj/igrenade.sc", "incend-grenade");
+	} else if ((chance & 127) >= 60) {
+		return srv_spawn_script(server, "scripts/proj/vgrenade.sc", "hover-grenade");
 	} else {
-		if ((chance & 127) >= 60) {
-			return srv_spawn_script(server, "scripts/proj/vgrenade.sc", "hover-grenade");
-		} else {
-			return srv_spawn_script(server, "scripts/proj/mgrenade.sc", "homing-grenade");
-		}
+		return srv_spawn_script(server, "scripts/proj/mgrenade.sc", "homing-grenade");
 	}
 }
 

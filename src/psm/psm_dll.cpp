@@ -5,7 +5,6 @@
 #include <windows.h>
 #include "plugins/plugin.h"
 #include "plugins/psm.h"
-#include "p3/if_message.h"
 #include "p3/if_ci.h"
 #include "p3/p3_math.h"
 #include "p3/p3_image.h"

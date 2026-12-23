@@ -176,10 +176,8 @@ void ui_button_e::init()
 	ui_view_e::init();
 	if (!_stricmp(type, "check")) {
 		field_258 = 1;
-	} else {
-		if (!_stricmp(type, "radio")) {
-			field_258 = 2;
-		}
+	} else if (!_stricmp(type, "radio")) {
+		field_258 = 2;
 	}
 }
 

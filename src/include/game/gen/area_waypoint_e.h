@@ -16,7 +16,7 @@ public:
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual const char *get_default_name() { return classname_area_waypoint; }
 	virtual void vf_111(actor_player_e *player);
-	virtual void vf_113(actor_player_e *player, area_waypoint_e *destination, bool a3);	// slot 113
+	virtual void vf_113(actor_player_e *player, area_waypoint_e *destination, bool save);	// slot 113
 	static evalue_def_t evd_rotation;
 	static evalue_def_t *last_evalue_def() { return &evd_rotation; }
 };

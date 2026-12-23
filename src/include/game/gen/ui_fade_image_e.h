@@ -7,7 +7,7 @@ class ui_fade_image_e : public ui_fade_text_e {	// size 0x388
 public:
 	ui_fade_image_e();
 	virtual ~ui_fade_image_e();
-	virtual void vf_84(unsigned char a1);
+	virtual void vf_84(unsigned char alpha);
 };
 
 #endif

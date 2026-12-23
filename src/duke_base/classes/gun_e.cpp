@@ -42,7 +42,7 @@ void gun_e::init()
 	char skin[256];
 	char animation[256];
 
-	pickup_desc_t *desc = get_desc();
+	pickup_desc_t *desc = get_desc();	// not used, but the call is in the original
 	class_137378::init();
 	sprintf(model, "models/%s.grn", get_model_name());
 	sprintf(skin, "models/%s.shd", get_model_name());

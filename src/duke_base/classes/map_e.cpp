@@ -138,6 +138,7 @@ void map_e::client_destroy()
 	ci_dec_refs(mesh_item);
 }
 
+// True if a light of the lightmap has changed since it was added the last time.
 inline bool lights_changed(hbmp_t *bitmap)
 {
 	for (; bitmap; bitmap = bitmap->next) {
@@ -145,6 +146,65 @@ inline bool lights_changed(hbmp_t *bitmap)
 			return true;
 	}
 	return false;
+}
+
+// Draws one mesh; its lightmap is mixed again when one of its lights has changed.
+void map_e::vf_105(unsigned int index, mesh_t *mesh, c_item_t *shader_item)
+{
+	if (mesh->planar) {
+		vec3_t camera;
+		shader_t *shader = (shader_t *)ci_get_mem_nofail(shader_item);
+		if (!shader->pass_count)
+			return;
+		if (shader->pass_table->flags & 0x18) {
+			rend_get_camera(&camera);
+			if (point_left(camera, mesh->plane))
+				return;
+		}
+		if (shader->pass_table->flags & 0x14) {
+			rend_get_camera(&camera);
+			if (point_right(camera, mesh->plane))
+				return;
+		}
+	}
+	if (mesh->index_count) {
+		r_proto_t *proto = rend_alloc_proto(1);
+		proto->set_packet(packets[index]);
+		proto->set_shader(shader_item);
+		proto->type = (g_type)0;
+		if (mesh->lmap) {
+			if (mesh->copy_lmap) {
+				proto->set_lmap(mesh->lmap);
+			} else {
+				hbmp_t *bitmap = (hbmp_t *)ci_get_mem_nofail(mesh->lmap);
+				if (lights_changed(bitmap->next)) {
+					unsigned char *dest = (unsigned char *)mesh->colors;
+					unsigned char *source = (unsigned char *)bitmap->surface;
+					for (unsigned int i = mesh->vertex_count; i != 0; i--) {
+						dest[0] = source[0];
+						dest[1] = source[1];
+						dest[2] = source[2];
+						dest += 4;
+						source += 4;
+					}
+					for (bitmap = bitmap->next; bitmap; bitmap = bitmap->next) {
+						light_e *light = bitmap->l.ctrl;
+						if (light) {
+							unsigned long scale = light->mass.scale;
+							if (scale < 0xffff) {
+								if (scale > 0)
+									rgb_stream_scaled_add_noalpha(mesh->colors, mesh->colors, (unsigned long *)bitmap->surface, (unsigned char)(scale >> 8), bitmap->x_size * bitmap->y_size);
+							} else
+								rgb_stream_add_noalpha(mesh->colors, mesh->colors, (unsigned long *)bitmap->surface, bitmap->x_size * bitmap->y_size);
+							bitmap->l.stamp = light->change;
+						} else
+							rgb_stream_add_noalpha(mesh->colors, mesh->colors, (unsigned long *)bitmap->surface, bitmap->x_size * bitmap->y_size);
+					}
+				}
+			}
+		}
+		rend_queue_proto(proto);
+	}
 }
 
 // Draws the meshes of a sector tree that can be seen, each mesh once per frame.
@@ -413,12 +473,12 @@ int clip_polygon(const vec4_t &plane, vec3_t *points, int count, int max_count)
 	return clipped_count;
 }
 
-bool map_e::clip_point(object_e *a1, cdata_t *a2, const vec3_t &a3, const vec3_t &a4)
+bool map_e::clip_point(object_e *object, cdata_t *cdata, const vec3_t &pos, const vec3_t &size)
 {
 	return true;
 }
 
-int map_e::refl_planes(object_e *object, cdata_t *a2, const vec3_t &position, const vec3_t &dir, const vec3_t &box, vec4_t *planes, int max_count)
+int map_e::refl_planes(object_e *object, cdata_t *cdata, const vec3_t &position, const vec3_t &dir, const vec3_t &box, vec4_t *planes, int max_count)
 {
 	vec3_t center, size;
 	center = position;
@@ -435,7 +495,7 @@ int map_e::refl_planes(object_e *object, cdata_t *a2, const vec3_t &position, co
 		vec3_t points[3];
 		vec4_t plane;
 		int material;
-			while (next_triangle(&points[0], &points[1], &points[2], &material)) {
+		while (next_triangle(&points[0], &points[1], &points[2], &material)) {
 			bool found = false;
 			points_compute_equation(points[0], points[2], points[1], &plane, 0.0f);
 			for (int i = 0; !found && i < count; i++)

@@ -1,6 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
+#include "game/point_dist.h"
 #include "game/state_dirs.h"
 #include "game/particles_class.h"
 #include "game/loop_forever.h"
@@ -539,12 +540,10 @@ void boss_porkchopper_e::set_flash(bool on_wing, bool on_engine)
 			for (i = 0; i < skmod_get_part_count(wing->model_inst); i++)
 				skmod_set_shader_by_name(wing->model_inst, "models/e01/monst/porkchopper_body_flash.shd", i);
 		}
-	} else {
-		if (wing_flash) {
-			wing_flash = false;
-			for (i = 0; i < skmod_get_part_count(wing->model_inst); i++)
-				skmod_set_shader_by_name(wing->model_inst, "models/e01/monst/porkchopper_body.shd", i);
-		}
+	} else if (wing_flash) {
+		wing_flash = false;
+		for (i = 0; i < skmod_get_part_count(wing->model_inst); i++)
+			skmod_set_shader_by_name(wing->model_inst, "models/e01/monst/porkchopper_body.shd", i);
 	}
 	if (on_engine) {
 		if (!engine_flash) {
@@ -552,12 +551,10 @@ void boss_porkchopper_e::set_flash(bool on_wing, bool on_engine)
 			for (i = 0; i < skmod_get_part_count(engine->model_inst); i++)
 				skmod_set_shader_by_name(engine->model_inst, "models/e01/monst/porkchopper_body_parts_flash.shd", i);
 		}
-	} else {
-		if (engine_flash) {
-			engine_flash = false;
-			for (i = 0; i < skmod_get_part_count(engine->model_inst); i++)
-				skmod_set_shader_by_name(engine->model_inst, "models/e01/monst/porkchopper_body_parts.shd", i);
-		}
+	} else if (engine_flash) {
+		engine_flash = false;
+		for (i = 0; i < skmod_get_part_count(engine->model_inst); i++)
+			skmod_set_shader_by_name(engine->model_inst, "models/e01/monst/porkchopper_body_parts.shd", i);
 	}
 }
 
@@ -1028,6 +1025,306 @@ void boss_porkchopper_e::fly_in(double)
 		set_villain(1);
 		if (voice_taunt1)
 			snd_play(voice_taunt1);
+	}
+}
+
+
+
+
+void boss_porkchopper_e::fight(double)
+{
+	// The order of one sum near the end (way * (part * 0.5f) + from) needs nine or more scalar locals in front of it.
+	// Their number is measured, which values had a name is inferred.
+	matrix_t view;
+	const vec3_t &position = get_world_pos();
+	snd_position(idle_sound, position);
+	if (field_1458) {
+		if (!track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir)) {
+			field_1458 = false;
+			track = track->next_track;
+			track_point = 0;
+			track_time = 0.0f;
+			track_step = 1;
+			rockets_fired = 0;
+			actor_debris_e *debris = parts[PART_WING].debris;
+			debris->field_bed = true;
+			vulnerable = true;
+			set_flash(true, false);
+			game_module->sub_e7f10((int)(health - wing_lost_health), "ui/shd_hud/pc_ico_wing.shd", 0);
+			game_module->sub_e7f30((int)(health - wing_lost_health));
+			set_villain(3);
+		}
+		if (track_point == 2 && rockets_fired == 0) {
+			// The first rocket breaks a wall of the map instead of the player.
+			actor_player_e *duke = player;
+			rockets_fired = 1;
+			float damage = rocket_damage;
+			float speed = rocket_speed;
+			rocket_damage = 0.01f;
+			rocket_speed = 3000.0f;
+			spawn_search("s=%d?t=%d?Y=%d?n=%s", sid, 0x200000, 0x2000, "brk_intro");
+			player = (actor_player_e *)spawn_search_get();
+			spawn_search_stop();
+			fire_rocket(true, false, 0, false);
+			player = duke;
+			rocket_damage = damage;
+			rocket_speed = speed;
+		}
+	} else if (!field_14b8 && drop_pig_num != 0 && !field_1525) {
+		track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x64, &track_speed, &track_dir);
+		if (health <= wing_lost_health) {
+			field_14b8 = true;
+			vulnerable = false;
+			set_flash(false, false);
+			game_module->sub_e7f10(0, 0, 0);
+			snd_play(voice_rocket_broken);
+			vf_131(&view);
+			own_track->destroy();
+			own_track->route_point[0] = get_world_pos();
+			own_track->route_dir[0] = own_track->route_point[0];
+			own_track->route_orient[0] = mass.c_rotation;
+			own_track->route_speed[0] = track_speed;
+			view.mult_point(&own_track->route_point[1], vec3_t(0.0f, 0.0f, 400.0f));
+			own_track->route_dir[1] = own_track->route_point[1];
+			view.mult_vector(&own_track->route_orient[1], vec3_t(0.0f, -0.03f, 1.0f));
+			cartes_2_ypr(&own_track->route_orient[1], own_track->route_orient[1]);
+			own_track->route_speed[1] = track_speed * 0.5f;
+			view.mult_point(&own_track->route_point[2], vec3_t(0.0f, 0.0f, 600.0f));
+			own_track->route_dir[2] = own_track->route_point[2];
+			view.mult_vector(&own_track->route_orient[2], vec3_t(0.0f, 0.0f, 1.0f));
+			cartes_2_ypr(&own_track->route_orient[2], own_track->route_orient[2]);
+			own_track->route_speed[2] = 10.0f;
+			own_track->route_point_count = 3;
+			own_track->route_dir_count = 3;
+			own_track->route_orient_count = 3;
+			own_track->route_speed_count = 3;
+			own_track->init();
+			track_point = 0;
+			track_time = 0.0f;
+			track_step = 1;
+		} else if (track_point != 0 && track_point != 2) {
+			if (villain_taunted && villain_state != 4 && track_point < 2) {
+				set_villain(4);
+			} else if (rockets_done) {
+				rockets_fired = 0;
+				rockets_done = false;
+			}
+		} else if (!rockets_done) {
+			if (rockets_fired < rockets) {
+				float time = (float)server->loc_time;
+				if (time > rocket_latency + rocket_time) {
+					if (track_point == 0) {
+						if (rockets_fired == 0)
+							fire_rocket(true, false, 0, true);
+						else
+						fire_rocket(false, false, 0, true);
+					} else {
+						if (rockets_fired == 0)
+							fire_rocket(true, true, 0, true);
+						else
+						fire_rocket(false, true, rockets_fired, true);
+					}
+					rockets_fired++;
+					rocket_time = (float)server->loc_time;
+				}
+			} else {
+				rockets_done = true;
+				rockets = track_point == 0 ? rocket_num2 : rocket_num;
+				rocket_latency -= track_point == 0 ? 0.15f : -0.15f;
+			}
+		} else if (!villain_taunted && !villain_taunting && player->mass.r_position[0] <= mass.r_position[0] && player->mass.r_position[2] <= mass.r_position[2]) {
+			set_villain(1);
+			if (voice_taunt2)
+				snd_play(voice_taunt2);
+		}
+	} else if (drop_pig_num != 0) {
+		if (!field_1524) {
+			own_track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir);
+			if (anims[CHOPPER_ANIM_DAMAGE].active) {
+				if (skmod_anim_finished(anims[CHOPPER_ANIM_DAMAGE].model, anims[CHOPPER_ANIM_DAMAGE].anim)) {
+					skmod_remove_anim(anims[CHOPPER_ANIM_DAMAGE].model, anims[CHOPPER_ANIM_DAMAGE].anim);
+					anims[CHOPPER_ANIM_DAMAGE].active = false;
+					skmod_set_part_visible_by_name(model_inst, def->get_value("part_name", def->get_int("ladder_p", -1)), true);
+					start_anim(CHOPPER_ANIM_LADDER);
+					const vec3_t &position = get_world_pos();
+					snd_position(ladder_unfurl_sound, position);
+					snd_play(ladder_unfurl_sound);
+				}
+			} else if (skmod_anim_finished(anims[CHOPPER_ANIM_LADDER].model, anims[CHOPPER_ANIM_LADDER].anim)) {
+				skmod_remove_anim(anims[CHOPPER_ANIM_LADDER].model, anims[CHOPPER_ANIM_LADDER].anim);
+				anims[CHOPPER_ANIM_LADDER].active = false;
+				field_1524 = true;
+				track = track->next_track;
+				vf_131(&view);
+				own_track->destroy();
+				own_track->route_point[0] = get_world_pos();
+				own_track->route_dir[0] = own_track->route_point[0];
+				own_track->route_orient[0] = mass.c_rotation;
+				own_track->route_speed[0] = track_speed;
+				vec3_t dir, way;
+				float dist = point_dist_squared(get_world_pos(), track->route_point[1]);
+				if (dist < 500.0f * 500.0f) {
+					way.set(0.0f, 0.0f, 500.0f);
+					dir = track->route_point[1] - track->route_point[0];
+					cartes_2_ypr(&dir, dir);
+					way.rotate(dir);
+				} else {
+					way.set(0.0f, 0.0f, 0.0f);
+				}
+				own_track->route_point[2] = way + track->route_point[1];
+				own_track->route_dir[2] = own_track->route_point[2];
+				view.mult_vector(&own_track->route_orient[2], vec3_t(0.0f, 0.03f, 1.0f));
+				cartes_2_ypr(&own_track->route_orient[2], own_track->route_orient[2]);
+				own_track->route_speed[2] = 10.0f;
+				vec3_t middle = (own_track->route_point[2] - get_world_pos()) * 0.5f;
+				own_track->route_point[1] = middle + get_world_pos();
+				own_track->route_dir[1] = own_track->route_point[1];
+				view.mult_vector(&own_track->route_orient[1], vec3_t(0.0f, -0.03f, 1.0f));
+				cartes_2_ypr(&own_track->route_orient[1], own_track->route_orient[1]);
+				own_track->route_speed[1] = 400.0f;
+				own_track->init();
+				track_point = 0;
+				track_time = 0.0f;
+				track_step = 1;
+			}
+		} else if (!own_track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir)) {
+			if (own_track->route_point_count == 3) {
+				own_track->destroy();
+				own_track->route_point_count = 6;
+				own_track->route_dir_count = 6;
+				own_track->route_orient_count = 6;
+				own_track->route_speed_count = 6;
+				vulnerable = true;
+				vulcan_vulnerable = true;
+				actor_debris_e *wing = parts[PART_WING].debris;
+				if (wing) {
+					srv_kill(server, wing);
+					parts[PART_WING].debris = 0;
+				}
+				entity_t *smoke = parts[PART_WING].smoke;
+				if (smoke) {
+					srv_kill(server, smoke);
+					parts[PART_WING].smoke = 0;
+				}
+				actor_debris_e *debris = parts[PART_GUN].debris;
+				debris->field_bed = true;
+				spawner->track = player->field_b20;
+				set_villain(4);
+				game_module->sub_e7f10(rider_count, "ui/shd_hud/pc_ico_pig.shd", 1);
+				game_module->sub_e7f30(rider_count);
+			} else {
+				own_track->destroy();
+			}
+			// Fly to the end of the track that is farther away.
+			int target = get_world_pos().dist_squared(track->route_point[0]) < get_world_pos().dist_squared(track->route_point[1]) ? 1 : 0;
+			vec3_t from = get_world_pos();
+			vec3_t way = track->route_point[target] - from;
+			vf_131(&view);
+			if (drop_pig_num > field_14c0) {
+				int r = rand() & 31;
+				float part = r * 0.01f;
+				part += 0.34f;
+				own_track->route_point[0] = from;
+				own_track->route_dir[0] = own_track->route_point[0];
+				view.mult_vector(&own_track->route_orient[0], vec3_t(0.0f, target ? -0.03f : 0.03f, 1.0f));
+				cartes_2_ypr(&own_track->route_orient[0], own_track->route_orient[0]);
+				own_track->route_speed[0] = 10.0f;
+				own_track->route_point[1] = way * (part * 0.5f) + from;
+				own_track->route_dir[1] = own_track->route_point[1];
+				view.mult_vector(&own_track->route_orient[1], vec3_t(0.0f, target ? -0.08f : 0.08f, 1.0f));
+				cartes_2_ypr(&own_track->route_orient[1], own_track->route_orient[1]);
+				own_track->route_speed[1] = 400.0f;
+				own_track->route_point[2] = way * (part + 0.005f) + from;
+				own_track->route_dir[2] = own_track->route_point[2];
+				view.mult_vector(&own_track->route_orient[2], vec3_t(0.0f, target ? 0.03f : -0.03f, 1.0f));
+				cartes_2_ypr(&own_track->route_orient[2], own_track->route_orient[2]);
+				own_track->route_speed[2] = 10.0f;
+				own_track->route_point[3] = way * (part - 0.005f) + from;
+				own_track->route_dir[3] = own_track->route_point[3];
+				view.mult_vector(&own_track->route_orient[3], vec3_t(0.0f, target ? -0.03f : 0.03f, 1.0f));
+				cartes_2_ypr(&own_track->route_orient[3], own_track->route_orient[3]);
+				own_track->route_speed[3] = 10.0f;
+				own_track->route_point[4] = way * ((1.0f - part) * 0.5f + part) + from;
+				own_track->route_dir[4] = own_track->route_point[4];
+				view.mult_vector(&own_track->route_orient[4], vec3_t(0.0f, target ? -0.08f : 0.08f, 1.0f));
+				cartes_2_ypr(&own_track->route_orient[4], own_track->route_orient[4]);
+				own_track->route_speed[4] = 400.0f;
+				own_track->route_point[5] = track->route_point[target];
+				own_track->route_dir[5] = own_track->route_point[5];
+				view.mult_vector(&own_track->route_orient[5], vec3_t(0.0f, target ? 0.03f : -0.03f, 1.0f));
+				cartes_2_ypr(&own_track->route_orient[5], own_track->route_orient[5]);
+				own_track->route_speed[5] = 10.0f;
+				own_track->init();
+				track_point = 0;
+				track_time = 0.0f;
+				track_step = 1;
+			} else {
+				own_track->route_point[0] = from;
+				own_track->route_dir[0] = own_track->route_point[0];
+				view.mult_vector(&own_track->route_orient[0], vec3_t(0.0f, target ? -0.03f : 0.03f, 1.0f));
+				cartes_2_ypr(&own_track->route_orient[0], own_track->route_orient[0]);
+				own_track->route_speed[0] = 10.0f;
+				own_track->route_point[1] = way * 0.2f + from;
+				own_track->route_dir[1] = own_track->route_point[1];
+				own_track->route_orient[1] = own_track->route_orient[0];
+				own_track->route_speed[1] = 200.0f;
+				own_track->route_point[2] = way * 0.4f + from;
+				own_track->route_dir[2] = own_track->route_point[2];
+				own_track->route_orient[2] = own_track->route_orient[0];
+				own_track->route_speed[2] = 200.0f;
+				own_track->route_point[3] = way * 0.6f + from;
+				own_track->route_dir[3] = own_track->route_point[3];
+				own_track->route_orient[3] = own_track->route_orient[0];
+				own_track->route_speed[3] = 200.0f;
+				own_track->route_point[4] = way * 0.8f + from;
+				own_track->route_dir[4] = own_track->route_point[4];
+				own_track->route_orient[4] = own_track->route_orient[0];
+				own_track->route_speed[4] = 200.0f;
+				own_track->route_point[5] = track->route_point[target];
+				own_track->route_dir[5] = own_track->route_point[5];
+				view.mult_vector(&own_track->route_orient[5], vec3_t(0.0f, target ? 0.03f : -0.03f, 1.0f));
+				cartes_2_ypr(&own_track->route_orient[5], own_track->route_orient[5]);
+				own_track->route_speed[5] = 10.0f;
+				own_track->init();
+				track_point = 0;
+				track_time = 0.0f;
+				track_step = 1;
+			}
+			field_14b9 = false;
+			field_14ba = false;
+		} else if ((drop_pig_num > field_14c0 && !field_14b9 && track_point == 2)
+			|| (drop_pig_num <= field_14c0 && !field_14ba && track_point == 1)
+			|| (drop_pig_num <= field_14c0 && !field_14b9 && track_point == 3)) {
+			if (!anims[CHOPPER_ANIM_DOOR_OPEN].active && !anims[CHOPPER_ANIM_DOOR_CLOSE].active) {
+				set_door(true);
+				if (!field_14ba)
+					vulcan_fire = true;
+				if (!field_14ba && drop_pig_num <= field_14c0) {
+					field_14ba = true;
+					spawner->set_value_size("monst_spawnscr", 0);
+					snd_play(rand() & 1 ? voice_go_go_go : voice_get_him);
+				} else {
+					field_14b9 = true;
+					drop_pig_num--;
+					if (drop_pig_num == 0) {
+						field_14b8 = false;
+						vulcan_vulnerable = false;
+					} else {
+						snd_play(rand() & 1 ? voice_go_go_go : voice_get_him);
+					}
+					spawner->set_value_size("monst_spawnscr", 1);
+					spawner->set_value("monst_spawnscr", "scripts/pwrup/lbullet.sc");
+				}
+				spawner->sub_b5f70();
+			}
+		} else if (door_opened != 0.0f && door_opened < get_time()) {
+			set_door(false);
+		} else if (vulcan_fire_start != 0.0f && vulcan_fire_for_time_hb * 2.5f + vulcan_fire_start < get_time()) {
+			vulcan_fire = false;
+		}
+	} else {
+		vulcan_fire = false;
+		sub_db90(CHOPPER_LEAVE, track->end_link_name);
 	}
 }
 
@@ -2036,15 +2333,13 @@ void boss_porkchopper_e::set_door(bool open)
 			snd_play(door_open_sound);
 			door_opened = (float)server->loc_time + door_open_time;
 		}
-	} else {
-		if (door_open) {
-			door_open = false;
-			start_anim(CHOPPER_ANIM_DOOR_CLOSE);
-			skmod_release_anim(model_inst, anims[CHOPPER_ANIM_DOOR_CLOSE].anim);
-			snd_position(door_close_sound, get_world_pos());
-			snd_play(door_close_sound);
-			door_opened = 0.0f;
-		}
+	} else if (door_open) {
+		door_open = false;
+		start_anim(CHOPPER_ANIM_DOOR_CLOSE);
+		skmod_release_anim(model_inst, anims[CHOPPER_ANIM_DOOR_CLOSE].anim);
+		snd_position(door_close_sound, get_world_pos());
+		snd_play(door_close_sound);
+		door_opened = 0.0f;
 	}
 }
 

@@ -20,7 +20,7 @@ dlguard_proc_t::dlguard_proc_t(void *handle)
 
 dlguard_proc_t::~dlguard_proc_t()
 {
-	((void (*)(void *))sys_unload_library)(this);
+	sys_unload_library(this);
 }
 
 void *dlguard_proc_t::operator new(unsigned int size)

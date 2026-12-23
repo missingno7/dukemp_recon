@@ -173,13 +173,11 @@ bool ui_hdl_help_e::vf_64(int id, int message, void *data, void *extra)
 		if (id == 2) {
 			sub_a0eb0(-1, 0);
 			return false;
+		} else if (id == 3) {
+			sub_a0eb0(1, 0);
+			return false;
 		} else {
-			if (id == 3) {
-				sub_a0eb0(1, 0);
-				return false;
-			} else {
-				return false;
-			}
+			return false;
 		}
 	} else {
 		return false;

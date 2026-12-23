@@ -23,6 +23,5 @@ float randomizer_t::rand()
 {
 	value = value * 214013 + 2531011;
 	int n = (value >> 16) & 0x7fff;
-	float r = n;
-	return r * (1.0f / 32767.0f);
+	return n * (1.0f / 32767.0f);
 }

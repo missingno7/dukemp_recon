@@ -586,6 +586,75 @@ int game_module_t::sub_e8030()
 	return 0;
 }
 
+// Text of a message in the language of the player: %impulse is replaced by its keys, ~file by the text of a file.
+int game_module_t::sub_e8070(const char *text, char *out, int size)
+{
+	const char *s = text;
+	char *p = out;
+	char impulse[256];
+	char file[256];
+	int impulse_length = 0;
+	int file_length = 0;
+	def_pool_t *pool = sub_e6d10(DEF_LOCAL);
+
+	if (pool) {
+		def_obj_t *def = pool->find("translate", -1);
+		if (def)
+			s = def->get_value(text, -1);
+	}
+	if (!s || !*s)
+		s = text;
+
+	if (p) {
+		*out = '\0';
+		p = out;
+
+		int i = 0;
+
+		while (s[i] && p - out < size) {
+			if (impulse_length == 0 && file_length == 0) {
+				if (s[i] == '%') {
+					i++;
+					impulse[impulse_length++] = s[i++];
+				} else if (s[i] == '~') {
+					i++;
+					file[file_length++] = s[i++];
+				} else {
+					*p++ = s[i++];
+				}
+			} else if (impulse_length > 0) {
+				if (isalpha(s[i]) && impulse_length < 19) {
+					impulse[impulse_length++] = s[i];
+					i++;
+					impulse[impulse_length] = '\0';
+				} else {
+					sub_e8240(impulse, &p);
+					impulse_length = 0;
+				}
+			} else if (file_length > 0) {
+				if (!isspace(s[i]) && file_length < 64) {
+					file[file_length++] = s[i];
+					i++;
+					file[file_length] = '\0';
+				} else {
+					sub_e83d0(file, &p);
+					file_length = 0;
+				}
+			}
+		}
+		*p = '\0';
+		if (impulse_length) {
+			sub_e8240(impulse, &p);
+			*p = '\0';
+		}
+		if (file_length) {
+			sub_e83d0(file, &p);
+			*p = '\0';
+		}
+	}
+	return p - out;
+}
+
 void game_module_t::sub_e8240(const char *impulse, char **out)
 {
 	char key[64];

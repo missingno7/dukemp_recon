@@ -21,7 +21,7 @@ public:
 	virtual void vf_84(const char *anim_name);	// slot 84
 	virtual void vf_85(const char *name);	// slot 85
 	virtual void vf_86(int index, const char *skin);	// slot 86
-	virtual int vf_87(int a1);	// slot 87
+	virtual int vf_87(int skin);	// slot 87
 	void sub_11d350();
 	static evalue_def_t evd_model, evd_skins;
 	static evalue_def_t *last_evalue_def() { return &evd_skins; }

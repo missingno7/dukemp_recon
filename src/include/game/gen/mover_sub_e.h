@@ -28,7 +28,7 @@ public:
 	virtual void vf_108();
 	virtual bool vf_110();
 	virtual void vf_118(int point);
-	virtual void vf_121(object_e *a1);	// slot 121
+	virtual void vf_121(object_e *object);	// slot 121
 	virtual float vf_122();	// slot 122
 	virtual evalue_def_t *get_evalue_root() { return &evd_when_blocked; }
 	static evalue_def_t evd_parent, evd_type, evd_play_way_sounds, evd_precede, evd_stop_sound, evd_run_sound, evd_start_sound, evd_min_dist, evd_max_dist, evd_always_collide, evd_no_grab, evd_damage, evd_damage_type, evd_when_blocked;

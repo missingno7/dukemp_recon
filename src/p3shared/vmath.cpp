@@ -1128,14 +1128,12 @@ static bool coplanar_tri_tri(const vec3_t &n, const vec3_t &v0, const vec3_t &v1
 			i0 = 0;
 			i1 = 1;
 		}
+	} else if (a[2] > a[1]) {
+		i0 = 0;
+		i1 = 1;
 	} else {
-		if (a[2] > a[1]) {
-			i0 = 0;
-			i1 = 1;
-		} else {
-			i0 = 0;
-			i1 = 2;
-		}
+		i0 = 0;
+		i1 = 2;
 	}
 	EDGE_AGAINST_TRI_EDGES(v0, v1, u0, u1, u2);
 	EDGE_AGAINST_TRI_EDGES(v1, v2, u0, u1, u2);

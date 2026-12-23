@@ -20,6 +20,7 @@
 const char *classname_actor_proj_gray = "actor_proj_gray";
 
 static const float ray_radius = 10.0f;	// 0x12e98c, own constants of this file; names ours
+static const float damage_interval = 0.2f;	// 0x12e990
 
 actor_proj_gray_e::actor_proj_gray_e()
 {

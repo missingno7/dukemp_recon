@@ -660,7 +660,7 @@ bool dx8_device_t::mode_init(bool windowed, bool keep_window)
 	r_device_t::mode_init(windowed, keep_window);
 	dx8_renderer_t *renderer = (dx8_renderer_t *)current_renderer;
 	r_mode_t *mode = renderer->current_mode;
-	HWND window = ((HWND (*)())core_create_context_gwindow)();
+	HWND window = core_create_context_gwindow();
 	current_renderer->is_windowed = windowed;
 	message("<dx8> mode_init");
 	if (!keep_window) {
@@ -1265,7 +1265,7 @@ D3DFORMAT dx8_device_t::choose_format(const hbmp_t *bmp, p_st quality)
 	case P_AUTO:
 		switch (dx8_tex_quality.get_value()[0]) {
 		case '0':
-			deep = (bool)(renderer->current_mode->color_bits == 32);
+			deep = renderer->current_mode->color_bits == 32 ? true : false;
 			break;
 		case '1':
 			deep = false;

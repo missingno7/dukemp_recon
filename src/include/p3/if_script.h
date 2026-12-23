@@ -6,11 +6,12 @@
 typedef bool uchar_or_bool;  // CodeView of VC6 does not separate bool from unsigned char
 #endif
 
-P3_IF_UNPROVEN(script_init);  // 0 argument words (call sites and callee)
-P3_IF_UNPROVEN(script_link_dlls);  // at least 2 argument words (callee)
-P3_IF_UNPROVEN(script_link_client);  // at least 1 argument words (callee)
+struct ent_class_t;
+P3_IF(void, script_init, ());
+P3_IF(void, script_link_dlls, (const char *, bool));
+P3_IF(void, script_link_client, (const char *));
 P3_IF(void, script_register, (const char *, const char *, int, int, entity_base_t *(*)(const char *, entity_base_t *(*)(const char *)), void (*)(entity_base_t *), entity_base_t *(*)(const char *)));
-P3_IF_UNPROVEN(script_delete_db);  // 0 argument words (call sites and callee)
-P3_IF_UNPROVEN(script_get_list);  // at least 0 argument words (callee)
+P3_IF(void, script_delete_db, ());
+P3_IF(ent_class_t *, script_get_list, ());
 
 #endif

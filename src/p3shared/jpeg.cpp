@@ -301,7 +301,7 @@ bool read_frame(const unsigned char *data) {
 		int factors = next_byte(data, i);
 		frame.comp[k].h = (factors >> 4) & 0xf;
 		frame.comp[k].v = factors & 0xf;
-		int h = frame.comp[k].h;
+		int h = frame.comp[k].h;  // only h goes through a variable: the bytes compare v from memory
 		if (h > frame.h_max)
 			frame.h_max = h;
 		if (frame.comp[k].v > frame.v_max)

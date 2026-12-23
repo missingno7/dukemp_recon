@@ -112,9 +112,9 @@ float fog_area_e::vf_111(const vec3_t &pos, const vec4_t &plane)
 	return (vec3_dot(pos, plane) - plane[3]) * 0.002f + 0.3f;
 }
 
-void fog_area_e::transform(matrix_t *a1)
+void fog_area_e::transform(matrix_t *m)
 {
 	if (field_a94) {
-		area_transform(field_a94, a1);
+		area_transform(field_a94, m);
 	}
 }

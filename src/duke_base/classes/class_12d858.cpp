@@ -104,7 +104,7 @@ void class_12d858::sub_38fc0(tmatcher_t *matcher)
 	}
 }
 
-void class_12d858::sub_39000(entity_t *entity, float time, bool a3, bool a4)
+void class_12d858::sub_39000(entity_t *entity, float time, bool keep, bool forever)
 {
 	if (entity) {
 		for (int i = 0; i < 5; i++) {
@@ -117,8 +117,8 @@ void class_12d858::sub_39000(entity_t *entity, float time, bool a3, bool a4)
 				ignored[i].used = true;
 				ignored[i].time = time;
 				ignored[i].entity = entity;
-				ignored[i].field_c = a3;
-				ignored[i].field_d = a4;
+				ignored[i].field_c = keep;
+				ignored[i].field_d = forever;
 				return;
 			}
 		}
@@ -206,14 +206,14 @@ struct world_meshes_t {
 	world_mesh_t *meshes[1];	// 0x4
 };
 
-bool class_12d858::sub_39670(world_e *map, vec3_t a2, float radius_limit, float *a4, vec3_t *a5)
+bool class_12d858::sub_39670(world_e *map, vec3_t pos, float radius_limit, float *nearest, vec3_t *center)
 {
 	if (map && (map->type & 0x100) == 0x100) {
-		*a4 = radius_limit + 1.0f;
+		*nearest = radius_limit + 1.0f;
 		if (map->mesh_item) {
-			map->mass.axial.inverse.mult_point(&a2);
+			map->mass.axial.inverse.mult_point(&pos);
 			float radius = radius_limit + mass.bsphere.radius;
-			if (a2.length_squared() > radius * radius)
+			if (pos.length_squared() > radius * radius)
 				return true;
 			c_item_t *item = map->mesh_item;
 			if (!item)
@@ -224,14 +224,14 @@ bool class_12d858::sub_39670(world_e *map, vec3_t a2, float radius_limit, float 
 			for (unsigned int i = 0; i < data->count; i++) {
 				world_mesh_t *mesh = data->meshes[i];
 				if (mesh) {
-					float dist = mesh->center.dist(a2);
-					if (dist < *a4)
-						*a4 = dist;
+					float dist = mesh->center.dist(pos);
+					if (dist < *nearest)
+						*nearest = dist;
 				}
 			}
 			const bbox_t *box = &map->mass.bbox;
-			*a5 = (box->min + box->max) * 0.5f;
-			map->mass.axial.matrix.mult_point(a5);
+			*center = (box->min + box->max) * 0.5f;
+			map->mass.axial.matrix.mult_point(center);
 			map->mesh_item->unfix(1);
 		}
 	}

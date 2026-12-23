@@ -161,7 +161,7 @@ void roach_pod_e::sub_728b0()
 		game_module->sub_e7060(0)->sub_792f0(1, 0, 1, 1, 0);
 }
 
-void roach_pod_e::sub_72950(vec3_t position, bool a2)
+void roach_pod_e::sub_72950(vec3_t position, bool large)
 {
 	actor_gibs_e *gibs = (actor_gibs_e *)game_module->sub_e9120(server, classname_actor_gibs, 0);
 	if (gibs) {
@@ -169,7 +169,7 @@ void roach_pod_e::sub_72950(vec3_t position, bool a2)
 		gibs->puss = true;
 		gibs->spread = true;
 		gibs->force_multiplier = 1.0f;
-		if (a2) {
+		if (large) {
 			gibs->amount_min = 5;
 			gibs->amount_max = 5;
 			gibs->size_min = 1.0f;

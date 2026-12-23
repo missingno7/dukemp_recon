@@ -24,6 +24,25 @@ ui_hdl_intro_e::~ui_hdl_intro_e()
 {
 }
 
+// Keeps the texts of all pages; sub_a2c20 uses them as formats for the color of the fade.
+void ui_hdl_intro_e::vf_68()
+{
+	ui_handler_default_e::vf_68();
+	for (int i = 0; i < 32; i++) {
+		int count = 0;
+		ui_view_e *view = window->vf_74(i);
+
+		if (view) {
+			for (entity_base_t *child = view->child_list; child; child = child->next_in_context) {
+				ui_text_e *text = (ui_text_e *)child;
+
+				if (text)
+					lines[i][count++] = text->text;
+			}
+		}
+	}
+}
+
 void ui_hdl_intro_e::vf_70()
 {
 	page = 0;

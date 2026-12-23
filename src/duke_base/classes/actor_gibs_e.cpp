@@ -473,10 +473,8 @@ void actor_gibs_e::sub_6b5c0(const char *type_name)
 {
 	if (!_stricmp("chunks", type_name)) {
 		type = 1;
-	} else {
-		if (!_stricmp("duke", type_name)) {
-			type = 2;
-		}
+	} else if (!_stricmp("duke", type_name)) {
+		type = 2;
 	}
 }
 

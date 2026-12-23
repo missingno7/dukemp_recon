@@ -64,7 +64,7 @@ P3_API extern void (__fastcall *mult_point_matrix_z)(float *, const vec3_t *, co
 P3_API extern bool (__fastcall *matrix_get_inverse)(matrix_t *, const matrix_t &);
 }
 
-// Inline methods that no known code calls: CodeView proves the names and that they are inline, the bodies are ours. Six stay without a body (saxis_length,
+// Inline methods that no known code calls are marked `body ours': CodeView proves their names and that they are inline, nothing shows the bodies. Six stay without a body (saxis_length,
 // xz_length, xz_dist, vec4_t::normalize and rotate_yaw, vec2_t::operator+): with all of them the compiler breaks register ties differently in 0x6a6e0,
 // 0x86d00, 0xd0bc0 (duke_base) and 0x40b0, 0x6cb0 (prism3d). That shows a wrong body somewhere, not that these six were missing.
 class vec3_t {  // size 0xc, CV 0x10d2
@@ -87,10 +87,10 @@ public:
     vec3_t operator/(float f) const { vec3_t r; V3_SCALE(r.dp(), dp(), 1.0f / f); return r; }  // body by analogy with operator/=
     vec3_t operator+(const vec3_t &v) const { vec3_t r; V3_ADD(r.dp(), dp(), v.dp()); return r; }
     float operator^(const vec3_t &v) const { return V3_DOT(dp(), v.dp()); }  // body inferred
-    unsigned char equal(const vec3_t &v) const { return dp()[0] == v.dp()[0] && dp()[1] == v.dp()[1] && dp()[2] == v.dp()[2]; } // bool?
-    unsigned char nequal(const vec3_t &v) const { return dp()[0] != v.dp()[0] || dp()[1] != v.dp()[1] || dp()[2] != v.dp()[2]; } // bool?
-    unsigned char operator==(const vec3_t &v) const { return equal(v); } // bool?
-    unsigned char operator!=(const vec3_t &v) const { return nequal(v); } // bool?
+    unsigned char equal(const vec3_t &v) const { return dp()[0] == v.dp()[0] && dp()[1] == v.dp()[1] && dp()[2] == v.dp()[2]; }  // bool? body ours
+    unsigned char nequal(const vec3_t &v) const { return dp()[0] != v.dp()[0] || dp()[1] != v.dp()[1] || dp()[2] != v.dp()[2]; }  // bool? body ours
+    unsigned char operator==(const vec3_t &v) const { return equal(v); }  // bool? body ours
+    unsigned char operator!=(const vec3_t &v) const { return nequal(v); }  // bool? body ours
     vec3_t &operator+=(const vec3_t &v) { V3_INC(dp(), v.dp()); return *this; }
     vec3_t &operator-=(const vec3_t &v) { V3_DEC(dp(), v.dp()); return *this; }
     vec3_t &operator*=(const vec3_t &v) { do { dp()[0] *= v.dp()[0]; dp()[1] *= v.dp()[1]; dp()[2] *= v.dp()[2]; } while (0); return *this; }
@@ -111,7 +111,7 @@ public:
     vec3_t &negate(void) { dp()[0] = -dp()[0]; dp()[1] = -dp()[1]; dp()[2] = -dp()[2]; return *this; }
     vec3_t &scaled_add(const vec3_t &v, float f) { do { dp()[0] += v.dp()[0] * f; dp()[1] += v.dp()[1] * f; dp()[2] += v.dp()[2] * f; } while (0); return *this; }
     vec3_t &scaled_addm(const vec3_t &a, const vec3_t &b, float f) { do { dp()[0] = a.dp()[0] + b.dp()[0] * f; dp()[1] = a.dp()[1] + b.dp()[1] * f; dp()[2] = a.dp()[2] + b.dp()[2] * f; } while (0); return *this; }
-    vec3_t &scaled_sub(const vec3_t &v, float f) { do { dp()[0] -= v.dp()[0] * f; dp()[1] -= v.dp()[1] * f; dp()[2] -= v.dp()[2] * f; } while (0); return *this; }
+    vec3_t &scaled_sub(const vec3_t &v, float f) { do { dp()[0] -= v.dp()[0] * f; dp()[1] -= v.dp()[1] * f; dp()[2] -= v.dp()[2] * f; } while (0); return *this; }  // body ours
     vec3_t &scaled_subm(const vec3_t &a, const vec3_t &b, float f) { do { dp()[0] = a.dp()[0] - b.dp()[0] * f; dp()[1] = a.dp()[1] - b.dp()[1] * f; dp()[2] = a.dp()[2] - b.dp()[2] * f; } while (0); return *this; }  // body: copy at duke_base 0xefaf0
     vec3_t &cross_product(const vec3_t &a, const vec3_t &b) { vec3_cross(this, a, b); return *this; }
     vec3_t &normalize(void);
@@ -154,13 +154,13 @@ public:
             + (dp()[2] - v.dp()[2]) * (dp()[2] - v.dp()[2]);
     }
     vec3_t &lerp(const vec3_t &, const vec3_t &, float);
-    void round(int n) { dp()[0] = (float)((int)(dp()[0] / n) * n); dp()[1] = (float)((int)(dp()[1] / n) * n); dp()[2] = (float)((int)(dp()[2] / n) * n); }
+    void round(int n) { dp()[0] = (float)((int)(dp()[0] / n) * n); dp()[1] = (float)((int)(dp()[1] / n) * n); dp()[2] = (float)((int)(dp()[2] / n) * n); }  // body ours
     float length(void) const { return (float)sqrt(V3_DOT(dp(), dp())); }
     float length_squared(void) const { return V3_DOT(dp(), dp()); }
-    float axis_length(void) const { float x = (float)fabs(dp()[0]), y = (float)fabs(dp()[1]), z = (float)fabs(dp()[2]); return V_MAX(V_MAX(x, y), z); }
+    float axis_length(void) const { float x = (float)fabs(dp()[0]), y = (float)fabs(dp()[1]), z = (float)fabs(dp()[2]); return V_MAX(V_MAX(x, y), z); }  // body ours
     float saxis_length(void) const;
-    float axis_dist(const vec3_t &v) const { return (*this - v).axis_length(); }
-    float saxis_dist(const vec3_t &v) const { return (*this - v).saxis_length(); }
+    float axis_dist(const vec3_t &v) const { return (*this - v).axis_length(); }  // body ours
+    float saxis_dist(const vec3_t &v) const { return (*this - v).saxis_length(); }  // body ours
     vec3_t &rotate_yaw(float a) { return rotate_yaw_rad(DEG2RAD(a)); }  // body inferred
     vec3_t &rotatem_yaw(const vec3_t &, float);
     vec3_t &rotate_yaw_rad(float a)  // body inferred (duke_base 0x1a6d0)
@@ -173,8 +173,8 @@ public:
         return *this;
     }
     vec3_t &rotatem_yaw_rad(const vec3_t &, float);
-    float xz_length_squared(void) const { return dp()[0] * dp()[0] + dp()[2] * dp()[2]; }
-    float xz_dist_squared(const vec3_t &v) const { return (dp()[0] - v.dp()[0]) * (dp()[0] - v.dp()[0]) + (dp()[2] - v.dp()[2]) * (dp()[2] - v.dp()[2]); }
+    float xz_length_squared(void) const { return dp()[0] * dp()[0] + dp()[2] * dp()[2]; }  // body ours
+    float xz_dist_squared(const vec3_t &v) const { return (dp()[0] - v.dp()[0]) * (dp()[0] - v.dp()[0]) + (dp()[2] - v.dp()[2]) * (dp()[2] - v.dp()[2]); }  // body ours
     float xz_length(void) const;
     float xz_dist(const vec3_t &) const;
     P3_API void get_system(vec3_t *, vec3_t *);
@@ -258,20 +258,20 @@ public:
     vec4_t(float _x, float _y, float _z, float _w) { set(_x, _y, _z, _w); }  // body inferred
     const float &operator[](int i) const { return dp()[i]; }
     float &operator[](int i) { return dp()[i]; }
-    unsigned char operator==(const vec4_t &v) const { return equal4(v); } // bool?
-    unsigned char operator!=(const vec4_t &v) const { return nequal4(v); } // bool?
+    unsigned char operator==(const vec4_t &v) const { return equal4(v); }  // bool? body ours
+    unsigned char operator!=(const vec4_t &v) const { return nequal4(v); }  // bool? body ours
     vec4_t &operator=(const vec4_t &v) { vec3_t::operator=(v); dp()[3] = v.dp()[3]; return *this; }
     vec4_t &operator=(const vec3_t &v) { vec3_t::operator=(v); return *this; }
-    unsigned char equal4(const vec4_t &v) const { return dp()[0] == v.dp()[0] && dp()[1] == v.dp()[1] && dp()[2] == v.dp()[2] && dp()[3] == v.dp()[3]; } // bool?
-    unsigned char nequal4(const vec4_t &v) const { return dp()[0] != v.dp()[0] || dp()[1] != v.dp()[1] || dp()[2] != v.dp()[2] || dp()[3] != v.dp()[3]; } // bool?
-    float dot_wsub(const vec4_t &a, const vec4_t &b) { return a.dp()[0] * b.dp()[0] + a.dp()[1] * b.dp()[1] + a.dp()[2] * b.dp()[2] - a.dp()[3]; }
+    unsigned char equal4(const vec4_t &v) const { return dp()[0] == v.dp()[0] && dp()[1] == v.dp()[1] && dp()[2] == v.dp()[2] && dp()[3] == v.dp()[3]; }  // bool? body ours
+    unsigned char nequal4(const vec4_t &v) const { return dp()[0] != v.dp()[0] || dp()[1] != v.dp()[1] || dp()[2] != v.dp()[2] || dp()[3] != v.dp()[3]; }  // bool? body ours
+    float dot_wsub(const vec4_t &a, const vec4_t &b) { return a.dp()[0] * b.dp()[0] + a.dp()[1] * b.dp()[1] + a.dp()[2] * b.dp()[2] - a.dp()[3]; }  // body ours
     vec4_t &set(float _x, float _y, float _z) { vec3_t::set(_x, _y, _z); return *this; }  // body inferred
     vec4_t &set(float _x, float _y, float _z, float _w) { vec3_t::set(_x, _y, _z); dp()[3] = _w; return *this; }
     void invert(void) { dp()[0] = -dp()[0]; dp()[1] = -dp()[1]; dp()[2] = -dp()[2]; dp()[3] = -dp()[3]; }
-    void project(void) { float f = 1.0f / dp()[3]; dp()[0] *= f; dp()[1] *= f; dp()[2] *= f; }
+    void project(void) { float f = 1.0f / dp()[3]; dp()[0] *= f; dp()[1] *= f; dp()[2] *= f; }  // body ours
     void form_plane(const vec4_t &);
     vec4_t &normalize(void);
-    vec4_t &normalize_fast(void) { vec3_t::normalize_fast(); return *this; }
+    vec4_t &normalize_fast(void) { vec3_t::normalize_fast(); return *this; }  // body ours
     vec4_t build_plane(const vec4_t &, const vec4_t &);
     vec4_t &rotate(const vec4_t &);
     vec4_t &rotatem(const vec4_t &, const vec4_t &);
@@ -332,14 +332,14 @@ public:
     float &operator[](int i) { return data[i]; }
     quat_t &operator=(const quat_t &q) { data[0] = q[0]; data[1] = q[1]; data[2] = q[2]; data[3] = q[3]; return *this; }
     P3_API bool operator==(const quat_t &) const;
-    unsigned char operator!=(const quat_t &q) const { return !(*this == q); } // bool?
+    unsigned char operator!=(const quat_t &q) const { return !(*this == q); }  // bool? body ours
     P3_API quat_t &operator/=(const quat_t &);
     P3_API quat_t &operator*=(const quat_t &);
     P3_API quat_t operator/(const quat_t &) const;
     P3_API quat_t operator*(const quat_t &) const;
     P3_API quat_t operator+(const quat_t &) const;
     P3_API quat_t operator-(const quat_t &) const;
-    unsigned char is_zero(void) const { return data[0] == 0.0f && data[1] == 0.0f && data[2] == 0.0f && data[3] == 0.0f; } // bool?
+    unsigned char is_zero(void) const { return data[0] == 0.0f && data[1] == 0.0f && data[2] == 0.0f && data[3] == 0.0f; }  // bool? body ours
     quat_t &set(float _x, float _y, float _z, float _w) { data[0] = _x; data[1] = _y; data[2] = _z; data[3] = _w; return *this; }
     P3_API quat_t &set(const vec3_t &, float);
     P3_API quat_t &set_ypr(const vec3_t &);
@@ -395,7 +395,7 @@ public:
     void unite(rect_t *other) { l = __min(l, other->l); b = __min(b, other->b); r = __max(r, other->r); t = __max(t, other->t); }
     float width(void) const { return (float)fabs(l - r); }
     float height(void) const { return (float)fabs(b - t); }
-    unsigned char point_inside(float x, float y) const { return x >= l && x < r && y >= t && y < b; } // bool?
+    unsigned char point_inside(float x, float y) const { return x >= l && x < r && y >= t && y < b; }  // bool? body ours
     rect_t &offset(float x, float y) { l += x; r += x; t += y; b += y; return *this; }
     void set(float _l, float _r, float _t, float _b) { l = _l; r = _r; t = _t; b = _b; }
     unsigned char clip(rect_t *); // bool?
@@ -451,13 +451,13 @@ public:
     const float &operator[](int i) const { return dp()[i]; }
     float &operator[](int i) { return dp()[i]; }
     vec2_t &operator=(const vec2_t &v) { dp()[0] = v.dp()[0]; dp()[1] = v.dp()[1]; return *this; }
-    vec2_t operator*(const float f) { return vec2_t(dp()[0] * f, dp()[1] * f); }
+    vec2_t operator*(const float f) { return vec2_t(dp()[0] * f, dp()[1] * f); }  // body ours
     vec2_t operator+(const vec2_t &);
-    vec2_t operator-(const vec2_t &v) { return vec2_t(dp()[0] - v.dp()[0], dp()[1] - v.dp()[1]); }
+    vec2_t operator-(const vec2_t &v) { return vec2_t(dp()[0] - v.dp()[0], dp()[1] - v.dp()[1]); }  // body ours
     vec2_t &minimum(const vec2_t &);
     vec2_t &maximum(const vec2_t &);
     vec2_t &set(float _x, float _y) { dp()[0] = _x; dp()[1] = _y; return *this; }  // body inferred
-    vec2_t &lerp(const vec2_t &a, const vec2_t &b, float f) { dp()[0] = a.dp()[0] + (b.dp()[0] - a.dp()[0]) * f; dp()[1] = a.dp()[1] + (b.dp()[1] - a.dp()[1]) * f; return *this; }
+    vec2_t &lerp(const vec2_t &a, const vec2_t &b, float f) { dp()[0] = a.dp()[0] + (b.dp()[0] - a.dp()[0]) * f; dp()[1] = a.dp()[1] + (b.dp()[1] - a.dp()[1]) * f; return *this; }  // body ours
 };
 
 class region_t {  // size 0x14, CV 0x17b2

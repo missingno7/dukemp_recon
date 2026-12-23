@@ -22,11 +22,6 @@
 const char *classname_actor_proj_hover_grenade = "actor_proj_hover_grenade";
 #include "game/gravity.h"	// here: its variables stand behind the class name in the original
 
-static inline void vec3_scale(vec3_t *r, const vec3_t &v, float f)
-{
-	V3_SCALE(r->dp(), v.dp(), f);
-}
-
 actor_proj_hover_grenade_e::actor_proj_hover_grenade_e()
 {
 	gravity_disabled = false;

@@ -57,16 +57,14 @@ void player_state_15_t::think(actor_player_e *p)
 		} else {
 			p->field_e34.set(0.0f, 0.0f, 0.0f);
 		}
-	} else {
-		if (!sub_8a390(p)) {
-			if (!sub_8a2b0(p, 0, 0)) {
-				p->mass.c_rotation.negate();
-				p->field_e40.negate();
-				p->field_e34.negate();
-			} else {
-				p->field_e40.set(0.0f, 0.0f, 0.0f);
-				p->field_e34.set(0.0f, 0.0f, 0.0f);
-			}
+	} else if (!sub_8a390(p)) {
+		if (!sub_8a2b0(p, 0, 0)) {
+			p->mass.c_rotation.negate();
+			p->field_e40.negate();
+			p->field_e34.negate();
+		} else {
+			p->field_e40.set(0.0f, 0.0f, 0.0f);
+			p->field_e34.set(0.0f, 0.0f, 0.0f);
 		}
 	}
 	if (p->field_e40.length_squared() < 0.001f)

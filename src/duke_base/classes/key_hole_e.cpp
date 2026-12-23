@@ -91,10 +91,8 @@ void key_hole_e::vf_129(entity_t *user)
 		}
 		activated_item_e::vf_129(user);
 		output.send(sid, uid, 0);
-	} else {
-		if (field_e10) {
-			snd_position(field_e10, get_world_pos());
-			snd_play(field_e10);
-		}
+	} else if (field_e10) {
+		snd_position(field_e10, get_world_pos());
+		snd_play(field_e10);
 	}
 }

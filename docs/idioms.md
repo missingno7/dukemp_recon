@@ -22,6 +22,17 @@
 `.bss` order inside a TU depends on the global's name, which can confirm or refute a guessed name (`tools/codeview.py --bss`).
 Functions follow source order inside an object; objects are linked in alphabetical order (pmd: PROVEN).
 
+## Where a candidate is compiled (PROVEN)
+
+- The code of a function depends on what stands in front of it in its unit: ties between registers, operands and stack slots are broken by numbers that run through the whole file. Of 637 accepted functions above 500 bytes 33 change
+  when nothing but their place changes (moved to the end of the file).
+- So a function without a place in the unit is measured in front of the next function of the original, behind the declarations that stand there (`search.place`, the one rule of all tools). Until 2026-12-23 07:00 `search.py` measured
+  such functions at the end of the file. Remeasured: of 133 drafts of those rounds that held only a function, 8 (6 %) scored differently at their place: 0x94f30 (19 bytes, measured 67), 0x95900, 0x966c0, 0xeed10, 0xa13c0, prism3d
+  0xda40, and two that are exact with today's headers: 0xc6750 (measured 102) and prism3d 0x6cb0 (measured 4). Negative results of the other drafts stand. Of the 33 drafts open now, 0xa13c0 and prism3d 0xda40 depend on their place.
+- `tools/consistent.py` is part of the gate: accepted functions are taken out of their unit and must give the same code through attempt.py, search.py and evo.py as in place. With the old `search.py` it fails for 12 of 12 fixed functions.
+  Its own first version left the functions in the unit and passed with the faulty tool: a check of a tool needs the situation in which the tool is used, and a run against the known fault.
+- Many renamed copies in one unit (`search.py`, `ties.py`) can differ from the single function in stack slots (0xc8400: 273 bytes in copies, exact alone). A near miss that differs only in slots is compiled alone before it is given up.
+
 ## Parentheses around float sums (PROVEN, p3shared)
 
 An inline function that returns a fully parenthesized sum keeps the source order: `return (a[0]*b[0] + a[1]*b[1] + a[2]*b[2]);`. Without the outer parentheses the compiler reorders the
@@ -982,6 +993,15 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 - Two equal slots in the wrong order: three floats `x, y, z` in place of one `vec3_t` stand first in the list (size 4 before 12) and lie in the same three places: 0xbaf00.
 - 12 bytes too much frame: `vec3_t line[3]` of which two are used (0x945c0); a third vector of its own that nothing uses would get no slot.
 
+### Later finds of lane TIES2
+
+- PROVEN (0x494d0): `float time = get_time(); spawn_time = time;` against `spawn_time = get_time();`: the named float puts the store one place later (after `xor ebx, ebx`). The neighbour actor_proj_gray_e::init has the same shape.
+- PROVEN (0xc8400): two early returns (`if (!hit) return; ... if (!(int)normal.length_squared()) return;`) against nested `if`: the slots of a vector and of the temporary `v * -1.0f` change places, no instruction changes. Whether the tail is `else` or `return` makes no difference.
+- PROVEN (0x3de60): base of a running pointer in a loop (0xc90 instead of 0xc8c): `psys_mesh_t *mesh = &meshes[i]; if (mesh->parts) { part = mesh->parts; while (part) ..`: named element and the test before the loop.
+- STRONG (0x46a70, near): the text of a strict sibling class (0x43450) plus the differences gave the right size and structure at once. Look for the sibling before writing variants.
+- PROVEN about our tools: a run with many copies of a function in one file (tools/search.py, ties.py) can report a wrong frame: 0xc8400 with `else` measured 273 bytes in the pack and is strict in its unit. If only slots differ, compile the candidates alone or in the unit.
+- NEGATIVE: parentheses, casts and a named float on every expression, one and two at a time, each compiled alone, solve none of 0x49650, 0x94c50, 0x9fd20, 0xfd4e0, 0xb6b70, 0xd0270, 0x3a2f0, 0x3f7d0, 0x10ce10, 0x201d0, 0x20400, skmod 0x2f80, p3shared 0x1c340.
+
 ## Lane E4 (prism3d.exe find_contacts 0xf790, simulate 0x10290, find_slides 0xda40)
 
 - PROVEN: a test both branches run into (`if (inside <= 0) continue;`) stands behind the `if/else`, not inside one branch; inside, the `else` block moves and the whole layout differs (0xf790).
@@ -1025,10 +1045,13 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 | `lea` of a table behind the `jle` that guards the loop | `if (count > 0) { char *s = names; while (s - names < count) .. }` | PROVEN, 0xea6d0 |
 | a parameter is loaded at the function entry although its first use is late | references to its members declared at the top; the first one in the entry block decides, the number of uses does not | PROVEN, 0x4d0a0 |
 | counter with float conversion kept in memory beside a register counter | a second counter `i` of the whole function beside `n`, both counted in the body | PROVEN, 0xfd810 |
-| `nop`, `lea r,[r]` or `mov edi,edi` that aligns code which is no loop top | a switched-off `V_ASSERT` (`do { } while (0)`) stood there. The place is proven, the condition is not | PROVEN, 0xfd810; STRONG, 0xf4130 (two places, 2385 to 581 bytes) |
-| two scalars of the middle of a function in one home, first in the list of slots | one variable with two meanings: the reach of a light on both axes becomes the size of the patch (`cols = right - left`) | STRONG, 0x1081a0 (all scalar slots right at once); PROVEN sibling `free_light_e::update` |
-| inline budget too large by 100 to 200 with a clamp used four times | an integer clamp with two `if` has S 45 and is charged, the `?:` template `v_clamp` has S 36 and is free | STRONG, 0x1081a0 |
+| `nop`, `lea r,[r]` or `mov edi,edi` that aligns code which is no loop top | a switched-off `V_ASSERT` (`do { } while (0)`) stood there. The place is proven, the condition is not | PROVEN, 0xfd810; PROVEN, 0xf4130 (two places) |
+| two scalars of the middle of a function in one home, first in the list of slots | one variable with two meanings: the reach of a light on both axes becomes the size of the patch (`cols = right - left`) | PROVEN, 0x1081a0 (all scalar slots right at once); PROVEN sibling `free_light_e::update` |
+| inline budget too large by 100 to 200 with a clamp used four times | an integer clamp with two `if` has S 45 and is charged, the `?:` template `v_clamp` has S 36 and is free | PROVEN, 0x1081a0 |
 | `fld`/`fstp` copy of a float where ours uses `mov` | a sum whose other operand is a known zero: `from = vec3_t(0, 0, 0); to = from + vec3_t(0, 0, r)` | STRONG by component, 0x89a40 |
+| only operand orders left and `ties.py` says "temporaries more in the front end: a to b" | an assigned vector constructor instead of a declaration or `set` (`direction = vec3_t(0, 0, 1);`, `points[1] = vec3_t(4, 0, 0);`), together with `sqrtf` instead of `(float)sqrt` or `*=` and `+=` as two statements. Budget and slots stay | PROVEN, 0x1081a0 (18 to 0), 0xf4130 (581 to 6) |
+| the same, one variable missing | a scalar local for a value that is tested twice (`int next = way_loop[k]; if (next >= 0 && next < n)`). Which local it was is not proven, any single one shifts alike | STRONG, 0xf4130 (6 to 0) |
+| `ties.py`: "expression values more: 3, 7, 11 .." and no tie | the numbers of the expressions count modulo 4: try references to the struct and its vector used all through, with `d = p - s; d *= d;` instead of `(p - s) * (p - s)`. With direct member access and the form mixed between the axes other texts are equal too; the uniform one was taken | PROVEN for the numbering, STRONG for the text, 0x47680 |
 
 - `evo.py` calls a choice "free" while the other choices hold. Going back to the plain spelling with several at once can leave the budget again (0x1081a0: any single one or getters kept is fine, getters and packing together cost 436 bytes). Take them back one by one.
 - A spec for `evo.py` that has its own `#include` lines is compiled as a unit and must be named `.cpp`; `x[[a||b[0]]]` needs a blank in front of the closing `]]`.
@@ -1071,6 +1094,8 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 | the constant 3 stays in ebx over two tests; slots of vectors shared between blocks | two separate `if (type == 3)` instead of `else if`; a vector at function scope that the later block uses again | 0x109b60 |
 | a float member is read into the FPU before an int member, the sum goes through a stack slot (`fst [local]; mov ecx, [local]; mov [member], ecx`) | `float &timer = member; float time = timer + (float)delta; int state = other; timer = time;` then `switch (state)`: reference, named state, and the state read between the sum and its store. `member += delta` gives `fst [member]` | 0x105a00 |
 | x of a dot product in the other order than y and z | `V3_SUB(look.dp(), look.dp(), camera.dp())` numbers only x early; `look -= camera` numbers all three late, `subm` all three early. Then the squares of an earlier `length()` can turn, because their numbers pass 682 (`3 * (32 * n + 0x10000)` wraps): inline helpers with fewer locals move them back | 0xd3be0 |
+| one of several equal sums `v * f + from` starts with the product | `from.x` and the product compare by `32 * n mod 65536`; the product of the first sum must have a number below 2048, that of the next one above. The number moves by a whole slab when the function has nine or more scalar locals (with an initialiser and a use) in front; unused `int`s, inline parameters and vectors move nothing. Measure with `--ties` and compute the window first | 0xa990 |
+| three hidden conversions around the square of a distance | every square in parentheses: `point_dist_squared` in game/point_dist.h, next to `point_dist` (0x81610, 0xb8470) | 0xa990 |
 | STRONG (0xc9760, near): the calls of inline functions begin too late in a row of equal blocks | `if (test) flag = true; else flag = false;` costs more than `flag = test;`, a named pointer for a cast and `vec3_t d(a - b)` against `vec3_t d = a - b` also count. Test these before assuming assertions | six equal blocks, all calls right |
 | STRONG (0x41940, near): order of the zeros of a vector argument and of the load of another argument | `vec3_t zero(0.0f, 0.0f, 0.0f);` as a named vector in front of the other local, not a temporary in the call | component |
 ## Lane R4 (hidden conversions and inline budget as tools; tools/evo.py found each of these)

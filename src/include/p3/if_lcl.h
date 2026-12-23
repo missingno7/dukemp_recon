@@ -9,6 +9,6 @@ typedef bool uchar_or_bool;  // CodeView of VC6 does not separate bool from unsi
 P3_IF(void, lcl_api_request, ());
 P3_IF(void, lcl_api_release, ());
 P3_IF(void, lcl_callback, (const char *(*)(const char *)));
-P3_IF_UNPROVEN(lcl_translate);  // 3 argument words (call sites)
+P3_IF(const char *, lcl_translate, (const char *, char *, int));
 
 #endif

@@ -536,37 +536,37 @@ void actor_player_e::sub_775d0(int new_state)
 	states[new_state]->enter(this, previous);
 }
 
-void actor_player_e::sub_77610(int a1)
+void actor_player_e::sub_77610(int value)
 {
-	field_c0c = a1;
+	field_c0c = value;
 }
 
-void actor_player_e::sub_77620(int a1)
+void actor_player_e::sub_77620(int state)
 {
-	if (a1 == 3) {
-		if (field_c1c != a1)
+	if (state == 3) {
+		if (field_c1c != state)
 			field_e30 = false;
-	} else if (a1 == 10 && field_c1c != a1) {
+	} else if (state == 10 && field_c1c != state) {
 		sub_77e60(2, 0);
 		sub_7adf0(vec3_t(-90.0f, 0.0f, 0.0f));
 	}
-	field_c18 = a1;
+	field_c18 = state;
 }
 
-void actor_player_e::sub_776b0(int a1)
+void actor_player_e::sub_776b0(int value)
 {
-	if (a1 && field_b7c == 10)
+	if (value && field_b7c == 10)
 		return;
-	field_c24 = a1;
+	field_c24 = value;
 }
 
-void actor_player_e::sub_776d0(entity_t *a1)
+void actor_player_e::sub_776d0(entity_t *entity)
 {
 	if (field_1114)
 		phys_constraint_delete(server, field_1114);
 	field_1114 = 0;
-	if (a1)
-		field_1114 = phys_constraint_create(server, 1, a1, this);
+	if (entity)
+		field_1114 = phys_constraint_create(server, 1, entity, this);
 }
 
 void actor_player_e::vf_95()
@@ -586,7 +586,7 @@ void actor_player_e::vf_96()
 	class_137378::vf_96();
 	if (field_b7c == 13) {
 		field_b1c = false;
-	} else if (wm_get_object(0) && ((entity_t *)wm_get_object(0))->server == server) {
+	} else if (wm_get_object(0) && wm_get_object(0)->server == server) {
 		if (field_b7c == 0)
 			sub_775d0(3);
 		vf_140();
@@ -597,13 +597,13 @@ void actor_player_e::vf_96()
 		field_df0->vf_98(field_df0->mass.dimensions);
 }
 
-void actor_player_e::sub_77800(bool a1)
+void actor_player_e::sub_77800(bool stop_push)
 {
 	mass.position_velocity.set(0.0f, 0.0f, 0.0f);
 	field_e40.set(0.0f, 0.0f, 0.0f);
 	field_e34.set(0.0f, 0.0f, 0.0f);
 	field_e60.set(0.0f, 0.0f, 0.0f);
-	if (a1) {
+	if (stop_push) {
 		if (field_e4c.length_squared() > 0.001f)
 			field_e5c = server ? (float)server->loc_time : 0.0f;
 		field_e4c.set(0.0f, 0.0f, 0.0f);
@@ -611,10 +611,10 @@ void actor_player_e::sub_77800(bool a1)
 	force_clear();
 }
 
-void actor_player_e::sub_778c0(bool a1)
+void actor_player_e::sub_778c0(bool on)
 {
 	int i;
-	if (!a1) {
+	if (!on) {
 		i = 0;
 		while (i < 12 && field_cf4[i])
 			skmod_remove_anim(model_inst, field_cf4[i++]);
@@ -1457,9 +1457,9 @@ void actor_player_e::sub_79e70(int type, const vec3_t *dir, float amount)
 	field_e08 = 0.0f;
 }
 
-void actor_player_e::sub_7a2d0(bool a1)
+void actor_player_e::sub_7a2d0(bool die)
 {
-	if (a1)
+	if (die)
 		field_111c->health = -100;
 	sub_79e70(0, 0, -1.0f);
 }
@@ -1623,14 +1623,14 @@ void actor_player_e::block(object_e *blocker, object_e *blocked)
 	}
 }
 
-void actor_player_e::sub_7acb0(vec3_t push, int a2)
+void actor_player_e::sub_7acb0(vec3_t push, int speed)
 {
 	if (mass.position_velocity[1] > 0.0f && push[1] > 0.0f)
 		push[1] = 0.0f;
 	field_e4c = push;
 	field_e4c[1] = field_e4c[1] < 0.0f ? 0.0f : field_e4c[1];
 	field_e4c.normalize();
-	field_e4c.mul((float)a2);
+	field_e4c.mul((float)speed);
 	if (field_e4c[1] > 0.0f)
 		field_e58 = 2;
 	else
@@ -1757,7 +1757,7 @@ bool actor_player_e::sub_7b350()
 void actor_player_e::sub_7b380()
 {
 	double dt = server->loc_tdelta;
-	if (wm_get_object(0) && ((entity_t *)wm_get_object(0))->server == server && game_module->game->field_534 == 0xff && !field_ed0 && !sub_7e050()) {
+	if (wm_get_object(0) && wm_get_object(0)->server == server && game_module->game->field_534 == 0xff && !field_ed0 && !sub_7e050()) {
 		float fade = game_module->sub_e71b0();
 		if (fade > 0.0f) {
 			fade -= (float)dt * (1.0f / fade_time);
@@ -2261,7 +2261,7 @@ void actor_player_e::sub_7ca70()
 void actor_player_e::sub_7cfb0()
 {
 	float now = server->loc_time;
-	if (wm_get_object(0) && ((entity_t *)wm_get_object(0))->server != server)
+	if (wm_get_object(0) && wm_get_object(0)->server != server)
 		return;
 	if (game_module->sub_e71b0() == 1.0f)
 		return;
@@ -2691,18 +2691,18 @@ void actor_player_e::sub_7e280()
 	}
 }
 
-void actor_player_e::sub_7e370(vec3_t *a1)
+void actor_player_e::sub_7e370(vec3_t *force)
 {
-	if ((*a1)[1] > 0.0f && field_b7c == 8)
+	if ((*force)[1] > 0.0f && field_b7c == 8)
 		sub_775d0(3);
 }
 
-void actor_player_e::sub_7e3a0(int a1, float a2, int a3)
+void actor_player_e::sub_7e3a0(int uid, float time, int kind)
 {
 	memcpy(&field_dc0[0], &field_dc0[1], 2 * sizeof(player_request_t));
-	field_dc0[2].field_0 = a1;
-	field_dc0[2].field_4 = a2;
-	field_dc0[2].field_8 = a3;
+	field_dc0[2].field_0 = uid;
+	field_dc0[2].field_4 = time;
+	field_dc0[2].field_8 = kind;
 }
 
 void actor_player_e::store_user_state(void *file)

@@ -44,10 +44,8 @@ void hinged_door_e::use(entity_t *user)
 	if (activation == 1 && !locked.value) {
 		if (opened.value) {
 			close.send(sid, uid, 1);
-		} else {
-			if (closed.value) {
-				open.send(sid, uid, 1);
-			}
+		} else if (closed.value) {
+			open.send(sid, uid, 1);
 		}
 	}
 }
@@ -57,10 +55,8 @@ void hinged_door_e::touch(colldesc_t *desc)
 	if (activation == 2 && !locked.value) {
 		if (opened.value) {
 			close.send(sid, uid, 1);
-		} else {
-			if (closed.value) {
-				open.send(sid, uid, 1);
-			}
+		} else if (closed.value) {
+			open.send(sid, uid, 1);
 		}
 	}
 }

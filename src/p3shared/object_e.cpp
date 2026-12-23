@@ -18,12 +18,6 @@
 extern bmem_manager *force_mm;
 extern bmem_manager *accel_mm;
 
-typedef void (__cdecl *spawn_search_t)(const char *, ...);
-typedef entity_t *(__cdecl *spawn_search_get_t)();
-typedef void (__cdecl *spawn_search_stop_t)();
-typedef float (__cdecl *sys_rand_t)();
-typedef void (__cdecl *srv_vis_t)(entity_proc_t *, object_e *);
-typedef bool (__cdecl *phys_ray_collide_t)(entity_proc_t *, const vec3_t &, const vec3_t &, vec3_t *, tmatcher_t *, tmatcher_t *);
 
 static const float def_volume = 1.0f;
 static const float def_weight = 75.0f;
@@ -205,7 +199,7 @@ void object_e::post_init()
 {
 	entity_t::post_init();
 	if (use_vis)
-		((srv_vis_t)srv_vis_insert)(server, this);
+		srv_vis_insert(server, this);
 	if (!use_custom_lights)
 		return;
 	custom_light_list.init_mm(inventory.get_mm());
@@ -213,13 +207,13 @@ void object_e::post_init()
 	object_e **lights = (object_e **)_alloca(1024 * sizeof(object_e *));
 	float *values = (float *)_alloca(1024 * sizeof(float));
 	vec3_t pos = get_world_pos();
-	((spawn_search_t)spawn_search)("s=%d?t=%d", sid, 0x40);
+	spawn_search("s=%d?t=%d", sid, 0x40);
 	object_e *light;
-	while ((light = (object_e *)((spawn_search_get_t)spawn_search_get)()) != NULL) {
+	while ((light = (object_e *)spawn_search_get()) != NULL) {
 		if (light->owner != server->world)
 			continue;
 		vec3_t hit;
-		if (((phys_ray_collide_t)phys_ray_collide)(server, pos, light->get_world_pos(), &hit, NULL, NULL))
+		if (phys_ray_collide(server, pos, light->get_world_pos(), &hit, NULL, NULL))
 			continue;
 		vec3_t light_pos;
 		light_pos = light->get_world_pos();
@@ -229,7 +223,7 @@ void object_e::post_init()
 			count++;
 		}
 	}
-	((spawn_search_stop_t)spawn_search_stop)();
+	spawn_search_stop();
 	unsigned int best = 0;
 	for (unsigned int i = 0; i < custom_light_count; i++) {
 		bool found = false;
@@ -251,7 +245,7 @@ void object_e::post_init()
 void object_e::pre_destroy()
 {
 	if (use_vis)
-		((srv_vis_t)srv_vis_remove)(server, this);
+		srv_vis_remove(server, this);
 	if (use_custom_lights) {
 		vptrlist_t::node_t *node = custom_light_list.get_first();
 		while (node) {
@@ -302,24 +296,24 @@ void object_e::compute_bsphere()
 void object_e::to_spawn_point()
 {
 	int count = 0;
-	((spawn_search_t)spawn_search)("s=%d?t=%d", sid, 0x400);
+	spawn_search("s=%d?t=%d", sid, 0x400);
 	object_e *start;
-	while ((start = (object_e *)((spawn_search_get_t)spawn_search_get)()) != NULL) {
+	while ((start = (object_e *)spawn_search_get()) != NULL) {
 		if (!stricmp(start->get_classname(), "player_start"))
 			count++;
 	}
-	((spawn_search_stop_t)spawn_search_stop)();
+	spawn_search_stop();
 	if (count) {
-		int n = (int)floor(((sys_rand_t)sys_rand)() * count);
-		((spawn_search_t)spawn_search)("s=%d?t=%d", sid, 0x400);
-		while ((start = (object_e *)((spawn_search_get_t)spawn_search_get)()) != NULL) {
+		int n = (int)floor(sys_rand() * count);
+		spawn_search("s=%d?t=%d", sid, 0x400);
+		while ((start = (object_e *)spawn_search_get()) != NULL) {
 			if (!stricmp(start->get_classname(), "player_start")) {
 				if (!n)
 					break;
 				n--;
 			}
 		}
-		((spawn_search_stop_t)spawn_search_stop)();
+		spawn_search_stop();
 		mass.r_position = start->mass.r_position;
 		mass.c_rotation = start->mass.q_rotation;
 	} else {

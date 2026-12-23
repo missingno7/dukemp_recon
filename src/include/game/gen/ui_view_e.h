@@ -52,14 +52,14 @@ public:
 	virtual void vf_70();	// slot 70
 	virtual void vf_71();	// slot 71
 	virtual bool vf_72(const char *command);	// slot 72
-	virtual void vf_73(float dx, float dy, bool a3);	// slot 73
-	virtual ui_view_e *vf_74(int a1);	// slot 74: the child with this id
+	virtual void vf_73(float dx, float dy, bool only_area);	// slot 73
+	virtual ui_view_e *vf_74(int view_id);	// slot 74: the child with this id
 	virtual ui_view_e *vf_75(const char *view_name);	// slot 75: the child with this name
 	virtual void vf_76();	// slot 76
 	virtual bool vf_77(bool on);	// slot 77
 	virtual void vf_78(ui_event_t *event);	// slot 78
 	virtual void vf_79(ui_event_t *event);	// slot 79
-	virtual bool vf_80(ui_view_e *view, int message, void *data, void *extra);	// slot 80
+	virtual bool vf_80(ui_view_e *view, int message, void *data, void *extra);	// slot 80: an input message. data and extra point to the code and the flags of the key, to the position or the button of the mouse, or are 0; see handler vf_78
 	virtual ui_view_e *vf_81(ui_view_e *view);	// slot 81: the next one in the order of the tabs
 	virtual ui_view_e *vf_82(ui_view_e *view);	// slot 82: the one before
 	virtual void vf_83(int what);	// slot 83: something has changed

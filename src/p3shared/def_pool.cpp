@@ -25,7 +25,7 @@ static void cipher_counter(unsigned char key, unsigned char *data, unsigned int 
 static void cipher_swap(int key, char *data, int size);
 static void cipher_key(int code, const char *stored, char *key, int *key_size);
 
-inline float rnd() { return ((float (*)())sys_rand)(); }
+inline float rnd() { return sys_rand(); }
 
 def_pool_t::def_pool_t()
 {

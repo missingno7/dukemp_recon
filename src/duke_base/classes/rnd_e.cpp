@@ -49,7 +49,7 @@ void rnd_e::handler()
 			else
 				value = min_range;
 		} else
-			value += (int)floor(((float (*)())sys_rand)() * ((max_range - min_range) + 0.99999f));
+			value += (int)floor(sys_rand() * ((max_range - min_range) + 0.99999f));
 		output.send(sid, uid, value);
 	}
 	field_1b4 = false;

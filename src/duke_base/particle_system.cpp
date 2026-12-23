@@ -16,7 +16,7 @@ static inline unsigned long fade_color(const unsigned long &color, const float &
 {
 	unsigned long c;
 	if (additive)
-		c = MAKE_RGBA((int)((unsigned char)(color >> 16) * alpha), (int)((unsigned char)(color >> 8) * alpha), (int)((unsigned char)color * alpha), (int)(alpha * 255.0f));
+		c = MAKE_RGBA((unsigned char)(color >> 16) * alpha, (unsigned char)(color >> 8) * alpha, (unsigned char)color * alpha, (int)(alpha * 255.0f));
 	else
 		c = ((int)(alpha * 255.0f) << 24) | color;
 	return c;
@@ -800,8 +800,8 @@ void particle_system_t::move_debris_1()
 			switch (d->trail) {
 			case 2:
 				if (d->alpha < 0.5f)
-					((model_effect_t *)&electric)->stop();
-				((model_effect_t *)&electric)->update(server);
+					electric.stop();
+				electric.update(server);
 				break;
 			}
 			prev = d;

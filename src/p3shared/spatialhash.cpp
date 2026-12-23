@@ -359,15 +359,13 @@ vdatalist_t::node_t *spatialhash_t::find(void *key)
 {
 	unsigned int h = crc12(&key, sizeof(key));
 	vdatalist_t::node_t *node = table[h];
-	if (node) {
-		do {
-			spatialhash_object_t *obj = (spatialhash_object_t *)objects.get_data(node);
-			if (obj->key == key)
-				return node;
-			if (crc12(&obj->key, sizeof(obj->key)) != h)
-				break;
-			node = objects.get_next(node);
-		} while (node);
+	while (node) {
+		spatialhash_object_t *obj = (spatialhash_object_t *)objects.get_data(node);
+		if (obj->key == key)
+			return node;
+		if (crc12(&obj->key, sizeof(obj->key)) != h)
+			break;
+		node = objects.get_next(node);
 	}
 	return NULL;
 }

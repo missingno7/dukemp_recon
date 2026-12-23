@@ -104,8 +104,7 @@ void rotor_e::handler()
 		if (stop_at_start) {
 			float target;
 			if (ramp_time > 0.0f) {
-				float time = ramp_time;
-				target = start_rotation - (time * time) * (spin / ramp_time) * 0.5f;
+				target = start_rotation - (ramp_time * ramp_time) * (spin / ramp_time) * 0.5f;
 				while (target < 0.0f)
 					target += 360.0f;
 				target = fmod(target, 360.0);

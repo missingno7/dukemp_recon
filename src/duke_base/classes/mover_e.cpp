@@ -254,7 +254,8 @@ void mover_e::vf_111(int from, int to, float dist)
 	if (orientation == 1) {
 		quat_t rot[3];	// end, start and between: one array (inline budget), in this order (stack)
 		rot[1].set_ypr(path->way_rot[from]);
-		rot[0].set_ypr(path->way_rot[to]);		rot[2].slerp(rot[1], rot[0], (float)t);
+		rot[0].set_ypr(path->way_rot[to]);
+		rot[2].slerp(rot[1], rot[0], (float)t);
 		way_rotation = rot[2].get_ypr();
 	} else if (orientation == 2) {
 		if (path_type == 1)

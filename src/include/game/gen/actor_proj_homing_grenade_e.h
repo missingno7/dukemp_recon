@@ -42,7 +42,7 @@ public:
 	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual void vf_132();
 	virtual void vf_134(const vec3_t &velocity);
-	virtual void vf_136(int a1);	// slot 136
+	virtual void vf_136(int amount);	// slot 136
 	virtual void vf_137();	// slot 137
 	void set_spin();	// 0x44420, name ours
 	bool find_plane(entity_t *entity, vec3_t *pos, vec4_t *plane, float *dist);	// 0x44670, name ours

@@ -107,15 +107,15 @@ P3_IF(void, rend_screen_capture, (void (__cdecl *)(const hbmp_t *)));
 P3_IF(void, rend_begin_frame, ());
 P3_IF(void, rend_end_frame, ());
 P3_IF_UNPROVEN(gl_read);  // 2 argument words (call sites)
-P3_IF_UNPROVEN(rend_alloc_bucket);  // 1 argument words (call sites)
-P3_IF_UNPROVEN(rend_cache_alloc);  // at least 1 argument words (callee)
-P3_IF_UNPROVEN(rend_flush_pools);  // 0 argument words (call sites and callee)
-P3_IF_UNPROVEN(rend_free_bucket);  // 1 argument words (call sites)
+P3_IF(r_bucket_t *, rend_alloc_bucket, (r_proto_t *));
+P3_IF(void *, rend_cache_alloc, (int));
+P3_IF(void, rend_flush_pools, (void));
+P3_IF(void, rend_free_bucket, (r_bucket_t *));
 P3_IF_UNPROVEN(rend_frustum_changed);  // at least 0 argument words (callee)
 P3_IF_UNPROVEN(rend_get_proj_matrix);  // 1 argument words (call sites)
 P3_IF_UNPROVEN(rend_get_projection);  // at least 1 argument words (callee)
 P3_IF_UNPROVEN(rend_get_stats);  // 0 argument words (call sites and callee)
-P3_IF_UNPROVEN(rend_line);  // at least 0 argument words (callee)
+P3_IF(void, rend_line, (void));
 P3_IF_UNPROVEN(rend_mode_params);  // at least 3 argument words (callee)
 P3_IF_UNPROVEN(rend_projection_clear);  // 0 argument words (call sites and callee)
 P3_IF_UNPROVEN(rend_reset_camera);  // 0 argument words (call sites and callee)

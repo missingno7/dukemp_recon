@@ -95,9 +95,9 @@ void particle_jetwash_e::handler()
 	}
 }
 
-void particle_jetwash_e::vf_95(const vec3_t &a1)
+void particle_jetwash_e::vf_95(const vec3_t &start)
 {
 	if (active) {
-		particle_e::draw(a1);
+		particle_e::draw(start);
 	}
 }

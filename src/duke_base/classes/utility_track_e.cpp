@@ -379,11 +379,9 @@ int utility_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, ed
 		from_dir = route_dir[route_point_count - 1] - route_point[route_point_count - 1];
 		to_dir = route_dir[0] - route_point[0];
 		vec3_t *point = &points[total];
-		j = 0;
-		while (j <= 32) {
+		for (j = 0; j <= 32; j++) {
 			smooth_curve(route_point[route_point_count - 1], from_dir, route_point[0], to_dir, j * 0.03125f, point, &dir);
 			point++;
-			j++;
 		}
 		commands[1].type = DTE_LINE_STRIP;
 		commands[1].offset = total;

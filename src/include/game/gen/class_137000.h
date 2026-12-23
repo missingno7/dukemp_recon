@@ -48,8 +48,8 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void possessed();
 	virtual void dropped();
-	virtual void net_send_user_state(void *a1) { store_user_state(a1); }
-	virtual void net_receive_user_state(void *a1) { restore_user_state(a1); }
+	virtual void net_send_user_state(void *file) { store_user_state(file); }
+	virtual void net_receive_user_state(void *file) { restore_user_state(file); }
 	virtual void net_recv_update(bool);
 	virtual bool clip_vector(object_e *, cdata_t *, const vec3_t &, const vec3_t &, const vec3_t &, vec3_t *, vec4_t *, void **);
 	virtual bool clip_point(object_e *, cdata_t *, const vec3_t &, const vec3_t &);
@@ -81,8 +81,8 @@ public:
 	float sub_8bc30(vec3_t pos, object_e *object, float radius);
 	popup_text_t *sub_8bfc0();
 	void sub_8c030(popup_text_t *entry);
-	void sub_8b520(class_137000 *a1);	// attaches it to this object
-	void sub_8b580(class_137000 *a1);	// detaches it
+	void sub_8b520(class_137000 *entity);	// attaches it to this object
+	void sub_8b580(class_137000 *entity);	// detaches it
 };
 
 #endif

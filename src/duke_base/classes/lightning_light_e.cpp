@@ -75,7 +75,7 @@ void lightning_light_e::handler()
 		if (field_b80 > flash_length) {
 			field_b90 = false;
 			field_b84 = 0.0f;
-			field_b88 = (float)(((float (*)())sys_rand)()) * (float)(delay_max - delay_min) + delay_min;
+			field_b88 = (sys_rand()) * (float)(delay_max - delay_min) + delay_min;  // the parentheses count, see docs/idioms.md
 			if (--field_b8c == 0)
 				field_b91 = false;
 		}
@@ -90,9 +90,9 @@ void lightning_light_e::handler()
 	field_b78 += delta;
 	while (field_b78 > field_b7c) {
 		field_b78 -= field_b7c;
-		field_b7c = ((float (*)())sys_rand)() * (periode_max - periode_min) + periode_min;
+		field_b7c = sys_rand() * (periode_max - periode_min) + periode_min;
 		float low = flashes_min;
-		field_b8c = (int)(((float (*)())sys_rand)() * (flashes_max - low) + low);
+		field_b8c = (int)(sys_rand() * (flashes_max - low) + low);
 		field_b90 = true;
 		field_b80 = 0.0f;
 		field_b91 = true;
@@ -123,7 +123,7 @@ const char *lightning_light_e::get_classname()
 void lightning_light_e::init()
 {
 	light_e::init();
-	field_b7c = ((float (*)())sys_rand)() * (delay_max - delay_min) + delay_min;
+	field_b7c = sys_rand() * (delay_max - delay_min) + delay_min;
 	mass.scale = (int)(off_value * 65535.0);
 	field_b90 = false;
 	field_b91 = false;

@@ -38,6 +38,6 @@ P3_IF(void, mm_free_mem, (void *));
 P3_IF(void *, mem_sys_alloc, (unsigned int));
 P3_IF(void *, mem_sys_realloc, (void *, unsigned int));
 P3_IF(void, mem_sys_free, (void *));
-P3_IF_UNPROVEN(mem_info);  // at least 4 argument words (callee)
+P3_IF_UNPROVEN(mem_info);  // (unsigned long *, unsigned long *, unsigned long *, unsigned long *); written out it moves two stack slots in actor_gibs_e (0x6a6e0)
 
 #endif

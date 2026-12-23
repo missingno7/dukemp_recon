@@ -9,10 +9,6 @@
 #include "me_ops.h"
 #include <stddef.h>
 
-typedef void (__cdecl *decal_api_request_t)(int);
-typedef void (__cdecl *decal_api_release_t)();
-typedef void (__cdecl *decal_unregister_t)(decal_e *, int);
-typedef void (__cdecl *srv_kill_t)(entity_proc_t *, entity_t *);
 
 static const unsigned int def_type_class = 0;
 
@@ -40,20 +36,20 @@ decal_e::decal_e()
 
 void decal_e::init()
 {
-	((decal_api_request_t)decal_api_request)(-1);
+	decal_api_request(-1);
 }
 
 void decal_e::destroy()
 {
-	((decal_unregister_t)decal_unregister)(this, 1);
-	((decal_api_release_t)decal_api_release)();
+	decal_unregister(this, true);
+	decal_api_release();
 	object_e::destroy();
 }
 
 void decal_e::die()
 {
 	die_time = 3.0f;
-	((decal_unregister_t)decal_unregister)(this, 0);
+	decal_unregister(this, false);
 }
 
 void decal_e::handler()
@@ -61,7 +57,7 @@ void decal_e::handler()
 	if (die_time > 0.0f) {
 		die_time -= (float)((vprocess_t *)server)->loc_tdelta;
 		if (die_time <= 0.0f)
-			((srv_kill_t)srv_kill)(server, this);
+			srv_kill(server, this);
 	}
 }
 

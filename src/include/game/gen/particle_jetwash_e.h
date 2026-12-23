@@ -18,7 +18,7 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void destroy();
-	virtual void vf_95(const vec3_t &a1);	// slot 95
+	virtual void vf_95(const vec3_t &start);	// slot 95
 };
 
 #endif

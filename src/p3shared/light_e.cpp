@@ -16,7 +16,6 @@
 #include "me_ops.h"
 #include <stddef.h>
 
-typedef bool (__cdecl *phys_ray_collide_t)(entity_proc_t *, const vec3_t &, const vec3_t &, vec3_t *, tmatcher_t *, tmatcher_t *);
 
 class sprite_t {  // size 0x2c
 public:
@@ -247,7 +246,7 @@ void light_e::draw(const vec3_t &)
 	vec3_t camera;
 	rend_get_camera(&camera);
 	vec3_t hit;
-	if (!((phys_ray_collide_t)phys_ray_collide)(server, camera, pos, &hit, &mass.stop_matcher, 0)) {
+	if (!phys_ray_collide(server, camera, pos, &hit, &mass.stop_matcher, 0)) {
 		float dist = vec3_dist_squared(pos, camera);
 		flare_ramp = 1.0f - dist * (dist * flare_attenuation) * 1e-11f;
 		if (flare_ramp < 0.0f)

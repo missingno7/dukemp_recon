@@ -551,7 +551,7 @@ void game_base_proc_t::vf_6()
 
 void game_base_proc_t::vf_8(float dt)
 {
-	ui_window_e *pointer = (ui_window_e *)ui_pget(0);
+	ui_window_e *pointer = ui_pget(0);
 	if (pointer) {
 		rect_t coords = pointer->coords;
 		bool moved = pointer_coords.l != coords.l || pointer_coords.t != coords.t;
@@ -1168,7 +1168,7 @@ void game_base_proc_t::sub_e33e0(const hbmp_t *picture)
 {
 	map_settings_e *settings = game_module->sub_e7020(world);
 	actor_player_e *player = game_module->sub_e7060(world);
-	actor_camera_e *camera = game_module->sub_e70e0(world);
+	actor_camera_e *camera = game_module->sub_e70e0(world);	// not used, but the call is in the original
 	game_state_t *state = game_module->state;
 	entity_t *e;
 	spawn_search("s=%d?t=%d", world->sid, 0x400);
@@ -1577,7 +1577,7 @@ void game_base_proc_t::cmd_save(bool ask)
 {
 	map_settings_e *settings = game_module->sub_e7020(world);
 	actor_player_e *player = game_module->sub_e7060(world);
-	actor_camera_e *camera = game_module->sub_e70e0(world);
+	actor_camera_e *camera = game_module->sub_e70e0(world);	// not used, but the call is in the original
 	game_state_t *state = game_module->state;
 	bool possible = true;
 	if (mode != 7 || field_568 || !player)
@@ -2307,18 +2307,7 @@ void unlock_process()
 
 bool write_bmp(void *file, const hbmp_t *bitmap);	// bitmap_file.cpp
 
-P3_IF(entity_proc_t *, spawn_allocate_server, ());
-P3_IF(entity_proc_t *, spawn_allocate_world, (const char *));
-P3_IF(void, spawn_deallocate_world, (entity_proc_t *));
-P3_IF(void, spawn_disconnect_world, (entity_proc_t *));
-P3_IF(void, spawn_update_master_list, ());
-P3_IF(void, spawn_set_game_proc, (vprocess_t *));
-P3_IF(void, srv_gs_restore, (entity_proc_t *, void *));
-P3_IF(void, wm_hide, (int));
-P3_IF(void, wm_input, (int, entity_t *));
-P3_IF(void, decal_api_release, ());
 
-extern const int version_major, version_minor, version_build;	// 0x145b50, names ours
 
 int control_flags(ui_event_t *event);	// 0xe60b0
 void picture_taken(const hbmp_t *picture);	// 0xe5e40

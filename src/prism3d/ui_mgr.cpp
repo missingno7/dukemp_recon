@@ -32,7 +32,6 @@ int ui_control(ui_event_t *ev)
 
 	if (ev->type == UIE_KEY) {
 		if (!ev->key.key.flags) {
-			short code = ev->key.key.code;
 			if (ev->key.down) {
 				if (ev->key.key.code == SC_TAB)
 					control = UIC_NEXT;

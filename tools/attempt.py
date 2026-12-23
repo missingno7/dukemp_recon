@@ -28,7 +28,8 @@ def lines(data, rel):
 
 
 def measure(obj, module, rva, sub):
-    fs = [f for f in match.functions(obj, module) if sub in f.name]
+    cls, short = sub.split('::') if sub.count('::') == 1 else ('', sub); pre = f'??0{cls}@' if short == cls else f'??1{cls}@' if short[:1] == '~' else f'?{short}@{cls}@'       # a class in front: that class only
+    fs = [f for f in match.functions(obj, module) if (f.name.startswith(pre) if cls and re.fullmatch(r'~?\w+', short) else short in f.name)]; sub = short
     if not fs: return f"no function '{sub}'; the file has " + ', '.join(f.name for f in match.functions(obj, module))[:900]
     if len(fs) > 1: fs = [f for f in fs if f.rva == rva] or [f for f in fs if f.name == f'_{sub}' or f.name.startswith(f'?{sub}@')] or fs
     f = fs[0]; size = match.extents(module)[rva]; m = pelib.mod(module); d = f.data; n = len(d)
@@ -88,7 +89,7 @@ def main(a):
                     alone = str(e)[-900:]
             else: alone = ''
             import search as S
-            try: x, T = placed(module, rva, p, sub); return measure(Obj(cc.build(x, T.flags + extra, include=T.include, name=T.src.name)), module, rva, sub or T.title.split('::')[-1])
+            try: x, T = placed(module, rva, p, sub); return measure(Obj(cc.build(x, T.flags + extra, include=T.include, name=T.src.name)), module, rva, sub or T.title)
             except S.Fail as e: return alone or str(e)
         except cc.CompileError as e: return str(e)[-900:]
     with ThreadPoolExecutor(6) as ex: R = list(ex.map(one, fs))

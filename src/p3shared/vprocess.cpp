@@ -6,7 +6,6 @@
 #include "p3/if_message.h"
 #include "p3/if_sys.h"
 
-typedef double (__cdecl *sys_get_time_t)();
 
 vprocess_t::vprocess_t()
 {
@@ -17,7 +16,7 @@ vprocess_t::vprocess_t()
 	pending_signal = (proc_signal_t)0;
 	priority = 100;
 	deallocator = NULL;
-	loc_systime = loc_ltime = loc_time = ((sys_get_time_t)sys_get_time)();
+	loc_systime = loc_ltime = loc_time = sys_get_time();
 	loc_tdelta = 0;
 }
 

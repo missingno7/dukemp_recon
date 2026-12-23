@@ -44,7 +44,7 @@ public:
 	virtual void vf_129(entity_t *user);
 	void sub_60b80(int index, bool positional);
 	void sub_60c30(skmod_anim_data_t *data, bool loop);
-	void sub_60de0(bool a1);
+	void sub_60de0(bool at_end);
 	virtual evalue_def_t *get_evalue_root() { return &evd_skin; }
 	static evalue_def_t evd_rotation, evd_model, evd_skin;
 	static evalue_def_t *last_evalue_def() { return &evd_skin; }

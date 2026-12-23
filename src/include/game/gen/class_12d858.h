@@ -38,9 +38,9 @@ public:
 	bool is_expired() const { return now >= expire_time; }	// existence and name inferred: 0x3c050
 	void sub_38f70();
 	void sub_38fc0(tmatcher_t *matcher);
-	void sub_39000(entity_t *entity, float time, bool a3, bool a4);
+	void sub_39000(entity_t *entity, float time, bool keep, bool forever);
 	bool sub_39430(vec3_t from, vec3_t to, float offset, tmatcher_t *matcher);
-	bool sub_39670(world_e *map, vec3_t a2, float radius_limit, float *a4, vec3_t *a5);
+	bool sub_39670(world_e *map, vec3_t pos, float radius_limit, float *nearest, vec3_t *center);
 	bool sub_39860(entity_t *entity);
 	class_137000 *sub_398a0();
 	void sub_398b0(colldesc_t *desc, vec3_t *normal);

@@ -58,11 +58,11 @@ void area_waypoint_e::vf_111(actor_player_e *player)
 	}
 }
 
-void area_waypoint_e::vf_113(actor_player_e *player, area_waypoint_e *destination, bool a3)
+void area_waypoint_e::vf_113(actor_player_e *player, area_waypoint_e *destination, bool save)
 {
 	if ((player->type & 2) && (player->type_user & 0x100) && !player->sub_7e050()) {
 		player->vf_145(destination->server->name, destination->name);
-		if (a3)
+		if (save)
 			game_module->game->sub_e1a00(0, 0);
 	}
 }

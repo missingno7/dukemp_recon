@@ -896,65 +896,32 @@ void actor_debris_e::draw(const vec3_t &camera)
 
 void actor_debris_e::sub_655b0(const char *type_name)
 {
-	if (!_stricmp("glopp particles", type_name)) {
+	if (!_stricmp("glopp particles", type_name))
 		type = 0;
-	} else {
-		if (!_stricmp("pipe bomb scrap", type_name)) {
-			type = 1;
-		} else {
-			if (!_stricmp("smoke", type_name)) {
-				type = 2;
-			} else {
-				if (!_stricmp("casing", type_name)) {
-					type = 3;
-				} else {
-					if (!_stricmp("brick", type_name)) {
-						type = 4;
-					} else {
-						if (_stricmp("metal", type_name)) {
-							if (_stricmp("ladder", type_name)) {
-								if (!_stricmp("wood", type_name)) {
-									type = 6;
-								} else {
-									if (!_stricmp("sparks", type_name)) {
-										type = 7;
-									} else {
-										if (!_stricmp("generic", type_name)) {
-											type = 8;
-										} else {
-											if (_stricmp("cinder block", type_name)) {
-												if (_stricmp("concrete", type_name)) {
-													if (!_stricmp("glass", type_name)) {
-														type = 10;
-													} else {
-														if (!_stricmp("earth", type_name)) {
-															type = 11;
-														} else {
-															if (!_stricmp("robot", type_name)) {
-																type = 12;
-															}
-														}
-													}
-												} else {
-													type = 9;
-												}
-											} else {
-												type = 9;
-											}
-										}
-									}
-								}
-							} else {
-								type = 5;
-							}
-						} else {
-							type = 5;
-						}
-					}
-				}
-			}
-		}
-	}
+	else if (!_stricmp("pipe bomb scrap", type_name))
+		type = 1;
+	else if (!_stricmp("smoke", type_name))
+		type = 2;
+	else if (!_stricmp("casing", type_name))
+		type = 3;
+	else if (!_stricmp("brick", type_name))
+		type = 4;
+	else if (!_stricmp("metal", type_name) || !_stricmp("ladder", type_name))
+		type = 5;
+	else if (!_stricmp("wood", type_name))
+		type = 6;
+	else if (!_stricmp("sparks", type_name))
+		type = 7;
+	else if (!_stricmp("generic", type_name))
+		type = 8;
+	else if (!_stricmp("cinder block", type_name) || !_stricmp("concrete", type_name))
+		type = 9;
+	else if (!_stricmp("glass", type_name))
+		type = 10;
+	else if (!_stricmp("earth", type_name))
+		type = 11;
+	else if (!_stricmp("robot", type_name))
+		type = 12;
 }
 
 void actor_debris_e::sub_65780(const char *name, float value)

@@ -68,7 +68,7 @@ int net_socket_t::receive(void *buf, unsigned int size, unsigned short *port, ne
 
 		if (b) {
 			char *p = (char *)buf;
-			do {
+			while (b) {
 				unsigned int n = size;
 				if (n >= b->len)
 					n = b->len;
@@ -79,7 +79,7 @@ int net_socket_t::receive(void *buf, unsigned int size, unsigned short *port, ne
 				if (port)
 					*port = b->port;
 				b = next;
-			} while (b);
+			}
 			if (from) {
 				*from = first->addr;
 				first->addr->addref();

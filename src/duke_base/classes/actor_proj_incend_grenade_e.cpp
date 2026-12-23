@@ -336,6 +336,71 @@ void actor_proj_incend_grenade_e::draw(const vec3_t &camera)
 	}
 }
 
+// Nearest side of the box of a barrel or crate, seen from pos (made local to the object): its normal and the squared distance.
+bool class_12da78::sub_47680(entity_t *entity, vec3_t *pos, vec4_t *normal, float *dist)
+{
+	if (!entity)
+		return false;
+	if ((entity->type & 2) != 2)
+		return false;
+	if (entity->get_classname() != classname_barrel && entity->get_classname() != classname_crate)
+		return false;
+	object_e *object = (object_e *)entity;
+	mass_t &mass = object->mass;
+	mass.axial.inverse.mult_point(pos);
+	const vec3_t &size = mass.dimensions;
+	const float *p = pos->dp();
+	normal->set(0.0f, 0.0f, 0.0f, 0.0f);
+	float near_side;
+	float far_side;
+	float best;
+	near_side = p[0] - size[0];
+	near_side *= near_side;
+	far_side = p[0] + size[0];
+	far_side *= far_side;
+	if (near_side < far_side) {
+		best = near_side;
+		normal->set(0.0f, 0.0f, 0.0f, 0.0f);
+		(*normal)[0] = 1.0f;
+	} else {
+		best = far_side;
+		normal->set(0.0f, 0.0f, 0.0f, 0.0f);
+		(*normal)[0] = -1.0f;
+	}
+	near_side = p[1] - size[1];
+	near_side *= near_side;
+	far_side = p[1] + size[1];
+	far_side *= far_side;
+	if (near_side < far_side && near_side < best) {
+		best = near_side;
+		normal->set(0.0f, 0.0f, 0.0f, 0.0f);
+		(*normal)[1] = 1.0f;
+	}
+	near_side = p[2] - size[2];
+	near_side *= near_side;
+	far_side = p[2] + size[2];
+	far_side *= far_side;
+	if (near_side < far_side) {
+		if (near_side < best) {
+			normal->set(0.0f, 0.0f, 0.0f, 0.0f);
+			(*normal)[2] = -1.0f;
+		}
+	} else if (far_side < best) {
+		normal->set(0.0f, 0.0f, 0.0f, 0.0f);
+		(*normal)[2] = 1.0f;
+	}
+	float length = normal->length_squared();
+	if (length) {
+		length = 1.0f / (float)sqrt(length);
+		(*normal)[0] *= length;
+		(*normal)[1] *= length;
+		(*normal)[2] *= length;
+		(*normal)[3] *= length;
+	}
+	*dist = best;
+	return true;
+}
+
 void actor_proj_incend_grenade_e::vf_134(const vec3_t &velocity)
 {
 	class_12d858::vf_134(velocity);

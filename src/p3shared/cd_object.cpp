@@ -865,10 +865,8 @@ cd_split_t *cd_mesh_t::split(vdatalist_t *nodes, vdatalist_t *items, vdatalist_t
 	left_lo.set(KDOP_MAX, KDOP_MAX, KDOP_MAX);
 	vec3_t right_lo;
 	right_lo.set(KDOP_MAX, KDOP_MAX, KDOP_MAX);
-	vec3_t left_hi;
-	left_hi.set(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
-	vec3_t right_hi;
-	right_hi.set(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
+	vec3_t left_hi(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
+	vec3_t right_hi(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
 	n = first->next;
 	do {
 		cd_item_t *item = (cd_item_t *)vdatalist_t::get_data(n);
@@ -1176,10 +1174,8 @@ cd_split_t *cd_multi_t::split(vdatalist_t *nodes, vdatalist_t *items, vdatalist_
 	left_lo.set(KDOP_MAX, KDOP_MAX, KDOP_MAX);
 	vec3_t right_lo;
 	right_lo.set(KDOP_MAX, KDOP_MAX, KDOP_MAX);
-	vec3_t left_hi;
-	left_hi.set(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
-	vec3_t right_hi;
-	right_hi.set(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
+	vec3_t left_hi(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
+	vec3_t right_hi(-KDOP_MAX, -KDOP_MAX, -KDOP_MAX);
 	vdatalist_t::node_t *middle = NULL;
 	n = first->next;
 	do {

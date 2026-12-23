@@ -878,7 +878,7 @@ void game_track_e::draw(const vec3_t &camera)
 	}
 	if (!looped) {
 		get_line(-1, 0, &line[0], &line[1]);
-		line[0] = line[0] - line[1];
+		line[0] = line[0] - line[1];	// not -=: the difference is built in a temporary object
 		line[0].normalize();
 		line[0] = line[1] + line[0] * 500.0f;
 		vf_124(&offset, line[0], -1, 0);
@@ -1007,7 +1007,7 @@ int game_track_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_
 		camera[0] = camera_offset[i];
 		camera[1] = camera_offset[next];
 		camera[0][1] = camera[0][1] - (route_point[i][1] - route_point[0][1]);
-		camera[1][1] -= (route_point[next][1] - route_point[0][1]);
+		camera[1][1] -= route_point[next][1] - route_point[0][1];
 		point[0] = route_point[i];
 		point[1] = route_point[next];
 		point[0][1] = point[1][1] = route_point[0][1];

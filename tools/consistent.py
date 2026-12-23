@@ -7,8 +7,8 @@ in the unit every tool replaces it there and the fault below cannot show.) One f
   attempt   the text that tools/attempt.py puts together (rescoring of drafts uses the same)
   search    the start value of tools/search.py, tools/ties.py and tools/slots.py: whole unit, and the scratch unit with renamed copies in which all variants are compiled
   evo       the text of tools/evo.py
-Control: the same functions at the END of the unit. That was a real fault of search.py (2026-12-23): ties of registers, operands and stack slots depend on what stands in front, a draft scored 453 instead of 45 bytes and
-its negative result was worthless. Each function of FIXED is known to depend on its place, so the control must differ for all of them, otherwise the check could not show the fault.
+Control: the same functions at the END of the unit. That was a real fault of search.py (2026-12-23): ties of registers, operands and stack slots depend on what stands in front, of 133 drafts of the old search rounds 8 were measured wrongly, two of them exact at their
+place (0xc6750 scored 102 bytes, prism3d 0x6cb0 scored 4). Each function of FIXED is known to depend on its place, so the control must differ for all of them, otherwise the check could not show the fault.
 """
 import argparse, json, random, re, shutil, sys, types
 from concurrent.futures import ThreadPoolExecutor

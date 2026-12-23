@@ -48,7 +48,7 @@ P3_IF(void, bind_del_impulsealias_rng, (const char *, int, int, int));
 P3_IF(void, inp_add_constant_force, (int, int, int, float));
 P3_IF(float, sys_get_timedelta, (void *));
 P3_IF(void, spawn_search_stop, ());
-P3_IF(void, spawn_set_pin, (int, int, const char *, unsigned long));
+P3_IF(bool, spawn_set_pin, (const char *, unsigned long, unsigned long, long));
 
 P3_IF(void, snd_play, (snd_element_t *));
 P3_IF(void, snd_apply, ());
@@ -142,9 +142,9 @@ P3_IF(void, skmod_set_model_bucket, (skmod_model_t *, int));
 P3_IF(bool, skmod_ray_collide, (skmod_model_t *, const vec3_t &, const vec3_t &, vec3_t *, vec3_t *));
 
 P3_IF(ui_window_e *, ui_wget, (const char *, const char *, int));
-P3_IF(void, ui_wshow, (void *, int));
-P3_IF(void, ui_whide, (void *));
-P3_IF(void *, ui_pget, (int));
+P3_IF(void, ui_wshow, (ui_window_e *, int));
+P3_IF(void, ui_whide, (ui_window_e *));
+P3_IF(ui_window_e *, ui_pget, (int));
 P3_IF(void, pml_set_bounds, (const rect_t *));
 P3_IF(void, pml_set_ref, (float, float));
 P3_IF(void, pml_reset, ());

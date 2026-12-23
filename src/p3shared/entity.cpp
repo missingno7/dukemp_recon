@@ -13,9 +13,6 @@
 #include "vprint.h"
 #include <stddef.h>
 
-typedef void (__cdecl *spawn_set_pin_t)(const char *, unsigned long, unsigned long, unsigned long);
-typedef void (__cdecl *srv_kill_t)(entity_proc_t *, entity_t *);
-typedef long (__cdecl *srv_net_receive_t)(entity_proc_t *, void *, unsigned int);
 
 static long mbio_write(void *, const void *, unsigned int);
 static long mbio_read(void *, void *, unsigned int);
@@ -256,7 +253,7 @@ void entity_t::drop_all()
 		n = inventory.get_next(n);
 		drop(e);
 		if (!e->pending_signal)
-			((srv_kill_t)srv_kill)(e->server, e);
+			srv_kill(e->server, e);
 	}
 }
 
@@ -267,7 +264,7 @@ void entity_t::pin_io()
 	for (pin_t *p = next_pin(NULL, &accessible); p; p = next_pin(p, &accessible)) {
 		if (p->assignment == PA_output && p->changed) {
 			for (wire_t *w = p->wires; w; w = w->next)
-				((spawn_set_pin_t)spawn_set_pin)(w->dest_name, p->origin_sid, p->origin_uid, p->value);
+				spawn_set_pin(w->dest_name, p->origin_sid, p->origin_uid, p->value);
 			p->reset();
 		}
 	}
@@ -326,7 +323,7 @@ bool entity_t::alive()
 
 long entity_t::net_receive(void *data, unsigned int size)
 {
-	return ((srv_net_receive_t)srv_net_receive)(server, data, size);
+	return srv_net_receive(server, data, size);
 }
 
 void entity_t::store_state(void *f)

@@ -129,11 +129,11 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void vf_101(int type, float damage, const damage_source_t *source);
 	void sub_655b0(const char *type_name);
-	void sub_65780(const char *a1, float a2);
+	void sub_65780(const char *name, float value);
 	void get_position(vec3_t *position);
 	void get_radius(float *radius);
-	void sub_66250(const char *a1);
-	void sub_66270(const char *a1);
+	void sub_66250(const char *name);
+	void sub_66270(const char *name);
 	void sub_662c0(float min, float max);
 	static evalue_def_t evd_start_active, evd_type, evd_delay, evd_amount_min, evd_amount_max, evd_number_of_uses, evd_auto_reset, evd_rotation, evd_force_multiplier, evd_flare_degree, evd_use_gravity;
 	static evalue_def_t *last_evalue_def() { return &evd_use_gravity; }

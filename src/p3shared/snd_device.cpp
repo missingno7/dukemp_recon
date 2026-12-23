@@ -39,7 +39,6 @@ enum {
 	SND_PAUSED = 0x80
 };
 
-typedef void (__cdecl *snd_sys_t)();
 
 snd_device_t::snd_device_t()
 {
@@ -52,13 +51,13 @@ snd_device_t::~snd_device_t()
 
 bool snd_device_t::init()
 {
-	((snd_sys_t)snd_sys_fill_sounds)();
+	snd_sys_fill_sounds();
 	return true;
 }
 
 void snd_device_t::shutdown()
 {
-	((snd_sys_t)snd_sys_remove_sounds)();
+	snd_sys_remove_sounds();
 	hw_device_t::shutdown();
 }
 

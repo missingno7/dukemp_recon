@@ -105,7 +105,7 @@ public:
 	void cmd_escape();	// 0xe4200
 	void cmd_skip();	// 0xe4320
 	void cmd_help();	// 0xe4360
-	void cmd_save(bool a1);	// 0xe43c0
+	void cmd_save(bool ask);	// 0xe43c0
 	void cmd_quickload();	// 0xe4520
 	void cmd_restart();	// 0xe4670
 	void cmd_screenshot();	// 0xe47c0

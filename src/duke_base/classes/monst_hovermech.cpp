@@ -349,33 +349,31 @@ void class_129970::vf_151()
 			vf_182(vf_184(-1));
 			next_state_time = now + 3.0f;
 		}
-	} else {
-		if ((anim != 13 && anim != 14 && state != 12 && state != 13 && vf_181(0)) || now > next_state_time || state != 6) {
-			if (!vf_158(player->mass.r_position)) {
-				flags.want_turn = true;
+	} else if ((anim != 13 && anim != 14 && state != 12 && state != 13 && vf_181(0)) || now > next_state_time || state != 6) {
+		if (!vf_158(player->mass.r_position)) {
+			flags.want_turn = true;
+		} else {
+			state = 6;
+			vec3_t to, pos, own;
+			const vec3_t &p = player->get_world_pos();
+			pos[0] = p[0];
+			pos[2] = p[2];
+			const vec3_t &q = get_world_pos();
+			own[0] = q[0];
+			own[2] = q[2];
+			own[2] = pos[2] - own[2];
+			own[0] = pos[0] - own[0];
+			float x = own[0], z = own[2];
+			if (x * x + z * z > ranged_dist * ranged_dist) {
+				to.set(0.0f, 0.0f, ranged_dist * 0.5f);
+				mult_point_matrix(&to, &to, &player->mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			} else {
-				state = 6;
-				vec3_t to, pos, own;
-				const vec3_t &p = player->get_world_pos();
-				pos[0] = p[0];
-				pos[2] = p[2];
-				const vec3_t &q = get_world_pos();
-				own[0] = q[0];
-				own[2] = q[2];
-				own[2] = pos[2] - own[2];
-				own[0] = pos[0] - own[0];
-				float x = own[0], z = own[2];
-				if (x * x + z * z > ranged_dist * ranged_dist) {
-					to.set(0.0f, 0.0f, ranged_dist * 0.5f);
-					mult_point_matrix(&to, &to, &player->mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
-				} else {
-					to = get_world_pos();
-					to[1] = (player->mass.dimensions[1] - player->mass.dimensions_yred) * height_factor + (player->get_world_pos()[1] - player->mass.dimensions_yred);
-				}
-				vf_182(to);
+				to = get_world_pos();
+				to[1] = (player->mass.dimensions[1] - player->mass.dimensions_yred) * height_factor + (player->get_world_pos()[1] - player->mass.dimensions_yred);
 			}
-			next_state_time = now + 3.0f;
+			vf_182(to);
 		}
+		next_state_time = now + 3.0f;
 	}
 }
 

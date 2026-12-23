@@ -52,9 +52,9 @@ void random_light_e::handler()
 		if (field_a9c < 0.0f) {
 			field_aa0 ^= 1;
 			if (field_aa0)
-				field_a9c = ((float (*)())sys_rand)() * (on_delay_max - on_delay_min) + on_delay_min;
+				field_a9c = sys_rand() * (on_delay_max - on_delay_min) + on_delay_min;
 			else
-				field_a9c = ((float (*)())sys_rand)() * (off_delay_max - off_delay_min) + off_delay_min;
+				field_a9c = sys_rand() * (off_delay_max - off_delay_min) + off_delay_min;
 		}
 		if (field_aa0) {
 			mass.scale = (int)(on_value * 65535.0);
@@ -88,7 +88,7 @@ void random_light_e::init()
 	field_aa0 = true;
 	mass.scale = (int)(on_value * 65535.0f);
 	flare_power = on_value;
-	field_a9c = ((float (*)())sys_rand)() * (on_delay_max - on_delay_min) + on_delay_min;
+	field_a9c = sys_rand() * (on_delay_max - on_delay_min) + on_delay_min;
 }
 
 void random_light_e::store_user_state(void *file)

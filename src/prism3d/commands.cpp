@@ -96,7 +96,7 @@ static void bind_imp_f()
 static void unbind_cmd_f()
 {
 	int argc = cmd_argc();
-	char **argv = cmd_argv();
+	char **argv = cmd_argv();  // not used, but the call is in the original
 
 	if (argc < 2) {
 		error("unbind commands : unbind_cmd <trigger>");
@@ -114,7 +114,7 @@ static void unbind_cmd_f()
 static void unbind_imp_f()
 {
 	int argc = cmd_argc();
-	char **argv = cmd_argv();
+	char **argv = cmd_argv();  // not used, but the call is in the original
 
 	if (argc < 2) {
 		error("unbind impulses : unbind_imp <trigger>");

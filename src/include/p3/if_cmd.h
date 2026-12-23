@@ -9,11 +9,11 @@ typedef bool uchar_or_bool;  // CodeView of VC6 does not separate bool from unsi
 struct cmd_t;
 
 P3_IF(void, cmd_execute, (const char *));
-P3_IF_UNPROVEN(cmd_execute_block);  // at least 2 argument words (callee)
+P3_IF(void, cmd_execute_block, (const char *, int));
 P3_IF(const char **, cmd_argv, ());
 P3_IF(int, cmd_argc, ());
 P3_IF(void, cmd_register_command, (cmd_t *));
-P3_IF_UNPROVEN(cmd_unregister_command);  // at least 1 argument words (callee)
-P3_IF_UNPROVEN(cmd_add);  // at least 4 argument words (callee)
+P3_IF(void, cmd_unregister_command, (cmd_t *));
+P3_IF(void, cmd_add, (const char *));
 
 #endif

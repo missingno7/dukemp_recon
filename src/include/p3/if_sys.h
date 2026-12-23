@@ -19,7 +19,7 @@ P3_IF_UNPROVEN(sys_get_lastdelta);  // 0 argument words (call sites and callee)
 P3_IF(float, sys_rand, ());
 P3_IF(unsigned int, sys_get_random_seed, ());
 P3_IF(dlguard_proc_t *, sys_library, (const char *, bool));
-P3_IF_UNPROVEN(sys_unload_library);  // 1 argument words (call sites and callee)
+P3_IF(int, sys_unload_library, (vprocess_t *));
 P3_IF_UNPROVEN(sys_unload_libs);  // at least 0 argument words (callee)
 P3_IF(void, sys_register_var_ptr, (const char *, void *));
 P3_IF_UNPROVEN(sys_register_var_data);  // at least 3 argument words (callee)

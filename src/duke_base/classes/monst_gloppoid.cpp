@@ -363,6 +363,43 @@ void class_128f48::sub_20130()
 	}
 }
 
+// Direction of view for a rotation. The helper is an assumption: with it the bytes agree, with the call written in place
+// another imported function is kept in a register.
+static inline void get_direction(vec3_t *direction, const vec3_t &rotation)
+{
+	ypr_2_cartes(direction, rotation);
+}
+
+// Three shots: 30, 15 and 0 degrees beside the direction of view.
+void class_128f48::vf_186()
+{
+	for (int i = 2; i > -1; i--) {
+		vec3_t direction;
+
+		get_direction(&direction, mass.c_rotation);
+		direction = direction.rotate_delta(vec3_t((float)(i * 15), 0.0f, 0.0f));
+
+		actor_proj_glopp_e *glopp = (actor_proj_glopp_e *)srv_spawn_entity(server, classname_actor_proj_glopp, 0);
+
+		if (glopp) {
+			glopp->mass.r_position = get_world_pos();
+			cartes_2_ypr(&glopp->mass.c_rotation, direction);
+			glopp->min_speed = 500.0f;
+			glopp->max_speed = 500.0f;
+			glopp->spread = 0.0f;
+			glopp->init();
+			glopp->damage = damage_ranged;
+			if (charged)
+				glopp->damage *= 2.0f;
+			glopp->sub_39000(this, 10.0f, true, false);
+		}
+	}
+	if (attack_sound) {
+		snd_position(attack_sound, mass.r_position);
+		snd_play(attack_sound);
+	}
+}
+
 void class_128f48::vf_192(bool gib, bool in_front, int chance, int type)
 {
 	charge = 0.0f;
@@ -388,6 +425,24 @@ void class_128f48::vf_199(int anim)
 	class_12b838::vf_199(anim);
 	if (charged) {
 		anim_speed += anim_speed;
+	}
+}
+
+// 8 charges the gloppoid and does not reach the base class.
+void class_128f48::vf_201(int anim)
+{
+	if (anim != 8)
+		class_12b838::vf_201(anim);
+
+	if (anim == 8) {
+		visited = false;
+		visiting = false;
+		if (charge == 0.0f)
+			sub_20630();
+		charge += 100.0f;
+		charged = true;
+	} else if (anim == 27) {
+		state = 3;
 	}
 }
 
@@ -459,14 +514,12 @@ void class_128f48::sub_206b0()
 	if (get_classname() == classname_monst_gloppoid1) {
 		skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid1.shd", "gloppoid");
 		skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid1.shd", "armor");
+	} else if (get_classname() == classname_monst_gloppoid2) {
+		skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid2.shd", "gloppoid");
+		skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid2.shd", "armor");
 	} else {
-		if (get_classname() == classname_monst_gloppoid2) {
-			skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid2.shd", "gloppoid");
-			skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid2.shd", "armor");
-		} else {
-			skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid3.shd", "gloppoid");
-			skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid3.shd", "armor");
-		}
+		skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid3.shd", "gloppoid");
+		skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid3.shd", "armor");
 	}
 }
 

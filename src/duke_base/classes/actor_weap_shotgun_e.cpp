@@ -192,8 +192,7 @@ void actor_weap_shotgun_e::c_handler()
 // Every weapon has its own copy; the linker folded them to one (0x587f0).
 void actor_weap_shotgun_e::sub_587f0()
 {
-	int old = state;
-	if (!old) {
+	if (!state) {
 		if (WPF_DRAWN & command) {
 			if (vf_135(WPS_UNHOLSTERING)) {
 				draw_enabled = true;
@@ -201,11 +200,9 @@ void actor_weap_shotgun_e::sub_587f0()
 				status |= WPF_DRAWN;
 			}
 		}
-	} else {
-		if (old == WPS_UNHOLSTERING && anim_done == true) {
-			vf_135(WPS_IDLE);
-			state = WPS_IDLE;
-		}
+	} else if (state == WPS_UNHOLSTERING && anim_done == true) {
+		vf_135(WPS_IDLE);
+		state = WPS_IDLE;
 	}
 }
 
@@ -217,11 +214,9 @@ void actor_weap_shotgun_e::sub_550a0()
 			state = WPS_NONE;
 			status &= ~WPF_DRAWN;
 		}
-	} else {
-		if (!(command & WPF_DRAWN)) {
-			if (vf_135(WPS_HOLSTERING)) {
-				state = WPS_HOLSTERING;
-			}
+	} else if (!(command & WPF_DRAWN)) {
+		if (vf_135(WPS_HOLSTERING)) {
+			state = WPS_HOLSTERING;
 		}
 	}
 }

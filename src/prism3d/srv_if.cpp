@@ -170,9 +170,9 @@ P3_EXPORT void srv_gs_restore(entity_proc_t *w, void *stream)
 	((server_t *)w)->gs_restore(stream);
 }
 
-P3_EXPORT void srv_net_receive(entity_proc_t *w, void *data, int size)
+P3_EXPORT int srv_net_receive(entity_proc_t *w, void *data, int size)
 {
-	((server_t *)w)->net_receive(data, size);
+	return ((server_t *)w)->net_receive(data, size);
 }
 
 P3_EXPORT void *srv_spawn_request(entity_proc_t *w, const char *script, const char *name)

@@ -5,7 +5,6 @@
 #include "p3/if_sys.h"
 #include "p3/if_tmr.h"
 
-typedef unsigned __int64 (__cdecl *tmr_read_t)();
 
 static bmem_manager *timer_mm;
 static vdatalist_t *timers;
