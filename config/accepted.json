@@ -2145,6 +2145,7 @@
 "duke_base:0x49370": {"name": "??1actor_proj_mduke_ray_e@@UAE@XZ", "size": 208, "unit": "src/duke_base/classes/actor_proj_mduke_ray_e.cpp", "self": 1, "cleanup": {"0x11eb60": 8, "0x11eb68": 14, "0x11eb76": 10}},
 "duke_base:0x49440": {"name": "?destroy@actor_proj_mduke_ray_e@@UAEXXZ", "size": 144, "unit": "src/duke_base/classes/actor_proj_mduke_ray_e.cpp"},
 "duke_base:0x494d0": {"name": "?init@actor_proj_mduke_ray_e@@UAEXXZ", "size": 384, "unit": "src/duke_base/classes/actor_proj_mduke_ray_e.cpp"},
+"duke_base:0x49650": {"name": "?sub_49650@actor_proj_mduke_ray_e@@QAEXXZ", "size": 432, "unit": "src/duke_base/classes/actor_proj_mduke_ray_e.cpp"},
 "duke_base:0x49800": {"name": "?c_handler@actor_proj_mduke_ray_e@@UAEXXZ", "size": 208, "unit": "src/duke_base/classes/actor_proj_mduke_ray_e.cpp"},
 "duke_base:0x498d0": {"name": "?sub_498d0@actor_proj_mduke_ray_e@@QAEXXZ", "size": 48, "unit": "src/duke_base/classes/actor_proj_mduke_ray_e.cpp"},
 "duke_base:0x49900": {"name": "?vf_136@actor_proj_mduke_ray_e@@UAEXXZ", "size": 688, "unit": "src/duke_base/classes/actor_proj_mduke_ray_e.cpp", "self": 1},

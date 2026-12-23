@@ -170,6 +170,43 @@ void actor_proj_mduke_ray_e::vf_136()
 	}
 }
 
+void actor_proj_mduke_ray_e::sub_49650()
+{
+	ray_shaders[0] = mm_precache("models/e08/monst/mechnukem_ray1.shd");
+	ray_shaders[1] = mm_precache("models/e08/monst/mechnukem_ray2.shd");
+	max_length = 1450.0f;
+	for (int m = 0; m < 2; m++) {
+		mduke_ray_mesh_t *mesh = &meshes[m];
+		mesh->width = 25.0f;
+		mesh->spacing = 50.0f;
+		mesh->segments = 30;
+		mesh->vertex_count = 60;
+		mesh->index_count = 174;
+		mesh->points = new vec3_t[mesh->vertex_count];
+		mesh->waved = new vec3_t[mesh->vertex_count];
+		mesh->uvs = new vec2_t[mesh->vertex_count];
+		mesh->indices = new unsigned short[mesh->index_count];
+		for (int i = 0; i < 30; i++) {
+			int v = i * 2;
+			float z = i * 50.0f;
+			meshes[m].points[v].set(0.0f, 25.0f, z);
+			meshes[m].points[v + 1].set(0.0f, -25.0f, z);
+			float u = z * 0.02f;
+			meshes[m].uvs[v].set(u, 0.0f);
+			meshes[m].uvs[v + 1].set(u, 1.0f);
+			if (i < 29) {
+				int k = i * 6;
+				meshes[m].indices[k] = v;
+				meshes[m].indices[k + 1] = v + 3;
+				meshes[m].indices[k + 2] = v + 1;
+				meshes[m].indices[k + 3] = v;
+				meshes[m].indices[k + 4] = v + 2;
+				meshes[m].indices[k + 5] = v + 3;
+			}
+		}
+	}
+}
+
 void actor_proj_mduke_ray_e::touch(colldesc_t *desc)
 {
 	class_12da78::touch(desc);

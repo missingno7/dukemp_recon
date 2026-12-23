@@ -17,7 +17,7 @@ data of the original game. A short test beside the original found no difference 
 
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| Game code (duke_base.dll) | `█████████████████████████████░` 99.1% | 8,687 / 8,697 | 1,132,685 / 1,141,844 |
+| Game code (duke_base.dll) | `█████████████████████████████░` 99.2% | 8,688 / 8,697 | 1,133,102 / 1,141,844 |
 | Shared engine library (p3shared.dll) | `████████████████████████████░░` 96.4% | 1,602 / 1,605 | 187,399 / 194,346 |
 | Engine and main program (prism3d.exe) | `█████████████████████████████░` 98.1% | 1,278 / 1,279 | 143,078 / 145,774 |
 | OpenGL renderer (gl.dll) | `██████████████████████████████` 100.0% | 67 / 67 | 23,785 / 23,785 |
@@ -25,9 +25,9 @@ data of the original game. A short test beside the original found no difference 
 | Model code (pmd.dll, psm.dll, skmod.dll) | `████████████████████████████░░` 96.2% | 312 / 314 | 61,591 / 64,006 |
 | Image, sound and other loaders (loaders.dll) | `██████████████████████████████` 100.0% | 74 / 74 | 24,131 / 24,131 |
 | Sound, input and client (ds8.dll, input.dll, client.dll) | `██████████████████████████████` 100.0% | 166 / 166 | 27,412 / 27,412 |
-| **Total** | `█████████████████████████████░` 98.7% | 12,321 / 12,337 | 1,622,969 / 1,644,186 |
+| **Total** | `█████████████████████████████░` 98.7% | 12,322 / 12,337 | 1,623,386 / 1,644,186 |
 
-Of this, 105 functions (38,807 bytes) come from source that our tools generate: the functions that connect the modules. The game classes were first drafted by a tool and are now written and maintained by hand. 1,123 matched functions still have a placeholder name such as `sub_e1930` or `vf_94`, and many members one such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers. 2,391 of the matched ones are clean-up code for exceptions; the checker compares it together with the function it belongs to.
+Of this, 105 functions (38,807 bytes) come from source that our tools generate: the functions that connect the modules. The game classes were first drafted by a tool and are now written and maintained by hand. 1,124 matched functions still have a placeholder name such as `sub_e1930` or `vf_94`, and many members one such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers. 2,391 of the matched ones are clean-up code for exceptions; the checker compares it together with the function it belongs to.
 
 3,359 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
 
