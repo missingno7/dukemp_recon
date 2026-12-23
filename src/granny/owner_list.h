@@ -54,6 +54,8 @@ public:
 	};
 
 	iterator Begin() const { return Ring.Next; }
+	// Another layer, around Begin: in every loop of Find the original calls Begin (0x18c30, 0x19060), but expands it where more of the budget is left (0x171a0).
+	iterator GetFirst() const { return Begin(); }
 	iterator End() const { return iterator((owner_node<T> *)&Ring); }
 	uint32 GetCount() const { return Ring.Count; }
 	bool IsEmpty() const { return Ring.Previous == (owner_node<T> const *)&Ring; }
@@ -68,7 +70,7 @@ public:
 	}
 	iterator Find(void const *Wanted) const                     // the value is a pointer of some kind
 	{
-		for (iterator Position = Begin(); Position != End(); ++Position) {
+		for (iterator Position = GetFirst(); Position != End(); ++Position) {
 			if ((*Position).GetPointer() == Wanted) {
 				return Position;
 			}
@@ -88,7 +90,7 @@ public:
 		Erase(Position);
 		return Value;
 	}
-	bool Contains(void const *Wanted) const { return Find(Wanted) != End(); }
+	bool Contains(void const *Wanted) const { return Search(Wanted) != End(); }
 
 private:
 	owner_ring<T> Ring;                                          // 0x00

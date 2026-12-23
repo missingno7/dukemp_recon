@@ -10,6 +10,13 @@ template <class T> class reference;
 template <class T> struct counted {                              // 12 bytes
 	counted(collection<T> *NewOwner, owned_pointer<T> &NewObject) : Owner(NewOwner), Object(NewObject), ReferenceCount(0), LockCount(0) {}
 
+	void Unload()
+	{
+		if (Object.GetPointer()) {
+			Object.GetPointer()->Unload();
+		}
+	}
+
 	collection<T> *Owner;                                        // 0x00
 	owned_pointer<T> Object;                                     // 0x04
 	uint16 ReferenceCount;                                       // 0x08
@@ -29,6 +36,7 @@ public:
 	int GetCount() const;                                        // 0x19540
 	int GetUnusedCount() const;                                  // 0x19730
 	counted<T> *GetUnused();                                     // 0x18c10 for mesh
+	void Delete(counted<T> *Counted);                            // 0x18c30 for mesh, 0x19740 for texture, only for objects nobody refers to
 	void Restore();
 	collection();                                                // 0x18d80
 	~collection();                                               // 0x18db0 for mesh

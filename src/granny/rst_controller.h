@@ -14,6 +14,8 @@ class string_table;
 struct rst_key {                                                 // 0x44 bytes
 	real32 Time;                                                 // 0x00
 	transform Value;                                             // 0x04
+
+	void SetValue(transform const &NewValue) { Value = NewValue; }
 };
 
 // The keys of one bone, in the order of their times.
@@ -38,9 +40,9 @@ struct rst_name_data {                                           // 0xca5e0500
 struct rst_key_data {                                            // 0xca5e0501
 	real32 Time;
 	uint32 Bone;
-	vector3 Position;                                            // 0x08
-	quaternion Rotation;                                         // 0x14
-	vector3 Scale[3];                                            // 0x24, rows
+	real32 Position[3];                                          // 0x08
+	real32 Rotation[4];                                          // 0x14
+	real32 Scale[9];                                             // 0x24, rows
 };
 
 namespace cas {

@@ -253,16 +253,14 @@ void rst_controller::ReadName(string_table const &Strings, rst_name_data const *
 	Names[Data->Bone] = Strings.Get(Data->Name);
 }
 
-// Not equal yet: the original copies the scale row by row with a counter (ours rep movs, the open question of 0x1e770) and calls the
-// constructors of quaternion and matrix3.
 void rst_controller::ReadKey(rst_key_data const *Data)
 {
 	rst_track &Track = Tracks[Data->Bone];
 	transform Value;
-	Value.Position = Data->Position;
-	Value.Rotation = Data->Rotation;
+	Value.SetPosition(vector3(Data->Position));
+	Value.SetRotation(quaternion(Data->Rotation));
 	Value.Scale = matrix3(Data->Scale);
-	Track.Key(Data->Time).Value = Value;
+	Track.Key(Data->Time).SetValue(Value);
 	if (Data->Time > Duration) {
 		Duration = Data->Time;
 	}

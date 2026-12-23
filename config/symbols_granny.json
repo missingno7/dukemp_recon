@@ -463,6 +463,8 @@
 "?GetEndWeight@animation_affector@cas@@QAEMXZ": {"rva": "0x1d730", "evidence": "called in 0x35060"},
 "?GetEntry@section_file@@QBEPBUfile_entry@@I@Z": {"rva": "0x20590", "evidence": "called in 0x113e0"},
 "?GetEntryCount@section_file@@QBEIXZ": {"rva": "0x204a0", "evidence": "called in 0x113e0"},
+"?Delete@?$collection@Vmesh@@@@QAEXPAU?$counted@Vmesh@@@@@Z": {"rva": "0x18c30", "evidence": "called in 0x35b00"},
+"?Delete@?$collection@Vtexture@@@@QAEXPAU?$counted@Vtexture@@@@@Z": {"rva": "0x19740", "evidence": "called in 0x356d0"},
 "?GetExpiredMeshesLeft@session@@QAEIPAIAAVcall_log_entry@@@Z": {"rva": "0x35b00", "evidence": "called in 0x62a0"},
 "?GetExtra@point_lists@@QBEPBMII@Z": {"rva": "0x25b90", "evidence": "called in 0x12700"},
 "?GetFirst@?$collection@Vmesh@@@@QBE?AV?$reference@Vmesh@@@@XZ": {"rva": "0x189e0", "evidence": "instantiation in unit 0x18640"},

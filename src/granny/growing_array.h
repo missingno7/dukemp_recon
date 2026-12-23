@@ -89,7 +89,8 @@ public:
 			if (NewCapacity == 0) {
 				Data = 0;
 			} else {
-				Data = (T *)new uint8[NewCapacity * sizeof(T)];
+				uint32 Size = NewCapacity * sizeof(T);
+				Data = (T *)new uint8[Size];
 			}
 			uint32 KeptCount = NewCapacity;
 			if (KeptCount > Count) {

@@ -126,8 +126,14 @@ void skeleton::Update(controller &Controller, frame_scope &Scope)
 	}
 }
 
-// Near (inline budget): the original calls SetCount<bone> (0x168b0) and the quaternion constructor, this text expands SetCount.
-skeleton::skeleton() : RootIndex(0), Bones(1, bone()), field_5c(0), field_6c(true), field_6d(true), field_70(this), field_74(0), field_78(FrameNumber - 1), field_7c(Zero), field_88(Identity)
+// PROVEN from the budget: two small inline functions are called among the initialisers behind Placement, else SetCount<bone> (0x168b0) and the quaternion
+// constructor would be expanded here. HYPOTHESIS: which two; any two of field_5c, field_6c, field_6d, field_70, field_74 and field_78 give the same code.
+inline uint32 CurrentFrame() { return FrameNumber; }
+
+inline uint32 FrameBefore(uint32 Frame) { return Frame - 1; }
+
+// Near: 7 of 342 bytes, the original stores Meshes.Count before field_5c.
+skeleton::skeleton() : RootIndex(0), Bones(1, bone()), field_5c(0), field_6c(true), field_6d(true), field_70(this), field_74(0), field_78(FrameBefore(CurrentFrame())), field_7c(Zero), field_88(Identity)
 {
 }
 

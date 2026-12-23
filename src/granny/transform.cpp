@@ -41,7 +41,7 @@ inline void Multiply(quaternion const &A, quaternion const &B, quaternion &Resul
 	Result[3] = W * A[3] - (X * A[0] + Y * A[1] + Z * A[2]);
 }
 
-// Near: 22 of 343 bytes: order of the three products in the expanded matrix product.
+// Near: 22 of 343 bytes: order of the three products in the expanded matrix product. Other term orders give 8 to 24 bytes, never with 0x27b90 still equal.
 void matrix_transform::Multiply(matrix_transform const &Other)
 {
 	::Multiply(Other.Rotation, Rotation, Rotation);
@@ -121,7 +121,8 @@ inline void MultiplyNormalized(real32 const *A, real32 const *B, real32 *Result)
 	Result[3] = W * Scale;
 }
 
-// Near: the same steps, but the operand order in ToMatrix and one of the expansions differ.
+// Near: the same steps, but the operand order in ToMatrix and one of the expansions differ. The first matrix product is an index form that the original expands
+// (budget: size 180 to 277), unlike the pointer form 0x27b90; 0x27b90, 0x27c00 and 0x27c70 stay equal as inline functions and are then called here as in the original.
 void transform::Multiply(transform const &Other)
 {
 	MultiplyNormalized(&Other.Rotation[0], &Rotation[0], &Rotation[0]);
@@ -214,7 +215,8 @@ inline matrix3 Product(matrix3 const &A, matrix3 const &B)
 	return Result;
 }
 
-// Near: 26 of 456 bytes: order of the factors in ToMatrix.
+// Near: 26 of 456 bytes: order of the factors in ToMatrix. References for the four components, doubled sums (a + b) + (a + b) and a NormalizeFast by pointer
+// make this function equal, but then the standalone ToMatrix 0x16b40 differs (4 bytes at best).
 void Convert(matrix_transform &To, transform const &From)
 {
 	To.Rotation = From.Rotation;

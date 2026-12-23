@@ -29,16 +29,30 @@ private:
 
 extern char const *const ResultTexts[];
 
+// The open sessions by their numbers. The constructor and the destructor are not inline: the initialiser 0x1770 and the exit function 0x1790 call them,
+// and the constructor is the first function of the file (STRONG). That the class is derived from the tree is a HYPOTHESIS.
+class session_table : public splay_tree<uint32, session *> {
+public:
+	session_table();                                             // 0x17a0
+	~session_table();                                            // 0x38a50, the same code as ~splay_tree
+};
+
 static call_log Log(GrannyOK, 19, ResultTexts);
 static entrance_counter Entrances;
-static splay_tree<uint32, session *> Sessions;
+static session_table Sessions;
+
+session_table::session_table()
+{
+}
+
+session_table::~session_table()
+{
+}
 
 static bool IsPointer(void const *Pointer) { return Pointer != 0; }
 
 #define GRANNY_EXPORT extern "C" __declspec(dllexport) granny_result __stdcall
 
-// Near: needs splay_tree::Set returning a splay_iterator, Remove taking the iterator by reference (0xe9f0) and an AddHandle
-// whose loop tests !Free at its head (tried locally: the differences shrink to a few instructions around these calls).
 GRANNY_EXPORT GrannyOpenVersion(char const *Version, char const *Platform, char const *Date, char const *Copyright, granny *Granny)
 {
 	entrance Entrance(Entrances);

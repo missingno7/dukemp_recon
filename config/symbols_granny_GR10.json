@@ -1,0 +1,268 @@
+{
+ "granny": {
+  "src/granny/granny.cpp|_$E2": {
+   "rva": "0x14c0",
+   "evidence": "initialiser 0 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E1": {
+   "rva": "0x14d0",
+   "evidence": "body of the initialiser at 0x14c0, jumped to from 0x14c0"
+  },
+  "src/granny/granny.cpp|_$E5": {
+   "rva": "0x14e0",
+   "evidence": "initialiser 1 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E4": {
+   "rva": "0x14f0",
+   "evidence": "body of the initialiser at 0x14e0, jumped to from 0x14e0"
+  },
+  "src/granny/granny.cpp|_$E8": {
+   "rva": "0x1500",
+   "evidence": "initialiser 2 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E7": {
+   "rva": "0x1510",
+   "evidence": "body of the initialiser at 0x1500, jumped to from 0x1500"
+  },
+  "src/granny/granny.cpp|_$E11": {
+   "rva": "0x1520",
+   "evidence": "initialiser 3 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E10": {
+   "rva": "0x1530",
+   "evidence": "body of the initialiser at 0x1520, jumped to from 0x1520"
+  },
+  "src/granny/granny.cpp|_$E14": {
+   "rva": "0x1550",
+   "evidence": "initialiser 4 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E13": {
+   "rva": "0x1560",
+   "evidence": "body of the initialiser at 0x1550, jumped to from 0x1550"
+  },
+  "src/granny/granny.cpp|_$E17": {
+   "rva": "0x1580",
+   "evidence": "initialiser 5 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E16": {
+   "rva": "0x1590",
+   "evidence": "body of the initialiser at 0x1580, jumped to from 0x1580"
+  },
+  "src/granny/granny.cpp|_$E20": {
+   "rva": "0x15b0",
+   "evidence": "initialiser 6 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E19": {
+   "rva": "0x15c0",
+   "evidence": "body of the initialiser at 0x15b0, jumped to from 0x15b0"
+  },
+  "src/granny/granny.cpp|_$E23": {
+   "rva": "0x15d0",
+   "evidence": "initialiser 7 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E22": {
+   "rva": "0x15e0",
+   "evidence": "body of the initialiser at 0x15d0, jumped to from 0x15d0"
+  },
+  "src/granny/granny.cpp|_$E26": {
+   "rva": "0x15f0",
+   "evidence": "initialiser 8 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E25": {
+   "rva": "0x1600",
+   "evidence": "body of the initialiser at 0x15f0, jumped to from 0x15f0"
+  },
+  "src/granny/granny.cpp|_$E29": {
+   "rva": "0x1610",
+   "evidence": "initialiser 9 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E28": {
+   "rva": "0x1620",
+   "evidence": "body of the initialiser at 0x1610, jumped to from 0x1610"
+  },
+  "src/granny/granny.cpp|_$E32": {
+   "rva": "0x1630",
+   "evidence": "initialiser 10 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E31": {
+   "rva": "0x1640",
+   "evidence": "body of the initialiser at 0x1630, jumped to from 0x1630"
+  },
+  "src/granny/granny.cpp|_$E35": {
+   "rva": "0x1650",
+   "evidence": "initialiser 11 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E34": {
+   "rva": "0x1660",
+   "evidence": "body of the initialiser at 0x1650, jumped to from 0x1650"
+  },
+  "src/granny/granny.cpp|_$E38": {
+   "rva": "0x1670",
+   "evidence": "initialiser 12 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E37": {
+   "rva": "0x1680",
+   "evidence": "body of the initialiser at 0x1670, jumped to from 0x1670"
+  },
+  "src/granny/granny.cpp|_$E41": {
+   "rva": "0x1690",
+   "evidence": "initialiser 13 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E40": {
+   "rva": "0x16a0",
+   "evidence": "body of the initialiser at 0x1690, jumped to from 0x1690"
+  },
+  "src/granny/granny.cpp|_$E44": {
+   "rva": "0x16b0",
+   "evidence": "initialiser 14 of the unit that starts at 0x14c0 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/granny.cpp|_$E43": {
+   "rva": "0x16c0",
+   "evidence": "body of the initialiser at 0x16b0, jumped to from 0x16b0"
+  },
+  "src/granny/quaternion.cpp|_$E2": {
+   "rva": "0x1e770",
+   "evidence": "initialiser 0 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E1": {
+   "rva": "0x1e780",
+   "evidence": "body of the initialiser at 0x1e770, jumped to from 0x1e770"
+  },
+  "src/granny/quaternion.cpp|_$E5": {
+   "rva": "0x1e790",
+   "evidence": "initialiser 1 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E4": {
+   "rva": "0x1e7a0",
+   "evidence": "body of the initialiser at 0x1e790, jumped to from 0x1e790"
+  },
+  "src/granny/quaternion.cpp|_$E8": {
+   "rva": "0x1e7b0",
+   "evidence": "initialiser 2 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E7": {
+   "rva": "0x1e7c0",
+   "evidence": "body of the initialiser at 0x1e7b0, jumped to from 0x1e7b0"
+  },
+  "src/granny/quaternion.cpp|_$E11": {
+   "rva": "0x1e7d0",
+   "evidence": "initialiser 3 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E10": {
+   "rva": "0x1e7e0",
+   "evidence": "body of the initialiser at 0x1e7d0, jumped to from 0x1e7d0"
+  },
+  "src/granny/quaternion.cpp|_$E14": {
+   "rva": "0x1e800",
+   "evidence": "initialiser 4 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E13": {
+   "rva": "0x1e810",
+   "evidence": "body of the initialiser at 0x1e800, jumped to from 0x1e800"
+  },
+  "src/granny/quaternion.cpp|_$E17": {
+   "rva": "0x1e830",
+   "evidence": "initialiser 5 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E16": {
+   "rva": "0x1e840",
+   "evidence": "body of the initialiser at 0x1e830, jumped to from 0x1e830"
+  },
+  "src/granny/quaternion.cpp|_$E20": {
+   "rva": "0x1e860",
+   "evidence": "initialiser 6 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E19": {
+   "rva": "0x1e870",
+   "evidence": "body of the initialiser at 0x1e860, jumped to from 0x1e860"
+  },
+  "src/granny/quaternion.cpp|_$E23": {
+   "rva": "0x1e880",
+   "evidence": "initialiser 7 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E22": {
+   "rva": "0x1e890",
+   "evidence": "body of the initialiser at 0x1e880, jumped to from 0x1e880"
+  },
+  "src/granny/quaternion.cpp|_$E26": {
+   "rva": "0x1e8a0",
+   "evidence": "initialiser 8 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E25": {
+   "rva": "0x1e8b0",
+   "evidence": "body of the initialiser at 0x1e8a0, jumped to from 0x1e8a0"
+  },
+  "src/granny/quaternion.cpp|_$E29": {
+   "rva": "0x1e8c0",
+   "evidence": "initialiser 9 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E28": {
+   "rva": "0x1e8d0",
+   "evidence": "body of the initialiser at 0x1e8c0, jumped to from 0x1e8c0"
+  },
+  "src/granny/quaternion.cpp|_$E32": {
+   "rva": "0x1e8e0",
+   "evidence": "initialiser 10 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E31": {
+   "rva": "0x1e8f0",
+   "evidence": "body of the initialiser at 0x1e8e0, jumped to from 0x1e8e0"
+  },
+  "src/granny/quaternion.cpp|_$E35": {
+   "rva": "0x1e900",
+   "evidence": "initialiser 11 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E34": {
+   "rva": "0x1e910",
+   "evidence": "body of the initialiser at 0x1e900, jumped to from 0x1e900"
+  },
+  "src/granny/quaternion.cpp|_$E38": {
+   "rva": "0x1e920",
+   "evidence": "initialiser 12 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E37": {
+   "rva": "0x1e930",
+   "evidence": "body of the initialiser at 0x1e920, jumped to from 0x1e920"
+  },
+  "src/granny/quaternion.cpp|_$E41": {
+   "rva": "0x1e940",
+   "evidence": "initialiser 13 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E40": {
+   "rva": "0x1e950",
+   "evidence": "body of the initialiser at 0x1e940, jumped to from 0x1e940"
+  },
+  "src/granny/quaternion.cpp|_$E44": {
+   "rva": "0x1e960",
+   "evidence": "initialiser 14 of the unit that starts at 0x1e770 (6 pairs of granny_types.h, 9 of geometry_constants.h, in order)"
+  },
+  "src/granny/quaternion.cpp|_$E43": {
+   "rva": "0x1e970",
+   "evidence": "body of the initialiser at 0x1e960, jumped to from 0x1e960"
+  },
+  "src/granny/granny.cpp|_$E59": {
+   "rva": "0x1760",
+   "evidence": "initialiser of the static object at 0x73280, after those of the call log and the entrance counter; calls 0x1770, jumps to 0x1780"
+  },
+  "src/granny/granny.cpp|_$E56": {
+   "rva": "0x1770",
+   "evidence": "constructor call of the object at 0x73280, called at 0x1760"
+  },
+  "src/granny/granny.cpp|_$E58": {
+   "rva": "0x1780",
+   "evidence": "registers the destructor call 0x1790 with atexit, jumped to from 0x1760"
+  },
+  "src/granny/granny.cpp|_$E57": {
+   "rva": "0x1790",
+   "evidence": "destructor call of the object at 0x73280, address pushed at 0x1780"
+  },
+  "??0session_table@@QAE@XZ": {
+   "rva": "0x17a0",
+   "evidence": "constructor of the object at 0x73280, jumped to from 0x1770; name is ours"
+  },
+  "??1session_table@@QAE@XZ": {
+   "rva": "0x38a50",
+   "evidence": "destructor of the object at 0x73280, jumped to from 0x1790; folded with ~splay_tree; name is ours"
+  }
+ }
+}

@@ -1648,8 +1648,7 @@ void session::WriteBone(granny_transform_state &State, transform const &Local, m
 }
 
 // Takes the present transform of the bone with the same name; a relative pose gets what differs from the rest pose.
-// Not equal yet, but complete: equal when the product of two transforms counts 61 to 148 inline units more, or with one more
-// inline call after it.
+// Not equal yet, but complete: equal when Transpose(matrix3) counts 16 or more inline units above its 121 (docs/granny.md, budget of the transform product).
 bool session::CopyBone(pose *Pose, skeleton *Object, uint32 Bone)
 {
 	uint32 Index = 0;
