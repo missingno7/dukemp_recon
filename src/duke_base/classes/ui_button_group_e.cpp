@@ -59,7 +59,7 @@ void ui_button_group_e::vf_70()
 	}
 }
 
-void ui_button_group_e::vf_83(char flags)
+void ui_button_group_e::vf_83(int flags)
 {
 	ui_group_e::vf_83(flags);
 	if (flags & 17) {

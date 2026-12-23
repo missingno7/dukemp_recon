@@ -3,11 +3,13 @@
 #define GAME_CLASS_12AAB0_H
 #include "game/gen/class_12bbc0.h"
 
+class actor_proj_glopp_e;
+
 class class_12aab0 : public class_12bbc0 {	// size 0xeec
 public:
-	snd_element_t *field_ee0;	// 0xee0
-	snd_element_t *field_ee4;	// 0xee4
-	snd_element_t *field_ee8;	// 0xee8
+	snd_element_t *hiss_sound1;	// 0xee0
+	snd_element_t *hiss_sound2;	// 0xee4
+	snd_element_t *spit_sound;	// 0xee8
 	class_12aab0();
 	virtual ~class_12aab0();
 	virtual const char *get_default_name();
@@ -19,9 +21,10 @@ public:
 	virtual void vf_152();
 	virtual void vf_186();
 	virtual void vf_192(bool a1, bool a2, int a3, int a4);
-	virtual const char *vf_204();
-	virtual monst_anim_set_t *vf_206();
-	int sub_28b70();
+	virtual const char *vf_204() { return "roachoid_anims"; }
+	virtual monst_anim_set_t *vf_206() { return &anims; }
+	actor_proj_glopp_e *sub_28b70();	// spits
+	static monst_anim_set_t anims;	// 0x17f6d0
 };
 
 #endif

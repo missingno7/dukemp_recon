@@ -36,7 +36,7 @@ void ui_text_e::vf_70()
 	}
 }
 
-void ui_text_e::vf_83(char flags)
+void ui_text_e::vf_83(int flags)
 {
 	if (flags & 17) {
 		cached = false;

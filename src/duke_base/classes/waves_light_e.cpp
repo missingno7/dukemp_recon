@@ -60,3 +60,35 @@ void waves_light_e::restore_user_state(void *a1)
 	activate.value = v1;
 	vfs_read(a1, &field_a80, 4);
 }
+
+static inline float clamp_level(float level)
+{
+	if (level < 0.0f)
+		level = 0.0f;
+	else if (level > 1.0f)
+		level = 1.0f;
+	return level;
+}
+
+void waves_light_e::init()
+{
+	light_e::init();
+	activate.receive(sid, uid, start_on);
+	min = clamp_level(min);
+	max = clamp_level(max);
+	if (max < min)
+		max = min;
+}
+
+void waves_light_e::handler()
+{
+	float delta = server->loc_tdelta;
+	light_e::handler();
+	if (activate.value) {
+		change++;
+		if (wave_out)
+			field_a80 -= delta * speed;
+		else
+			field_a80 += delta * speed;
+	}
+}

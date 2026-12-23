@@ -125,3 +125,113 @@ void _1of16_e::restore_user_state(void *a1)
 	vfs_read(a1, &v1, 1);
 	input.value = v1;
 }
+
+void _1of16_e::handler()
+{
+	if (input.changed) {
+		if (field_7cc != input.value) {
+			switch (field_7cc) {
+			case 0:
+				output0.send(sid, uid, 0);
+				break;
+			case 1:
+				output1.send(sid, uid, 0);
+				break;
+			case 2:
+				output2.send(sid, uid, 0);
+				break;
+			case 3:
+				output3.send(sid, uid, 0);
+				break;
+			case 4:
+				output4.send(sid, uid, 0);
+				break;
+			case 5:
+				output5.send(sid, uid, 0);
+				break;
+			case 6:
+				output6.send(sid, uid, 0);
+				break;
+			case 7:
+				output7.send(sid, uid, 0);
+				break;
+			case 8:
+				output8.send(sid, uid, 0);
+				break;
+			case 9:
+				output9.send(sid, uid, 0);
+				break;
+			case 10:
+				output10.send(sid, uid, 0);
+				break;
+			case 11:
+				output11.send(sid, uid, 0);
+				break;
+			case 12:
+				output12.send(sid, uid, 0);
+				break;
+			case 13:
+				output13.send(sid, uid, 0);
+				break;
+			case 14:
+				output14.send(sid, uid, 0);
+				break;
+			case 15:
+				output15.send(sid, uid, 0);
+				break;
+			}
+		}
+		switch (input.value) {
+		case 0:
+			output0.send(sid, uid, 1);
+			break;
+		case 1:
+			output1.send(sid, uid, 1);
+			break;
+		case 2:
+			output2.send(sid, uid, 1);
+			break;
+		case 3:
+			output3.send(sid, uid, 1);
+			break;
+		case 4:
+			output4.send(sid, uid, 1);
+			break;
+		case 5:
+			output5.send(sid, uid, 1);
+			break;
+		case 6:
+			output6.send(sid, uid, 1);
+			break;
+		case 7:
+			output7.send(sid, uid, 1);
+			break;
+		case 8:
+			output8.send(sid, uid, 1);
+			break;
+		case 9:
+			output9.send(sid, uid, 1);
+			break;
+		case 10:
+			output10.send(sid, uid, 1);
+			break;
+		case 11:
+			output11.send(sid, uid, 1);
+			break;
+		case 12:
+			output12.send(sid, uid, 1);
+			break;
+		case 13:
+			output13.send(sid, uid, 1);
+			break;
+		case 14:
+			output14.send(sid, uid, 1);
+			break;
+		case 15:
+			output15.send(sid, uid, 1);
+			break;
+		}
+		field_7cc = input.value;
+		input.reset();
+	}
+}

@@ -21,7 +21,7 @@
 #include "game/gen/mover_adv_e.h"
 #include "game/gen/class_12b838.h"
 #include "game/gen/ui_text_e.h"
-#include "game/kill_stats.h"
+#include "game/ai_server.h"
 #include "game/monst_types.h"
 #include <float.h>
 #include <stdio.h>
@@ -228,9 +228,9 @@ void actor_player_e::destroy()
 	delete field_eb4;
 	field_eb4 = 0;
 	class_137378::destroy();
-	player_anims.sub_c5450();
-	player_additive_anims.sub_c5450();
-	player_pain_anims.sub_c5450();
+	player_anims.release();
+	player_additive_anims.release();
+	player_pain_anims.release();
 }
 
 void actor_player_e::sub_77420()
@@ -1264,7 +1264,7 @@ void actor_player_e::sub_7adf0(vec3_t a1)
 			child = child->next_in_context;
 		}
 		if (shield)
-			shield->sub_698a0(&a1);
+			shield->add_hit(&a1);
 	}
 }
 
@@ -1454,7 +1454,7 @@ void actor_player_e::sub_7b730()
 					colldesc_t *hit = phys_ray_test(server, get_world_pos(), monst->get_world_pos(), &mass.stop_matcher, &mass.stop_matcher);
 					if (hit && hit->entity == monst && !monst->flags.bit_30) {
 						if (!field_eb8->find_ptr_try((char *)monst + monst->uid, 0)) {
-							game_module->sub_e6cf0(server)->sub_c5140(monst, 0);
+							game_module->sub_e6cf0(server)->monster_seen(monst, 0);
 							field_eb8->append((char *)monst + monst->uid);
 						}
 					}
@@ -1922,7 +1922,7 @@ void actor_player_e::vf_148(const char *a1, const char *a2)
 	}
 }
 
-int actor_player_e::sub_7e030(int state)
+bool actor_player_e::sub_7e030(int state)
 {
 	return state == 3 || state == 5 || state == 4;
 }
@@ -2025,7 +2025,7 @@ void actor_player_e::sub_7e370(vec3_t *a1)
 		sub_775d0(3);
 }
 
-void actor_player_e::sub_7e3a0(int a1, int a2, int a3)
+void actor_player_e::sub_7e3a0(int a1, float a2, int a3)
 {
 	memcpy(&field_dc0[0], &field_dc0[1], 2 * sizeof(player_request_t));
 	field_dc0[2].field_0 = a1;

@@ -287,8 +287,15 @@ public:
     P3_API vis_t *sector(const vec3_t &);
 };
 
-class visbsp_entry_t {  // layout unknown
+class visbsp_entry_t {  // layout: member code; field names ours. left, right and sectors are offsets from the entry.
 public:
+    char unk_0[0x10];
+    long left;  // 0x10
+    long right;  // 0x14
+    char unk_18[0x14];
+    unsigned long sector_count;  // 0x2c
+    long unk_30;
+    long sectors[1];  // 0x34, sector_count entries; the list of meshes follows
     P3_API visbsp_entry_t *get_left();
     P3_API visbsp_entry_t *get_right();
     P3_API visbsp_entry_t *get_sector(unsigned long);

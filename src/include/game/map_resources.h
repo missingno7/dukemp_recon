@@ -5,35 +5,8 @@
 #define GAME_MAP_RESOURCES_H
 #include "game/game.h"
 #include "p3/p3_memory.h"
+#include "p3/p3_mesh.h"
 #include "p3/p3_render.h"
-
-enum {	// mesh_t::flags
-	MESH_PLANAR = 1,	// has an equation
-	MESH_COPY_LMAP = 2,	// the colors are not taken from the vertices
-	MESH_ALWAYS = 4	// drawn without the tree of the sectors
-};
-
-class mesh_t {
-public:
-	int unk_0;	// 0x0
-	unsigned int max_dist;	// 0x4: not drawn farther away, 0: always
-	unsigned int stamp;	// 0x8: map_e::stamp of the last frame that drew it
-	c_item_t *shader;	// 0xc: index in the table of the shaders in the file
-	c_item_t *lmap;	// 0x10: light map
-	int material;	// 0x14
-	vec4_t plane;	// 0x18
-	vec3_t center;	// 0x28
-	float radius;	// 0x34
-	unsigned long *colors;	// 0x38
-	float *coords[2];	// 0x3c
-	vec3_t *normals;	// 0x44
-	vec3_t *vertices;	// 0x48
-	unsigned short *indexes;	// 0x4c
-	unsigned int vertex_count;	// 0x50
-	unsigned int index_count;	// 0x54
-	unsigned int flags;	// 0x58
-	vec3_t control[1];	// 0x5c: number not known
-};
 
 struct mesh_table_t {	// mesh.gdt
 	unsigned int count;	// 0x0

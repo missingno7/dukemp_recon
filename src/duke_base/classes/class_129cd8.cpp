@@ -1,10 +1,81 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/class_129cd8.h"
 #include "game/gen/game_module_t.h"
+#include "game/gen/class_138490.h"
+#include "p3/p3_collide.h"
+#include "p3/if_rend.h"
+#include "game/gen/actor_debris_e.h"
+#include "game/gen/actor_player_e.h"
+#include "game/gen/boss_porkchopper_e.h"
+#include "game/gen/map_settings_e.h"
+#include <stdlib.h>
 
-void class_129cd8::vf_154()
+extern const char *classname_monst_pigoid1, *classname_monst_pigoid3;
+
+int class_129cd8::attack_counter;
+monst_anim_set_t class_129cd8::anims;
+
+static int compare_hits(const void *a, const void *b)
 {
-	class_12b838::vf_154();
+	return (int)(((const pigoid_hit_t *)a)->dist - ((const pigoid_hit_t *)b)->dist);
+}
+
+static inline float difference(float a, float b)
+{
+	return a > b ? a - b : b - a;
+}
+
+class_129cd8::class_129cd8()
+{
+	field_bdc = 0;
+	monst_type = 5;
+	gravity_scale = 1.0f;
+	pee_gravity.set(0.0f, -200.0f, 0.0f);
+	next_drop_time = 0.0f;
+	notice_time = 0.0f;
+	noticed = false;
+	cock_sound = 0;
+	fire_sound = 0;
+	flash_shader = 0;
+	flash = false;
+	casing = 0;
+	muzzle_low = -15.0f;
+	muzzle_high = 10.0f;
+	muzzle_y = 10.0f;
+	casing_offset.set(0.0f, 0.0f, 0.0f);
+	flags.can_morph = true;
+	flags.gun_light = true;
+	casing_side = 0.0f;
+}
+
+class_129cd8::~class_129cd8()
+{
+}
+
+void class_129cd8::destroy()
+{
+	pee.release();
+	if (fire_sound) {
+		snd_delete(fire_sound);
+		fire_sound = 0;
+	}
+	if (cock_sound) {
+		snd_delete(cock_sound);
+		cock_sound = 0;
+	}
+	if (flash_shader)
+		ci_dec_refs(flash_shader);
+	flash_shader = 0;
+	class_12b838::destroy();
+}
+
+void class_129cd8::vf_147()
+{
+	class_12b838::vf_147();
+	if (!flags.alert)
+		attacks.select(++attack_counter & 3);
+	if (anim == 1 && (rand() & 0x1ffff) == 1)
+		state = 4;
 }
 
 void class_129cd8::vf_148()
@@ -12,9 +83,176 @@ void class_129cd8::vf_148()
 	class_12b838::vf_148();
 }
 
+void class_129cd8::vf_149()
+{
+	switch (anim) {
+	case 0:
+		next_anim = 1;
+		return;
+	case 53:
+		next_anim = 54;
+		seat_moved = true;
+		return;
+	case 54:
+		if (on_ground || jumped) {
+			mass.c_rotation.set(0.0f, chopper->mass.c_rotation[1], 0.0f);
+			set_transforms_dirty();
+			field_b1c = false;
+			next_anim = 55;
+		} else {
+			seat_moved = true;
+		}
+		return;
+	case 55:
+		mass.c_rotation.set(0.0f, chopper->mass.c_rotation[1], 0.0f);
+		set_transforms_dirty();
+		field_b1c = false;
+		next_anim = 16;
+		return;
+	}
+	if (!flags.dead)
+		next_anim = 6;
+	if (riding && on_ground == true && anim != 0 && anim != 1) {
+		riding = false;
+		jumped = false;
+		field_b1c = true;
+		if (field_b20)
+			field_b20->vf_116(this);
+		sub_2ea30(2000.0f, true);
+		state = 6;
+		landed = true;
+	}
+	class_12b838::vf_149();
+}
+
+void class_129cd8::vf_152()
+{
+	float now = server->loc_time;
+	vec3_t direction;
+	ypr_2_cartes(&direction, mass.c_rotation);
+	if (flags.sees_player) {
+		notice_time = 3.0f;
+		noticed = true;
+	}
+	vec3_t v1 = player->get_world_pos();
+	vec3_t v2 = get_world_pos();
+	float dist = (v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[2] - v2[2]) * (v1[2] - v2[2]);
+	if (anim >= 24 && anim <= 40) {
+		sub_24920();
+		return;
+	}
+	if (dist < ranged_dist * ranged_dist && dist > melee_dist * melee_dist) {
+		if (now > next_attack_time)
+			state = 14;
+		else
+			state = 3;
+		sub_24920();
+		return;
+	}
+	if (dist <= melee_dist * melee_dist) {
+		if (now > next_attack_time)
+			state = 15;
+		else
+			state = 3;
+		return;
+	}
+	if (vf_181(&destination))
+		vf_182(get_world_pos() + direction * 50.0f);
+	state = 6;
+}
+
 void class_129cd8::vf_151()
 {
 	class_12b838::vf_151();
+}
+
+void class_129cd8::sub_24920()
+{
+	switch (anim) {
+	case 5:
+	case 6:
+		if (sub_25520() == true) {
+			if (attacks.kneel == true)
+				next_anim = 35;
+			else
+				next_anim = 24;
+		} else {
+			attacks.next();
+		}
+		break;
+	case 24:
+		next_anim = 25;
+		break;
+	case 25:
+		next_anim = 26;
+		break;
+	case 26:
+	case 37:
+		if ((float)server->loc_time > field_bb8) {
+			if (!sub_25520() && !(rand() & 1)) {
+				next_anim = 29;
+				attacks.next();
+				state = 3;
+			} else if (anim == 26) {
+				if (attacks.burst == true)
+					next_anim = 28;
+				else
+					next_anim = 27;
+			} else if (anim == 37) {
+				if (attacks.burst == true)
+					next_anim = 39;
+				else
+					next_anim = 38;
+			}
+		}
+		break;
+	case 27:
+	case 28:
+		if (attacks.again == true)
+			next_anim = 26;
+		else
+			next_anim = 29;
+		break;
+	case 11:
+		if (sub_25520() == true)
+			next_anim = 35;
+		else
+			attacks.next();
+		break;
+	case 10:
+	case 35:
+		next_anim = 36;
+		break;
+	case 36:
+		next_anim = 37;
+		break;
+	case 38:
+	case 39:
+		if (attacks.again == true)
+			next_anim = 37;
+		else
+			next_anim = 40;
+		break;
+	default:
+		if (!vf_158(player->mass.r_position)) {
+			flags.want_turn = true;
+		} else if (flags.sees_player && sub_25520() == true && !vf_156() && !vf_157()) {
+			vec3_t v1 = player->get_world_pos();
+			vec3_t v2 = get_world_pos();
+			float z = v1[2] - v2[2], x = v1[0] - v2[0];
+			if (x * x + z * z <= melee_dist * melee_dist) {
+				state = 15;
+			} else {
+				if (attacks.kneel == true)
+					next_anim = 35;
+				else
+					next_anim = 24;
+			}
+		} else {
+			next_anim = 6;
+		}
+		break;
+	}
 }
 
 void class_129cd8::vf_168()
@@ -55,7 +293,433 @@ void class_129cd8::vf_179()
 	}
 }
 
+void class_129cd8::vf_216()
+{
+	float delay;
+	switch (anim) {
+	case 10:
+		delay = 0.4f;
+		break;
+	case 35:
+		delay = 0.2f;
+		break;
+	default:
+		delay = 0.5f;
+		break;
+	}
+	if (attack_speed > 0.0f)
+		delay /= attack_speed;
+	else
+		delay = 0.0f;
+	sub_33d50(delay, 3, 0);
+}
+
+void class_129cd8::touch(colldesc_t *a1)
+{
+	class_12b838::touch(a1);
+	if (riding) {
+		class_137378 *other = (class_137378 *)a1->entity;
+		if (other && (other->type & 2) && ((other->type_user & 0x20) || (other->type_user & 0x100))) {
+			vec3_t direction;
+			if (other->mass.r_position[0] == mass.r_position[0] && other->mass.r_position[2] == mass.r_position[2]) {
+				ypr_2_cartes(&direction, other->mass.c_rotation);
+			} else {
+				vec3_t pos = mass.r_position;
+				other->field_b20->vf_123(&pos);
+				direction = pos - other->mass.r_position;
+			}
+			direction[1] += 50.0f;
+			direction[0] += direction[0] < 0.0f ? -60.0f : 60.0f;
+			vec3_normalize_fast(&direction, direction);
+			if (other->field_b20) {
+				class_137378 probe;
+				cartes_2_ypr(&probe.mass.c_rotation, direction);
+				probe.mass.r_position = mass.r_position;
+				other->field_b20->vf_116(&probe);
+				ypr_2_cartes(&direction, probe.mass.c_rotation);
+			}
+			sub_2f1b0(direction, 400);
+			jumped = true;
+		}
+	}
+}
+
+void class_129cd8::physics()
+{
+	if (state == 19) {
+		object_e::physics();
+		switch (anim) {
+		case 53:
+			break;
+		case 54:
+			if (mass.physics && !mass.steady && !gravity_disabled && !on_ground) {
+				vec3_t force;
+				game_module->sub_e7e00(this, &force);
+				force *= 0.5f;
+				force_insert(force, server->loc_tdelta);
+			}
+			break;
+		default:
+			apply_gravity();
+			break;
+		}
+	} else {
+		class_137378::physics();
+	}
+}
+
+void class_129cd8::vf_199(int a1)
+{
+	monst_event_t data;
+	switch (a1) {
+	case 24:
+	case 35:
+		vf_216();
+		break;
+	case 10:
+		vf_216();
+		if (!(server->flags & 8))
+			set_height_scale(0.6f);
+		break;
+	case 26:
+	case 37:
+		field_bb8 = (float)server->loc_time + field_bb4;
+		break;
+	case 27:
+	case 28:
+		data.flag = true;
+		muzzle_y = muzzle_high;
+		sub_33d50(0.1f, 4, &data);
+		break;
+	case 38:
+	case 39:
+		muzzle_y = muzzle_low;
+		data.flag = false;
+		sub_33d50(0.1f, 4, &data);
+		break;
+	default:
+		class_12b838::vf_199(a1);
+		break;
+	}
+}
+
+bool class_129cd8::vf_195()
+{
+	monst_event_t data;
+	data.position[0] = 1.0f;
+	sub_33d50(0.2f, 8, &data);
+	return true;
+}
+
+bool class_129cd8::vf_196()
+{
+	monst_event_t data;
+	data.position[0] = 0.6f;
+	sub_33d50(0.5f, 8, &data);
+	return true;
+}
+
+bool class_129cd8::vf_180()
+{
+	switch (anim) {
+	case 10:
+	case 35:
+	case 37:
+	case 38:
+	case 39:
+	case 40:
+		return false;
+	}
+	return class_12b838::vf_180();
+}
+
+void class_129cd8::store_user_state(void *file)
+{
+	int version = 1;
+	double now = server->loc_time;
+	float time;
+	vfs_write(file, &version, sizeof(version));
+	float t = now;
+	time = next_drop_time - t;
+	vfs_write(file, &time, sizeof(time));
+	vfs_write(file, &attacks.shots, sizeof(attacks.shots));
+	vfs_write(file, &attacks.burst, sizeof(attacks.burst));
+	vfs_write(file, &attacks.kneel, sizeof(attacks.kneel));
+	vfs_write(file, &attacks.again, sizeof(attacks.again));
+	vfs_write(file, &attacks.count, sizeof(attacks.count));
+	vfs_write(file, &attacks.current, sizeof(attacks.current));
+	vfs_write(file, &muzzle_y, sizeof(muzzle_y));
+	vfs_write(file, &notice_time, sizeof(notice_time));
+	vfs_write(file, &noticed, sizeof(noticed));
+	class_12b838::store_user_state(file);
+}
+
+void class_129cd8::restore_user_state(void *file)
+{
+	int version;
+	vfs_read(file, &version, sizeof(version));
+	vfs_read(file, &next_drop_time, sizeof(next_drop_time));
+	vfs_read(file, &attacks.shots, sizeof(attacks.shots));
+	vfs_read(file, &attacks.burst, sizeof(attacks.burst));
+	vfs_read(file, &attacks.kneel, sizeof(attacks.kneel));
+	vfs_read(file, &attacks.again, sizeof(attacks.again));
+	vfs_read(file, &attacks.count, sizeof(attacks.count));
+	vfs_read(file, &attacks.current, sizeof(attacks.current));
+	vfs_read(file, &muzzle_y, sizeof(muzzle_y));
+	vfs_read(file, &notice_time, sizeof(notice_time));
+	vfs_read(file, &noticed, sizeof(noticed));
+	class_12b838::restore_user_state(file);
+}
+
+void class_129cd8::vf_205()
+{
+	next_drop_time += (float)server->loc_time;
+	class_12b838::vf_205();
+}
+
+bool class_129cd8::sub_25520()
+{
+	vec3_t direction;
+	ypr_2_cartes(&direction, mass.c_rotation);
+	direction[1] = 0.0f;
+	vec3_t from = get_world_pos();
+	if (attacks.kneel == true)
+		from[1] += muzzle_low;
+	else
+		from[1] += muzzle_high;
+	vec3_t to = from + direction * 1000.0f;
+	tmatcher_t stop, coll;
+	stop.reset_rules(false);
+	stop.deny_superset(0x100, 0x10000, false);
+	stop.deny_superset(0x100, 0x20000, false);
+	stop.accept_superset(0x100, 0, true);
+	coll.deny_superset(2, 0x40, false);
+	stop.deny_ptr(this);
+	coll.reset_rules(false);
+	coll.deny_superset(2, 0x40, false);
+	coll.accept_superset(2, 0, true);
+	coll.deny_ptr(this);
+	vec3_t hit;
+	phys_ray_collide(server, from, to, &hit, &stop, &coll);
+	const colldesc_t *desc = 0;
+	entity_t *entity = 0;
+	const vdatalist_t *list = phys_collide_history(server);
+	const vdatalist_t::node_t *pos = list->get_first();
+	if (pos) {
+		desc = (const colldesc_t *)vdatalist_t::get_data(pos);
+		if (desc)
+			entity = desc->entity;
+	}
+	int last = 0;
+	float limit = 0.0f;
+	hit_count = 0;
+	while (entity) {
+		float dist = (desc->local_pos - from).length_squared();
+		if (hit_count < 3) {
+			hits[hit_count].desc = desc;
+			hits[hit_count].entity = entity;
+			hits[hit_count].dist = dist;
+			if (hit_count == 0) {
+				limit = dist;
+			} else if (dist < limit) {
+				last = hit_count;
+				limit = dist;
+			}
+			hit_count++;
+		} else if (dist < limit) {
+			hits[last].desc = desc;
+			hits[last].entity = entity;
+			hits[last].dist = dist;
+			limit = dist;
+		}
+		pos = list->get_next(pos);
+		if (!pos)
+			break;
+		desc = (const colldesc_t *)vdatalist_t::get_data(pos);
+		if (!desc)
+			break;
+		entity = desc->entity;
+	}
+	if (hit_count >= 2)
+		qsort(hits, hit_count, sizeof(pigoid_hit_t), compare_hits);
+	if (hit_count >= 1 && (hits[0].entity->type & 2) && (hits[0].entity->type_user & 0x20))
+		return false;
+	return true;
+}
+
 void class_129cd8::vf_190(const monst_alert_t *a1)
 {
 	class_12b838::vf_190(a1);
+}
+
+bool class_129cd8::vf_214()
+{
+	if (anim == 0)
+		return true;
+	if (anim == 1)
+		return true;
+	if (anim == 9)
+		return true;
+	if (anim == 13)
+		return true;
+	bool last = anim == 15;
+	return last;
+}
+
+void class_129cd8::pre_draw()
+{
+	class_137378::pre_draw();
+	if (chopper && seat_moved) {
+		chopper->update_transforms();
+		sub_26120();
+		seat_moved = false;
+	}
+}
+
+void class_129cd8::draw(const vec3_t &a1)
+{
+	class_12b838::draw(a1);
+	if (anim == 9)
+		pee.draw(a1, true);
+	if (flash == true)
+		sub_25c40();
+}
+
+void class_129cd8::sub_25bc0()
+{
+	flash_alpha -= (float)server->loc_tdelta * flash_rate;
+	if (flash_alpha < 0.0f) {
+		flash = false;
+		return;
+	}
+	int i = (int)(flash_alpha * 255.0f);
+	unsigned long color = 0xff << 24 | i << 8 | i;
+	flash_colors[0] = color;
+	flash_colors[1] = color;
+	flash_colors[2] = color;
+	flash_colors[3] = color;
+	flash_colors[4] = color;
+	flash_colors[5] = color;
+}
+
+void class_129cd8::sub_25c40()
+{
+	if (flash_shader) {
+		matrix_t m;
+		m.unify();
+		vec3_t v1 = flash_position;
+		m.translate(v1);
+		m = m * mass.axial.matrix;
+		rend_push_mult(&m, &m);
+		vec3_t *vertices = flash_vertices;
+		vec2_t *uv = flash_uv;
+		unsigned long *colors = flash_colors;
+		rend_cache_render(0x45, 0, 0, 0.0f, (g_type)0, flash_shader, 6, 0, &vertices, &colors, &uv, 0, 0, 0, 0, 0, 0);
+		rend_pop();
+	}
+}
+
+void class_129cd8::vf_207(int a1, const monst_event_t *a2)
+{
+	if (flags.dead == true)
+		return;
+	switch (a1) {
+	case 3:
+		if (cock_sound) {
+			snd_position(cock_sound, get_world_pos());
+			snd_play(cock_sound);
+		}
+		break;
+	case 4:
+		if (a2->flag == true) {
+			muzzle_y = muzzle_high;
+			flash_position = flash_position_high;
+		} else {
+			muzzle_y = muzzle_low;
+			flash_position = flash_position_low;
+		}
+		flash = true;
+		flash_alpha = 1.0f;
+		flash_rate = 5.0f;
+		vf_186();
+		break;
+	default:
+		class_12b838::vf_207(a1, a2);
+		break;
+	}
+}
+
+void class_129cd8::vf_217()
+{
+	if (casing) {
+		vec3_t side;
+		vf_135(&side);
+		casing->activate.send(sid, uid, 1);
+		casing->mass.r_position = mass.r_position + casing_offset;
+		casing->mass.r_position += side * casing_side;
+		vec3_t rotation(0.0f, 0.0f, 1.0f);
+		vec3_t back = side * -1.0f;
+		vec3_t turn(60.0f, -((rand() & 3) + 15.0f), 0.0f);
+		rotation.rotate(turn);
+		cartes_2_ypr(&turn, back);
+		rotation.rotate(turn);
+		cartes_2_ypr(&casing->mass.c_rotation, rotation);
+		casing->field_c20 = 0.0f;
+	}
+}
+
+void class_129cd8::sub_25ff0(boss_porkchopper_e *a1)
+{
+	chopper = a1;
+	a1->riders.append(this);
+	gravity_disabled = false;
+	always_awake = true;
+	have_pre_draw = true;
+	riding = true;
+	from_chopper = true;
+	flags.bit_30 = true;
+	mass.stop_matcher.reset_rules(false);
+	mass.stop_matcher.accept_superset(0x100, 0, true);
+	mass.stop_matcher.accept_superset(2, 0x20, true);
+	mass.stop_matcher.deny_ptr(this);
+	mass.coll_matcher.reset_rules(false);
+	mass.coll_matcher.accept_superset(0x100, 0, true);
+	mass.coll_matcher.accept_superset(2, 0x20, true);
+	mass.coll_matcher.deny_ptr(this);
+	mass.coll_matcher.accept_superset(2, 0x100, true);
+	mass.stop_imatcher.accept_superset(2, 0x100, true);
+	if (a1->field_15ac)
+		field_b20 = a1->field_15ac->field_b20;
+	else
+		field_b20 = 0;
+	state = 19;
+	next_anim = 53;
+	vf_200();
+	sub_26120();
+}
+
+void class_129cd8::vf_192(bool a1, bool a2, int a3, int a4)
+{
+	if (chopper && !flags.dead) {
+		chopper->rider_count--;
+		game_module->sub_e7f30(chopper->rider_count);
+	}
+	class_12b838::vf_192(a1, a2, a3, a4);
+}
+
+void class_129cd8::vf_193()
+{
+	if (chopper) {
+		vptrlist_t *riders = &chopper->riders;
+		riders->remove_pos(riders->find_ptr(this, 0));
+		if (chopper->field_15b4 == this)
+			chopper->field_15b4 = 0;
+		chopper = 0;
+	}
+	class_12b838::vf_193();
+}
+
+void class_129cd8::vf_154()
+{
+	class_12b838::vf_154();
 }

@@ -27,7 +27,7 @@ public:
 	virtual void vf_70();
 	virtual bool vf_72(const char *a1);
 	virtual void vf_78(int a1);
-	virtual void vf_83(char flags);
+	virtual void vf_83(int flags);
 	virtual void vf_84(int index, const char *command);	// slot 84
 	virtual void vf_85();	// slot 85
 	static evalue_def_t evd_n_pml, evd_s_pml, evd_d_pml, evd_text, evd_commands;

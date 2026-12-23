@@ -2,6 +2,7 @@
 #define P3_API __declspec(dllexport)
 #include "p3/p3_containers.h"
 #include "heap.h"
+#include "p3/p3_asm.h"
 
 bmem_manager::bmem_manager()
 {
@@ -24,6 +25,21 @@ void bmem_manager::set_pars(unsigned int size, int num)
 		size = sizeof(void *);
 	str_size = (size + 3) & ~3;
 	str_anum = num;
+}
+
+// The blocks with their link and the overhead of the allocator fill a power of two.
+void bmem_manager::set_pars_al(unsigned int size, int num)
+{
+	unsigned int total = size * num;
+	total = 1 << highest_bit(total + total - 1);
+	set_pars(size, (total - 4) / size);
+}
+
+void bmem_manager::set_pars_als(unsigned int size, int num, unsigned int extra)
+{
+	unsigned int total = size * num;
+	total = 1 << highest_bit(total + total - 1);
+	set_pars(size, (total - 4 - extra) / size);
 }
 
 void *bmem_manager::alloc()

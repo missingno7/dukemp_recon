@@ -1,0 +1,140 @@
+// Routines behind the function pointers that p3d_init_cpu_trampoline sets: the portable ones and those for one kind of processor
+// (src/p3shared/simd). All names here are ours: pointer name plus processor feature.
+#ifndef P3_CPU_H
+#define P3_CPU_H
+#include "p3_math.h"
+#include "p3_image.h"
+#include "p3_system.h"
+#include "p3_cpuid.h"
+
+bool default_trig_init_tables();
+float default_sin_r(float a);
+float default_cos_r(float a);
+void default_sincos_r(float a, float *s, float *c);
+float default_sin_d(float a);
+float default_cos_d(float a);
+void default_sincos_d(float a, float *s, float *c);
+void __fastcall default_memset32b(void *p, int count, int value);
+void __fastcall default_memcpy32b(void *to, const void *from, int count);
+float default_div_acc(float a, float b);
+float default_div_rgh(float a, float b);
+float default_recip_acc(float a);
+float default_recip_rgh(float a);
+float default_sqrt_acc(float a);
+float default_sqrt_rgh(float a);
+void __fastcall default_vec3_mag(float *r, const vec3_t &v);
+void __fastcall default_vec3_mag_rgh(float *r, const vec3_t &v);
+void __fastcall default_vec3_cross(vec3_t *r, const vec3_t &a, const vec3_t &b);
+int __fastcall default_vec3_cmp_mag(const vec3_t &a, const vec3_t &b);
+int __fastcall default_vec3_cmp(const vec3_t &a, const vec3_t &b);
+void __fastcall default_vec3_normalize_fast(vec3_t *r, const vec3_t &v);
+void __fastcall default_vec3_rotate(vec3_t *r, const vec3_t &v, const vec3_t &ypr);
+void __fastcall default_unit_matrix(matrix_t *m);
+void __fastcall default_translate_matrix(matrix_t *m, const vec3_t &v);
+void __fastcall default_scale_matrix(matrix_t *m, const vec3_t &v);
+void __fastcall default_rotate_matrix(matrix_t *m, const vec3_t &v);
+void __fastcall default_mult_vector_matrix(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size);
+void __fastcall default_mult_vector_matrixf(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size);
+void __fastcall default_mult_point_matrix(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size);
+void __fastcall default_mult_point_matrixf(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size);
+void __fastcall default_mult_point_matrix_z(float *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size);
+void __fastcall default_mult_matrix_matrix_lo(matrix_t *r, const matrix_t &a, const matrix_t &b);
+void __fastcall default_mult_matrix_matrix_ro(matrix_t *r, const matrix_t &a, const matrix_t &b);
+void __fastcall default_mult_matrix_matrix_no(matrix_t *r, const matrix_t &a, const matrix_t &b);
+void __fastcall default_mult_sparse_matrix_matrix_no(matrix_t *r, const matrix_t &a, const matrix_t &b);
+void __fastcall default_transpose_matrix(matrix_t *m);
+bool __fastcall default_matrix_get_inverse(matrix_t *out, const matrix_t &in);
+
+extern "C" {
+float  div_acc_3dnow(float, float);
+float  div_acc_fpu(float, float);
+float  div_acc_sse(float, float);
+float  div_rgh_3dnow(float, float);
+float  div_rgh_fpu(float, float);
+float  div_rgh_sse(float, float);
+void  map_add_map_scaled_patch_mmx(unsigned char *, const unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
+void  map_add_map_scaled_patch_mmxext(unsigned char *, const unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
+void  map_add_patch_mmx(unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
+void  map_add_scaled_patch_mmx(unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned char);
+bool  __fastcall matrix_get_inverse_3dnow(matrix_t *, const matrix_t &);
+bool  __fastcall matrix_get_inverse_3dnowext(matrix_t *, const matrix_t &);
+bool  __fastcall matrix_get_inverse_sse(matrix_t *, const matrix_t &);
+void  __fastcall memcpy32b_fpu(void *, const void *, int);
+void  __fastcall memcpy32b_mmx(void *, const void *, int);
+void  __fastcall memcpy32b_mmxext(void *, const void *, int);
+void  __fastcall memset32b_fpu(void *, int, int);
+void  __fastcall memset32b_mmx(void *, int, int);
+void  __fastcall memset32b_mmxext(void *, int, int);
+void *mm_memcpy_3dnow(void *, const void *, unsigned int);
+void *mm_memcpy_mmx(void *, const void *, unsigned int);
+void *mm_memcpy_mmxext(void *, const void *, unsigned int);
+void *mm_memcpy_sse(void *, const void *, unsigned int);
+void  __fastcall mult_matrix_matrix_lo_3dnow(matrix_t *, const matrix_t &, const matrix_t &);
+void  __fastcall mult_matrix_matrix_lo_fpu(matrix_t *, const matrix_t &, const matrix_t &);
+void  __fastcall mult_matrix_matrix_no_3dnow(matrix_t *, const matrix_t &, const matrix_t &);
+void  __fastcall mult_matrix_matrix_no_fpu(matrix_t *, const matrix_t &, const matrix_t &);
+void  __fastcall mult_matrix_matrix_no_sse(matrix_t *, const matrix_t &, const matrix_t &);
+void  __fastcall mult_matrix_matrix_ro_3dnow(matrix_t *, const matrix_t &, const matrix_t &);
+void  __fastcall mult_matrix_matrix_ro_fpu(matrix_t *, const matrix_t &, const matrix_t &);
+void  __fastcall mult_point_matrix_3dnow(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+void  __fastcall mult_point_matrix_fpu(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+void  __fastcall mult_point_matrix_sse(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+void  __fastcall mult_point_matrixf_3dnow(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+void  __fastcall mult_point_matrixf_fpu(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+void  __fastcall mult_point_matrixf_sse(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+void  __fastcall mult_sparse_matrix_matrix_no_3dnow(matrix_t *, const matrix_t &, const matrix_t &);
+void  __fastcall mult_sparse_matrix_matrix_no_fpu(matrix_t *, const matrix_t &, const matrix_t &);
+void  __fastcall mult_sparse_matrix_matrix_no_sse(matrix_t *, const matrix_t &, const matrix_t &);
+void  __fastcall mult_vector_matrix_3dnow(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+void  __fastcall mult_vector_matrix_fpu(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+void  __fastcall mult_vector_matrix_sse(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+float  recip_acc_3dnow(float);
+float  recip_acc_fpu(float);
+float  recip_acc_sse(float);
+float  recip_rgh_3dnow(float);
+float  recip_rgh_fpu(float);
+float  recip_rgh_sse(float);
+void  __fastcall rgb_stream_add_mmx(unsigned long *, const unsigned long *, const unsigned long *, unsigned int);
+void  __fastcall rgb_stream_add_noalpha_mmx(unsigned long *, const unsigned long *, const unsigned long *, unsigned int);
+void  __fastcall rgb_stream_scale_const_mmx(unsigned long *, const unsigned long *, unsigned long, unsigned int);
+void  __fastcall rgb_stream_scale_const_mmxext(unsigned long *, const unsigned long *, unsigned long, unsigned int);
+void  __fastcall rgb_stream_scale_mmx(unsigned long *, const unsigned long *, const unsigned long *, unsigned int);
+void  __fastcall rgb_stream_scale_mmxext(unsigned long *, const unsigned long *, const unsigned long *, unsigned int);
+void  __fastcall scale_matrix_fpu(matrix_t *, const vec3_t &);
+void  __fastcall scale_matrix_mmx(matrix_t *, const vec3_t &);
+float  sqrt_acc_3dnow(float);
+float  sqrt_acc_fpu(float);
+float  sqrt_acc_sse(float);
+float  sqrt_rgh_3dnow(float);
+float  sqrt_rgh_fpu(float);
+float  sqrt_rgh_sse(float);
+void  __fastcall translate_matrix_fpu(matrix_t *, const vec3_t &);
+void  __fastcall translate_matrix_mmx(matrix_t *, const vec3_t &);
+void  __fastcall transpose_matrix_fpu(matrix_t *);
+void  __fastcall unit_matrix_fpu(matrix_t *);
+void  __fastcall unit_matrix_mmx(matrix_t *);
+int  __fastcall vec3_cmp_3dnow(const vec3_t &, const vec3_t &);
+int  __fastcall vec3_cmp_3dnow_mmxext(const vec3_t &, const vec3_t &);
+int  __fastcall vec3_cmp_cmov(const vec3_t &, const vec3_t &);
+int  __fastcall vec3_cmp_fpu(const vec3_t &, const vec3_t &);
+int  __fastcall vec3_cmp_mag_3dnow(const vec3_t &, const vec3_t &);
+int  __fastcall vec3_cmp_mag_3dnowext(const vec3_t &, const vec3_t &);
+int  __fastcall vec3_cmp_mag_cmov(const vec3_t &, const vec3_t &);
+int  __fastcall vec3_cmp_mag_fpu(const vec3_t &, const vec3_t &);
+int  __fastcall vec3_cmp_mag_sse(const vec3_t &, const vec3_t &);
+int  __fastcall vec3_cmp_sse(const vec3_t &, const vec3_t &);
+void  __fastcall vec3_cross_3dnow(vec3_t *, const vec3_t &, const vec3_t &);
+void  __fastcall vec3_cross_3dnowext(vec3_t *, const vec3_t &, const vec3_t &);
+void  __fastcall vec3_cross_fpu(vec3_t *, const vec3_t &, const vec3_t &);
+void  __fastcall vec3_cross_sse(vec3_t *, const vec3_t &, const vec3_t &);
+void  __fastcall vec3_mag_3dnow(float *, const vec3_t &);
+void  __fastcall vec3_mag_fpu(float *, const vec3_t &);
+void  __fastcall vec3_mag_rgh_3dnow(float *, const vec3_t &);
+void  __fastcall vec3_mag_rgh_fpu(float *, const vec3_t &);
+void  __fastcall vec3_mag_rgh_sse(float *, const vec3_t &);
+void  __fastcall vec3_mag_sse(float *, const vec3_t &);
+void  __fastcall vec3_normalize_fast_3dnow(vec3_t *, const vec3_t &);
+void  __fastcall vec3_normalize_fast_fpu(vec3_t *, const vec3_t &);
+void  __fastcall vec3_normalize_fast_sse(vec3_t *, const vec3_t &);
+}
+#endif

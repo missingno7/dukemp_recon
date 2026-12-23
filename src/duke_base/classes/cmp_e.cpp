@@ -54,3 +54,48 @@ void cmp_e::system()
 {
 	entity_t::system();
 }
+
+void cmp_e::init()
+{
+	entity_t::init();
+	input_A.receive(sid, uid, default_A);
+	input_B.receive(sid, uid, default_B);
+	input_A.changed = input_B.changed = 1;
+}
+
+void cmp_e::handler()
+{
+	if (input_A.changed || input_B.changed) {
+		unsigned long result;
+		switch (compare_type) {
+		case 0:
+			result = input_A.value > input_B.value;
+			break;
+		case 1:
+			result = input_A.value < input_B.value;
+			break;
+		case 2:
+			result = input_A.value == input_B.value;
+			break;
+		case 3:
+			result = input_A.value >= input_B.value;
+			break;
+		case 4:
+			result = input_A.value <= input_B.value;
+			break;
+		case 5:
+			result = input_A.value != input_B.value;
+			break;
+		case 6:
+			result = input_B.value ? input_A.value % input_B.value : 0;
+			break;
+		default:
+			error("unknown cmp_type");
+			return;
+		}
+		if (signal_type == 0 || (signal_type == 1 && result) || (signal_type == 2 && !result))
+			output.send(sid, uid, result);
+		input_A.reset();
+		input_B.reset();
+	}
+}

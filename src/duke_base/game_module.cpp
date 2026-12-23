@@ -163,10 +163,10 @@ void game_module_t::free_materials()
 	}
 }
 
-kill_stats_t *game_module_t::sub_e6cf0(entity_proc_t *server)
+ai_server_t *game_module_t::sub_e6cf0(entity_proc_t *server)
 {
 	if (game)
-		return game->kill_stats;
+		return game->ai_server;
 	return 0;
 }
 

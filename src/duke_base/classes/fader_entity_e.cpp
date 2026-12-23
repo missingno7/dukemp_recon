@@ -1,6 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/fader_entity_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/map_streams.h"
 #include <stddef.h>
 
 #ifndef max
@@ -89,10 +90,15 @@ void fader_entity_e::handler()
 	}
 }
 
+void fader_entity_e::vf_103(mesh_t *mesh, rpacket_t *packet)
+{
+	packet->desc = mesh->copy_lmap ? &color_lmap_desc : &color_desc;
+}
+
 // Puts the current alpha into the colors of the surface.
 void fader_entity_e::vf_105(unsigned int index, mesh_t *mesh, c_item_t *shader_item)
 {
-	if (mesh->lmap && !(mesh->flags & MESH_COPY_LMAP)) {
+	if (mesh->lmap && !mesh->copy_lmap) {
 		unsigned long mask;
 		int color = (int)(alpha * 255.0f);
 		switch (alpha_mask) {

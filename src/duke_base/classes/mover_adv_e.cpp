@@ -7,7 +7,7 @@
 #include "p3/p3_collide.h"
 #include "game/api.h"
 #include "p3/if_rend.h"
-#include "game/map_mesh.h"
+#include "game/map_resources.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
@@ -85,10 +85,10 @@ void mover_adv_e::pre_init()
 		vec3_t start(-99999.0f, -99999.0f, -99999.0f);
 		vec3_t end(99999.0f, 99999.0f, 99999.0f);
 		find_boxes(start, end);
-		map_model_t *model = (map_model_t *)mesh_item->get_mem_fix();
+		mesh_table_t *model = (mesh_table_t *)mesh_item->get_mem_fix();
 		vec3_t points[3];
 		int material;
-		if (model->mesh_count <= 0 || !next_triangle(&points[0], &points[1], &points[2], &material))
+		if (model->count <= 0 || !next_triangle(&points[0], &points[1], &points[2], &material))
 			mass.physics = false;
 		mesh_item->unfix(1);
 	}
@@ -191,13 +191,13 @@ void mover_adv_e::draw(const vec3_t &camera)
 	mover_e::draw(camera);
 	if (!mesh_item)
 		return;
-	map_model_t *model = (map_model_t *)mesh_item->get_mem_fix();
+	mesh_table_t *model = (mesh_table_t *)mesh_item->get_mem_fix();
 	if (!model)
 		return;
 	mass.physics = always_collide;
 	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
-	for (int i = 0; i < (int)model->mesh_count; i++) {
-		map_mesh_t *mesh = model->meshes[i];
+	for (int i = 0; i < (int)model->count; i++) {
+		mesh_t *mesh = model->meshes[i];
 		if (mesh) {
 			if ((mesh->max_dist && rend_sphere_visible_dist(mesh->center, mesh->radius, (float)mesh->max_dist)) || rend_sphere_visible(mesh->center, mesh->radius))
 				mass.physics = true;

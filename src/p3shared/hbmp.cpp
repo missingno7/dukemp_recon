@@ -4,6 +4,7 @@
 #include "p3/p3_render.h"
 #include "p3/p3_system.h"
 #include "p3/p3_containers.h"
+#include "p3/p3_asm.h"
 
 inline unsigned char *copy_rgb(unsigned char *d, const unsigned char *s)
 {
@@ -283,6 +284,164 @@ void hbmp_fill(void *d, void *s, hbmp_type type, unsigned int w, unsigned int h,
 		break;
 	case BGR:
 		hbmp_copy(d, s, w, h, pitch, w * 3, r, g, b, a, 0xff0000, 0xff00, 0xff, 0, dsize, size);
+		break;
+	}
+}
+
+// Copies a pixel of 24 bits and returns the next place of the target. The name is ours.
+inline void *copy_24(void *d, const void *s)
+{
+	*(unsigned short *)d = *(const unsigned short *)s;
+	((unsigned char *)d)[2] = ((const unsigned char *)s)[2];
+	return (unsigned char *)d + 3;
+}
+
+// Number of bits in a mask. The name is ours.
+inline int mask_size(unsigned int mask)
+{
+	return lowest_bit((mask >> lowest_bit(mask)) + 1);
+}
+
+// Copies a rectangle between bitmaps of 2 to 4 bytes per pixel, each given by the masks of its colors. The sizes of the masks are not used.
+void hbmp_copy(void *dst, void *src, unsigned int w, unsigned int h, unsigned int dst_pitch, unsigned int src_pitch,
+	unsigned int dst_r, unsigned int dst_g, unsigned int dst_b, unsigned int dst_a,
+	unsigned int src_r, unsigned int src_g, unsigned int src_b, unsigned int src_a, unsigned int dst_bytes, unsigned int src_bytes)
+{
+	int src_r_size = mask_size(src_r);
+	int src_g_size = mask_size(src_g);
+	int src_b_size = mask_size(src_b);
+	int src_a_size = mask_size(src_a);
+	int dst_r_size = mask_size(dst_r);
+	int dst_g_size = mask_size(dst_g);
+	int dst_b_size = mask_size(dst_b);
+	int dst_a_size = mask_size(dst_a);
+	int src_r_shift = 32 - highest_bit(src_r) - 1;
+	int src_g_shift = 32 - highest_bit(src_g) - 1;
+	int src_b_shift = 32 - highest_bit(src_b) - 1;
+	int src_a_shift = 32 - highest_bit(src_a) - 1;
+	int dst_r_shift = 32 - highest_bit(dst_r) - 1;
+	int dst_g_shift = 32 - highest_bit(dst_g) - 1;
+	int dst_b_shift = 32 - highest_bit(dst_b) - 1;
+	int dst_a_shift = 32 - highest_bit(dst_a) - 1;
+	unsigned char *src_line = (unsigned char *)src;
+	unsigned char *dst_line = (unsigned char *)dst;
+	unsigned long pixel;
+	unsigned int x, y;
+	switch (src_bytes) {
+	case 2:
+		switch (dst_bytes) {
+		case 4:
+			for (y = 0; y < h; y++, src_line += src_pitch, src = src_line, dst_line += dst_pitch, dst = dst_line) {
+				for (x = 0; x < w; x++) {
+					unsigned short color = *(unsigned short *)src;
+					*(unsigned long *)dst = ((((color & src_r) << src_r_shift) >> dst_r_shift) & dst_r) |
+						((((color & src_g) << src_g_shift) >> dst_g_shift) & dst_g) |
+						((((color & src_b) << src_b_shift) >> dst_b_shift) & dst_b) |
+						((((color & src_a) << src_a_shift) >> dst_a_shift) & dst_a);
+					dst = (unsigned long *)dst + 1;
+					src = (unsigned char *)src + 2;
+				}
+			}
+			break;
+		case 3:
+			for (y = 0; y < h; y++, src_line += src_pitch, src = src_line, dst_line += dst_pitch, dst = dst_line) {
+				for (x = 0; x < w; x++) {
+					unsigned short color = *(const unsigned short *)src;
+					pixel = ((((color & src_r) << src_r_shift) >> dst_r_shift) & dst_r) |
+						((((color & src_g) << src_g_shift) >> dst_g_shift) & dst_g) |
+						((((color & src_b) << src_b_shift) >> dst_b_shift) & dst_b) |
+						((((color & src_a) << src_a_shift) >> dst_a_shift) & dst_a);
+					dst = copy_24(dst, &pixel);
+					src = (unsigned char *)src + 2;
+				}
+			}
+			break;
+		}
+		break;
+	case 3:
+		switch (dst_bytes) {
+		case 4:
+			for (y = 0; y < h; y++, src_line += src_pitch, src = src_line, dst_line += dst_pitch, dst = dst_line) {
+				for (x = 0; x < w; x++) {
+					copy_24(&pixel, src);
+					*(unsigned long *)dst = ((((pixel & src_r) << src_r_shift) >> dst_r_shift) & dst_r) |
+						((((pixel & src_g) << src_g_shift) >> dst_g_shift) & dst_g) |
+						((((pixel & src_b) << src_b_shift) >> dst_b_shift) & dst_b) |
+						((0xff000000 >> dst_a_shift) & dst_a);
+					dst = (unsigned long *)dst + 1;
+					src = (unsigned char *)src + 3;
+				}
+			}
+			break;
+		case 3:
+			for (y = 0; y < h; y++, src_line += src_pitch, src = src_line, dst_line += dst_pitch, dst = dst_line) {
+				for (x = 0; x < w; x++) {
+					copy_24(&pixel, src);
+					pixel = ((((pixel & src_r) << src_r_shift) >> dst_r_shift) & dst_r) |
+						((((pixel & src_g) << src_g_shift) >> dst_g_shift) & dst_g) |
+						((((pixel & src_b) << src_b_shift) >> dst_b_shift) & dst_b);
+					dst = copy_24(dst, &pixel);
+					src = (unsigned char *)src + 3;
+				}
+			}
+			break;
+		case 2:
+			for (y = 0; y < h; y++, src_line += src_pitch, src = src_line, dst_line += dst_pitch, dst = dst_line) {
+				for (x = 0; x < w; x++) {
+					copy_24(&pixel, src);
+					*(unsigned short *)dst = (unsigned short)(((((pixel & src_r) << src_r_shift) >> dst_r_shift) & dst_r) |
+						((((pixel & src_g) << src_g_shift) >> dst_g_shift) & dst_g) |
+						((((pixel & src_b) << src_b_shift) >> dst_b_shift) & dst_b) |
+						((0xff000000 >> dst_a_shift) & dst_a));
+					dst = (unsigned short *)dst + 1;
+					src = (unsigned char *)src + 3;
+				}
+			}
+			break;
+		}
+		break;
+	case 4:
+		switch (dst_bytes) {
+		case 4:
+			for (y = 0; y < h; y++, src_line += src_pitch, src = src_line, dst_line += dst_pitch, dst = dst_line) {
+				for (x = 0; x < w; x++) {
+					pixel = *(unsigned long *)src;
+					*(unsigned long *)dst = ((((pixel & src_r) << src_r_shift) >> dst_r_shift) & dst_r) |
+						((((pixel & src_g) << src_g_shift) >> dst_g_shift) & dst_g) |
+						((((pixel & src_b) << src_b_shift) >> dst_b_shift) & dst_b) |
+						((((pixel & src_a) << src_a_shift) >> dst_a_shift) & dst_a);
+					dst = (unsigned long *)dst + 1;
+					src = (unsigned char *)src + 4;
+				}
+			}
+			break;
+		case 3:
+			for (y = 0; y < h; y++, src_line += src_pitch, src = src_line, dst_line += dst_pitch, dst = dst_line) {
+				for (x = 0; x < w; x++) {
+					pixel = *(unsigned long *)src;
+					pixel = ((((pixel & src_r) << src_r_shift) >> dst_r_shift) & dst_r) |
+						((((pixel & src_g) << src_g_shift) >> dst_g_shift) & dst_g) |
+						((((pixel & src_b) << src_b_shift) >> dst_b_shift) & dst_b) |
+						((((pixel & src_a) << src_a_shift) >> dst_a_shift) & dst_a);
+					dst = copy_24(dst, &pixel);
+					src = (unsigned char *)src + 4;
+				}
+			}
+			break;
+		case 2:
+			for (y = 0; y < h; y++, src_line += src_pitch, src = src_line, dst_line += dst_pitch, dst = dst_line) {
+				for (x = 0; x < w; x++) {
+					pixel = *(unsigned long *)src;
+					*(unsigned short *)dst = (unsigned short)(((((pixel & src_r) << src_r_shift) >> dst_r_shift) & dst_r) |
+						((((pixel & src_g) << src_g_shift) >> dst_g_shift) & dst_g) |
+						((((pixel & src_b) << src_b_shift) >> dst_b_shift) & dst_b) |
+						((((pixel & src_a) << src_a_shift) >> dst_a_shift) & dst_a));
+					dst = (unsigned short *)dst + 1;
+					src = (unsigned char *)src + 4;
+				}
+			}
+			break;
+		}
 		break;
 	}
 }

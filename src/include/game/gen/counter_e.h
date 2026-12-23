@@ -17,7 +17,7 @@ public:
 	bool start_active;	// 0x294
 	int field_298;	// 0x298
 	int field_29c;	// 0x29c
-	int field_2a0;	// 0x2a0
+	float field_2a0;	// 0x2a0, time since the last count
 	int field_2a4;	// 0x2a4
 	int field_2a8;	// 0x2a8
 	counter_e();

@@ -9,7 +9,10 @@
 class class_130c50;
 class actor_weap_base_e;
 class actor_jetpack_e;
+class area_ladder_e;
 class area_teleport_e;
+class boss_porkchopper_e;
+class monkey_bar_e;
 class input_history_t;
 class skmod_anim_t;
 struct phys_constraint_t;
@@ -18,7 +21,7 @@ extern const char *classname_actor_player;
 // A request that waits its turn; three of them are kept. Name ours.
 struct player_request_t {	// size 0xc
 	int field_0;	// 0x0
-	int field_4;	// 0x4
+	float field_4;	// 0x4: time
 	int field_8;	// 0x8
 };
 
@@ -38,11 +41,11 @@ public:
 	int field_b7c;	// 0xb7c: current state
 	player_state_t *states[18];	// 0xb80
 	entity_t *field_bc8;	// 0xbc8: used by state 11
-	entity_t *field_bcc;	// 0xbcc: state 5
-	entity_t *field_bd0;	// 0xbd0: state 10
-	entity_t *field_bd4;	// 0xbd4: state 8
-	entity_t *field_bd8;	// 0xbd8
-	entity_t *field_bdc;	// 0xbdc: state 7
+	area_ladder_e *field_bcc;	// 0xbcc: ladder, states 5 and 6
+	monkey_bar_e *field_bd0;	// 0xbd0: state 10
+	object_e *field_bd4;	// 0xbd4: object with the edge, states 8 and 9
+	boss_porkchopper_e *field_bd8;	// 0xbd8: state 13
+	area_teleport_e *field_bdc;	// 0xbdc: state 7
 	vec3_t field_be0;	// 0xbe0
 	vec3_t field_bec;	// 0xbec
 	vec3_t field_bf8;	// 0xbf8
@@ -64,7 +67,7 @@ public:
 	skmod_anim_t *field_cc4[12];	// 0xcc4
 	skmod_anim_t *field_cf4[12];	// 0xcf4
 	skmod_anim_t *field_d24[12];	// 0xd24
-	skmod_anim_t *field_d54[12];	// 0xd54
+	const char *field_d54[12];	// 0xd54: names of the animations d24, name of the list ours
 	float field_d84;	// 0xd84
 	float field_d88;	// 0xd88
 	bool field_d8c;	// 0xd8c
@@ -99,10 +102,14 @@ public:
 	int field_e58;	// 0xe58
 	float field_e5c;	// 0xe5c
 	vec3_t field_e60;	// 0xe60
-	char unk_e6c[36];
+	vec3_t field_e6c;	// 0xe6c: position when the last jump or fall began
+	char unk_e78[4];
+	float field_e7c;	// 0xe7c: greatest height
+	char unk_e80[4];
+	vec3_t field_e84;	// 0xe84: position when the fall began
 	vec3_t field_e90;	// 0xe90: additional rotation
 	vec3_t field_e9c;	// 0xe9c: last position
-	int field_ea8;	// 0xea8
+	float field_ea8;	// 0xea8
 	vptrlist_t *field_eac;	// 0xeac: touched entities
 	vptrlist_t *field_eb0;	// 0xeb0: hint arrows
 	vptrlist_t *field_eb4;	// 0xeb4: damage effects
@@ -231,14 +238,14 @@ public:
 	void sub_7d1e0(int a1);
 	void sub_7d980();
 	void sub_7db90();
-	int sub_7e030(int state);
+	bool sub_7e030(int state);
 	bool sub_7e050();
 	void sub_7e090();
 	void sub_7e190();
 	void sub_7e200();
 	void sub_7e280();
 	void sub_7e370(vec3_t *a1);
-	void sub_7e3a0(int a1, int a2, int a3);
+	void sub_7e3a0(int a1, float a2, int a3);
 	void sub_7e7c0();
 	void sub_7efc0(vec3_t *a1);
 	bool sub_7f030();

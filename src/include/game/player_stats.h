@@ -19,7 +19,8 @@ struct player_stats_t {	// size 0x15c
 	float max_ammo[3];	// 0x64
 	float field_70;	// 0x70
 	float field_74;	// 0x74
-	char unk_78[210];
+	char unk_78[208];
+	short field_148;	// 0x148
 	bool field_14a;	// 0x14a
 	int field_14c;	// 0x14c
 	int field_150;	// 0x150

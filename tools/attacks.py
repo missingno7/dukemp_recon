@@ -243,6 +243,18 @@ def q5():
     bad = asmlist.mark(fs, [{'file': 'x.cpp', 'function': 'g', 'size': n, 'sites': [f'p3shared:{r:#x}']}])
     return [('REJECTED' if any('compiler produces' in w for _, w in bad) else 'STRICT', f.name, str(bad)[:150])]
 
+TWO = 'bool f()\n{\n\tint r;\n\t__asm {\n\t\trdtsc\n\t\tmov r, eax\n\t}\n\tif (!r) {\n\t\t__asm {\n\t\t\txor eax, eax\n\t\t\tcpuid\n\t\t}\n\t}\n\treturn r != 0;\n}\n'
+B1, B2 = {'size': 2, 'sites': ['prism3d:0x2c84']}, {'size': 4, 'sites': ['p3shared:0x975c']}
+def E2(*b): return [{'file': 'x.cpp', 'function': 'f', 'blocks': list(b)}]
+@attack('assembly blocks (positive control)', 'two proven blocks in one function')
+def q6(): return [('STRICT (control)' if not asmlist.scan({'x.cpp': TWO}, E2(B1, B2)) else 'ERROR', 'x.cpp', str(asmlist.scan({'x.cpp': TWO}, E2(B1, B2))))]
+@attack('assembly blocks: one block without proof', 'the entry cites only the first of two blocks')
+def q7(): return sc(TWO, E2(B1))
+@attack('assembly blocks: short core of ordinary code', 'four bytes of plain instructions are cited')
+def q8(): return sc(TWO.replace('cpuid', 'inc eax'), E2(B1, {'size': 2, 'sites': ['p3shared:0x2d8d8']}))
+@attack('assembly blocks: extra work between proven blocks', 'an add stands between the two')
+def q9(): return sc(TWO.replace('mov r, eax', 'add eax, 7\n\t\tmov r, eax'), E2(B1, B2))
+
 
 # --- assembler files (tools/nasm.py) ------------------------------------------------------------------------------------
 import nasm

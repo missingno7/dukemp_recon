@@ -5,10 +5,10 @@
 
 class warn_light_e : public light_e {	// size 0xb0c
 public:
-	char unk_a80[12];
+	vec3_t direction;	// 0xa80
 	float speed;	// 0xa8c
 	bool clockwise;	// 0xa90
-	int field_a94;	// 0xa94
+	float field_a94;	// 0xa94
 	bool start_on;	// 0xa98
 	int cone_type;	// 0xa9c
 	int rot_axis;	// 0xaa0

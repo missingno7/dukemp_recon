@@ -9,7 +9,7 @@ class monst_ratoid1_e : public class_12a088 {	// size 0xee8
 public:
 	virtual const char *get_classname() { return classname_monst_ratoid1; }
 	virtual const char *get_default_name() { return classname_monst_ratoid1; }
-	virtual void vf_214();
+	virtual entity_t *vf_214();
 	virtual void vf_215();
 };
 

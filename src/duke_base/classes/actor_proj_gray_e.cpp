@@ -8,3 +8,9 @@ void actor_proj_gray_e::touch(colldesc_t *a1)
 {
 	class_12da78::touch(a1);
 }
+
+void actor_proj_gray_e::sub_42770(bool on)
+{
+	active = on;
+	active_changed = true;
+}

@@ -117,6 +117,7 @@ public:
     vdatalist_t unreliable_latch;  // 0xcc
     ent_state_t state;  // 0xdc
     entity_proc_t *server;  // 0xe0
+    double get_time() const;  // existence and name inferred, body: game/game.h
     P3_API entity_t();
     entity_t(const entity_t &);
     P3_API virtual ~entity_t();
@@ -264,6 +265,13 @@ public:
     P3_API float get_luminance_sq(float);
     P3_API float get_intensity(float, float);
     // compiler generated: operator=, ~light_t, __vecDelDtor
+};
+
+// Element of object_e::force_table. The names are ours.
+struct object_force_t {
+	vec3_t force;
+	int unk_c;
+	float time;
 };
 
 class object_e : public entity_t {  // size 0xa14, CV 0x156e

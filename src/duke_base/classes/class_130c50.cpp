@@ -2,6 +2,7 @@
 #include "game/weapon_states.h"
 #include "game/gen/class_130c50.h"
 #include "game/gen/actor_player_e.h"
+#include "game/gen/area_ladder_e.h"
 #include "game/gen/class_12d858.h"
 #include "game/gen/class_138490.h"
 #include "game/gen/game_module_t.h"
@@ -109,10 +110,10 @@ void class_130c50::c_handler()
 {
 	now = server->loc_time;
 	sub_51520();
-	if (field_b8b == true && !field_b85) {
+	if (field_b8b == true && !pose.crouched) {
 		sub_51730();
 	}
-	field_b8b = field_b85;
+	field_b8b = pose.crouched;
 	vf_137();
 	if (!cur_anim) {
 		status &= ~WPF_FIRE;
@@ -167,25 +168,25 @@ bool class_130c50::vf_135(int id, int variant, float speed, float a4, float a5, 
 		skmod_remove_anim(model, cur_anim);
 		cur_anim = 0;
 	}
-	anim_desc = anims->sub_c5490(id, variant);
+	anim_desc = anims->get_anim(id, variant);
 	if (anim_desc && anim_desc->anim) {
 		cur_anim = skmod_add_animation(model, anim_desc->anim);
 		if (priority >= 0.0f)
 			skmod_anim_priority(model, cur_anim, priority);
 		else
 			skmod_anim_priority(model, cur_anim, anim_desc->priority);
-		skmod_set_anim_parm(model, cur_anim, 5, anim_desc->field_10);
-		skmod_set_anim_parm(model, cur_anim, 6, anim_desc->field_14);
+		skmod_set_anim_parm(model, cur_anim, 5, anim_desc->ease_in);
+		skmod_set_anim_parm(model, cur_anim, 6, anim_desc->ease_in_time);
 		if (a4 >= 0.0f)
 			skmod_set_anim_parm(model, cur_anim, 7, a4);
 		else
-			skmod_set_anim_parm(model, cur_anim, 7, anim_desc->field_18);
+			skmod_set_anim_parm(model, cur_anim, 7, anim_desc->ease_out);
 		if (a5 >= 0.0f)
 			skmod_set_anim_parm(model, cur_anim, 8, a5);
 		else
-			skmod_set_anim_parm(model, cur_anim, 8, anim_desc->field_1c);
-		skmod_set_anim_parm(model, cur_anim, 3, anim_desc->field_20);
-		skmod_set_anim_parm(model, cur_anim, 4, anim_desc->field_c);
+			skmod_set_anim_parm(model, cur_anim, 8, anim_desc->ease_out_time);
+		skmod_set_anim_parm(model, cur_anim, 3, anim_desc->loop);
+		skmod_set_anim_parm(model, cur_anim, 4, anim_desc->weight);
 		skmod_set_anim_parm(model, cur_anim, 2, speed * anim_desc->speed);
 		anim_end = (float)skmod_get_anim_parm(model, cur_anim, 1) - 0.05f;
 		anim_stopped = false;
@@ -239,7 +240,7 @@ skmod_model_t *class_130c50::vf_142()
 void class_130c50::vf_144(anim_set_t *set, const char *section)
 {
 	anims = set;
-	anims->sub_c55f0("scripts/weap/weapons.def", section, WPS_COUNT);
+	anims->load("scripts/weap/weapons.def", section, WPS_COUNT);
 }
 
 void class_130c50::sub_50f50(float delay, int id)
@@ -302,11 +303,11 @@ void class_130c50::sub_510b0()
 		((class_12d858 *)projectiles.list.get_ptr(projectiles.pos))->vf_133(0);
 }
 
-entity_t *class_130c50::sub_510f0()
+class_137000 *class_130c50::sub_510f0()
 {
 	if (!owner)
 		return 0;
-	return owner->type & 2 ? (entity_t *)owner : 0;
+	return owner->type & 2 ? (class_137000 *)owner : 0;
 }
 
 void class_130c50::sub_51110(const char *section)
@@ -337,8 +338,8 @@ void class_130c50::vf_141(weapon_flash_t *flash)
 		vf_132(&dir);
 		vf_134(&pos, vec3_t(0.0f, 0.0f, 0.0f));
 		pos += dir * 15.0f;
-		mass.axial.inverse.mult_vector(&dir);
-		mass.axial.inverse.mult_point(&pos);
+		mass.axial.inverse.mult_vector(&dir, dir);
+		mass.axial.inverse.mult_point(&pos, pos);
 		if (!flash->position_valid) {
 			flash->position = pos;
 			flash->position_valid = true;
@@ -382,75 +383,75 @@ void class_130c50::sub_51520()
 	if (player && player == owner) {
 		switch (player->field_c10) {
 		case 3:
-			field_b86 = true;
-			field_b85 = false;
+			pose.field_2 = true;
+			pose.crouched = false;
 			break;
 		case 4:
-			field_b86 = false;
-			field_b85 = true;
+			pose.field_2 = false;
+			pose.crouched = true;
 			break;
 		default:
-			field_b86 = false;
-			field_b85 = false;
+			pose.field_2 = false;
+			pose.crouched = false;
 			break;
 		}
 		switch (player->field_c1c) {
 		case 2:
-			field_b84 = true;
+			pose.up = true;
 			break;
 		default:
-			field_b84 = false;
+			pose.up = false;
 			break;
 		}
 		if (player->field_b20) {
 			if (player->field_b7c == 6) {
 				vec3_t v;
-				field_b87 = true;
-				field_b88 = false;
+				pose.ladder = true;
+				pose.ladder_left = false;
 				int side = player->field_b20->vf_115(player);
 				bool inside = player->field_b20->vf_114(player, &v);
-				switch (((actor_model_e *)player->field_bcc)->debug_draw_level) {
+				switch (player->field_bcc->type) {
 				case 0:
 					if ((side && inside) || (!side && !inside)) {
-						field_b88 = true;
-						field_b89 = false;
+						pose.ladder_left = true;
+						pose.ladder_back = false;
 					} else {
-						field_b88 = false;
-						field_b89 = false;
+						pose.ladder_left = false;
+						pose.ladder_back = false;
 					}
 					break;
 				case 1:
-					field_b89 = true;
+					pose.ladder_back = true;
 					break;
 				case 2:
-					field_b89 = true;
+					pose.ladder_back = true;
 					break;
 				}
 			} else {
-				field_b87 = false;
+				pose.ladder = false;
 			}
 		} else if (player->field_bd8) {
-			field_b87 = true;
-			field_b89 = false;
+			pose.ladder = true;
+			pose.ladder_back = false;
 			if (player->mass.c_rotation[1] == 0.0f)
-				field_b88 = false;
+				pose.ladder_left = false;
 			else
-				field_b88 = true;
+				pose.ladder_left = true;
 		} else {
-			field_b87 = false;
+			pose.ladder = false;
 		}
 		if (player->field_bd0)
-			field_b8a = true;
+			pose.swinging = true;
 		else
-			field_b8a = false;
+			pose.swinging = false;
 	} else {
-		field_b85 = false;
-		field_b84 = false;
-		field_b87 = false;
-		field_b88 = false;
-		field_b89 = false;
-		field_b86 = false;
-		field_b8a = false;
+		pose.crouched = false;
+		pose.up = false;
+		pose.ladder = false;
+		pose.ladder_left = false;
+		pose.ladder_back = false;
+		pose.field_2 = false;
+		pose.swinging = false;
 	}
 }
 

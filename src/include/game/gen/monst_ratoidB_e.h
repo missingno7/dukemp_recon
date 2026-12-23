@@ -20,7 +20,7 @@ public:
 	virtual void vf_152();
 	virtual void vf_153();
 	virtual bool vf_162();
-	virtual void vf_214();
+	virtual entity_t *vf_214();
 };
 
 #endif

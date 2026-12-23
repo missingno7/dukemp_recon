@@ -8,38 +8,38 @@ extern const char *classname_explo_effect1;
 
 class actor_weap_pbomb_e : public class_131108 {	// size 0xc4c
 public:
-	int field_bcc;	// 0xbcc
-	bool field_bd0;	// 0xbd0
-	int field_bd4;	// 0xbd4
-	int field_bd8;	// 0xbd8
-	int field_bdc;	// 0xbdc
-	int field_be0;	// 0xbe0
-	int field_be4;	// 0xbe4
-	int field_be8;	// 0xbe8
-	int field_bec;	// 0xbec
-	int field_bf0;	// 0xbf0
-	int field_bf4;	// 0xbf4
-	int field_bf8;	// 0xbf8
-	int field_bfc;	// 0xbfc
-	float field_c00;	// 0xc00
-	float field_c04;	// 0xc04
-	float field_c08;	// 0xc08
-	float field_c0c;	// 0xc0c
-	float field_c10;	// 0xc10
-	float field_c14;	// 0xc14
-	float field_c18;	// 0xc18
-	float field_c1c;	// 0xc1c
-	float field_c20;	// 0xc20
-	float field_c24;	// 0xc24
-	float field_c28;	// 0xc28
-	float field_c2c;	// 0xc2c
-	float field_c30;	// 0xc30
-	float field_c34;	// 0xc34
-	int field_c38;	// 0xc38
-	char unk_c3c[7];
-	bool field_c43;	// 0xc43
-	float field_c44;	// 0xc44
-	int field_c48;	// 0xc48
+	int throw_state;	// 0xbcc: 1 a bomb was thrown, 2 the bombs were set off
+	bool release;	// 0xbd0
+	int throw_anim;	// 0xbd4: variants of the animations
+	int up_throw_anim;	// 0xbd8
+	int ladder_left_throw_anim;	// 0xbdc
+	int ladder_left_idle_anim;	// 0xbe0
+	int ladder_right_throw_anim;	// 0xbe4
+	int ladder_right_idle_anim;	// 0xbe8
+	int ladder_back_throw_anim;	// 0xbec
+	int ladder_back_idle_anim;	// 0xbf0
+	int crouch_throw_anim;	// 0xbf4
+	int swing_throw_anim;	// 0xbf8
+	int idle_kind;	// 0xbfc: 0 left, 1 right, 2 back of a ladder, else -1
+	float default_launch;	// 0xc00: when the bomb leaves the hand and when the next one is in it
+	float default_return_visible;	// 0xc04
+	float crouch_launch;	// 0xc08
+	float crouch_return_visible;	// 0xc0c
+	float up_launch;	// 0xc10
+	float up_return_visible;	// 0xc14
+	float ladderback_launch;	// 0xc18
+	float ladderback_return_visible;	// 0xc1c
+	float ladderleft_launch;	// 0xc20
+	float ladderleft_return_visible;	// 0xc24
+	float ladderright_launch;	// 0xc28
+	float ladderright_return_visible;	// 0xc2c
+	float swing_launch;	// 0xc30
+	float swing_return_visible;	// 0xc34
+	float return_visible;	// 0xc38
+	weapon_pose_t throw_pose;	// 0xc3c
+	bool empty;	// 0xc43
+	float proj_damage;	// 0xc44
+	int next_weapon;	// 0xc48: to take when the hand is free, or -1
 	actor_weap_pbomb_e();
 	virtual ~actor_weap_pbomb_e();
 	virtual const char *get_classname() { return classname_actor_weap_pbomb; }
@@ -52,6 +52,12 @@ public:
 	virtual void vf_131(int a1);
 	virtual void vf_133(vec3_t *out, const vec3_t &offset);
 	virtual void vf_140(const char *key, def_obj_t *def);
+	void check_ammo();
+	void run_ladder();
+	void run_draw();
+	void run_throw();
+	void get_throw(int *anim, float *launch, float *visible);
+	void throw_bomb();
 };
 
 #endif

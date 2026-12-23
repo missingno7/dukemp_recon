@@ -16,9 +16,9 @@ public:
 	float start_rotation;	// 0xbf4
 	float ramp_time;	// 0xbf8
 	bool stop_at_start;	// 0xbfc
-	int field_c00;	// 0xc00
-	int field_c04;	// 0xc04
-	int field_c08;	// 0xc08
+	float angle;	// 0xc00, degrees
+	float spin;	// 0xc04, current speed	// 0xc04
+	float acceleration;	// 0xc08
 	rotor_e();
 	virtual ~rotor_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_stop_at_start; }

@@ -183,3 +183,65 @@ The compiler is not deterministic: the same source and flags gave two results fo
 | `while` loop with the test only at the top and a `jmp` back | assignment in the condition: `while ((node = list.get_first()) != 0)` (0x22cf0, PROVEN) |
 | imported constructor, then the pointer passed through one register without a spill | `new` of a derived class without members (uid_sys_t), not of the imported class itself (0x1b110, PROVEN) |
 | bit mask kept as `1 << i` in a register | write `(1 << i)` in each place, no local `bit` (0x1b320, 0x1b3a0, PROVEN) |
+
+## Lane G11, second part (seesaw, water, wave_effector, platform_entity)
+
+| Idiom | Effect | Level, tested at |
+|---|---|---|
+| unused `static const` table of a header that points to a `static` array | the table is dropped, the array stays in `.data`; an array that nothing names is dropped as well | PROVEN, data of water_e and wave_effector_e (0x16f264) |
+| `p->desc = flags & 2 ? &a : &b;` | `mov eax, &a; mov [p], eax` in both branches | PROVEN, 0xbc270, 0xc38c0 |
+| `state_time = get_time();` against `= server->loc_time` | `fld/fstp qword` against two dword moves; `state_time = get_time(); mass.physics = 0;` puts the byte store between load and store | PROVEN, 0xc1870, 0xc14e0 |
+| `__min(a, t)` with a float and a double | `fld a; fcomp t`, no frame alignment | PROVEN, 0xc14e0 |
+| `d = -d; x += d * 2.0f;` | `fchs; fadd st, st; fadd [x]`; `x += -d * 2.0f` gives `fsubr` | PROVEN, 0xc19c0 |
+| `float time = (float)server->loc_time - start;` as argument of the next call | the store comes after the pushes; `(float)(loc_time - start)` stores before them | PROVEN, 0xc1ba0 |
+| `game_base_proc_t *game = game_module->game; game_module->f(game->world, name, 0);` | the module is loaded before the pushes | PROVEN, 0xc0d40 |
+## Lane G06 (weapons, power-ups)
+
+| Idiom | Effect | Level, tested at |
+|---|---|---|
+| `if (k >= 0 && k <= 2) { if (kind != k) f(6, v); else if (done) g(); } else { f(6, v); }` | two equal calls that the compiler merges: `push eax; mov ecx, esi; push 6; call`. One call after a combined condition gives `push 6; mov ecx, esi`. So a push that is out of order points to a call written twice | PROVEN, 0x57350 (same code at 0x52370, 0x53c30, 0x553e0, 0x55fb0, 0x58720, 0x5a110, 0x5c820) |
+| `f(from, from + dir * 100.0f, ...)` | the temporaries of the sum share one stack slot; a named `to = from + dir * 100.0f` takes a slot more (12 bytes of frame) | PROVEN by component, 0x578f0 |
+| `bool fire = (command & 2) != 0; if (next > -1) fire = true; if (!fire)` | `mov ecx, edx; shr ecx, 1; and cl, 1` before the compare; `if (next <= -1 && !fire)` tests the bit in place | PROVEN, 0x574e0 |
+| `__max(0, __min(1, x))` | tests `x > 1` first, then `x < 0`, then `x <= 1`; the other nesting gives `setl` | PROVEN, 0x5eac0 |
+| `v.rotate_yaw_rad(DEG2RAD((float)(rand() % 360)))` | differs from `v.rotate_yaw(...)`: order of the last product | PROVEN, 0x5dc60 |
+| `(float)server->loc_time - x > 30.0`, also assigned to a `double` | time loaded first (`fld qword; fsub`); without the cast `fld x; fsubr qword` | PROVEN, 0x5ed00, 0x5d640 |
+| `dy = t * v; dy -= a; dy -= 16.0f;` | one store of a dead component moves in front of the last `fsub`, against one expression | PROVEN, 0x5d640 |
+| `if (game_module->game->world) { game_base_proc_t *game = game_module->game; ... game->world ...` | the member is read twice; one local before the `if` gives one read | PROVEN, 0xc4da0 |
+| one `unsigned int i;` for two loops against two loop variables | the shared one has more uses and gets the first stack slot | PROVEN, 0xc4a90 |
+| `memset(a, -1, sizeof a)` of 20 bytes | `or ecx, -1` and five stores, first in the block | PROVEN, 0xc4da0 |
+| two equal functions, one of them declared `inline` and used once | the call and the expanded copy of 0xc4a90 | PROVEN, 0xc4a90 |
+| `static const double x = FLT_MAX;` of the file | loaded from `.rdata` in two words; the constant itself becomes two immediates | PROVEN by component, 0xc5990 |
+
+## Lane G15 (ui views)
+
+| Idiom | Effect | Level, tested at |
+|---|---|---|
+| `for (int i = 0; i < 5; i++) flags[i] = false;` on a `bool` array | `xor edx, edx` + dword store + byte store; `memset` takes the address with `lea` first | PROVEN, 0x11b640 |
+| `bool handled = base(x); if (handled) return handled;` | the early exit reuses `al`; `if (base(x)) return true;` emits `mov al, 1` | PROVEN, 0x11a2c0 |
+| `float step = (float)server->loc_tdelta; t -= step;` | loads the step first (`fld qword; ... fsubr mem`) | PROVEN, 0x1195e0 |
+| `if (n >= rest) n = rest;` on a parameter | the parameter is loaded into its final register; `__min` or a second local adds a copy | PROVEN, 0x1174f0 |
+
+
+## Boss queenroach (lane G02)
+
+- PROVEN by component: `a + b < (float)server->loc_time` gives `fadd; fld qword; fxch; fxch; fcompp`; `a + b < get_time()` with an inline `double get_time() const` gives the same without the two `fxch` (0x15200, 0x15760 against 0x15c30, 0x16570); `(float)server->loc_time > a + b` loads the time first.
+- PROVEN by component: `attack_start = get_time();` against `attack_start = server->loc_time;` moves a later `push 0` behind the first `fmul` (0x15e50).
+- PROVEN: `game_module->get_state()->difficulty` and `game_module->get_game()->world` with inline getters give `mov eax,[r+10]; mov ecx,[eax+20]; push; mov ecx,this`; without the getter the registers rotate (0x12aa0, 0x15e50).
+- PROVEN: `70.0f + (15.0f * i)` and `i * 15.0f + 70.0f` order the stores behind them differently (0x16110).
+- PROVEN: two statements `skmod_remove_anim(...); active = false;` written in place clean the stack first; the same statements in an inline method store first (0x15200, 0x141a0).
+- PROVEN: `return v;` through a hidden pointer leaves `mov eax, ecx` at the end of a function that seems to have a `vec3_t *` as its first argument: it returns `vec3_t` by value (slot 94, 0x16d60).
+- PROVEN: `f(get_world_pos() + vec3_t(0.0f, h, 0.0f))`, not a local vector that is changed (0x4fd00).
+- PROVEN: `b ? vec3_t(0, 0, 0) : vec3_t(0, h, 0)` inside a sum: the order `(b ? .. : ..) + v` decides which operand is loaded first (0x15760).
+- PROVEN: `x.b = (float)server->loc_time + x.a;` loads the time first; without the cast `x.a` is loaded first (0x10ed0).
+- PROVEN: `if (damage <= 0.0f) return;` gives `jnp`, `if (damage > 0.0f && ...) {}` gives `jne` (0x10e70), as in 0x13b00.
+
+## p3shared (lane E2)
+
+- PROVEN: `if (a != X && a != Y) return; if (a == Y) {..} else {..}` gives `cmp X; je; cmp Y; je; ret` with the second test already decided; a `switch` gives `dec` chains (0x154b0).
+- PROVEN: `if (flag) loop1; else loop2; if (!flag) A; else B;` is threaded: the exits of loop1 jump straight behind A. No `goto` is needed (0x9170).
+- PROVEN: `logf(x)` of math.h, `(float)log((double)x)`, gives `fxch st(1)` twice behind `fyl2x`; `(float)(k * log(x))` does not (0x15670).
+- PROVEN: `v.set(0, 0)` against `v[0] = 0; v[1] = 0;` changes the number of inline sites and so whether a later helper is expanded or called (0x14a50).
+- PROVEN: bit fields of type `unsigned char` are set with a byte `or`, those of type `unsigned int` with a dword `or` (0x109d0).
+- PROVEN: code with `_EH_prolog`, `push imm; pop reg`, `leave`, called `strcmp` and every variable in the frame comes from a file of its own with /Os /Ob1 and no other optimization (unit flags `-Od -Os -Ob1`). String literals that occur twice in such a file are stored twice, because /Gf is off (0x93c0-0x9b46). `#pragma optimize` in a -O2 file gives the same code but pools the strings, and does not expand inline functions of the headers.
+- PROVEN: without optimization the local variables lie in the frame in an order that depends only on their names, inlined parameters and locals included. Compile a test function with many candidate names and read off the order to choose names (0x93c0).
+- PROVEN: `x = NULL; .. x = new T; T::init(sizeof(E), n, x)` with a static inline `init_mm_only` gives the constants of `set_pars` (0x18c90).

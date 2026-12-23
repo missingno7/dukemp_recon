@@ -3,23 +3,25 @@
 #define GAME_MOVER_SUB_TRAIN_CAR_E_H
 #include "game/gen/mover_sub_e.h"
 
+class utility_track_e;
+
 extern const char *classname_mover_sub_train_car;
 
 class mover_sub_train_car_e : public mover_sub_e {	// size 0x10c4
 public:
-	bool field_fa8;	// 0xfa8
-	int field_fac;	// 0xfac
-	int field_fb0;	// 0xfb0
-	int field_fb4;	// 0xfb4
-	int field_fb8;	// 0xfb8
-	int field_fbc;	// 0xfbc
+	bool derailed;	// 0xfa8
+	utility_track_e *track;	// 0xfac: that it follows after the derailment
+	int track_point;	// 0xfb0
+	float track_time;	// 0xfb4
+	int track_direction;	// 0xfb8
+	float track_speed;	// 0xfbc
 	int car_number;	// 0xfc0
-	float field_fc4;	// 0xfc4
-	bool field_fc8;	// 0xfc8
+	float sound_rate;	// 0xfc4: a little higher for every car
+	bool starting;	// 0xfc8: the start sound plays, the run sound follows
 	pin_t toggle_sound;	// 0xfcc
-	snd_element_t *field_1034;	// 0x1034
-	snd_element_t *field_1038;	// 0x1038
-	snd_element_t *field_103c;	// 0x103c
+	snd_element_t *derail_element;	// 0x1034
+	snd_element_t *train_start_element;	// 0x1038
+	snd_element_t *train_run_element;	// 0x103c
 	dstring_t derail_track_name;	// 0x1040
 	char tstart_sound[64];	// 0x1044
 	char trun_sound[64];	// 0x1084
@@ -33,6 +35,7 @@ public:
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
 	virtual void physics();
+	void derail();	// 0xc0d40
 	static evalue_def_t evd_car_number, evd_tstart_sound, evd_trun_sound, evd_derail_track_name;
 	static evalue_def_t *last_evalue_def() { return &evd_derail_track_name; }
 };

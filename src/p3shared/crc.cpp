@@ -4,6 +4,11 @@
 
 #define ADLER_BASE 65521  // largest prime below 65536
 
+void adler32_reset(unsigned long *adler)
+{
+	*adler = 1;
+}
+
 void adler32_add(unsigned long *adler, const void *data, unsigned int n)
 {
 	const unsigned char *p = (const unsigned char *)data;
@@ -16,6 +21,11 @@ void adler32_add(unsigned long *adler, const void *data, unsigned int n)
 		i++;
 	}
 	*adler = (s2 << 16) + s1;
+}
+
+unsigned long adler32_finish(unsigned long adler)
+{
+	return adler;
 }
 
 #define CRC_BIT(width, poly) \

@@ -17,11 +17,12 @@ public:
 	bool start_on;	// 0xaa4
 	pin_t activate;	// 0xaa8
 	pin_t flashing;	// 0xb10
-	int field_b78;	// 0xb78
-	int field_b7c;	// 0xb7c
-	int field_b80;	// 0xb80
-	int field_b84;	// 0xb84
-	char unk_b88[8];
+	float field_b78;	// 0xb78
+	float field_b7c;	// 0xb7c
+	float field_b80;	// 0xb80
+	float field_b84;	// 0xb84
+	float field_b88;	// 0xb88, pause after a flash
+	int field_b8c;	// 0xb8c, flashes left
 	bool field_b90;	// 0xb90
 	bool field_b91;	// 0xb91
 	lightning_light_e();

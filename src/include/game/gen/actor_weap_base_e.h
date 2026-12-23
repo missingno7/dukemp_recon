@@ -10,7 +10,6 @@ extern const char *classname_actor_weap_base;
 
 class actor_weap_base_e : public class_131598 {	// size 0xc68
 public:
-	char unk_be4[16];
 	weapon_sounds_t sounds;	// 0xbf4
 	snd_element_t *dryfire;	// 0xc10
 	bool fire;	// 0xc14
@@ -22,13 +21,13 @@ public:
 	vec3_t launch_offset;	// 0xc34
 	float launch_dir_offset;	// 0xc40
 	int attack_anim;	// 0xc44: variants of the animations
-	int field_c48;	// 0xc48: attack, field_b84
-	int field_c4c;	// 0xc4c: attack, field_b87 and field_b88
-	int field_c50;	// 0xc50: idle, field_b87 and field_b88
-	int field_c54;	// 0xc54: attack, field_b87
-	int field_c58;	// 0xc58: idle, field_b87
-	int field_c5c;	// 0xc5c: attack, field_b87 and field_b89
-	int field_c60;	// 0xc60: idle, field_b87 and field_b89
+	int field_c48;	// 0xc48: attack, pose.up
+	int field_c4c;	// 0xc4c: attack, pose.ladder and pose.ladder_left
+	int field_c50;	// 0xc50: idle, pose.ladder and pose.ladder_left
+	int field_c54;	// 0xc54: attack, pose.ladder
+	int field_c58;	// 0xc58: idle, pose.ladder
+	int field_c5c;	// 0xc5c: attack, pose.ladder and pose.ladder_back
+	int field_c60;	// 0xc60: idle, pose.ladder and pose.ladder_back
 	int idle_kind;	// 0xc64: 0, 1, 2 or -1
 	actor_weap_base_e();
 	virtual ~actor_weap_base_e();

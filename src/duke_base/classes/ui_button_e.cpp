@@ -2,10 +2,13 @@
 #include "game/weapon_states.h"
 #include "game/gen/ui_button_e.h"
 #include "game/gen/game_module_t.h"
+#include "p3/p3_system.h"
+#include "p3/p3_containers.h"
 #include <string.h>
 #include "game/api.h"
 #include "game/gen/ui_window_e.h"
 #include <stddef.h>
+#include "game/ui_draw.h"
 
 
 evalue_def_t ui_button_e::evd_n_pml = { ui_view_e::last_evalue_def(), "n_pml", 0, "", ET_STRING, 0x0, 4, -1, 0x1e4, 0x248, -1, 0, ME_DSTRING, 0 };
@@ -60,6 +63,82 @@ void ui_button_e::handler()
 		p_pml_flags &= ~4;
 		d_pml_flags &= ~4;
 		vf_83(0x10);
+	}
+}
+
+void ui_button_e::vf_70()
+{
+	ui_view_e::vf_70();
+	if (!(window && window->field_20c) && !field_304 && !field_1e3) {
+		ui_set_pml_ref(this);
+		pml_set_bounds(&field_1b0);
+		rect_t bounds, other;
+		pml_get_bounds(p_pml.get_text(), &bounds);
+		pml_get_bounds(s_pml.get_text(), &other);
+		bounds.unite(&other);
+		pml_get_bounds(s2_pml.get_text(), &other);
+		bounds.unite(&other);
+		pml_get_bounds(n_pml.get_text(), &other);
+		bounds.unite(&other);
+		pml_get_bounds(d_pml.get_text(), &other);
+		bounds.unite(&other);
+		screen = bounds;
+		area.l = sub_115860(screen.l - field_1b0.l) + coords.l;
+		area.r = sub_115860(screen.width()) + area.l;
+		area.b = sub_115880(screen.b - field_1b0.b) + coords.b;
+		area.t = sub_115880(screen.height()) + area.b;
+		field_304 = true;
+	}
+	if (!is_visible()) {
+		return;
+	}
+	if (dynamic_csystem || !(cached[0] && cached[1] && cached[2] && cached[3] && cached[4])) {
+		ui_set_pml_ref(this);
+		if (dynamic_csystem || !cached[0]) {
+			pml_set_bounds(&field_1b0);
+			pml_render(n_pml.get_text());
+			pml_buffer_get(&buffers[0]);
+			cached[0] = true;
+		}
+		if (dynamic_csystem || !cached[1]) {
+			pml_set_bounds(&field_1b0);
+			pml_render(s_pml.get_text());
+			pml_buffer_get(&buffers[1]);
+			cached[1] = true;
+		}
+		if (dynamic_csystem || !cached[2]) {
+			pml_set_bounds(&field_1b0);
+			pml_render(s2_pml.get_text());
+			pml_buffer_get(&buffers[2]);
+			cached[2] = true;
+		}
+		if (dynamic_csystem || !cached[3]) {
+			pml_set_bounds(&field_1b0);
+			pml_render(p_pml.get_text());
+			pml_buffer_get(&buffers[3]);
+			cached[3] = true;
+		}
+		if (dynamic_csystem || !cached[4]) {
+			pml_set_bounds(&field_1b0);
+			pml_render(d_pml.get_text());
+			pml_buffer_get(&buffers[4]);
+			cached[4] = true;
+		}
+	}
+	if (is_enabled()) {
+		if (field_254) {
+			if (type && sub_114eb0() && s2_pml.get_text()[0]) {
+				pml_buffer_flush(&buffers[2], 0, 0);
+			} else {
+				pml_buffer_flush(&buffers[3], 0, 0);
+			}
+		} else if (sub_114eb0()) {
+			pml_buffer_flush(&buffers[1], 0, 0);
+		} else {
+			pml_buffer_flush(&buffers[0], 0, 0);
+		}
+	} else {
+		pml_buffer_flush(&buffers[4], 0, 0);
 	}
 }
 
@@ -147,7 +226,7 @@ void ui_button_e::vf_86()
 	}
 }
 
-void ui_button_e::vf_83(char flags)
+void ui_button_e::vf_83(int flags)
 {
 	if (flags & 0x1d) {
 		field_304 = false;
@@ -158,4 +237,27 @@ void ui_button_e::vf_83(char flags)
 		}
 	}
 	ui_view_e::vf_83(flags);
+}
+
+bool ui_button_e::vf_72(const char *a1)
+{
+	bool handled = ui_view_e::vf_72(a1);
+	if (handled) {
+		return handled;
+	}
+	arg_t args;
+	args.separate(a1, ' ', -1, true, false);
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "push")) {
+		vf_85(v_atoi(args.argv[2]) != 0);
+		return true;
+	}
+	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_cmd")) {
+		vf_87(v_atoi(args.argv[2]), args.argv[3]);
+		return true;
+	}
+	if (args.argc == 2 && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "press")) {
+		vf_86();
+		return true;
+	}
+	return false;
 }

@@ -16,6 +16,18 @@ inline int round_int(float value)
 	}
 }
 
+// Number of the highest bit that is set. p3builder.exe has it as a separate function. The name is ours.
+inline int highest_bit(unsigned int x)
+{
+	__asm bsr eax, x
+}
+
+// Number of the lowest bit that is set. The name is ours.
+inline int lowest_bit(unsigned int x)
+{
+	__asm bsf eax, x
+}
+
 // d = a + (b - a) * t. p3builder.exe has it as a separate function of four arguments. The name is ours.
 inline void vec3_lerp(vec3_t *d, const vec3_t *a, const vec3_t *b, float t)
 {

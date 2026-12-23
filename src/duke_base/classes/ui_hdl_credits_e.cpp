@@ -1,4 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include <math.h>
+#include <stdio.h>
 #include "game/gen/ui_hdl_credits_e.h"
 #include "game/gen/ui_button_e.h"
 #include "game/gen/ui_window_e.h"
@@ -65,6 +67,68 @@ bool ui_hdl_credits_e::vf_64(int id, int message, void *a3, void *a4)
 		return true;
 	}
 	return false;
+}
+
+void ui_hdl_credits_e::handler()
+{
+	char str[1024];
+
+	if (window && window->is_visible()) {
+		if (last_line > -1 && time <= (last_line + 1) * 6.0f) {
+			time += (float)server->loc_tdelta;
+			window->vf_74(10)->vf_77(false);
+			if (window->vf_74(20)) {
+				window->vf_74(20)->vf_77(true);
+			}
+			int line = (int)(time / 6.0f);
+			float phase = (float)fmod(time, 6.0);
+			for (int i = 0; i <= last_line; i++) {
+				ui_text_e *view = (ui_text_e *)window->vf_74(100 + i);
+				if (view) {
+					if (i == line) {
+						int alpha;
+						if (phase > 4.8f) {
+							phase = (phase - 4.8f) / 1.2f;
+							alpha = (int)((1.0f - phase) * 255.0f);
+						} else if (phase < 0.6f) {
+							phase /= 0.6f;
+							alpha = (int)(phase * 255.0f);
+						} else {
+							alpha = 255;
+						}
+						sprintf(str, lines[i].get_text(), alpha << 24 | 0xffffff);
+						view->text = str;
+						view->vf_83(1);
+						view->vf_77(true);
+					} else {
+						view->vf_77(false);
+					}
+				}
+			}
+			ui_handler_default_e::handler();
+			return;
+		}
+		if (credits) {
+			time += (float)credits->server->loc_tdelta * credits->roll_rate;
+		} else {
+			time += (float)server->loc_tdelta;
+		}
+		window->vf_74(10)->vf_77(true);
+		if (window->vf_74(20)) {
+			window->vf_74(20)->vf_77(false);
+		}
+		if ((credits && sub_9f6f0() < -3900.0f) || (!credits && sub_9f6f0() < -4950.0f)) {
+			if (credits) {
+				credits->sub_ac590();
+				credits = 0;
+			} else {
+				time = 0;
+			}
+			game_module->game->field_5b4 = 0;
+		}
+		sub_9f680();
+	}
+	ui_handler_default_e::handler();
 }
 
 void ui_hdl_credits_e::sub_9f680()

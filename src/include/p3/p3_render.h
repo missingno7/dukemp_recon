@@ -44,6 +44,7 @@ struct r_packet_driver_t {  // size 0x50, CV 0x114a
 };
 
 class rpacket_t {  // size 0x38, CV 0x1151
+    friend class r_proto_t;  // inferred: r_proto_t::set_packet counts the references itself
 protected:
     int refs;  // 0x0
     c_item_t *item;  // 0x4

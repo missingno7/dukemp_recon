@@ -26,7 +26,7 @@ void class_12da78::sub_39ba0(class_12a088 *a1)
 	a1->refs++;
 	refs++;
 	field_bd0 = a1;
-	a1->field_ee0 = this;
+	a1->grenade = this;
 }
 
 void class_12da78::sub_39bd0(class_12a088 *a1)
@@ -34,8 +34,8 @@ void class_12da78::sub_39bd0(class_12a088 *a1)
 	if (a1 == field_bd0) {
 		field_bd0->refs--;
 		refs--;
-		field_bd0->field_ee4 = false;
-		field_bd0->field_ee0 = 0;
+		field_bd0->avoid = false;
+		field_bd0->grenade = 0;
 		field_bd0 = 0;
 	}
 }
@@ -50,9 +50,9 @@ void class_12da78::destroy()
 void class_12da78::c_handler()
 {
 	class_12d858::c_handler();
-	if (field_bd0 && !field_bd0->field_ee4 && !field_bd0->field_ee5) {
+	if (field_bd0 && !field_bd0->avoid && !field_bd0->avoided) {
 		if (vf_100().length_squared() < 25.0f)
-			field_bd0->field_ee4 = true;
+			field_bd0->avoid = true;
 	}
 }
 

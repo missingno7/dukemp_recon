@@ -6,8 +6,7 @@
 class ui_modelview_e : public ui_view_e {	// size 0x4b0
 public:
 	char model[64];	// 0x1e4
-	char skins[64];	// 0x224
-	char unk_264[576];
+	char skins[10][64];	// 0x224
 	int skins_count;	// 0x4a4
 	c_item_t *field_4a8;	// 0x4a8
 	int field_4ac;	// 0x4ac
@@ -20,8 +19,8 @@ public:
 	virtual void vf_70();
 	virtual bool vf_72(const char *a1);
 	virtual void vf_84(const char *a1);	// slot 84
-	virtual void vf_85(int a1);	// slot 85
-	virtual void vf_86(int a1, int a2);	// slot 86
+	virtual void vf_85(const char *name);	// slot 85
+	virtual void vf_86(int index, const char *skin);	// slot 86
 	virtual int vf_87(int a1);	// slot 87
 	void sub_11d350();
 	static evalue_def_t evd_model, evd_skins;

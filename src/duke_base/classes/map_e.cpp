@@ -101,7 +101,7 @@ void map_e::client_init()
 		mesh_t *mesh = table->meshes[i];
 		packets[i] = rend_alloc_packet();
 		rpacket_t *packet = packets[i];
-		if (mesh->flags & MESH_COPY_LMAP)
+		if (mesh->copy_lmap)
 			packet->desc = &map_mesh_lmap_desc;
 		else if ((unsigned int)mesh->lmap->user_p > 1)
 			packet->desc = &map_mesh_light_desc;
@@ -152,7 +152,7 @@ void map_e::vf_106(const vec3_t &pos)
 	if (!visible_item || !(tree = (visible_tree_t *)ci_get_mem_fix(visible_item))) {
 		for (unsigned int i = 0; i < table->count; i++) {
 			mesh_t *mesh = table->meshes[i];
-			if ((mesh->flags & MESH_ALWAYS) && mesh->stamp != stamp) {
+			if (mesh->always && mesh->stamp != stamp) {
 				mesh->stamp = stamp;
 				if (mesh->max_dist) {
 					if (rend_sphere_visible_dist(mesh->center, mesh->radius, mesh->max_dist))

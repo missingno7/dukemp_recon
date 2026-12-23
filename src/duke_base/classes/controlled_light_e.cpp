@@ -58,3 +58,24 @@ void controlled_light_e::system()
 {
 	entity_t::system();
 }
+
+void controlled_light_e::handler()
+{
+	light_e::handler();
+	if (activate.changed) {
+		if (activate.value) {
+			mass.scale = 65535;
+			change++;
+		} else {
+			mass.scale = 0;
+			change++;
+		}
+		activate.reset();
+	}
+	if (power.changed) {
+		mass.scale = power.value;
+		change++;
+		power.reset();
+	}
+	flare_power = mass.scale * (1.0f / 65535.0f);
+}

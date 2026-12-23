@@ -498,3 +498,76 @@ void class_129970::sub_22b80()
 		}
 	}
 }
+
+void class_129970::sub_22c70(const vec3_t &position, const vec3_t &rotation)
+{
+	actor_debris_e *casing = (actor_debris_e *)field_a18;
+	if (casing && (casing->entity_base_t::type & 2) && (casing->type_user & 0x80000)) {
+		casing->activate.send(sid, uid, 1);
+		casing->mass.c_rotation = rotation;
+		casing->mass.r_position = position;
+		casing->sub_662c0(-1080.0f, 1080.0f);
+		casing->field_c00 = 0.2f;
+	}
+}
+
+void class_129970::store_user_state(void *file)
+{
+	int version = 1;
+	double now = server->loc_time;
+	float time;
+	vfs_write(file, &version, sizeof(version));
+	if (next_click_time != 0.0f) {
+		float t = now;
+		time = next_click_time - t;
+		vfs_write(file, &time, sizeof(time));
+	} else {
+		vfs_write(file, &next_click_time, sizeof(next_click_time));
+	}
+	vfs_write(file, &idle_rate, sizeof(idle_rate));
+	vfs_write(file, &frame_time, sizeof(frame_time));
+	vfs_write(file, &flare->active.value, sizeof(flare->active.value));
+	vfs_write(file, &eye_state, sizeof(eye_state));
+	vfs_write(file, &field_f4f, sizeof(field_f4f));
+	vfs_write(file, &avoiding, sizeof(avoiding));
+	vfs_write(file, &noticed, sizeof(noticed));
+	class_12c288::store_user_state(file);
+}
+
+void class_129970::restore_user_state(void *file)
+{
+	int version;
+	vfs_read(file, &version, sizeof(version));
+	vfs_read(file, &next_click_time, sizeof(next_click_time));
+	vfs_read(file, &idle_rate, sizeof(idle_rate));
+	vfs_read(file, &frame_time, sizeof(frame_time));
+	vfs_read(file, &flare->active.value, sizeof(flare->active.value));
+	vfs_read(file, &eye_state, sizeof(eye_state));
+	vfs_read(file, &field_f4f, sizeof(field_f4f));
+	vfs_read(file, &avoiding, sizeof(avoiding));
+	vfs_read(file, &noticed, sizeof(noticed));
+	class_12c288::restore_user_state(file);
+}
+
+void class_129970::vf_205()
+{
+	if (next_click_time != 0.0f)
+		next_click_time = (float)server->loc_time + next_click_time;
+	class_12b838::vf_205();
+}
+
+void class_129970::vf_106(unsigned char a1)
+{
+	switch (a1) {
+	case 0x85:
+		noticed = true;
+		break;
+	case 0x86:
+		health = 0.0f;
+		vf_192(true, true, 1, 0);
+		break;
+	default:
+		class_12c288::vf_106(a1);
+		break;
+	}
+}

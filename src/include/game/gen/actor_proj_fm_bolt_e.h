@@ -7,9 +7,12 @@ extern const char *classname_actor_proj_fm_bolt;
 
 class actor_proj_fm_bolt_e : public class_12da78 {	// size 0x1408
 public:
-	char unk_bd4[1828];
+	char unk_bd4[1824];
+	float radius;	// 0x12f4
 	bool field_12f8;	// 0x12f8
-	char unk_12f9[271];
+	float target_time;	// 0x12fc
+	float spark_time;	// 0x1300
+	char unk_1304[260];
 	actor_proj_fm_bolt_e();
 	virtual ~actor_proj_fm_bolt_e();
 	virtual const char *get_classname() { return classname_actor_proj_fm_bolt; }

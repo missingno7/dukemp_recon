@@ -12,7 +12,10 @@ public:
 	char unk_a2c[24];
 	bool field_a44;	// 0xa44
 	bool field_a45;	// 0xa45
-	char unk_a46[30];
+	char unk_a46[2];
+	float field_a48;	// 0xa48: time of the last use
+	char unk_a4c[12];
+	vec3_t field_a58;	// 0xa58
 	monkey_bar_e();
 	virtual ~monkey_bar_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_bar_end; }
@@ -26,7 +29,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void update_local_transforms();
-	virtual void vf_94(int a1, int a2);	// slot 94
+	virtual vec3_t vf_94(float *radius);	// slot 94
 	virtual void vf_95(int a1, int a2);	// slot 95
 	static evalue_def_t evd_bar_curve, evd_bar_end;
 	static evalue_def_t *last_evalue_def() { return &evd_bar_end; }

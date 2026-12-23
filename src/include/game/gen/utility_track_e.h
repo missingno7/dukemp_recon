@@ -24,7 +24,7 @@ public:
 	utility_track_e *next_track;	// 0xe48
 	utility_track_e();
 	virtual ~utility_track_e();
-	bool sub_b7c90(object_e *object, int *point, float *time, int *step, int flags, float *distance, int a7);
+	bool sub_b7c90(object_e *object, int *point, float *time, int *step, int flags, float *distance, vec3_t *direction);
 	virtual evalue_def_t *get_evalue_root() { return &evd_end_link_name; }
 	virtual const char *get_classname() { return classname_utility_track; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
@@ -34,7 +34,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	virtual void vf_94(int a1, int a2);	// slot 94
+	virtual vec3_t vf_94(float *radius);	// slot 94
 	virtual float vf_95(int a1, int a2);	// slot 95
 	virtual float vf_96(int a1, int a2, bool a3, float a4, int a5);	// slot 96
 	static evalue_def_t evd_draw_loop, evd_route_point, evd_route_dir, evd_route_orient, evd_route_speed, evd_track, evd_end_link_name;

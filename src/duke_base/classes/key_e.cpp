@@ -2,6 +2,7 @@
 #include "game/weapon_states.h"
 #include "game/gen/key_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/gen/actor_player_e.h"
 #include <stddef.h>
 
 const char *classname_key = "key";
@@ -16,6 +17,53 @@ key_e::key_e()
 	key_type = def_key_type;
 	fade_glow = 1;
 	gravity_disabled = true;
+}
+
+void key_e::init()
+{
+	pickup_desc_t *desc = get_desc();
+	class_137378::init();
+	switch (key_type) {
+	case 0:
+		glow_shader = mm_precache("shaders/effects/key_blue_flare.shd");
+		break;
+	case 1:
+		glow_shader = mm_precache("shaders/effects/key_yellow_flare.shd");
+		break;
+	case 2:
+		glow_shader = mm_precache("shaders/effects/key_red_flare.shd");
+		break;
+	}
+	if (desc) {
+		set_model_skin(desc->model, desc->skin);
+	}
+	if (model_inst) {
+		appear();
+	} else {
+		disappear();
+	}
+}
+
+int key_e::pick_up(actor_player_e *player)
+{
+	if (player->field_111c && key_type >= 0 && key_type <= 2) {
+		player->sub_792f0(7, key_type, 1, true, true);
+	}
+	draw_enabled = false;
+	return class_132820::pick_up(player);
+}
+
+const char *key_e::get_model_name()
+{
+	switch (key_type) {
+	case 0:
+		return "key_blue";
+	case 1:
+		return "key_yellow";
+	case 2:
+		return "key_red";
+	}
+	return "";
 }
 
 unsigned long key_e::get_edit_color()

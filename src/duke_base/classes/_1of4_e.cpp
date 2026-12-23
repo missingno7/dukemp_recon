@@ -54,3 +54,41 @@ void _1of4_e::system()
 {
 	entity_t::system();
 }
+
+void _1of4_e::handler()
+{
+	if (input.changed) {
+		if (field_2ec != input.value) {
+			switch (field_2ec) {
+			case 0:
+				output0.send(sid, uid, 0);
+				break;
+			case 1:
+				output1.send(sid, uid, 0);
+				break;
+			case 2:
+				output2.send(sid, uid, 0);
+				break;
+			case 3:
+				output3.send(sid, uid, 0);
+				break;
+			}
+		}
+		switch (input.value) {
+		case 0:
+			output0.send(sid, uid, 1);
+			break;
+		case 1:
+			output1.send(sid, uid, 1);
+			break;
+		case 2:
+			output2.send(sid, uid, 1);
+			break;
+		case 3:
+			output3.send(sid, uid, 1);
+			break;
+		}
+		field_2ec = input.value;
+		input.reset();
+	}
+}

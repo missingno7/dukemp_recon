@@ -11,6 +11,14 @@ static const bool def_outside_lit = true;
 
 evalue_def_t stairs_e::evd_outside_lit = { class_145ea0::last_evalue_def(), "outside_lit", 0, &def_outside_lit, ET_BOOL, 0x2000, 1, -1, offsetof(stairs_e, outside_lit), -1, -1, 0, ME_BOOL, 0 };
 
+stairs_e::stairs_e()
+{
+	type |= 0x200000;
+	type_user |= 0x40;
+	mass.physics = 1;
+	outside_lit = true;
+}
+
 stairs_e::~stairs_e()
 {
 }

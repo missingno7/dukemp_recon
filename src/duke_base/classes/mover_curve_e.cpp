@@ -2,6 +2,7 @@
 #include "game/weapon_states.h"
 #include "game/gen/mover_curve_e.h"
 #include "game/gen/game_module_t.h"
+#include "p3/p3_asm.h"
 #include <stddef.h>
 
 static const float def_way_factor = 1.0f;
@@ -103,4 +104,150 @@ unsigned int mover_curve_e::edit_camera_ctrl()
 void mover_curve_e::system()
 {
 	entity_t::system();
+}
+
+void mover_curve_e::init()
+{
+	if (way_point_count > 0)
+		mass.r_position += way_point[0];
+	object_e::init();
+	sub_fd0f0();
+	sub_fd330();
+	if (start_running)
+		active.receive(sid, uid, 1);
+}
+
+void mover_curve_e::destroy()
+{
+	map_e::destroy();
+	if (field_cd4)
+		mem_sys_free(field_cd4);
+}
+
+void mover_curve_e::sub_fd0f0()
+{
+	field_cd4 = (float *)mem_sys_alloc((way_point_count - 1) * sizeof(float));
+	for (unsigned int i = 0; i < way_point_count - 1; i++) {
+		field_cd4[i] = 0.0f;
+		vec3_t last;
+		last = way_point[i];
+		for (float t = 0.0f; t <= 1.0f; t += 0.05f) {
+			vec3_t pos, tangent;
+			vec3_t from;
+			from = (way_curve[i] - way_point[i]) * way_factor[i];
+			vec3_t to;
+			to = way_curve[i + 1] - way_point[i + 1];
+			smooth_curve(way_point[i], from, way_point[i + 1], to, t, &pos, &tangent);
+			field_cd4[i] += (pos - last).length();
+			last = pos;
+		}
+	}
+}
+
+void mover_curve_e::clip_delta(vec3_t *delta)
+{
+	field_ce4 -= delta->length();
+}
+
+inline void mover_curve_e::wrap_point(int &index)
+{
+	if (index >= (int)way_point_count) {
+		switch (loop_type) {
+		case 0:
+		case 2:
+			index = 0;
+			break;
+		case 1:
+			field_ce0 = !field_ce0;
+			index = way_point_count - 2;
+			break;
+		}
+	}
+	if (index < 0) {
+		switch (loop_type) {
+		case 0:
+		case 2:
+			index = way_point_count - 1;
+			break;
+		case 1:
+			field_ce0 = !field_ce0;
+			index = 1;
+			break;
+		}
+	}
+}
+
+void mover_curve_e::sub_fd330()
+{
+	if (way_point_count >= 2) {
+		field_cd8 += field_ce0 ? 1 : -1;
+		wrap_point(field_cd8);
+		field_cdc = field_cd8 + (field_ce0 ? 1 : -1);
+		wrap_point(field_cdc);
+		field_ce8 = field_ce4 = field_cd4[field_cd8];
+		rot_from.set_ypr(way_rot[field_cd8]);
+		rot_to.set_ypr(way_rot[field_cdc]);
+	}
+}
+
+void mover_curve_e::edit_set_initial(evalue_def_t *def, int index)
+{
+	if (!stricmp(def->name, "way_point")) {
+		if (way_point_count == 1) {
+			way_point[index] = mass.r_position;
+			way_point[index][0] += 32.0f;
+		} else if (index > 0 && index < (int)way_point_count - 1) {
+			way_point[index].lerp(way_point[index - 1], way_point[index + 1], 0.5f);
+		} else if (way_point_count > 0 && index == 0) {
+			way_point[0] = way_point[1];
+			way_point[0][0] -= 32.0f;
+		} else if (way_point_count > 2) {
+			way_point[index].lerp(way_point[index - 2], way_point[index - 1], 2.0f);
+		} else {
+			way_point[index] = way_point[index - 1] + vec3_t(32.0f, 0.0f, 0.0f);
+		}
+	} else if (!stricmp(def->name, "way_rot")) {
+		if (way_rot_count == 1)
+			way_rot[index] = vec3_t(0.0f, 0.0f, 0.0f);
+		else if (index == 0 && way_point_count > 1)
+			way_rot[0] = way_rot[1];
+		else
+			way_rot[index] = way_rot[index - 1];
+	}
+}
+
+bool mover_curve_e::edit_get_camera(vec3_t *position, vec3_t *rotation, float *fov, float time)
+{
+	int from, to;
+	switch (loop_type) {
+	case 0:
+		time *= way_point_count;
+		from = (unsigned int)floor(time) % way_point_count;
+		to = (unsigned int)ceil(time) % way_point_count;
+		break;
+	case 1:
+	case 2:
+		time *= way_point_count - 1;
+		from = floor(time);
+		to = ceil(time);
+		break;
+	default:
+		from = to = 0;
+		time = 0.0f;
+		break;
+	}
+	time -= from;
+	vec3_t start;
+	start = (way_curve[from] - way_point[from]) * way_factor[from];
+	vec3_t end;
+	end = way_curve[to] - way_point[to];
+	vec3_t tangent;
+	smooth_curve(way_point[from], start, way_point[to], end, time, position, &tangent);
+	rot_from.set_ypr(way_rot[from]);
+	rot_to.set_ypr(way_rot[to]);
+	quat_t q;
+	q.slerp(rot_from, rot_to, time);
+	*rotation = q.get_ypr();
+	*fov = 90.0f;
+	return true;
 }

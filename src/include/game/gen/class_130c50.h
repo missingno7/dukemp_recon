@@ -44,6 +44,17 @@ struct weapon_flash_t {	// size 0xac
 	bool position_valid;	// 0xa8
 };
 
+// How the owner stands
+struct weapon_pose_t {	// size 0x7
+	bool up;	// 0x0: aims up
+	bool crouched;	// 0x1
+	bool field_2;	// 0x2
+	bool ladder;	// 0x3
+	bool ladder_left;	// 0x4
+	bool ladder_back;	// 0x5
+	bool swinging;	// 0x6
+};
+
 class class_130c50 : public actor_model_e {	// size 0xbcc
 public:
 	int weapon;	// 0xb00: index of the weapon
@@ -64,16 +75,11 @@ public:
 	vec3_t field_b48;	// 0xb48
 	object_list_t<class_12d858> projectiles;	// 0xb54: they know this weapon
 	const char *anim_class;	// 0xb80: "single", "heavy" or "throw"
-	bool field_b84;	// 0xb84
-	bool field_b85;	// 0xb85
-	bool field_b86;	// 0xb86
-	bool field_b87;	// 0xb87
-	bool field_b88;	// 0xb88
-	bool field_b89;	// 0xb89
-	bool field_b8a;	// 0xb8a
+	weapon_pose_t pose;	// 0xb84: how the owner stands
 	bool field_b8b;	// 0xb8b
 	bool field_b8c;	// 0xb8c: no more animations
 	weapon_timer_t timers[5];	// 0xb90
+	double get_time() const { return server->loc_time; }	// existence and name inferred, as in class_12d858
 	class_130c50();
 	virtual ~class_130c50();
 	virtual void c_handler();
@@ -104,7 +110,7 @@ public:
 	void sub_51040(class_12d858 *projectile);
 	bool sub_51070(class_12d858 *projectile);
 	void sub_510b0();	// the projectiles forget this weapon
-	entity_t *sub_510f0();	// owner, if it is an actor
+	class_137000 *sub_510f0();	// owner, if it is an actor
 	void sub_51110(const char *section);	// reads the properties of the weapon
 	void sub_51520();	// state of the player that owns the weapon
 	void sub_516b0(vec3_t *velocity);

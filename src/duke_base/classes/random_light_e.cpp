@@ -64,3 +64,41 @@ void random_light_e::system()
 {
 	entity_t::system();
 }
+
+void random_light_e::handler()
+{
+	double delta = server->loc_tdelta;
+	light_e::handler();
+	if (activate.value) {
+		field_a9c -= (float)delta;
+		if (field_a9c < 0.0f) {
+			field_aa0 ^= 1;
+			if (field_aa0)
+				field_a9c = ((float (*)())sys_rand)() * (on_delay_max - on_delay_min) + on_delay_min;
+			else
+				field_a9c = ((float (*)())sys_rand)() * (off_delay_max - off_delay_min) + off_delay_min;
+		}
+		if (field_aa0) {
+			mass.scale = (int)(on_value * 65535.0);
+			flare_power = on_value;
+			change++;
+		} else {
+			mass.scale = (int)(off_value * 65535.0);
+			flare_power = off_value;
+			change++;
+		}
+	} else {
+		mass.scale = 0;
+		change++;
+	}
+}
+
+void random_light_e::init()
+{
+	light_e::init();
+	activate.receive(sid, uid, start_on);
+	field_aa0 = true;
+	mass.scale = (int)(on_value * 65535.0f);
+	flare_power = on_value;
+	field_a9c = ((float (*)())sys_rand)() * (on_delay_max - on_delay_min) + on_delay_min;
+}

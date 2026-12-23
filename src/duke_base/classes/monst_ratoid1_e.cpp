@@ -4,7 +4,12 @@
 
 const char *classname_monst_ratoid1 = "monst_ratoid1";
 
-void monst_ratoid1_e::vf_214()
+void monst_ratoid1_e::vf_215()
 {
-	srv_spawn_script(server, "scripts/proj/igrenade.sc", "incend-grenade");
+	srv_kill(server, vf_214());
+}
+
+entity_t *monst_ratoid1_e::vf_214()
+{
+	return srv_spawn_script(server, "scripts/proj/igrenade.sc", "incend-grenade");
 }

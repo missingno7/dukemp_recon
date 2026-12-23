@@ -3,21 +3,19 @@
 #define GAME_ACTOR_PROJ_PRPG_E_H
 #include "game/gen/class_12da78.h"
 
+class jet_exhaust_e;
+
 extern const char *classname_actor_proj_prpg;
 
 class actor_proj_prpg_e : public class_12da78 {	// size 0xc08
 public:
-	int field_bd4;	// 0xbd4
-	float field_bd8;	// 0xbd8
-	int field_bdc;	// 0xbdc
-	char unk_be0[12];
-	int field_bec;	// 0xbec
-	float field_bf0;	// 0xbf0
-	int field_bf4;	// 0xbf4
-	int field_bf8;	// 0xbf8
-	snd_element_t *field_bfc;	// 0xbfc
-	float field_c00;	// 0xc00
-	bool field_c04;	// 0xc04
+	vec3_t field_bd4;	// 0xbd4
+	vec3_t launch_position;	// 0xbe0: the path is not traced behind it
+	vec3_t trace_offset;	// 0xbec: of the traced path, in the space of the rocket
+	jet_exhaust_e *exhaust;	// 0xbf8: child "jet_exhaust"
+	snd_element_t *hit_sound;	// 0xbfc
+	float time_left;	// 0xc00
+	bool exploded;	// 0xc04
 	actor_proj_prpg_e();
 	virtual ~actor_proj_prpg_e();
 	virtual const char *get_classname() { return classname_actor_proj_prpg; }
@@ -28,7 +26,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void physics();
-	virtual void vf_136(int a1, int a2, int a3);	// slot 136
+	virtual void vf_136(vec3_t position);	// slot 136: explodes
 };
 
 #endif

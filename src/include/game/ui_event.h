@@ -12,4 +12,12 @@ struct ui_event_t {	// size 0x14
 	int field_10;	// 0x10
 };
 
+// the same event when type is 1
+struct ui_mouse_event_t {
+	int type;	// 0x0
+	float x, y;	// 0x4
+	int buttons;	// 0xc
+	bool down;	// 0x10
+};
+
 #endif

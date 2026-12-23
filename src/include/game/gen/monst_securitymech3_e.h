@@ -7,8 +7,8 @@ extern const char *classname_monst_securitymech3;
 
 class monst_securitymech3_e : public class_12b4d8 {	// size 0xf68
 public:
-	int field_f60;	// 0xf60
-	float field_f64;	// 0xf64
+	float gun_rate;	// 0xf60
+	float rocket_rate;	// 0xf64
 	virtual const char *get_classname() { return classname_monst_securitymech3; }
 	virtual const char *get_default_name() { return classname_monst_securitymech3; }
 	virtual void init();

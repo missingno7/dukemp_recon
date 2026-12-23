@@ -9,3 +9,10 @@ void boss_porkchopper_e::touch(colldesc_t *a1)
 {
 	actor_mover_e::touch(a1);
 }
+
+void boss_porkchopper_e::play_damage_anim(float)
+{
+	if (anims[CHOPPER_ANIM_DAMAGE].active)
+		skmod_remove_anim(anims[CHOPPER_ANIM_DAMAGE].model, anims[CHOPPER_ANIM_DAMAGE].anim);
+	start_anim(CHOPPER_ANIM_DAMAGE);
+}

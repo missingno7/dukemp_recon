@@ -42,6 +42,14 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/cd_data.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/cd_mesh.cpp",
    "profile": "dll",
    "flags": [
@@ -70,6 +78,25 @@
    "profile": "dll",
    "flags": [
     "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/cpu.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/cpuid.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX",
+    "-Od",
+    "-Os",
+    "-Ob1"
    ]
   },
   {
@@ -258,6 +285,22 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/game_proc.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/gdata.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/hbmp.cpp",
    "profile": "dll",
    "flags": [
@@ -314,6 +357,14 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/light_e.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/logic_e.cpp",
    "profile": "dll",
    "flags": [
@@ -347,6 +398,14 @@
   {
    "module": "p3shared",
    "src": "src/p3shared/object_force.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/p3shared.cpp",
    "profile": "dll",
    "flags": [
     "-GX"
@@ -403,6 +462,14 @@
   {
    "module": "p3shared",
    "src": "src/p3shared/r_ops.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/r_proto.cpp",
    "profile": "dll",
    "flags": [
     "-GX"
@@ -499,6 +566,14 @@
   {
    "module": "p3shared",
    "src": "src/p3shared/vhash.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/visbsp.cpp",
    "profile": "dll",
    "flags": [
     "-GX"

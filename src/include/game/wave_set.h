@@ -3,16 +3,23 @@
 #define GAME_WAVE_SET_H
 #include "game/game.h"
 
+enum wave_type_t {
+	WAVE_SINE,
+	WAVE_TRIANGLE,
+	WAVE_NOISE,
+	WAVE_PLANE
+};
+
 struct wave_t {	// size 0x70
-	int type;	// 0x0
+	int type;	// 0x0, wave_type_t
 	float amplitude;	// 0x4
 	float speed;	// 0x8
 	float length;	// 0xc
 	float inverse_length;	// 0x10
-	int axis;	// 0x14
-	float noise[20];	// 0x18, moves by one entry every call
-	int unk_68;	// 0x68
-	float field_6c;	// 0x6c
+	float phase;	// 0x14, used by plane waves only
+	float noise[20];	// 0x18, moves by one entry every 0.1 s
+	float next_time;	// 0x68, of the noise
+	int axis;	// 0x6c, that a plane wave moves
 };
 
 class wave_set_t {	// size 0x1c8
@@ -21,9 +28,13 @@ public:
 	int count;	// 0x1c4
 	wave_set_t();	// 0xcda10
 	virtual ~wave_set_t();	// 0xcda50
-	void add(float amplitude, float speed, float length, int axis);	// 0xcda70
-	void add_noise(float amplitude, float speed, float length, float a4, int axis);	// 0xcdb50
-	void apply(float time, vec3_t *out, vec3_t *in, int count, float length);	// 0xcdcc0
+	void reset();	// 0xcda60
+	void add(float amplitude, float speed, float length, float phase);	// 0xcda70
+	void add_triangle(float amplitude, float speed, float length, float phase);	// 0xcdae0
+	void add_plane(float amplitude, float speed, float length, int axis, float phase);	// 0xcdb50
+	float triangle(float x);	// 0xcdbc0
+	void shift_noise(wave_t *w);	// 0xcdc70
+	void apply(float time, vec3_t *in, vec3_t *out, int n, float length);	// 0xcdcc0
 };
 
 #endif

@@ -27,7 +27,28 @@ void *v_mepfill4_1(void *d, unsigned int pitch, const void *s, unsigned int n)
 	return dp;
 }
 
-// v_mepcpy4_1 stood here: inline assembly (movsd).
+// The first of three copies of 4, 8 and 12 bytes per step; the original has only this one in inline assembler.
+void *v_mepcpy4_1(void *d, unsigned int pitch, const void *s, unsigned int n)
+{
+	void *end;
+	__asm {
+		mov ebx, pitch
+		mov edi, d
+		sub ebx, 4
+		mov esi, s
+		sub edi, ebx
+		mov ecx, n
+		test ecx, ecx
+		je done
+next:	add edi, ebx
+		dec ecx
+		movsd
+		jne next
+done:	lea edi, [edi + ebx]
+		mov end, edi
+	}
+	return end;
+}
 
 void *v_mepcpy4_2(void *d, unsigned int pitch, const void *s, unsigned int n)
 {

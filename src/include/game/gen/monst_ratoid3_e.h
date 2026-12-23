@@ -19,7 +19,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void set_alpha(float a1);
 	virtual void vf_194(bool a1);
-	virtual void vf_214();
+	virtual entity_t *vf_214();
 	virtual void vf_215();
 	void sub_27d00();
 };

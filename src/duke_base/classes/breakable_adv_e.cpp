@@ -1,7 +1,7 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/breakable_adv_e.h"
 #include "game/gen/actor_debris_e.h"
-#include "game/kill_stats.h"
+#include "game/ai_server.h"
 #include "game/game_state.h"
 #include "game/game_material.h"
 #include "p3/if_rend.h"

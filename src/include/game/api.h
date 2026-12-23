@@ -19,7 +19,7 @@ struct impulse_t {	// size 0x54
 };
 
 struct trigger_t {	// size 0x240
-	char unk_0[16];
+	char key[16];	// 0x0: name of the key alone
 	char name[48];	// 0x10: without the device
 	char unk_40[24];
 	float axis[9];	// 0x58
@@ -47,6 +47,7 @@ P3_IF(void, snd_play, (snd_element_t *));
 P3_IF(void, snd_stop, (snd_element_t *));
 P3_IF(void, snd_delete, (snd_element_t *));
 P3_IF(void, snd_pause, (snd_element_t *));
+P3_IF(void, snd_resume, (snd_element_t *));
 P3_IF(snd_element_t *, snd_new, (const char *, int, entity_proc_t *));
 P3_IF(void, snd_position, (snd_element_t *, const vec3_t &));
 P3_IF(void, snd_distances, (snd_element_t *, float, float));
@@ -59,6 +60,7 @@ P3_IF(void, srv_kill, (entity_proc_t *, entity_t *));
 P3_IF(entity_t *, srv_spawn_script, (entity_proc_t *, const char *, const char *));
 P3_IF(entity_t *, srv_spawn_entity, (entity_proc_t *, const char *, const char *));
 P3_IF(void, srv_replicate, (entity_proc_t *, entity_t *));
+P3_IF(entity_t *, srv_spawn_child_script, (entity_proc_t *, const char *, const char *, bool));
 P3_IF(entity_t *, srv_spawn_script_ex, (entity_proc_t *, const char *, const char *, ent_role_t, ent_role_t));
 
 P3_IF(cvar_t *, cvar_get, (const char *));
@@ -71,6 +73,7 @@ P3_IF(float, sys_get_time, ());
 P3_IF(float, sys_rand, ());
 P3_IF(void, sys_unregister_var, (const char *));
 P3_IF(void, lcl_api_release, ());
+P3_IF(vprocess_t *, process_get, (const char *));
 P3_IF(void, process_add, (vprocess_t *, unsigned int, unsigned int, void (*)(vprocess_t *)));
 P3_IF(void, rend_projection_get, (float *, float *, float *));
 
@@ -133,10 +136,11 @@ typedef int (*ui_ctrlcallback_t)(void *event);	// name ours
 P3_IF(ui_ctrlcallback_t, ui_get_ctrlcallback, ());
 P3_IF(void, pml_set_bounds, (const rect_t *));
 P3_IF(void, pml_set_ref, (float, float));
+P3_IF(void, pml_reset, ());
 P3_IF(void, pml_get_bounds, (const char *, rect_t *));
 P3_IF(void, pml_render, (const char *));
 P3_IF(void, pml_buffer_get, (pml_buffer_t *));
-P3_IF(void, pml_buffer_flush, (pml_buffer_t *, int, int));
+P3_IF(void, pml_buffer_flush, (pml_buffer_t *, float, float));
 P3_IF(int, message_history_count, ());
 P3_IF(material_t *, material_get_data, (unsigned short));
 P3_IF(void, material_set_data, (int, material_t *));

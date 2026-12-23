@@ -49,3 +49,78 @@ void warn_light_e::system()
 {
 	entity_t::system();
 }
+
+void warn_light_e::init()
+{
+	light_e::init();
+	activate.receive(sid, uid, start_on);
+}
+
+void warn_light_e::handler()
+{
+	float delta = server->loc_tdelta;
+	light_e::handler();
+	if (activate.value) {
+		if (clockwise)
+			field_a94 += delta * speed;
+		else
+			field_a94 -= delta * speed;
+		float angle = fmod(field_a94, 360.0);
+		field_a94 = angle;
+		change++;
+		switch (rot_axis) {
+		case 0: {
+			quat_t q;
+			q.set(vec3_t(1.0f, 0.0f, 0.0f), angle);
+			direction = q.get_cartes();
+			break;
+		}
+		case 1: {
+			quat_t q;
+			q.set(vec3_t(0.0f, 1.0f, 0.0f), angle);
+			direction = q.get_cartes();
+			break;
+		}
+		case 2: {
+			quat_t q;
+			q.set(vec3_t(0.0f, 0.0f, 1.0f), angle);
+			matrix_t m;
+			vec3_t v(1.0f, 0.0f, 0.0f);
+			q.get_matrix(&m);
+			mult_vector_matrixf(&direction, &v, &m, 1, sizeof(vec3_t), sizeof(vec3_t));
+			break;
+		}
+		}
+		mass.axial.matrix.mult_vector(&direction);
+	}
+}
+
+void warn_light_e::store_user_state(void *a1)
+{
+	entity_t::store_user_state(a1);
+	char v1 = activate.value;
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, &field_a94, 4);
+	vfs_write(a1, &direction[0], 4);
+	vfs_write(a1, &direction[1], 4);
+	vfs_write(a1, &direction[2], 4);
+}
+
+void warn_light_e::restore_user_state(void *a1)
+{
+	entity_t::restore_user_state(a1);
+	char v1;
+	vfs_read(a1, &v1, 1);
+	activate.value = v1;
+	vfs_read(a1, &field_a94, 4);
+	vfs_read(a1, &direction[0], 4);
+	vfs_read(a1, &direction[1], 4);
+	vfs_read(a1, &direction[2], 4);
+}
+
+void scale_vector(vec3_t &out, const vec3_t &v, float s)
+{
+	out[0] = s * v[0];
+	out[1] = s * v[1];
+	out[2] = s * v[2];
+}

@@ -51,3 +51,23 @@ void rnd_e::system()
 {
 	entity_t::system();
 }
+
+void rnd_e::handler()
+{
+	if (trigger.changed) {
+		field_1b4 = trigger.value != 0;
+		trigger.reset();
+	}
+	if (field_1b4) {
+		int value = min_range;
+		if (max_range - value == 1) {
+			if (rand() > 0x3fff)
+				value = max_range;
+			else
+				value = min_range;
+		} else
+			value += (int)floor(((float (*)())sys_rand)() * ((max_range - min_range) + 0.99999f));
+		output.send(sid, uid, value);
+	}
+	field_1b4 = false;
+}

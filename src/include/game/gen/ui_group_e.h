@@ -18,7 +18,7 @@ public:
 	virtual ui_view_e *vf_74(int a1);
 	virtual void vf_75(int a1);
 	virtual void vf_78(int a1);
-	virtual void vf_83(char flags);
+	virtual void vf_83(int flags);
 	virtual void vf_84(int a1, int a2);	// slot 84
 	virtual void vf_85(int a1);	// slot 85
 	virtual bool vf_86(int a1, bool a2);	// slot 86

@@ -15,7 +15,7 @@ public:
 	int amount_max;	// 0xbf4
 	float force_multiplier;	// 0xbf8
 	float flare_degree;	// 0xbfc
-	char unk_c00[4];
+	float field_c00;	// 0xc00
 	int number_of_uses;	// 0xc04
 	bool field_c08;	// 0xc08
 	bool auto_reset;	// 0xc09
@@ -25,8 +25,8 @@ public:
 	char unk_c15[7];
 	bool field_c1c;	// 0xc1c
 	char unk_c1d[3];
-	int field_c20;	// 0xc20
-	char unk_c24[1];
+	float field_c20;	// 0xc20
+	bool field_c24;	// 0xc24
 	bool field_c25;	// 0xc25
 	char unk_c26[2];
 	vec3_t field_c28;	// 0xc28, size of the source
@@ -75,6 +75,7 @@ public:
 	void get_position(vec3_t *position);
 	void get_radius(float *radius);
 	void sub_66250(const char *a1);
+	void sub_66270(const char *a1);
 	void sub_662c0(float a1, float a2);
 	static evalue_def_t evd_start_active, evd_type, evd_delay, evd_amount_min, evd_amount_max, evd_number_of_uses, evd_auto_reset, evd_rotation, evd_force_multiplier, evd_flare_degree, evd_use_gravity;
 	static evalue_def_t *last_evalue_def() { return &evd_use_gravity; }

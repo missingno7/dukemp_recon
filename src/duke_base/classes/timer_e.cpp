@@ -55,3 +55,31 @@ void timer_e::system()
 {
 	entity_t::system();
 }
+
+void timer_e::handler()
+{
+	entity_t::handler();
+	if (active.changed) {
+		active.reset();
+		field_21c = period;
+	}
+	if (active.value) {
+		field_21c -= (float)server->loc_tdelta;
+		if (field_21c < 0.0f) {
+			curr_time.send(sid, uid, 0);
+			if (trigger_once)
+				active.value = 0;
+			else
+				field_21c += period;
+			signal.send(sid, uid, 1);
+		} else
+			curr_time.send(sid, uid, (int)field_21c);
+	}
+}
+
+void timer_e::init()
+{
+	entity_t::init();
+	if (start_running)
+		active.receive(sid, uid, start_running);
+}

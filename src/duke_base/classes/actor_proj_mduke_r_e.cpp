@@ -8,7 +8,7 @@ const char *classname_actor_proj_mduke_r = "actor_proj_mduke_r";
 actor_proj_mduke_r_e::actor_proj_mduke_r_e()
 {
 	type_user |= 0x400000;
-	field_c00 = 10.0f;
+	time_left = 10.0f;
 	field_c08 = 0;
 	field_c0c = 1.0f;
 	field_c10 = 3.0f;

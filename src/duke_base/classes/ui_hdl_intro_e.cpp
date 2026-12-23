@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include <stdio.h>
 #include "game/gen/ui_hdl_intro_e.h"
 #include "game/gen/ui_window_e.h"
 #include "game/gen/ui_text_e.h"
@@ -59,4 +60,41 @@ bool ui_hdl_intro_e::vf_65(ui_view_e *view, int message, void *a3, void *a4)
 		field_11d4 = 1;
 	}
 	return false;
+}
+
+void ui_hdl_intro_e::sub_a2c20()
+{
+	char str[256];
+
+	if (field_11d4 == 0) {
+		if (fade == 0.0f) {
+			page++;
+			if (!window->vf_74(page)) {
+				cmd_execute("ui h :screen");
+			}
+			field_11d4 = 1;
+		}
+		fade = V_MAX(0.0f, fade - (float)server->loc_tdelta);
+	} else {
+		if (fade > 3.5f) {
+			field_11d4 = 0;
+		}
+		fade += (float)server->loc_tdelta;
+	}
+	for (int i = 0; i < 32; i++) {
+		ui_view_e *group = window->vf_74(i);
+		if (group) {
+			int j = 0;
+			ui_text_e *view = (ui_text_e *)group->child_list;
+			while (view) {
+				float level = i == page ? V_MIN(1.0f, V_MAX(0.0f, fade)) : 0.0f;
+				sprintf(str, lines[i][j++].get_text(), (int)(level * 255.0f) << 24 | 0xffffff);
+				if (view->text.get_text() != str) {
+					view->vf_83(1);
+				}
+				view->text = str;
+				view = (ui_text_e *)view->next_in_context;
+			}
+		}
+	}
 }

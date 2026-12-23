@@ -8,7 +8,8 @@ extern const char *classname_actor_proj_plasma;
 
 class actor_proj_plasma_e : public class_12da78 {	// size 0x27d8
 public:
-	char unk_bd4[8];
+	char unk_bd4[4];
+	snd_element_t *sound;	// 0xbd8
 	bool field_bdc;	// 0xbdc
 	int field_be0;	// 0xbe0
 	char unk_be4[272];
@@ -34,6 +35,7 @@ public:
 	virtual void vf_131(const char *key, float value);
 	virtual void vf_136();	// slot 136
 	void sub_4de20();
+	void sub_4e680();
 	void sub_4e6b0();
 	void sub_4e8f0();
 	void sub_4ead0();

@@ -5,16 +5,19 @@
 
 extern const char *classname_monst_roachoidB;
 
+class spawner_entity_e;
+
 class monst_roachoidB_e : public monst_roachoid3_e {	// size 0xf8c
 public:
-	pin_t field_ef4;	// 0xef4
-	entity_t *field_f5c;	// 0xf5c
-	entity_t *field_f60;	// 0xf60
-	bool field_f64;	// 0xf64
-	entity_t *field_f68;	// 0xf68
-	char unk_f6c[24];
-	float field_f84;	// 0xf84
-	char unk_f88[4];
+	pin_t activate;	// 0xef4
+	spawner_entity_e *left_spawner;	// 0xf5c
+	spawner_entity_e *right_spawner;	// 0xf60
+	bool to_right;	// 0xf64, the glopp flies to the right spawner
+	actor_proj_glopp_e *glopp;	// 0xf68, on its way to a spawner
+	vec3_t glopp_from;	// 0xf6c
+	vec3_t glopp_to;	// 0xf78
+	float glopp_time;	// 0xf84
+	float glopp_dist;	// 0xf88
 	monst_roachoidB_e();
 	virtual ~monst_roachoidB_e();
 	virtual const char *get_classname() { return classname_monst_roachoidB; }

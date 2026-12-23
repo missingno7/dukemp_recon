@@ -114,12 +114,6 @@ void actor_mover_e::vf_96()
 	actor_model_e::vf_96();
 }
 
-// Element of object_e::force_table. The names are ours.
-struct force_t {
-	vec3_t force;	// 0x0
-	int unk_c;	// 0xc
-	float time;	// 0x10
-};
 
 void actor_mover_e::store_user_state(void *file)
 {
@@ -137,7 +131,7 @@ void actor_mover_e::store_user_state(void *file)
 	int count = force_table.get_count();
 	vfs_write(file, &count, 4);
 	for (vdatalist_t::node_t *node = force_table.get_first(); node; node = force_table.get_next(node)) {
-		vfs_write(file, force_table.get_data(node), sizeof(force_t));
+		vfs_write(file, force_table.get_data(node), sizeof(object_force_t));
 	}
 }
 
@@ -145,7 +139,7 @@ void actor_mover_e::restore_user_state(void *file)
 {
 	int version;
 	int count;
-	force_t force;
+	object_force_t force;
 	actor_model_e::restore_user_state(file);
 	vfs_read(file, &version, 4);
 	vfs_read(file, &gravity_disabled, 1);
@@ -159,7 +153,7 @@ void actor_mover_e::restore_user_state(void *file)
 	force_table.remove_all();
 	vfs_read(file, &count, 4);
 	while (count--) {
-		vfs_read(file, &force, sizeof(force_t));
+		vfs_read(file, &force, sizeof(object_force_t));
 		force_insert(force.force, force.time);
 	}
 	set_transforms_dirty();

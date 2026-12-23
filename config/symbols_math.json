@@ -116,21 +116,37 @@
    "rva": "0x26eb0",
    "evidence": "name ours (after the exported default_rgb_stream_*); default target stored in the exported pointer memcpy32b by p3d_init_cpu_trampoline (0x9b90; rotation part: _pre 0x9b50)"
   },
-  "?default_div@@YAMMM@Z": {
-   "rva": "0x26ed0",
-   "evidence": "name ours (after the exported default_rgb_stream_*); default target stored in the exported pointer div_acc by p3d_init_cpu_trampoline (0x9b90; rotation part: _pre 0x9b50)"
-  },
-  "?default_recip@@YAMM@Z": {
-   "rva": "0x26ee0",
-   "evidence": "name ours (after the exported default_rgb_stream_*); default target stored in the exported pointer recip_acc by p3d_init_cpu_trampoline (0x9b90; rotation part: _pre 0x9b50)"
-  },
-  "?default_sqrt@@YAMM@Z": {
-   "rva": "0x26ef0",
-   "evidence": "name ours (after the exported default_rgb_stream_*); default target stored in the exported pointer sqrt_acc by p3d_init_cpu_trampoline (0x9b90; rotation part: _pre 0x9b50)"
-  },
   "src/p3shared/vmath.cpp|?coplanar_tri_tri@@YA_NABVvec3_t@@000000@Z": {
    "rva": "0x2c8b0",
    "evidence": "name from the published Moller tri_tri_intersect; only called by exported triangle_triangle_intersection (0x2c130); p3builder static 0x44c92"
+  },
+  "?default_div_acc@@YAMMM@Z": {
+   "rva": "0x26ed0",
+   "evidence": "name ours (after the exported default_rgb_stream_*); default target stored in the exported pointer div_acc by p3d_init_cpu_trampoline (0x9b90; rotation part: _pre 0x9b50)"
+  },
+  "?default_div_rgh@@YAMMM@Z": {
+   "rva": "0x26ed0",
+   "evidence": "name ours (after the exported default_rgb_stream_*); default target stored in the exported pointer div_acc by p3d_init_cpu_trampoline (0x9b90; rotation part: _pre 0x9b50)"
+  },
+  "?default_recip_acc@@YAMM@Z": {
+   "rva": "0x26ee0",
+   "evidence": "name ours (after the exported default_rgb_stream_*); default target stored in the exported pointer recip_acc by p3d_init_cpu_trampoline (0x9b90; rotation part: _pre 0x9b50)"
+  },
+  "?default_recip_rgh@@YAMM@Z": {
+   "rva": "0x26ee0",
+   "evidence": "name ours (after the exported default_rgb_stream_*); default target stored in the exported pointer recip_acc by p3d_init_cpu_trampoline (0x9b90; rotation part: _pre 0x9b50)"
+  },
+  "?default_sqrt_acc@@YAMM@Z": {
+   "rva": "0x26ef0",
+   "evidence": "name ours (after the exported default_rgb_stream_*); default target stored in the exported pointer sqrt_acc by p3d_init_cpu_trampoline (0x9b90; rotation part: _pre 0x9b50)"
+  },
+  "?default_sqrt_rgh@@YAMM@Z": {
+   "rva": "0x26ef0",
+   "evidence": "name ours (after the exported default_rgb_stream_*); default target stored in the exported pointer sqrt_acc by p3d_init_cpu_trampoline (0x9b90; rotation part: _pre 0x9b50)"
+  },
+  "?default_mult_vector_matrixf@@YIXPAVvec3_t@@PBV1@PBVmatrix_t@@HHH@Z": {
+   "rva": "0x16e20",
+   "evidence": "name ours (after the exported default_rgb_stream_*); default target stored in the exported pointer mult_vector_matrix by p3d_init_cpu_trampoline (0x9b90; rotation part: _pre 0x9b50)"
   }
  }
 }

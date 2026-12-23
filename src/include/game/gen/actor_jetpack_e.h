@@ -9,7 +9,8 @@ class actor_jetpack_e : public actor_model_e {	// size 0xbf0
 public:
 	char unk_b00[4];
 	float field_b04;	// 0xb04
-	char unk_b08[80];
+	int field_b08;	// 0xb08: 1 up, 2 forward
+	char unk_b0c[76];
 	skmod_model_t *field_b58;	// 0xb58
 	char unk_b5c[128];
 	bool field_bdc;	// 0xbdc
@@ -25,6 +26,7 @@ public:
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
 	void sub_6d610();
+	void sub_6d6b0();
 	void sub_6d7c0();
 };
 

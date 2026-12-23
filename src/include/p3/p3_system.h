@@ -3,6 +3,20 @@
 #include "p3_types.h"
 #include <string.h>
 
+// Features of the processor. The names are ours, after the texts in get_cpuflag_caps.
+enum p3_cpu_flag_t {
+    CPU_CPUID = 1,
+    CPU_FPU = 2,
+    CPU_MMX = 4,
+    CPU_CMOV = 8,
+    CPU_3DNOW = 0x10,
+    CPU_3DNOWEXT = 0x20,
+    CPU_SSE = 0x40,
+    CPU_SSE2 = 0x80,
+    CPU_CXMMX = 0x100,
+    CPU_MMXEXT = 0x200,
+};
+
 P3_API int bit_count(unsigned int);
 P3_API int bit_size(unsigned int);
 P3_API void p3d_init_cpu_trampoline(unsigned int, bool, bool);
@@ -54,7 +68,7 @@ P3_API int v_vsnprintf(char *, unsigned int, const char *, char *);
 
 // Inline helpers seen in the unoptimized p3builder.exe; names are ours.
 inline void *v_mempcpy(void *d, const void *s, unsigned int n) { memcpy(d, s, n); return (char *)d + n; }
-inline char *v_strncpy0(char *d, const char *s, unsigned int size) { d = v_stpncpy(d, s, size - 1); *d = '\0'; return d; }
+inline char *v_strncpy0(char *d, const char *s, unsigned int size) { d = v_stpncpy(d, s, --size); *d = '\0'; return d; }
 inline int v_vsnprintf0(char *buf, unsigned int size, const char *format, char *args)
 {
     int n = v_vsnprintf(buf, size, format, args);
@@ -69,13 +83,13 @@ template<class T> inline void v_swap(T &a, T &b) { T t = b; b = a; a = t; }
 inline unsigned short v_le16(unsigned short x) { return x; }  // byte order of stored data
 inline unsigned long v_le32(unsigned long x) { return x; }
 
-P3_UNPROVEN_FN(get_cpuflag_caps);
-P3_UNPROVEN(memcpy32b);  // function pointer, signature unknown
-P3_UNPROVEN(memset32b);  // function pointer, signature unknown
+extern "C" P3_API const char *get_cpuflag_caps(unsigned int);
+extern "C" P3_API void (__fastcall *memcpy32b)(void *, const void *, int);  // signature: default_memcpy32b
+extern "C" P3_API void (__fastcall *memset32b)(void *, int, int);  // signature: default_memset32b
 extern "C" P3_API void *(__cdecl *mm_memcpy)(void *, const void *, unsigned int);  // codeview
-P3_UNPROVEN(p3d_get_cpu_name);  // function pointer, signature unknown
+extern "C" P3_API const char *(__cdecl *p3d_get_cpu_name)();  // signature: printed by p3shared_init
 extern "C" P3_API unsigned int (__cdecl *p3d_get_cpu_speed)();  // signature: prism3d.exe 0x2cb0
-P3_UNPROVEN(p3d_get_cpu_vendor);  // function pointer, signature unknown
-P3_UNPROVEN(p3d_identify_cpu);  // function pointer, signature unknown
-P3_UNPROVEN(p3d_trig_init_tables);  // function pointer, signature unknown
+extern "C" P3_API const char *(__cdecl *p3d_get_cpu_vendor)();  // signature: printed by p3shared_init
+extern "C" P3_API unsigned int (__cdecl *p3d_identify_cpu)();  // returns p3_cpu_flag_t
+extern "C" P3_API bool (__cdecl *p3d_trig_init_tables)();  // signature: default_trig_init_tables
 #endif

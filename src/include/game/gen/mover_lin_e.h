@@ -7,7 +7,7 @@ class mover_lin_e : public class_145ea0 {	// size 0xd04
 public:
 	vec3_t *way_point;	// 0xb08
 	vec3_t *way_rot;	// 0xb0c
-	int way_point_count;	// 0xb10
+	unsigned int way_point_count;	// 0xb10
 	int way_rot_count;	// 0xb14
 	bool start_running;	// 0xb18
 	bool stop_at_point;	// 0xb19
@@ -50,6 +50,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void clip_delta(vec3_t *);
 	virtual void update_local_transforms();
+	void wrap_point(int &index);
 	void sub_fbce0();
 	void sub_fbf00();
 	static evalue_def_t evd_start_running, evd_stop_at_point, evd_speed, evd_loop_type, evd_way_point, evd_way_rot, evd_way_path;

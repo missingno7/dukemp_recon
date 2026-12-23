@@ -29,7 +29,7 @@ void ui_view_e::vf_71()
 	sub_1151a0();
 }
 
-void ui_view_e::vf_69(int a1)
+void ui_view_e::vf_69(rect_t *a1)
 {
 	vf_67(a1);
 	vf_64(a1);

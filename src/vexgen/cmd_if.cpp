@@ -16,7 +16,7 @@ extern "C" { void (*cvar_register_variable)(); }
 extern "C" { void (*cvar_link)(); }
 extern "C" { cvar_t *(*cvar_get)(const char *); }
 extern "C" { void (*cvar_get_list)(); }
-extern "C" { void (*cdl_param)(); }
+extern "C" { int (*cdl_param)(const char *, int); }
 extern "C" { void (*cdl_argc)(); }
 extern "C" { void (*cdl_argv)(); }
 
@@ -33,7 +33,7 @@ void cmd_if_init(void *handle)
 	cvar_link = (void (*)())GetProcAddress((HMODULE)handle, "cvar_link");
 	cvar_get = (cvar_t *(*)(const char *))GetProcAddress((HMODULE)handle, "cvar_get");
 	cvar_get_list = (void (*)())GetProcAddress((HMODULE)handle, "cvar_get_list");
-	cdl_param = (void (*)())GetProcAddress((HMODULE)handle, "cdl_param");
+	cdl_param = (int (*)(const char *, int))GetProcAddress((HMODULE)handle, "cdl_param");
 	cdl_argc = (void (*)())GetProcAddress((HMODULE)handle, "cdl_argc");
 	cdl_argv = (void (*)())GetProcAddress((HMODULE)handle, "cdl_argv");
 }

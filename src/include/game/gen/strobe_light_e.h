@@ -8,9 +8,10 @@ public:
 	float on_value;	// 0xa80
 	float off_value;	// 0xa84
 	float frequency;	// 0xa88
-	int field_a8c;	// 0xa8c
+	float field_a8c;	// 0xa8c, time in the current phase
 	bool field_a90;	// 0xa90
-	char unk_a91[7];
+	char unk_a91[3];
+	float period;	// 0xa94, 1 / frequency
 	bool start_on;	// 0xa98
 	pin_t activate;	// 0xa9c
 	strobe_light_e();

@@ -79,3 +79,119 @@ void counter_e::system()
 {
 	entity_t::system();
 }
+
+void counter_e::init()
+{
+	entity_t::init();
+	start.receive(sid, uid, start_active);
+}
+
+void counter_e::handler()
+{
+	entity_t::handler();
+	if (frequency == 0.0f)
+		return;
+	if (start.changed) {
+		if (start.value)
+			field_2a4 = 1;
+		start.reset();
+	}
+	if (stop.changed) {
+		if (stop.value)
+			field_2a4 = 0;
+		stop.reset();
+	}
+	if (reset.changed) {
+		if (reset.value) {
+			field_29c = 1;
+			field_2a8 = 1;
+		}
+		reset.reset();
+	}
+	if (!field_2a4)
+		return;
+	field_2a0 += (float)server->loc_tdelta;
+	float step = 1.0f / frequency;
+	if (field_2a0 >= step) {
+		int n = 0;
+		do {
+			field_2a0 -= step;
+			n++;
+		} while (field_2a0 >= step);
+		if (field_29c == 1) {
+			field_29c = 0;
+			field_298 = count_from;
+			output.send(sid, uid, field_298);
+			return;
+		} else if (field_2a8) {
+			if (count_to > count_from) {
+				field_298 += n;
+				if (field_298 > count_to) {
+					if (repeat) {
+						if (bounce) {
+							field_298 = count_to * 2 - field_298;
+							field_2a8 = 0;
+						} else
+							field_29c = 1;
+					} else {
+						field_298 = count_to;
+						field_2a4 = 0;
+						field_2a8 = 1;
+						field_29c = 1;
+					}
+				}
+			} else {
+				field_298 -= n;
+				if (field_298 < count_to) {
+					if (repeat) {
+						if (bounce) {
+							field_298 = count_to * 2 - field_298;
+							field_2a8 = 0;
+						} else
+							field_29c = 1;
+					} else {
+						field_298 = count_to;
+						field_2a4 = 0;
+						field_2a8 = 1;
+						field_29c = 1;
+					}
+				}
+			}
+		} else {
+			if (count_to > count_from) {
+				field_298 -= n;
+				if (field_298 < count_from) {
+					if (repeat) {
+						if (bounce) {
+							field_298 = count_from * 2 - field_298;
+							field_2a8 = 1;
+						} else
+							field_29c = 1;
+					} else {
+						field_298 = count_to;
+						field_2a4 = 0;
+						field_2a8 = 1;
+						field_29c = 1;
+					}
+				}
+			} else {
+				field_298 += n;
+				if (field_298 > count_from) {
+					if (repeat) {
+						if (bounce) {
+							field_298 = count_from * 2 - field_298;
+							field_2a8 = 1;
+						} else
+							field_29c = 1;
+					} else {
+						field_298 = count_to;
+						field_2a4 = 0;
+						field_2a8 = 1;
+						field_29c = 1;
+					}
+				}
+			}
+		}
+		output.send(sid, uid, field_298);
+	}
+}

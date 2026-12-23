@@ -7,14 +7,12 @@ extern const char *classname_actor_proj_smech_r;
 
 class actor_proj_smech_r_e : public actor_proj_prpg_e {	// size 0xc30
 public:
-	char unk_c08[12];
-	float field_c14;	// 0xc14
-	float field_c18;	// 0xc18
-	float field_c1c;	// 0xc1c
-	float field_c20;	// 0xc20
-	float field_c24;	// 0xc24
-	float field_c28;	// 0xc28
-	snd_element_t *field_c2c;	// 0xc2c
+	vec3_t path_position;	// 0xc08: the rocket turns around it
+	float spiral_angle;	// 0xc14
+	vec3_t direction;	// 0xc18
+	float speed;	// 0xc24: after one second
+	float start_time;	// 0xc28: of the acceleration, or 0
+	snd_element_t *fly_sound;	// 0xc2c
 	actor_proj_smech_r_e();
 	virtual ~actor_proj_smech_r_e();
 	virtual const char *get_classname() { return classname_actor_proj_smech_r; }

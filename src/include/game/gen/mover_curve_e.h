@@ -9,7 +9,7 @@ public:
 	vec3_t *way_rot;	// 0xb0c
 	vec3_t *way_curve;	// 0xb10
 	float *way_factor;	// 0xb14
-	int way_point_count;	// 0xb18
+	unsigned int way_point_count;	// 0xb18
 	int way_rot_count;	// 0xb1c
 	int way_curve_count;	// 0xb20
 	int way_factor_count;	// 0xb24
@@ -21,12 +21,14 @@ public:
 	pin_t point_signal;	// 0xb9c
 	pin_t pos_signal;	// 0xc04
 	pin_t running;	// 0xc6c
-	int field_cd4;	// 0xcd4
+	float *field_cd4;	// 0xcd4, length of the curve from every point
 	int field_cd8;	// 0xcd8
 	int field_cdc;	// 0xcdc
 	bool field_ce0;	// 0xce0
 	float field_ce4;	// 0xce4
-	char unk_ce8[36];
+	float field_ce8;	// 0xce8, length of the segment
+	quat_t rot_from;	// 0xcec
+	quat_t rot_to;	// 0xcfc
 	mover_curve_e();
 	virtual ~mover_curve_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_way_path; }
@@ -46,6 +48,7 @@ public:
 	virtual void clip_delta(vec3_t *);
 	virtual void update_local_transforms();
 	void sub_fd0f0();
+	void wrap_point(int &index);
 	void sub_fd330();
 	void sub_fd4e0();
 	static evalue_def_t evd_start_running, evd_stop_at_point, evd_speed, evd_loop_type, evd_way_point, evd_way_rot, evd_way_curve, evd_way_factor, evd_way_path;

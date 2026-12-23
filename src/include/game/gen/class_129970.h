@@ -63,6 +63,7 @@ public:
 	void sub_22850();
 	void sub_228e0();
 	void sub_22b80();
+	void sub_22c70(const vec3_t &position, const vec3_t &rotation);
 };
 
 #endif

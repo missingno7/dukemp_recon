@@ -7,10 +7,6 @@ extern const char *classname_actor_weap_shotgun;
 
 class actor_weap_shotgun_e : public class_131598 {	// size 0xd28
 public:
-	int field_be4;	// 0xbe4
-	int field_be8;	// 0xbe8
-	int field_bec;	// 0xbec
-	int field_bf0;	// 0xbf0
 	int field_bf4;	// 0xbf4
 	float field_bf8;	// 0xbf8
 	int field_bfc;	// 0xbfc

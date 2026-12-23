@@ -8,15 +8,31 @@ void monst_securitymech2_e::init()
 {
 	class_12b4d8::init();
 	field_f14 = 2;
-	field_f60 = 0.05f;
-	field_f64 = 3;
+	burst_delay = 0.05f;
+	shots = 3;
+}
+
+void monst_securitymech2_e::vf_186()
+{
+	class_12b4d8::vf_186();
+	shots--;
+	if (shots > 0) {
+		flags.idle_pending = true;
+		idle_time = (float)server->loc_time + burst_delay;
+		advance_state = 0;
+		advance_time = 0.0f;
+	} else {
+		shots = 3;
+		flags.idle_pending = false;
+		idle_time = 0.0f;
+	}
 }
 
 void monst_securitymech2_e::store_user_state(void *a1)
 {
 	int v1 = 1;
 	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_f64, 4);
+	vfs_write(a1, &shots, 4);
 	class_12b4d8::store_user_state(a1);
 }
 
@@ -24,6 +40,6 @@ void monst_securitymech2_e::restore_user_state(void *a1)
 {
 	int v1;
 	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &field_f64, 4);
+	vfs_read(a1, &shots, 4);
 	class_12b4d8::restore_user_state(a1);
 }

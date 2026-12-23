@@ -9,6 +9,7 @@
 #include "p3/p3_defs.h"
 
 static weapon_anim_set_t weapon_anims;
+static const float power_scale = 2.0f;	// damage while power 2 (berserk) lasts
 const char *classname_actor_weap_base = "actor_weap_base";
 
 actor_weap_base_e::actor_weap_base_e()
@@ -44,7 +45,7 @@ void actor_weap_base_e::destroy()
 	if (dryfire)
 		snd_delete(dryfire);
 	dryfire = 0;
-	weapon_anims.sub_c5450();
+	weapon_anims.release();
 }
 
 void actor_weap_base_e::vf_140(const char *key, def_obj_t *def)
@@ -82,7 +83,7 @@ void actor_weap_base_e::init()
 	class_131598::init();
 	if (snd_new)
 		dryfire = snd_new("sounds/e01/weap/ge_dryfire.ogg", 0, (entity_proc_t *)-1);
-	weapon_anims.sub_c5440();
+	weapon_anims.add_ref();
 	vf_144(&weapon_anims, "arifle_anims");
 	for (entity_base_t *child = child_list; child; child = child->next_in_context) {
 		if (child->type & 2 && stricmp(child->name, "smokedebris") == 0 && strcmp("actor_debris", child->get_classname()) == 0) {
@@ -134,13 +135,13 @@ void actor_weap_base_e::pre_draw()
 
 void actor_weap_base_e::sub_53c30()
 {
-	if (field_b87 == true) {
+	if (pose.ladder == true) {
 		int variant;
 		int kind;
-		if (field_b89 == true) {
+		if (pose.ladder_back == true) {
 			variant = field_c60;
 			kind = 2;
-		} else if (field_b88 == true) {
+		} else if (pose.ladder_left == true) {
 			variant = field_c50;
 			kind = 0;
 		} else {
@@ -148,9 +149,13 @@ void actor_weap_base_e::sub_53c30()
 			kind = 1;
 		}
 		if (state == WPS_IDLE) {
-			if (idle_kind >= 0 && idle_kind <= 2 && kind == idle_kind) {
-				if (anim_done == true)
-					vf_138();
+			if (idle_kind >= 0 && idle_kind <= 2) {
+				if (kind == idle_kind) {
+					if (anim_done == true)
+						vf_138();
+				} else {
+					vf_135(WPS_ATTACKING, variant);
+				}
 			} else {
 				vf_135(WPS_ATTACKING, variant);
 			}
@@ -164,18 +169,18 @@ void actor_weap_base_e::sub_53c30()
 
 void actor_weap_base_e::sub_53d00()
 {
-	now = server->loc_time;
+	now = get_time();
 	float delta = now - last_shot;
 	if ((state == WPS_IDLE || delta > fire_delay) && command & WPF_FIRE) {
 		int variant = attack_anim;
-		if (field_b87 == true) {
-			if (field_b89 == true)
+		if (pose.ladder == true) {
+			if (pose.ladder_back == true)
 				variant = field_c5c;
-			else if (field_b88 == true)
+			else if (pose.ladder_left == true)
 				variant = field_c4c;
 			else
 				variant = field_c54;
-		} else if (field_b84 == true) {
+		} else if (pose.up == true) {
 			variant = field_c48;
 		}
 		if (vf_135(WPS_ATTACKING, variant)) {
@@ -188,7 +193,7 @@ void actor_weap_base_e::sub_53d00()
 		}
 	} else if (state == WPS_ATTACKING && anim_done == true) {
 		if (delta > idle_delay || !(command & WPF_DRAWN)) {
-			if (!field_b87)
+			if (!pose.ladder)
 				vf_139(0.1f, true);
 			state = WPS_IDLE;
 		} else {
@@ -221,7 +226,7 @@ void actor_weap_base_e::sub_53f00()
 	if (entity) {
 		entity->init();
 		if (entity->type & 2 && entity->type_user & 0x400) {
-			class_12da78 *projectile = (class_12da78 *)entity;
+			class_12d858 *projectile = (class_12d858 *)entity;
 			vec3_t up(0.0f, 0.0f, 1.0f);
 			vec3_t rotation(0.0f, 0.0f, rand() % 360);
 			vec3_t velocity;
@@ -233,14 +238,15 @@ void actor_weap_base_e::sub_53f00()
 			sub_516b0(&velocity);
 			velocity[1] = 0.0f;
 			dir = dir.rotate_delta(vec3_t(-5.0f, 0.0f, 0.0f));
-			dir = dir.rotate_delta(vec3_t(5 - rand() % 10, 0.0f, 0.0f));
+			float spread = 5 - rand() % 10;
+			dir = dir.rotate_delta(vec3_t(spread, 0.0f, 0.0f));
 			velocity += dir * (600.0f - rand() % 300);
 			projectile->apply_acceleration(velocity);
 			projectile->sub_39000((entity_t *)owner, 0.2f, true, false);
 			if (game_module->state->stats.power[2] > 0.0f)
-				((class_12d858 *)projectile)->vf_131("proj_damage", proj_damage * 2.0f);
+				projectile->vf_131("proj_damage", proj_damage * power_scale);
 			else
-				((class_12d858 *)projectile)->vf_131("proj_damage", proj_damage);
+				projectile->vf_131("proj_damage", proj_damage);
 			projectile->sub_39980((class_137000 *)sub_510f0());
 		}
 	}
@@ -249,7 +255,7 @@ void actor_weap_base_e::sub_53f00()
 		vf_132(&dir);
 		vf_133(&smoke->mass.r_position, smoke_offset);
 		smoke->mass.r_position += dir * smoke_dir_offset;
-		mass.axial.inverse.mult_point(&smoke->mass.r_position);
+		mass.axial.inverse.mult_point(&smoke->mass.r_position, smoke->mass.r_position);
 	}
 }
 

@@ -6,7 +6,7 @@
 class ui_view_e;
 class ui_hdl_intro_e : public ui_handler_default_e {	// size 0x11e0
 public:
-	dstring_t lines[1024];	// 0x1d4: 32 pages of 32 lines, names ours
+	dstring_t lines[32][32];	// 0x1d4: 32 pages of 32 lines, names ours
 	int field_11d4;	// 0x11d4
 	int page;	// 0x11d8
 	float fade;	// 0x11dc

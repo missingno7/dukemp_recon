@@ -1,68 +1,71 @@
-// actor_weap_pcannon: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_weap_pcannon: layout and slots recovered by tools/classgen.py; all names of members are ours.
 #ifndef GAME_ACTOR_WEAP_PCANNON_E_H
 #define GAME_ACTOR_WEAP_PCANNON_E_H
 #include "game/gen/class_131598.h"
 
 extern const char *classname_actor_weap_pcannon;
 
+class actor_proj_plasma_e;
+
+// Ring of values; nothing in the program reads it
+struct pcannon_samples_t {	// size 0x1c, names ours
+	float values[5];	// 0x0
+	int pos;	// 0x14
+	int size;	// 0x18
+	pcannon_samples_t() { memset(values, 0, sizeof(values)); pos = 0; size = 5; }
+};
+
 class actor_weap_pcannon_e : public class_131598 {	// size 0xccc
 public:
-	char unk_be4[16];
-	int field_bf4;	// 0xbf4
-	int field_bf8;	// 0xbf8
-	int field_bfc;	// 0xbfc
-	int field_c00;	// 0xc00
-	int field_c04;	// 0xc04
-	int field_c08;	// 0xc08
-	int field_c0c;	// 0xc0c
-	int field_c10;	// 0xc10
-	int field_c14;	// 0xc14
-	int field_c18;	// 0xc18
-	int field_c1c;	// 0xc1c
-	int field_c20;	// 0xc20
+	float charge_time;	// 0xbf4: how long the owner charges
+	pcannon_samples_t samples;	// 0xbf8
+	snd_element_t *dryfire;	// 0xc14
+	snd_element_t *charge_sound;	// 0xc18
+	snd_element_t *attack_sound;	// 0xc1c
+	snd_element_t *discharge_sound;	// 0xc20
 	bool field_c24;	// 0xc24
-	int field_c28;	// 0xc28
-	int field_c2c;	// 0xc2c
-	int field_c30;	// 0xc30
-	int field_c34;	// 0xc34
-	int field_c38;	// 0xc38
-	int field_c3c;	// 0xc3c
+	skmod_anim_data_t *open_anim;	// 0xc28
+	skmod_anim_data_t *closed_anim;	// 0xc2c
+	skmod_anim_data_t *opening_anim;	// 0xc30
+	skmod_anim_data_t *closing_anim;	// 0xc34
+	skmod_anim_t *chamber_anim;	// 0xc38: runs on the model of the weapon
+	skmod_anim_data_t *chamber_data;	// 0xc3c: data of chamber_anim
 	char unk_c40[1];
-	bool field_c41;	// 0xc41
-	float field_c44;	// 0xc44
-	float field_c48;	// 0xc48
-	float field_c4c;	// 0xc4c
-	float field_c50;	// 0xc50
-	float field_c54;	// 0xc54
-	int field_c58;	// 0xc58
-	int field_c5c;	// 0xc5c
-	int field_c60;	// 0xc60
-	int field_c64;	// 0xc64
-	int field_c68;	// 0xc68
-	int field_c6c;	// 0xc6c
-	int field_c70;	// 0xc70
-	int field_c74;	// 0xc74
-	int field_c78;	// 0xc78
-	int field_c7c;	// 0xc7c
-	int field_c80;	// 0xc80
-	int field_c84;	// 0xc84
-	int field_c88;	// 0xc88
-	int field_c8c;	// 0xc8c
-	int field_c90;	// 0xc90
-	int field_c94;	// 0xc94
-	int field_c98;	// 0xc98
-	int field_c9c;	// 0xc9c
-	int field_ca0;	// 0xca0
-	int field_ca4;	// 0xca4
-	int field_ca8;	// 0xca8
-	int field_cac;	// 0xcac
-	int field_cb0;	// 0xcb0
-	int field_cb4;	// 0xcb4
-	int field_cb8;	// 0xcb8
-	int field_cbc;	// 0xcbc
-	int field_cc0;	// 0xcc0
-	int field_cc4;	// 0xcc4
-	int field_cc8;	// 0xcc8
+	bool discharged;	// 0xc41: the ammunition ran out while charging
+	float proj_damage;	// 0xc44: with a full charge
+	float proj_min_damage;	// 0xc48
+	float proj_ammo_min;	// 0xc4c
+	float proj_ammo_rate;	// 0xc50
+	float ammo_charge;	// 0xc54: charge of one round
+	int idle_kind;	// 0xc58: 0-2 on a ladder, else -1
+	int charge_anim;	// 0xc5c: the rest are variants of WPS_ATTACKING
+	int up_charge_anim;	// 0xc60
+	int ladder_right_charge_anim;	// 0xc64
+	int ladder_left_charge_anim;	// 0xc68
+	int ladder_back_charge_anim;	// 0xc6c
+	int swing_charge_anim;	// 0xc70
+	int ladder_right_idle_anim;	// 0xc74
+	int ladder_left_idle_anim;	// 0xc78
+	int ladder_back_idle_anim;	// 0xc7c
+	int attack_anim;	// 0xc80
+	int weak_attack_anim;	// 0xc84
+	int up_attack_anim;	// 0xc88
+	int up_weak_attack_anim;	// 0xc8c
+	int ladder_left_attack_anim;	// 0xc90
+	int ladder_right_attack_anim;	// 0xc94
+	int ladder_left_weak_attack_anim;	// 0xc98
+	int ladder_right_weak_attack_anim;	// 0xc9c
+	int ladder_back_attack_anim;	// 0xca0
+	int ladder_back_weak_attack_anim;	// 0xca4
+	int crouch_attack_anim;	// 0xca8
+	int crouch_weak_attack_anim;	// 0xcac
+	int swing_attack_anim;	// 0xcb0
+	int swing_weak_attack_anim;	// 0xcb4
+	int cur_charge_anim;	// 0xcb8
+	float charge;	// 0xcbc: 0 to 1
+	float wanted_charge;	// 0xcc0
+	float next_shake;	// 0xcc4
+	float cooldown;	// 0xcc8
 	actor_weap_pcannon_e();
 	virtual ~actor_weap_pcannon_e();
 	virtual const char *get_classname() { return classname_actor_weap_pcannon; }
@@ -75,7 +78,12 @@ public:
 	virtual void vf_128();
 	virtual void vf_133(vec3_t *out, const vec3_t &offset);
 	virtual void vf_140(const char *key, def_obj_t *def);
-	void sub_58720();
+	void run_ladder();	// 0x58720
+	void run();	// 0x588a0
+	void launch(const vec3_t &pos, const vec3_t &dir);	// 0x590f0
+	actor_proj_plasma_e *new_projectile();	// 0x59790
+	void get_launch_velocity(vec3_t *velocity, const vec3_t &dir);	// 0x599c0
+	void run_charge_anim();	// 0x59b70
 };
 
 #endif

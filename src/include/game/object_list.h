@@ -8,6 +8,7 @@ template <class T> struct object_list_t {	// size 0x2c
 	vptrlist_t list;	// 0x0
 	bmem_manager mm;	// 0x14
 	vptrlist_t::node_t *pos;	// 0x28, position of the running loop
+	T *get_first() { pos = list.get_first(); if (pos) return (T *)list.get_ptr(pos); return 0; }	// existence and name inferred
 };
 
 #endif

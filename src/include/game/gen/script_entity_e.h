@@ -44,7 +44,8 @@ public:
 	bool start_active;	// 0xa9c
 	bool skipable;	// 0xa9d
 	bool always_play;	// 0xa9e
-	char unk_a9f[9];
+	bool field_a9f;	// 0xa9f
+	char unk_aa0[8];
 	int field_aa8;	// 0xaa8
 	int field_aac;	// 0xaac
 	char unk_ab0[8];
@@ -69,6 +70,7 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
+	void sub_b40f0();
 	static evalue_def_t evd_letterbox, evd_start_active, evd_skipable, evd_always_play, evd_pointlist, evd_entity_name, evd_target_type, evd_target_track, evd_target_point, evd_target_orient, evd_target_time, evd_animation, evd_ground, evd_anim_loop, evd_wait_type, evd_wait_value, evd_run_for, evd_trigger_value, evd_trigger_delay, evd_commandlist;
 	static evalue_def_t *last_evalue_def() { return &evd_commandlist; }
 };

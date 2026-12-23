@@ -28,7 +28,6 @@ public:
 	virtual void apply_acceleration(const vec3_t &a1);	// slot 128
 	virtual void move_along_ground(const vec3_t &a1);	// slot 129
 	virtual void check_ground();	// slot 130
-	void sub_8bb60(float distance);
 	void apply_friction();
 	void apply_gravity();
 };

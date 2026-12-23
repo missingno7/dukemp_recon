@@ -2,6 +2,10 @@
 #include "game/weapon_states.h"
 #include "game/gen/ui_menuitem_e.h"
 #include "game/gen/game_module_t.h"
+#include <stdlib.h>
+#include "game/ui_draw.h"
+#include "p3/p3_system.h"
+#include "p3/p3_containers.h"
 #include <string.h>
 #include "game/api.h"
 #include "game/gen/ui_window_e.h"
@@ -75,7 +79,7 @@ void ui_menuitem_e::vf_85()
 	}
 }
 
-void ui_menuitem_e::vf_83(char flags)
+void ui_menuitem_e::vf_83(int flags)
 {
 	if (flags & 0x1d) {
 		field_23c = false;
@@ -86,4 +90,23 @@ void ui_menuitem_e::vf_83(char flags)
 		}
 	}
 	ui_view_e::vf_83(flags);
+}
+
+bool ui_menuitem_e::vf_72(const char *a1)
+{
+	bool handled = ui_view_e::vf_72(a1);
+	if (handled) {
+		return handled;
+	}
+	arg_t args;
+	args.separate(a1, ' ', -1, true, false);
+	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_cmd")) {
+		vf_84(v_atoi(args.argv[2]), args.argv[3]);
+		return true;
+	}
+	if (args.argc == 2 && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "press")) {
+		vf_85();
+		return true;
+	}
+	return false;
 }

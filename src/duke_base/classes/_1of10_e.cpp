@@ -89,3 +89,77 @@ void _1of10_e::restore_user_state(void *a1)
 	vfs_read(a1, &v1, 1);
 	input.value = v1;
 }
+
+void _1of10_e::handler()
+{
+	if (input.changed) {
+		if (field_55c != input.value) {
+			switch (field_55c) {
+			case 0:
+				output0.send(sid, uid, 0);
+				break;
+			case 1:
+				output1.send(sid, uid, 0);
+				break;
+			case 2:
+				output2.send(sid, uid, 0);
+				break;
+			case 3:
+				output3.send(sid, uid, 0);
+				break;
+			case 4:
+				output4.send(sid, uid, 0);
+				break;
+			case 5:
+				output5.send(sid, uid, 0);
+				break;
+			case 6:
+				output6.send(sid, uid, 0);
+				break;
+			case 7:
+				output7.send(sid, uid, 0);
+				break;
+			case 8:
+				output8.send(sid, uid, 0);
+				break;
+			case 9:
+				output9.send(sid, uid, 0);
+				break;
+			}
+		}
+		switch (input.value) {
+		case 0:
+			output0.send(sid, uid, 1);
+			break;
+		case 1:
+			output1.send(sid, uid, 1);
+			break;
+		case 2:
+			output2.send(sid, uid, 1);
+			break;
+		case 3:
+			output3.send(sid, uid, 1);
+			break;
+		case 4:
+			output4.send(sid, uid, 1);
+			break;
+		case 5:
+			output5.send(sid, uid, 1);
+			break;
+		case 6:
+			output6.send(sid, uid, 1);
+			break;
+		case 7:
+			output7.send(sid, uid, 1);
+			break;
+		case 8:
+			output8.send(sid, uid, 1);
+			break;
+		case 9:
+			output9.send(sid, uid, 1);
+			break;
+		}
+		field_55c = input.value;
+		input.reset();
+	}
+}

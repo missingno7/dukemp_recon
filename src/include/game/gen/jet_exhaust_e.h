@@ -11,7 +11,10 @@ public:
 	vec3_t exhaust_dir;	// 0xae0
 	float scale;	// 0xaec
 	float density;	// 0xaf0
-	char unk_af4[40];
+	char unk_af4[32];
+	int field_b14;	// 0xb14: number of particles
+	jet_exhaust_e *field_b18;	// 0xb18
+	int get_count() const { return field_b14 + (field_b18 ? field_b18->field_b14 : 0); }	// existence and name inferred: 0x4f480
 	jet_exhaust_e();
 	virtual ~jet_exhaust_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_density; }

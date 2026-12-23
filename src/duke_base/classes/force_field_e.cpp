@@ -7,7 +7,7 @@
 #include "game/api.h"
 #include "p3/if_mm.h"
 #include "p3/if_rend.h"
-#include "game/map_mesh.h"
+#include "game/map_resources.h"
 #include "p3/if_ci.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>

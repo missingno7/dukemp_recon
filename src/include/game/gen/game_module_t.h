@@ -11,7 +11,7 @@ class def_pool_t;
 class game_base_proc_t;
 class game_material_t;
 class game_state_t;
-class kill_stats_t;
+class ai_server_t;
 class map_settings_e;
 
 enum {	// definition files of sub_e6d10
@@ -56,13 +56,15 @@ public:
 
 	game_module_t();
 	virtual ~game_module_t();
+	game_base_proc_t *get_game() const { return game; }	// existence and name inferred: 0x15e50
+	game_state_t *get_state() const { return state; }	// existence and name inferred: 0x12aa0
 	void init();	// 0xe6930
 	void create_game();	// 0xe6950
 	void release_defs();	// 0xe69d0
 	void shutdown();	// 0xe6a70
 	void load_materials();	// 0xe6aa0
 	void free_materials();	// 0xe6ca0
-	kill_stats_t *sub_e6cf0(entity_proc_t *server);
+	ai_server_t *sub_e6cf0(entity_proc_t *server);
 	def_pool_t *sub_e6d10(int file);	// DEF_...
 	int sub_e6eb0();	// value of the console variable g_debug
 	void sub_e6f30(map_settings_e *settings);	// add
@@ -77,6 +79,7 @@ public:
 	void sub_e7780(object_e *object, vec3_t *normal);
 	void sub_e7850(int **materials, int *count);	// materials without decals
 	vec3_t sub_e7870(entity_proc_t *server, const vec3_t &pos, const vec3_t &rot, float distance, game_material_t **material, tmatcher_t *match);
+	bool sub_e7c10(int episode);	// the player has the key of the episode
 	void sub_e7d00();	// letterbox on
 	void sub_e7d70();	// letterbox off
 	void sub_e7e00(object_e *object, vec3_t *gravity);

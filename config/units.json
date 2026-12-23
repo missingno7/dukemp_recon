@@ -46,8 +46,6 @@
   {"module": "duke_base", "src": "src/vexgen/bind_if.cpp"},
   {"module": "duke_base", "src": "src/vexgen/skmod_if.cpp"},
   {"module": "duke_base", "src": "src/vexgen/lcl_if.cpp"},
-  {"module": "duke_base", "src": "src/duke_base/evalues/class_16f588.cpp"},
-  {"module": "duke_base", "src": "src/duke_base/evalues/class_16f648.cpp"},
   {"module": "duke_base", "src": "src/duke_base/evalues/class_178ab0.cpp"}
  ]
 }

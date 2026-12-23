@@ -2,6 +2,8 @@
 #include "game/weapon_states.h"
 #include "game/gen/mover_lin_e.h"
 #include "game/gen/game_module_t.h"
+#include "p3/if_rend.h"
+#include "p3/p3_asm.h"
 #include <stddef.h>
 
 static const float def_speed = 1.4e-43f;
@@ -114,4 +116,122 @@ void mover_lin_e::restore_user_state(void *a1)
 	char v1;
 	vfs_read(a1, &v1, 1);
 	field_ccc = v1 != 0;
+}
+
+void mover_lin_e::init()
+{
+	if (way_point_count > 0) {
+		mass.r_position += way_point[0];
+		mass.c_rotation = way_rot[0];
+	}
+	object_e::init();
+	sub_fbce0();
+	if (start_running)
+		active.receive(sid, uid, 1);
+}
+
+void mover_lin_e::clip_delta(vec3_t *delta)
+{
+	remaining -= delta->length();
+}
+
+void mover_lin_e::draw(const vec3_t &pos)
+{
+	update_transforms();
+	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+	map_e::vf_106(pos);
+	rend_pop();
+}
+
+inline void mover_lin_e::wrap_point(int &index)
+{
+	if (index >= (int)way_point_count) {
+		switch (loop_type) {
+		case 0:
+		case 2:
+			index = 0;
+			break;
+		case 1:
+			field_ccc = !field_ccc;
+			index = way_point_count - 2;
+			break;
+		}
+	}
+	if (index < 0) {
+		switch (loop_type) {
+		case 0:
+		case 2:
+			index = way_point_count - 1;
+			break;
+		case 1:
+			field_ccc = !field_ccc;
+			index = 1;
+			break;
+		}
+	}
+}
+
+void mover_lin_e::sub_fbce0()
+{
+	if (way_point_count >= 2) {
+		field_cc4 += field_ccc ? 1 : -1;
+		wrap_point(field_cc4);
+		field_cc8 = field_cc4 + (field_ccc ? 1 : -1);
+		wrap_point(field_cc8);
+		set_segment();
+	}
+}
+
+void mover_lin_e::sub_fbf00()
+{
+	vec3_t move;
+	if (remaining <= 0.01f) {
+		if (stop_at_point)
+			active.receive(sid, uid, 0);
+		sub_fbce0();
+		if (loop_type == 2 && field_cc8 == 0) {
+			mass.r_position += dir * remaining;
+			set_transforms_dirty();
+			sub_fbce0();
+			active.receive(sid, uid, 0);
+		}
+		point_signal.send(sid, uid, 1);
+		pos_signal.send(sid, uid, field_cc4);
+	} else {
+		float step = (float)server->loc_tdelta * speed;
+		if (remaining - step < 0.0f)
+			step = remaining;
+		move = dir * step;
+		set_delta(move);
+		quat_t q;
+		q.slerp(rot_from, rot_to, 1.0f - remaining / distance);
+		mass.c_rotation = q.get_ypr();
+		set_transforms_dirty();
+	}
+}
+
+void mover_lin_e::edit_set_initial(evalue_def_t *def, int index)
+{
+	if (!stricmp(def->name, "way_point")) {
+		if (way_point_count == 1) {
+			way_point[index] = mass.r_position;
+			way_point[index][0] += 32.0f;
+		} else if (index > 0 && index < (int)way_point_count - 1) {
+			way_point[index].lerp(way_point[index - 1], way_point[index + 1], 0.5f);
+		} else if (way_point_count > 0 && index == 0) {
+			way_point[0] = way_point[1];
+			way_point[0][0] -= 32.0f;
+		} else if (way_point_count > 2) {
+			way_point[index].lerp(way_point[index - 2], way_point[index - 1], 2.0f);
+		} else {
+			way_point[index] = way_point[index - 1] + vec3_t(32.0f, 0.0f, 0.0f);
+		}
+	} else if (!stricmp(def->name, "way_rot")) {
+		if (way_rot_count == 1)
+			way_rot[index] = vec3_t(0.0f, 0.0f, 0.0f);
+		else if (index == 0 && way_point_count > 1)
+			way_rot[0] = way_rot[1];
+		else
+			way_rot[index] = way_rot[index - 1];
+	}
 }

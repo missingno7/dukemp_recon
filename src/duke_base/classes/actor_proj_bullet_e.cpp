@@ -185,7 +185,7 @@ void actor_proj_bullet_e::hit(entity_t *entity, colldesc_t *desc)
 			if (!(entity->type_user & 0x20) || ((class_12b838 *)entity)->state < 20) {
 				if (amount > 0.0f) {
 					((class_137000 *)entity)->vf_101(0, amount, &source);
-					if (entity->get_classname() == classname_monst_roachoid3 && ((monst_roachoid3_e *)entity)->field_eec) {
+					if (entity->get_classname() == classname_monst_roachoid3 && ((monst_roachoid3_e *)entity)->ducked) {
 						sound = snd_new("sounds/e03/monst/hit_roachoid.ogg", 1, server);
 						if (sound) {
 							snd_position(sound, get_world_pos());
@@ -193,7 +193,7 @@ void actor_proj_bullet_e::hit(entity_t *entity, colldesc_t *desc)
 						}
 					}
 					if (source.attacker && (source.attacker->type & 2))
-						source.attacker->vf_104((int)entity);
+						source.attacker->vf_104(entity);
 					game_module->sub_e8be0(entity, desc->local_pos, start - end);
 					field_bcc -= 1.0f;
 				}

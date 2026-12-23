@@ -7,7 +7,7 @@
 #include "game/game_state.h"
 #include "game/gen/actor_proj_glopp_e.h"
 #include "game/gen/class_138490.h"
-#include "game/kill_stats.h"
+#include "game/ai_server.h"
 extern const char *classname_actor_proj_glopp;
 
 monst_anim_set_t class_128f48::anims;
@@ -149,7 +149,7 @@ void class_128f48::vf_107(double a1, unsigned char a2)
 void class_128f48::vf_154()
 {
 	if (!charged && !visited && !visiting && (rand() & 255) == 255) {
-		object_e *target = game_module->sub_e6cf0(server)->sub_c5350(this);
+		object_e *target = game_module->sub_e6cf0(server)->nearest_target(this);
 		if (target && target->get_world_pos().dist_squared(get_world_pos()) < 500.0f * 500.0f) {
 			vec3_t to = target->get_world_pos();
 			to[1] += mass.dimensions[1];

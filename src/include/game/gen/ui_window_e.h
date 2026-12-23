@@ -31,7 +31,7 @@ public:
 	virtual void post_init();
 	virtual void vf_70();
 	virtual void vf_73(float a1, float a2, bool a3);
-	virtual bool vf_77(int a1);
+	virtual bool vf_77(bool on);
 	virtual void vf_78(int a1);
 	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);
 	virtual int vf_81(int a1);

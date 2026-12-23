@@ -2228,7 +2228,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x1821c8"
 },
-"?evd_axis@class_16f588@@2Uevalue_def_t@@A": {
+"?evd_axis@wave_effector_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x16f588"
 },
@@ -4588,7 +4588,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16c238"
 },
-"?evd_wave_amplitude@class_16f588@@2Uevalue_def_t@@A": {
+"?evd_wave_amplitude@wave_effector_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x1836e8"
 },
@@ -4596,7 +4596,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x183680"
 },
-"?evd_wave_frequency@class_16f588@@2Uevalue_def_t@@A": {
+"?evd_wave_frequency@wave_effector_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x16f468"
 },
@@ -4604,7 +4604,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16f298"
 },
-"?evd_wave_length@class_16f588@@2Uevalue_def_t@@A": {
+"?evd_wave_length@wave_effector_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x16f4c8"
 },
@@ -4616,7 +4616,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17c250"
 },
-"?evd_wave_phase@class_16f588@@2Uevalue_def_t@@A": {
+"?evd_wave_phase@wave_effector_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x16f528"
 },
@@ -4628,7 +4628,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17c1f0"
 },
-"?evd_waves@class_16f648@@2Uevalue_def_t@@A": {
+"?evd_waves@wave_effector_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x16f648"
 },

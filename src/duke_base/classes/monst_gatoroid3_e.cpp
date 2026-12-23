@@ -107,7 +107,7 @@ void monst_gatoroid3_e::vf_170()
 				next_anim = 3;
 			else
 				next_anim = 4;
-			if (vf_206()->sub_c5490(next_anim, 0))
+			if (vf_206()->get_anim(next_anim, 0))
 				return;
 		}
 		next_anim = 1;

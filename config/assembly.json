@@ -54,6 +54,190 @@
    ],
    "level": "PROVEN",
    "evidence": "rdtsc, then both halves stored to locals. Visual C++ 6.0 has no intrinsic for rdtsc. The unoptimized p3builder.exe has the same function with rdtsc at 0x341cd."
+  },
+  {
+   "file": "src/include/p3/p3_asm.h",
+   "function": "highest_bit",
+   "size": 5,
+   "sites": [
+    "p3shared:0x2bc7",
+    "p3shared:0x2c07"
+   ],
+   "level": "STRONG",
+   "evidence": "bsr. The compiler has no operator or intrinsic for it. p3builder.exe has the helper as a separate function; it is also inlined at 0x2b2e1."
+  },
+  {
+   "file": "src/include/p3/p3_asm.h",
+   "function": "lowest_bit",
+   "size": 5,
+   "sites": [
+    "p3shared:0x11799",
+    "p3shared:0x117b0",
+    "p3shared:0x117c7",
+    "p3shared:0x117de",
+    "p3shared:0x117f5",
+    "p3shared:0x1180c",
+    "p3shared:0x11823",
+    "p3shared:0x1183a"
+   ],
+   "level": "STRONG",
+   "evidence": "bsf. The compiler has no operator or intrinsic for it. Eight copies in hbmp_copy, one for each shift and width of the colour masks; also in duke_base (0xa62cb) and prism3d.exe (0xd0df)."
+  },
+  {
+   "file": "src/p3shared/vmath.cpp",
+   "function": "sincos",
+   "size": 6,
+   "sites": [
+    "p3shared:0x28b7c"
+   ],
+   "level": "STRONG",
+   "evidence": "fsincos. The compiler has no intrinsic for it: sin and cos give fsin and fcos. The same instructions stand in the unoptimized p3builder.exe."
+  },
+  {
+   "file": "src/p3shared/vstring.cpp",
+   "function": "v_mepcpy4_1",
+   "size": 24,
+   "sites": [
+    "p3shared:0x2d8cd"
+   ],
+   "level": "STRONG",
+   "evidence": "The loop is movsd between add and dec that keep the flags for jne, and the result goes through a local variable of the frame although the module is optimized. The compiler makes movsd only from memcpy of constant size. v_mepcpy4_2 and _3 next to it are ordinary compiled loops."
+  },
+  {
+   "file": "src/p3shared/rgb.cpp",
+   "function": "rgb_add",
+   "size": 15,
+   "sites": [
+    "p3shared:0x2331d"
+   ],
+   "level": "STRONG",
+   "evidence": "MMX addition with saturation, one operand straight from the stack as 8 bytes. The routine stands with the same instructions in the unoptimized p3builder.exe, where a variable of type __m64 would be stored in the frame. The intrinsics of the Processor Pack give other code: they align the stack (push ebp; mov ebp, esp; and esp, -8), load both operands with movd and add registers; compiled with -O2 and with -Od."
+  },
+  {
+   "file": "src/p3shared/rgb.cpp",
+   "function": "rgb_sub",
+   "size": 15,
+   "sites": [
+    "p3shared:0x2333d"
+   ],
+   "level": "STRONG",
+   "evidence": "As rgb_add. The routine stands with the same instructions in the unoptimized p3builder.exe, where a variable of type __m64 would be stored in the frame. The intrinsics of the Processor Pack give other code: they align the stack (push ebp; mov ebp, esp; and esp, -8), load both operands with movd and add registers; compiled with -O2 and with -Od."
+  },
+  {
+   "file": "src/p3shared/rgb.cpp",
+   "function": "rgb_scale",
+   "size": 33,
+   "sites": [
+    "p3shared:0x23360"
+   ],
+   "level": "STRONG",
+   "evidence": "punpcklbw with a memory operand into a register that was never set; an intrinsic needs a value for both operands. The routine stands with the same instructions in the unoptimized p3builder.exe, where a variable of type __m64 would be stored in the frame. The intrinsics of the Processor Pack give other code: they align the stack (push ebp; mov ebp, esp; and esp, -8), load both operands with movd and add registers; compiled with -O2 and with -Od."
+  },
+  {
+   "file": "src/p3shared/cpuid.cpp",
+   "function": "cpuid",
+   "size": 7,
+   "sites": [
+    "p3shared:0x9404"
+   ],
+   "level": "STRONG",
+   "evidence": "cpuid. The compiler has no way to express it. The compiler expands the helper again at 0x95ec with other places in the frame; p3builder.exe has it as a separate function."
+  },
+  {
+   "file": "src/p3shared/cpuid.cpp",
+   "function": "cpuid_eax",
+   "size": 5,
+   "sites": [
+    "p3shared:0x9509"
+   ],
+   "level": "STRONG",
+   "evidence": "cpuid. The compiler has no way to express it. p3builder.exe has the helper as a separate function."
+  },
+  {
+   "file": "src/p3shared/cpuid.cpp",
+   "function": "cpuid_edx",
+   "size": 5,
+   "sites": [
+    "p3shared:0x9437"
+   ],
+   "level": "STRONG",
+   "evidence": "cpuid. The compiler has no way to express it. p3builder.exe has the helper as a separate function; also at 0x9534."
+  },
+  {
+   "file": "src/p3shared/cpuid.cpp",
+   "function": "read_tsc",
+   "size": 5,
+   "sites": [
+    "p3shared:0x964f"
+   ],
+   "level": "STRONG",
+   "evidence": "rdtsc. The compiler has no way to express it. Also at 0x96b3; p3builder.exe has the helper as a separate function."
+  },
+  {
+   "file": "src/p3shared/cpuid.cpp",
+   "function": "get_mxcsr",
+   "size": 4,
+   "sites": [
+    "p3shared:0x94b8"
+   ],
+   "level": "STRONG",
+   "evidence": "stmxcsr. _mm_getcsr of the Processor Pack was tried in its place in the same function: 146 bytes of the function differ, because it uses no variable of the caller."
+  },
+  {
+   "file": "src/p3shared/cpuid.cpp",
+   "function": "set_mxcsr",
+   "size": 4,
+   "sites": [
+    "p3shared:0x94cd"
+   ],
+   "level": "STRONG",
+   "evidence": "ldmxcsr. _mm_setcsr was tried in its place: 467 bytes of the function differ, because it stores the value once more."
+  },
+  {
+   "file": "src/p3shared/cpuid.cpp",
+   "function": "have_cpuid",
+   "level": "STRONG",
+   "evidence": "pushfd and popfd to change bit 21 of the flags. The compiler has no way to express it. The second block is xor eax, eax and cpuid at 0x975c inside a try block.",
+   "blocks": [
+    {
+     "size": 23,
+     "sites": [
+      "p3shared:0x9738"
+     ]
+    },
+    {
+     "size": 4,
+     "sites": [
+      "p3shared:0x975c"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "src/p3shared/cpuid.cpp",
+   "function": "have_instructions",
+   "level": "STRONG",
+   "evidence": "pxor and emms, xorps (0x97ca), xorpd (0x97cf) are only executed to see if they fault. The compiler removes or never makes a computation without a result.",
+   "blocks": [
+    {
+     "size": 5,
+     "sites": [
+      "p3shared:0x97c3"
+     ]
+    },
+    {
+     "size": 3,
+     "sites": [
+      "p3shared:0x97ca"
+     ]
+    },
+    {
+     "size": 4,
+     "sites": [
+      "p3shared:0x97cf"
+     ]
+    }
+   ]
   }
  ]
 }

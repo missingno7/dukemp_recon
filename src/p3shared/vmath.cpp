@@ -1,10 +1,11 @@
 #define P3_API __declspec(dllexport)
 #define P3_PROVIDER
 #include "p3/p3_math.h"
+#include "p3/p3_system.h"
+#include "p3/p3_asm.h"
 #include <float.h>
 
-// Helper names in this file are ours. sincos() (fsincos) and bit_size() (bsr) are inline asm in the original and are not
-// reconstructed here.
+// Helper names in this file are ours.
 
 static inline float min_f(float a, float b) { return a < b ? a : b; }
 static inline float max_f(float a, float b) { return a > b ? a : b; }
@@ -16,6 +17,18 @@ static inline float clamp_f(float x, float lo, float hi)
 	if (x > hi)
 		return hi;
 	return x;
+}
+
+void sincos(double angle, double *s, double *c)
+{
+	__asm {
+		fld angle
+		mov eax, s
+		mov edx, c
+		fsincos
+		fstp qword ptr [edx]
+		fstp qword ptr [eax]
+	}
 }
 
 float vec3_cos(const vec3_t &a, const vec3_t &b)
@@ -777,6 +790,16 @@ int bit_count(unsigned int n)
 	for (count = 0; n; count++, n &= n - 1)
 		;
 	return count;
+}
+
+int bit_size(unsigned int n)
+{
+	int bits;
+	if (n == 1)
+		bits = 0;
+	else
+		bits = highest_bit(n - 1) + 1;
+	return bits;
 }
 
 void plane_point(vec3_t *p, const vec4_t &plane)

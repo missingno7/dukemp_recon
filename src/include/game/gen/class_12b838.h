@@ -199,6 +199,7 @@ public:
 	virtual void vf_212();	// slot 212
 	virtual void vf_213();	// slot 213
 	double get_time() const { return server->loc_time; }	// existence and name inferred: 0x1b700
+	float get_scale() const { return scale; }	// existence and name inferred: 0x23920
 	void sub_2ea30(float time, bool set);
 	void sub_305b0();
 	bool sub_30690(const vec3_t &position);

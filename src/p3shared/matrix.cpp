@@ -264,6 +264,21 @@ void __fastcall default_mult_vector_matrix(vec3_t *out, const vec3_t *in, const 
 	}
 }
 
+void __fastcall default_mult_vector_matrixf(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size)
+{
+	while (count) {
+		vec3_t v = *in;
+		for (int i = 0; i < 3; i++) {
+			(*out)[i] = 0.0f;
+			for (int j = 0; j < 3; j++)
+				(*out)[i] += v[j] * (*m)(j, i);
+		}
+		out = (vec3_t *)((char *)out + out_size);
+		in = (const vec3_t *)((const char *)in + in_size);
+		count--;
+	}
+}
+
 void __fastcall default_mult_point_matrix(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size)
 {
 	while (count) {
@@ -343,6 +358,21 @@ void __fastcall default_mult_matrix_matrix_no(matrix_t *r, const matrix_t &a, co
 	for (int i = 0; i < 4; i++)
 		for (int j = 0; j < 4; j++)
 			(*r)(i, j) = a(i, 0) * b(0, j) + a(i, 1) * b(1, j) + a(i, 2) * b(2, j) + a(i, 3) * b(3, j);
+}
+
+// For matrices whose last column is 0, 0, 0, 1.
+void __fastcall default_mult_sparse_matrix_matrix_no(matrix_t *r, const matrix_t &a, const matrix_t &b)
+{
+	for (int i = 0; i < 3; i++)
+		for (int j = 0; j < 3; j++)
+			(*r)(i, j) = a(i, 0) * b(0, j) + a(i, 1) * b(1, j) + a(i, 2) * b(2, j);
+	(*r)(0, 3) = 0.0f;
+	(*r)(1, 3) = 0.0f;
+	(*r)(2, 3) = 0.0f;
+	(*r)(3, 0) = a(3, 0) * b(0, 0) + a(3, 1) * b(1, 0) + a(3, 2) * b(2, 0) + b(3, 0);
+	(*r)(3, 1) = a(3, 0) * b(0, 1) + a(3, 1) * b(1, 1) + a(3, 2) * b(2, 1) + b(3, 1);
+	(*r)(3, 2) = a(3, 0) * b(0, 2) + a(3, 1) * b(1, 2) + a(3, 2) * b(2, 2) + b(3, 2);
+	(*r)(3, 3) = 1.0f;
 }
 
 void __fastcall default_transpose_matrix(matrix_t *m)

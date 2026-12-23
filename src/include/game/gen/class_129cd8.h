@@ -2,87 +2,109 @@
 #ifndef GAME_CLASS_129CD8_H
 #define GAME_CLASS_129CD8_H
 #include "game/gen/class_12bbc0.h"
+#include "game/particle_system.h"
+
+class boss_porkchopper_e;
+class actor_debris_e;
+
+// The attacks a pigoid goes through in turn; names ours.
+struct pigoid_attack_t {	// size 0x8
+	bool kneel;	// 0x0
+	int shots;	// 0x4
+};
+
+class pigoid_attacks_t {	// size 0x60
+public:
+	enum { MAX_ATTACKS = 10 };
+	pigoid_attack_t list[MAX_ATTACKS];	// 0x0
+	int shots;	// 0x50, left of the current attack
+	bool burst;	// 0x54
+	bool kneel;	// 0x55
+	bool again;	// 0x56
+	int count;	// 0x58
+	int current;	// 0x5c
+	pigoid_attacks_t()
+	{
+		for (int i = 0; i < MAX_ATTACKS; i++) {
+			list[i].kneel = false;
+			list[i].shots = 1;
+		}
+		current = 0;
+		count = 1;
+		shots = 1;
+		burst = false;
+		kneel = false;
+		again = false;
+	}
+	void select(int i)
+	{
+		current = i < 0 ? 0 : i < MAX_ATTACKS ? i : MAX_ATTACKS - 1;
+		shots = list[current].shots;
+		if (shots > 1)
+			burst = true;
+		else
+			burst = false;
+		again = false;
+		kneel = list[current].kneel;
+	}
+	void next()
+	{
+		if (--shots > 0) {
+			again = true;
+		} else {
+			current++;
+			if (current >= count)
+				current = 0;
+			select(current);
+		}
+	}
+};
+
+struct pigoid_hit_t {	// size 0xc
+	entity_t *entity;	// 0x0
+	const colldesc_t *desc;	// 0x4
+	float dist;	// 0x8, squared
+};
 
 class class_129cd8 : public class_12bbc0 {	// size 0x135c
 public:
-	int field_ee0;	// 0xee0
-	char unk_ee4[772];
-	float field_11e8;	// 0x11e8
-	char unk_11ec[4];
-	snd_element_t *field_11f0;	// 0x11f0
-	bool field_11f4;	// 0x11f4
-	int field_11f8;	// 0x11f8
-	bool field_11fc;	// 0x11fc
-	int field_1200;	// 0x1200
-	bool field_1204;	// 0x1204
-	int field_1208;	// 0x1208
-	bool field_120c;	// 0x120c
-	int field_1210;	// 0x1210
-	bool field_1214;	// 0x1214
-	int field_1218;	// 0x1218
-	bool field_121c;	// 0x121c
-	int field_1220;	// 0x1220
-	bool field_1224;	// 0x1224
-	int field_1228;	// 0x1228
-	bool field_122c;	// 0x122c
-	int field_1230;	// 0x1230
-	bool field_1234;	// 0x1234
-	int field_1238;	// 0x1238
-	char unk_123c[8];
-	int field_1244;	// 0x1244
-	bool field_1248;	// 0x1248
-	bool field_1249;	// 0x1249
-	bool field_124a;	// 0x124a
-	int field_124c;	// 0x124c
-	int field_1250;	// 0x1250
-	int field_1254;	// 0x1254
-	int field_1258;	// 0x1258
-	int field_125c;	// 0x125c
-	char unk_1260[28];
-	float field_127c;	// 0x127c
-	float field_1280;	// 0x1280
-	float field_1284;	// 0x1284
-	float field_1288;	// 0x1288
-	float field_128c;	// 0x128c
-	float field_1290;	// 0x1290
-	char unk_1294[8];
-	int field_129c;	// 0x129c
-	float field_12a0;	// 0x12a0
-	float field_12a4;	// 0x12a4
-	int field_12a8;	// 0x12a8
-	float field_12ac;	// 0x12ac
-	float field_12b0;	// 0x12b0
-	int field_12b4;	// 0x12b4
-	float field_12b8;	// 0x12b8
-	float field_12bc;	// 0x12bc
-	int field_12c0;	// 0x12c0
-	float field_12c4;	// 0x12c4
-	float field_12c8;	// 0x12c8
-	int field_12cc;	// 0x12cc
-	float field_12d0;	// 0x12d0
-	float field_12d4;	// 0x12d4
-	int field_12d8;	// 0x12d8
-	float field_12dc;	// 0x12dc
-	float field_12e0;	// 0x12e0
-	char unk_12e4[48];
-	int field_1314;	// 0x1314
-	int field_1318;	// 0x1318
-	int field_131c;	// 0x131c
-	int field_1320;	// 0x1320
-	int field_1324;	// 0x1324
-	int field_1328;	// 0x1328
-	bool field_132c;	// 0x132c
-	float field_1330;	// 0x1330
-	float field_1334;	// 0x1334
-	int field_1338;	// 0x1338
-	int field_133c;	// 0x133c
-	float field_1340;	// 0x1340
-	int field_1344;	// 0x1344
-	int field_1348;	// 0x1348
-	float field_134c;	// 0x134c
-	int field_1350;	// 0x1350
-	int field_1354;	// 0x1354
-	int field_1358;	// 0x1358
+	boss_porkchopper_e *chopper;	// 0xee0, the helicopter this one rides on
+	bool seat_moved;	// 0xee4
+	pigoid_hit_t hits[3];	// 0xee8, what is in the line of fire
+	int hit_count;	// 0xf0c
+	particle_system_t pee;	// 0xf10
+	float gravity_scale;	// 0x11d8
+	vec3_t pee_gravity;	// 0x11dc
+	float next_drop_time;	// 0x11e8
+	snd_element_t *fire_sound;	// 0x11ec
+	snd_element_t *cock_sound;	// 0x11f0
+	pigoid_attacks_t attacks;	// 0x11f4
+	float muzzle_low;	// 0x1254, kneeling
+	float muzzle_high;	// 0x1258
+	float muzzle_y;	// 0x125c
+	float notice_time;	// 0x1260
+	bool noticed;	// 0x1264
+	bool riding;	// 0x1265
+	bool jumped;	// 0x1266
+	bool from_chopper;	// 0x1267
+	bool landed;	// 0x1268
+	actor_debris_e *casing;	// 0x126c
+	vec3_t casing_offset;	// 0x1270
+	vec3_t casing_offset_high;	// 0x127c
+	vec3_t casing_offset_low;	// 0x1288, kneeling
+	float casing_side;	// 0x1294
+	c_item_t *flash_shader;	// 0x1298
+	vec3_t flash_vertices[6];	// 0x129c
+	vec2_t flash_uv[6];	// 0x12e4
+	unsigned long flash_colors[6];	// 0x1314
+	bool flash;	// 0x132c
+	float flash_alpha;	// 0x1330
+	float flash_rate;	// 0x1334
+	vec3_t flash_position_high;	// 0x1338
+	vec3_t flash_position_low;	// 0x1344, kneeling
+	vec3_t flash_position;	// 0x1350
+	static int attack_counter;	// 0x17f684
+	static monst_anim_set_t anims;	// 0x17f688
 	class_129cd8();
 	virtual ~class_129cd8();
 	virtual const char *get_default_name();
@@ -112,15 +134,20 @@ public:
 	virtual bool vf_195();
 	virtual bool vf_196();
 	virtual void vf_199(int a1);
-	virtual const char *vf_204();
+	virtual const char *vf_204() { return "pigoid_anims"; }
 	virtual void vf_205();
-	virtual monst_anim_set_t *vf_206();
+	virtual monst_anim_set_t *vf_206() { return &anims; }
 	virtual void vf_207(int a1, const monst_event_t *a2);
 	virtual bool vf_214();	// slot 214
-	virtual void vf_215(int a1);	// slot 215
+	virtual void vf_215(float now);	// slot 215
 	virtual void vf_216();	// slot 216
 	virtual void vf_217();	// slot 217
+	void sub_24920();
+	bool sub_25520();
 	void sub_25bc0();
+	void sub_25c40();
+	void sub_25ff0(boss_porkchopper_e *a1);
+	void sub_26120();
 };
 
 #endif

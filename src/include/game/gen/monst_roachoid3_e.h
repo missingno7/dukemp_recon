@@ -7,8 +7,8 @@ extern const char *classname_monst_roachoid3;
 
 class monst_roachoid3_e : public class_12aab0 {	// size 0xef4
 public:
-	bool field_eec;	// 0xeec
-	float field_ef0;	// 0xef0
+	bool ducked;	// 0xeec
+	float duck_time;	// 0xef0, -1: none
 	virtual const char *get_classname() { return classname_monst_roachoid3; }
 	virtual const char *get_default_name() { return classname_monst_roachoid3; }
 	virtual void c_handler();
