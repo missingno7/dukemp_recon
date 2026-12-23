@@ -178,6 +178,15 @@ Proven patterns:
 - A reader of a list expanded into its caller is a template with `(source, array, First, Wanted)`, the same text as ReadList (0x10a00 STRICT).
 - Empty destructors visible in front of a function remove the unwinding of its `new T[n]`: define them behind it (section_1200.cpp).
 
+## Facts from the exports
+
+- All exports: `entrance` object, `call_log_entry Call(Log, "Name")`, `if (Call.IsDetailed())` with one Argument per parameter, try { [IsPointer of inputs used for the key]; lookup with
+  splay_tree::Get; mismatched handles (10), flags (8), index (7), pointers (5); store of the handle into the output; return Session->Method(...) } catch (...) { return Call.End(1); }.
+- `match.py granny FILE` without `--profile granny` uses the dll profile: all exports then look wrong.
+- Handle copy compared with a second handle: `granny Granny = X.Granny;` before the lookup. A bool passed to a uint32 parameter: `V ? true : false` (setne + and 0xff).
+- Original behaviour: GrannySetControlUserData and GrannySetPoseUserData call the getter with the address of the value; nothing is stored.
+- `GrannySetControlUserData` and `GrannySetPoseUserData` checked in the original: the calls at 0xdfc0 and 0xe430 go to 0x32f90 and 0x33e60, as those of the getters do.
+
 ## Avoid
 - Names from later Granny versions (2.x) or from memory of the SDK. Only what this file or `skmod` proves counts as original.
 - `-Ob2` habits of the game's code: a helper that is called in the original is not `inline` here.
