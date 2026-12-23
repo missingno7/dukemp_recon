@@ -2328,7 +2328,6 @@
 "duke_base:0x53300": {"name": "?sub_53300@actor_weap_arifle_e@@QAEXXZ", "size": 624, "unit": "src/duke_base/classes/actor_weap_arifle_e.cpp"},
 "duke_base:0x5340": {"name": "?aim_rays@boss_mechnukem_head_e@@QAEXXZ", "size": 672, "unit": "src/duke_base/classes/boss_mechnukem_head_e.cpp"},
 "duke_base:0x53570": {"name": "?sub_53570@actor_weap_arifle_e@@QAEXXZ", "size": 144, "unit": "src/duke_base/classes/actor_weap_arifle_e.cpp"},
-"duke_base:0x53600": {"name": "?find_id@weapon_anim_set_t@@UAEHPBD@Z", "size": 64, "unit": "src/duke_base/classes/actor_weap_arifle_e.cpp", "self": 1},
 "duke_base:0x53640": {"name": "?get_classname@actor_weap_arifle_e@@UAEPBDXZ", "size": 16, "unit": "src/duke_base/classes/actor_weap_arifle_e.cpp", "self": 1},
 "duke_base:0x53650": {"name": "??0class_131108@@QAE@XZ", "size": 32, "unit": "src/duke_base/classes/class_131108.cpp"},
 "duke_base:0x53670": {"name": "??_Gclass_131108@@UAEPAXI@Z", "size": 32, "unit": "src/duke_base/classes/class_131108.cpp"},
