@@ -4,7 +4,9 @@
 #include "granny/granny_types.h"
 
 struct texture_data {
-	uint32 field_0[3];
+	char const *Name;                                            // 0x00
+	char const *FileName;                                        // 0x04
+	char const *Description;                                     // 0x08
 	uint32 Kind;                                                 // 0x0c, 0, 1, 6: raw; 8, 9, 10: S3TC with one, three, five in the name
 	uint32 Width;                                                // 0x10
 	uint32 Height;                                               // 0x14

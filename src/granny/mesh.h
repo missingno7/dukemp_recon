@@ -32,6 +32,7 @@ struct mesh_point : public vector3 {                             // its default 
 
 class mesh {                                                     // 0x70 bytes
 public:
+	void Unload();                                               // empty
 	bool IsRigid() const;                                        // 0x29f70
 	void FindHeaviestBones(mesh_binding const &Binding, array<uint32> &BoneOfPoint); // 0x2a050
 	void DeformPoints(uint32 Count, vector3 const *From, weight_word const *Weights, vector3 *To); // 0x2a340

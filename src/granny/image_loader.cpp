@@ -1,5 +1,5 @@
 // granny.dll 0x282d0-0x28850. File and function names are ours.
-#include "granny/texture_image.h"
+#include "granny/texture_store.h"
 #include "granny/vector_types.h"
 
 static uint32 GetGain(uint32 From, uint32 To);
@@ -8,7 +8,7 @@ static uint32 GetDistance(uint32 A, uint32 B);
 static uint32 RoundUp4(uint32 Size);
 
 // The larger, the worse: lost bits count more than wasted ones, and those more than a different order of the channels.
-uint32 image_loader::GetDifference(image_layout const &From, image_layout const &To)
+uint32 texture_store::GetDifference(image_layout const &From, image_layout const &To)
 {
 	uint32 ChannelWeights[4] = {10, 25, 5, 2};
 	uint32 Result = (From.Kind != To.Kind) * 1000000000;
@@ -30,7 +30,7 @@ static uint32 GetDistance(uint32 A, uint32 B) { return A > B ? A - B : B - A; }
 
 static uint32 RoundUp4(uint32 Size) { return (Size + 3) & ~3; }
 
-bool image_loader::Load(texture_image const &Image, image_layout &Layout, owned_pointer<uint8> &Pixels)
+bool texture_store::Load(texture const &Image, image_layout &Layout, owned_pointer<uint8> &Pixels)
 {
 	bool Result = false;
 	texture_data const &Data = Image.Data;
@@ -60,4 +60,59 @@ bool image_loader::Load(texture_image const &Image, image_layout &Layout, owned_
 		}
 	}
 	return Result;
+}
+
+struct section_0300_data {
+	uint32 Number;                                               // 0x00
+	uint32 Name;                                                 // 0x04, numbers of texts
+	uint32 FileName;                                             // 0x08
+	uint32 Description;                                          // 0x0c
+	uint32 Width;                                                // 0x10
+	uint32 Height;                                               // 0x14
+	uint32 Kind;                                                 // 0x18
+	uint32 Size;                                                 // 0x1c
+	uint8 Pixels[1];                                             // 0x20
+};
+
+bool texture_store::Read(section const &Section, texture_map &Map)
+{
+	bool Result = true;
+	for (section At = Section; At.IsValid(); ++At) {
+		if (At.GetType() == 0xca5e0300) {
+			Result = false;
+			section_0300_data const *Source = (section_0300_data const *)At.GetData();
+			string Name(Section.GetString(Source->Name));
+			string FileName(Section.GetString(Source->FileName));
+			string Description(Section.GetString(Source->Description));
+			texture_data Data;
+			Data.Name = Name.GetText();
+			Data.FileName = FileName.GetText();
+			Data.Description = Description.GetText();
+			Data.Kind = Source->Kind;
+			Data.Width = Source->Width;
+			Data.Height = Source->Height;
+			Data.Size = Source->Size;
+			uint32 Size = Data.Size;
+			owned_pointer<uint8> Pixels;
+			if (Size) {
+				uint8 const *From = Source->Pixels;
+				Pixels.Exchange(new uint8[Size], true);
+				MemoryCopy(Pixels.GetPointer(), From, Size);
+			}
+			image_layout Layout;
+			if (Handler->GetLayout(Data, Pixels.GetPointer(), Layout)) {
+				owned_pointer<texture> Texture(true, false, new texture(Name, FileName, Description, Layout, Data, Pixels));
+				reference<texture> Reference = Textures->Add(Texture);
+				if (Map.Add(Source->Number, Reference)) {
+					Result = true;
+				}
+			}
+		}
+	}
+	return Result;
+}
+
+texture_store::texture_store(collection<texture> *NewTextures, cas::texture_handler *NewHandler, cas::texture_converter *NewConverter)
+	: Textures(NewTextures), Handler(NewHandler), Converter(NewConverter)
+{
 }

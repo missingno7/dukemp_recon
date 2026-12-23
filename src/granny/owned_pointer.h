@@ -8,7 +8,7 @@ public:
 	owned_pointer() : Bits(0) {}
 	owned_pointer(bool Owned, bool Array, T *Pointer) { Set(Owned, Array, Pointer); }
 	owned_pointer(owned_pointer &Other) : Bits(Other.Bits) { Other.Bits &= ~OwnedBit; }
-	~owned_pointer()
+	~owned_pointer()                                             // 0x17ea0 for the affector
 	{
 		if (IsOwned()) {
 			if (IsArray())
@@ -16,6 +16,15 @@ public:
 			else
 				delete Detach();
 		}
+	}
+	owned_pointer &operator=(owned_pointer &Other)               // frees what it owned and takes over
+	{
+		if (this != &Other) {
+			this->owned_pointer<T>::~owned_pointer();
+			Bits = Other.Bits;
+			Other.Bits &= ~OwnedBit;
+		}
+		return *this;
 	}
 	void Set(bool Owned, bool Array, T *Pointer)                 // 0x16b10, does not free the old pointer
 	{

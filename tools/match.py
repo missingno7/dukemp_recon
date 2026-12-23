@@ -227,7 +227,7 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
     if code: f.diff = (bytes(a), bytes(b))
 
 
-def filled(f, names, m, a, size, y0, end, seen):
+def filled(f, names, m, a, size, y0, end, seen, whole=False):
     """Data behind an object that nothing in the original refers to: accepted only if the data that follows the object in the compiled unit (or, when the object closes
     its section, the start of another data section of the unit) has the same contents over the whole gap; at most 7 bytes of zeros may be missing at the end."""
     o_ = f.obj; here = o_.sections[y0.section - 1]
@@ -239,15 +239,20 @@ def filled(f, names, m, a, size, y0, end, seen):
                 bad = []; h = dict(f.hints); check(f, names, m, i, 0, 4, a, bad, dict(seen), False)
                 if not bad: return True
                 f.hints.clear(); f.hints.update(h)
+    w = a + size - 4                                                                # both, one behind the other: the unit's own data up to the RTTI word of its own vtable. Each part is compared as if it stood alone; the word begins another section, so the data must end there (whole)
+    if size > 4 and w % 4 == 0 and m.u32(w) - m.base in range(m.size) and w in m.relocs_in(w, w + 1):
+        h = dict(f.hints)
+        if filled(f, names, m, w, 4, y0, end, seen) and filled(f, names, m, a, size - 4, y0, end, seen, True): return True
+        f.hints.clear(); f.hints.update(h)
     runs = [(y0.section, end)] if end < len(here.data) else [(i, 0) for i, q in enumerate(o_.sections, 1) if i != y0.section and q.name.startswith(('.rdata', '.data')) and not q.chars & 0x80]
     for i, lo in runs:
         q = o_.sections[i - 1]; hi = min(lo + size, len(q.data)); at = {v.value: v for v in o_.symbols.values() if v.section == i and v.type != 0x20 and not v.name.startswith('.')}
-        if lo not in at or hi != len(q.data) and hi not in at or lo + size - hi > 7 or any(m.read(a + hi - lo, lo + size - hi)) or not any(q.data[lo:hi]) and not any(lo <= z.off < hi for z in q.relocs): continue
+        if lo not in at or hi != len(q.data) and (whole or hi not in at) or lo + size - hi > 7 or any(m.read(a + hi - lo, lo + size - hi)) or not any(q.data[lo:hi]) and not any(lo <= z.off < hi for z in q.relocs): continue
         if any(lo <= v < hi and (n := f.scoped(y)) in names and names[n][0] != a + v - lo for v, y in at.items()): continue
         bad = []; h = dict(f.hints); check(f, names, m, i, lo, hi, a, bad, dict(seen), False)
         if not bad: return True
         f.hints.clear(); f.hints.update(h)
-    return any(o is not o_ and opens(o, m, a, size, names) for o in PEERS.get(f.module, ()))
+    return not whole and any(o is not o_ and opens(o, m, a, size, names) for o in PEERS.get(f.module, ()))
 
 
 PEERS = {}                                                                          # module -> objects of the build (settle)

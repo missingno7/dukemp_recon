@@ -13,6 +13,7 @@ struct transform {                                               // 0x40 bytes
 	transform() : Position(Zero), Rotation(0.0f, 0.0f, 0.0f, 1.0f), Scale(Identity) {}
 	transform(vector3 const &Position_, quaternion const &Rotation_, matrix3 const &Scale_) : Position(Position_), Rotation(Rotation_), Scale(Scale_) {}
 	vector3 const &GetPosition() const { return Position; }
+	void SetPosition(vector3 const &NewPosition) { Position = NewPosition; }
 	quaternion const &GetRotation() const { return Rotation; }
 	matrix3 const &GetScale() const { return Scale; }
 	void Blend(real32 Weight, transform const &Other);           // 0x27650

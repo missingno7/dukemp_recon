@@ -5,26 +5,10 @@
 #include "granny/section_0c00.h"
 #include "granny/shape.h"
 #include "granny/skeleton.h"
+#include "granny/texture_store.h"
 
 struct mesh_store {
 	collection<mesh> *Meshes;                                    // 0x00
-};
-
-class texture_map {                                              // 12 bytes, from the numbers in the file to textures
-public:
-	texture_map();                                               // 0x297f0
-	~texture_map();                                              // 0x29810
-	reference<texture> *Find(uint32 Number);                     // 0x29790
-
-private:
-	void *Root;                                                  // 0x00
-	uint32 field_4;                                              // 0x04
-	bool field_8;                                                // 0x08
-};
-
-struct texture_store {
-	bool Read(section const &Section, texture_map &Textures);    // 0x28850
-	void Read(granny_file &File, texture_map &Textures);   // 0x28b90
 };
 
 enum { Unused = 0xfffffffe, LastOfChain = 0xffffffff };         // ends of the chains of points with the same position

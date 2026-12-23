@@ -388,6 +388,7 @@ def affector(*change, flags=GR, bind=None):
     for a, b in change: assert a in t, a; t = t.replace(a, b)
     return settle('granny', (t, flags, NA), bind=bind)
 def inits(fs): return [st(f) for f in fs if '|_$E' in f.name]
+def none(r): return [('STRICT', n, 'accepted ' + w) for s, n, w in r if s in ('STRICT', 'FLAGGED')] or r     # not one of them may be accepted, not even with a remark
 def clean(r): return [('STRICT (control)' if s in ('STRICT', 'FLAGGED') else 'ERROR', n, w) for s, n, w in r]
 @attack('granny unit (positive control)', 'constructor with its vtable and RTTI records, and the 12 initialisers of the header')
 def g0(): fs = affector(); r = inits(fs); return clean(res(fs, '??0null_affector') + r) + ([] if len(r) == 12 else [('ERROR', '', f'{len(r)} initialisers')])
@@ -396,11 +397,11 @@ def g1(): return res(affector(('null_affector', 'nill_affector'), bind={'??0nill
 @attack('granny without RTTI', 'the word in front of the vtable is missing; the original has one')
 def g2(): return res(affector(flags=[f for f in GR if f != '-GR']), '??0null_affector')
 @attack('granny initialiser constant', 'one of the bit patterns that the initialisers copy is wrong')
-def g3(): return inits(affector(('0x7F800000', '0x7F800001')))
+def g3(): return none(inits(affector(('0x7F800000', '0x7F800001'))))
 @attack('granny initialiser order', 'two constants of the header change places')
-def g4(): return inits(affector(('Infinity32Bits = 0x7F800000', 'Infinity32Bits = 0xFFC00000'), ('Indefinite32Bits = 0xFFC00000', 'Indefinite32Bits = 0x7F800000')))
+def g4(): return none(inits(affector(('Infinity32Bits = 0x7F800000', 'Infinity32Bits = 0xFFC00000'), ('Indefinite32Bits = 0xFFC00000', 'Indefinite32Bits = 0x7F800000'))))
 @attack('granny one initialiser too many', 'the unit has a constant that the original does not have')
-def g5(): return inits(affector(('// 73 files', 'static real32 const Extra = *(real32 const *)&"abcd";\n// 73 files')))
+def g5(): return none(inits(affector(('// 73 files', 'static real32 const Extra = *(real32 const *)&"abcd";\n// 73 files'))))
 @attack('granny with the compiler of the game', 'the profile names another build of Visual C++: the names of the trees must not be ignored')
 def g6(): a, b = [cc.compiler(f) for f in (GR, M.PROFILES['bink'])]; ok = a[0] != b[0] != cc.TREE != a[0] and not any(x[:1] == '@' for x in a[1] + b[1]) and cc.compiler(DLL) == (cc.TREE, DLL); return [('MISMATCH' if ok else 'STRICT', str(a[0]), str(b[0]))]
 LK = 'inline void Increment(long volatile *A)\n{\n\t__asm {\n\t\tmov eax, A\n\t\tlock inc [eax]\n\t}\n}\n'
@@ -411,6 +412,27 @@ def g7(): r = asmlist.scan({'x.cpp': LK}, LE()); return [('ERROR' if r else 'STR
 def g8(): return sc(LK.replace('lock inc', 'lock dec'), LE())
 @attack('inc without the lock', 'the prefix is missing: an ordinary inc is something the compiler makes')
 def g9(): return sc(LK.replace('lock inc', 'inc'), LE())
+# A gap that holds the unit's own numbers and behind them the RTTI word of its own vtable: 0x5ff44-0x5ff6c, raw_motion.cpp
+def raw(*change, flags=GR, bind=None):
+    """raw_motion.cpp with the header of the numbers written out in front, so that a change can reach it"""
+    t = gtext('geometry_constants.h') + gtext('raw_motion.cpp')
+    for a, b in change: assert a in t, a; t = t.replace(a, b)
+    return settle('granny', (t, flags, 'src/granny/raw_motion.cpp'), bind=bind)
+@attack('granny gap of two parts (positive control)', 'the 30 initialisers whose constants stand in front of six numbers and the RTTI word of the own vtable')
+def h0(): r = inits(raw()); return clean(r) + ([] if len(r) == 30 else [('ERROR', '', f'{len(r)} initialisers')])
+@attack('granny gap: a number is wrong', 'the last of the six numbers in front of the RTTI word has another value')
+def h1(): return none(inits(raw(('Epsilon64 = DBL_EPSILON', 'Epsilon64 = DBL_EPSILON * 2'))))
+@attack('granny gap: a number is missing', 'five numbers and the RTTI word: the gap is not explained as a whole')
+def h2(): return none(inits(raw(('inline real64 Epsilon(real64) { return Epsilon64; }', ''))))
+@attack('granny gap: a number too many', 'a seventh number stands in front of the RTTI word')
+def h3(): return none(inits(raw(('inline real64 Epsilon(real64) { return Epsilon64; }', 'static real64 const Extra64 = 3.25;\ninline real64 Extra(real64) { return Extra64; }\ninline real64 Epsilon(real64) { return Epsilon64; }'))))
+@attack('granny gap: no RTTI word', 'the numbers are right, but the unit writes no RTTI: nothing of ours is the last word')
+def h4(): return none(inits(raw(flags=[f for f in GR if f != '-GR'])))
+@attack('granny gap: vtable elsewhere', 'the numbers are right, but the own vtable is bound to another address than the end of the gap')
+def h5(): return none(inits(raw(bind={'??_7raw_motion_handler@cas@@6B@': (0x5ff7c, 'test')})))
+@attack('granny gap: RTTI of another class', 'numbers and address are right, but the records behind the word name another class')
+def h6(): return none(inits(raw(('#include "granny/motion.h"', MOTION), ('raw_motion_handler', 'row_motion_handler'), bind={'??_7row_motion_handler@cas@@6B@': (0x5ff6c, 'test')})))
+MOTION = gtext('motion.h')
 
 
 def one(x):

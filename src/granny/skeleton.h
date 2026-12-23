@@ -7,8 +7,10 @@
 #include "granny/mesh_binding.h"
 #include "granny/transform.h"
 
+class controller;
 class skeleton;
 class texture;
+struct frame_scope;
 
 struct bone {                                                    // 0x12c bytes
 	bone();                                                      // 0x270f0
@@ -18,6 +20,7 @@ struct bone {                                                    // 0x12c bytes
 	transform GetTransformFrom(bone const *Ancestor) const;      // 0x26f60, 0: from the root
 	void ChangeBasis(real32 const *Move, real32 const *Matrix);  // 0x26fc0
 	transform const &GetRest() const { return Rest; }
+	transform const &GetCurrent() const { return Current; }
 
 	string Name;                                                 // 0x00
 	string field_4;                                              // 0x04
@@ -46,6 +49,18 @@ struct skeleton_mesh {                                           // 0x30 bytes
 
 class skeleton {                                                 // 0xac bytes
 public:
+	skeleton();                                                  // 0x15af0
+	~skeleton();                                                 // 0x15c50
+	skeleton_mesh *GetFirstMesh();                               // 0x15480
+	skeleton_mesh *GetEndMesh();                                 // 0x15490
+	void Forget(controller &Controller, skeleton *Other);        // 0x15520, lets go of a skeleton that is removed
+	bool SetMaster(controller &Controller, skeleton *Master);    // 0x15550, binds the meshes to the bones of the master
+	bool Attach(controller &Controller, skeleton *Other, uint32 OtherBone, uint32 OwnBone, uint32 Keep, uint32 Unused); // 0x15600
+	bool Detach(controller &Controller);                         // 0x15930
+	void SetPosition(vector3 const &Position);                   // 0x159e0
+	void Update(controller &Controller, frame_scope &Scope);     // 0x15a90
+	owned_pointer<skeleton> Copy(controller &Controller);        // 0x15d20
+	void Relink();                                               // 0x163b0, points the parents and the bindings at this object
 	uint32 GetBoneCount() const;                                 // 0x25b50, the same code as for pose
 	bone *GetFirstBone();                                        // 0x15450
 	bone *GetEndBone();                                          // 0x15460
@@ -62,8 +77,8 @@ public:
 	growing_array<skeleton_mesh> Meshes;                         // 0x60
 	bool field_6c;                                               // 0x6c
 	bool field_6d;                                               // 0x6d
-	skeleton *field_70;                                          // 0x70
-	bone *field_74;                                              // 0x74
+	skeleton *field_70;                                          // 0x70, the master of the mesh bindings
+	skeleton *field_74;                                          // 0x74, the skeleton this one is attached to
 	uint32 field_78;                                             // 0x78, number of the frame of the last update
 	vector3 field_7c;                                            // 0x7c
 	matrix3 field_88;                                            // 0x88

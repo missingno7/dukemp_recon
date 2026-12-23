@@ -7,7 +7,11 @@ struct section_0303_data { uint32 field_0, field_4, field_8; };
 
 class section_0303 {                                             // 0x0c bytes
 public:
+	uint32 Get8() const;                                         // 0x10990
+	uint32 Get0() const;                                         // 0x10980
 	uint32 Get4() const;                                         // 0x21920
+	uint32 GetRestSize() const;                                  // 0x20b10
+	void const *GetRest() const;                                 // 0x109a0
 	void Read(section const &Source);                            // 0x21930
 	section_0303();                                              // 0x21980
 	~section_0303();                                             // 0x14a0
@@ -21,6 +25,7 @@ private:
 
 class section_0304_part {                                        // 0x10 bytes
 public:
+	section_0f04 const &GetNumbers() const { return Numbers; }
 	uint32 GetCount() const;                                     // 0x109a0
 	section_0303 *GetPart(uint32 Index);                         // 0x21990
 	void Read(section const &Source);                            // 0x219c0
