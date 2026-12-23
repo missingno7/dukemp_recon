@@ -1,21 +1,58 @@
 // granny.dll 0x1e770-0x1f010: a position, a rotation and a scale/shear given as plain arrays, moved by two matrices. File and function names are ours.
-// Not matched: near/0x1e980.cpp, near/0x1ea80.cpp, near/0x1ecd0.cpp. The unit's initialisers need its first function, 0x1e980.
 #include <math.h>
 #include "granny/vector_types.h"
+#include "granny/array.h"
+#include "granny/change_basis.h"
 quaternion ToQuaternion(matrix3 const &M);                                                    // 0x1ee70
 
-void TransformPosition(vector3 const *Offset, vector3 const *Matrix, vector3 *Position);      // 0x1e980
-void TransformRotation(vector3 const *Left, vector3 const *Right, quaternion *Rotation);      // 0x1ea80
-void TransformScale(vector3 const *Left, vector3 const *Right, vector3 *Scale);               // 0x1ecd0
-
-void TransformParts(vector3 const *Offset, vector3 const *Left, vector3 const *Right, vector3 *Position, quaternion *Rotation, vector3 *Scale)
+void ChangePositionBasis(real32 const *Move, real32 const *Matrix, real32 *Position)
 {
-	TransformPosition(Offset, Left, Position);
-	TransformRotation(Left, Right, Rotation);
-	TransformScale(Left, Right, Scale);
+	vector3 Offset(Move);
+	matrix3 M(Matrix);
+	vector3 Value(Position);
+	Value = Multiply(M, Value) + Offset;
+	MemoryCopy(Position, &Value, sizeof(Value));
 }
 
-// 0x1ee70: 2 of 368 bytes differ: the original adds M[I][J] first in Result[J], every spelling tried adds M[J][I] first.
+// Makes the length one and gives the old length.
+inline void Normalize(quaternion &Q, real32 &Length)
+{
+	Length = (real32)sqrt(Dot4(Q.E, Q.E));
+	Q *= 1.0f / Length;
+}
+
+void ChangeRotationBasis(real32 const *Matrix, real32 const *InverseMatrix, real32 *Rotation)
+{
+	matrix3 M(Matrix);
+	matrix3 InverseM(InverseMatrix);
+	quaternion Value(Rotation);
+	real32 Length;
+	Normalize(Value, Length);
+	matrix3 Turn = ToMatrix(Value);
+	Turn = Multiply(Multiply(M, Turn), InverseM);
+	Value = ToQuaternion(Turn);
+	Value *= Length;
+	MemoryCopy(Rotation, &Value, sizeof(Value));
+}
+
+void ChangeScaleBasis(real32 const *Matrix, real32 const *InverseMatrix, real32 *Scale)
+{
+	matrix3 M(Matrix);
+	matrix3 InverseM(InverseMatrix);
+	matrix3 Value(Scale);
+	Value = Multiply(Multiply(M, Value), InverseM);
+	MemoryCopy(Scale, &Value, sizeof(Value));
+}
+
+void ChangeBasis(real32 const *Move, real32 const *Matrix, real32 const *InverseMatrix, real32 *Position, real32 *Rotation, real32 *Scale)
+{
+	ChangePositionBasis(Move, Matrix, Position);
+	ChangeRotationBasis(Matrix, InverseMatrix, Rotation);
+	ChangeScaleBasis(Matrix, InverseMatrix, Scale);
+}
+
+// 0x1ee70: 2 of 368 bytes differ: the original loads M[I][J] first in Result[J], every spelling tried (about 850, also access through E, flat indices, a sum in
+// a variable or a function, number of symbols in front) loads M[J][I] first or changes more.
 quaternion ToQuaternion(matrix3 const &M)
 {
 	quaternion Result;

@@ -3,6 +3,8 @@
 #include "granny/skeleton.h"
 #include "granny/controller.h"
 
+uint32 skeleton::GetBoneCount() const { return Bones.GetCount(); }
+
 skeleton_mesh *skeleton::GetFirstMesh()
 {
 	return Meshes.Begin();
@@ -165,19 +167,6 @@ void skeleton::Relink()
 		Meshes[Each].Binding.Build(*Mesh, this);
 		field_5c += Mesh->Triangles.GetCount();
 	}
-}
-
-matrix3 Multiply(matrix3 const &A, matrix3 const &B)
-{
-	matrix3 Result;
-	for (int Row = 0; Row < 3; ++Row)
-		for (int Column = 0; Column < 3; ++Column) {
-			real32 Sum = A[Row][0] * B[0][Column];
-			for (int Index = 1; Index < 3; ++Index)
-				Sum += A[Row][Index] * B[Index][Column];
-			Result[Row][Column] = Sum;
-		}
-	return Result;
 }
 
 bone *FindBone(skeleton &Skeleton, string const &Name)

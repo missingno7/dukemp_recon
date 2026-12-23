@@ -3,8 +3,6 @@
 #define GRANNY_TRANSFORM_H
 #include "granny/vector_types.h"
 
-matrix3 Multiply(matrix3 const &A, matrix3 const &B);
-
 struct transform {                                               // 0x40 bytes
 	vector3 Position;                                            // 0x00
 	quaternion Rotation;                                         // 0x0c

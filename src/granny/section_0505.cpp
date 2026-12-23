@@ -5,6 +5,15 @@ static real32 NoPosition[3];
 static real32 NoRotation[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 static real32 NoScale[9] = {1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
+uint32 section_0506::GetParent() const
+{
+	uint32 Result = 0;
+	if (Data) {
+		Result = Data->field_0;
+	}
+	return Result;
+}
+
 real32 const *section_0506::GetPosition() const
 {
 	real32 const *Result = NoPosition;

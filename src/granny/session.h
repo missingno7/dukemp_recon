@@ -234,7 +234,7 @@ enum {                                                           // the numbers 
 };
 
 extern uint32 LastHandle;                                        // 0x6f1d4
-extern uint32 const HandleSteps[8];                              // 0x6f1d8
+extern uint32 HandleSteps[8];                                    // 0x6f1d8, in .data, so not const (PROVEN)
 
 inline void SetSequence(granny_control &Control, granny_sequence const &Sequence) { Control.Sequence = Sequence.Sequence; }
 

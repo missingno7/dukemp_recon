@@ -1,0 +1,56 @@
+{
+ "granny": {
+  "src/granny/unit_2ff70.cpp|_$E2": {
+   "rva": "0x2ff70",
+   "evidence": "initialiser 0 of the unit at 0x2ff70 (6 pairs of granny_types.h, in order), in front of the 7 pairs of s3_decoder.cpp"
+  },
+  "src/granny/unit_2ff70.cpp|_$E1": {
+   "rva": "0x2ff80",
+   "evidence": "body of the initialiser at 0x2ff70, jumped to from 0x2ff70"
+  },
+  "src/granny/unit_2ff70.cpp|_$E5": {
+   "rva": "0x2ff90",
+   "evidence": "initialiser 1 of the unit at 0x2ff70 (6 pairs of granny_types.h, in order), in front of the 7 pairs of s3_decoder.cpp"
+  },
+  "src/granny/unit_2ff70.cpp|_$E4": {
+   "rva": "0x2ffa0",
+   "evidence": "body of the initialiser at 0x2ff90, jumped to from 0x2ff90"
+  },
+  "src/granny/unit_2ff70.cpp|_$E8": {
+   "rva": "0x2ffb0",
+   "evidence": "initialiser 2 of the unit at 0x2ff70 (6 pairs of granny_types.h, in order), in front of the 7 pairs of s3_decoder.cpp"
+  },
+  "src/granny/unit_2ff70.cpp|_$E7": {
+   "rva": "0x2ffc0",
+   "evidence": "body of the initialiser at 0x2ffb0, jumped to from 0x2ffb0"
+  },
+  "src/granny/unit_2ff70.cpp|_$E11": {
+   "rva": "0x2ffd0",
+   "evidence": "initialiser 3 of the unit at 0x2ff70 (6 pairs of granny_types.h, in order), in front of the 7 pairs of s3_decoder.cpp"
+  },
+  "src/granny/unit_2ff70.cpp|_$E10": {
+   "rva": "0x2ffe0",
+   "evidence": "body of the initialiser at 0x2ffd0, jumped to from 0x2ffd0"
+  },
+  "src/granny/unit_2ff70.cpp|_$E14": {
+   "rva": "0x30000",
+   "evidence": "initialiser 4 of the unit at 0x2ff70 (6 pairs of granny_types.h, in order), in front of the 7 pairs of s3_decoder.cpp"
+  },
+  "src/granny/unit_2ff70.cpp|_$E13": {
+   "rva": "0x30010",
+   "evidence": "body of the initialiser at 0x30000, jumped to from 0x30000"
+  },
+  "src/granny/unit_2ff70.cpp|_$E17": {
+   "rva": "0x30030",
+   "evidence": "initialiser 5 of the unit at 0x2ff70 (6 pairs of granny_types.h, in order), in front of the 7 pairs of s3_decoder.cpp"
+  },
+  "src/granny/unit_2ff70.cpp|_$E16": {
+   "rva": "0x30040",
+   "evidence": "body of the initialiser at 0x30030, jumped to from 0x30030"
+  },
+  "?field_6f3c4@@3PAUrecord_75fb0@@A": {
+   "rva": "0x6f3c4",
+   "evidence": "4 bytes of .data between CharacterTypes (text.cpp, 256 bytes from 0x6f2c4) and the data of call_log.cpp (0x6f3c8): a relocated pointer to 0x75fb0, in the .bss of the unit with the initialisers 0x2ff70-0x30057 (0x75f80-0x75fac before it)"
+  }
+ }
+}

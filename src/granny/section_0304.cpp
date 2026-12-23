@@ -1,6 +1,28 @@
 // granny.dll 0x21830-0x21da0. The file name is ours.
 #include "granny/section_0304.h"
 
+uint32 section_0303::Get0() const
+{
+	uint32 Result = 0;
+	if (Data) {
+		Result = Data->field_0;
+	}
+	return Result;
+}
+
+uint32 section_0303::Get8() const
+{
+	uint32 Result = 0;
+	if (Data) {
+		Result = Data->field_8;
+	}
+	return Result;
+}
+
+void const *section_0303::GetRest() const { return Rest; }
+
+uint32 section_0303::GetRestSize() const { return Size; }
+
 uint32 section_0303::Get4() const
 {
 	uint32 Result = 0;

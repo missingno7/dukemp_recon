@@ -241,7 +241,9 @@ bool rst_controller::ReadSections(section_file &File)
 	return true;
 }
 
-// Not equal yet: the original calls growing_array<rst_track>::Reserve where the list shrinks, ours expands it (inlining budget).
+// Not equal yet. Known (measured with overlay headers): ~owner_node without its two locals (45 units) and `T *Place = To;` in ConstructAt (67) give exactly the
+// calls of the original; then only one more stack slot is missing (frame 0x68, the temporary string does not share one with those of the quaternion).
+// Neither can stay: that destructor makes 0x18db0, 0x19890, 0x19ff0 and 0x1ae90 unequal, that ConstructAt 0x2d2e0.
 void rst_controller::ReadBones(rst_bones_data const *Data)
 {
 	Tracks.SetCount(Data->BoneCount);

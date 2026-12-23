@@ -32,6 +32,7 @@ struct quaternion {
 	quaternion(zero_tag const &);                                // 0x3b8f0
 	quaternion(real32 const *Source);
 	quaternion(real32 const &X, real32 const &Y, real32 const &Z, real32 const &W);        // 0x13a90
+	quaternion &operator*=(real32 const &Scale);
 	real32 &operator[](int Index) { return E[Index]; }
 	real32 const &operator[](int Index) const { return E[Index]; }
 };
@@ -187,6 +188,21 @@ inline vector3 operator*(real32 const &Scale, vector3 const &A)
 	return A * Scale;
 }
 
+inline matrix3 Multiply(matrix3 const &A, matrix3 const &B)                              // 0x16c70
+{
+	matrix3 Result;
+	for (uint32 Row = 0; Row < 3; ++Row) {
+		for (uint32 Column = 0; Column < 3; ++Column) {
+			real32 Sum = A[Row][0] * B[0][Column];
+			for (uint32 Index = 1; Index < 3; ++Index) {
+				Sum += A[Row][Index] * B[Index][Column];
+			}
+			Result[Row][Column] = Sum;
+		}
+	}
+	return Result;
+}
+
 inline vector3 Multiply(matrix3 const &A, vector3 const &B)                              // 0x16d50
 {
 	vector3 Result;
@@ -203,9 +219,11 @@ inline vector3 Multiply(matrix3 const &A, vector3 const &B)                     
 inline matrix3 Transpose(matrix3 const &A)                              // 0x16c20
 {
 	matrix3 Result;
+	real32 const *From = A[0];
+	real32 *To = Result[0];
 	for (uint32 Row = 0; Row < 3; ++Row) {
 		for (uint32 Column = 0; Column < 3; ++Column) {
-			Result[Column][Row] = A[Row][Column];
+			To[3 * Column + Row] = From[3 * Row + Column];
 		}
 	}
 	return Result;
@@ -279,6 +297,14 @@ inline matrix3 ToMatrix(quaternion const &Q)                              // 0x1
 inline vector3 &vector3::operator*=(real32 const &Scale)
 {
 	for (uint32 Index = 0; Index < 3; ++Index) {
+		(*this)[Index] *= Scale;
+	}
+	return *this;
+}
+
+inline quaternion &quaternion::operator*=(real32 const &Scale)
+{
+	for (uint32 Index = 0; Index < 4; ++Index) {
 		(*this)[Index] *= Scale;
 	}
 	return *this;

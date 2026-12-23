@@ -1,0 +1,7 @@
+{
+"granny": {
+"?Get0@section_0c0a@@QBEIXZ": {"rva": "0x10980", "evidence": "called at 0x12263 in 0x11a30 on the result of section_0c03::GetPart (0xf300); folded"},
+"?GetPart@triangle_group@@QBEIXZ": {"rva": "0x10980", "evidence": "called at 0x11b16 and 0x11d35 in 0x11a30 on the result of triangle_groups::GetGroup (0x254e0); folded"},
+"?GetMaterial@triangle_group@@QBEIXZ": {"rva": "0x21920", "evidence": "called at 0x11d49 in 0x11a30 on the result of triangle_groups::GetGroup (0x254e0); folded"}
+}
+}

@@ -3,6 +3,15 @@
 
 static real32 NoVector[3];
 
+uint32 section_0c08::Get0() const
+{
+	uint32 Result = 0;
+	if (Data) {
+		Result = *(uint32 const *)Data;
+	}
+	return Result;
+}
+
 uint32 section_0c08::GetCount() const { return SecondCount; }
 
 uint32 section_0c08::GetNumber(uint32 Index) const
@@ -46,6 +55,15 @@ void section_0c08::Clear()
 	Second = 0;
 }
 
+uint32 section_0c0a::Get0() const
+{
+	uint32 Result = 0;
+	if (Data) {
+		Result = Data->field_0;
+	}
+	return Result;
+}
+
 real32 section_0c0a::Get4() const
 {
 	real32 Result = 0.0f;
@@ -82,6 +100,15 @@ section_0c0a::section_0c0a() {}
 section_0c0a::~section_0c0a() {}
 
 void section_0c0a::Clear() { Data = 0; }
+
+uint32 section_0c03::Get0() const
+{
+	uint32 Result = 0;
+	if (Data) {
+		Result = *(uint32 const *)Data;
+	}
+	return Result;
+}
 
 section_0c0a *section_0c03::GetPart(uint32 Index)
 {

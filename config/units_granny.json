@@ -32,6 +32,7 @@
 {"src": "src/granny/quaternion.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/raw_motion.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/raw_texture_handler.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/unit_2ff70.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/s3_decoder.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/s3_texture_handler.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/section.cpp", "module": "granny", "profile": "granny"},

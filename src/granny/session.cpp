@@ -99,7 +99,7 @@ static uint32 __stdcall SeekDefaultFile(void *Context, void *File, uint32 Positi
 static uint32 __stdcall ReadDefaultFile(void *Context, void *File, uint32 Size, void *Buffer);
 
 uint32 LastHandle = 0x82ca5e28;
-uint32 const HandleSteps[8] = {5, 13, 2, 17, 1, 7, 11, 3};
+uint32 HandleSteps[8] = {5, 13, 2, 17, 1, 7, 11, 3};
 
 inline bool IsPositive(real64 Value) { return Value > 0.00001; }
 

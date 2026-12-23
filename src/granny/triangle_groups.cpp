@@ -28,6 +28,33 @@ void triangle_set::Clear()
 
 triangle_set::~triangle_set() {}
 
+uint32 triangle_group::GetPart() const
+{
+	uint32 Result = 0;
+	if (Data) {
+		Result = Data->Part;
+	}
+	return Result;
+}
+
+uint32 triangle_group::GetMaterial() const
+{
+	uint32 Result = 0;
+	if (Data) {
+		Result = Data->Material;
+	}
+	return Result;
+}
+
+uint32 triangle_groups::GetNumber() const
+{
+	uint32 Result = 0;
+	if (Data) {
+		Result = Data->Number;
+	}
+	return Result;
+}
+
 uint32 triangle_group::GetCount() const { return Count; }
 
 uint32 triangle_group::GetColumnCount() const { return ColumnCount; }

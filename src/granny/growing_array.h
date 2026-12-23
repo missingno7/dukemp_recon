@@ -74,7 +74,7 @@ public:
 	void Reserve(uint32 Needed)
 	{
 		if (Needed > Capacity) {
-			uint32 NewCapacity = Capacity != 0 ? Capacity * 2 : 8;
+			uint32 NewCapacity = Capacity != 0 ? Capacity + Capacity : 8; // 97 inline units or more: ReadBones 0x2c770 calls the second Reserve
 			if (Needed <= NewCapacity) {
 				SetCapacity(NewCapacity);
 			} else {
