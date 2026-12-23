@@ -1,5 +1,5 @@
 /* NEAR MISS, complete body: granny.dll 0x43830 (4,972 bytes), the expansion of one plane of a frame of the Bink video, read from the machine code. All names are ours.
-   It will not match as C: the original keeps a frame pointer and copies the blocks with inline assembler that uses ebp as the line step (0x43b07-0x43b89, 0x43cb9, 0x43e44,
+   This is the plain C form (the 64-bit port needs it; expand_plane_asm.c has the original's inline assembler). It will not match as C: the original keeps a frame pointer and copies the blocks with inline assembler that uses ebp as the line step (0x43b07-0x43b89, 0x43cb9, 0x43e44,
    0x43f95, 0x4444c, 0x444ec), written here as copy_block() and copy_rows(). The order of the cases and of the local variables has not been tried. */
 #include <string.h>
 
@@ -157,16 +157,23 @@ static unsigned int const double_mask_first[4] = {
 		value = word & 1;                                               \
 	}
 
-/* 8 rows of 8 bytes */
+/* 8 rows of 8 bytes, two rows at a time: as the original, four dwords are loaded before the first of them is stored (it matters where source and target overlap) */
 static __inline void copy_block(unsigned char *to, unsigned int to_step, unsigned char const *from, unsigned int from_step)
 {
-	int row;
+	unsigned int first, second, third, fourth;
+	int pair;
 
-	for (row = 0; row < 8; row++) {
-		((unsigned int *)to)[0] = ((unsigned int const *)from)[0];
-		((unsigned int *)to)[1] = ((unsigned int const *)from)[1];
-		to += to_step;
-		from += from_step;
+	for (pair = 0; pair < 4; pair++) {
+		first = ((unsigned int const *)from)[0];
+		second = ((unsigned int const *)from)[1];
+		third = ((unsigned int const *)(from + from_step))[0];
+		fourth = ((unsigned int const *)(from + from_step))[1];
+		from += from_step * 2;
+		((unsigned int *)to)[0] = first;
+		((unsigned int *)to)[1] = second;
+		((unsigned int *)(to + to_step))[0] = third;
+		((unsigned int *)(to + to_step))[1] = fourth;
+		to += to_step * 2;
 	}
 }
 

@@ -1,6 +1,5 @@
 /* granny.dll 0x42ec0-0x435b0: the audio decompression of the Bink decoder (coefficients of a transform in bit fields, then the transform of fft.c). All names are ours.
-   The conversion of the result to 16-bit samples, 0x434d0, keeps a frame pointer and rounds with fistp (inline assembler of the original) and is not written here.
-   The decompression of one block, 0x430d0, is a near miss: near/bink/sound_decompress_with_near.c. */
+   The conversion of the result to 16-bit samples, 0x434d0, is inline assembler of the original. */
 #include <math.h>
 #include <string.h>
 #include "granny/bink/bink_internal.h"
@@ -23,7 +22,40 @@ struct sound_decompressor {                                      /* 0x2688 bytes
 void real_transform(int n, int direction, float *a, int *ip, float *w);                              /* 0x3e810 */
 void convert_samples(short *to, float *from, float scale, unsigned int count);                       /* 0x434d0 */
 
+struct bit_reader {
+	unsigned int const *next;
+	unsigned int bits;
+	unsigned int left;
+	unsigned int word;
+};
+
+#define GET_BITS(value, count)                                                  \
+	if (reader.left >= (count)) {                                             \
+		value = reader.bits & (0xffffffff >> (32 - (count)));                  \
+		reader.bits >>= (count);                                               \
+		reader.left -= (count);                                           \
+	} else {                                                                \
+		next = *reader.next;                                               \
+		value = ((next << reader.left) | reader.bits) & (0xffffffff >> (32 - (count))); \
+		reader.bits = next >> ((count) - reader.left);                           \
+		reader.left += 32 - (count);                                      \
+		reader.next++;                                                    \
+	}
+
+#define GET_BIT(value)                                                          \
+	if (reader.left) {                                                        \
+		value = reader.bits & 1;                                               \
+		reader.bits >>= 1;                                                   \
+		reader.left--;                                                    \
+	} else {                                                                \
+		next = *reader.next++;                                            \
+		reader.bits = next >> 1;                                               \
+		reader.left = 31;                                                 \
+		value = next & 1;                                               \
+	}
+
 static unsigned int band_frequencies[25] = {0, 100, 200, 300, 400, 510, 630, 770, 920, 1080, 1270, 1480, 1720, 2000, 2320, 2700, 3150, 3700, 4400, 5300, 6400, 7700, 9500, 12000, 15500};
+static unsigned char run_lengths[16] = {2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 32, 64};
 static double powers_of_two[24] = {
 	1.0 / 8388608, 1.0 / 4194304, 1.0 / 2097152, 1.0 / 1048576, 1.0 / 524288, 1.0 / 262144, 1.0 / 131072, 1.0 / 65536,
 	1.0 / 32768, 1.0 / 16384, 1.0 / 8192, 1.0 / 4096, 1.0 / 2048, 1.0 / 1024, 1.0 / 512, 1.0 / 256,
@@ -114,4 +146,151 @@ float unpack_float(unsigned int bits)
 		value = -value;
 	}
 	return value;
+}
+
+unsigned int decompress_block(unsigned int size, float scale, int *ip, float *w, short *to, unsigned int const *from, unsigned int band_count, unsigned int const *band_limits)
+{
+	struct bit_reader reader;
+	unsigned int next, i, k, end, width, value;
+	float quants[25];
+	float quant;
+	short values[4096];
+	float coefficients[4096];
+	float *out;
+	short *in;
+
+	reader.next = from;
+	reader.bits = 0;
+	reader.left = 0;
+	GET_BITS(value, 29);
+	coefficients[0] = unpack_float(value);
+	GET_BITS(value, 29);
+	coefficients[1] = unpack_float(value);
+
+	for (i = 0; i < band_count; i++) {
+		GET_BITS(value, 8);
+		quant = (float)pow(10.0, (int)value * 0.0664f);
+		quants[i] = quant;
+	}
+
+	i = 2;
+	while (i < size) {
+		GET_BIT(value);
+		if (value) {
+			GET_BITS(value, 4);
+			end = i + run_lengths[value] * 8;
+		} else {
+			end = i + 8;
+		}
+		if (end > size) {
+			end = size;
+		}
+		GET_BITS(width, 4);
+		if (width == 0) {
+			memset(values + i, 0, (end - i) * 2);
+			i = end;
+		} else {
+			while (i < end) {
+				GET_BITS(values[i], width);
+				if (values[i]) {
+					GET_BIT(value);
+					if (value) {
+						values[i] = -values[i];
+					}
+				}
+				i++;
+			}
+		}
+	}
+
+	in = values + 2;
+	out = coefficients + 2;
+	for (i = 0; i < band_count; i++) {
+		for (k = band_limits[i]; k < band_limits[i + 1]; k++) {
+			if (k) {
+				*out++ = *in++ * quants[i];
+				*out++ = *in++ * quants[i];
+			}
+		}
+	}
+
+	real_transform(size, -1, coefficients, ip, w);
+	convert_samples(to, coefficients, scale, size);
+	return (unsigned int)((char *)reader.next - (char *)from) * 8 / 8;
+}
+
+/* Inline assembler of the original (config/assembly.json has the evidence): every value is rounded with fistp and clipped to 16 bits, two for each turn of the loop. */
+void convert_samples(short *to, float *from, float scale, unsigned int count)
+{
+	int first, second;
+
+	__asm {
+		push ecx
+		mov ecx, count
+		fld scale
+		mov esi, from
+		shr ecx, 1
+		mov edi, to
+	next_pair:
+		fld dword ptr [esi]
+		fld dword ptr [esi + 4]
+		fmul st, st(2)
+		fxch st(1)
+		fmul st, st(2)
+		fistp first
+		fistp second
+		add esi, 8
+		mov eax, first
+		mov edx, second
+		cmp eax, 32767
+		jg first_high
+		cmp eax, -32768
+		jl first_low
+		mov word ptr [edi], ax
+		cmp edx, 32767
+		jg second_high
+		cmp edx, -32768
+		jl second_low
+		mov word ptr [edi + 2], dx
+		add edi, 4
+		dec ecx
+		jne next_pair
+		jmp done
+	first_high:
+		mov word ptr [edi], 32767
+		cmp edx, 32767
+		jg second_high
+		cmp edx, -32768
+		jl second_low
+		mov word ptr [edi + 2], dx
+		add edi, 4
+		dec ecx
+		jne next_pair
+		jmp done
+	first_low:
+		mov word ptr [edi], -32768
+		cmp edx, 32767
+		jg second_high
+		cmp edx, -32768
+		jl second_low
+		mov word ptr [edi + 2], dx
+		add edi, 4
+		dec ecx
+		jne next_pair
+		jmp done
+	second_high:
+		mov word ptr [edi + 2], 32767
+		add edi, 4
+		dec ecx
+		jne next_pair
+		jmp done
+	second_low:
+		mov word ptr [edi + 2], -32768
+		add edi, 4
+		dec ecx
+		jne next_pair
+	done:
+		pop ecx
+		fistp first
+	}
 }

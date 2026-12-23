@@ -237,10 +237,10 @@ RTTI; both are duplicates of functions placed elsewhere.
   There are 8 zero bytes behind the last code table: it is declared with 136 entries in near/bink/expand_with_near.c (HYPOTHESIS).
 - Proven patterns (bink profile): a test `if (table[i] >= limit) break;` with `half = size >> 1` assigned before the other uses of size; `value = (float)unsigned; value = (float)(value * table[..])` gives the
   registers of 0x43490; `if (n > 0) { p = ...; for (...) }` puts the load of p behind the guard (0x42fe0). A multiplication by 0x7fffffff before `shl 1` is `a * 2 - b * 2` with unsigned values.
-- Genuine inline assembly, not yet in src: 0x434d0 (conversion of samples: push/pop ecx around the loop, a last fistp only to empty the x87 stack, repeated loop ends) and the block
-  copies in 0x43830 (`mov ebp, [ebp+0x18]` at 0x43b11 overwrites the frame pointer; six places, 0x43b07-0x44564). The C versions in `near/bink` are what the 64-bit port needs.
+- Genuine inline assembly: `convert_samples` 0x434d0 (in src, evidence in `config/assembly.json`) and the block copies in 0x43830 (`mov ebp, [ebp+0x18]` at 0x43b11 overwrites the
+  frame pointer; six places, 0x43b07-0x44564), draft with them in `near/bink/expand_plane_asm.c`. C versions for the 64-bit port: `near/bink/convert_samples.c`, `near/bink/expand_plane.c`.
+- `fistp` gives the smallest integer for NaN and for values out of range, so such samples become -32768. The copies load two rows before they store them: that matters where source and target overlap.
 Near misses, all with complete bodies:
-- near/bink/sound_decompress_with_near.c: 0x430d0 (6 of 960 bytes: order of one load and one store after the call of pow), 0x434d0 (assembler; C body with the same results).
 - near/bink/expand_with_near.c: 0x436b0 (register choice, 267 of 368 differ), 0x44ba0 (138 of 176, mostly shifted by one byte), 0x44c70 (65 of 1152), 0x450f0 (registers, 130 of 192), 0x45210 (registers).
 - near/bink/expand_plane.c: 0x43830, read from the machine code; assembler copies written as C helpers.
 - tools/search.py stops on these C files with "the function in the scratch unit does not give the code of the normal build" (0x430d0, 0x436b0, 0x44ba0, 0x450f0).

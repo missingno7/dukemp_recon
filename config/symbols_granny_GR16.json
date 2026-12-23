@@ -35,6 +35,150 @@
   "src/granny/bink/bink_file.c|_throttle": {
    "rva": "0x468d0",
    "evidence": "called at 0x46853 and 0x46ba3"
+  },
+  "_draw_picture": {
+   "rva": "0x47880",
+   "evidence": "called at 0x47873 by the entry 0x47830 with its twelve arguments, 0 and a table"
+  },
+  "_blit_47830@48": {
+   "rva": "0x47830",
+   "evidence": "blitter entry, address stored by the table setup of bink_copy_frame"
+  },
+  "_blit_48000@48": {
+   "rva": "0x48000",
+   "evidence": "blitter entry, address stored by the table setup of bink_copy_frame"
+  },
+  "_blit_48bf0@48": {
+   "rva": "0x48bf0",
+   "evidence": "blitter entry, address stored by the table setup of bink_copy_frame"
+  },
+  "_blit_48c40@48": {
+   "rva": "0x48c40",
+   "evidence": "blitter entry, address stored by the table setup of bink_copy_frame"
+  },
+  "_blit_48610@52": {
+   "rva": "0x48610",
+   "evidence": "blitter entry with a mask, address stored by the table setup of bink_copy_frame"
+  },
+  "_blit_48670@52": {
+   "rva": "0x48670",
+   "evidence": "blitter entry with a mask, address stored by the table setup of bink_copy_frame"
+  },
+  "_blit_table_6fde8": {
+   "rva": "0x6fde8",
+   "evidence": "table pushed at 0x4783c; 0x68 bytes: routines of one output format"
+  },
+  "_blit_table_6fe50": {
+   "rva": "0x6fe50",
+   "evidence": "table pushed at 0x4800c; 0x68 bytes: routines of one output format"
+  },
+  "_blit_table_6feb8": {
+   "rva": "0x6feb8",
+   "evidence": "table pushed at 0x4861c; 0x68 bytes: routines of one output format"
+  },
+  "_blit_table_6ff20": {
+   "rva": "0x6ff20",
+   "evidence": "table pushed at 0x4867c; 0x68 bytes: routines of one output format"
+  },
+  "_blit_table_6ff88": {
+   "rva": "0x6ff88",
+   "evidence": "table pushed at 0x48bfc; 0x68 bytes: routines of one output format"
+  },
+  "_blit_table_6fff0": {
+   "rva": "0x6fff0",
+   "evidence": "table pushed at 0x48c4c; 0x68 bytes: routines of one output format"
+  },
+  "_set_blit_routines": {
+   "rva": "0x47cc0",
+   "evidence": "called at 0x47973"
+  },
+  "_blit_to_first": {
+   "rva": "0x7b128",
+   "evidence": "stored at 0x4793e"
+  },
+  "_blit_to_second": {
+   "rva": "0x7b12c",
+   "evidence": "stored at 0x47996"
+  },
+  "_blit_from_first": {
+   "rva": "0x7b130",
+   "evidence": "stored at 0x479ad"
+  },
+  "_blit_from_second": {
+   "rva": "0x7b134",
+   "evidence": "stored at 0x479be"
+  },
+  "_blit_from_138": {
+   "rva": "0x7b138",
+   "evidence": "stored at 0x47a39"
+  },
+  "_blit_from_13c": {
+   "rva": "0x7b13c",
+   "evidence": "stored at 0x47a00"
+  },
+  "_blit_extra_first": {
+   "rva": "0x7b140",
+   "evidence": "stored at 0x479a6"
+  },
+  "_blit_extra_second": {
+   "rva": "0x7b144",
+   "evidence": "stored at 0x479b5"
+  },
+  "_blit_pitch": {
+   "rva": "0x7b16c",
+   "evidence": "stored at 0x47cdb"
+  },
+  "_blit_align": {
+   "rva": "0x7a510",
+   "evidence": "stored at 0x47ede"
+  },
+  "_blit_alignment": {
+   "rva": "0x7e9a8",
+   "evidence": "stored at 0x47ee5"
+  },
+  "_blit_align_mask": {
+   "rva": "0x7e194",
+   "evidence": "stored at 0x47eea"
+  },
+  "_blit_no_tuning": {
+   "rva": "0x7e198",
+   "evidence": "stored at 0x47cd2"
+  },
+  "_blit_state": {
+   "rva": "0x798fc",
+   "evidence": "stored at 0x47ddc"
+  },
+  "_blit_run_even": {
+   "rva": "0x7e190",
+   "evidence": "stored at 0x47df7"
+  },
+  "_blit_run_odd": {
+   "rva": "0x7e9ac",
+   "evidence": "stored at 0x47e00"
+  },
+  "_blit_row": {
+   "rva": "0x80dc8",
+   "evidence": "stored at 0x47de5"
+  },
+  "_blit_part": {
+   "rva": "0x82e0c",
+   "evidence": "stored at 0x47dee"
+  },
+  "_blit_table_set": {
+   "rva": "0x84a64",
+   "evidence": "read at 0x47ce1"
+  },
+  "_blit_has_mmx": {
+   "rva": "0x774c8",
+   "evidence": "read at 0x47da3"
+  },
+  "_blit_lookup_source": {
+   "rva": "0x7e9b0",
+   "evidence": "source of the copy at 0x47d97"
+  },
+  "_blit_lookup": {
+   "rva": "0x7b580",
+   "evidence": "target of the copy at 0x47d9c"
   }
  }
 }

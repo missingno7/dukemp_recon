@@ -299,6 +299,16 @@
    ],
    "level": "STRONG",
    "evidence": "lock dec byte ptr [eax] at 444 places of granny.dll, always behind mov eax from a stack slot that holds the address of a 4-byte counter. The counter is a 4-byte variable (it is compared as one right behind), but the instruction has a byte operand: that is what its inline assembler takes for [eax] without a size. The Bink part has the same shape (last three sites)."
+  },
+  {
+   "file": "src/granny/bink/sound_decompress.c",
+   "function": "convert_samples",
+   "size": 194,
+   "sites": [
+    "granny:0x434d8"
+   ],
+   "level": "STRONG",
+   "evidence": "The whole loop of 0x434d0 (from push ecx at 0x434d8 to the last fistp at 0x43597). fistp three times where VC6 calls __ftol for a conversion, the last one only to empty the x87 stack; push ecx / pop ecx around the loop although ecx needs no saving in compiled code; the scale factor and one product are held on the x87 stack with a hand-made fxch; five copies of the end of the loop, one for each clipping exit; the only function of its unit with a frame pointer."
   }
  ]
 }

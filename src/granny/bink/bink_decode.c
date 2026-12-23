@@ -4,6 +4,7 @@
 #include <string.h>
 #include "granny/bink/bink_internal.h"
 #include "granny/bink/bink_assembly.h"
+#include "granny/bink/bink_blit.h"
 
 struct thread_block {                                            /* 0x14 bytes */
 	void (__stdcall *function)(struct bink *bink, unsigned int parameter);
@@ -13,18 +14,6 @@ struct thread_block {                                            /* 0x14 bytes *
 	DWORD id;
 };
 
-void __stdcall blit_47830(void *to, unsigned int x, unsigned int y, int pitch, unsigned char *from, unsigned int from_x, unsigned int from_y,
-	unsigned int width, unsigned int height, unsigned int full_width, unsigned int full_height, unsigned int flags);
-void __stdcall blit_48000(void *to, unsigned int x, unsigned int y, int pitch, unsigned char *from, unsigned int from_x, unsigned int from_y,
-	unsigned int width, unsigned int height, unsigned int full_width, unsigned int full_height, unsigned int flags);
-void __stdcall blit_48610(void *to, unsigned int x, unsigned int y, int pitch, unsigned char *from, unsigned int from_x, unsigned int from_y,
-	unsigned int width, unsigned int height, unsigned int full_width, unsigned int full_height, unsigned char *mask, unsigned int flags);
-void __stdcall blit_48670(void *to, unsigned int x, unsigned int y, int pitch, unsigned char *from, unsigned int from_x, unsigned int from_y,
-	unsigned int width, unsigned int height, unsigned int full_width, unsigned int full_height, unsigned char *mask, unsigned int flags);
-void __stdcall blit_48bf0(void *to, unsigned int x, unsigned int y, int pitch, unsigned char *from, unsigned int from_x, unsigned int from_y,
-	unsigned int width, unsigned int height, unsigned int full_width, unsigned int full_height, unsigned int flags);
-void __stdcall blit_48c40(void *to, unsigned int x, unsigned int y, int pitch, unsigned char *from, unsigned int from_x, unsigned int from_y,
-	unsigned int width, unsigned int height, unsigned int full_width, unsigned int full_height, unsigned int flags);
 void __stdcall blit_46c30(unsigned int type);                                                          /* 0x46c30 */
 void __stdcall sound_decompress(void *decompressor, unsigned char **out, unsigned int *out_size, unsigned char *from, unsigned char **from_next);  /* 0x42fe0 */
 void __stdcall sound_decompress_close(void *decompressor);                                             /* 0x435a0 */
