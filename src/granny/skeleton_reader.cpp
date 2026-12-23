@@ -268,13 +268,11 @@ void ReadShape(granny_file &File, skeleton &Skeleton, mesh_store &Meshes, triang
 			Bone.field_c = Maximum(Size, Bone.field_c);
 			vector3 const &From = Box->Get8();
 			vector3 const &To = Box->Get14();
-			// The parentheses are needed: without them the compiler orders one load differently.
+			// The inner parentheses of the first line are needed: without them the compiler orders one load differently.
 			for (uint32 Axis = 0; Axis < 3; ++Axis) {
 				if (From[Axis] < To[Axis]) {
-					real32 const &Low = From[Axis];
-					real32 const &High = To[Axis];
-					Bone.field_10[Axis] = (Maximum(Bone.field_10[Axis], ((real32)fabs(Low))));
-					Bone.field_10[Axis] = (Maximum(Bone.field_10[Axis], ((real32)fabs(High))));
+					Bone.field_10[Axis] = Maximum(Bone.field_10[Axis], ((real32)fabs(From[Axis])));
+					Bone.field_10[Axis] = Maximum(Bone.field_10[Axis], (real32)fabs(To[Axis]));
 				}
 			}
 			Mesh.GetPointer()->Bones.Append(mesh_bone());
@@ -529,8 +527,8 @@ void ReadComponent(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, component
 	}
 }
 
-// Near: 756 of 756 bytes, 0.925 of the instructions agree. The original loads Data.Count after the call of Find, ours before it; it keeps the mesh in esi and edi,
-// ours in edi only; and it computes the address of Corner two instructions later. At least 2,500 combinations of these forms.
+// Near: 756 of 756 bytes, 0.95 of the instructions agree. The original keeps the mesh in two registers (esi only for the array of the first case, edi for all else);
+// then no register is left for the constant 0, and Data.Count is loaded after the call of Find.
 void ReadTriangles(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, texture_map &Textures, triangle_data const &Data)
 {
 	lock<mesh> Lock(Skeleton.Meshes[MeshIndex].Mesh);
@@ -539,7 +537,7 @@ void ReadTriangles(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, texture_m
 	uint32 Number = Data.Kind & 0x00ffffff;
 	switch (Data.Kind & 0xff000000) {
 		case 0x00000000: {
-			Lock.GetObject()->field_38.Allocate(Data.Count);
+			Mesh->field_38.Allocate(Data.Count);
 			uint16 *To = Mesh->field_38.Begin();
 			for (uint32 Index = 0; Index < Data.Count; ++Index) {
 				To[Index] = (uint16)Value[Index];
@@ -558,10 +556,9 @@ void ReadTriangles(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, texture_m
 				uint32 const *V = Data.GetValues();
 				for (uint32 Index = 0; Index < Data.Count; ++Index, ++V) {
 					uint32 Triangle = V[0];
-					uint16 const *Corner = &Mesh->field_38[Triangle * 3];
-					Mesh->Triangles.Last()[Index * 3 + 0] = Corner[0];
-					Mesh->Triangles.Last()[Index * 3 + 1] = Corner[1];
-					Mesh->Triangles.Last()[Index * 3 + 2] = Corner[2];
+					Mesh->Triangles.Last()[Index * 3 + 0] = Mesh->field_38[Triangle * 3 + 0];
+					Mesh->Triangles.Last()[Index * 3 + 1] = Mesh->field_38[Triangle * 3 + 1];
+					Mesh->Triangles.Last()[Index * 3 + 2] = Mesh->field_38[Triangle * 3 + 2];
 				}
 				++Skeleton.field_5c;
 				Skeleton.Meshes[MeshIndex].Textures.Append(*Texture);

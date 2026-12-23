@@ -254,6 +254,51 @@ All of these change no value and no size. Each was the last step of an accepted 
 | 0x1ee70 ToQuaternion | 2 of 361 | M[I][K] + M[K][I]: index registers exchanged. About 4,800 with doubles and helper functions |
 Another attempt is justified by a new fact about the type or the unit of the helpers, not by more spellings.
 
+## Facts from GR21 (newest: its list of open functions replaces those in the sections before)
+
+Equal now: 0x18a60, 0x19060, 0x19220, 0x19580, 0x19b50, 0x19e40, 0x1a180, 0x1a310, 0x2c770, 0x2caf0, 0x2ba00, 0x15600, 0x2b7a0, 0xf860.
+
+### Order in which cl 12 writes bodies (PROVEN by own test units)
+- Ordinary inline functions and implicit members: directly behind the first function that needs them out of line.
+- Instances of templates: behind the last function of the unit, in passes. Pass 1 holds what ordinary code or an explicit instantiation refers to, pass 2 what only
+  bodies of pass 1 refer to, and so on. Within a pass by entity: a class instance at the place where the class was completed, a function template at its first use;
+  within a class in the order of the declarations. `??_E`/`??_G` stand behind their pass. An explicit instantiation writes the non-inline members in class order.
+- Whether a member is defined in the class or behind it changed no byte of code here. A copy kept by the linker's folding is weak evidence for an order.
+
+### Templates (STRONG, by that order)
+- `ttransform<T>` with Conjugate, Inverse and Multiply; operator+ and operator* of the quaternion (0x27fc0, 0x28010).
+- ConstructAt and DestroyAt are static members of growing_array: they stand in pairs with Reserve (0x13de0/0x13f30, 0x14020/0x14150, 0x143b0/0x144f0, 0x14540/0x14680,
+  0x14800/0x14950, 0x2d1b0/0x2d2e0, 0x2d3a0/0x2d4e0).
+- The collections are explicit instantiations for each type. Order of the members: Add, GetCount, GetFirst, Hold(reference), Hold(counted), Release, GetUnusedCount, GetUnused,
+  Delete, Restore, constructor, destructor, Move.
+- `key_list` and `list<T>` are one template: `rst_track : list<rst_key>`. All users are strict with it. key_list.h is deleted.
+- Seen in the order, not applied (no code depends on it): skeleton.h before mesh.h, owned_pointer::Exchange before the destructor, `~splay_tree` and `~owner_list` implicit.
+
+### What solved the functions (each tested against all users)
+- 0x18a60, 0x19580, 0x19e40, 0x19060, 0x19220, 0x19b50, 0x1a180, 0x1a310: `operator++() { return *this = iterator(Node->Next); }` of the owner_list iterator.
+- 0x2c770: `T const &Source = From; new (To) T(Source);` in growing_array::ConstructAt, with the common list<T>.
+- 0x2caf0: the common list<T>; the assignment of the opened motion stands in the condition; `Numbers` of section_0b01 is read directly.
+- 0x2ba00, 0x15600: a small inline function round `transform()` (`IdentityTransform`, STRONG from the budget; the name is ours). 0x15600 also needs `skeleton::GetRoot()`
+  (HYPOTHESIS from the budget); SetPosition 0x159e0 must keep `GetBone(RootIndex)`.
+- 0x2b7a0: the second test of After stands behind the wrap, not in an else. Behaviour is the same.
+- 0xf860: `array::Resize` has no local for the count of the copy. STRONG: the unwinding code of 0xf860 holds a stale slot number, 0x64 without the local and 0x6c with it.
+  Without the local Resize must still have a size of about 240-242, because pose::pose 0x2ee20 changes at 238: `&Data[0]` or `&NewData[0]` gives that (HYPOTHESIS which one).
+  With it ReadShape 0x11a30 is equal without its two reference locals.
+- Method: the inliner tests a site against the remaining budget (max(1000, 2S)), and the pool of a nested site is the rest divided by the sites left. The calls that the
+  original keeps therefore count the small inline layers that the source must have.
+- Method: a wrong stale slot number in unwinding code tells the number of locals of an inlined function, even when the code is equal.
+
+### Open, cause measured
+| function | differs | cause, what is excluded |
+|---|---|---|
+| 0x15af0 skeleton() | 7 of 342 | field 0x60 is stored before 0x5c. 80 forms and 510 splits between initialisers and body NEGATIVE |
+| 0x36fa0 GetBoneState | 85 of 638 | `this` stays in ecx over the block of WriteBone, so both `lea` use eax. 20 forms of helpers and locals and 366,673 automatic variants NEGATIVE |
+| 0x37780 | 4 | order of the reloads at the end of the loop: original edi, ebx, ebp. 208 more combinations NEGATIVE |
+| 0x30e70 MakeTables | 53, 282 of 278 | the original does not turn `-Index` into a second counter. 300 more forms NEGATIVE; `~Index + 1` stops the counter but costs not/inc |
+| 0x13790 ReadTriangles | agree 0.95 (was 0.925), 756 of 756 | the original has the mesh in esi for the one Allocate and in edi for the rest, so 0 gets no register and Count is loaded after Find. Corners read as field_38[Triangle * 3 + n]. 2,000 combinations NEGATIVE |
+| 0x2aa80, 0x278d0, 0x27650 | 5, 14, 6 | as before. New NEGATIVE: extra locals or calls at every line of the function and of its product helper (116 positions, 464 trials) never give the original order |
+| 0x1ee70 ToQuaternion | 2 of 361 | as before |
+
 ## The session class (0x31c60-0x3c280)
 
 All names are ours (inferred) unless said otherwise.

@@ -9152,6 +9152,7 @@
 "granny:0xf590": {"name": "?GetFirst@section_0c00@@QAEPAVsection_0c08@@I@Z", "size": 48, "unit": "src/granny/section_0c00.cpp"},
 "granny:0xf5c0": {"name": "?GetSecond@section_0c00@@QAEPAVsection_0c03@@I@Z", "size": 48, "unit": "src/granny/section_0c00.cpp"},
 "granny:0xf5f0": {"name": "?Read@section_0c00@@QAEXABVsection@@@Z", "size": 624, "unit": "src/granny/section_0c00.cpp", "cleanup": {"0x5bbc0": 8, "0x5bbc8": 11, "0x5bbd3": 8, "0x5bbdb": 8, "0x5bbe3": 10}},
+"granny:0xf860": {"name": "??0section_0c00@@QAE@XZ", "size": 64, "unit": "src/granny/section_0c00.cpp", "cleanup": {"0x5bbf0": 8, "0x5bbf8": 10}},
 "granny:0xf8a0": {"name": "??1section_0c00@@QAE@XZ", "size": 144, "unit": "src/granny/section_0c00.cpp", "cleanup": {"0x5bc10": 8, "0x5bc18": 10}},
 "granny:0xf930": {"name": "?Clear@section_0c00@@QAEXXZ", "size": 144, "unit": "src/granny/section_0c00.cpp"},
 "granny:0xf9c0": {"name": "??1?$array@Vsection_0c0a@@@@QAE@XZ", "size": 48, "unit": "src/granny/section_0c00.cpp"},

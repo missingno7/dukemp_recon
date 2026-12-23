@@ -81,8 +81,7 @@ template <class T> inline void array<T>::Resize(uint32 NewCount, bool Construct)
 			NewData = (T *)new uint8[NewCount * sizeof(T)];
 		}
 		if (Count > 0) {
-			uint32 CopyCount = Count < NewCount ? Count : NewCount;
-			MemoryCopy(NewData, Data, CopyCount * sizeof(T));
+			MemoryCopy(NewData, &Data[0], (Count < NewCount ? Count : NewCount) * sizeof(T));
 		}
 	}
 	delete[] Data;
