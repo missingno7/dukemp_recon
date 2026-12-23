@@ -18,7 +18,7 @@ struct bone {                                                    // 0x12c bytes
 	void Start(skeleton &Skeleton);                              // 0x26ec0, finds the parent and builds the matrices of the rest pose
 	void UpdateMatrix();                                         // 0x26f20
 	transform GetTransformFrom(bone const *Ancestor) const;      // 0x26f60, 0: from the root
-	void ChangeBasis(real32 const *Move, real32 const *Matrix);  // 0x26fc0
+	void ChangeBasis(vector3 const &Move, matrix3 const &Matrix); // 0x26fc0, of the rest pose
 	transform const &GetRest() const { return Rest; }
 	transform const &GetCurrent() const { return Current; }
 
@@ -63,7 +63,10 @@ public:
 	void Relink();                                               // 0x163b0, points the parents and the bindings at this object
 	uint32 GetBoneCount() const;                                 // 0x25b50, the same code as for pose
 	uint32 GetTriangleListCount() const { return field_5c; }
+	bool IsEnabled() const { return field_6c; }
 	void SetEnabled(bool Enabled) { field_6c = Enabled; }
+	bool IsAccumulating() const { return field_6d; }
+	void SetAccumulating(bool Accumulating) { field_6d = Accumulating; }
 	bone *GetFirstBone();                                        // 0x15450
 	bone *GetEndBone();                                          // 0x15460
 	bone *GetBone(uint32 Index);                                 // 0x15500

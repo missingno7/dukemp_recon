@@ -6,8 +6,8 @@
 struct bink;
 
 /* Every name is ours. The comment says what in the code shows the meaning; field_XX: not shown. Times are in milliseconds (0x46400).
-   volatile is used only where a strict match is impossible without it: reader.busy (bink_copy_frame), reader.level_limit and reader.buffered_bytes
-   (reading_thread, bink_copy_frame) and thread_state (reading_thread, bink_close). */
+   volatile is used only where a strict match is impossible without it: thread_state (reading_thread, bink_close) and the file
+   reader, where every field of bink_io below 0x88 that 0x46400-0x46c30 uses is needed volatile except most_buffered (checked one by one). */
 struct bink_io {                                                 /* 0xcc bytes, at 0x110 of bink; the file reader 0x464b0-0x46c30 */
 	int (__stdcall *read_header)(struct bink_io *io, int offset, void *to, unsigned int size);           /* 0x00, reads from the file */
 	unsigned int (__stdcall *read_frame)(struct bink_io *io, unsigned int frame, int offset, void *to, unsigned int size);  /* 0x04 */
@@ -16,16 +16,30 @@ struct bink_io {                                                 /* 0xcc bytes, 
 	int (__stdcall *read_ahead)(struct bink_io *io);                                                     /* 0x10, 0x46aa0: ReadFile into the buffer */
 	void (__stdcall *close)(struct bink_io *io);                                                         /* 0x14, 0x46a40: CloseHandle */
 	struct bink *owner;                                              /* 0x18, given to bink_feed_sound */
-	int read_error;                                                  /* 0x1c, set when ReadFile returns fewer bytes than asked */
-	int reading;                                                     /* 0x20, 1 around ReadFile */
-	unsigned int bytes_read;                                         /* 0x24, sum of the counts of ReadFile */
+	volatile int read_error;                                                  /* 0x1c, set when ReadFile returns fewer bytes than asked */
+	volatile int reading;                                                     /* 0x20, 1 around ReadFile */
+	volatile unsigned int bytes_read;                                         /* 0x24, sum of the counts of ReadFile */
 	volatile int busy;                                               /* 0x28, 1 while a frame is decoded or copied */
-	unsigned int time_2c;                                            /* 0x2c, sum of the times of the reads */
-	unsigned int read_frame_time;                                    /* 0x30, sum of the times of read_frame */
-	unsigned int read_free_time, read_busy_time;                     /* 0x34, times of read_ahead with busy clear / set */
-	unsigned int field_3c[2];
+	volatile unsigned int time_2c;                                            /* 0x2c, sum of the times of the reads */
+	volatile unsigned int read_frame_time;                                    /* 0x30, sum of the times of read_frame */
+	volatile unsigned int read_free_time, read_busy_time;                     /* 0x34, times of read_ahead with busy clear / set */
+	volatile unsigned int buffer_size;                                        /* 0x3c, set_buffer: rounded down to 4096 */
+	unsigned int most_buffered;                                      /* 0x40, largest value of buffered_bytes seen by read_ahead */
 	volatile unsigned int level_limit, buffered_bytes;               /* 0x44, 0x48: read_ahead adds to the second; the two give the fill level */
-	unsigned int field_4c[32];                                       /* private to the file reader */
+	/* private to the file reader (0x464b0-0x46c30) */
+	void *volatile handle;                                           /* 0x4c, of CreateFileA or the one given with flag 0x800000 */
+	volatile unsigned int file_position;                                      /* 0x50, offset of the next ReadFile, from base_offset */
+	volatile unsigned int read_position;                                      /* 0x54, offset of the next byte handed out */
+	unsigned char *volatile buffer_read;                                      /* 0x58 */
+	volatile unsigned int buffer_free;                                        /* 0x5c, read_ahead reads while at least 4096 */
+	volatile long read_lock, ahead_lock;                                      /* 0x60, 0x64: counted by the callers / by read_ahead */
+	unsigned char *volatile buffer_start, *volatile buffer_end, *volatile buffer_write;         /* 0x68, a ring */
+	volatile int borrowed_handle;                                           /* 0x74, the handle is not closed */
+	volatile unsigned int base_offset;                                        /* 0x78, position of a borrowed handle at open */
+	volatile unsigned int file_size;                                          /* 0x7c, given to set_buffer */
+	volatile int bytes_per_second;                                            /* 0x80, 0: the reads are not throttled */
+	volatile int time_ahead;                                                  /* 0x84, throttle sleeps until the clock caught up with this */
+	unsigned int field_88[17];
 };
 
 struct bink_sound {                                              /* 0xc0 bytes, at 0x2a8 of bink; filled by the function in sound_open */
@@ -129,5 +143,6 @@ int __stdcall thread_entry(struct thread_block *block);                 /* 0x3e7
 unsigned int milliseconds(void);                                    /* 0x46400 */
 void *__stdcall rad_allocate(unsigned int size);
 void __stdcall rad_release(void *memory);
+void __stdcall bink_feed_sound(struct bink *bink);                  /* 0x3e600 */
 
 #endif

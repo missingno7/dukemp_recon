@@ -82,13 +82,28 @@ template <class T> reference<T> &reference<T>::operator=(reference const &Other)
 
 template <class T> lock<T>::lock(reference<T> const &NewReference) : Reference(NewReference)
 {
-	++Reference.Counted->LockCount;
-	Owner = Reference.Counted->Owner;
-	SameCounted = Reference.Counted;
-	Object = Reference.Counted->Object.GetPointer();
+	counted<T> *Counted = Reference.Counted;
+	++Counted->LockCount;
+	Owner = Counted->Owner;
+	SameCounted = Counted;
+	Object = Counted->Object.GetPointer();
 }
 
 template <class T> lock<T>::~lock()
+{
+	--Reference.Counted->LockCount;
+}
+
+template <class T> read_lock<T>::read_lock(reference<T> const &NewReference) : Reference(NewReference)
+{
+	counted<T> *Counted = Reference.Counted;
+	++Counted->LockCount;
+	Owner = Counted->Owner;
+	SameCounted = Counted;
+	Object = Counted->Object.GetPointer();
+}
+
+template <class T> read_lock<T>::~read_lock()
 {
 	--Reference.Counted->LockCount;
 }
@@ -114,3 +129,5 @@ template class reference<cas::rst_controller>;
 template class lock<mesh>;
 template class lock<texture>;
 template class lock<cas::rst_controller>;
+template class read_lock<mesh>;
+template class read_lock<texture>;

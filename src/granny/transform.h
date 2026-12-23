@@ -54,6 +54,9 @@ struct matrix_transform {                                        // 0x40 bytes
 	matrix3 Matrix;                                              // 0x1c
 
 	matrix_transform();                                          // 0x274a0
+	quaternion const &GetRotation() const { return Rotation; }
+	vector3 const &GetPosition() const { return Position; }
+	matrix3 const &GetMatrix() const { return Matrix; }
 	void ChangeBasis(matrix3 const &NewBasis, matrix3 const &InverseBasis)
 	{
 		Position = ::Multiply(NewBasis, Position);

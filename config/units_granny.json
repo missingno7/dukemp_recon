@@ -69,5 +69,9 @@
 {"src": "src/granny/rst_controller.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/bink/bink_texture_handler.cpp", "module": "granny", "profile": "granny", "flags": ["-GR-"]},
 {"src": "src/granny/bink/fft.c", "module": "granny", "profile": "bink"},
-{"src": "src/granny/bink/fft_butterflies.c", "module": "granny", "profile": "bink"}
+{"src": "src/granny/bink/fft_butterflies.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/fft_small.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/sound_decompress.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/expand.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/bink/bink_file.c", "module": "granny", "profile": "bink"}
 ]}

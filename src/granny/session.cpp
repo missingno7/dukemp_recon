@@ -17,17 +17,43 @@
 bool ReadSkeleton(mesh_store &Meshes, skeleton &Skeleton, texture_store &Textures, section_file &File);         // 0x113e0
 
 bool IntersectTriangle(vector3 const &Origin, vector3 const &Direction, vector3 const &A, vector3 const &B, vector3 const &C, real32 &T, real32 &U, real32 &V);        // 0x311a0
-extern real32 const IdentityMatrix[16];                          // 0x6f618
+
+static real32 const IdentityMatrix[16] = {                       // 0x6f618
+	1.0f, 0.0f, 0.0f, 0.0f,
+	0.0f, 1.0f, 0.0f, 0.0f,
+	0.0f, 0.0f, 1.0f, 0.0f,
+	0.0f, 0.0f, 0.0f, 1.0f
+};
+
+// Only kind, pixel size, shifts and bits count here; the order is that of the format numbers of the application.
+image_layout const TextureLayouts[TextureFormatCount] = {        // 0x6f658
+	{0, 0, 0, 0, 0, 0, {0, 0, 0, 0}, {0, 0, 0, 0}},
+	{0, 0, 0, 0, 0, 4, {0, 8, 16, 24}, {8, 8, 8, 8}},
+	{0, 0, 0, 0, 0, 2, {0, 5, 10, 15}, {5, 5, 5, 1}},
+	{0, 0, 0, 0, 0, 2, {0, 4, 8, 12}, {4, 4, 4, 4}},
+	{0, 0, 0, 0, 0, 3, {0, 8, 16, 0}, {8, 8, 8, 0}},
+	{0, 0, 0, 0, 0, 2, {0, 5, 11, 0}, {5, 6, 5, 0}},
+	{0, 0, 0, 0, 0, 2, {0, 5, 10, 0}, {5, 5, 5, 0}},
+	{0, 0, 0, 0, 0, 4, {16, 8, 0, 24}, {8, 8, 8, 8}},
+	{0, 0, 0, 0, 0, 2, {10, 5, 0, 15}, {5, 5, 5, 1}},
+	{0, 0, 0, 0, 0, 2, {8, 4, 0, 12}, {4, 4, 4, 4}},
+	{0, 0, 0, 0, 0, 3, {16, 8, 0, 0}, {8, 8, 8, 0}},
+	{0, 0, 0, 0, 0, 2, {11, 5, 0, 0}, {5, 6, 5, 0}},
+	{0, 0, 0, 0, 0, 2, {10, 5, 0, 0}, {5, 5, 5, 0}},
+	{0, 0, 0, 0, 2, 4, {16, 8, 0, 24}, {8, 8, 8, 8}},
+	{0, 0, 0, 0, 3, 4, {16, 8, 0, 24}, {8, 8, 8, 8}},
+	{0, 0, 0, 0, 4, 4, {16, 8, 0, 24}, {8, 8, 8, 8}}
+};
 
 static vector3 const LargestVector(Largest32, Largest32, Largest32);
 static vector3 const SmallestVector = -LargestVector;
 
-template <class T> inline T Minimum(T const &A, T const &B)
+template <class T> inline T Minimum(T A, T B)
 {
 	return A < B ? A : B;
 }
 
-template <class T> inline T Maximum(T const &A, T const &B)
+template <class T> inline T Maximum(T A, T B)
 {
 	return A > B ? A : B;
 }
@@ -58,18 +84,12 @@ inline real32 Length(quaternion const &Q)
 	return (real32)sqrt(Sum);
 }
 
-// False if the length is zero or not a number.
-inline bool Normalize(quaternion &Q)
+inline quaternion &operator*=(quaternion &Q, real32 Scale)
 {
-	real32 Size = Length(Q);
-	if (Size > 0.0f && Size < Infinity32) {
-		real32 Scale = 1.0f / Size;
-		for (uint32 Index = 0; Index < 4; ++Index) {
-			Q[Index] *= Scale;
-		}
-		return true;
+	for (uint32 Index = 0; Index < 4; ++Index) {
+		Q[Index] *= Scale;
 	}
-	return false;
+	return Q;
 }
 
 static bool IsOrder(uint32 Value);
@@ -153,11 +173,11 @@ granny_result session::CloseAnimation(granny_animation const &Animation, call_lo
 
 granny_result session::OpenSequence(granny_sequence *Sequence, granny_model const &Model, call_log_entry &Call)
 {
-	splay_iterator<uint32, model_entry *> Found = Models.Search(Model.Model);
-	if (!Found.Node) {
+	model_entry *Source;
+	if (!Models.Get(Model.Model, Source)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	owned_pointer<skeleton> Object(Found.Node->Value->Skeleton.GetPointer()->Copy(*Controller.GetPointer()));
+	owned_pointer<skeleton> Object(Source->Skeleton.GetPointer()->Copy(*Controller.GetPointer()));
 	if (Object.GetPointer()) {
 		if (Controller.GetPointer()->Add(Object)) {
 			sequence_entry *Entry = new sequence_entry(Object.GetPointer());
@@ -370,10 +390,11 @@ granny_result session::CopyPoseBoneFromSequence(granny_pose const &Pose, granny_
 	if (!Sequences.Get(Sequence.Sequence, Second)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	if (!CopyBone(Entry->Pose, Second->Object, Bone)) {
-		return Call.End(GrannyInvalidString);
+	skeleton *Object = Second->Object;
+	if (CopyBone(Entry->Pose, Object, Bone)) {
+		return Call.End(GrannyOK);
 	}
-	return Call.End(GrannyOK);
+	return Call.End(GrannyInvalidString);
 }
 
 granny_result session::CopyPoseBonesFromSequence(granny_pose const &Pose, granny_sequence const &Sequence, call_log_entry &Call)
@@ -421,7 +442,9 @@ granny_result session::SetPoseBoneOrientationQ(granny_pose Pose, uint32 Bone, re
 		return Call.End(GrannyInvalidIndex);
 	}
 	quaternion Rotation(Orientation);
-	if (Normalize(Rotation)) {
+	real32 Size = Length(Rotation);
+	if (Size > 0.0f && Size < Infinity32) {
+		Rotation *= 1.0f / Size;
 		Combine(Entry->Pose->GetTransform(Bone), Operation, Rotation);
 		Entry->Pose->SetRotation(Bone, Rotation);
 	}
@@ -430,17 +453,16 @@ granny_result session::SetPoseBoneOrientationQ(granny_pose Pose, uint32 Bone, re
 
 granny_result session::AddControlledPose(granny_sequence Sequence, granny_pose Pose, real64 Duration, granny_control *Control, call_log_entry &Call)
 {
-	splay_iterator<uint32, sequence_entry *> Found = Sequences.Search(Sequence.Sequence);
-	if (!Found.Node) {
+	sequence_entry *First;
+	if (!Sequences.Get(Sequence.Sequence, First)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	skeleton *Object = Found.Node->Value->Object;
-	splay_iterator<uint32, pose_entry *> Second = Poses.Search(Pose.Pose);
-	if (!Second.Node) {
+	skeleton *Object = First->Object;
+	pose_entry *Second;
+	if (!Poses.Get(Pose.Pose, Second)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	pose_entry *PoseEntry = Second.Node->Value;
-	owned_pointer<cas::animation_affector> Affector(true, false, new cas::pose_affector(PoseEntry->Pose, Duration, *Object, *Object, Object));
+	owned_pointer<cas::animation_affector> Affector(true, false, new cas::pose_affector(Second->Pose, Duration, *Object, *Object, Object));
 	Affector.GetPointer()->SetStartTime(Controller.GetPointer()->GetTime());
 	Controller.GetPointer()->AddAffector(Affector);
 	control_entry *Entry = new control_entry(Affector.GetPointer());
@@ -534,7 +556,7 @@ granny_result session::GetSequenceEnabled(uint32 *Enabled, granny_sequence const
 	if (!Sequences.Get(Sequence.Sequence, Entry)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	*Enabled = Entry->Object->field_6c;
+	*Enabled = Entry->Object->IsEnabled();
 	return Call.End(GrannyOK);
 }
 
@@ -554,7 +576,7 @@ granny_result session::GetSequenceAccumulating(uint32 *Accumulating, granny_sequ
 	if (!Sequences.Get(Sequence.Sequence, Entry)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	*Accumulating = Entry->Object->field_6d;
+	*Accumulating = Entry->Object->IsAccumulating();
 	return Call.End(GrannyOK);
 }
 
@@ -564,7 +586,7 @@ granny_result session::SetSequenceAccumulating(uint32 Accumulating, granny_seque
 	if (!Sequences.Get(Sequence.Sequence, Entry)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	Entry->Object->field_6d = Accumulating != 0;
+	Entry->Object->SetAccumulating(Accumulating != 0);
 	return Call.End(GrannyOK);
 }
 
@@ -580,11 +602,11 @@ granny_result session::AddAnimation(granny_sequence const &Sequence, granny_anim
 		return Call.End(GrannyInvalidHandle);
 	}
 	cas::animation_affector *Affector = Play(Object, Second, Object, Object);
-	if (!Affector) {
-		return Call.End(GrannyOperationFailure);
+	if (Affector) {
+		Affector->SetUncontrolled(true);
+		return Call.End(GrannyOK);
 	}
-	Affector->SetUncontrolled(true);
-	return Call.End(GrannyOK);
+	return Call.End(GrannyOperationFailure);
 }
 
 granny_result session::AddControlledAnimation(granny_control *Control, granny_sequence const &Sequence, granny_animation const &Animation, call_log_entry &Call)
@@ -1080,13 +1102,12 @@ granny_result session::UnlockRenderingState(rendering_state const *State, call_l
 
 granny_result session::TransformModel(granny_model const &Model, real32 const *Move, real32 const *Matrix, call_log_entry &Call)
 {
-	splay_iterator<uint32, model_entry *> Found = Models.Search(Model.Model);
-	if (!Found.Node) {
+	model_entry *Entry;
+	if (!Models.Get(Model.Model, Entry)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	model_entry *Entry = Found.Node->Value;
 	vector3 Offset(Move);
-	matrix3 Turn((vector3 const *)Matrix);
+	matrix3 Turn(Matrix);
 	if (InputOrder == 1) {
 		Turn = Transpose(Turn);
 	}
@@ -1096,7 +1117,7 @@ granny_result session::TransformModel(granny_model const &Model, real32 const *M
 	}
 	{
 		for (bone *Bone = Entry->Skeleton.GetPointer()->GetFirstBone(); Bone != Entry->Skeleton.GetPointer()->GetEndBone(); ++Bone) {
-			Bone->ChangeBasis(Offset.E, Turn[0]);
+			Bone->ChangeBasis(Offset, Turn);
 		}
 	}
 	for (bone *Bone = Entry->Skeleton.GetPointer()->GetFirstBone(); Bone != Entry->Skeleton.GetPointer()->GetEndBone(); ++Bone) {
@@ -1112,7 +1133,7 @@ granny_result session::TransformAnimation(granny_animation const &Animation, rea
 		return Call.End(GrannyInvalidHandle);
 	}
 	vector3 Offset(Move);
-	matrix3 Turn((vector3 const *)Matrix);
+	matrix3 Turn(Matrix);
 	if (InputOrder == 1) {
 		Turn = Transpose(Turn);
 	}
@@ -1145,11 +1166,11 @@ granny_result session::GetBoneIndexFromName(uint32 *Index, char const *Name, gra
 
 granny_result session::GetBoneState(granny_transform_state *State, granny_sequence const &Sequence, uint32 Bone, uint32 Present, call_log_entry &Call)
 {
-	splay_iterator<uint32, sequence_entry *> Found = Sequences.Search(Sequence.Sequence);
-	if (!Found.Node) {
+	sequence_entry *Entry;
+	if (!Sequences.Get(Sequence.Sequence, Entry)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	skeleton *Object = Found.Node->Value->Object;
+	skeleton *Object = Entry->Object;
 	if (Bone >= Object->GetBoneCount()) {
 		return Call.End(GrannyInvalidIndex);
 	}
@@ -1186,11 +1207,11 @@ granny_result session::GetBoneState(granny_transform_state *State, granny_sequen
 // Finds all triangles of a sequence that a ray goes through and keeps them in the order of their distances.
 granny_result session::LockSequenceForRayIntersection(granny_sequence const &Sequence, real32 const *Origin, real32 const *Direction, granny_sequence *Lock, call_log_entry &Call)
 {
-	splay_iterator<uint32, sequence_entry *> Found = Sequences.Search(Sequence.Sequence);
-	if (!Found.Node) {
+	sequence_entry *Entry;
+	if (!Sequences.Get(Sequence.Sequence, Entry)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	skeleton *Object = Found.Node->Value->Object;
+	skeleton *Object = Entry->Object;
 	if (Intersected) {
 		return Call.End(GrannyInvalidCall);
 	}
@@ -1553,9 +1574,9 @@ void session::WriteMatrix(real32 *To, matrix3 const &From, uint32 Order)
 	if (Order == 0) {
 		MemoryCopy(To, &From, sizeof(From));
 	} else {
-		for (uint32 Column = 0; Column < 3; ++Column) {
-			for (uint32 Row = 0; Row < 3; ++Row) {
-				*To++ = From[Row][Column];
+		for (uint32 Row = 0; Row < 3; ++Row) {
+			for (uint32 Column = 0; Column < 3; ++Column) {
+				To[Row * 3 + Column] = From[Column][Row];
 			}
 		}
 	}
@@ -1565,7 +1586,9 @@ void session::WriteMatrix(real32 (*To)[4], matrix3 const &From, vector3 const &P
 {
 	if (Order == 0) {
 		for (uint32 Row = 0; Row < 3; ++Row) {
-			(vector3 &)To[Row] = (vector3 const &)From.E[Row];
+			for (uint32 Column = 0; Column < 3; ++Column) {
+				To[Row][Column] = From[Row][Column];
+			}
 			To[Row][3] = Position[Row];
 			To[3][Row] = 0.0f;
 		}
@@ -1587,9 +1610,9 @@ void session::AddBoxCorners(vector3 &Smallest, vector3 &Largest, vector3 const &
 		for (int Y = 0; Y < 2; ++Y) {
 			for (int Z = 0; Z < 2; ++Z) {
 				vector3 Corner = Position;
-				Corner += GetColumn(Matrix, 0) * ((X ? 1.0f : -1.0f) * Extent[0]);
-				Corner += GetColumn(Matrix, 1) * ((Y ? 1.0f : -1.0f) * Extent[1]);
-				Corner += GetColumn(Matrix, 2) * ((Z ? 1.0f : -1.0f) * Extent[2]);
+				Corner += ((X ? 1.0f : -1.0f) * Extent[0]) * GetColumn(Matrix, 0);
+				Corner += ((Y ? 1.0f : -1.0f) * Extent[1]) * GetColumn(Matrix, 1);
+				Corner += ((Z ? 1.0f : -1.0f) * Extent[2]) * GetColumn(Matrix, 2);
 				for (uint32 Axis = 0; Axis < 3; ++Axis) {
 					Smallest[Axis] = Minimum(Smallest[Axis], Corner[Axis]);
 					Largest[Axis] = Maximum(Largest[Axis], Corner[Axis]);
@@ -1603,29 +1626,31 @@ void session::WriteBone(granny_transform_state &State, transform const &Local, m
 {
 	bool IsLocal = (State.Present & LocalTransform) != 0;
 	if (State.Present & PositionPresent) {
-		MemoryCopy(State.Position, IsLocal ? &Local.Position : &World.Position, sizeof(State.Position));
+		MemoryCopy(State.Position, IsLocal ? &Local.GetPosition() : &World.GetPosition(), sizeof(State.Position));
 	}
 	if (State.Present & RotationMatrixPresent) {
-		matrix3 Matrix = ToMatrix(IsLocal ? Local.Rotation : World.Rotation);
+		matrix3 Matrix;
+		Matrix = ToMatrix(IsLocal ? Local.GetRotation() : World.GetRotation());
 		WriteMatrix(State.RotationMatrix, Matrix, OutputOrder);
 	}
 	if (State.Present & RotationPresent) {
-		MemoryCopy(State.Rotation, IsLocal ? &Local.Rotation : &World.Rotation, sizeof(State.Rotation));
+		MemoryCopy(State.Rotation, IsLocal ? &Local.GetRotation() : &World.GetRotation(), sizeof(State.Rotation));
 	}
 	if (State.Present & ScalePresent) {
 		if (IsLocal) {
-			WriteMatrix(State.Scale, Local.Scale, OutputOrder);
+			WriteMatrix(State.Scale, Local.GetScale(), OutputOrder);
 		} else {
-			matrix3 Scale = ToMatrix(Conjugate(World.Rotation));
-			Scale = Multiply(Scale, World.Matrix);
+			matrix3 Scale = ToMatrix(Conjugate(World.GetRotation()));
+			Scale = Multiply(Scale, World.GetMatrix());
 			WriteMatrix(State.Scale, Scale, OutputOrder);
 		}
 	}
 	if (State.Present & MatrixPresent) {
 		if (IsLocal) {
-			WriteMatrix(State.Matrix, Multiply(ToMatrix(Local.Rotation), Local.Scale), OutputOrder);
+			matrix3 Matrix = Multiply(ToMatrix(Local.GetRotation()), Local.GetScale());
+			WriteMatrix(State.Matrix, Matrix, OutputOrder);
 		} else {
-			WriteMatrix(State.Matrix, World.Matrix, OutputOrder);
+			WriteMatrix(State.Matrix, World.GetMatrix(), OutputOrder);
 		}
 	}
 }
@@ -1636,13 +1661,13 @@ bool session::CopyBone(pose *Pose, skeleton *Object, uint32 Bone)
 	uint32 Index = 0;
 	if (Object->FindBone(Pose->GetName(Bone).GetText(), Index)) {
 		bone *Source = Object->GetBone(Index);
-		transform Current = Source->Current;
+		transform Current = Source->GetCurrent();
 		if (Pose->Get4()) {
-			Current = Multiply(Inverse(Source->Rest), Current);
+			Current = Multiply(Inverse(Source->GetRest()), Current);
 		}
-		Pose->SetPosition(Bone, Current.Position);
-		Pose->SetRotation(Bone, Current.Rotation);
-		Pose->SetScale(Bone, Current.Scale);
+		Pose->SetPosition(Bone, Current.GetPosition());
+		Pose->SetRotation(Bone, Current.GetRotation());
+		Pose->SetScale(Bone, Current.GetScale());
 		return true;
 	}
 	return false;
@@ -1666,15 +1691,15 @@ void session::Combine(transform const &Old, uint32 Operation, vector3 &Position)
 void session::Combine(transform const &Old, uint32 Operation, quaternion &Rotation)
 {
 	switch (Operation) {
-		case TransformOperation: {
-			transform New;
-			New.SetRotation(Rotation);
-			Rotation = Multiply(Old, New).Rotation;
-			break;
-		}
 		case AddOperation:
 			Rotation = Multiply(Rotation, Old.GetRotation());
 			break;
+		case TransformOperation: {
+			transform New;
+			New.SetRotation(Rotation);
+			Rotation = Multiply(Old, New).GetRotation();
+			break;
+		}
 	}
 }
 

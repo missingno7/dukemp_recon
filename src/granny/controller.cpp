@@ -43,6 +43,11 @@ owned_pointer<cas::animation_affector> controller::RemoveAffector(cas::animation
 	return Result;
 }
 
+void controller::NotifyRemoved(void *Object, bool UncontrolledOnly)
+{
+	Notify(Object, 1, UncontrolledOnly);
+}
+
 // Near: the original calls the destructor of the temporary of Remove instead of expanding it (budget: more is used up before it than here).
 void controller::SetPriority(cas::animation_affector *Affector, real32 Priority)
 {

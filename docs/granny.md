@@ -225,6 +225,26 @@ transform_16 in style; `real_transform` 0x3e810 is used from 0x43830.
 **Limit of the checker:** `??1bink_texture_handler` and `??_Gtexture_handler` compare as MISMATCH because with `-GR-` our unit emits a base vtable without
 RTTI; both are duplicates of functions placed elsewhere.
 
+## The first half of the Bink picture and sound decoder
+
+- A unit of which the game reaches no own function still has its header initialisers in the lower bound (0x11070: 12, 0x1f280: 30). Without a first function they cannot be placed by position: unit_11070.cpp,
+  unit_1f280.cpp contain only the includes, the initialisers are bound by hand (config/symbols_granny_GR15.json). 0x1f490-0x1fc80 (growing array of 128-byte elements) is not in the scope:
+  only 0x1ff00 calls 0x1f490, and nothing reached leads there (HYPOTHESIS: ik_affector).
+- Bink units: 0x3e810-0x42ec0 transform (fft.c, fft_butterflies.c, fft_small.c), 0x42ec0-0x435b0 audio (sound_decompress.c), 0x435b0-0x454b0 bundles and planes (expand.c).
+- Audio decompressor 0x2688 bytes + samples + work buffer: size 0, scale 4, overlap 8, work 0x0c, samples 0x10, first 0x14, bands 0x18, limits 0x1c, ip 0x84, w 0x484, last samples 0x2484.
+- Video bundle 0x30 bytes: read 0, end 4, element bits 8, sign bit 0x0c, 16 symbols 0x10, code bits 0x20, code table 0x24, length bits 0x28, data 0x2c. Bit stream: next, start, bits, count.
+  16 code tables at 0x607f8 (pointers 0x6fd98, lengths 0x60bd0), runs 4, 8, 12, 32 at 0x60be0, scan patterns 16 x 64 at 0x603f0, pixel masks 0x60be4, 0x60c24, 0x60c64, 0x60c74.
+  There are 8 zero bytes behind the last code table: it is declared with 136 entries in near/bink/expand_with_near.c (HYPOTHESIS).
+- Proven patterns (bink profile): a test `if (table[i] >= limit) break;` with `half = size >> 1` assigned before the other uses of size; `value = (float)unsigned; value = (float)(value * table[..])` gives the
+  registers of 0x43490; `if (n > 0) { p = ...; for (...) }` puts the load of p behind the guard (0x42fe0). A multiplication by 0x7fffffff before `shl 1` is `a * 2 - b * 2` with unsigned values.
+- Genuine inline assembly, not yet in src: 0x434d0 (conversion of samples: push/pop ecx around the loop, a last fistp only to empty the x87 stack, repeated loop ends) and the block
+  copies in 0x43830 (`mov ebp, [ebp+0x18]` at 0x43b11 overwrites the frame pointer; six places, 0x43b07-0x44564). The C versions in `near/bink` are what the 64-bit port needs.
+Near misses, all with complete bodies:
+- near/bink/sound_decompress_with_near.c: 0x430d0 (6 of 960 bytes: order of one load and one store after the call of pow), 0x434d0 (assembler; C body with the same results).
+- near/bink/expand_with_near.c: 0x436b0 (register choice, 267 of 368 differ), 0x44ba0 (138 of 176, mostly shifted by one byte), 0x44c70 (65 of 1152), 0x450f0 (registers, 130 of 192), 0x45210 (registers).
+- near/bink/expand_plane.c: 0x43830, read from the machine code; assembler copies written as C helpers.
+- tools/search.py stops on these C files with "the function in the scratch unit does not give the code of the normal build" (0x430d0, 0x436b0, 0x44ba0, 0x450f0).
+
 ## Avoid
 - Names from later Granny versions (2.x) or from memory of the SDK. Only what this file or `skmod` proves counts as original.
 - `-Ob2` habits of the game's code: a helper that is called in the original is not `inline` here.

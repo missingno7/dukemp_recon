@@ -213,7 +213,11 @@ public:
 		Root->Splay(Key, Root, Compare);
 		return Root;
 	}
-	int Find(K const &Key);                                      // 0x3bf20
+	int Find(K const &Key)                                       // 0x3bf20
+	{
+		int Result = Root->Splay(Key, Root, Compare);
+		return Result;
+	}
 	iterator Search(K const &Key)                                // 0x3b930; End() if there is no such key
 	{
 		node *Result = 0;
@@ -228,8 +232,9 @@ public:
 	iterator End() const { return iterator(0); }
 	bool Get(K Key, V &Result)
 	{
-		if (Root && Find(Key) == 0 && Root) {
-			Result = Root->Value;
+		iterator Found = Search(Key);
+		if (Found != End()) {
+			Result = Found->Value;
 			return true;
 		}
 		return false;

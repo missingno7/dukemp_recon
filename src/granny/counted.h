@@ -67,12 +67,12 @@ private:
 // A second lock class with the same layout: its constructor is folded with that of lock, its destructor (0x19060) is another function.
 template <class T> class read_lock {                             // 16 bytes
 public:
-	read_lock(reference<T> const &Reference);                    // 0x191f0
+	read_lock(reference<T> const &NewReference);                 // 0x191f0
 	~read_lock();                                                // 0x19060
 	T *GetObject() const { return Object; }
 
 private:
-	counted<T> *Counted;                                         // 0x00
+	reference<T> Reference;                                      // 0x00
 	collection<T> *Owner;                                        // 0x04
 	counted<T> *SameCounted;                                     // 0x08
 	T *Object;                                                   // 0x0c

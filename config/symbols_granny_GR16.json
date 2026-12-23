@@ -1,0 +1,40 @@
+{
+ "granny": {
+  "_milliseconds": {
+   "rva": "0x46400",
+   "evidence": "called in 0x46620 and by the player"
+  },
+  "_file_open@12": {
+   "rva": "0x464b0",
+   "evidence": "taken by bink_open for a file name (0x3c7f0)"
+  },
+  "src/granny/bink/bink_file.c|_read_header@16": {
+   "rva": "0x46570",
+   "evidence": "address stored at 0x464ea (slot 0x00 of bink_io)"
+  },
+  "src/granny/bink/bink_file.c|_read_frame@20": {
+   "rva": "0x46620",
+   "evidence": "address stored at 0x464f0 (slot 0x04)"
+  },
+  "src/granny/bink/bink_file.c|_round_buffer_size@8": {
+   "rva": "0x46960",
+   "evidence": "address stored at 0x464f7 (slot 0x08)"
+  },
+  "src/granny/bink/bink_file.c|_set_buffer@20": {
+   "rva": "0x469c0",
+   "evidence": "address stored at 0x464fe (slot 0x0c)"
+  },
+  "src/granny/bink/bink_file.c|_file_close@4": {
+   "rva": "0x46a40",
+   "evidence": "address stored at 0x4650c (slot 0x14)"
+  },
+  "src/granny/bink/bink_file.c|_read_ahead@4": {
+   "rva": "0x46aa0",
+   "evidence": "address stored at 0x46505 (slot 0x10)"
+  },
+  "src/granny/bink/bink_file.c|_throttle": {
+   "rva": "0x468d0",
+   "evidence": "called at 0x46853 and 0x46ba3"
+  }
+ }
+}

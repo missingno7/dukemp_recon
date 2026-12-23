@@ -167,6 +167,62 @@
   "src/granny/unit_1f280.cpp|_$E43": {
    "rva": "0x1f480",
    "evidence": "body of the initialiser at 0x1f470, jumped to from 0x1f470"
+  },
+  "_convert_samples": {
+   "rva": "0x434d0",
+   "evidence": "called in 0x430d0 (call at 0x43462)"
+  },
+  "_sound_decompress_open@12": {
+   "rva": "0x42ec0",
+   "evidence": "called in 0x3c7f0"
+  },
+  "_decompress_block": {
+   "rva": "0x430d0",
+   "evidence": "called in 0x42fe0"
+  },
+  "_unpack_float": {
+   "rva": "0x43490",
+   "evidence": "called in 0x430d0"
+  },
+  "_expand_plane": {
+   "rva": "0x43830",
+   "evidence": "called in 0x436b0"
+  },
+  "_init_bundle": {
+   "rva": "0x44ba0",
+   "evidence": "called in 0x43830"
+  },
+  "_open_bundle": {
+   "rva": "0x44c50",
+   "evidence": "called in 0x43830"
+  },
+  "_read_color_trees": {
+   "rva": "0x451b0",
+   "evidence": "called in 0x43830"
+  },
+  "_read_block_types": {
+   "rva": "0x45210",
+   "evidence": "called in 0x43830"
+  },
+  "_read_tree": {
+   "rva": "0x44c70",
+   "evidence": "called in 0x44c50"
+  },
+  "_merge_symbols": {
+   "rva": "0x450f0",
+   "evidence": "called in 0x44c70"
+  },
+  "_bundle_memory": {
+   "rva": "0x43670",
+   "evidence": "called in 0x435b0"
+  },
+  "_expand_memory@8": {
+   "rva": "0x435b0",
+   "evidence": "called in 0x3c7f0"
+  },
+  "_expand_frame@56": {
+   "rva": "0x436b0",
+   "evidence": "called in 0x3def0"
   }
  }
 }
