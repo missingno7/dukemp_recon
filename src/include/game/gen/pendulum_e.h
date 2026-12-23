@@ -10,10 +10,8 @@ public:
 	float max_angle;	// 0xb10
 	int direction;	// 0xb14
 	bool collision;	// 0xb18
-	char unk_b19[19];
-	float field_b2c;	// 0xb2c
-	int field_b30;	// 0xb30
-	int field_b34;	// 0xb34
+	quat_t swing;	// 0xb1c
+	vec3_t axis;	// 0xb2c
 	pin_t active;	// 0xb38
 	pin_t running;	// 0xba0
 	pendulum_e();

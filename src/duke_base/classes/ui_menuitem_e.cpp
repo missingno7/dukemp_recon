@@ -1,5 +1,6 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
+#include "game/ui_event.h"
 #include "game/gen/ui_menuitem_e.h"
 #include "game/gen/game_module_t.h"
 #include <stdlib.h>
@@ -29,7 +30,7 @@ ui_menuitem_e::ui_menuitem_e()
 		cached[i] = false;
 	}
 	type_user |= 4;
-	field_1a8 |= 4;
+	select_mode |= 4;
 }
 
 ui_menuitem_e::~ui_menuitem_e()
@@ -48,15 +49,15 @@ void ui_menuitem_e::handler()
 	}
 }
 
-void ui_menuitem_e::vf_78(int a1)
+void ui_menuitem_e::vf_78(ui_event_t *event)
 {
-	ui_view_e::vf_78(a1);
+	ui_view_e::vf_78(event);
 	if (window && window->field_20c) {
 		return;
 	}
-	if (sub_114eb0() && (ui_get_ctrlcallback()((void *)a1) & 1)) {
+	if (is_selected() && (ui_get_ctrlcallback()(event) & 1)) {
 		vf_85();
-		*(int *)a1 = 0;
+		event->type = UIE_NONE;
 	}
 }
 
@@ -100,11 +101,11 @@ bool ui_menuitem_e::vf_72(const char *a1)
 	}
 	arg_t args;
 	args.separate(a1, ' ', -1, true, false);
-	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_cmd")) {
+	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_cmd")) {
 		vf_84(v_atoi(args.argv[2]), args.argv[3]);
 		return true;
 	}
-	if (args.argc == 2 && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "press")) {
+	if (args.argc == 2 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "press")) {
 		vf_85();
 		return true;
 	}

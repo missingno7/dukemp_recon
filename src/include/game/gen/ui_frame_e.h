@@ -36,8 +36,8 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void vf_70();
-	virtual void vf_78(int a1);
-	virtual void vf_83(int flags);
+	virtual void vf_78(ui_event_t *event);
+	virtual void vf_83(int a1);
 	static evalue_def_t evd_color, evd_corner, evd_vline, evd_hline, evd_vtip, evd_htip, evd_inside, evd_hrep, evd_vrep, evd_tile;
 	static evalue_def_t *last_evalue_def() { return &evd_tile; }
 };

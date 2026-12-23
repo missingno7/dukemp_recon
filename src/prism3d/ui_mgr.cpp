@@ -199,8 +199,8 @@ void ui_mgr_t::handler()
 			for (node = shown.get_first(); node && ev->type; node = node->next) {
 				ui_window_e *w = (ui_window_e *)node->ptr;
 				if (ev->type == UIE_POINTER && !taken)
-					w->vf_78((int)ev);
-				if (w->field_218)
+					w->vf_78(ev);
+				if (w->mouse_view)
 					taken = true;
 				if (w->field_208 & UIW_MODAL)
 					break;
@@ -209,10 +209,10 @@ void ui_mgr_t::handler()
 			for (node = shown.get_first(); node && ev->type; node = node->next) {
 				ui_window_e *w = (ui_window_e *)node->ptr;
 				if (w->field_208 & UIW_KEY_WATCHER)
-					w->vf_78((int)ev);
+					w->vf_78(ev);
 			}
 			if (focused)
-				focused->vf_78((int)ev);
+				focused->vf_78(ev);
 		}
 	}
 
@@ -257,7 +257,7 @@ void ui_mgr_t::pinsert(int i, ui_window_e *w)
 	ev.pointer.button = 0;
 	premove(i);
 	w->refs++;
-	w->vf_78((int)&ev);
+	w->vf_78(&ev);
 	panel[i] = w;
 	if (i >= phigh)
 		phigh = i + 1;
@@ -357,7 +357,7 @@ void ui_mgr_t::wfocus(ui_window_e *w)
 {
 	if (focused != w) {
 		if (focused) {
-			focused->vf_89(0);
+			focused->set_selected_view(0);
 			focused->vf_80(focused, UIN_UNFOCUS, 0, 0);
 		}
 		focused = w;
@@ -386,7 +386,7 @@ void ui_mgr_t::wshow(ui_window_e *w, bool bottom)
 		ev.pointer.down = false;
 		inp_cursor_info(&ev.pointer.x, &ev.pointer.y);
 		w->set_active(true);
-		w->vf_78((int)&ev);
+		w->vf_78(&ev);
 		w->vf_77(1);
 	}
 }
@@ -401,7 +401,7 @@ void ui_mgr_t::worder(ui_window_e *w, bool bottom)
 		ev.pointer.button = 0;
 		ev.pointer.down = false;
 		inp_cursor_info(&ev.pointer.x, &ev.pointer.y);
-		w->vf_78((int)&ev);
+		w->vf_78(&ev);
 	}
 }
 

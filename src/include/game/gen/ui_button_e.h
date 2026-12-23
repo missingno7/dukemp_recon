@@ -33,9 +33,9 @@ public:
 	virtual void init();
 	virtual void vf_70();
 	virtual bool vf_72(const char *a1);
-	virtual void vf_78(int a1);
+	virtual void vf_78(ui_event_t *event);
 	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);
-	virtual void vf_83(int flags);
+	virtual void vf_83(int a1);
 	virtual bool vf_84();	// slot 84
 	virtual bool vf_85(bool on);	// slot 85
 	virtual void vf_86();	// slot 86

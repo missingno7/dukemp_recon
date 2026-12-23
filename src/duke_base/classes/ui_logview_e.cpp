@@ -14,7 +14,7 @@ ui_logview_e::ui_logview_e()
 {
 	type_user |= 0x40;
 	offset = 0;
-	field_1a8 = 0;
+	select_mode = 0;
 	refresh_time = 0.0f;
 }
 
@@ -41,9 +41,9 @@ void ui_logview_e::vf_70()
 		int line = offset;
 		bool more = line != 0;
 		ui_set_pml_ref(this);
-		pml_set_bounds(&field_1b0);
+		pml_set_bounds(&screen_coords);
 		buffer.reset();
-		rect_t area = field_1b0;
+		rect_t area = screen_coords;
 		area.t = area.b;
 		while (line < count) {
 			pml_render(more ? "\\r**** more ****" : message_history(line));
@@ -52,10 +52,10 @@ void ui_logview_e::vf_70()
 			rect_t bounds;
 			line_buffer.get_bounds(&bounds);
 			area.t += (float)fabs(bounds.b - bounds.t);
-			if (area.t > field_1b0.t) {
+			if (area.t > screen_coords.t) {
 				break;
 			}
-			line_buffer.offset(0.0f, area.t - field_1b0.t);
+			line_buffer.offset(0.0f, area.t - screen_coords.t);
 			buffer.append_from(&line_buffer);
 			if (more) {
 				more = false;

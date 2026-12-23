@@ -20,19 +20,19 @@ evalue_def_t ui_view_e::evd_tab = { &ui_view_e::evd_dynamic_csystem, "tab", 0, &
 
 bool ui_view_e::is_active()
 {
-	return field_1e1;
+	return enabled;
 }
 
 bool ui_view_e::is_visible() const
 {
-	return field_1e2;
+	return visible;
 }
 
 bool ui_view_e::set_active(bool on)
 {
-	bool old = field_1e1;
+	bool old = enabled;
 
-	field_1e1 = on;
+	enabled = on;
 	if (!on)
 		set_input(false);
 	return old;
@@ -40,23 +40,23 @@ bool ui_view_e::set_active(bool on)
 
 bool ui_view_e::set_input(bool on)
 {
-	bool old = field_1e0;
+	bool old = selected;
 
-	field_1e0 = on;
+	selected = on;
 	if (on != old) {
-		if (window && (field_1a8 & 1)) {
+		if (window && (select_mode & 1)) {
 			if (on)
-				window->vf_89((int)this);
+				window->set_selected_view(this);
 			else
-				window->vf_89(0);
+				window->set_selected_view(0);
 		}
-		if (window && (field_1a8 & 2)) {
-			if (field_1e0)
-				window->vf_90((int)this);
-			else if (!(field_1a8 & 8))
-				window->vf_90(0);
+		if (window && (select_mode & 2)) {
+			if (selected)
+				window->set_key_view(this);
+			else if (!(select_mode & 8))
+				window->set_key_view(0);
 		}
-		vf_80(this, !field_1e0, 0, 0);
+		vf_80(this, !selected, 0, 0);
 	}
 	return old;
 }

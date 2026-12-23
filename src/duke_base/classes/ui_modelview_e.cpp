@@ -97,19 +97,19 @@ bool ui_modelview_e::vf_72(const char *a1)
 	}
 	arg_t args;
 	args.separate(a1, ' ', -1, true, false);
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_animation")) {
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_animation")) {
 		vf_84(args.argv[2]);
 		return true;
 	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_model")) {
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_model")) {
 		vf_85(args.argv[2]);
 		return true;
 	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "change_skin")) {
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "change_skin")) {
 		vf_87(v_atoi(args.argv[2]));
 		return true;
 	}
-	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_skin")) {
+	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_skin")) {
 		vf_86(v_atoi(args.argv[2]), args.argv[3]);
 		return true;
 	}
@@ -122,7 +122,7 @@ void ui_modelview_e::vf_70()
 	axial_t axis;
 	if (is_visible() && field_4a8) {
 		rect_t area_px;
-		vf_67(&area_px);
+		get_screen_coords(&area_px);
 		vec3_t position(0.0f, 0.0f, 80.0f);
 		vec3_t angles(0.0f, -90.0f, 0.0f);
 		axis.unify();

@@ -1,4 +1,5 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include "game/ui_event.h"
 #include "game/gen/ui_historyline_e.h"
 #include "game/gen/game_module_t.h"
 #include <string.h>
@@ -14,27 +15,27 @@ ui_historyline_e::ui_historyline_e()
 	next_line = 0;
 }
 
-void ui_historyline_e::vf_78(int a1)
+void ui_historyline_e::vf_78(ui_event_t *event)
 {
-	ui_inputline_e::vf_78(a1);
+	ui_inputline_e::vf_78(event);
 	if (window && window->field_20c) {
 		return;
 	}
-	if (ui_get_ctrlcallback()((void *)a1) & 0x10) {
+	if (ui_get_ctrlcallback()(event) & 0x10) {
 		const char *s = previous_line();
 		if (s) {
 			v_strncpy0(input, s, sizeof(input));
 			cursor_pos = strlen(input);
 		}
-		*(int *)a1 = 0;
+		event->type = UIE_NONE;
 	}
-	if (ui_get_ctrlcallback()((void *)a1) & 0x20) {
+	if (ui_get_ctrlcallback()(event) & 0x20) {
 		const char *s = following_line();
 		if (s) {
 			v_strncpy0(input, s, sizeof(input));
 			cursor_pos = strlen(input);
 		}
-		*(int *)a1 = 0;
+		event->type = UIE_NONE;
 	}
 }
 

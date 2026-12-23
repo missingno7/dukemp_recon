@@ -65,7 +65,7 @@ public:
     c_item_t *visible_item;  // 0xa1c: vtree.bsp
     int unk_a20;  // 0xa20
     c_item_t *mesh_item;  // 0xa24: mesh.gdt
-    int unk_a28;  // 0xa28
+    c_item_t *texture_item;  // 0xa28: textures (inferred)
     c_item_t *box_item;  // 0xa2c: aabb.bsp
     int unk_a30;  // 0xa30
     int unk_a34;  // 0xa34
@@ -153,7 +153,7 @@ public:
 
 class entry_point_e : public world_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
-    int unk_a7c;  // 0xa7c
+    entry_point_e *dest;  // 0xa7c, the other side (inferred)
     axial_t dest_axial;  // 0xa80
     P3_API virtual void retransform(axial_t *);  // vslot 103
     P3_API virtual void retransform_dest(axial_t *, object_e *);  // vslot 104

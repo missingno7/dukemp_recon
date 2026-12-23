@@ -35,7 +35,7 @@ ui_inputline_e::ui_inputline_e()
 	style.set("%s");
 	cursor.set("_");
 	type_user |= 0x2000;
-	field_1a8 |= 0xe;
+	select_mode |= 0xe;
 	limit = 255;
 	insert_mode = true;
 	keep_input = true;
@@ -46,55 +46,54 @@ void ui_inputline_e::init()
 	ui_view_e::init();
 	limit &= 255;
 	if (!keep_input) {
-		field_1a8 &= -9;
+		select_mode &= -9;
 	}
 }
 
-void ui_inputline_e::vf_78(int a1)
+void ui_inputline_e::vf_78(ui_event_t *event)
 {
-	ui_event_t *e = (ui_event_t *)a1;
-	ui_view_e::vf_78(a1);
+	ui_view_e::vf_78(event);
 	if (window && window->field_20c) {
 		return;
 	}
-	if (window->field_214 == (int)this) {
-		if (window->field_210) {
-			window->field_210->vf_79(a1);
+	if (window->key_view == this) {
+		if (window->selected_view) {
+			window->selected_view->vf_79(event);
 		} else {
-			vf_79(a1);
+			vf_79(event);
 		}
 	}
-	if (!e->type) {
+	if (!event->type) {
 		return;
 	}
-	switch (e->type) {
-	case 2:
-		if (!e->down) {
+	switch (event->type) {
+	case UIE_KEY:
+		if (!event->key.down) {
 			key_repeat = false;
 			return;
 		}
-		if (!key_repeat && e->key != 0x1c && e->key != 0x9c) {
-			repeat_event = *e;
+		if (!key_repeat && event->key.code != 0x1c && event->key.code != 0x9c) {
+			repeat_event = *event;
 			key_repeat = true;
 			repeat_time = 0.75;
 		}
-		switch (e->key) {
+		switch (event->key.code) {
 		case 0x1c:	// enter
 		case 0x9c:
 			vf_80(this, 5, 0, 0);
-			e->type = 0;
+			event->type = UIE_NONE;
 			return;
 		case 0xcb:	// left
 			if (cursor_pos) {
 				cursor_pos--;
 			}
-			e->type = 0;
+			event->type = UIE_NONE;
 			return;
 		case 0xcd:	// right
 			if (input[cursor_pos]) {
 				cursor_pos++;
 			}
-			e->type = 0;
+			event->type = UIE_NONE;
 			return;
 		case 0xe:	// backspace
 			if (cursor_pos) {
@@ -102,7 +101,7 @@ void ui_inputline_e::vf_78(int a1)
 				remove(cursor_pos, 1);
 				vf_80(this, 0xc, 0, 0);
 			}
-			e->type = 0;
+			event->type = UIE_NONE;
 			return;
 		case 0x53:	// delete
 		case 0xd3:
@@ -110,37 +109,37 @@ void ui_inputline_e::vf_78(int a1)
 				remove(cursor_pos, 1);
 				vf_80(this, 0xc, 0, 0);
 			}
-			e->type = 0;
+			event->type = UIE_NONE;
 			return;
 		case 0xc7:	// home
 			cursor_pos = 0;
-			e->type = 0;
+			event->type = UIE_NONE;
 			return;
 		case 0xcf:	// end
 			cursor_pos = strlen(input);
 			if (cursor_pos == (unsigned int)limit) {
 				cursor_pos--;
 			}
-			e->type = 0;
+			event->type = UIE_NONE;
 			return;
 		case 0xd2:	// insert
 			insert_mode ^= 1;
-			e->type = 0;
+			event->type = UIE_NONE;
 			return;
 		default:
-			if (e->ch) {
-				e->type = 0;
+			if (event->key.ch) {
+				event->type = UIE_NONE;
 				if (cursor_pos < (unsigned int)limit) {
 					if (insert_mode && strlen(input) < (unsigned int)limit) {
 						char s[2];
-						s[0] = e->ch;
+						s[0] = event->key.ch;
 						s[1] = 0;
 						insert(cursor_pos, s);
 						set_cursor(get_cursor() + 1, false);
 						vf_80(this, 0xc, 0, 0);
 					} else {
 						int at_end = input[cursor_pos] == 0;
-						input[cursor_pos] = e->ch;
+						input[cursor_pos] = event->key.ch;
 						cursor_pos++;
 						if (at_end) {
 							input[cursor_pos] = 0;
@@ -165,7 +164,7 @@ void ui_inputline_e::vf_70()
 		return;
 	}
 	ui_set_pml_ref(this);
-	pml_set_bounds(&field_1b0);
+	pml_set_bounds(&screen_coords);
 	char tmp[1024];
 	char line[1024];
 	v_snprintf(tmp, sizeof(tmp), "%s<VERBATIM>%s</VERBATIM>", prompt.get_text(), input);
@@ -177,7 +176,7 @@ void ui_inputline_e::vf_70()
 	rect_t r;
 	buffer.get_bounds(&r);
 	pml_buffer_flush(&buffer, 0, 0);
-	if (window->field_214 != (int)this) {
+	if (window->key_view != this) {
 		return;
 	}
 	if (!prompt.get_text()[0] && !input[0] && blink) {
@@ -199,9 +198,9 @@ void ui_inputline_e::vf_70()
 		tmp[sizeof(tmp) - 1] = 0;
 		v_snprintf(line, sizeof(line), style.get_text(), tmp);
 		line[sizeof(line) - 1] = 0;
-		r.t = field_1b0.t;
-		r.b = field_1b0.b;
-		r.r = field_1b0.r;
+		r.t = screen_coords.t;
+		r.b = screen_coords.b;
+		r.r = screen_coords.r;
 		pml_set_bounds(&r);
 		pml_render(line);
 		pml_buffer_get(&buffer);

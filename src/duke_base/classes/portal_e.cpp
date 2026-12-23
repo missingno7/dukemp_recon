@@ -14,6 +14,23 @@ evalue_def_t portal_e::evd_x_axis = { &portal_e::evd_y_axis, "x_axis", 0, &def_x
 evalue_def_t portal_e::evd_world_name = { &portal_e::evd_x_axis, "world_name", 0, "", ET_STRING, 0x0, 1024, -1, offsetof(portal_e, world_name), -1, -1, 0, ME_STRING, 0 };
 evalue_def_t portal_e::evd_portal_name = { &portal_e::evd_world_name, "portal_name", 0, "", ET_STRING, 0x0, 1024, -1, offsetof(portal_e, portal_name), -1, -1, 0, ME_STRING, 0 };
 
+portal_e::portal_e()
+{
+	world_name[0] = 0;
+	portal_name[0] = 0;
+	z_axis = def_z_axis;
+	y_axis = def_y_axis;
+	x_axis = def_x_axis;
+	dest = 0;
+	field_b28.set(0.0f, 0.0f, 0.0f);
+}
+
+void portal_e::retransform(axial_t *axial)
+{
+	axial->mult(&field_13b4.matrix, &field_13b4.inverse);
+	axial->mult(&field_1374, &field_1334);
+}
+
 void portal_e::draw(const vec3_t &a1)
 {
 }

@@ -4,6 +4,11 @@
 #include "game/game.h"
 
 class ui_window_e;
+class ui_view_e;
+
+// Input for a view. Names ours.
+struct ui_event_t;	// game/ui_event.h
+
 class ui_view_e : public entity_t {	// size 0x1e4
 public:
 	rect_t csystem;	// 0xe4
@@ -18,59 +23,59 @@ public:
 	unsigned char tab_flags;	// 0x19c
 	ui_window_e *window;	// 0x1a0: name ours
 	int id;	// 0x1a4
-	int field_1a8;	// 0x1a8
-	bool field_1ac;	// 0x1ac
-	rect_t field_1b0;	// 0x1b0: bounds of the text
-	rect_t screen;	// 0x1c0: what the view covers, name ours
-	bool field_1d0;	// 0x1d0
-	bool field_1d1;	// 0x1d1
-	bool field_1d2;	// 0x1d2
-	float field_1d4;	// 0x1d4: pointer position x, name ours
-	float field_1d8;	// 0x1d8: and y
-	int field_1dc;	// 0x1dc
-	bool field_1e0;	// 0x1e0
-	bool field_1e1;	// 0x1e1
-	bool field_1e2;	// 0x1e2
-	bool field_1e3;	// 0x1e3
+	int select_mode;	// 0x1a8: 1 selected in the window, 2 has the keyboard, 4 stays selected without the mouse, 8 has the keyboard first
+	bool append;	// 0x1ac: goes to the end of the group
+	rect_t screen_coords;	// 0x1b0: -1 to 1
+	rect_t screen_area;	// 0x1c0
+	bool mouse_inside;	// 0x1d0
+	bool mouse_entered;	// 0x1d1
+	bool mouse_left;	// 0x1d2
+	float mouse_x;	// 0x1d4
+	float mouse_y;	// 0x1d8
+	int mouse_buttons;	// 0x1dc
+	bool selected;	// 0x1e0
+	bool enabled;	// 0x1e1
+	bool visible;	// 0x1e2
+	bool area_set;	// 0x1e3: area is not a copy of coords
 	ui_view_e();
 	virtual ~ui_view_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_tab; }
 	virtual const char *get_classname() { return "ui_view"; }
 	virtual void handler();
 	virtual void init();
-	virtual void vf_64(rect_t *a1);	// slot 64
-	virtual void vf_65(rect_t *a1);	// slot 65
-	virtual void vf_66(rect_t *bounds, float x, float y);	// slot 66
-	virtual void vf_67(rect_t *a1);	// slot 67
-	virtual void vf_68(rect_t *a1);	// slot 68
-	virtual void vf_69(rect_t *a1);	// slot 69
+	virtual void to_csystem(rect_t *rect);	// slot 64
+	virtual void to_screen(rect_t *rect);	// slot 65
+	virtual void get_moved_coords(rect_t *rect, float x, float y);	// slot 66
+	virtual void get_screen_coords(rect_t *rect);	// slot 67
+	virtual void get_screen_area(rect_t *rect);	// slot 68
+	virtual void get_coords(rect_t *rect);	// slot 69
 	virtual void vf_70();	// slot 70
 	virtual void vf_71();	// slot 71
 	virtual bool vf_72(const char *a1);	// slot 72
 	virtual void vf_73(float a1, float a2, bool a3);	// slot 73
 	virtual ui_view_e *vf_74(int a1);	// slot 74: the child with this id
-	virtual void vf_75(int a1);	// slot 75
+	virtual ui_view_e *vf_75(const char *view_name);	// slot 75: the child with this name
 	virtual void vf_76();	// slot 76
-	virtual bool vf_77(bool on);	// slot 77: show
-	virtual void vf_78(int a1);	// slot 78
-	virtual void vf_79(int a1);	// slot 79
+	virtual bool vf_77(bool on);	// slot 77
+	virtual void vf_78(ui_event_t *event);	// slot 78
+	virtual void vf_79(ui_event_t *event);	// slot 79
 	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);	// slot 80
-	virtual int vf_81(int a1);	// slot 81
-	virtual int vf_82(int a1);	// slot 82
-	virtual void vf_83(int flags);	// slot 83
+	virtual ui_view_e *vf_81(ui_view_e *view);	// slot 81: the next one in the order of the tabs
+	virtual ui_view_e *vf_82(ui_view_e *view);	// slot 82: the one before
+	virtual void vf_83(int what);	// slot 83: something has changed
+	bool is_visible() const;	// 0x114ea0, name ours
 	bool is_enabled() const;	// 0x114e90, name ours
-	bool is_visible() const;	// 0x114ea0: field_1e2, name ours
-	bool is_active();	// field_1e1; name ours, after the letter in the window list of the program
-	bool set_active(bool on);	// 0x115670, name ours
-	bool set_input(bool on);	// 0x1156e0, field_1e0; name ours
-	float from_x(float x);	// pixels to the coordinate system; names ours
-	float from_y(float y);
-	bool sub_114eb0();
-	int sub_115170();
+	bool is_active();	// the same in the program; name ours, after the letter in its window list
+	bool is_selected();
+	int get_id();
 	int set_id(int new_id);	// 0x115180, returns the old one, name ours
-	void sub_1151a0();
-	float sub_115860(float a1);
-	float sub_115880(float a1);
+	void update_screen();
+	bool set_active(bool on);	// 0x115670, name ours
+	bool set_input(bool on);	// 0x1156e0: select; name ours
+	float csystem_width(float width);
+	float csystem_height(float height);
+	float from_x(float x);	// 0x1158a0: units of the view to the screen; names ours
+	float from_y(float y);	// 0x1158c0
 	static evalue_def_t evd_coords, evd_area, evd_csystem, evd_tooltip, evd_id, evd_dynamic_csystem, evd_tab;
 	static evalue_def_t *last_evalue_def() { return &evd_tab; }
 };

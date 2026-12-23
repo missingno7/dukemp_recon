@@ -10,6 +10,15 @@ static vec3_t def_dest_rotation(0.0f, 0.0f, 0.0f);
 evalue_def_t portal_dest_e::evd_rel_dest = { class_14af50::last_evalue_def(), "rel_dest", 0, &def_rel_dest, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(portal_dest_e, rel_dest), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t portal_dest_e::evd_dest_rotation = { &portal_dest_e::evd_rel_dest, "dest_rotation", 0, &def_dest_rotation, ET_ANGLEPOINT, 0x0, sizeof(vec3_t), -1, offsetof(portal_dest_e, dest_rotation), -1, -1, 0, ME_POINT, 0 };
 
+portal_dest_e::portal_dest_e()
+{
+	rel_dest = def_rel_dest;
+	dest_rotation = def_dest_rotation;
+	unk_a78 = false;
+	type &= ~0x100;
+	field_b04.unify();
+}
+
 void portal_dest_e::retransform(axial_t *a1)
 {
 	a1->mult(&field_b04.matrix, &field_b04.inverse);

@@ -27,7 +27,7 @@ void ui_text_e::vf_70()
 	if (is_visible()) {
 		if (dynamic_csystem || !cached) {
 			ui_set_pml_ref(this);
-			pml_set_bounds(&field_1b0);
+			pml_set_bounds(&screen_coords);
 			pml_render(text.get_text());
 			pml_buffer_get(&buffer[0]);
 			cached = true;

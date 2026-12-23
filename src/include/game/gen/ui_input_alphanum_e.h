@@ -6,7 +6,7 @@
 class ui_input_alphanum_e : public ui_inputline_e {	// size 0x358
 public:
 	virtual const char *get_classname() { return "ui_input_alphanum"; }
-	virtual void vf_78(int a1);
+	virtual void vf_78(ui_event_t *event);
 };
 
 #endif

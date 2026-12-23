@@ -5,7 +5,7 @@
 
 class dist_fog_e : public area_e {	// size 0xaa0
 public:
-	char unk_a88[4];
+	unsigned long fog_color;	// 0xa88
 	int field_a8c;	// 0xa8c
 	vec3_t color;	// 0xa90
 	float density;	// 0xa9c

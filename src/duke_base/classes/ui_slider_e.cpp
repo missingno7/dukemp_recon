@@ -69,7 +69,7 @@ void ui_slider_e::handler()
 {
 	ui_view_e::handler();
 	if (field_2d8 && !window->is_visible()) {
-		window->vf_92();
+		window->clear_mouse_view();
 		int value = vf_87();
 		vf_80(this, 5, &value, 0);
 		field_2d8 = 0;
@@ -90,17 +90,17 @@ void ui_slider_e::vf_70()
 	rect_t at;
 	if (!(window && window->field_20c) && !field_2dc) {
 		ui_set_pml_ref(this);
-		pml_set_bounds(&field_1b0);
+		pml_set_bounds(&screen_coords);
 		pml_get_bounds(s_pml.get_text(), &handle);
 		rect_t bounds = handle;
 		pml_get_bounds(n_pml.get_text(), &handle);
 		bounds.unite(&handle);
 		pml_get_bounds(p_pml.get_text(), &handle);
 		bounds.unite(&handle);
-		track = field_1b0;
+		track = screen_coords;
 		handle = bounds;
-		vf_64(&track);
-		vf_64(&handle);
+		to_csystem(&track);
+		to_csystem(&handle);
 		if (track.height() > track.width()) {
 			vertical = 1;
 			track_length = (int)fabs(track.height() - handle.height());
@@ -108,15 +108,15 @@ void ui_slider_e::vf_70()
 			track_length = (int)fabs(track.width() - handle.width());
 		}
 		field_2dc = true;
-		if (!field_1e3) {
+		if (!area_set) {
 			ui_set_pml_ref(this);
-			pml_set_bounds(&field_1b0);
+			pml_set_bounds(&screen_coords);
 			rect_t other;
 			pml_get_bounds(background.get_text(), &bounds);
 			if (vertical) {
-				vf_66(&at, 0.0f, track_length * position);
+				get_moved_coords(&at, 0.0f, track_length * position);
 			} else {
-				vf_66(&at, track_length * position, 0.0f);
+				get_moved_coords(&at, track_length * position, 0.0f);
 			}
 			pml_set_bounds(&at);
 			pml_get_bounds(p_pml.get_text(), &other);
@@ -125,11 +125,11 @@ void ui_slider_e::vf_70()
 			bounds.unite(&other);
 			pml_get_bounds(s_pml.get_text(), &other);
 			bounds.unite(&other);
-			screen = bounds;
-			area.l = sub_115860(screen.l - field_1b0.l) + coords.l;
-			area.r = sub_115860(screen.width()) + area.l;
-			area.b = sub_115880(screen.b - field_1b0.b) + coords.b;
-			area.t = sub_115880(screen.height()) + area.b;
+			screen_area = bounds;
+			area.l = csystem_width(screen_area.l - screen_coords.l) + coords.l;
+			area.r = csystem_width(screen_area.width()) + area.l;
+			area.b = csystem_height(screen_area.b - screen_coords.b) + coords.b;
+			area.t = csystem_height(screen_area.height()) + area.b;
 		}
 	}
 	if (!is_visible()) {
@@ -138,31 +138,31 @@ void ui_slider_e::vf_70()
 	if (dynamic_csystem || !(cached[0] && cached[1] && cached[2] && cached[3] && cached[4])) {
 		ui_set_pml_ref(this);
 		if (dynamic_csystem || !cached[4]) {
-			pml_set_bounds(&field_1b0);
+			pml_set_bounds(&screen_coords);
 			pml_render(background.get_text());
 			pml_buffer_get(&buffers[4]);
 			cached[4] = true;
 		}
 		if (dynamic_csystem || !cached[0]) {
-			pml_set_bounds(&field_1b0);
+			pml_set_bounds(&screen_coords);
 			pml_render(n_pml.get_text());
 			pml_buffer_get(&buffers[0]);
 			cached[0] = true;
 		}
 		if (dynamic_csystem || !cached[1]) {
-			pml_set_bounds(&field_1b0);
+			pml_set_bounds(&screen_coords);
 			pml_render(s_pml.get_text());
 			pml_buffer_get(&buffers[1]);
 			cached[1] = true;
 		}
 		if (dynamic_csystem || !cached[2]) {
-			pml_set_bounds(&field_1b0);
+			pml_set_bounds(&screen_coords);
 			pml_render(p_pml.get_text());
 			pml_buffer_get(&buffers[2]);
 			cached[2] = true;
 		}
 		if (dynamic_csystem || !cached[3]) {
-			pml_set_bounds(&field_1b0);
+			pml_set_bounds(&screen_coords);
 			pml_render(d_pml.get_text());
 			pml_buffer_get(&buffers[3]);
 			cached[3] = true;
@@ -170,18 +170,18 @@ void ui_slider_e::vf_70()
 	}
 	pml_buffer_flush(&buffers[4], 0.0f, 0.0f);
 	if (vertical) {
-		vf_66(&at, 0.0f, track_length * position);
+		get_moved_coords(&at, 0.0f, track_length * position);
 	} else {
-		vf_66(&at, track_length * position, 0.0f);
+		get_moved_coords(&at, track_length * position, 0.0f);
 	}
 	if (!is_enabled()) {
-		pml_buffer_flush(&buffers[3], at.l - field_1b0.l, at.t - field_1b0.t);
+		pml_buffer_flush(&buffers[3], at.l - screen_coords.l, at.t - screen_coords.t);
 	} else if (field_2d8) {
-		pml_buffer_flush(&buffers[2], at.l - field_1b0.l, at.t - field_1b0.t);
-	} else if (sub_114eb0()) {
-		pml_buffer_flush(&buffers[1], at.l - field_1b0.l, at.t - field_1b0.t);
+		pml_buffer_flush(&buffers[2], at.l - screen_coords.l, at.t - screen_coords.t);
+	} else if (is_selected()) {
+		pml_buffer_flush(&buffers[1], at.l - screen_coords.l, at.t - screen_coords.t);
 	} else {
-		pml_buffer_flush(&buffers[0], at.l - field_1b0.l, at.t - field_1b0.t);
+		pml_buffer_flush(&buffers[0], at.l - screen_coords.l, at.t - screen_coords.t);
 	}
 }
 
@@ -206,15 +206,15 @@ bool ui_slider_e::vf_72(const char *a1)
 	}
 	arg_t args;
 	args.separate(a1, ' ', -1, true, false);
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_value")) {
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_value")) {
 		vf_84(v_atoi(args.argv[2]));
 		return true;
 	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_min")) {
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_min")) {
 		vf_85(v_atoi(args.argv[2]));
 		return true;
 	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || sub_115170() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_max")) {
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_max")) {
 		vf_86(v_atoi(args.argv[2]));
 		return true;
 	}
@@ -226,16 +226,16 @@ bool ui_slider_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
 	bool result = ui_view_e::vf_80(view, message, a3, a4);
 	if (view == this) {
 		if (message == 0x32) {
-			if (field_1dc & 1) {
+			if (mouse_buttons & 1) {
 				field_2d8 = 1;
-				drag(field_1d4, field_1d8);
-				window->vf_91((int)this);
+				drag(mouse_x, mouse_y);
+				window->set_mouse_view(this);
 				vf_80(this, 6, 0, 0);
 			}
 		} else if (message == 0x33) {
-			if (field_1dc & 1) {
+			if (mouse_buttons & 1) {
 				if (field_2d8) {
-					window->vf_92();
+					window->clear_mouse_view();
 					vf_80(this, 7, 0, 0);
 					int value = vf_87();
 					vf_80(this, 5, &value, 0);
@@ -244,7 +244,7 @@ bool ui_slider_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
 			}
 		} else if (message == 0x37) {
 			if (field_2d8) {
-				drag(field_1d4, field_1d8);
+				drag(mouse_x, mouse_y);
 			}
 		}
 	}

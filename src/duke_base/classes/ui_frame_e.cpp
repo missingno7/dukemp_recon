@@ -63,10 +63,10 @@ void ui_frame_e::init()
 	vf_83(0x10);
 }
 
-void ui_frame_e::vf_78(int a1)
+void ui_frame_e::vf_78(ui_event_t *event)
 {
 	if (window && window->field_20c) {
-		ui_view_e::vf_78(a1);
+		ui_view_e::vf_78(event);
 	}
 }
 

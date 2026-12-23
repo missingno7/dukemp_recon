@@ -18,6 +18,20 @@ evalue_def_t fog_area_e::evd_amplitude = { &fog_area_e::evd_frequency, "amplitud
 evalue_def_t fog_area_e::evd_density = { &fog_area_e::evd_amplitude, "density", 0, &def_density, ET_REAL, 0x0, 4, -1, offsetof(fog_area_e, density), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t fog_area_e::evd_max_fog = { &fog_area_e::evd_density, "max_fog", 0, &def_max_fog, ET_REAL, 0x0, 4, -1, offsetof(fog_area_e, max_fog), -1, -1, 0, ME_REAL, 0 };
 
+fog_area_e::fog_area_e()
+{
+	color = def_color;
+	density = def_density;
+	amplitude = def_amplitude;
+	frequency = def_frequency;
+	max_fog = def_max_fog;
+	unk_a84 = 1;
+	field_a94 = 0;
+	mass.physics = 0;
+	field_a88 = max_fog;
+	run_level = 1;
+}
+
 void fog_area_e::draw(const vec3_t &a1)
 {
 }
@@ -81,4 +95,17 @@ void fog_area_e::handler()
 	field_ac8 = intensity * (1.0f / 255.0f);
 	field_a8c = pack_color(color[0], color[1], color[2]);
 	field_a90 = pack_color(color[0], color[1], color[2]);
+}
+
+float fog_area_e::vf_110(const vec3_t &pos, const vec4_t &plane)
+{
+	float d = vec3_dot(pos, field_a98) - field_a98[3];
+	if (d < 0.0f)
+		return 0.3f;
+	return d * 0.002f + 0.3f;
+}
+
+float fog_area_e::vf_111(const vec3_t &pos, const vec4_t &plane)
+{
+	return (vec3_dot(pos, plane) - plane[3]) * 0.002f + 0.3f;
 }

@@ -21,8 +21,6 @@ public:
 	virtual void vf_70();
 	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);
 	virtual void vf_83(int flags);
-	entity_base_t *sub_114230(int a1);
-	entity_base_t *sub_114270();
 	static evalue_def_t evd_text;
 	static evalue_def_t *last_evalue_def() { return &evd_text; }
 };

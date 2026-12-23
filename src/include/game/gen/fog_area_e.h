@@ -9,10 +9,7 @@ public:
 	int field_a8c;	// 0xa8c
 	unsigned long field_a90;	// 0xa90
 	bsp_entry_t *field_a94;	// 0xa94
-	float field_a98;	// 0xa98
-	float field_a9c;	// 0xa9c
-	float field_aa0;	// 0xaa0
-	float field_aa4;	// 0xaa4
+	vec4_t field_a98;	// 0xa98: a plane
 	float frequency;	// 0xaa8
 	float amplitude;	// 0xaac
 	float density;	// 0xab0
@@ -30,8 +27,8 @@ public:
 	virtual float inside_intensity(float);
 	virtual unsigned long inside_color(float);
 	virtual void transform(matrix_t *);
-	virtual float vf_110(int a1, int a2);	// slot 110
-	virtual float vf_111(int a1, int a2);	// slot 111
+	virtual float vf_110(const vec3_t &pos, const vec4_t &plane);	// slot 110
+	virtual float vf_111(const vec3_t &pos, const vec4_t &plane);	// slot 111
 	static evalue_def_t evd_color, evd_frequency, evd_amplitude, evd_density, evd_max_fog;
 	static evalue_def_t *last_evalue_def() { return &evd_max_fog; }
 };

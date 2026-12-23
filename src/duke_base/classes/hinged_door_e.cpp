@@ -70,17 +70,17 @@ hinged_door_e::~hinged_door_e()
 void hinged_door_e::system()
 {
 	if (pending_signal != SIG_none) {
-		if (field_f2c) {
-			snd_delete(field_f2c);
-			field_f2c = 0;
+		if (running_sound) {
+			snd_delete(running_sound);
+			running_sound = 0;
 		}
-		if (field_f34) {
-			snd_delete(field_f34);
-			field_f34 = 0;
+		if (close_sound) {
+			snd_delete(close_sound);
+			close_sound = 0;
 		}
-		if (field_f30) {
-			snd_delete(field_f30);
-			field_f30 = 0;
+		if (open_sound) {
+			snd_delete(open_sound);
+			open_sound = 0;
 		}
 	}
 	entity_t::system();
@@ -124,13 +124,13 @@ void hinged_door_e::restore_user_state(void *a1)
 	vfs_read(a1, sound_on_close, v1);
 	vfs_read(a1, &v1, 1);
 	vfs_read(a1, sound_runing, v1);
-	vfs_read(a1, &field_f38, 4);
-	vfs_read(a1, &field_f3c, 12);
-	vfs_read(a1, &field_f48, 4);
-	vfs_read(a1, &field_f4c, 4);
-	vfs_read(a1, &field_f50, 12);
-	vfs_read(a1, &field_f5c, 12);
-	vfs_read(a1, &field_f68, 12);
+	vfs_read(a1, &last_scale, 4);
+	vfs_read(a1, &axis, 12);
+	vfs_read(a1, &move_time, 4);
+	vfs_read(a1, &move, 4);
+	vfs_read(a1, &open_rotation, 12);
+	vfs_read(a1, &closed_rotation, 12);
+	vfs_read(a1, &sound_pos, 12);
 	vfs_read(a1, &mass.r_position, 12);
 	vfs_read(a1, &mass.c_rotation, 12);
 	vfs_read(a1, &mass.physics, 1);

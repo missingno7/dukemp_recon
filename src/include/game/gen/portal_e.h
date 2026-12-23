@@ -8,12 +8,11 @@ public:
 	vec3_t x_axis;	// 0xb04
 	vec3_t y_axis;	// 0xb10
 	vec3_t z_axis;	// 0xb1c
-	int field_b28;	// 0xb28
-	int field_b2c;	// 0xb2c
-	int field_b30;	// 0xb30
+	vec3_t field_b28;	// 0xb28
 	char world_name[1024];	// 0xb34
 	char portal_name[1024];	// 0xf34
-	char unk_1334[128];
+	matrix_t field_1334;	// 0x1334
+	matrix_t field_1374;	// 0x1374
 	axial_t field_13b4;	// 0x13b4
 	char unk_1434[12];
 	portal_e();

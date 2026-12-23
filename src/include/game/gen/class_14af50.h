@@ -5,7 +5,7 @@
 
 class class_14af50 : public entry_point_e {	// size 0xb04
 public:
-	int field_b00;	// 0xb00
+	entity_proc_t *world_server;	// 0xb00, world of its own
 	class_14af50();
 	virtual ~class_14af50();
 	virtual evalue_def_t *get_evalue_root() { return &evd_position; }

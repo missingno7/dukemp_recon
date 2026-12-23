@@ -25,24 +25,16 @@ public:
 	pin_t open;	// 0xd8c
 	pin_t close;	// 0xdf4
 	pin_t locked;	// 0xe5c
-	snd_element_t *field_ec4;	// 0xec4
-	snd_element_t *field_ec8;	// 0xec8
-	snd_element_t *field_ecc;	// 0xecc
-	int field_ed0;	// 0xed0
-	float field_ed4;	// 0xed4
-	float field_ed8;	// 0xed8
-	float field_edc;	// 0xedc
-	int field_ee0;	// 0xee0
-	int field_ee4;	// 0xee4
-	float field_ee8;	// 0xee8
-	float field_eec;	// 0xeec
-	float field_ef0;	// 0xef0
-	int field_ef4;	// 0xef4
-	int field_ef8;	// 0xef8
-	int field_efc;	// 0xefc
-	int field_f00;	// 0xf00
-	int field_f04;	// 0xf04
-	int field_f08;	// 0xf08
+	snd_element_t *running_sound;	// 0xec4
+	snd_element_t *open_sound;	// 0xec8
+	snd_element_t *close_sound;	// 0xecc
+	unsigned int last_scale;	// 0xed0
+	vec3_t axis;	// 0xed4
+	float move_time;	// 0xee0
+	int move;	// 0xee4: -1 none, 0 closes, 1 opens
+	vec3_t open_pos;	// 0xee8
+	vec3_t closed_pos;	// 0xef4
+	vec3_t sound_pos;	// 0xf00
 	slide_door_e();
 	virtual ~slide_door_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_direction; }

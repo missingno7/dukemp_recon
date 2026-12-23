@@ -30,7 +30,7 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void vf_70();
-	virtual void vf_78(int a1);
+	virtual void vf_78(ui_event_t *event);
 	void set_cursor(unsigned int pos, bool from_end);
 	unsigned int get_cursor();
 	void set_input(const char *s);

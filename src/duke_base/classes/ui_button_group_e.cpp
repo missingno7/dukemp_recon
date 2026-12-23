@@ -16,7 +16,7 @@ ui_button_group_e::~ui_button_group_e()
 void ui_button_group_e::handler()
 {
 	ui_group_e::handler();
-	if (field_1d0 && !was_active) {
+	if (mouse_inside && !was_active) {
 		for (ui_view_e *view = (ui_view_e *)child_list; view; view = (ui_view_e *)view->next_in_context) {
 			view->vf_77(1);
 		}
@@ -28,13 +28,13 @@ void ui_button_group_e::handler()
 				window->set_focus(last);
 			}
 		}
-	} else if (!field_1d0 && was_active) {
+	} else if (!mouse_inside && was_active) {
 		for (ui_view_e *view = (ui_view_e *)child_list; view; view = (ui_view_e *)view->next_in_context) {
 			view->vf_77(0);
 			view->vf_76();
 		}
 	}
-	was_active = field_1d0;
+	was_active = mouse_inside;
 	if (text_flags & 4) {
 		text_flags &= ~4;
 		vf_83(16);
@@ -46,12 +46,12 @@ void ui_button_group_e::vf_70()
 	if (is_visible()) {
 		if (!field_1ed) {
 			pml_set_ref((float)fabs(csystem.r - csystem.l), (float)fabs(csystem.t - csystem.b));
-			pml_set_bounds(&field_1b0);
+			pml_set_bounds(&screen_coords);
 			pml_render(text.get_text());
 			pml_buffer_get(pml);
 			field_1ed = true;
 		}
-		if (field_1d0) {
+		if (mouse_inside) {
 			ui_group_e::vf_70();
 		} else {
 			pml_buffer_flush(pml, 0, 0);
@@ -93,11 +93,6 @@ bool ui_button_group_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
 		}
 	}
 	return ui_group_e::vf_80(view, message, a3, a4);
-}
-
-entity_base_t *ui_button_group_e::sub_114270()
-{
-	return child_list;
 }
 
 void ui_button_group_e::init()

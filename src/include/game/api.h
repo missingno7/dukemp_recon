@@ -6,6 +6,8 @@
 
 class skmod_model_t;	// model instance handle (name ours)
 class ui_window_e;
+struct ui_event_t;
+typedef int (*ui_ctrl_proc_t)(ui_event_t *);	// what the pressed control means for the menus (name ours)
 struct decal_params_t;
 class skmod_anim_t;	// animation running on a model instance (name ours)
 class skmod_anim_data_t;	// loaded animation (name ours)
@@ -132,8 +134,6 @@ P3_IF(ui_window_e *, ui_wget, (const char *, const char *, int));
 P3_IF(void, ui_wshow, (void *, int));
 P3_IF(void, ui_whide, (void *));
 P3_IF(void *, ui_pget, (int));
-typedef int (*ui_ctrlcallback_t)(void *event);	// name ours
-P3_IF(ui_ctrlcallback_t, ui_get_ctrlcallback, ());
 P3_IF(void, pml_set_bounds, (const rect_t *));
 P3_IF(void, pml_set_ref, (float, float));
 P3_IF(void, pml_reset, ());
@@ -151,6 +151,19 @@ P3_IF(void *, decal_place, (entity_proc_t *, const vec3_t &, const vec3_t &, tma
 P3_IF(void, decal_remove_from, (const tmatcher_t &, entity_proc_t *));
 P3_IF(void, material_db_request, ());
 P3_IF(void, material_db_release, ());
+P3_IF(void, decal_api_request, (int));
+P3_IF(void, decal_api_release, ());
+P3_IF(void, decal_register, (entity_proc_t *, entity_t *, int));
+P3_IF(entity_proc_t *, spawn_game_world_alloc, (const char *));
+P3_IF(void, spawn_game_world_free, (entity_proc_t *));
+P3_IF(void, spawn_draw_server, (entity_proc_t *, const vec3_t &));
+P3_IF(int, ui_phigh, ());
+P3_IF(void, ui_pshow, (int));
+P3_IF(void, ui_phide, (int));
+P3_IF(void, ui_wfocus, (ui_window_e *));
+P3_IF(ui_ctrl_proc_t, ui_get_ctrlcallback, ());
+P3_IF(void, pml_scissor, (const rect_t *));
+P3_IF(void, pml_scissor_pop, ());
 P3_IF(void, decal_remove_single, (entity_proc_t *, int));
 
 #endif

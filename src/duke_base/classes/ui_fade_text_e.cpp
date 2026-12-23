@@ -25,7 +25,7 @@ ui_fade_text_e::~ui_fade_text_e()
 void ui_fade_text_e::sub_ab8e0()
 {
 	field_218 = 0;
-	field_1e2 = false;
+	visible = false;
 }
 
 void ui_fade_text_e::vf_84(unsigned char a1)

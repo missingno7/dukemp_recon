@@ -3,6 +3,7 @@
 #include "game/gen/pendulum_e.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+#include <math.h>
 
 static const int def_direction = 0;
 static const float def_speed = 50.0f;
@@ -16,6 +17,68 @@ evalue_def_t pendulum_e::evd_speed = { &pendulum_e::evd_direction, "speed", 0, &
 evalue_def_t pendulum_e::evd_start_running = { &pendulum_e::evd_speed, "start_running", 0, &def_start_running, ET_BOOL, 0x0, 1, -1, offsetof(pendulum_e, start_running), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t pendulum_e::evd_max_angle = { &pendulum_e::evd_start_running, "max_angle", 0, &def_max_angle, ET_REAL, 0x0, 4, -1, offsetof(pendulum_e, max_angle), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t pendulum_e::evd_collision = { &pendulum_e::evd_max_angle, "collision", 0, &def_collision, ET_BOOL, 0x0, 1, -1, offsetof(pendulum_e, collision), -1, -1, 0, ME_BOOL, 0 };
+
+pendulum_e::pendulum_e()
+{
+	regp(&active, "active");
+	regp(&running, "running");
+	running.assign((pin_assign_t)2);
+	speed = def_speed;
+	start_running = false;
+	max_angle = def_max_angle;
+	direction = 0;
+	collision = false;
+	type |= 4;
+	run_level = 1;
+	axis.set(1.0f, 0.0f, 0.0f);
+	swing.set(axis, 0.0f);
+}
+
+void pendulum_e::init()
+{
+	object_e::init();
+	switch (direction) {
+	case 0:
+		axis.set(1.0f, 0.0f, 0.0f);
+		break;
+	case 1:
+		axis.set(0.0f, 1.0f, 0.0f);
+		break;
+	case 2:
+		axis.set(0.0f, 0.0f, 1.0f);
+		break;
+	}
+	if (start_running != 0.0f)
+		active.receive(sid, uid, start_running);
+	mass.physics = collision;
+}
+
+void pendulum_e::handler()
+{
+	float time = (float)server->loc_time;
+	class_145ea0::handler();
+	if (active.changed) {
+		active.reset();
+		if (active.value)
+			running.send(sid, uid, 1);
+		else
+			running.send(sid, uid, 0);
+	}
+	if (active.value) {
+		swing.set(axis, (float)sin(DEG2RAD(speed) * time) * max_angle);
+		set_transforms_dirty();
+	}
+}
+
+void pendulum_e::update_local_transforms()
+{
+	matrix_t m;
+	swing.get_matrix(&m);
+	matrix_t inverse = m;
+	inverse.transpose();
+	mass.axial.translate(mass.r_position);
+	mass.axial.mult(&m, &inverse);
+}
 
 void pendulum_e::system()
 {

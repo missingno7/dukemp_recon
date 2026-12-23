@@ -69,17 +69,17 @@ void slide_door_e::update_local_transforms()
 void slide_door_e::system()
 {
 	if (pending_signal == SIG_term) {
-		if (field_ec4) {
-			snd_delete(field_ec4);
-			field_ec4 = 0;
+		if (running_sound) {
+			snd_delete(running_sound);
+			running_sound = 0;
 		}
-		if (field_ecc) {
-			snd_delete(field_ecc);
-			field_ecc = 0;
+		if (close_sound) {
+			snd_delete(close_sound);
+			close_sound = 0;
 		}
-		if (field_ec8) {
-			snd_delete(field_ec8);
-			field_ec8 = 0;
+		if (open_sound) {
+			snd_delete(open_sound);
+			open_sound = 0;
 		}
 	}
 	entity_t::system();
@@ -121,13 +121,13 @@ void slide_door_e::restore_user_state(void *a1)
 	vfs_read(a1, sound_on_close, v1);
 	vfs_read(a1, &v1, 1);
 	vfs_read(a1, sound_runing, v1);
-	vfs_read(a1, &field_ed0, 4);
-	vfs_read(a1, &field_ed4, 12);
-	vfs_read(a1, &field_ee0, 4);
-	vfs_read(a1, &field_ee4, 4);
-	vfs_read(a1, &field_ee8, 12);
-	vfs_read(a1, &field_ef4, 12);
-	vfs_read(a1, &field_f00, 12);
+	vfs_read(a1, &last_scale, 4);
+	vfs_read(a1, &axis, 12);
+	vfs_read(a1, &move_time, 4);
+	vfs_read(a1, &move, 4);
+	vfs_read(a1, &open_pos, 12);
+	vfs_read(a1, &closed_pos, 12);
+	vfs_read(a1, &sound_pos, 12);
 	vfs_read(a1, &mass.r_position, 12);
 	vfs_read(a1, &mass.c_rotation, 12);
 	vfs_read(a1, &mass.physics, 1);
