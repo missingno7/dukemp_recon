@@ -25,11 +25,6 @@ const char *classname_monst_pigoid3 = "monst_pigoid3";
 int class_129cd8::attack_counter;
 monst_anim_set_t class_129cd8::anims;
 
-static int compare_hits(const void *a, const void *b)
-{
-	return (int)(((const pigoid_hit_t *)a)->dist - ((const pigoid_hit_t *)b)->dist);
-}
-
 static inline float difference(float a, float b)
 {
 	return a > b ? a - b : b - a;

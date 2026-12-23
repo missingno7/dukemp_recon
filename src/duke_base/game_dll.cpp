@@ -2,6 +2,7 @@
 // the interface tables). File name: ours.
 // Order of the interfaces: variables without initializer stand in .bss by a hash of their names, and of two names with the same hash the later declared one comes first. All 132
 // such pairs of the original (0x183a2c..0x18423c) agree with this order.
+#include <windows.h>
 #include "p3/if_script.h"
 #include "p3/if_cmd.h"
 #include "p3/if_lcl.h"
@@ -260,7 +261,6 @@
 #include "game/gen/voice_over_e.h"
 #include "game/gen/water_e.h"
 #include "game/gen/wave_effector_e.h"
-#include <windows.h>
 #include "game/module_process.h"
 #include "p3/p3_math.h"
 #include "p3/p3_image.h"

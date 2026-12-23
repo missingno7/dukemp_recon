@@ -11,6 +11,9 @@ struct bullet_hit_t {	// size 0xc
 	float distance;	// 0x8, squared
 };
 
+// 0x3ad70, for qsort; monst_pigoid.cpp uses it too (0x25807): the module holds one copy, a static one in each file would stay twice. Name ours.
+int compare_hits(const void *a, const void *b);
+
 class actor_proj_bullet_e : public class_12da78 {	// size 0xd0c
 public:
 	unsigned long tracer_color;	// 0xbd4

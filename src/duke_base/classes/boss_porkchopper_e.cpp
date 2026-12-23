@@ -5,7 +5,6 @@
 #include "game/state_dirs.h"
 #include "game/particles_class.h"
 #include "game/loop_forever.h"
-#include "game/gen/boss_porkchopper_e.h"
 #include "game/gen/boss_porkchopper_child_e.h"
 #include "game/gen/actor_debris_e.h"
 #include "game/gen/actor_player_e.h"
@@ -33,6 +32,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "game/gen/boss_porkchopper_e.h"
 
 const char *classname_boss_porkchopper = "boss_porkchopper";
 

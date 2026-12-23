@@ -16,8 +16,6 @@
 
 const char *classname_actor_proj_bullet = "actor_proj_bullet";
 
-int compare_hits(const void *a, const void *b);
-
 actor_proj_bullet_e::actor_proj_bullet_e()
 {
 	tracer = false;

@@ -3,7 +3,6 @@
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
-#include "game/gen/class_1284e8.h"
 #include "p3/if_ci.h"
 #include "p3/if_rend.h"
 #include "p3/p3_collide.h"
@@ -17,6 +16,7 @@
 #include "game/gen/monst_gatoroid3_e.h"
 #include "game/gen/monst_gatoroidB_e.h"
 #include "p3/p3_system.h"
+#include "game/gen/class_1284e8.h"
 
 const char *classname_monst_gatoroid1 = "monst_gatoroid1";
 const char *classname_monst_gatoroid2 = "monst_gatoroid2";

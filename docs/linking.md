@@ -19,7 +19,7 @@ Matching functions one by one does not show unused data, the order of functions 
 | ds8 | 49152 of 69632 bytes long, `.data` 0 bytes different (docs/build.md) | see `whole.py` | no open function; 2 objects like the original since the interface files are in `ds8_dll.cpp`; `dxerr8.lib` of DirectX 8.1: its DXGetErrorString8A has 4392 bytes and 425 relocations more than that of 8.0, exactly the missing relocations |
 | p3shared | diagnosis: 327680 of 327680 bytes long, 46 imports same, Rich header same but for the number of C++ objects (95, original 115) | 74 / 95 (79,649 of 192,483 bytes of `.text`) | 0xc270 (1 byte), 0x14c70 (4), 0x206a0 (9); cpu and cpuid perhaps one file; places of 0x5e10, 0x18850, 0x218a0; `.bss` 13 units (names of ours) |
 | prism3d | diagnosis: 479232 of 487424 bytes long (the resource section is missing), 364 imports same, Rich header same but for 63 C++ objects (original 65), the resource and the import counter | 33 / 63 (34,314 of 145,768 bytes), counted with the relocations of our objects; `whole.py` itself says 19, see "Two whole modules" | 0xda40 (14 bytes), 0x1f8f0, 4 functions of server, 5 of pml at another place, 10 functions of static objects, `.bss` 28 units (names of ours) |
-| duke_base | not yet | 237 / 314 (488,717 of 1,116,365 bytes) | 77 functions (67 KB); 25 units have every function and still differ: places 24, data 24, `.bss` 16 |
+| duke_base | not yet | 279 / 315 (717,611 of 1,116,365 bytes) | 9 functions (9,194 bytes); 36 units left, a unit can have several causes: places 15, `.bss` 11, open 9, data 7, extra 1 |
 
 Counts of 2026-12-23, `tools/whole.py`. "Units with a place" are the objects that have code.
 
@@ -160,3 +160,32 @@ The changed symbol numbers moved none of the open functions: 0xda40 14 bytes, 0x
 41 inline methods that CodeView names had no body in this header. 35 have one now: 6 of `rect_t` (4 of them from code that uses them), the others ours, as no known code calls them. The register ties of 0x6a6e0, 0x86d00, 0xd0bc0, 0x40b0 and 0x6cb0 depend on what stands in this header: with all 41 bodies some of them break, with
 several different sets of 35 all are exact. So at least one body has the wrong form (STRONG); which one is not known. `axis_length` with three local variables fits better than any form without.
 The bodies brought duke_base from 227 to 237 identical units.
+
+## duke_base.dll as a whole module (lane LINK4, 2026-12-23)
+
+Before 264 of 314 units identical (603,233 bytes), after 279 of 315 (717,611). `python -I tools/whole.py -v duke_base` lists the rest.
+
+When `/YX` emits an inline body
+- Every function body has a position in the intermediate stream of the compiler (option `-Bk` keeps the files). An inline body of a covered header is emitted when the position of the source passes the position that the body has in the
+  headers, but not before its first use (PROVEN with synthetic files and the `gl` records). About 63 units for a function and 14 for a simple statement; declarations, classes, enums and macros cost next to nothing.
+- So every inline function that the linker kept gives an interval for its place in the original headers. In the same units, for the vectors: free `vec3_dot` <= 17918, `vec3_dist_squared` <= 20414, `vec3_sub` 17669-20774;
+  `addm`, `subm`, `scaled_subm` 20414-21862; `scaled_addm` >= 23320; `+=` and `dist` >= 26810; `operator-` 36883-38715; `operator*` and `*=` or `mul` 37655-38995; `length` 37760-42017; `dist_squared` 43796-49287.
+  Ours stand at 8,000 to 24,000, the free helpers last. STRONG: the free helpers stood in front of the methods and the methods were not defined in the order of the class; 12,000 to 28,000 units of inline code are missing in
+  front of them. Its contents are unknown. A header with that order puts map_e in order and one function of decal_wrap_e, and loses 0x86120: not adopted.
+- Order of inline overrides inside a class = order of their definitions in the class (PROVEN: key_hole_e, class_12c940, boss_queenroach_e, actor_debris_e, boss_porkchopper_e, actor_proj_fm_bolt_e).
+- Order of the includes: boss_queenroach_e and actor_proj_plasma_e are in order, monst_gatoroid, boss_porkchopper_e and boss_mechnukem_head_e better, if the header of the class is the last include. HYPOTHESIS as a habit of the authors: over all
+  units it changes nothing in 253, helps 4 and harms 4. game_dll is in order with `<windows.h>` first.
+
+Data
+- `.bss`: variables with an initializer of zero stand behind the hashed ones in the order of the source. That decides which statics had `= 0` (PROVEN: boss_mechnukem_head_e, actor_weap_base_e, game_track_e; partly game_module, input_history_t).
+- The hash of a long name depends on its last 16 characters or so (STRONG, by trial). For a static in a function these belong to the function and the type, so other names for such a variable cannot correct its place.
+- The three animation sets of actor_player_e have the original order with the names of their blocks in player.def: `player_anims`, `player_anims_add`, `player_anims_pain` (STRONG).
+- `weapon_ammo` has ten elements, not eight: `weapon_shot_ammo` begins 40 bytes behind it (STRONG).
+- Pointers that no code reads: 0x16f948 `"debri_system"`, 0x1734bc a second `"~~quick_save_point"` (PROVEN as data, names ours).
+- `delay_list_t` (0xeb880-0xebdf0) is an object of its own: its header pointers stand at 0x178584, behind the strings of game_state and in front of the .data of juke_box_e_178668, which is aligned to 8 (STRONG). 316 of 318 objects are known now.
+- 0x15e350, 8 bytes, `"state"` and `"save"`: the .data of an object between actor_proj_base_e and actor_proj_bullet_e of which no function is left (STRONG). It has no source file: nothing else is known, and `whole.py` places units by their code only.
+- `compare_hits` (0x3ad70) is one function that monst_pigoid uses too. LINK keeps a `static` copy in each object, and one with another external name would stand in monst_pigoid (PROVEN by trial links).
+
+Open functions: 0x89a40, 0xd3710, 0x94c50, 0x49650, 0xfd4e0, 0x3f7d0 do not react to anything in front of them: declarations, up to 660 inline functions, up to 96 emitted functions, order of the vector header, `-Zi` (NEGATIVE). 0x9fd20 only changes
+between 4 and 9 bytes. 0x10ce10 (22 bytes) ignores 100 declarations and `-Zi` and gets worse with 60 inline functions in front (26). Only the text of the function or the bodies of the inline functions that it expands can decide them. 586 forms of the vector methods were tried on seven of them: `operator-` with `v[i]` makes 0x89a40 equal, but
+0xd3710 and 0xfd4e0 far worse, and it costs 59 accepted functions. No form helps two of them.

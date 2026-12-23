@@ -2,7 +2,6 @@
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
-#include "game/gen/actor_proj_plasma_e.h"
 #include "game/gen/actor_debris_e.h"
 #include "game/api.h"
 #include "p3/if_mm.h"
@@ -15,6 +14,7 @@
 #include "p3/p3_math.h"
 #include "game/game_types.h"
 #include "game/gen/game_module_t.h"
+#include "game/gen/actor_proj_plasma_e.h"
 
 const char *classname_actor_proj_plasma = "actor_proj_plasma";
 

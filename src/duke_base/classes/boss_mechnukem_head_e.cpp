@@ -5,7 +5,6 @@
 #include "game/effects.h"
 #include "game/model_effect.h"
 #include "game/state_dirs.h"
-#include "game/gen/boss_mechnukem_head_e.h"
 #include "game/gen/boss_mechnukem_e.h"
 #include "game/gen/actor_debris_e.h"
 #include "game/gen/actor_explo_e.h"
@@ -28,6 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "game/gen/boss_mechnukem_head_e.h"
 
 const char *classname_boss_mechnukem_head = "boss_mechnukem_head";
 

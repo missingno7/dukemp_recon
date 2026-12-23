@@ -3,7 +3,6 @@
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
 #include "game/loop_forever.h"
-#include "game/gen/boss_queenroach_e.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_qr_acid_e.h"
 #include "game/gen/actor_proj_qr_barrel_e.h"
@@ -25,6 +24,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "game/gen/boss_queenroach_e.h"
 
 const char *classname_boss_queenroach = "boss_queenroach";
 
