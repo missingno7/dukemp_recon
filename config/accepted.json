@@ -7216,6 +7216,7 @@
 "granny:0x2fc90": {"name": "?CompareText@@YAHPBD0_N@Z", "size": 80, "unit": "src/granny/text.cpp"},
 "granny:0x2fce0": {"name": "?TextIsEqual@@YA_NPBD0_N@Z", "size": 80, "unit": "src/granny/text.cpp"},
 "granny:0x2fd30": {"name": "?TextStartsWith@@YA_NPBD0_N@Z", "size": 80, "unit": "src/granny/text.cpp"},
+"granny:0x2fd80": {"name": "?TextToInteger@@YAHPBD@Z", "size": 48, "unit": "src/granny/text.cpp", "asm": "TextToInteger"},
 "granny:0x2fdb0": {"name": "?TextToReal@@YANPBD_N@Z", "size": 288, "unit": "src/granny/text.cpp"},
 "granny:0x2fed0": {"name": "?MemoryCopy@@YAXPAXPBXI@Z", "size": 48, "unit": "src/granny/text.cpp"},
 "granny:0x2ff00": {"name": "?TextLength@@YAIPBD@Z", "size": 32, "unit": "src/granny/text.cpp"},
