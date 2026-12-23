@@ -63,7 +63,7 @@ void class_131598::vf_145()
 	}
 }
 
-void class_131598::draw(const vec3_t &a1)
+void class_131598::draw(const vec3_t &camera)
 {
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 }

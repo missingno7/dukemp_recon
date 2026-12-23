@@ -344,17 +344,17 @@ void actor_proj_plasma_e::sub_4de20()
 			if (particles[i].size <= 1.5f) {
 				particles[i].color = 0;
 			} else {
-				float v5 = (particles[i].size - 1.5f) * 0.5f;
-				particles[i].color = PACK_COLOR((char)(v5 * 255.0f), (char)(v5 * 255.0f), (char)(v5 * 255.0f), (char)(v5 * 255.0f));
+				float brightness = (particles[i].size - 1.5f) * 0.5f;
+				particles[i].color = PACK_COLOR((char)(brightness * 255.0f), (char)(brightness * 255.0f), (char)(brightness * 255.0f), (char)(brightness * 255.0f));
 			}
 		}
 	}
 }
 
-void actor_proj_plasma_e::draw(const vec3_t &a1)
+void actor_proj_plasma_e::draw(const vec3_t &camera)
 {
 	if (!exploded && kill_pending <= 0) {
-		actor_model_e::draw(a1);
+		actor_model_e::draw(camera);
 		switch (stage) {
 		case 0:
 			sub_4e8f0();

@@ -88,12 +88,12 @@ void ui_button_group_e::vf_83(int flags)
 	}
 }
 
-bool ui_button_group_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_button_group_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
 {
 	if (window && view != this) {
 		if (message == 10) {
-			if (!*(unsigned char *)a4) {
-				unsigned short key = *(unsigned short *)a3;
+			if (!*(unsigned char *)extra) {
+				unsigned short key = *(unsigned short *)data;
 				if (key == 0xcb) {
 					window->set_focus(get_next_child(view));
 					return true;
@@ -103,7 +103,7 @@ bool ui_button_group_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
 				}
 			}
 		} else if (message == 32) {
-			int buttons = *(int *)a3;
+			int buttons = *(int *)data;
 			if (buttons & 1) {
 				window->set_focus(get_next_child(view));
 				return true;
@@ -113,7 +113,7 @@ bool ui_button_group_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
 			}
 		}
 	}
-	return ui_group_e::vf_80(view, message, a3, a4);
+	return ui_group_e::vf_80(view, message, data, extra);
 }
 
 void ui_button_group_e::init()

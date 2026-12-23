@@ -10,9 +10,9 @@
 
 const char *classname_actor_proj_smech_r = "actor_proj_smech_r";
 
-void actor_proj_smech_r_e::touch(colldesc_t *a1)
+void actor_proj_smech_r_e::touch(colldesc_t *desc)
 {
-	class_12da78::touch(a1);
+	class_12da78::touch(desc);
 }
 
 actor_proj_smech_r_e::actor_proj_smech_r_e()
@@ -85,9 +85,9 @@ void actor_proj_smech_r_e::c_handler()
 	}
 }
 
-void actor_proj_smech_r_e::draw(const vec3_t &a1)
+void actor_proj_smech_r_e::draw(const vec3_t &camera)
 {
-	actor_proj_prpg_e::draw(a1);
+	actor_proj_prpg_e::draw(camera);
 	if (game_module->sub_e6eb0()) {
 		matrix_t m;
 
@@ -113,10 +113,10 @@ void actor_proj_smech_r_e::physics()
 	update_transforms();
 }
 
-void actor_proj_smech_r_e::apply_acceleration(const vec3_t &a1)
+void actor_proj_smech_r_e::apply_acceleration(const vec3_t &acceleration)
 {
-	speed = a1.length();
-	direction = a1;
+	speed = acceleration.length();
+	direction = acceleration;
 	vec3_normalize_fast(&direction, direction);
 	start_time = server->loc_time;
 	cartes_2_ypr(&mass.c_rotation, direction);

@@ -249,13 +249,13 @@ void actor_proj_gray_e::vf_137()
 	}
 }
 
-void actor_proj_gray_e::draw(const vec3_t &a1)
+void actor_proj_gray_e::draw(const vec3_t &camera)
 {
 	matrix_t matrix;
 	matrix_t ray_matrix;
 	vf_136();
 	vf_137();
-	particles.draw(a1, true);
+	particles.draw(camera, true);
 	if (active && active_changed != true) {
 		float time = (float)server->loc_time;
 		if (time > field_e10)
@@ -359,9 +359,9 @@ void actor_proj_gray_e::draw(const vec3_t &a1)
 	}
 }
 
-void actor_proj_gray_e::touch(colldesc_t *a1)
+void actor_proj_gray_e::touch(colldesc_t *desc)
 {
-	class_12da78::touch(a1);
+	class_12da78::touch(desc);
 }
 
 void actor_proj_gray_e::sub_42770(bool on)

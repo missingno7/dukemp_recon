@@ -15,7 +15,7 @@ public:
 	virtual bool vf_145();
 	virtual void vf_170();
 	virtual void vf_175();
-	virtual bool vf_202(int a1);
+	virtual bool vf_202(int new_anim);
 };
 
 #endif

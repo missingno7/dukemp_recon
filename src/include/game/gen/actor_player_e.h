@@ -160,33 +160,33 @@ public:
 	virtual void block(object_e *, object_e *);
 	virtual void vf_95();
 	virtual void vf_96();
-	virtual void vf_97(entity_proc_t *a1);
-	virtual void vf_99(camera_shot_t *a1);
+	virtual void vf_97(entity_proc_t *new_server);
+	virtual void vf_99(camera_shot_t *shot);
 	virtual vec3_t vf_100();
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual const char *vf_103(float *a1);
-	virtual void vf_106(unsigned char a1);
-	virtual void vf_107(double a1, unsigned char a2);
-	virtual void apply_acceleration(const vec3_t &a1);
+	virtual void vf_106(unsigned char message);
+	virtual void vf_107(double time, unsigned char type);
+	virtual void apply_acceleration(const vec3_t &acceleration);
 	virtual void check_ground();
 	virtual void vf_131();
-	virtual void vf_134(const vec3_t &a1, const vec3_t &a2);
-	virtual void vf_135(vec3_t *a1);
-	virtual void vf_136(vec3_t *a1);
-	virtual int vf_137(int a1, int a2);
-	virtual int vf_138(int a1);
+	virtual void vf_134(const vec3_t &position, const vec3_t &rotation);
+	virtual void vf_135(vec3_t *dir);
+	virtual void vf_136(vec3_t *origin);
+	virtual int vf_137(int kind, int amount);
+	virtual int vf_138(int kind);
 	virtual const char *vf_139();
-	virtual void vf_143(int a1, float a2, const vec3_t &a3, entity_t *a4, entity_t *a5);	// slot 143
+	virtual void vf_143(int type, float damage, const vec3_t &direction, entity_t *source, entity_t *owner);	// slot 143
 	virtual void vf_144(int a1);	// slot 144
 	virtual void vf_145(const char *a1, const char *a2);	// slot 145
 	virtual void vf_146();	// slot 146
 	virtual void vf_147();	// slot 147
-	virtual void vf_148(const char *a1, const char *a2);	// slot 148
+	virtual void vf_148(const char *what, const char *count);	// slot 148
 	void sub_77420();
 	void sub_77550();
 	void sub_77560();
-	float sub_775b0(int a1);
-	void sub_775d0(int a1);
+	float sub_775b0(int index);
+	void sub_775d0(int new_state);
 	void sub_77610(int a1);
 	void sub_77620(int a1);
 	void sub_776b0(int a1);
@@ -194,12 +194,12 @@ public:
 	void sub_77800(bool a1);
 	void sub_778c0(bool a1);
 	void sub_77a70();
-	bool sub_77e30(int a1);
+	bool sub_77e30(int index);
 	void sub_77e60(int event, int channel);
-	void sub_77fb0(const char *a1, float a2, bool a3, bool a4);
-	void sub_78170(entity_t *a1);
+	void sub_77fb0(const char *path, float delay, bool a3, bool a4);
+	void sub_78170(entity_t *target);
 	void sub_785f0();
-	void sub_78aa0(bool a1, colldesc_t *a2);
+	void sub_78aa0(bool a1, colldesc_t *desc);
 	void sub_792f0(int type, int sub, int amount, bool show, bool sound);
 	void sub_793a0(int type, int sub, int amount, bool show, bool sound);
 	void sub_79530(int amount, bool show);
@@ -216,8 +216,8 @@ public:
 	void sub_7a2d0(bool a1);
 	void sub_7a300(bool a1);
 	void sub_7a840();
-	void sub_7acb0(vec3_t a1, int a2);
-	void sub_7adf0(vec3_t a1);
+	void sub_7acb0(vec3_t push, int a2);
+	void sub_7adf0(vec3_t point);
 	float sub_7b310();
 	bool sub_7b350();
 	void sub_7b380();
@@ -227,13 +227,13 @@ public:
 	void sub_7b9a0(const char *text, unsigned long color, float duration);
 	void sub_7ba90();
 	int sub_7bbe0(entity_t *a1, int a2);
-	void sub_7bdc0(class_130c50 *a1);
+	void sub_7bdc0(class_130c50 *gun);
 	void sub_7bea0();
 	void sub_7c9e0();
 	void sub_7ca70();
 	void sub_7c7f0();
 	void sub_7cfb0();
-	void sub_7d1e0(int a1);
+	void sub_7d1e0(int type_user_bits);
 	void sub_7d980();
 	void sub_7db90();
 	bool sub_7e030(int state);
@@ -245,10 +245,10 @@ public:
 	void sub_7e370(vec3_t *a1);
 	void sub_7e3a0(int a1, float a2, int a3);
 	void sub_7e7c0();
-	void sub_7efc0(vec3_t *a1);
+	void sub_7efc0(vec3_t *out);
 	bool sub_7f030();
 	bool sub_7f090();
-	void sub_7f2f0(area_teleport_e *a1);
+	void sub_7f2f0(area_teleport_e *teleport);
 };
 
 #endif

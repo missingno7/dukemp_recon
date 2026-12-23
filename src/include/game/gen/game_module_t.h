@@ -72,7 +72,7 @@ public:
 	map_settings_e *sub_e7020(entity_proc_t *server);	// settings of the map
 	actor_player_e *sub_e7060(entity_proc_t *server);	// player at the local input
 	actor_camera_e *sub_e70e0(entity_proc_t *server);	// camera
-	void sub_e7170(float fade, bool a2, bool a3);	// fade to black
+	void sub_e7170(float fade, bool show2, bool show3);	// fade to black
 	float sub_e71b0();	// state of the fade
 	void sub_e71f0(object_e *object, const vec3_t &offset, edit_draw_command_t *commands, int *command_count, vec3_t *points, int *point_count, unsigned int color);	// edges of the bounding box
 	unsigned char sub_e7720(const char *name);	// check value of a name, never 0
@@ -92,7 +92,7 @@ public:
 	void sub_e83d0(const char *file, char **out);
 	const char *sub_e8480(const char *impulse, bool joystick);	// key of an impulse
 	float sub_e8540(const vec3_t &pos, const vec3_t &dir, float distance);
-	void sub_e89a0(float a1, float a2, float duration);	// force feedback
+	void sub_e89a0(float x, float y, float duration);	// force feedback
 	void sub_e8ab0(vec3_t *result, const vec3_t &pos, const vec3_t &target, const vec3_t &old_target, float spring, float damp, float min_distance, float dt);
 	entity_t *sub_e8be0(entity_t *object, vec3_t pos, vec3_t dir);	// blood
 	void sub_e8da0(const char *text, float time);	// show a message
@@ -100,7 +100,7 @@ public:
 	void sub_e8ef0(bool only_expired);
 	void sub_e8f50(class_1402d0 *area);	// add
 	void sub_e8f90(class_1402d0 *area);	// remove
-	void sub_e8fc0(entity_proc_t *server, vec3_t *a2, vec3_t *a3, vec3_t *a4);	// sums of the force areas
+	void sub_e8fc0(entity_proc_t *server, vec3_t *offset, vec3_t *rotation, vec3_t *roll);	// sums of the force areas
 	entity_t *sub_e90e0(entity_proc_t *server, const char *script, const char *name);
 	entity_t *sub_e9120(vprocess_t *server, const char *class_name, const char *name);
 	int sub_e9180(int button);

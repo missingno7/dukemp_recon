@@ -144,7 +144,7 @@ public:
 	virtual vec3_t vf_94(float *radius);
 	virtual void vf_95();
 	virtual void vf_96();
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
 	virtual void load_model();
 	virtual void vf_131(double elapsed);	// slot 131

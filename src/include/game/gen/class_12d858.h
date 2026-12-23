@@ -29,23 +29,23 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void apply_acceleration(const vec3_t &a1);
+	virtual void apply_acceleration(const vec3_t &acceleration);
 	virtual void vf_131(const char *key, float value) {}	// slot 131, sets a property by its name
 	virtual void vf_132() {}	// slot 132
-	virtual void vf_133(class_130c50 *a1);	// slot 133
-	virtual void vf_134(const vec3_t &a1);	// slot 134
+	virtual void vf_133(class_130c50 *new_weapon);	// slot 133
+	virtual void vf_134(const vec3_t &velocity);	// slot 134
 	virtual void vf_135(float radius, float amount, entity_t *skip);	// slot 135, damages everything around
 	bool is_expired() const { return now >= expire_time; }	// existence and name inferred: 0x3c050
 	void sub_38f70();
-	void sub_38fc0(tmatcher_t *a1);
+	void sub_38fc0(tmatcher_t *matcher);
 	void sub_39000(entity_t *entity, float time, bool a3, bool a4);
 	bool sub_39430(vec3_t from, vec3_t to, float offset, tmatcher_t *matcher);
-	bool sub_39670(world_e *a1, vec3_t a2, float a3, float *a4, vec3_t *a5);
+	bool sub_39670(world_e *map, vec3_t a2, float radius_limit, float *a4, vec3_t *a5);
 	bool sub_39860(entity_t *entity);
 	class_137000 *sub_398a0();
-	void sub_398b0(colldesc_t *a1, vec3_t *normal);
+	void sub_398b0(colldesc_t *desc, vec3_t *normal);
 	entity_base_t *sub_39920();
-	void sub_39980(class_137000 *a1);
+	void sub_39980(class_137000 *new_shooter);
 };
 
 #endif

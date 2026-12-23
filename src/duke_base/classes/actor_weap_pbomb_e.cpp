@@ -446,9 +446,9 @@ void actor_weap_pbomb_e::vf_131(int id)
 void actor_weap_pbomb_e::vf_128()
 {
 	precache_sound("sounds/e01/explo/pipe-explode.ogg", 0);
-	entity_t *v1 = game_module->sub_e9120(server, classname_explo_effect1, 0);
-	if (v1) {
-		v1->init();
-		srv_kill(server, v1);
+	entity_t *effect = game_module->sub_e9120(server, classname_explo_effect1, 0);
+	if (effect) {
+		effect->init();
+		srv_kill(server, effect);
 	}
 }

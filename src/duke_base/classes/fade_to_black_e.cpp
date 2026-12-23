@@ -61,22 +61,22 @@ void fade_to_black_e::c_handler()
 	}
 }
 
-void fade_to_black_e::store_user_state(void *a1)
+void fade_to_black_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_a18, 4);
-	vfs_write(a1, &trigger.changed, 4);
-	vfs_write(a1, &trigger.value, 4);
+	int version = 1;
+	entity_t::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &field_a18, 4);
+	vfs_write(file, &trigger.changed, 4);
+	vfs_write(file, &trigger.value, 4);
 }
 
-void fade_to_black_e::restore_user_state(void *a1)
+void fade_to_black_e::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &field_a18, 4);
-	vfs_read(a1, &trigger.changed, 4);
-	vfs_read(a1, &trigger.value, 4);
+	entity_t::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &field_a18, 4);
+	vfs_read(file, &trigger.changed, 4);
+	vfs_read(file, &trigger.value, 4);
 }

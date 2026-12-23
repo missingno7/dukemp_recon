@@ -11,15 +11,15 @@ public:
 	virtual ~class_12c288();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_106(unsigned char a1);
+	virtual void vf_106(unsigned char message);
 	virtual void vf_148();
 	virtual void vf_155();
-	virtual bool vf_181(const vec3_t *a1);
-	virtual void vf_182(const vec3_t &a1);
-	virtual void vf_183(float a1);
-	virtual vec3_t vf_184(int a1);
-	virtual void vf_214(float a1);	// slot 214
-	virtual void vf_215(float a1, float a2);	// slot 215
+	virtual bool vf_181(const vec3_t *point);
+	virtual void vf_182(const vec3_t &point);
+	virtual void vf_183(float speed);
+	virtual vec3_t vf_184(int index);
+	virtual void vf_214(float speed);	// slot 214
+	virtual void vf_215(float forward, float up);	// slot 215
 };
 
 #endif

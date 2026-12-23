@@ -46,12 +46,12 @@ void area_ladder_e::edit_init()
 	}
 }
 
-bool area_ladder_e::edit_val_changed(const char *a1, int a2, const char *a3, const char *a4)
+bool area_ladder_e::edit_val_changed(const char *name, int index, const char *value, const char *old_value)
 {
-	int value = atoi(a3);
-	bool result = class_1379c8::edit_val_changed(a1, a2, a3, a4);
-	if (!strcmp(a1, "type")) {
-		if (value == 0)
+	int kind = atoi(value);
+	bool result = class_1379c8::edit_val_changed(name, index, value, old_value);
+	if (!strcmp(name, "type")) {
+		if (kind == 0)
 			top_type = 0;
 		else
 			top_type = 1;

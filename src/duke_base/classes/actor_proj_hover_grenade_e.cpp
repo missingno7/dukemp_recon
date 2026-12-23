@@ -54,10 +54,10 @@ void actor_proj_hover_grenade_e::vf_132()
 }
 
 // The linker folded this copy with actor_proj_incend_grenade_e::vf_134 (0x47880).
-void actor_proj_hover_grenade_e::vf_134(const vec3_t &a1)
+void actor_proj_hover_grenade_e::vf_134(const vec3_t &velocity)
 {
-	class_12d858::vf_134(a1);
-	vec3_t dir = a1;
+	class_12d858::vf_134(velocity);
+	vec3_t dir = velocity;
 	dir.normalize();
 	cartes_2_ypr(&dir, dir);
 	yaw = dir[1];
@@ -80,9 +80,9 @@ void actor_proj_hover_grenade_e::destroy()
 }
 
 // The linker folded this copy with actor_proj_prpg_e::draw (0x4f980).
-void actor_proj_hover_grenade_e::draw(const vec3_t &a1)
+void actor_proj_hover_grenade_e::draw(const vec3_t &camera)
 {
-	class_12da78::draw(a1);
+	class_12da78::draw(camera);
 	if (game_module->sub_e6eb0()) {
 		matrix_t m;
 		vec3_t rotation;
@@ -226,9 +226,9 @@ void actor_proj_hover_grenade_e::c_handler()
 	}
 }
 
-void actor_proj_hover_grenade_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void actor_proj_hover_grenade_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	if (a1 != 3 && !(a5->type_user & 0x400000))
+	if (type != 3 && !(owner->type_user & 0x400000))
 		triggered = true;
 }
 
@@ -478,53 +478,53 @@ bool actor_proj_hover_grenade_e::find_plane(entity_t *entity, vec3_t *pos, vec4_
 	return found;
 }
 
-void actor_proj_hover_grenade_e::store_user_state(void *a1)
+void actor_proj_hover_grenade_e::store_user_state(void *file)
 {
 	int version = 1;
 	float left;
-	class_12d858::store_user_state(a1);
-	vfs_write(a1, &version, 4);
-	vfs_write(a1, &state, 4);
-	vfs_write(a1, &burn_point, sizeof(burn_point));
-	vfs_write(a1, &bounce_velocity, sizeof(bounce_velocity));
-	vfs_write(a1, &bounced, 1);
-	vfs_write(a1, &hit_velocity, sizeof(hit_velocity));
-	vfs_write(a1, &resting, 1);
-	vfs_write(a1, &rest_rotation, sizeof(rest_rotation));
-	vfs_write(a1, &falling, 1);
-	vfs_write(a1, &bounce_fast, 4);
-	vfs_write(a1, &bounce_slow, 4);
-	vfs_write(a1, &spin, sizeof(spin));
-	vfs_write(a1, &yaw, 4);
-	vfs_write(a1, &spin_speed, sizeof(spin_speed));
+	class_12d858::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &state, 4);
+	vfs_write(file, &burn_point, sizeof(burn_point));
+	vfs_write(file, &bounce_velocity, sizeof(bounce_velocity));
+	vfs_write(file, &bounced, 1);
+	vfs_write(file, &hit_velocity, sizeof(hit_velocity));
+	vfs_write(file, &resting, 1);
+	vfs_write(file, &rest_rotation, sizeof(rest_rotation));
+	vfs_write(file, &falling, 1);
+	vfs_write(file, &bounce_fast, 4);
+	vfs_write(file, &bounce_slow, 4);
+	vfs_write(file, &spin, sizeof(spin));
+	vfs_write(file, &yaw, 4);
+	vfs_write(file, &spin_speed, sizeof(spin_speed));
 	left = fuse_time - (float)get_time();
-	vfs_write(a1, &left, 4);
+	vfs_write(file, &left, 4);
 	left = explode_time - (float)get_time();
-	vfs_write(a1, &left, 4);
+	vfs_write(file, &left, 4);
 }
 
-void actor_proj_hover_grenade_e::restore_user_state(void *a1)
+void actor_proj_hover_grenade_e::restore_user_state(void *file)
 {
 	int version;
 	float left;
-	class_12d858::restore_user_state(a1);
-	vfs_read(a1, &version, 4);
-	vfs_read(a1, &state, 4);
-	vfs_read(a1, &burn_point, sizeof(burn_point));
-	vfs_read(a1, &bounce_velocity, sizeof(bounce_velocity));
-	vfs_read(a1, &bounced, 1);
-	vfs_read(a1, &hit_velocity, sizeof(hit_velocity));
-	vfs_read(a1, &resting, 1);
-	vfs_read(a1, &rest_rotation, sizeof(rest_rotation));
-	vfs_read(a1, &falling, 1);
-	vfs_read(a1, &bounce_fast, 4);
-	vfs_read(a1, &bounce_slow, 4);
-	vfs_read(a1, &spin, sizeof(spin));
-	vfs_read(a1, &yaw, 4);
-	vfs_read(a1, &spin_speed, sizeof(spin_speed));
-	vfs_read(a1, &left, 4);
+	class_12d858::restore_user_state(file);
+	vfs_read(file, &version, 4);
+	vfs_read(file, &state, 4);
+	vfs_read(file, &burn_point, sizeof(burn_point));
+	vfs_read(file, &bounce_velocity, sizeof(bounce_velocity));
+	vfs_read(file, &bounced, 1);
+	vfs_read(file, &hit_velocity, sizeof(hit_velocity));
+	vfs_read(file, &resting, 1);
+	vfs_read(file, &rest_rotation, sizeof(rest_rotation));
+	vfs_read(file, &falling, 1);
+	vfs_read(file, &bounce_fast, 4);
+	vfs_read(file, &bounce_slow, 4);
+	vfs_read(file, &spin, sizeof(spin));
+	vfs_read(file, &yaw, 4);
+	vfs_read(file, &spin_speed, sizeof(spin_speed));
+	vfs_read(file, &left, 4);
 	fuse_time = (float)get_time() + left;
-	vfs_read(a1, &left, 4);
+	vfs_read(file, &left, 4);
 	explode_time = (float)get_time() + left;
 }
 

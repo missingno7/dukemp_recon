@@ -356,9 +356,9 @@ void explo_effect1_e::handler()
 		srv_kill(server, this);
 }
 
-void explo_effect1_e::draw(const vec3_t &a1)
+void explo_effect1_e::draw(const vec3_t &camera)
 {
-	entity_t::draw(a1);
+	entity_t::draw(camera);
 	draw_particles();
 	if (flash_active == true) {
 		draw_flash();

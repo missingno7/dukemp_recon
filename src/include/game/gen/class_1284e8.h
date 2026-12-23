@@ -69,14 +69,14 @@ public:
 	virtual void vf_166();
 	virtual void vf_186();
 	virtual void vf_187();
-	virtual void vf_191(int a1, float a2, const vec3_t &a3, int a4, entity_t *a5);
-	virtual void vf_192(bool a1, bool a2, int a3, int a4);
-	virtual void vf_199(int a1);
-	virtual void vf_201(int a1);
+	virtual void vf_191(int type, float damage, const vec3_t &dir, int how, entity_t *who);
+	virtual void vf_192(bool gib, bool in_front, int chance, int type);
+	virtual void vf_199(int anim);
+	virtual void vf_201(int anim);
 	virtual const char *vf_204() { return "gatoroid_anims"; }
 	virtual void vf_205();
 	virtual monst_anim_set_t *vf_206() { return &anims; }
-	virtual void vf_207(int a1, const monst_event_t *a2);
+	virtual void vf_207(int event, const monst_event_t *data);
 	virtual bool vf_214();	// slot 214
 	virtual void vf_215();	// slot 215
 	void sub_1c7c0();

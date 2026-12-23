@@ -43,11 +43,11 @@ help_area_e::~help_area_e()
 {
 }
 
-void help_area_e::vf_111(actor_player_e *a1)
+void help_area_e::vf_111(actor_player_e *player)
 {
-	if (area_active.value && !game_module->game->paused && (a1->type & 2) && (a1->type_user & 0x100)) {
-		if (vf_110(a1)) {
-			if (!showing && (!pause_game || a1->field_b7c != 3 || a1->on_ground) && (show_multiple || !shown) && ready == true) {
+	if (area_active.value && !game_module->game->paused && (player->type & 2) && (player->type_user & 0x100)) {
+		if (vf_110(player)) {
+			if (!showing && (!pause_game || player->field_b7c != 3 || player->on_ground) && (show_multiple || !shown) && ready == true) {
 				sub_99c20();
 				ready = false;
 			}
@@ -119,20 +119,20 @@ void help_area_e::sub_99c20()
 	}
 }
 
-void help_area_e::store_user_state(void *a1)
+void help_area_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	class_1379c8::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &shown, 1);
+	int version = 1;
+	class_1379c8::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &shown, 1);
 }
 
-void help_area_e::restore_user_state(void *a1)
+void help_area_e::restore_user_state(void *file)
 {
-	class_1379c8::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &shown, 1);
+	class_1379c8::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &shown, 1);
 }
 
 void help_area_e::destroy()

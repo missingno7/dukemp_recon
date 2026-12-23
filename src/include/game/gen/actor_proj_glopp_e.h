@@ -172,8 +172,8 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
-	virtual void apply_acceleration(const vec3_t &a1);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
+	virtual void apply_acceleration(const vec3_t &acceleration);
 	void alloc_globs(int count);	// 0x3dfc0
 	void spawn_globs();	// 0x3e440
 	void sub_3e940(vec3_t position);	// moves it

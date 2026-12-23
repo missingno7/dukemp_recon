@@ -14,7 +14,7 @@ public:
 	virtual const char *get_default_name() { return classname_firework; }
 	virtual void init();
 	virtual void touch(colldesc_t *);
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	void sub_68c80();
 };
 

@@ -43,9 +43,9 @@ void class_1379c8::pre_init()
 	}
 }
 
-bool class_1379c8::vf_110(entity_t *a1)
+bool class_1379c8::vf_110(entity_t *entity)
 {
-	object_e *object = (object_e *)a1;
+	object_e *object = (object_e *)entity;
 	int i = 0;
 	bool result;
 	const vec3_t &position = get_world_pos();
@@ -85,7 +85,7 @@ bool class_1379c8::vf_110(entity_t *a1)
 	return result;
 }
 
-void class_1379c8::draw(const vec3_t &a1)
+void class_1379c8::draw(const vec3_t &camera)
 {
 	if (rend_sphere_visible(get_world_pos(), mass.bound_radius) && game_module->sub_e6eb0()) {
 		vec3_t min, max;
@@ -126,18 +126,18 @@ void class_1379c8::draw(const vec3_t &a1)
 	}
 }
 
-void class_1379c8::store_user_state(void *a1)
+void class_1379c8::store_user_state(void *file)
 {
-	int v1 = 1;
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &area_active.value, 4);
+	int version = 1;
+	entity_t::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &area_active.value, 4);
 }
 
-void class_1379c8::restore_user_state(void *a1)
+void class_1379c8::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &area_active.value, 4);
+	entity_t::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &area_active.value, 4);
 }

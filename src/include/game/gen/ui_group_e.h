@@ -15,7 +15,7 @@ public:
 	virtual const char *get_classname();
 	virtual void handler();
 	virtual void vf_70();
-	virtual bool vf_72(const char *a1);
+	virtual bool vf_72(const char *command);
 	virtual ui_view_e *vf_74(int a1);
 	virtual ui_view_e *vf_75(const char *view_name);
 	virtual void vf_78(ui_event_t *event);

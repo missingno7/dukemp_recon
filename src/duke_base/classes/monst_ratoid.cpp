@@ -146,9 +146,9 @@ void class_12a088::vf_152()
 		return;
 	}
 	if (player) {
-		vec3_t v1 = player->mass.r_position;
-		vec3_t v2 = mass.r_position;
-		float dist = (v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[2] - v2[2]) * (v1[2] - v2[2]);
+		vec3_t target = player->mass.r_position;
+		vec3_t here = mass.r_position;
+		float dist = (target[0] - here[0]) * (target[0] - here[0]) + (target[2] - here[2]) * (target[2] - here[2]);
 		if (dist < ranged_dist * ranged_dist && dist > melee_dist * melee_dist) {
 			if (fled) {
 				fleeing = false;
@@ -198,9 +198,9 @@ void class_12a088::vf_151()
 	}
 }
 
-void class_12a088::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void class_12a088::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	class_12b838::vf_102(a1, a2, a3, a4, a5);
+	class_12b838::vf_102(type, damage, direction, source, owner);
 }
 
 void class_12a088::vf_186()
@@ -332,11 +332,11 @@ void monst_ratoid3_e::sub_27d00()
 
 entity_t *monst_ratoid3_e::vf_214()
 {
-	int v1 = rand();
-	if ((v1 & 127) >= 100) {
+	int chance = rand();
+	if ((chance & 127) >= 100) {
 		return srv_spawn_script(server, "scripts/proj/igrenade.sc", "incend-grenade");
 	} else {
-		if ((v1 & 127) >= 60) {
+		if ((chance & 127) >= 60) {
 			return srv_spawn_script(server, "scripts/proj/vgrenade.sc", "hover-grenade");
 		} else {
 			return srv_spawn_script(server, "scripts/proj/mgrenade.sc", "homing-grenade");
@@ -351,36 +351,36 @@ void monst_ratoid3_e::vf_215()
 	srv_kill(server, srv_spawn_script(server, "scripts/proj/mgrenade.sc", "homing-grenade"));
 }
 
-void monst_ratoid3_e::vf_194(bool a1)
+void monst_ratoid3_e::vf_194(bool gib)
 {
-	class_12b838::vf_194(a1);
+	class_12b838::vf_194(gib);
 	if (flags.gibbed) {
 		sub_27d00();
 	}
 }
 
-void monst_ratoid3_e::set_alpha(float a1)
+void monst_ratoid3_e::set_alpha(float alpha)
 {
-	class_12b838::set_alpha(a1);
+	class_12b838::set_alpha(alpha);
 	if (death_type != 10 && model_inst) {
-		skmod_set_color(model_inst, skmod_get_part_index(model_inst, "pack"), (((((((int)((a1 * 255.0f)) << 8) | (int)((a1 * 255.0f))) << 8) | (int)((a1 * 255.0f))) << 8) | (int)((a1 * 255.0f))));
+		skmod_set_color(model_inst, skmod_get_part_index(model_inst, "pack"), (((((((int)((alpha * 255.0f)) << 8) | (int)((alpha * 255.0f))) << 8) | (int)((alpha * 255.0f))) << 8) | (int)((alpha * 255.0f))));
 	}
 }
 
-void monst_ratoid3_e::store_user_state(void *a1)
+void monst_ratoid3_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_eec, 1);
-	class_12a088::store_user_state(a1);
+	int version = 1;
+	vfs_write(file, &version, 4);
+	vfs_write(file, &field_eec, 1);
+	class_12a088::store_user_state(file);
 }
 
-void monst_ratoid3_e::restore_user_state(void *a1)
+void monst_ratoid3_e::restore_user_state(void *file)
 {
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &field_eec, 1);
-	class_12a088::restore_user_state(a1);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &field_eec, 1);
+	class_12a088::restore_user_state(file);
 }
 
 monst_ratoidB_e::monst_ratoidB_e()

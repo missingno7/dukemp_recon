@@ -69,7 +69,7 @@ public:
 	void spawn();	// 0x6b4e0
 	void get_position(vec3_t *position);
 	void get_radius(float *radius);
-	void sub_6b5c0(const char *a1);
+	void sub_6b5c0(const char *type_name);
 	void random_position(vec3_t *position);	// 0x6b610
 	void place_puddle();	// 0x6b740
 	skmod_model_t *load_model(const char *skin, const char *path);	// 0x3e3e0

@@ -16,11 +16,11 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
-	virtual void set_alpha(float a1);
+	virtual void set_alpha(float alpha);
 	virtual void vf_144();
 	virtual void vf_152();
 	virtual void vf_186();
-	virtual void vf_192(bool a1, bool a2, int a3, int a4);
+	virtual void vf_192(bool gib, bool in_front, int chance, int type);
 	virtual const char *vf_204() { return "roachoid_anims"; }
 	virtual monst_anim_set_t *vf_206() { return &anims; }
 	actor_proj_glopp_e *sub_28b70();	// spits

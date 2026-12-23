@@ -380,15 +380,15 @@ void boss_queenroach_e::c_handler()
 	mass.position_velocity[2] = 0.0f;
 }
 
-void boss_queenroach_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void boss_queenroach_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (health <= 0.0f)
 		return;
-	if (a4->name[0] == 'q' && a4->name[1] == 'r' && a4->name[2] == '_')
+	if (source->name[0] == 'q' && source->name[1] == 'r' && source->name[2] == '_')
 		return;
 	if (!vulnerable)
 		return;
-	health -= a2;
+	health -= damage;
 	if (!snd_playing(pain_sound))
 		snd_play(pain_sound);
 	snd_position(pain_sound, get_world_pos());
@@ -461,11 +461,11 @@ void boss_queenroach_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4,
 	}
 }
 
-void boss_queenroach_e::touch(colldesc_t *a1)
+void boss_queenroach_e::touch(colldesc_t *desc)
 {
-	if (a1->entity == player)
+	if (desc->entity == player)
 		player->vf_102(2, touch_damage, track_dir, this, this);
-	actor_mover_e::touch(a1);
+	actor_mover_e::touch(desc);
 }
 
 void boss_queenroach_e::vf_131(double elapsed)
@@ -1020,12 +1020,12 @@ void boss_queenroach_e::vf_96()
 	actor_mover_e::vf_96();
 }
 
-void boss_queenroach_e::draw(const vec3_t &a1)
+void boss_queenroach_e::draw(const vec3_t &camera)
 {
 	float radius = mass.bsphere.radius;
 	if (state != QR_STATE_WAIT)
 		mass.bsphere.radius *= 10.0f;
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	mass.bsphere.radius = radius;
 	if (!model_enabled) {
 		model_enabled = true;

@@ -9,7 +9,7 @@ class class_139700 : public class_1379c8 {	// size 0xaf4
 public:
 	class_139700();
 	virtual ~class_139700();
-	virtual void vf_111(actor_player_e *a1);
+	virtual void vf_111(actor_player_e *player);
 };
 
 #endif

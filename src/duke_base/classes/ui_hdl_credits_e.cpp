@@ -60,9 +60,9 @@ void ui_hdl_credits_e::vf_69()
 	ui_handler_default_e::vf_69();
 }
 
-bool ui_hdl_credits_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_hdl_credits_e::vf_64(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, a3, a4);
+	ui_handler_default_e::vf_64(id, message, data, extra);
 	if (window && window->is_visible() && id == 999 && message == 50) {
 		((ui_button_e *)window->vf_74(1))->vf_86();
 		return true;

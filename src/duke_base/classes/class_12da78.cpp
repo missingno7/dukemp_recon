@@ -22,19 +22,19 @@ void class_12da78::init()
 	class_12d858::init();
 }
 
-void class_12da78::sub_39ba0(class_12a088 *a1)
+void class_12da78::sub_39ba0(class_12a088 *ratoid)
 {
 	if (field_bd0)
 		sub_39bd0(field_bd0);
-	a1->refs++;
+	ratoid->refs++;
 	refs++;
-	field_bd0 = a1;
-	a1->grenade = this;
+	field_bd0 = ratoid;
+	ratoid->grenade = this;
 }
 
-void class_12da78::sub_39bd0(class_12a088 *a1)
+void class_12da78::sub_39bd0(class_12a088 *ratoid)
 {
-	if (a1 == field_bd0) {
+	if (ratoid == field_bd0) {
 		field_bd0->refs--;
 		refs--;
 		field_bd0->avoid = false;
@@ -59,12 +59,12 @@ void class_12da78::c_handler()
 	}
 }
 
-void class_12da78::touch(colldesc_t *a1)
+void class_12da78::touch(colldesc_t *desc)
 {
-	class_12d858::touch(a1);
+	class_12d858::touch(desc);
 	if (vf_100().length_squared() > 0.001f) {
-		if (a1->entity && (a1->entity->type & 0x200000) && (a1->entity->type_user & 0x400)) {
-			material_t *data = material_get_data(a1->material_idx);
+		if (desc->entity && (desc->entity->type & 0x200000) && (desc->entity->type_user & 0x400)) {
+			material_t *data = material_get_data(desc->material_idx);
 			if (data) {
 				game_material_t *material = (game_material_t *)data;
 				if (material) {

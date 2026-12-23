@@ -213,11 +213,11 @@ void class_12b4d8::vf_152()
 	}
 }
 
-void class_12b4d8::vf_199(int a1)
+void class_12b4d8::vf_199(int anim)
 {
 	float delay;
 	sub_2ac10(true);
-	switch (a1) {
+	switch (anim) {
 	case 14:
 		sub_2ab60(0.0f, 0);
 		left_foot = true;
@@ -249,17 +249,17 @@ void class_12b4d8::vf_199(int a1)
 		sub_2ab60(delay, 3);
 		break;
 	}
-	class_12b838::vf_199(a1);
+	class_12b838::vf_199(anim);
 }
 
-void class_12b4d8::vf_201(int a1)
+void class_12b4d8::vf_201(int anim)
 {
-	if (a1 == 17) {
+	if (anim == 17) {
 		vf_155();
 		next_turn_time = server->loc_time;
 		state = 13;
 	}
-	class_12b838::vf_201(a1);
+	class_12b838::vf_201(anim);
 }
 
 void class_12b4d8::vf_101(int type, float damage, const damage_source_t *source)
@@ -282,9 +282,9 @@ void class_12b4d8::vf_101(int type, float damage, const damage_source_t *source)
 	}
 }
 
-void class_12b4d8::vf_104(entity_t *a1)
+void class_12b4d8::vf_104(entity_t *entity)
 {
-	if (a1 == player)
+	if (entity == player)
 		advance_state = 0;
 }
 
@@ -478,15 +478,15 @@ void class_12b4d8::touch(colldesc_t *desc)
 	}
 }
 
-void class_12b4d8::draw(const vec3_t &a1)
+void class_12b4d8::draw(const vec3_t &camera)
 {
-	class_12b838::draw(a1);
-	sub_34e70(a1);
+	class_12b838::draw(camera);
+	sub_34e70(camera);
 }
 
-void class_12b4d8::vf_192(bool a1, bool a2, int a3, int a4)
+void class_12b4d8::vf_192(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(a1, a2, a3, a4);
+	class_12b838::vf_192(gib, in_front, chance, type);
 }
 
 void class_12b4d8::store_user_state(void *file)
@@ -545,20 +545,20 @@ void monst_securitymech2_e::vf_186()
 	}
 }
 
-void monst_securitymech2_e::store_user_state(void *a1)
+void monst_securitymech2_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &shots, 4);
-	class_12b4d8::store_user_state(a1);
+	int version = 1;
+	vfs_write(file, &version, 4);
+	vfs_write(file, &shots, 4);
+	class_12b4d8::store_user_state(file);
 }
 
-void monst_securitymech2_e::restore_user_state(void *a1)
+void monst_securitymech2_e::restore_user_state(void *file)
 {
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &shots, 4);
-	class_12b4d8::restore_user_state(a1);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &shots, 4);
+	class_12b4d8::restore_user_state(file);
 }
 
 void monst_securitymech3_e::init()

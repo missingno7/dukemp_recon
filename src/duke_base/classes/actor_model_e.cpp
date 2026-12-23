@@ -365,7 +365,7 @@ unsigned int actor_model_e::vis_samplepoints(const vec3_t **points)
 	return 8;
 }
 
-bool actor_model_e::ray_collide(const vec3_t &from, const vec3_t &to, vec3_t *point, vec4_t *plane, void **a5, int *a6)
+bool actor_model_e::ray_collide(const vec3_t &from, const vec3_t &to, vec3_t *point, vec4_t *plane, void **clist, int *material)
 {
 	bool hit = object_e::ray_collide(from, to, point, plane, 0, 0);
 	if ((hit || collide_outside_bounds) && model_inst && exact_collision_enabled) {
@@ -387,9 +387,9 @@ bool actor_model_e::ray_collide(const vec3_t &from, const vec3_t &to, vec3_t *po
 	return hit;
 }
 
-bool actor_model_e::exact_collision(object_e *other, const vec3_t &from, const vec3_t &to, const vec3_t &size, vec3_t *point, vec4_t *plane, void **a7)
+bool actor_model_e::exact_collision(object_e *other, const vec3_t &from, const vec3_t &to, const vec3_t &size, vec3_t *point, vec4_t *plane, void **clist)
 {
-	bool hit = object_e::exact_collision(other, from, to, size, point, plane, a7);
+	bool hit = object_e::exact_collision(other, from, to, size, point, plane, clist);
 	if (exact_collision_enabled && model_inst && (!other || (other->type & 2) && (other->type_user & 0x400))) {
 		vec3_t local_from, local_to, local_point, normal;
 		mass.axial.inverse.mult_vector(&local_from, from);

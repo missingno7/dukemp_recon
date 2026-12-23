@@ -17,8 +17,8 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void vf_189();
-	virtual void vf_191(int a1, float a2, const vec3_t &a3, int a4, entity_t *a5);
-	virtual void vf_194(bool a1);
+	virtual void vf_191(int type, float damage, const vec3_t &dir, int how, entity_t *who);
+	virtual void vf_194(bool gib);
 };
 
 #endif

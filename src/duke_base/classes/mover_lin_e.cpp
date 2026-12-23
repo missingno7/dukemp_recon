@@ -269,28 +269,28 @@ bool mover_lin_e::edit_get_camera(vec3_t *position, vec3_t *rotation, float *fov
 	return true;
 }
 
-void mover_lin_e::store_user_state(void *a1)
+void mover_lin_e::store_user_state(void *file)
 {
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &field_cc4, 4);
-	vfs_write(a1, &field_cc8, 4);
-	vfs_write(a1, &remaining, 4);
-	char v1 = field_ccc;
-	vfs_write(a1, &v1, 1);
+	entity_t::store_user_state(file);
+	vfs_write(file, &field_cc4, 4);
+	vfs_write(file, &field_cc8, 4);
+	vfs_write(file, &remaining, 4);
+	char value = field_ccc;
+	vfs_write(file, &value, 1);
 }
 
-void mover_lin_e::restore_user_state(void *a1)
+void mover_lin_e::restore_user_state(void *file)
 {
 	vec3_t delta;
-	entity_t::restore_user_state(a1);
-	vfs_read(a1, &field_cc4, 4);
-	vfs_read(a1, &field_cc8, 4);
+	entity_t::restore_user_state(file);
+	vfs_read(file, &field_cc4, 4);
+	vfs_read(file, &field_cc8, 4);
 	set_segment();
 	float old = remaining;
-	vfs_read(a1, &remaining, 4);
+	vfs_read(file, &remaining, 4);
 	delta = dir * (old - remaining);
 	set_delta(delta);
-	char v1;
-	vfs_read(a1, &v1, 1);
-	field_ccc = v1 != 0;
+	char value;
+	vfs_read(file, &value, 1);
+	field_ccc = value != 0;
 }

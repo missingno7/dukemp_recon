@@ -16,7 +16,7 @@ public:
 	virtual const char *get_default_name() { return classname_area_secret; }
 	virtual void init();
 	virtual void destroy();
-	virtual void vf_111(actor_player_e *a1);
+	virtual void vf_111(actor_player_e *player);
 };
 
 #endif

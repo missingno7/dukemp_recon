@@ -395,9 +395,9 @@ bool spawner_entity_e::edit_evalue_valid(evalue_def_t *def)
 	return true;
 }
 
-void spawner_entity_e::edit_set_initial(evalue_def_t *a1, int a2)
+void spawner_entity_e::edit_set_initial(evalue_def_t *def, int index)
 {
-	if (!_stricmp(a1->name, "spawn_dir")) {
+	if (!_stricmp(def->name, "spawn_dir")) {
 		spawn_dir = mass.r_position + vec3_t(0.0f, 32.0f, 32.0f);
 	}
 }

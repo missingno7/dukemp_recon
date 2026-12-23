@@ -39,11 +39,11 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void net_recv_update(bool);
-	virtual void vf_111(actor_player_e *a1);
+	virtual void vf_111(actor_player_e *player);
 	virtual void vf_113(int a1);	// slot 113
 	virtual void vf_114(int a1);	// slot 114
 	virtual bool vf_115();	// slot 115
-	virtual void vf_116(snd_element_t *a1);	// slot 116
+	virtual void vf_116(snd_element_t *sound);	// slot 116
 	static evalue_def_t evd_switch_type, evd_on_value, evd_off_value, evd_start_on, evd_hint_arrow, evd_sound_on, evd_sound_off, evd_sound_type, evd_animation_type, evd_trigger_type;
 	static evalue_def_t *last_evalue_def() { return &evd_trigger_type; }
 };

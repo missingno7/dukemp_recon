@@ -42,7 +42,7 @@ void skylink_e::destroy()
 	}
 }
 
-void skylink_e::draw_portals(const vec3_t &pos, bool a2)
+void skylink_e::draw_portals(const vec3_t &pos, bool mirrored)
 {
 	pre_draw();
 	if (dest && active.value) {

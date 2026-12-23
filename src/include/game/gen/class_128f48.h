@@ -31,19 +31,19 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
-	virtual void vf_107(double a1, unsigned char a2);
+	virtual void vf_107(double time, unsigned char type);
 	virtual void vf_151();
 	virtual void vf_152();
 	virtual void vf_153();
 	virtual void vf_154();
 	virtual bool vf_157();
-	virtual bool vf_158(const vec3_t &a1);
+	virtual bool vf_158(const vec3_t &point);
 	virtual void vf_166();
 	virtual void vf_170();
 	virtual void vf_186();
-	virtual void vf_192(bool a1, bool a2, int a3, int a4);
-	virtual void vf_199(int a1);
-	virtual void vf_201(int a1);
+	virtual void vf_192(bool gib, bool in_front, int chance, int type);
+	virtual void vf_199(int anim);
+	virtual void vf_201(int anim);
 	virtual const char *vf_204() { return "gloppoid_anims"; }
 	virtual void vf_205();
 	virtual monst_anim_set_t *vf_206() { return &anims; }

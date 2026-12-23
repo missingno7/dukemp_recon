@@ -18,17 +18,17 @@ ui_hdl_shortcuts_e::~ui_hdl_shortcuts_e()
 {
 }
 
-bool ui_hdl_shortcuts_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_hdl_shortcuts_e::vf_64(int id, int message, void *data, void *extra)
 {
 	game_base_proc_t *game = game_module->game;
 
-	ui_handler_e::vf_64(id, message, a3, a4);
+	ui_handler_e::vf_64(id, message, data, extra);
 	if (game && game->skipable_script) {
-		if (id == 999 && message == 10 && *(unsigned short *)a3 == 0x39) {
+		if (id == 999 && message == 10 && *(unsigned short *)data == 0x39) {
 			cmd_execute("skip");
 		}
 	}
-	if (id == 999 && message == 10 && *(unsigned short *)a3 == 0x1c && (*(int *)a4 & 0xc)) {
+	if (id == 999 && message == 10 && *(unsigned short *)data == 0x1c && (*(int *)extra & 0xc)) {
 		if (v_atoi(cvar_get("r_fullscreen")->get_value())) {
 			if (rend_renderer_get_current(rend_device_get_current())->can_render_windowed) {
 				cvar_get("r_fullscreen")->set("0");

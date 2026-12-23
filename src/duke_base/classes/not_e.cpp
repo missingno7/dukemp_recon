@@ -26,21 +26,21 @@ void not_e::handler()
 	}
 }
 
-void not_e::store_user_state(void *a1)
+void not_e::store_user_state(void *file)
 {
-	char v1 = input.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output.value;
-	vfs_write(a1, &v1, 1);
+	char value = input.value;
+	vfs_write(file, &value, 1);
+	value = output.value;
+	vfs_write(file, &value, 1);
 }
 
-void not_e::restore_user_state(void *a1)
+void not_e::restore_user_state(void *file)
 {
-	char v1;
-	vfs_read(a1, &v1, 1);
-	input.value = v1;
-	vfs_read(a1, &v1, 1);
-	output.value = v1;
+	char value;
+	vfs_read(file, &value, 1);
+	input.value = value;
+	vfs_read(file, &value, 1);
+	output.value = value;
 }
 
 void not_e::system()

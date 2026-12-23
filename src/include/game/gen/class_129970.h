@@ -46,20 +46,20 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
-	virtual void vf_106(unsigned char a1);
-	virtual void vf_107(double a1, unsigned char a2);
+	virtual void vf_106(unsigned char message);
+	virtual void vf_107(double time, unsigned char type);
 	virtual void vf_147();
 	virtual void vf_149();
 	virtual void vf_150();
 	virtual void vf_151();
 	virtual void vf_152();
 	virtual void vf_154();
-	virtual void vf_192(bool a1, bool a2, int a3, int a4);
+	virtual void vf_192(bool gib, bool in_front, int chance, int type);
 	virtual const char *vf_204() { return "hovermech_anims"; }
 	virtual void vf_205();
 	virtual monst_anim_set_t *vf_206() { return &anims; }
 	void sub_223c0();
-	void sub_226d0(bool a1);
+	void sub_226d0(bool on);
 	void sub_22850();
 	void sub_228e0();
 	void sub_22b80();

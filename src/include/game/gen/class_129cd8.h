@@ -128,16 +128,16 @@ public:
 	virtual void vf_175();
 	virtual void vf_179();
 	virtual bool vf_180();
-	virtual void vf_190(const monst_alert_t *a1);
-	virtual void vf_192(bool a1, bool a2, int a3, int a4);
+	virtual void vf_190(const monst_alert_t *alert);
+	virtual void vf_192(bool gib, bool in_front, int chance, int type);
 	virtual void vf_193();
 	virtual bool vf_195();
 	virtual bool vf_196();
-	virtual void vf_199(int a1);
+	virtual void vf_199(int anim);
 	virtual const char *vf_204() { return "pigoid_anims"; }
 	virtual void vf_205();
 	virtual monst_anim_set_t *vf_206() { return &anims; }
-	virtual void vf_207(int a1, const monst_event_t *a2);
+	virtual void vf_207(int event, const monst_event_t *data);
 	virtual bool vf_214();	// slot 214
 	virtual void vf_215(float now);	// slot 215
 	virtual void vf_216();	// slot 216
@@ -146,7 +146,7 @@ public:
 	bool sub_25520();
 	void sub_25bc0();
 	void sub_25c40();
-	void sub_25ff0(boss_porkchopper_e *a1);
+	void sub_25ff0(boss_porkchopper_e *new_chopper);
 	void sub_26120();
 };
 

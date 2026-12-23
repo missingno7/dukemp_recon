@@ -19,8 +19,8 @@ public:
 	virtual void touch(colldesc_t *a1) { class_137378::touch(a1); }
 	virtual void vf_144();
 	virtual void vf_149();
-	virtual vec3_t vf_184(int a1);
-	virtual void vf_194(bool a1);
+	virtual vec3_t vf_184(int index);
+	virtual void vf_194(bool gib);
 	void sub_37a70(const char *name, int min, int max);	// plays the sound every min to max seconds
 	static evalue_def_t evd_morph_target_level;
 	static evalue_def_t *last_evalue_def() { return &evd_morph_target_level; }

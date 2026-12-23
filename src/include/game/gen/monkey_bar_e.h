@@ -30,7 +30,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void update_local_transforms();
 	virtual void vf_94(vec3_t *start, vec3_t *end);	// slot 94: both ends of the bar
-	virtual void vf_95(vec3_t *a1, vec3_t *a2);	// slot 95: tangents of the curve at both ends
+	virtual void vf_95(vec3_t *start, vec3_t *end);	// slot 95: tangents of the curve at both ends
 	static evalue_def_t evd_bar_curve, evd_bar_end;
 	static evalue_def_t *last_evalue_def() { return &evd_bar_end; }
 };

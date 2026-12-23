@@ -303,9 +303,9 @@ void actor_weap_base_e::sub_53f00()
 	}
 }
 
-void actor_weap_base_e::draw(const vec3_t &a1)
+void actor_weap_base_e::draw(const vec3_t &camera)
 {
-	class_131598::draw(a1);
+	class_131598::draw(camera);
 }
 
 void actor_weap_base_e::vf_128()

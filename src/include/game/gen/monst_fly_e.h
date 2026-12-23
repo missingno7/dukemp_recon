@@ -25,16 +25,16 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
-	virtual void set_alpha(float a1);
+	virtual void set_alpha(float alpha);
 	virtual bool vf_145();
 	virtual void vf_149();
 	virtual bool vf_164();
-	virtual vec3_t vf_184(int a1);
-	virtual void vf_190(const monst_alert_t *a1);
-	virtual void vf_192(bool a1, bool a2, int a3, int a4);
-	virtual void vf_194(bool a1);
+	virtual vec3_t vf_184(int index);
+	virtual void vf_190(const monst_alert_t *alert);
+	virtual void vf_192(bool gib, bool in_front, int chance, int type);
+	virtual void vf_194(bool gib);
 	virtual void vf_197(const vec3_t &a1) {}
 	virtual const char *vf_204() { return "fly_anims"; }
 	virtual void vf_205();

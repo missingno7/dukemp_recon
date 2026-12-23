@@ -20,10 +20,10 @@ void area_mutate_e::c_handler()
 	if (!area_active.value)
 		return;
 	spawn_search("s=%d?t=%d?g=%d", sid, 2, 32);
-	class_12b838 *v1;
-	while ((v1 = (class_12b838 *)spawn_search_get()) != 0) {
-		if (v1->flags.shrunk && vf_110(v1))
-			v1->vf_102(3, 100.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
+	class_12b838 *monster;
+	while ((monster = (class_12b838 *)spawn_search_get()) != 0) {
+		if (monster->flags.shrunk && vf_110(monster))
+			monster->vf_102(3, 100.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
 	}
 	spawn_search_stop();
 }

@@ -84,9 +84,9 @@ void actor_camera_e::init()
 	object_e::init();
 }
 
-void actor_camera_e::vf_97(entity_proc_t *a1)
+void actor_camera_e::vf_97(entity_proc_t *new_server)
 {
-	class_137000::vf_97(a1);
+	class_137000::vf_97(new_server);
 	vptrlist_t::node_t *prev;
 	for (vptrlist_t::node_t *node = field_b3c.get_last(); node; node = prev) {
 		camera_shot_t *shot = (camera_shot_t *)field_b3c.get_ptr(node);
@@ -112,7 +112,7 @@ void actor_camera_e::vf_110()
 	}
 }
 
-void actor_camera_e::build_camera_matrices(matrix_t *a1, matrix_t *a2)
+void actor_camera_e::build_camera_matrices(matrix_t *matrix, matrix_t *inverse)
 {
 	axial_t axial;
 	vec3_t pos(0.0f, 0.0f, 0.0f);
@@ -138,26 +138,26 @@ void actor_camera_e::build_camera_matrices(matrix_t *a1, matrix_t *a2)
 	axial.rotate(vec3_t(0.0f, field_b24 * 5.0f, 0.0f));
 	axial.rotate(rot + mass.c_rotation);
 	axial.rotate(shake);
-	*a1 = axial.matrix;
-	*a2 = axial.inverse;
+	*matrix = axial.matrix;
+	*inverse = axial.inverse;
 }
 
-void actor_camera_e::process_input(int a1)
+void actor_camera_e::process_input(int input)
 {
-	if (a1 >= 0) {
+	if (input >= 0) {
 		game_base_proc_t *game = game_module->game;
 		float dt = sys_get_timedelta(&game->timer);
 		vec3_t delta(0.0f, 0.0f, 0.0f);
-		delta[0] += inp_impulse_value(0x66, a1);
-		delta[0] -= inp_impulse_value(0x65, a1);
-		delta[1] += inp_impulse_value(0x6f, a1);
-		delta[1] -= inp_impulse_value(0x70, a1);
-		delta[2] += inp_impulse_value(0x67, a1);
-		delta[2] -= inp_impulse_value(0x68, a1);
+		delta[0] += inp_impulse_value(0x66, input);
+		delta[0] -= inp_impulse_value(0x65, input);
+		delta[1] += inp_impulse_value(0x6f, input);
+		delta[1] -= inp_impulse_value(0x70, input);
+		delta[2] += inp_impulse_value(0x67, input);
+		delta[2] -= inp_impulse_value(0x68, input);
 		delta *= camera_vars[CAM_FLY_SPEED].value * dt;
 		mass.axial.matrix.mult_vector(&delta);
 		mass.r_position += delta;
-		vec3_t turn(inp_impulse_value(0xcc, a1) - inp_impulse_value(0xcb, a1), inp_impulse_value(0xc9, a1) - inp_impulse_value(0xca, a1), 0.0f);
+		vec3_t turn(inp_impulse_value(0xcc, input) - inp_impulse_value(0xcb, input), inp_impulse_value(0xc9, input) - inp_impulse_value(0xca, input), 0.0f);
 		mass.c_rotation += turn;
 		set_transforms_dirty();
 	}
@@ -210,7 +210,7 @@ void actor_camera_e::c_handler()
 	set_transforms_dirty();
 }
 
-void actor_camera_e::sub_8cbb0(camera_shot_t *a1)
+void actor_camera_e::sub_8cbb0(camera_shot_t *new_shot)
 {
 	camera_shot_t *last = 0;
 	if (field_b3c.get_first())
@@ -221,7 +221,7 @@ void actor_camera_e::sub_8cbb0(camera_shot_t *a1)
 		field_b3c.append(shot);
 	else
 		field_b3c.insert(field_b3c.get_first(), shot);
-	memcpy(shot, a1, sizeof(camera_shot_t));
+	memcpy(shot, new_shot, sizeof(camera_shot_t));
 	shot->start = (float)server->loc_time;
 	if (last) {
 		shot->impulse += last->velocity;
@@ -229,10 +229,10 @@ void actor_camera_e::sub_8cbb0(camera_shot_t *a1)
 	}
 }
 
-void actor_camera_e::sub_8cc80(class_137000 *a1)
+void actor_camera_e::sub_8cc80(class_137000 *target)
 {
 	sub_8c2f0();
-	sub_8d590(a1);
+	sub_8d590(target);
 }
 
 // Impulse after dt; stops at zero. Name ours.
@@ -346,22 +346,22 @@ void actor_camera_e::vf_109()
 	to_ypr(&mass.c_rotation, mass.c_rotation);
 }
 
-class_137000 *actor_camera_e::sub_8d590(class_137000 *a1)
+class_137000 *actor_camera_e::sub_8d590(class_137000 *target)
 {
-	class_137000 *v1 = field_b34;
-	sub_8d5c0(v1);
-	field_b34 = a1;
-	return v1;
+	class_137000 *previous = field_b34;
+	sub_8d5c0(previous);
+	field_b34 = target;
+	return previous;
 }
 
-void actor_camera_e::sub_8d5c0(class_137000 *a1)
+void actor_camera_e::sub_8d5c0(class_137000 *target)
 {
-	if (field_b34 == a1) {
+	if (field_b34 == target) {
 		field_b34 = 0;
 	}
 }
 
-void actor_camera_e::draw(const vec3_t &a1)
+void actor_camera_e::draw(const vec3_t &camera)
 {
 	if (!field_b2c) {
 		const char *shaders[] = {

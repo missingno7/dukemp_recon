@@ -22,7 +22,7 @@ public:
 	virtual void destroy();
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
 	virtual void vf_144();
-	virtual void vf_192(bool a1, bool a2, int a3, int a4);
+	virtual void vf_192(bool gib, bool in_front, int chance, int type);
 	virtual const char *vf_204() { return "roach_anims"; }
 	virtual monst_anim_set_t *vf_206() { return &anims; }
 };

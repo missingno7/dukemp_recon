@@ -28,18 +28,18 @@ void actor_proj_fm_bolt2_e::remove()
 		srv_kill(server, this);
 }
 
-void actor_proj_fm_bolt2_e::store_user_state(void *a1)
+void actor_proj_fm_bolt2_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	class_12d858::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
+	int version = 1;
+	class_12d858::store_user_state(file);
+	vfs_write(file, &version, 4);
 }
 
-void actor_proj_fm_bolt2_e::restore_user_state(void *a1)
+void actor_proj_fm_bolt2_e::restore_user_state(void *file)
 {
-	class_12d858::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
+	class_12d858::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
 }
 
 actor_proj_fm_bolt2_e::actor_proj_fm_bolt2_e()
@@ -141,13 +141,13 @@ void actor_proj_fm_bolt2_e::update_flash()
 	flash_colors[5] = color;
 }
 
-void actor_proj_fm_bolt2_e::touch(colldesc_t *a1)
+void actor_proj_fm_bolt2_e::touch(colldesc_t *desc)
 {
 	if (done == true)
 		return;
-	class_12da78::touch(a1);
-	flash_position = a1->local_pos;
-	class_137000 *target = (class_137000 *)a1->entity;
+	class_12da78::touch(desc);
+	flash_position = desc->local_pos;
+	class_137000 *target = (class_137000 *)desc->entity;
 	if (target->type & 2) {
 		target->vf_102(7, damage, mass.position_velocity, this, sub_398a0());
 		vec3_t direction = mass.position_velocity;
@@ -163,31 +163,31 @@ void actor_proj_fm_bolt2_e::touch(colldesc_t *a1)
 	done = true;
 }
 
-void actor_proj_fm_bolt2_e::draw(const vec3_t &a1)
+void actor_proj_fm_bolt2_e::draw(const vec3_t &camera)
 {
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	if (state == 0)
 		bolt.draw();
-	sparks.draw(a1, true);
+	sparks.draw(camera, true);
 	if (flash == true)
 		draw_flash();
 }
 
 void actor_proj_fm_bolt2_e::draw_flash()
 {
-	vec3_t v1 = flash_position;
+	vec3_t position = flash_position;
 	matrix_t m;
 	m.unify();
-	m.translate(v1);
+	m.translate(position);
 	if (wm_get_object) {
 		object_e *view = (object_e *)wm_get_object(0);
 		if (view && (view->type & 2) && (view->type_user & 0x200)) {
 			vec3_t v4;
-			vec3_t v2;
-			v2 = view->get_world_pos();
-			vec3_t v3 = v1 - v2;
-			cartes_2_ypr(&v3, v3);
-			m.rotate(v3);
+			vec3_t eye;
+			eye = view->get_world_pos();
+			vec3_t angles = position - eye;
+			cartes_2_ypr(&angles, angles);
+			m.rotate(angles);
 		}
 	}
 	rend_push_mult(&m, &m);
@@ -204,10 +204,10 @@ void actor_proj_fm_bolt2_e::physics()
 {
 	sub_38fc0(&mass.coll_matcher);
 	sub_38fc0(&mass.stop_matcher);
-	entity_base_t *v1 = sub_39920();
-	if (v1) {
-		mass.stop_matcher.deny_ptr(v1);
-		mass.coll_matcher.deny_ptr(v1);
+	entity_base_t *shield = sub_39920();
+	if (shield) {
+		mass.stop_matcher.deny_ptr(shield);
+		mass.coll_matcher.deny_ptr(shield);
 	}
 }
 

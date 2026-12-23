@@ -56,9 +56,9 @@ void ui_hdl_loadgame_e::handler()
 	sub_a3ed0(false);
 }
 
-bool ui_hdl_loadgame_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_hdl_loadgame_e::vf_64(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, a3, a4);
+	ui_handler_default_e::vf_64(id, message, data, extra);
 	if (message == 5) {
 		if (id == 3) {
 			first = __max(0, __min(count, first - 4));
@@ -91,13 +91,13 @@ bool ui_hdl_loadgame_e::vf_64(int id, int message, void *a3, void *a4)
 	return false;
 }
 
-bool ui_hdl_loadgame_e::vf_65(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_hdl_loadgame_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
 {
 	int step = 0;
 
-	ui_handler_default_e::vf_65(view, message, a3, a4);
+	ui_handler_default_e::vf_65(view, message, data, extra);
 	if (view == window && message == 10) {
-		unsigned short key = *(unsigned short *)a3;
+		unsigned short key = *(unsigned short *)data;
 		if (key == 0xcb) {
 			step = -1;
 		} else if (key == 0xcd) {

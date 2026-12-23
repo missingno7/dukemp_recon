@@ -32,7 +32,7 @@ void firework_e::touch(colldesc_t *desc)
 	sub_68c80();
 }
 
-void firework_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void firework_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	sub_68c80();
 }

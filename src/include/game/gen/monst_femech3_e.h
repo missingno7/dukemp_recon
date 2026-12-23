@@ -10,8 +10,8 @@ public:
 	virtual const char *get_classname() { return classname_monst_femech3; }
 	virtual const char *get_default_name() { return classname_monst_femech3; }
 	virtual void init();
-	virtual void set_alpha(float a1);
-	virtual void vf_199(int a1);
+	virtual void set_alpha(float alpha);
+	virtual void vf_199(int anim);
 };
 
 #endif

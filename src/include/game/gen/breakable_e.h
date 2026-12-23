@@ -22,7 +22,7 @@ public:
 	virtual void net_recv_update(bool);
 	virtual void damage(object_e *, float);
 	virtual bool vf_108() { return broken.value; }	// slot 108
-	virtual void vf_109(float a1);	// slot 109
+	virtual void vf_109(float amount);	// slot 109
 	virtual void vf_110();	// slot 110
 	virtual void vf_111();	// slot 111
 	void sub_f1400();

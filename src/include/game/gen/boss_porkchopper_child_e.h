@@ -21,7 +21,7 @@ public:
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
 	virtual const vec3_t &get_world_pos();
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
 	void spawn_bolt(int bone, float radius, float duration);	// 0x12470
 	void explode(int bone);	// 0x12540

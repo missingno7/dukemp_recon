@@ -82,10 +82,10 @@ void ui_fade_text_e::sub_ab8e0()
 	visible = false;
 }
 
-void ui_fade_text_e::vf_84(unsigned char a1)
+void ui_fade_text_e::vf_84(unsigned char alpha)
 {
-	char v1[256];
-	sprintf((char *)v1, "<FONT FACE=%s XSCALE=%f YSCALE=%f><COLOR VALUE=%X%s>%s</FONT>", font, scale, scale, a1, color, fade_text);
-	text.set((const char *)v1);
+	char pml[256];
+	sprintf((char *)pml, "<FONT FACE=%s XSCALE=%f YSCALE=%f><COLOR VALUE=%X%s>%s</FONT>", font, scale, scale, alpha, color, fade_text);
+	text.set((const char *)pml);
 	vf_83(1);
 }

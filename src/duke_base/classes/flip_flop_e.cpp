@@ -2,25 +2,25 @@
 #include "game/gen/flip_flop_e.h"
 #include "game/gen/game_module_t.h"
 
-void flip_flop_e::store_user_state(void *a1)
+void flip_flop_e::store_user_state(void *file)
 {
-	char v1 = input.value;
-	vfs_write(a1, &v1, 1);
-	v1 = reset.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output.value;
-	vfs_write(a1, &v1, 1);
+	char value = input.value;
+	vfs_write(file, &value, 1);
+	value = reset.value;
+	vfs_write(file, &value, 1);
+	value = output.value;
+	vfs_write(file, &value, 1);
 }
 
-void flip_flop_e::restore_user_state(void *a1)
+void flip_flop_e::restore_user_state(void *file)
 {
-	char v1;
-	vfs_read(a1, &v1, 1);
-	input.value = v1;
-	vfs_read(a1, &v1, 1);
-	reset.value = v1;
-	vfs_read(a1, &v1, 1);
-	output.value = v1;
+	char value;
+	vfs_read(file, &value, 1);
+	input.value = value;
+	vfs_read(file, &value, 1);
+	reset.value = value;
+	vfs_read(file, &value, 1);
+	output.value = value;
 }
 
 flip_flop_e::flip_flop_e()

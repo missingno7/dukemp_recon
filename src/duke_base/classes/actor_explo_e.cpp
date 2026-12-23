@@ -190,25 +190,25 @@ void actor_explo_e::vf_131(float delay)
 	explosion_delay = delay;
 }
 
-void actor_explo_e::vf_132(const char *a1)
+void actor_explo_e::vf_132(const char *type_name)
 {
-	int v1 = _stricmp("Glopp 1", a1);
+	int v1 = _stricmp("Glopp 1", type_name);
 	if (!v1) {
 		explosion_type = v1;
 	} else {
-		if (!_stricmp("Sprite Explo1", a1)) {
+		if (!_stricmp("Sprite Explo1", type_name)) {
 			explosion_type = 1;
 		} else {
-			if (!_stricmp("Effect 1", a1)) {
+			if (!_stricmp("Effect 1", type_name)) {
 				explosion_type = 2;
 			}
 		}
 	}
 }
 
-void actor_explo_e::vf_133(int a1)
+void actor_explo_e::vf_133(int kind)
 {
-	field_c40 = a1;
+	field_c40 = kind;
 }
 
 void actor_explo_e::sub_66d20()

@@ -125,23 +125,23 @@ void fader_entity_e::vf_105(unsigned int index, mesh_t *mesh, c_item_t *shader_i
 	map_e::vf_105(index, mesh, shader_item);
 }
 
-void fader_entity_e::store_user_state(void *a1)
+void fader_entity_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &active.value, 4);
-	vfs_write(a1, &alpha, 4);
-	vfs_write(a1, &fading, 4);
+	int version = 1;
+	entity_t::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &active.value, 4);
+	vfs_write(file, &alpha, 4);
+	vfs_write(file, &fading, 4);
 }
 
-void fader_entity_e::restore_user_state(void *a1)
+void fader_entity_e::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &active.value, 4);
-	vfs_read(a1, &alpha, 4);
-	vfs_read(a1, &fading, 4);
+	entity_t::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &active.value, 4);
+	vfs_read(file, &alpha, 4);
+	vfs_read(file, &fading, 4);
 	active.send(sid, uid, active.value);
 }

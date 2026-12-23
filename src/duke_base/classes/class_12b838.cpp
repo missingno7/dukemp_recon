@@ -705,10 +705,10 @@ void class_12b838::c_handler()
 	}
 }
 
-void class_12b838::vf_107(double a1, unsigned char a2)
+void class_12b838::vf_107(double time, unsigned char type)
 {
 	player = game_module->sub_e7060(server);
-	switch (a2) {
+	switch (type) {
 	case 1:
 		vf_109(think_time + get_time(), 1);
 		if (!flags.dead && !field_a14 && flags.sees_player)
@@ -1136,10 +1136,10 @@ void class_12b838::sub_2ea30(float time, bool set)
 	}
 }
 
-void class_12b838::touch(colldesc_t *a1)
+void class_12b838::touch(colldesc_t *desc)
 {
-	class_137378::touch(a1);
-	class_137000 *other = (class_137000 *)a1->entity;
+	class_137378::touch(desc);
+	class_137000 *other = (class_137000 *)desc->entity;
 	if (vf_145() && (other->type & 2) && (other->type_user & 0x100)) {
 		actor_player_e *who = (actor_player_e *)other;
 		if (flags.dead)
@@ -1173,7 +1173,7 @@ void class_12b838::touch(colldesc_t *a1)
 	}
 	if (!(other->type & 0x100))
 		return;
-	game_material_t *material = (game_material_t *)material_get_data(a1->material_idx);
+	game_material_t *material = (game_material_t *)material_get_data(desc->material_idx);
 	if ((other->type & 0x200000) && (other->type_user & 0x400)) {
 		double now = server->loc_time;
 		if (now - field_b78 > (double)0.33f) {
@@ -1181,11 +1181,11 @@ void class_12b838::touch(colldesc_t *a1)
 			if (vf_100()[1] < -5.0f) {
 				if (material)
 					material->play_footland(get_world_pos());
-				mass.axial.inverse.mult_point(&point, a1->local_pos);
-				sub_8e900(point + vec3_t(-mass.dimensions[0], 0.0f, 0.0f), vec3_t(-1.0f, 0.0f, 0.0f), a1);
-				sub_8e900(point + vec3_t(mass.dimensions[0], 0.0f, 0.0f), vec3_t(1.0f, 0.0f, 0.0f), a1);
-				sub_8e900(point + vec3_t(0.0f, 0.0f, -mass.dimensions[2]), vec3_t(0.0f, 0.0f, -1.0f), a1);
-				sub_8e900(point + vec3_t(0.0f, 0.0f, mass.dimensions[2]), vec3_t(0.0f, 0.0f, 1.0f), a1);
+				mass.axial.inverse.mult_point(&point, desc->local_pos);
+				sub_8e900(point + vec3_t(-mass.dimensions[0], 0.0f, 0.0f), vec3_t(-1.0f, 0.0f, 0.0f), desc);
+				sub_8e900(point + vec3_t(mass.dimensions[0], 0.0f, 0.0f), vec3_t(1.0f, 0.0f, 0.0f), desc);
+				sub_8e900(point + vec3_t(0.0f, 0.0f, -mass.dimensions[2]), vec3_t(0.0f, 0.0f, -1.0f), desc);
+				sub_8e900(point + vec3_t(0.0f, 0.0f, mass.dimensions[2]), vec3_t(0.0f, 0.0f, 1.0f), desc);
 			} else if (vf_100().length_squared() > 0.001f) {
 				tmatcher_t matcher;
 				matcher.reset_rules(false);
@@ -1193,7 +1193,7 @@ void class_12b838::touch(colldesc_t *a1)
 				vec3_t hit;
 				if (phys_ray_collide(server, mass.r_position + vec3_t(0.0f, mass.dimensions[1], 0.0f), mass.r_position - vec3_t(0.0f, mass.dimensions[1] * 2.0f, 0.0f), &hit, &matcher, &matcher)) {
 					mass.axial.inverse.mult_point(&hit);
-					sub_8e900(hit + vec3_t(0.0f, 0.0f, mass.dimensions[2] * 0.5f), vec3_t(0.0f, 0.0f, -1.0f), a1);
+					sub_8e900(hit + vec3_t(0.0f, 0.0f, mass.dimensions[2] * 0.5f), vec3_t(0.0f, 0.0f, -1.0f), desc);
 				}
 			}
 			field_b78 = server->loc_time;
@@ -1231,28 +1231,28 @@ void class_12b838::sub_2f210()
 	}
 }
 
-void class_12b838::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void class_12b838::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (server->flags & 8) {
 		int n;
 		send_byte(0x82);
-		net_send(&a1, sizeof(a1), true);
-		net_send(&a2, sizeof(a2), true);
-		net_send(&a3, sizeof(a3), true);
+		net_send(&type, sizeof(type), true);
+		net_send(&damage, sizeof(damage), true);
+		net_send(&direction, sizeof(direction), true);
 		n = 0;
-		if (a4) {
-			if ((a4->type & 1) && !vf_158(a4->mass.r_position))
+		if (source) {
+			if ((source->type & 1) && !vf_158(source->mass.r_position))
 				n |= 1;
-			if (a4->get_classname() == classname_actor_proj_prpg || (a4->get_classname() == classname_actor_proj_pbomb && a4->get_world_pos().dist(mass.r_position) <= ((class_12d858 *)a4)->damage_radius))
+			if (source->get_classname() == classname_actor_proj_prpg || (source->get_classname() == classname_actor_proj_pbomb && source->get_world_pos().dist(mass.r_position) <= ((class_12d858 *)source)->damage_radius))
 				n |= 4;
-			if (a4->get_classname() == classname_actor_proj_pbomb)
+			if (source->get_classname() == classname_actor_proj_pbomb)
 				n |= 8;
-			if (a4->get_classname() == classname_actor_proj_plasma && ((actor_proj_plasma_e *)a4)->finger_count > 0)
+			if (source->get_classname() == classname_actor_proj_plasma && ((actor_proj_plasma_e *)source)->finger_count > 0)
 				n |= 2;
 		}
 		net_send(&n, sizeof(n), true);
-		if (a5)
-			n = a5->uid;
+		if (owner)
+			n = owner->uid;
 		else
 			n = -1;
 		net_send(&n, sizeof(n), true);
@@ -1609,21 +1609,21 @@ bool class_12b838::vf_157()
 	return below;
 }
 
-bool class_12b838::vf_158(const vec3_t &a1)
+bool class_12b838::vf_158(const vec3_t &point)
 {
 	vec3_t dir;
 	ypr_2_cartes(&dir, mass.c_rotation);
 	vec3_t to;
-	to = a1 - get_world_pos();
+	to = point - get_world_pos();
 	vec3_normalize_fast(&to, to);
 	if (vec3_dot(dir, to) < 0.0f)
 		return false;
 	return true;
 }
 
-bool class_12b838::vf_159(const vec3_t &a1)
+bool class_12b838::vf_159(const vec3_t &point)
 {
-	return a1[0] == get_world_pos()[0] && a1[2] == get_world_pos()[2] && a1[1] != get_world_pos()[1];
+	return point[0] == get_world_pos()[0] && point[2] == get_world_pos()[2] && point[1] != get_world_pos()[1];
 }
 
 bool class_12b838::vf_160(object_e *object)

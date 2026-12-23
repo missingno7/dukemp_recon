@@ -88,9 +88,9 @@ void monst_roach_e::c_handler()
 	}
 }
 
-void monst_roach_e::vf_192(bool a1, bool a2, int a3, int a4)
+void monst_roach_e::vf_192(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(a1, a2, a3, a4);
+	class_12b838::vf_192(gib, in_front, chance, type);
 	if (flags.stomped) {
 		tmatcher_t matcher;
 		decal_params_t params;

@@ -50,7 +50,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	void sub_748a0(skmod_model_t *a1, bool a2);
+	void sub_748a0(skmod_model_t *new_model, bool backwards);
 	bool sub_749b0();
 	void sub_74bb0();
 	void sub_74d90();
@@ -63,7 +63,7 @@ public:
 	void sub_75b50();
 	void sub_75e00();
 	void sub_75f80();
-	void sub_76130(c_item_t *a1);
+	void sub_76130(c_item_t *new_model);
 };
 
 #endif

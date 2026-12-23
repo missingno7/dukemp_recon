@@ -12,7 +12,7 @@ public:
 	virtual ~ui_hdl_black_e();
 	virtual void handler();
 	virtual void vf_70();
-	void sub_9eae0(float a1, bool a2, bool a3);
+	void sub_9eae0(float amount, bool show2, bool show3);
 	float sub_9ed30();
 };
 

@@ -16,18 +16,18 @@
 
 const char *classname_actor_proj_laser_bolt = "actor_proj_laser_bolt";
 
-void actor_proj_laser_bolt_e::store_user_state(void *a1)
+void actor_proj_laser_bolt_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	class_12d858::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
+	int version = 1;
+	class_12d858::store_user_state(file);
+	vfs_write(file, &version, 4);
 }
 
-void actor_proj_laser_bolt_e::restore_user_state(void *a1)
+void actor_proj_laser_bolt_e::restore_user_state(void *file)
 {
-	class_12d858::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
+	class_12d858::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
 }
 
 actor_proj_laser_bolt_e::actor_proj_laser_bolt_e()
@@ -274,9 +274,9 @@ void actor_proj_laser_bolt_e::vf_136()
 		srv_kill(server, this);
 }
 
-void actor_proj_laser_bolt_e::draw(const vec3_t &a1)
+void actor_proj_laser_bolt_e::draw(const vec3_t &camera)
 {
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	if (beam.shader) {
 		if (stage == 0) {
 			start_pos = get_world_pos();

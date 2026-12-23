@@ -317,14 +317,14 @@ void actor_weap_x3000_e::draw_effects(const vec3_t &camera)
 	}
 }
 
-void actor_weap_x3000_e::draw(const vec3_t &a1)
+void actor_weap_x3000_e::draw(const vec3_t &camera)
 {
 	update_transforms();
-	class_131598::draw(a1);
+	class_131598::draw(camera);
 	draw_fingers();
 	if (draw_enabled) {
 		rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
-		draw_effects(a1);
+		draw_effects(camera);
 		rend_pop();
 	}
 }

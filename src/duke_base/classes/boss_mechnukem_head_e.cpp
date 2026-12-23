@@ -1112,33 +1112,33 @@ void boss_mechnukem_head_e::explode(const vec3_t &pos, int debris_count)
 }
 
 // Damage. The head stops at two marks of its health, where the next phase of the fight begins.
-void boss_mechnukem_head_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void boss_mechnukem_head_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	int stage = 0;
 	if (state == 2 || state == 4 || state == 5 || state == 7 || state == 8 || move_state == 2)
 		return;
-	a2 = health - a2;
-	health = a2;
+	damage = health - damage;
+	health = damage;
 	if (electrified < 0.5f)
 		electrified = 0.5f;
-	if (a2 <= 0.0f) {
+	if (damage <= 0.0f) {
 		set_state(7);
 		dead.send(sid, uid, 1);
 		if (game_module->sub_e7060(server))
 			game_module->sub_e7060(server)->field_ec0 = true;
 		stage = 2;
-	} else if (state == 3 && a2 <= stage_health1) {
+	} else if (state == 3 && damage <= stage_health1) {
 		health = stage_health1;
 		goal = get_home();
 		move_state = 2;
-	} else if (state == 1 && a2 <= stage_health0) {
+	} else if (state == 1 && damage <= stage_health0) {
 		health = stage_health0;
 		goal = get_home();
 		break_time = 2.0f;
 		stage = 2;
 		if (finger)
 			finger->active = false;
-	} else if (move_state == 1 && link_health - a2 >= cancel_link)
+	} else if (move_state == 1 && link_health - damage >= cancel_link)
 		stage = 1;
 	if (move_state == 1 && stage > 0) {
 		move_state = 0;

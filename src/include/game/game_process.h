@@ -91,8 +91,8 @@ public:
 	void finish();	// 0xe1790
 	void quit();	// 0xe17e0
 	bool store_progress();	// 0xe18b0
-	void record(int a1, const char *name);	// 0xe3060
-	void leave_map(int a1);	// 0xe3370
+	void record(int mode, const char *name);	// 0xe3060
+	void leave_map(int mode);	// 0xe3370
 	void sub_e33e0(const hbmp_t *picture);	// 0xe33e0
 	void cmd_map();	// 0xe3b70
 	void cmd_load();	// 0xe3d60
@@ -129,23 +129,23 @@ public:
 	void start_game(int kind, int a2, bool screen, bool wait, const char *name, int difficulty, int episode, int part, bool restart, bool quick);	// 0xe56f0
 	entity_proc_t *server_load(const char *name, void *file);	// 0xe1b00
 	void reload_map();	// 0xe1ca0
-	entity_proc_t *spawn_map(int a1, const char *name);	// 0xe1dc0
+	entity_proc_t *spawn_map(int mode, const char *name);	// 0xe1dc0
 	entity_proc_t *load_game(int a1, const char *name, int episode, int part, int difficulty, bool restart, bool quick);	// 0xe2640
-	entity_proc_t *new_episode(int a1, int skill);	// 0xe2fd0
-	entity_proc_t *play(int a1, const char *name);	// 0xe31f0
+	entity_proc_t *new_episode(int mode, int skill);	// 0xe2fd0
+	entity_proc_t *play(int mode, const char *name);	// 0xe31f0
 	void next_demo(bool next, bool wait);	// 0xe3660
 	void ask(const char *text, const char *yes, const char *no, const char *yes_command, const char *no_command, const char *key, int mode);	// 0xe5220
 	void enter_map();	// 0xe1e80: steps of field_534
 	void precache(entity_proc_t *map);	// 0xe4bd0
 	bool close_top();	// 0xe5610
-	void sub_e0ae0(int a1);
+	void sub_e0ae0(int mode);
 	const char *sub_e1810();	// name for a new game
 	void sub_e52d0();	// 0xe52d0: ends the help message
-	void sub_e55d0(object_e *a1);	// sound and view of this object
+	void sub_e55d0(object_e *view);	// sound and view of this object
 
 	bool sub_e1930(bool force);	// save the game at the start of a map
 	void sub_e1a00(entity_proc_t *map, void *file);	// save the state of a map, 0: of all
-	entity_proc_t *sub_e2520(int a1, const char *map);	// load a map
+	entity_proc_t *sub_e2520(int mode, const char *map);	// load a map
 	void sub_e3970(entity_proc_t *map, bool a2);
 	void sub_e4a20(bool a1);
 	void sub_e52a0(const char *text, float time, bool pause);	// show a help message

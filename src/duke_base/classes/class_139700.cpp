@@ -12,6 +12,6 @@ class_139700::~class_139700()
 {
 }
 
-void class_139700::vf_111(actor_player_e *a1)
+void class_139700::vf_111(actor_player_e *player)
 {
 }

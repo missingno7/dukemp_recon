@@ -333,24 +333,24 @@ void force_field_e::draw(const vec3_t &camera)
 	}
 }
 
-void force_field_e::store_user_state(void *a1)
+void force_field_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_b08.value, 4);
+	int version = 1;
+	entity_t::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &field_b08.value, 4);
 }
 
-void force_field_e::restore_user_state(void *a1)
+void force_field_e::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &field_b08.value, 4);
+	entity_t::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &field_b08.value, 4);
 	field_b08.changed = 1;
 }
 
-void force_field_e::damage(object_e *a1, float a2)
+void force_field_e::damage(object_e *source, float amount)
 {
 }
 

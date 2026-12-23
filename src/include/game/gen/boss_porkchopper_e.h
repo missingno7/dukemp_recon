@@ -269,7 +269,7 @@ public:
 	virtual void build_camera_matrices(matrix_t *, matrix_t *);
 	virtual void touch(colldesc_t *);
 	virtual vec3_t vf_100();
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual const char *vf_103(float *);
 	virtual void load_model();
 	virtual void vf_131(matrix_t *m);	// slot 131, looks along the track

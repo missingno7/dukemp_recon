@@ -34,13 +34,13 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
-	virtual void vf_106(unsigned char a1);
+	virtual void vf_106(unsigned char message);
 	void sub_72570();
 	void sub_727e0();
 	void sub_728b0();
-	void sub_72950(vec3_t a1, bool a2);
+	void sub_72950(vec3_t position, bool a2);
 	virtual evalue_def_t *get_evalue_root() { return &evd_rotation; }
 	static evalue_def_t evd_rotation;
 	static evalue_def_t *last_evalue_def() { return &evd_rotation; }

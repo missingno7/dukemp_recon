@@ -46,8 +46,8 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void vf_131(float delay);	// slot 131
-	virtual void vf_132(const char *a1);	// slot 132
-	virtual void vf_133(int a1);	// slot 133
+	virtual void vf_132(const char *type_name);	// slot 132
+	virtual void vf_133(int kind);	// slot 133
 	void sub_66b20();
 	void sub_66d20();
 	void sub_66d90();

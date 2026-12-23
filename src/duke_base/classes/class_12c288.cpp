@@ -25,22 +25,22 @@ void class_12c288::vf_148()
 		net_send(&rotation, sizeof(rotation), true);
 }
 
-bool class_12c288::vf_181(const vec3_t *a1)
+bool class_12c288::vf_181(const vec3_t *point)
 {
 	if (flags.arrived) {
 		flags.arrived = false;
 		return true;
 	}
-	if (!a1)
-		a1 = &destination;
-	if (a1->dist_squared(get_world_pos()) < 1.0f)
+	if (!point)
+		point = &destination;
+	if (point->dist_squared(get_world_pos()) < 1.0f)
 		return true;
 	return false;
 }
 
-void class_12c288::vf_182(const vec3_t &a1)
+void class_12c288::vf_182(const vec3_t &point)
 {
-	destination = a1;
+	destination = point;
 	if (field_b1c && field_b20)
 		field_b20->vf_123(&destination);
 	flags.arrived = false;
@@ -79,38 +79,38 @@ void class_12c288::vf_182(const vec3_t &a1)
 	flags.resend = true;
 }
 
-void class_12c288::vf_183(float a1)
+void class_12c288::vf_183(float speed)
 {
 	velocity[0] = 0.0f;
 	velocity[1] = 0.0f;
-	velocity[2] = a1;
+	velocity[2] = speed;
 	velocity.rotate(rotation);
 }
 
-void class_12c288::vf_214(float a1)
+void class_12c288::vf_214(float speed)
 {
-	velocity.set(0.0f, a1, 0.0f);
+	velocity.set(0.0f, speed, 0.0f);
 }
 
-void class_12c288::vf_215(float a1, float a2)
+void class_12c288::vf_215(float forward, float up)
 {
 	velocity[0] = 0.0f;
 	velocity[1] = 0.0f;
-	velocity[2] = a1;
+	velocity[2] = forward;
 	velocity.rotate(mass.c_rotation);
-	velocity[1] = a2;
+	velocity[1] = up;
 }
 
-vec3_t class_12c288::vf_184(int a1)
+vec3_t class_12c288::vf_184(int index)
 {
 	vec3_t position;
 	if (specify_path) {
-		if (a1 == -1) {
+		if (index == -1) {
 			if (path_index + path_step == path_point_count || path_index + path_step < 0)
 				path_step = -path_step;
 			path_index += path_step;
 		} else {
-			path_index = a1;
+			path_index = index;
 		}
 		position = path_point[path_index];
 	} else {
@@ -146,25 +146,25 @@ void class_12c288::vf_155()
 	set_transforms_dirty();
 }
 
-void class_12c288::store_user_state(void *a1)
+void class_12c288::store_user_state(void *file)
 {
-	int v1 = 1;
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &rotation, 12);
-	class_12b838::store_user_state(a1);
+	int version = 1;
+	vfs_write(file, &version, 4);
+	vfs_write(file, &rotation, 12);
+	class_12b838::store_user_state(file);
 }
 
-void class_12c288::restore_user_state(void *a1)
+void class_12c288::restore_user_state(void *file)
 {
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &rotation, 12);
-	class_12b838::restore_user_state(a1);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &rotation, 12);
+	class_12b838::restore_user_state(file);
 }
 
-void class_12c288::vf_106(unsigned char a1)
+void class_12c288::vf_106(unsigned char message)
 {
-	class_12b838::vf_106(a1);
-	if (a1 == 0x81)
+	class_12b838::vf_106(message);
+	if (message == 0x81)
 		net_receive(&rotation, sizeof(rotation));
 }

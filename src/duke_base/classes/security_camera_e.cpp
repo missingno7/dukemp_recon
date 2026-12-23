@@ -263,22 +263,22 @@ void security_camera_e::c_handler()
 	last_position = get_world_pos();
 }
 
-void security_camera_e::store_user_state(void *a1)
+void security_camera_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &active.value, 4);
+	int version = 1;
+	entity_t::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &active.value, 4);
 }
 
-void security_camera_e::restore_user_state(void *a1)
+void security_camera_e::restore_user_state(void *file)
 {
-	unsigned long v2 = active.value;
-	entity_t::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &active.value, 4);
-	if (active.value != v2) {
+	unsigned long was_active = active.value;
+	entity_t::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &active.value, 4);
+	if (active.value != was_active) {
 		active.changed = 1;
 	}
 }

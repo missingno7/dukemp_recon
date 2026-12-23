@@ -113,18 +113,18 @@ void juke_box_e_16add0::system()
 	juke_box_e_178668::system();
 }
 
-void juke_box_e_16add0::store_user_state(void *a1)
+void juke_box_e_16add0::store_user_state(void *file)
 {
-	int v1 = 1;
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &full_volume, 4);
+	int version = 1;
+	entity_t::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &full_volume, 4);
 }
 
-void juke_box_e_16add0::restore_user_state(void *a1)
+void juke_box_e_16add0::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &full_volume, 4);
+	entity_t::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &full_volume, 4);
 }

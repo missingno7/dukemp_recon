@@ -27,7 +27,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void vf_108();
 	virtual bool vf_110();
-	virtual void vf_118(int a1);
+	virtual void vf_118(int point);
 	virtual void vf_121(object_e *a1);	// slot 121
 	virtual float vf_122();	// slot 122
 	virtual evalue_def_t *get_evalue_root() { return &evd_when_blocked; }

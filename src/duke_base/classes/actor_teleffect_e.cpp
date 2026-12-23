@@ -135,22 +135,22 @@ void actor_teleffect_e::destroy()
 		srv_kill(server, light);
 }
 
-void actor_teleffect_e::sub_748a0(skmod_model_t *a1, bool a2)
+void actor_teleffect_e::sub_748a0(skmod_model_t *new_model, bool backwards)
 {
 	update_transforms();
-	sub_76130((c_item_t *)a1);
+	sub_76130((c_item_t *)new_model);
 	double now = server->loc_time;
 	start_time = now;
-	reverse = a2;
+	reverse = backwards;
 	sub_75240();
 	sub_75370(true);
 	sub_74ff0();
 	sub_75660();
-	if (sound_out && !a2) {
+	if (sound_out && !backwards) {
 		snd_position(sound_out, get_world_pos());
 		snd_distances(sound_out, 1000.0f, 10000.0f);
 		snd_play(sound_out);
-	} else if (sound_in && a2) {
+	} else if (sound_in && backwards) {
 		snd_position(sound_in, get_world_pos());
 		snd_distances(sound_in, 1000.0f, 10000.0f);
 		snd_play(sound_in);
@@ -195,7 +195,7 @@ void actor_teleffect_e::c_handler()
 		light->activate.send(sid, uid, 1);
 }
 
-void actor_teleffect_e::draw(const vec3_t &a1)
+void actor_teleffect_e::draw(const vec3_t &camera)
 {
 	if (start_time > 0.0 && model) {
 		update_transforms();
@@ -508,14 +508,14 @@ void actor_teleffect_e::sub_75f80()
 	}
 }
 
-void actor_teleffect_e::sub_76130(c_item_t *a1)
+void actor_teleffect_e::sub_76130(c_item_t *new_model)
 {
 	if (model) {
 		ci_unlock(model);
 		model = 0;
 	}
-	if (a1) {
-		model = a1;
-		ci_lock(a1);
+	if (new_model) {
+		model = new_model;
+		ci_lock(new_model);
 	}
 }

@@ -16,8 +16,8 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual bool vf_110(entity_t *a1);	// slot 110
-	virtual void vf_111(actor_player_e *a1) {}	// slot 111
+	virtual bool vf_110(entity_t *entity);	// slot 110
+	virtual void vf_111(actor_player_e *player) {}	// slot 111
 	static evalue_def_t evd_area_start_active;
 	static evalue_def_t *last_evalue_def() { return &evd_area_start_active; }
 };

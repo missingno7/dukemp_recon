@@ -79,17 +79,17 @@ class_132820::~class_132820()
 
 void class_132820::init()
 {
-	pickup_desc_t *v1 = get_desc();
+	pickup_desc_t *desc = get_desc();
 	class_137378::init();
-	if (v1) {
-		set_model_skin(v1->model, v1->skin);
-		if (model_inst && v1->animation[0] && animated) {
-			model_animation = skmod_load_animation(v1->animation);
+	if (desc) {
+		set_model_skin(desc->model, desc->skin);
+		if (model_inst && desc->animation[0] && animated) {
+			model_animation = skmod_load_animation(desc->animation);
 			if (model_animation) {
-				skmod_anim_t *v2 = skmod_add_animation(model_inst, model_animation);
-				if (v2) {
-					skmod_set_anim_parm(model_inst, v2, 3, loop_forever);
-					skmod_release_anim(model_inst, v2);
+				skmod_anim_t *anim = skmod_add_animation(model_inst, model_animation);
+				if (anim) {
+					skmod_set_anim_parm(model_inst, anim, 3, loop_forever);
+					skmod_release_anim(model_inst, anim);
 				}
 			}
 		}
@@ -197,10 +197,10 @@ void class_132820::c_handler()
 		srv_kill(server, this);
 }
 
-void class_132820::touch(colldesc_t *a1)
+void class_132820::touch(colldesc_t *desc)
 {
-	if ((a1->entity->type & 2) && (a1->entity->type_user & 0x100))
-		pick_up((actor_player_e *)a1->entity);
+	if ((desc->entity->type & 2) && (desc->entity->type_user & 0x100))
+		pick_up((actor_player_e *)desc->entity);
 }
 
 int class_132820::pick_up(actor_player_e *player)
@@ -353,10 +353,10 @@ void class_132820::run_respawn()
 	}
 }
 
-void class_132820::draw(const vec3_t &a1)
+void class_132820::draw(const vec3_t &camera)
 {
 	vec3_t origin(0.0f, 0.0f, 0.0f);
-	class_137378::draw(a1);
+	class_137378::draw(camera);
 	update_transforms();
 	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
 	if (fade_glow && fade_start > 0.0f && glow_shader)

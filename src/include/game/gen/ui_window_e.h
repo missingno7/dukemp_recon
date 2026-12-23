@@ -26,13 +26,13 @@ public:
 	virtual void init();
 	virtual void post_init();
 	virtual void vf_70();
-	virtual void vf_73(float a1, float a2, bool a3);
+	virtual void vf_73(float dx, float dy, bool a3);
 	virtual bool vf_77(bool on);
 	virtual void vf_78(ui_event_t *event);
-	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);
+	virtual bool vf_80(ui_view_e *view, int message, void *data, void *extra);
 	virtual ui_view_e *vf_81(ui_view_e *view);
 	virtual ui_view_e *vf_82(ui_view_e *view);
-	virtual void vf_88(float a1, float a2);	// slot 88
+	virtual void vf_88(float x, float y);	// slot 88
 	virtual void set_selected_view(ui_view_e *view);	// slot 89
 	virtual void set_key_view(ui_view_e *view);	// slot 90
 	virtual void set_mouse_view(ui_view_e *view);	// slot 91

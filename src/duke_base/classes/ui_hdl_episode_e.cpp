@@ -108,9 +108,9 @@ void ui_hdl_episode_e::sub_a01f0(int id)
 	}
 }
 
-bool ui_hdl_episode_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_hdl_episode_e::vf_64(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, a3, a4);
+	ui_handler_default_e::vf_64(id, message, data, extra);
 	if (message == 5) {
 		if ((unsigned int)id >= 10 && (unsigned int)id < (unsigned int)(part_count + 10)) {
 			sub_a01f0(id);

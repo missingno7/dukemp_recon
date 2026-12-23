@@ -58,9 +58,9 @@ void actor_proj_pc_rocket_e::destroy()
 }
 
 // The linker folded this copy with actor_proj_homing_grenade_e::draw (0x4f980).
-void actor_proj_pc_rocket_e::draw(const vec3_t &a1)
+void actor_proj_pc_rocket_e::draw(const vec3_t &camera)
 {
-	class_12da78::draw(a1);
+	class_12da78::draw(camera);
 	if (game_module->sub_e6eb0()) {
 		matrix_t m;
 		vec3_t rotation;

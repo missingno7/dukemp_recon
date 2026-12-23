@@ -184,10 +184,10 @@ skmod_model_t *actor_mover_e::sub_3e3e0(const char *shader, const char *path)
 	return skmod_alloc(path, &shader, 1);
 }
 
-void actor_proj_glopp_e::apply_acceleration(const vec3_t &a1)
+void actor_proj_glopp_e::apply_acceleration(const vec3_t &acceleration)
 {
-	class_12d858::apply_acceleration(a1);
-	max_speed = min_speed = a1.length();
+	class_12d858::apply_acceleration(acceleration);
+	max_speed = min_speed = acceleration.length();
 }
 
 void actor_proj_glopp_e::spawn_globs()
@@ -364,11 +364,11 @@ void actor_proj_glopp_e::apply_gravity(vec3_t *velocity, const float &factor)
 	*velocity += gravity * frame_time * factor;
 }
 
-void actor_proj_glopp_e::draw(const vec3_t &a1)
+void actor_proj_glopp_e::draw(const vec3_t &camera)
 {
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	draw_globs();
-	particles.draw(a1, true);
+	particles.draw(camera, true);
 }
 
 void actor_proj_glopp_e::draw_halo(glopp_glob_t *glob)
@@ -577,18 +577,18 @@ void actor_proj_glopp_e::damage_touching(const glopp_glob_t *glob)
 {
 	float radius = get_radius(glob);
 	spawn_search("s=%d?t=%d", sid, 2);
-	class_137000 *v1 = (class_137000 *)spawn_search_get();
-	while (v1) {
-		if (v1->mass.physics
-			&& glob->position[1] - 5.0f <= v1->get_world_pos()[1] + v1->mass.dimensions[1]
-			&& glob->position[1] + 5.0f >= v1->get_world_pos()[1] - v1->mass.dimensions[1]) {
-			const vec3_t &pos = v1->get_world_pos();
+	class_137000 *victim = (class_137000 *)spawn_search_get();
+	while (victim) {
+		if (victim->mass.physics
+			&& glob->position[1] - 5.0f <= victim->get_world_pos()[1] + victim->mass.dimensions[1]
+			&& glob->position[1] + 5.0f >= victim->get_world_pos()[1] - victim->mass.dimensions[1]) {
+			const vec3_t &pos = victim->get_world_pos();
 			float dx = pos[0] - glob->position[0];
 			float dz = pos[2] - glob->position[2];
-			if ((float)sqrt(dx * dx + dz * dz) <= radius + v1->mass.dimensions[0])
-				v1->vf_102(3, damage, vec3_t(0.0f, 0.0f, 0.0f), this, sub_398a0());
+			if ((float)sqrt(dx * dx + dz * dz) <= radius + victim->mass.dimensions[0])
+				victim->vf_102(3, damage, vec3_t(0.0f, 0.0f, 0.0f), this, sub_398a0());
 		}
-		v1 = (class_137000 *)spawn_search_get();
+		victim = (class_137000 *)spawn_search_get();
 	}
 	spawn_search_stop();
 }
@@ -921,35 +921,35 @@ void actor_proj_glopp_e::splatter(const glopp_glob_t *glob, int count)
 	}
 }
 
-void actor_proj_glopp_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void actor_proj_glopp_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	if (first && a1 == 9 && a2 > 20.0f && get_radius(first) > 30.0f)
+	if (first && type == 9 && damage > 20.0f && get_radius(first) > 30.0f)
 		disperse();
 }
 
-void actor_proj_glopp_e::store_user_state(void *a1)
+void actor_proj_glopp_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	class_12d858::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &first, 4);
+	int version = 1;
+	class_12d858::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &first, 4);
 	if (first) {
-		vfs_write(a1, first, 136);
+		vfs_write(file, first, 136);
 	}
 }
 
-void actor_proj_glopp_e::restore_user_state(void *a1)
+void actor_proj_glopp_e::restore_user_state(void *file)
 {
 	int version;
 	int have_glob;
-	class_12d858::restore_user_state(a1);
-	vfs_read(a1, &version, 4);
-	vfs_read(a1, &have_glob, 4);
+	class_12d858::restore_user_state(file);
+	vfs_read(file, &version, 4);
+	vfs_read(file, &have_glob, 4);
 	if (have_glob) {
 		if (!first)
 			spawn_globs();
 		if (first)
-			vfs_read(a1, first, 136);
+			vfs_read(file, first, 136);
 	}
 }
 

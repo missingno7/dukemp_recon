@@ -79,10 +79,10 @@ void actor_proj_mduke_torp_e::touch(colldesc_t *c)
 		srv_kill(server, this);
 }
 
-void actor_proj_mduke_torp_e::draw(const vec3_t &a1)
+void actor_proj_mduke_torp_e::draw(const vec3_t &camera)
 {
 	vec3_t origin(0.0f, 0.0f, 0.0f);
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	sprite_t sprite;
 	sprite.pos = get_world_pos();
 	sprite.size = 1.0f;

@@ -509,9 +509,9 @@ actor_proj_plasma_e *actor_weap_pcannon_e::new_projectile()
 	return ball;
 }
 
-void actor_weap_pcannon_e::draw(const vec3_t &a1)
+void actor_weap_pcannon_e::draw(const vec3_t &camera)
 {
-	class_131598::draw(a1);
+	class_131598::draw(camera);
 	projectiles.pos = projectiles.list.get_first();
 	if (projectiles.pos) {
 		actor_proj_plasma_e *ball = (actor_proj_plasma_e *)projectiles.list.get_ptr(projectiles.pos);

@@ -48,7 +48,7 @@ void blocker_e::init()
 }
 
 // Only one of the two flags can be set.
-bool blocker_e::edit_val_changed(const char *name, int a2, const char *a3, const char *a4)
+bool blocker_e::edit_val_changed(const char *name, int index, const char *value, const char *old_value)
 {
 	if (strcmp(name, "creatures_only") == 0) {
 		if (creatures_only)
@@ -63,11 +63,11 @@ bool blocker_e::edit_val_changed(const char *name, int a2, const char *a3, const
 	return false;
 }
 
-void blocker_e::draw(const vec3_t &a1)
+void blocker_e::draw(const vec3_t &camera)
 {
 	update_transforms();
 	if (!invisible && active.value) {
-		map_e::draw(a1);
+		map_e::draw(camera);
 	}
 }
 
@@ -80,13 +80,13 @@ void blocker_e::handler()
 	}
 }
 
-void blocker_e::store_user_state(void *a1)
+void blocker_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &active.value, 4);
-	vfs_write(a1, &mass.physics, 1);
+	int version = 1;
+	entity_t::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &active.value, 4);
+	vfs_write(file, &mass.physics, 1);
 }
 
 void blocker_e::restore_user_state(void *file)

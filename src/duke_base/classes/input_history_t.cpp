@@ -207,19 +207,19 @@ void input_history_t::sub_8a700(actor_player_e *p)
 	frames++;
 }
 
-void input_history_t::sub_8ab90(actor_player_e *p, double dt, vec3_t *a3, camera_shot_t *shot)
+void input_history_t::sub_8ab90(actor_player_e *p, double dt, vec3_t *offset_out, camera_shot_t *shot)
 {
-	if (a3) {
-		*a3 = offset + view;
-		sub_8ac10(p, a3);
+	if (offset_out) {
+		*offset_out = offset + view;
+		sub_8ac10(p, offset_out);
 		if (p->field_b7c == 4) {
-			a3->set(0.0f, 0.0f, 0.0f);
+			offset_out->set(0.0f, 0.0f, 0.0f);
 			p->field_b54 = 0;
 		}
 	}
 }
 
-void input_history_t::sub_8ac10(actor_player_e *p, vec3_t *a2)
+void input_history_t::sub_8ac10(actor_player_e *p, vec3_t *offset)
 {
 	int back = 0;
 	int turned = 0;
@@ -232,14 +232,14 @@ void input_history_t::sub_8ac10(actor_player_e *p, vec3_t *a2)
 		turned = p->field_b20->vf_115(p);
 	}
 	if (back) {
-		a2->rotate_yaw_rad(DEG2RAD(90.0f));
+		offset->rotate_yaw_rad(DEG2RAD(90.0f));
 		dir.rotate_yaw_rad(DEG2RAD(-90.0f));
 	} else {
-		a2->rotate_yaw_rad(DEG2RAD(-90.0f));
+		offset->rotate_yaw_rad(DEG2RAD(-90.0f));
 		dir.rotate_yaw_rad(DEG2RAD(90.0f));
 	}
 	if (turned) {
-		a2->rotate_yaw_rad(DEG2RAD(180.0f));
+		offset->rotate_yaw_rad(DEG2RAD(180.0f));
 		dir.rotate_yaw_rad(DEG2RAD(180.0f));
 	}
 	if (last_second != now) {

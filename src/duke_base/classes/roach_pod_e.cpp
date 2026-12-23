@@ -123,13 +123,13 @@ void roach_pod_e::c_handler()
 	}
 }
 
-void roach_pod_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void roach_pod_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	if (a1 == 3 || a1 == 4)
+	if (type == 3 || type == 4)
 		return;
 	if (!(server->flags & 8))
 		return;
-	health -= a2;
+	health -= damage;
 	if (health <= 0.0f && draw_enabled) {
 		draw_enabled = false;
 		net_send_u8(1, true);
@@ -161,7 +161,7 @@ void roach_pod_e::sub_728b0()
 		game_module->sub_e7060(0)->sub_792f0(1, 0, 1, 1, 0);
 }
 
-void roach_pod_e::sub_72950(vec3_t a1, bool a2)
+void roach_pod_e::sub_72950(vec3_t position, bool a2)
 {
 	actor_gibs_e *gibs = (actor_gibs_e *)game_module->sub_e9120(server, classname_actor_gibs, 0);
 	if (gibs) {
@@ -184,29 +184,29 @@ void roach_pod_e::sub_72950(vec3_t a1, bool a2)
 			gibs->space.mulm(mass.dimensions, 0.2f);
 			gibs->flare_degree = 180.0f;
 		}
-		gibs->mass.r_position = a1;
+		gibs->mass.r_position = position;
 		gibs->init();
 	}
 }
 
-void roach_pod_e::store_user_state(void *a1)
+void roach_pod_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	actor_model_e::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &is_hatched, 1);
-	vfs_write(a1, &health, 4);
-	vfs_write(a1, &spawner_uid, 4);
+	int version = 1;
+	actor_model_e::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &is_hatched, 1);
+	vfs_write(file, &health, 4);
+	vfs_write(file, &spawner_uid, 4);
 }
 
-void roach_pod_e::restore_user_state(void *a1)
+void roach_pod_e::restore_user_state(void *file)
 {
-	actor_model_e::restore_user_state(a1);
+	actor_model_e::restore_user_state(file);
 	int version;
-	vfs_read(a1, &version, 4);
-	vfs_read(a1, &is_hatched, 1);
-	vfs_read(a1, &health, 4);
-	vfs_read(a1, &spawner_uid, 4);
+	vfs_read(file, &version, 4);
+	vfs_read(file, &is_hatched, 1);
+	vfs_read(file, &health, 4);
+	vfs_read(file, &spawner_uid, 4);
 	if (is_hatched && model_inst && hatched_data) {
 		hatched_anim = skmod_add_animation(model_inst, hatched_data);
 		if (hatched_anim) {
@@ -216,9 +216,9 @@ void roach_pod_e::restore_user_state(void *a1)
 	}
 }
 
-void roach_pod_e::vf_106(unsigned char a1)
+void roach_pod_e::vf_106(unsigned char message)
 {
-	switch (a1) {
+	switch (message) {
 	case 1:
 		sub_728b0();
 		return;
@@ -230,7 +230,7 @@ void roach_pod_e::vf_106(unsigned char a1)
 	}
 }
 
-int roach_pod_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &a4)
+int roach_pod_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &view)
 {
 	int command_count = 0;
 	int point_count = 0;

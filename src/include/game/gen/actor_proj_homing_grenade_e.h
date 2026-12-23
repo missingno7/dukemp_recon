@@ -39,9 +39,9 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void touch(colldesc_t *);
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual void vf_132();
-	virtual void vf_134(const vec3_t &a1);
+	virtual void vf_134(const vec3_t &velocity);
 	virtual void vf_136(int a1);	// slot 136
 	virtual void vf_137();	// slot 137
 	void set_spin();	// 0x44420, name ours

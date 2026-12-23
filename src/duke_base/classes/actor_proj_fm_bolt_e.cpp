@@ -223,21 +223,21 @@ void actor_proj_fm_bolt_e::update_single()
 		remove();
 }
 
-void actor_proj_fm_bolt_e::touch(colldesc_t *a1)
+void actor_proj_fm_bolt_e::touch(colldesc_t *desc)
 {
 	if (done == true)
 		return;
-	class_12da78::touch(a1);
+	class_12da78::touch(desc);
 	flash_position = get_world_pos();
-	if (a1->entity->type & 2) {
-		class_137000 *target = (class_137000 *)a1->entity;
+	if (desc->entity->type & 2) {
+		class_137000 *target = (class_137000 *)desc->entity;
 		target->vf_102(0, damage, mass.position_velocity, this, sub_398a0());
 		vec3_t direction = mass.position_velocity;
 		direction.normalize();
 		flash_position += direction * 10.0f;
 		state = 1;
 		spark_interval = spark_time;
-		target_position = ((object_e *)a1->entity)->get_world_pos();
+		target_position = ((object_e *)desc->entity)->get_world_pos();
 		if (field_a18)
 			field_a18->sub_8b580(this);
 		target->sub_8b520(this);
@@ -272,13 +272,13 @@ void actor_proj_fm_bolt_e::pre_draw()
 		update_model();
 }
 
-void actor_proj_fm_bolt_e::draw(const vec3_t &a1)
+void actor_proj_fm_bolt_e::draw(const vec3_t &camera)
 {
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	if (single_bolt)
-		draw_single(a1);
+		draw_single(camera);
 	else
-		draw_model(a1);
+		draw_model(camera);
 }
 
 void actor_proj_fm_bolt_e::draw_model(const vec3_t &camera)
@@ -396,18 +396,18 @@ void actor_proj_fm_bolt_e::copy_parts()
 	}
 }
 
-void actor_proj_fm_bolt_e::store_user_state(void *a1)
+void actor_proj_fm_bolt_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	class_12d858::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
+	int version = 1;
+	class_12d858::store_user_state(file);
+	vfs_write(file, &version, 4);
 }
 
-void actor_proj_fm_bolt_e::restore_user_state(void *a1)
+void actor_proj_fm_bolt_e::restore_user_state(void *file)
 {
-	class_12d858::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
+	class_12d858::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
 }
 
 void actor_proj_fm_bolt_e::update_flash()
@@ -429,19 +429,19 @@ void actor_proj_fm_bolt_e::update_flash()
 
 void actor_proj_fm_bolt_e::draw_flash()
 {
-	vec3_t v1 = flash_position;
+	vec3_t position = flash_position;
 	matrix_t m;
 	m.unify();
-	m.translate(v1);
+	m.translate(position);
 	if (wm_get_object) {
 		object_e *view = (object_e *)wm_get_object(0);
 		if (view && (view->type & 2) && (view->type_user & 0x200)) {
 			vec3_t v4;
-			vec3_t v2;
-			v2 = view->get_world_pos();
-			vec3_t v3 = v1 - v2;
-			cartes_2_ypr(&v3, v3);
-			m.rotate(v3);
+			vec3_t eye;
+			eye = view->get_world_pos();
+			vec3_t angles = position - eye;
+			cartes_2_ypr(&angles, angles);
+			m.rotate(angles);
 		}
 	}
 	rend_push_mult(&m, &m);
@@ -458,10 +458,10 @@ void actor_proj_fm_bolt_e::physics()
 {
 	sub_38fc0(&mass.coll_matcher);
 	sub_38fc0(&mass.stop_matcher);
-	entity_base_t *v1 = sub_39920();
-	if (v1) {
-		mass.stop_matcher.deny_ptr(v1);
-		mass.coll_matcher.deny_ptr(v1);
+	entity_base_t *shield = sub_39920();
+	if (shield) {
+		mass.stop_matcher.deny_ptr(shield);
+		mass.coll_matcher.deny_ptr(shield);
 	}
 }
 

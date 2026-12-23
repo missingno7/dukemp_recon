@@ -44,11 +44,11 @@ void actor_proj_homing_fragment_e::init()
 }
 
 // Another projectile does not destroy it.
-void actor_proj_homing_fragment_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void actor_proj_homing_fragment_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	if (a1 == 3)
+	if (type == 3)
 		return;
-	if (a4 && (a4->type & 2) && (a4->type_user & 0x400000))
+	if (source && (source->type & 2) && (source->type_user & 0x400000))
 		return;
 	vf_136(get_world_pos());
 }
@@ -104,18 +104,18 @@ void actor_proj_homing_fragment_e::sub_42cc0(vec3_t &velocity, const vec3_t &dir
 	velocity.rotate_delta(turn);
 }
 
-void actor_proj_homing_fragment_e::store_user_state(void *a1)
+void actor_proj_homing_fragment_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	actor_proj_prpg_e::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
+	int version = 1;
+	actor_proj_prpg_e::store_user_state(file);
+	vfs_write(file, &version, 4);
 }
 
-void actor_proj_homing_fragment_e::restore_user_state(void *a1)
+void actor_proj_homing_fragment_e::restore_user_state(void *file)
 {
-	actor_proj_prpg_e::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
+	actor_proj_prpg_e::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
 }
 
 void actor_proj_homing_fragment_e::destroy()
@@ -127,9 +127,9 @@ void actor_proj_homing_fragment_e::destroy()
 	engine_sound = 0;
 }
 
-void actor_proj_homing_fragment_e::draw(const vec3_t &a1)
+void actor_proj_homing_fragment_e::draw(const vec3_t &camera)
 {
-	actor_proj_prpg_e::draw(a1);
+	actor_proj_prpg_e::draw(camera);
 	if (game_module->sub_e6eb0()) {
 		matrix_t m;
 		m.unify();

@@ -15,7 +15,7 @@ public:
 	virtual void c_handler();
 	virtual void init();
 	virtual void destroy();
-	virtual void vf_192(bool a1, bool a2, int a3, int a4);
+	virtual void vf_192(bool gib, bool in_front, int chance, int type);
 	virtual const char *vf_204() { return "pig_anims"; }
 	virtual monst_anim_set_t *vf_206() { return &anims; }
 };

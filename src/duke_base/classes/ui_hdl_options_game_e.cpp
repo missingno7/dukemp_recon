@@ -27,9 +27,9 @@ ui_hdl_options_game_e::~ui_hdl_options_game_e()
 {
 }
 
-bool ui_hdl_options_game_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_hdl_options_game_e::vf_64(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, a3, a4);
+	ui_handler_default_e::vf_64(id, message, data, extra);
 	if (id == 31) {
 		ui_inputline_e *line = (ui_inputline_e *)window->vf_74(31);
 		if (line) {

@@ -286,10 +286,10 @@ game_base_proc_t::~game_base_proc_t()
 	}
 }
 
-void game_base_proc_t::sub_e0ae0(int a1)
+void game_base_proc_t::sub_e0ae0(int mode)
 {
-	next_mode = a1;
-	set_mode_after(a1);
+	next_mode = mode;
+	set_mode_after(mode);
 }
 
 void game_base_proc_t::set_mode_after(int mode)
@@ -760,7 +760,7 @@ void game_base_proc_t::reload_map()
 	}
 }
 
-entity_proc_t *game_base_proc_t::spawn_map(int a1, const char *name)
+entity_proc_t *game_base_proc_t::spawn_map(int mode, const char *name)
 {
 	vf_10(0);
 	rend_hw_flush();
@@ -777,7 +777,7 @@ entity_proc_t *game_base_proc_t::spawn_map(int a1, const char *name)
 		game_module->sub_e8ef0(false);
 		game_module->sub_e8da0("@@i_f1help@@", 20.0f);
 	} else {
-		error("error spawning map %s:%d", name, a1);
+		error("error spawning map %s:%d", name, mode);
 	}
 	return world;
 }
@@ -938,7 +938,7 @@ void game_base_proc_t::enter_map()
 	}
 }
 
-entity_proc_t *game_base_proc_t::sub_e2520(int a1, const char *name)
+entity_proc_t *game_base_proc_t::sub_e2520(int mode, const char *name)
 {
 	entity_proc_t *map = 0;
 	if (field_568 && world) {
@@ -1070,7 +1070,7 @@ entity_proc_t *game_base_proc_t::load_game(int a1, const char *name, int episode
 	return map;
 }
 
-entity_proc_t *game_base_proc_t::new_episode(int a1, int skill)
+entity_proc_t *game_base_proc_t::new_episode(int mode, int skill)
 {
 	def_pool_t *defs = game_module->sub_e6d10(5);
 	def_obj_t *episode = defs ? defs->find("episode", 0) : 0;
@@ -1085,7 +1085,7 @@ entity_proc_t *game_base_proc_t::new_episode(int a1, int skill)
 	return map;
 }
 
-void game_base_proc_t::record(int a1, const char *name)
+void game_base_proc_t::record(int mode, const char *name)
 {
 	char path[256];
 	if (world && game_module->sub_e7060(world)) {
@@ -1112,7 +1112,7 @@ void game_base_proc_t::record(int a1, const char *name)
 	}
 }
 
-entity_proc_t *game_base_proc_t::play(int a1, const char *name)
+entity_proc_t *game_base_proc_t::play(int mode, const char *name)
 {
 	char path[256];
 	int major, minor, build, version;
@@ -1147,7 +1147,7 @@ entity_proc_t *game_base_proc_t::play(int a1, const char *name)
 	return 0;
 }
 
-void game_base_proc_t::leave_map(int a1)
+void game_base_proc_t::leave_map(int mode)
 {
 	if (world) {
 		field_5b4 = 0.0f;
@@ -1214,7 +1214,7 @@ void game_base_proc_t::sub_e35c0()
 	paused = false;
 }
 
-void game_base_proc_t::next_demo(bool a1, bool a2)
+void game_base_proc_t::next_demo(bool advance, bool a2)
 {
 	cvar_t *demo = cvar_get("g_demo");
 	char command[256] = {0};
@@ -1228,7 +1228,7 @@ void game_base_proc_t::next_demo(bool a1, bool a2)
 	if (demo) {
 		int n = atoi(demo->value);
 		if (n > -1) {
-			if (a1) {
+			if (advance) {
 				void *f;
 				n++;
 				do {
@@ -1997,11 +1997,11 @@ void game_base_proc_t::sub_e52d0()
 	vf_7();
 }
 
-void game_base_proc_t::sub_e55d0(object_e *a1)
+void game_base_proc_t::sub_e55d0(object_e *view)
 {
-	snd_set_current_tag(a1->server);
-	snd_enable_tag(a1->server, 1);
-	wm_object(0, a1);
+	snd_set_current_tag(view->server);
+	snd_enable_tag(view->server, 1);
+	wm_object(0, view);
 }
 
 bool game_base_proc_t::close_top()

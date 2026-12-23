@@ -86,12 +86,12 @@ void class_12c940::vf_149()
 	}
 }
 
-vec3_t class_12c940::vf_184(int a1)
+vec3_t class_12c940::vf_184(int index)
 {
 	object_e *target = game_module->sub_e6cf0(server)->nearest_target(this);
 	if (target && target->get_world_pos().dist_squared(mass.r_position) < 1000.0f * 1000.0f)
 		return target->get_world_pos();
-	return class_12bbc0::vf_184(a1);
+	return class_12bbc0::vf_184(index);
 }
 
 void class_12c940::sub_37a70(const char *name, int min, int max)
@@ -113,10 +113,10 @@ void class_12c940::sub_37a70(const char *name, int min, int max)
 	}
 }
 
-void class_12c940::vf_194(bool a1)
+void class_12c940::vf_194(bool gib)
 {
 	if (!flags.gibbed && death_type != 3) {
-		if (!a1 && health > -30.0f)
+		if (!gib && health > -30.0f)
 			return;
 		if (atoi(cvar_get("g_gore")->get_value())) {
 			actor_gibs_e *gibs = (actor_gibs_e *)game_module->sub_e9120(server, classname_actor_gibs, 0);

@@ -287,9 +287,9 @@ void class_1284e8::vf_152()
 	float now = server->loc_time;
 	vec3_t direction;
 	ypr_2_cartes(&direction, mass.c_rotation);
-	vec3_t v1 = player->mass.r_position;
-	vec3_t v2 = mass.r_position;
-	float dist = (v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[2] - v2[2]) * (v1[2] - v2[2]);
+	vec3_t target = player->mass.r_position;
+	vec3_t here = mass.r_position;
+	float dist = (target[0] - here[0]) * (target[0] - here[0]) + (target[2] - here[2]) * (target[2] - here[2]);
 	float reach;
 	if (melee_dist > 0.0f)
 		reach = (ranged_dist + melee_dist) * 0.3f;
@@ -429,13 +429,13 @@ void class_1284e8::vf_215()
 	if (!player)
 		return;
 	float y = mass.r_position[1];
-	vec3_t v1;
-	ypr_2_cartes(&v1, player->mass.c_rotation);
-	v1 *= player->mass.dimensions[0] + mass.dimensions[0];
-	v1 += player->get_world_pos();
-	v1[1] = y;
-	field_b20->vf_123(&v1);
-	set_delta(v1 - get_world_pos());
+	vec3_t goal;
+	ypr_2_cartes(&goal, player->mass.c_rotation);
+	goal *= player->mass.dimensions[0] + mass.dimensions[0];
+	goal += player->get_world_pos();
+	goal[1] = y;
+	field_b20->vf_123(&goal);
+	set_delta(goal - get_world_pos());
 	actor_player_e *target = player;
 	target->sub_77620(11);
 	if (target->field_b7c == 3)
@@ -517,11 +517,11 @@ bool class_1284e8::sub_1cb40()
 		float bottom = player->get_world_pos()[1] - player->mass.dimensions_yred;
 		if (!(player->mass.dimensions[1] - player->mass.dimensions_yred + bottom < get_world_pos()[1] - mass.dimensions[1])
 			&& !(bottom - player->mass.dimensions[1] > get_world_pos()[1] + mass.dimensions[1])) {
-			vec3_t v1, v2;
-			ypr_2_cartes(&v1, player->mass.c_rotation);
-			ypr_2_cartes(&v2, mass.c_rotation);
-			vec3_t v3 = v1;
-			float dot = v3 ^ v2;
+			vec3_t target_dir, view;
+			ypr_2_cartes(&target_dir, player->mass.c_rotation);
+			ypr_2_cartes(&view, mass.c_rotation);
+			vec3_t a = target_dir;
+			float dot = a ^ view;
 			if (dot < -0.75f)
 				return true;
 			if (dot < 0.0f && (rand() & 2))
@@ -531,9 +531,9 @@ bool class_1284e8::sub_1cb40()
 	return false;
 }
 
-void class_1284e8::vf_192(bool a1, bool a2, int a3, int a4)
+void class_1284e8::vf_192(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(a1, a2, a3, a4);
+	class_12b838::vf_192(gib, in_front, chance, type);
 	if (fire_sound) {
 		if (snd_playing(fire_sound)) {
 			snd_stop(fire_sound);
@@ -747,18 +747,18 @@ void class_1284e8::vf_186()
 		}
 	}
 	if (moves.two_guns && casings) {
-		vec3_t v1;
-		vf_135(&v1);
+		vec3_t fire_dir;
+		vf_135(&fire_dir);
 		casings->activate.send(sid, uid, 1);
 		casings->mass.r_position = mass.r_position + casing_offset;
-		casings->mass.r_position += v1 * casing_dist;
-		vec3_t v2(0.0f, 0.0f, 1.0f);
-		direction = v1 * -1.0f;
-		vec3_t v4(60.0f, -((rand() & 3) + 15.0f), 0.0f);
-		v2.rotate(v4);
-		cartes_2_ypr(&v4, direction);
-		v2.rotate(v4);
-		cartes_2_ypr(&casings->mass.c_rotation, v2);
+		casings->mass.r_position += fire_dir * casing_dist;
+		vec3_t side(0.0f, 0.0f, 1.0f);
+		direction = fire_dir * -1.0f;
+		vec3_t turn(60.0f, -((rand() & 3) + 15.0f), 0.0f);
+		side.rotate(turn);
+		cartes_2_ypr(&turn, direction);
+		side.rotate(turn);
+		cartes_2_ypr(&casings->mass.c_rotation, side);
 		casings->field_c20 = 0;
 	}
 	if (!moves.left_shot) {
@@ -804,9 +804,9 @@ void class_1284e8::vf_187()
 	}
 }
 
-void class_1284e8::vf_199(int a1)
+void class_1284e8::vf_199(int anim)
 {
-	switch (a1) {
+	switch (anim) {
 	case 28:
 		flags.idle_pending = true;
 		idle_time = (float)server->loc_time + idle_delay;
@@ -818,17 +818,17 @@ void class_1284e8::vf_199(int a1)
 		combo_step = 1;
 		moves.combo = true;
 		combo_time = kick_time - 1.983f;
-		class_12b838::vf_199(a1);
+		class_12b838::vf_199(anim);
 		break;
 	default:
-		class_12b838::vf_199(a1);
+		class_12b838::vf_199(anim);
 		break;
 	}
 }
 
-void class_1284e8::vf_201(int a1)
+void class_1284e8::vf_201(int anim)
 {
-	switch (a1) {
+	switch (anim) {
 	case 33:
 		next_kick_time = (float)server->loc_time + attack_rate;
 		break;
@@ -850,19 +850,19 @@ void class_1284e8::vf_201(int a1)
 		set_height_scale(1.0f);
 		return;
 	}
-	class_12b838::vf_201(a1);
+	class_12b838::vf_201(anim);
 }
 
-void class_1284e8::vf_191(int a1, float a2, const vec3_t &a3, int a4, entity_t *a5)
+void class_1284e8::vf_191(int type, float damage, const vec3_t &dir, int how, entity_t *who)
 {
-	if (a2 != 0.0f && anim >= 42 && anim <= 44) {
+	if (damage != 0.0f && anim >= 42 && anim <= 44) {
 		flags.punch_flash = false;
 		punch_flash_time = 1.0f;
 		mass.position_velocity[0] = 0.0f;
 		mass.position_velocity[1] = 0.0f;
 		mass.position_velocity[2] = 0.0f;
 	}
-	class_12b838::vf_191(a1, a2, a3, a4, a5);
+	class_12b838::vf_191(type, damage, dir, how, who);
 }
 
 void class_1284e8::store_user_state(void *file)
@@ -888,20 +888,20 @@ void class_1284e8::store_user_state(void *file)
 	class_12b838::store_user_state(file);
 }
 
-void class_1284e8::restore_user_state(void *a1)
+void class_1284e8::restore_user_state(void *file)
 {
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &moves, 4);
-	vfs_read(a1, &leap_time, 4);
-	vfs_read(a1, &left_shot_time, 4);
-	vfs_read(a1, &combo_step, 4);
-	vfs_read(a1, &kick_time, 4);
-	vfs_read(a1, &next_kick_time, 4);
-	vfs_read(a1, &combo_time, 4);
-	vfs_read(a1, &shot_count, 4);
-	vfs_read(a1, &casing_offset, 12);
-	class_12b838::restore_user_state(a1);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &moves, 4);
+	vfs_read(file, &leap_time, 4);
+	vfs_read(file, &left_shot_time, 4);
+	vfs_read(file, &combo_step, 4);
+	vfs_read(file, &kick_time, 4);
+	vfs_read(file, &next_kick_time, 4);
+	vfs_read(file, &combo_time, 4);
+	vfs_read(file, &shot_count, 4);
+	vfs_read(file, &casing_offset, 12);
+	class_12b838::restore_user_state(file);
 }
 
 void class_1284e8::vf_205()
@@ -915,9 +915,9 @@ void class_1284e8::vf_205()
 	class_12b838::vf_205();
 }
 
-void class_1284e8::touch(colldesc_t *a1)
+void class_1284e8::touch(colldesc_t *desc)
 {
-	if (anim >= 42 && anim <= 44 && a1 && a1->entity == player && !moves.jump_kicked) {
+	if (anim >= 42 && anim <= 44 && desc && desc->entity == player && !moves.jump_kicked) {
 		moves.jump_kicked = true;
 		punch_flash_time = server->loc_time;
 		punch_flash_pos.set(0.0f, 0.0f, 40.0f);
@@ -927,21 +927,21 @@ void class_1284e8::touch(colldesc_t *a1)
 		if (player)
 			player->vf_102(1, damage_melee, direction, this, this);
 	} else {
-		class_12b838::touch(a1);
-		if (a1->entity == player && !flags.dead) {
+		class_12b838::touch(desc);
+		if (desc->entity == player && !flags.dead) {
 			if (player && !vf_158(player->mass.r_position))
 				flags.want_turn = true;
 			else
 				moves.back_off = true;
 		}
 	}
-	if (flags.boss && a1->entity && (a1->entity->type & 2) && (a1->entity->type_user & 0x4000000))
-		((class_137000 *)a1->entity)->vf_102(0, 100000.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
+	if (flags.boss && desc->entity && (desc->entity->type & 2) && (desc->entity->type_user & 0x4000000))
+		((class_137000 *)desc->entity)->vf_102(0, 100000.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
 }
 
-void class_1284e8::draw(const vec3_t &a1)
+void class_1284e8::draw(const vec3_t &camera)
 {
-	class_12b838::draw(a1);
+	class_12b838::draw(camera);
 	if (flash == true && !flags.dead) {
 		sub_1e5e0();
 	}
@@ -969,8 +969,8 @@ void class_1284e8::sub_1e5e0()
 	if (flash_shader) {
 		matrix_t m;
 		m.unify();
-		vec3_t v1 = flash_position;
-		m.translate(v1);
+		vec3_t position = flash_position;
+		m.translate(position);
 		m = m * mass.axial.matrix;
 		rend_push_mult(&m, &m);
 		vec3_t *vertices = flash_vertices;
@@ -981,15 +981,15 @@ void class_1284e8::sub_1e5e0()
 	}
 }
 
-void class_1284e8::vf_207(int a1, const monst_event_t *a2)
+void class_1284e8::vf_207(int event, const monst_event_t *data)
 {
 	if (flags.dead == true)
 		return;
-	switch (a1) {
+	switch (event) {
 	case 2:
 		break;
 	default:
-		class_12b838::vf_207(a1, a2);
+		class_12b838::vf_207(event, data);
 		break;
 	}
 }
@@ -1063,10 +1063,10 @@ bool monst_gatoroid3_e::vf_145()
 	return result;
 }
 
-void monst_gatoroid3_e::touch(colldesc_t *a1)
+void monst_gatoroid3_e::touch(colldesc_t *desc)
 {
-	if (a1->entity != player) {
-		class_1284e8::touch(a1);
+	if (desc->entity != player) {
+		class_1284e8::touch(desc);
 		return;
 	}
 	if (player && player->on_ground && player->field_b7c == 3 && player->field_c10 != 4) {
@@ -1074,17 +1074,17 @@ void monst_gatoroid3_e::touch(colldesc_t *a1)
 		if (d > -3.0f && d < 3.0f)
 			return;
 	}
-	class_1284e8::touch(a1);
+	class_1284e8::touch(desc);
 }
 
-bool monst_gatoroid3_e::vf_202(int a1)
+bool monst_gatoroid3_e::vf_202(int new_anim)
 {
 	bool result = false;
-	if (anim == a1)
+	if (anim == new_anim)
 		return false;
-	if (a1 < 60 && a1 != 18 && anim_handle && !skmod_anim_finished(model_inst, anim_handle)) {
+	if (new_anim < 60 && new_anim != 18 && anim_handle && !skmod_anim_finished(model_inst, anim_handle)) {
 		if (anim != 28)
-			result = class_12b838::vf_202(a1);
+			result = class_12b838::vf_202(new_anim);
 		else if (!flags.idle_pending)
 			result = true;
 		return result;
@@ -1165,9 +1165,9 @@ void monst_gatoroidB_e::s_handler()
 	}
 }
 
-void monst_gatoroidB_e::vf_191(int a1, float a2, const vec3_t &a3, int a4, entity_t *a5)
+void monst_gatoroidB_e::vf_191(int type, float damage, const vec3_t &dir, int how, entity_t *who)
 {
-	class_1284e8::vf_191(a1, a2, a3, a4, a5);
+	class_1284e8::vf_191(type, damage, dir, how, who);
 	while ((health > 0.0f ? health : 0.0f) < spawnscript_count * drop_health)
 		vf_189();
 }
@@ -1195,6 +1195,6 @@ void monst_gatoroidB_e::vf_189()
 	set_value_size("spawnscript", spawnscript_count);
 }
 
-void monst_gatoroidB_e::vf_194(bool a1)
+void monst_gatoroidB_e::vf_194(bool gib)
 {
 }

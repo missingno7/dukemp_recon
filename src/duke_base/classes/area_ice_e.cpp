@@ -27,16 +27,16 @@ area_ice_e::~area_ice_e()
 {
 }
 
-void area_ice_e::vf_111(actor_player_e *a1)
+void area_ice_e::vf_111(actor_player_e *player)
 {
 	float scale = 1.0f;
-	if (area_active.value && vf_110(a1)) {
+	if (area_active.value && vf_110(player)) {
 		if (falloff_dist > 0) {
-			scale = 1.0f - a1->mass.r_position.dist(mass.r_position) / (falloff_dist * 0.01f);
+			scale = 1.0f - player->mass.r_position.dist(mass.r_position) / (falloff_dist * 0.01f);
 			if (scale < 0.0f)
 				scale = 0.0f;
 		}
-		if (a1->type_user & 4)
-			a1->friction_scale = 1.0f - icyness * scale * 0.01f;
+		if (player->type_user & 4)
+			player->friction_scale = 1.0f - icyness * scale * 0.01f;
 	}
 }

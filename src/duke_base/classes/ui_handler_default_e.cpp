@@ -52,16 +52,16 @@ void ui_handler_default_e::vf_71()
 	}
 }
 
-bool ui_handler_default_e::vf_65(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_handler_default_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
 {
-	ui_handler_e::vf_65(view, message, a3, a4);
+	ui_handler_e::vf_65(view, message, data, extra);
 	if (view && view->id > 0 && message == 56 && field_f8 && (view->type_user & 0x26)) {
 		snd_play(field_f8);
 	}
 	return false;
 }
 
-bool ui_handler_default_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_handler_default_e::vf_64(int id, int message, void *data, void *extra)
 {
 	if (message == 0) {
 		tooltip_view = id;

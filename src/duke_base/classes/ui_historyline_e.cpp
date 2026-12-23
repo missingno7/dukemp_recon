@@ -44,9 +44,9 @@ void ui_historyline_e::vf_78(ui_event_t *event)
 	}
 }
 
-bool ui_historyline_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_historyline_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
 {
-	bool result = ui_view_e::vf_80(view, message, a3, a4);
+	bool result = ui_view_e::vf_80(view, message, data, extra);
 	if (message == 5 && view == this) {
 		add_line(input);
 		input[0] = 0;

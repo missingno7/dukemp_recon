@@ -454,23 +454,23 @@ void script_entity_e::edit_set_initial(evalue_def_t *def, int index)
 	}
 }
 
-int script_entity_e::edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4)
+int script_entity_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &view)
 {
-	return entity_base_t::edit_draw(a1, a2, a3, a4);
+	return entity_base_t::edit_draw(commands, points, state, view);
 }
 
-void script_entity_e::store_user_state(void *a1)
+void script_entity_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &started, 1);
+	int version = 1;
+	entity_t::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &started, 1);
 }
 
-void script_entity_e::restore_user_state(void *a1)
+void script_entity_e::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &started, 1);
+	entity_t::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &started, 1);
 }

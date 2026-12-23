@@ -295,11 +295,11 @@ bool actor_proj_incend_grenade_e::find_plane(entity_t *entity, vec3_t *pos, vec4
 	return found;
 }
 
-void actor_proj_incend_grenade_e::draw(const vec3_t &a1)
+void actor_proj_incend_grenade_e::draw(const vec3_t &camera)
 {
 	if (state >= 2)
 		draw_enabled = false;
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	if (game_module->sub_e6eb0()) {
 		matrix_t m;
 		m.unify();
@@ -336,44 +336,44 @@ void actor_proj_incend_grenade_e::draw(const vec3_t &a1)
 	}
 }
 
-void actor_proj_incend_grenade_e::vf_134(const vec3_t &a1)
+void actor_proj_incend_grenade_e::vf_134(const vec3_t &velocity)
 {
-	class_12d858::vf_134(a1);
-	vec3_t dir = a1;
+	class_12d858::vf_134(velocity);
+	vec3_t dir = velocity;
 	dir.normalize();
 	cartes_2_ypr(&dir, dir);
 	yaw = dir[1];
 }
 
-void actor_proj_incend_grenade_e::store_user_state(void *a1)
+void actor_proj_incend_grenade_e::store_user_state(void *file)
 {
 	int version = 1;
-	class_12d858::store_user_state(a1);
-	vfs_write(a1, &version, 4);
-	vfs_write(a1, &spin, sizeof(spin));
-	vfs_write(a1, &spin_speed, sizeof(spin_speed));
-	vfs_write(a1, &yaw, 4);
-	vfs_write(a1, &resting, 1);
-	vfs_write(a1, &rest_rotation, sizeof(rest_rotation));
-	vfs_write(a1, &first_velocity, sizeof(first_velocity));
-	vfs_write(a1, &damage, 4);
+	class_12d858::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &spin, sizeof(spin));
+	vfs_write(file, &spin_speed, sizeof(spin_speed));
+	vfs_write(file, &yaw, 4);
+	vfs_write(file, &resting, 1);
+	vfs_write(file, &rest_rotation, sizeof(rest_rotation));
+	vfs_write(file, &first_velocity, sizeof(first_velocity));
+	vfs_write(file, &damage, 4);
 	float left = explode_time - (float)get_time();
-	vfs_write(a1, &left, 4);
+	vfs_write(file, &left, 4);
 }
 
-void actor_proj_incend_grenade_e::restore_user_state(void *a1)
+void actor_proj_incend_grenade_e::restore_user_state(void *file)
 {
-	class_12d858::restore_user_state(a1);
+	class_12d858::restore_user_state(file);
 	int version;
-	vfs_read(a1, &version, 4);
-	vfs_read(a1, &spin, sizeof(spin));
-	vfs_read(a1, &spin_speed, sizeof(spin_speed));
-	vfs_read(a1, &yaw, 4);
-	vfs_read(a1, &resting, 1);
-	vfs_read(a1, &rest_rotation, sizeof(rest_rotation));
-	vfs_read(a1, &first_velocity, sizeof(first_velocity));
-	vfs_read(a1, &damage, 4);
+	vfs_read(file, &version, 4);
+	vfs_read(file, &spin, sizeof(spin));
+	vfs_read(file, &spin_speed, sizeof(spin_speed));
+	vfs_read(file, &yaw, 4);
+	vfs_read(file, &resting, 1);
+	vfs_read(file, &rest_rotation, sizeof(rest_rotation));
+	vfs_read(file, &first_velocity, sizeof(first_velocity));
+	vfs_read(file, &damage, 4);
 	float left;
-	vfs_read(a1, &left, 4);
+	vfs_read(file, &left, 4);
 	explode_time = (float)server->loc_time + left;
 }

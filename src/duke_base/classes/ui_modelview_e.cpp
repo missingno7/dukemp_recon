@@ -76,10 +76,10 @@ int ui_modelview_e::vf_87(int skin)
 	return old;
 }
 
-void ui_modelview_e::vf_84(const char *a1)
+void ui_modelview_e::vf_84(const char *anim_name)
 {
 	if (field_4a8) {
-		pmd_play_idx(field_4a8, pmd_find_anim_name(field_4a8, a1), 1);
+		pmd_play_idx(field_4a8, pmd_find_anim_name(field_4a8, anim_name), 1);
 	}
 }
 
@@ -127,14 +127,14 @@ void ui_modelview_e::handler()
 	}
 }
 
-bool ui_modelview_e::vf_72(const char *a1)
+bool ui_modelview_e::vf_72(const char *command)
 {
-	bool handled = ui_view_e::vf_72(a1);
+	bool handled = ui_view_e::vf_72(command);
 	if (handled) {
 		return handled;
 	}
 	arg_t args;
-	args.separate(a1, ' ', -1, true, false);
+	args.separate(command, ' ', -1, true, false);
 	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_animation")) {
 		vf_84(args.argv[2]);
 		return true;

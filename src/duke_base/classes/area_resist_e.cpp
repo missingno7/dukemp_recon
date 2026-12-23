@@ -34,24 +34,24 @@ area_resist_e::~area_resist_e()
 {
 }
 
-void area_resist_e::vf_111(actor_player_e *a1)
+void area_resist_e::vf_111(actor_player_e *player)
 {
 	float falloff = 1.0f;
 	float factor = 1.0f;
-	if (area_active.value && vf_110(a1)) {
-		if ((a1->type & 2) && (a1->type_user & 4))
-			factor = a1->on_ground ? ground_factor * 0.01f : air_factor * 0.01f;
+	if (area_active.value && vf_110(player)) {
+		if ((player->type & 2) && (player->type_user & 4))
+			factor = player->on_ground ? ground_factor * 0.01f : air_factor * 0.01f;
 		bool has_falloff = falloff_dist > 0;
 		if (has_falloff) {
-			falloff = 1.0f - a1->mass.r_position.dist(mass.r_position) / (falloff_dist * 0.01f);
+			falloff = 1.0f - player->mass.r_position.dist(mass.r_position) / (falloff_dist * 0.01f);
 			if (falloff < 0.0f)
 				falloff = 0.0f;
 		}
 		vec3_t velocity, rotation;
-		a1->accel_table.eval(&velocity, &rotation);
+		player->accel_table.eval(&velocity, &rotation);
 		double drag = (resistance * 0.01f) * (multiplier.value * 0.01f) * factor * falloff;
 		velocity.mul(-drag);
 		if (velocity.length_squared() > 0.0001)
-			a1->set_delta(velocity);
+			player->set_delta(velocity);
 	}
 }

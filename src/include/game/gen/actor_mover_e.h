@@ -25,8 +25,8 @@ public:
 	virtual void touch(colldesc_t *);
 	virtual void vf_95();
 	virtual void vf_96();
-	virtual void vf_99(camera_shot_t *a1);
-	virtual void apply_acceleration(const vec3_t &a1);	// slot 128
+	virtual void vf_99(camera_shot_t *shot);
+	virtual void apply_acceleration(const vec3_t &acceleration);	// slot 128
 	virtual void move_along_ground(const vec3_t &a1);	// slot 129
 	virtual void check_ground();	// slot 130
 	void apply_friction();

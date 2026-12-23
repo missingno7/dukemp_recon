@@ -378,10 +378,10 @@ void class_130c50::vf_141(weapon_flash_t *flash)
 	}
 }
 
-void class_130c50::sub_51500(const char *a1)
+void class_130c50::sub_51500(const char *path)
 {
-	if (a1) {
-		ci_dec_refs(mm_precache(a1));
+	if (path) {
+		ci_dec_refs(mm_precache(path));
 	}
 }
 

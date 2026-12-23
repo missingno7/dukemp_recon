@@ -91,20 +91,20 @@ void cmp_e::handler()
 	}
 }
 
-void cmp_e::store_user_state(void *a1)
+void cmp_e::store_user_state(void *file)
 {
-	vfs_write(a1, &input_A.value, 4);
-	vfs_write(a1, &input_A.changed, 4);
-	vfs_write(a1, &input_B.value, 4);
-	vfs_write(a1, &input_B.changed, 4);
-	vfs_write(a1, &output.value, 4);
+	vfs_write(file, &input_A.value, 4);
+	vfs_write(file, &input_A.changed, 4);
+	vfs_write(file, &input_B.value, 4);
+	vfs_write(file, &input_B.changed, 4);
+	vfs_write(file, &output.value, 4);
 }
 
-void cmp_e::restore_user_state(void *a1)
+void cmp_e::restore_user_state(void *file)
 {
-	vfs_read(a1, &input_A.value, 4);
-	vfs_read(a1, &input_A.changed, 4);
-	vfs_read(a1, &input_B.value, 4);
-	vfs_read(a1, &input_B.changed, 4);
-	vfs_read(a1, &output.value, 4);
+	vfs_read(file, &input_A.value, 4);
+	vfs_read(file, &input_A.changed, 4);
+	vfs_read(file, &input_B.value, 4);
+	vfs_read(file, &input_B.changed, 4);
+	vfs_read(file, &output.value, 4);
 }

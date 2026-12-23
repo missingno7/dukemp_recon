@@ -176,43 +176,43 @@ void obstacle_mgr_e::vf_94(object_e *obstacle)
 	moving.remove_ptr_try(obstacle);
 }
 
-void obstacle_mgr_e::store_user_state(void *a1)
+void obstacle_mgr_e::store_user_state(void *file)
 {
 	int version = 1;
 	int end = -2;
 	int id = field_e90 ? field_e90->uid : -1;
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &version, 4);
-	vfs_write(a1, &id, 4);
-	vfs_write(a1, &random_interval, 1);
-	vfs_write(a1, &track_flags, 4);
-	vfs_write(a1, &interval, 4);
+	entity_t::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &id, 4);
+	vfs_write(file, &random_interval, 1);
+	vfs_write(file, &track_flags, 4);
+	vfs_write(file, &interval, 4);
 	float now = (float)server->loc_time;
 	float elapsed = now - last_time;
-	vfs_write(a1, &elapsed, 4);
+	vfs_write(file, &elapsed, 4);
 	for (vptrlist_t::node_t *n = moving.get_first(); n; n = n->next)
-		vfs_write(a1, &((entity_t *)n->ptr)->uid, 4);
-	vfs_write(a1, &end, 4);
+		vfs_write(file, &((entity_t *)n->ptr)->uid, 4);
+	vfs_write(file, &end, 4);
 }
 
-void obstacle_mgr_e::restore_user_state(void *a1)
+void obstacle_mgr_e::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
+	entity_t::restore_user_state(file);
 	int version, id, obstacle_id;
 	float elapsed;
-	vfs_read(a1, &version, 4);
-	vfs_read(a1, &id, 4);
-	vfs_read(a1, &random_interval, 1);
-	vfs_read(a1, &track_flags, 4);
-	vfs_read(a1, &interval, 4);
-	vfs_read(a1, &elapsed, 4);
+	vfs_read(file, &version, 4);
+	vfs_read(file, &id, 4);
+	vfs_read(file, &random_interval, 1);
+	vfs_read(file, &track_flags, 4);
+	vfs_read(file, &interval, 4);
+	vfs_read(file, &elapsed, 4);
 	last_time = (float)server->loc_time - elapsed;
 	if (id > -1) {
 		spawn_search("s=%d?u=%d?t=%d", sid, id, 1);
 		field_e90 = spawn_search_get();
 		spawn_search_stop();
 	}
-	vfs_read(a1, &obstacle_id, 4);
+	vfs_read(file, &obstacle_id, 4);
 	while (obstacle_id != -2) {
 		spawn_search("s=%d?u=%d?t=%d", sid, obstacle_id, 1);
 		entity_t *obstacle = spawn_search_get();
@@ -225,6 +225,6 @@ void obstacle_mgr_e::restore_user_state(void *a1)
 			obstacles.remove_ptr_try(obstacle);
 		}
 		spawn_search_stop();
-		vfs_read(a1, &obstacle_id, 4);
+		vfs_read(file, &obstacle_id, 4);
 	}
 }

@@ -37,7 +37,7 @@ public:
 	virtual void physics();
 	virtual void touch(colldesc_t *);
 	virtual void vf_132();
-	virtual void vf_134(const vec3_t &a1);
+	virtual void vf_134(const vec3_t &velocity);
 	virtual void vf_136();	// slot 136
 	void sub_4b220();
 	void sub_4b8c0();

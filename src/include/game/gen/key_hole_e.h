@@ -19,7 +19,7 @@ public:
 	virtual const char *get_default_name() { return classname_key_hole; }
 	virtual void init();
 	virtual void destroy();
-	virtual void vf_129(entity_t *a1);
+	virtual void vf_129(entity_t *user);
 	static evalue_def_t evd_key_type, evd_bombs_required;
 	static evalue_def_t *last_evalue_def() { return &evd_bombs_required; }
 };

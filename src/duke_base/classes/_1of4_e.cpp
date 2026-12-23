@@ -64,33 +64,33 @@ void _1of4_e::handler()
 	}
 }
 
-void _1of4_e::store_user_state(void *a1)
+void _1of4_e::store_user_state(void *file)
 {
-	char v1 = output0.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output1.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output2.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output3.value;
-	vfs_write(a1, &v1, 1);
-	v1 = input.value;
-	vfs_write(a1, &v1, 1);
+	char value = output0.value;
+	vfs_write(file, &value, 1);
+	value = output1.value;
+	vfs_write(file, &value, 1);
+	value = output2.value;
+	vfs_write(file, &value, 1);
+	value = output3.value;
+	vfs_write(file, &value, 1);
+	value = input.value;
+	vfs_write(file, &value, 1);
 }
 
-void _1of4_e::restore_user_state(void *a1)
+void _1of4_e::restore_user_state(void *file)
 {
-	char v1;
-	vfs_read(a1, &v1, 1);
-	output0.value = v1;
-	vfs_read(a1, &v1, 1);
-	output1.value = v1;
-	vfs_read(a1, &v1, 1);
-	output2.value = v1;
-	vfs_read(a1, &v1, 1);
-	output3.value = v1;
-	vfs_read(a1, &v1, 1);
-	input.value = v1;
+	char value;
+	vfs_read(file, &value, 1);
+	output0.value = value;
+	vfs_read(file, &value, 1);
+	output1.value = value;
+	vfs_read(file, &value, 1);
+	output2.value = value;
+	vfs_read(file, &value, 1);
+	output3.value = value;
+	vfs_read(file, &value, 1);
+	input.value = value;
 }
 
 void _1of4_e::system()

@@ -14,25 +14,25 @@ nand_e::~nand_e()
 {
 }
 
-void nand_e::store_user_state(void *a1)
+void nand_e::store_user_state(void *file)
 {
-	char v1 = input1.value;
-	vfs_write(a1, &v1, 1);
-	v1 = input2.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output.value;
-	vfs_write(a1, &v1, 1);
+	char value = input1.value;
+	vfs_write(file, &value, 1);
+	value = input2.value;
+	vfs_write(file, &value, 1);
+	value = output.value;
+	vfs_write(file, &value, 1);
 }
 
-void nand_e::restore_user_state(void *a1)
+void nand_e::restore_user_state(void *file)
 {
-	char v1;
-	vfs_read(a1, &v1, 1);
-	input1.value = v1;
-	vfs_read(a1, &v1, 1);
-	input2.value = v1;
-	vfs_read(a1, &v1, 1);
-	output.value = v1;
+	char value;
+	vfs_read(file, &value, 1);
+	input1.value = value;
+	vfs_read(file, &value, 1);
+	input2.value = value;
+	vfs_read(file, &value, 1);
+	output.value = value;
 }
 
 void nand_e::system()

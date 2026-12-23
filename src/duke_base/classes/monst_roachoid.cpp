@@ -111,10 +111,10 @@ void class_12aab0::vf_152()
 		vf_151();
 		return;
 	}
-	vec3_t v1 = player->mass.r_position;
-	vec3_t v2 = mass.r_position;
-	float dist = (v1[2] - v2[2]) * (v1[2] - v2[2]);
-	dist += (v1[0] - v2[0]) * (v1[0] - v2[0]);
+	vec3_t target = player->mass.r_position;
+	vec3_t here = mass.r_position;
+	float dist = (target[2] - here[2]) * (target[2] - here[2]);
+	dist += (target[0] - here[0]) * (target[0] - here[0]);
 	if (dist < ranged_dist * ranged_dist && dist > melee_dist * melee_dist) {
 		if ((anim < 24 || anim > 40) && now > next_attack_time)
 			state = 14;
@@ -132,9 +132,9 @@ void class_12aab0::vf_152()
 	}
 }
 
-void class_12aab0::vf_192(bool a1, bool a2, int a3, int a4)
+void class_12aab0::vf_192(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(a1, a2, a3, a4);
+	class_12b838::vf_192(gib, in_front, chance, type);
 	if (hiss_sound1) {
 		if (snd_playing(hiss_sound1)) {
 			snd_stop(hiss_sound1);
@@ -214,12 +214,12 @@ void class_12aab0::vf_186()
 	}
 }
 
-void class_12aab0::set_alpha(float a1)
+void class_12aab0::set_alpha(float alpha)
 {
 	if (death_type == 3) {
-		class_12b838::set_alpha(a1);
+		class_12b838::set_alpha(alpha);
 	} else {
-		set_brightness(a1);
+		set_brightness(alpha);
 	}
 }
 
@@ -255,10 +255,10 @@ void monst_roachoid3_e::vf_152()
 		vf_151();
 		return;
 	}
-	vec3_t v1 = player->mass.r_position;
-	vec3_t v2 = mass.r_position;
-	float dist = (v1[2] - v2[2]) * (v1[2] - v2[2]);
-	dist += (v1[0] - v2[0]) * (v1[0] - v2[0]);
+	vec3_t target = player->mass.r_position;
+	vec3_t here = mass.r_position;
+	float dist = (target[2] - here[2]) * (target[2] - here[2]);
+	dist += (target[0] - here[0]) * (target[0] - here[0]);
 	if (dist < ranged_dist * ranged_dist && dist > melee_dist * melee_dist) {
 		if ((anim < 24 || anim > 40) && now > next_attack_time)
 			state = 14;
@@ -274,11 +274,11 @@ void monst_roachoid3_e::vf_152()
 	}
 }
 
-void monst_roachoid3_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void monst_roachoid3_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (anim == 11)
-		a2 = 0.0f;
-	class_12b838::vf_102(a1, a2, a3, a4, a5);
+		damage = 0.0f;
+	class_12b838::vf_102(type, damage, direction, source, owner);
 }
 
 void monst_roachoid3_e::vf_168()
@@ -299,9 +299,9 @@ bool monst_roachoid3_e::vf_180()
 	}
 }
 
-void monst_roachoid3_e::vf_199(int a1)
+void monst_roachoid3_e::vf_199(int anim)
 {
-	switch (a1) {
+	switch (anim) {
 	case 10:
 		duck_time = (float)server->loc_time + 0.77f;
 		break;
@@ -309,14 +309,14 @@ void monst_roachoid3_e::vf_199(int a1)
 		ducked = false;
 		class_12b838::vf_199(12);
 	default:
-		class_12b838::vf_199(a1);
+		class_12b838::vf_199(anim);
 		break;
 	}
 }
 
-void monst_roachoid3_e::vf_201(int a1)
+void monst_roachoid3_e::vf_201(int anim)
 {
-	switch (a1) {
+	switch (anim) {
 	case 10:
 		set_height_scale(0.35f);
 		break;
@@ -324,7 +324,7 @@ void monst_roachoid3_e::vf_201(int a1)
 		set_height_scale(1.0f);
 		break;
 	default:
-		class_12b838::vf_201(a1);
+		class_12b838::vf_201(anim);
 		break;
 	}
 }
@@ -345,13 +345,13 @@ void monst_roachoid3_e::store_user_state(void *file)
 	class_12b838::store_user_state(file);
 }
 
-void monst_roachoid3_e::restore_user_state(void *a1)
+void monst_roachoid3_e::restore_user_state(void *file)
 {
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &ducked, 1);
-	vfs_read(a1, &duck_time, 4);
-	class_12b838::restore_user_state(a1);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &ducked, 1);
+	vfs_read(file, &duck_time, 4);
+	class_12b838::restore_user_state(file);
 }
 
 void monst_roachoid3_e::vf_205()

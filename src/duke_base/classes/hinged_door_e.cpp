@@ -39,7 +39,7 @@ void hinged_door_e::update_local_transforms()
 	mass.axial.rotate(mass.c_rotation);
 }
 
-void hinged_door_e::use(entity_t *a1)
+void hinged_door_e::use(entity_t *user)
 {
 	if (activation == 1 && !locked.value) {
 		if (opened.value) {
@@ -52,7 +52,7 @@ void hinged_door_e::use(entity_t *a1)
 	}
 }
 
-void hinged_door_e::touch(colldesc_t *a1)
+void hinged_door_e::touch(colldesc_t *desc)
 {
 	if (activation == 2 && !locked.value) {
 		if (opened.value) {
@@ -312,106 +312,106 @@ void hinged_door_e::system()
 	entity_t::system();
 }
 
-void hinged_door_e::store_user_state(void *a1)
+void hinged_door_e::store_user_state(void *file)
 {
-	char v1;
-	v1 = running.value;
-	vfs_write(a1, &v1, 1);
-	v1 = opened.value;
-	vfs_write(a1, &v1, 1);
-	v1 = closed.value;
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, &open_scale.value, 4);
-	v1 = open.value;
-	vfs_write(a1, &v1, 1);
-	v1 = close.value;
-	vfs_write(a1, &v1, 1);
-	v1 = locked.value;
-	vfs_write(a1, &v1, 1);
-	v1 = toggle.value;
-	vfs_write(a1, &v1, 1);
-	v1 = start_open;
-	vfs_write(a1, &v1, 1);
-	v1 = powered_mode;
-	vfs_write(a1, &v1, 1);
-	v1 = activation;
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, &open_angle, 4);
-	vfs_write(a1, &open_speed, 4);
-	vfs_write(a1, &close_speed, 4);
-	vfs_write(a1, &auto_close_delay, 4);
-	vfs_write(a1, &min_sound_dist, 4);
-	vfs_write(a1, &max_sound_dist, 4);
-	v1 = direction;
-	vfs_write(a1, &v1, 1);
-	v1 = strlen(sound_on_open);
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, sound_on_open, v1);
-	v1 = strlen(sound_on_close);
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, sound_on_close, v1);
-	v1 = strlen(sound_runing);
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, sound_runing, v1);
-	vfs_write(a1, &last_scale, 4);
-	vfs_write(a1, &axis, 12);
-	vfs_write(a1, &move_time, 4);
-	vfs_write(a1, &move, 4);
-	vfs_write(a1, &open_rotation, 12);
-	vfs_write(a1, &closed_rotation, 12);
-	vfs_write(a1, &sound_pos, 12);
-	vfs_write(a1, &mass.r_position, 12);
-	vfs_write(a1, &mass.c_rotation, 12);
-	vfs_write(a1, &mass.physics, 1);
+	char value;
+	value = running.value;
+	vfs_write(file, &value, 1);
+	value = opened.value;
+	vfs_write(file, &value, 1);
+	value = closed.value;
+	vfs_write(file, &value, 1);
+	vfs_write(file, &open_scale.value, 4);
+	value = open.value;
+	vfs_write(file, &value, 1);
+	value = close.value;
+	vfs_write(file, &value, 1);
+	value = locked.value;
+	vfs_write(file, &value, 1);
+	value = toggle.value;
+	vfs_write(file, &value, 1);
+	value = start_open;
+	vfs_write(file, &value, 1);
+	value = powered_mode;
+	vfs_write(file, &value, 1);
+	value = activation;
+	vfs_write(file, &value, 1);
+	vfs_write(file, &open_angle, 4);
+	vfs_write(file, &open_speed, 4);
+	vfs_write(file, &close_speed, 4);
+	vfs_write(file, &auto_close_delay, 4);
+	vfs_write(file, &min_sound_dist, 4);
+	vfs_write(file, &max_sound_dist, 4);
+	value = direction;
+	vfs_write(file, &value, 1);
+	value = strlen(sound_on_open);
+	vfs_write(file, &value, 1);
+	vfs_write(file, sound_on_open, value);
+	value = strlen(sound_on_close);
+	vfs_write(file, &value, 1);
+	vfs_write(file, sound_on_close, value);
+	value = strlen(sound_runing);
+	vfs_write(file, &value, 1);
+	vfs_write(file, sound_runing, value);
+	vfs_write(file, &last_scale, 4);
+	vfs_write(file, &axis, 12);
+	vfs_write(file, &move_time, 4);
+	vfs_write(file, &move, 4);
+	vfs_write(file, &open_rotation, 12);
+	vfs_write(file, &closed_rotation, 12);
+	vfs_write(file, &sound_pos, 12);
+	vfs_write(file, &mass.r_position, 12);
+	vfs_write(file, &mass.c_rotation, 12);
+	vfs_write(file, &mass.physics, 1);
 }
 
-void hinged_door_e::restore_user_state(void *a1)
+void hinged_door_e::restore_user_state(void *file)
 {
-	char v1;
-	vfs_read(a1, &v1, 1);
-	running.value = v1;
-	vfs_read(a1, &v1, 1);
-	opened.value = v1;
-	vfs_read(a1, &v1, 1);
-	closed.value = v1;
-	vfs_read(a1, &open_scale.value, 4);
-	vfs_read(a1, &v1, 1);
-	open.value = v1;
-	vfs_read(a1, &v1, 1);
-	close.value = v1;
-	vfs_read(a1, &v1, 1);
-	locked.value = v1;
-	vfs_read(a1, &v1, 1);
-	toggle.value = v1;
-	vfs_read(a1, &v1, 1);
-	start_open = v1;
-	vfs_read(a1, &v1, 1);
-	powered_mode = v1;
-	vfs_read(a1, &v1, 1);
-	activation = v1;
-	vfs_read(a1, &open_angle, 4);
-	vfs_read(a1, &open_speed, 4);
-	vfs_read(a1, &close_speed, 4);
-	vfs_read(a1, &auto_close_delay, 4);
-	vfs_read(a1, &min_sound_dist, 4);
-	vfs_read(a1, &max_sound_dist, 4);
-	vfs_read(a1, &v1, 1);
-	direction = v1;
-	vfs_read(a1, &v1, 1);
-	vfs_read(a1, sound_on_open, v1);
-	vfs_read(a1, &v1, 1);
-	vfs_read(a1, sound_on_close, v1);
-	vfs_read(a1, &v1, 1);
-	vfs_read(a1, sound_runing, v1);
-	vfs_read(a1, &last_scale, 4);
-	vfs_read(a1, &axis, 12);
-	vfs_read(a1, &move_time, 4);
-	vfs_read(a1, &move, 4);
-	vfs_read(a1, &open_rotation, 12);
-	vfs_read(a1, &closed_rotation, 12);
-	vfs_read(a1, &sound_pos, 12);
-	vfs_read(a1, &mass.r_position, 12);
-	vfs_read(a1, &mass.c_rotation, 12);
-	vfs_read(a1, &mass.physics, 1);
+	char value;
+	vfs_read(file, &value, 1);
+	running.value = value;
+	vfs_read(file, &value, 1);
+	opened.value = value;
+	vfs_read(file, &value, 1);
+	closed.value = value;
+	vfs_read(file, &open_scale.value, 4);
+	vfs_read(file, &value, 1);
+	open.value = value;
+	vfs_read(file, &value, 1);
+	close.value = value;
+	vfs_read(file, &value, 1);
+	locked.value = value;
+	vfs_read(file, &value, 1);
+	toggle.value = value;
+	vfs_read(file, &value, 1);
+	start_open = value;
+	vfs_read(file, &value, 1);
+	powered_mode = value;
+	vfs_read(file, &value, 1);
+	activation = value;
+	vfs_read(file, &open_angle, 4);
+	vfs_read(file, &open_speed, 4);
+	vfs_read(file, &close_speed, 4);
+	vfs_read(file, &auto_close_delay, 4);
+	vfs_read(file, &min_sound_dist, 4);
+	vfs_read(file, &max_sound_dist, 4);
+	vfs_read(file, &value, 1);
+	direction = value;
+	vfs_read(file, &value, 1);
+	vfs_read(file, sound_on_open, value);
+	vfs_read(file, &value, 1);
+	vfs_read(file, sound_on_close, value);
+	vfs_read(file, &value, 1);
+	vfs_read(file, sound_runing, value);
+	vfs_read(file, &last_scale, 4);
+	vfs_read(file, &axis, 12);
+	vfs_read(file, &move_time, 4);
+	vfs_read(file, &move, 4);
+	vfs_read(file, &open_rotation, 12);
+	vfs_read(file, &closed_rotation, 12);
+	vfs_read(file, &sound_pos, 12);
+	vfs_read(file, &mass.r_position, 12);
+	vfs_read(file, &mass.c_rotation, 12);
+	vfs_read(file, &mass.physics, 1);
 	set_transforms_dirty();
 }

@@ -95,12 +95,12 @@ void class_12d858::sub_38f70()
 	}
 }
 
-void class_12d858::sub_38fc0(tmatcher_t *a1)
+void class_12d858::sub_38fc0(tmatcher_t *matcher)
 {
-	a1->reset_ptrs();
+	matcher->reset_ptrs();
 	for (int i = 0; i < 5; i++) {
 		if (ignored[i].used)
-			a1->deny_ptr(ignored[i].entity);
+			matcher->deny_ptr(ignored[i].entity);
 	}
 }
 
@@ -206,16 +206,16 @@ struct world_meshes_t {
 	world_mesh_t *meshes[1];	// 0x4
 };
 
-bool class_12d858::sub_39670(world_e *a1, vec3_t a2, float a3, float *a4, vec3_t *a5)
+bool class_12d858::sub_39670(world_e *map, vec3_t a2, float radius_limit, float *a4, vec3_t *a5)
 {
-	if (a1 && (a1->type & 0x100) == 0x100) {
-		*a4 = a3 + 1.0f;
-		if (a1->mesh_item) {
-			a1->mass.axial.inverse.mult_point(&a2);
-			float radius = a3 + mass.bsphere.radius;
+	if (map && (map->type & 0x100) == 0x100) {
+		*a4 = radius_limit + 1.0f;
+		if (map->mesh_item) {
+			map->mass.axial.inverse.mult_point(&a2);
+			float radius = radius_limit + mass.bsphere.radius;
 			if (a2.length_squared() > radius * radius)
 				return true;
-			c_item_t *item = a1->mesh_item;
+			c_item_t *item = map->mesh_item;
 			if (!item)
 				return true;
 			world_meshes_t *data = (world_meshes_t *)item->get_mem_fix();
@@ -229,10 +229,10 @@ bool class_12d858::sub_39670(world_e *a1, vec3_t a2, float a3, float *a4, vec3_t
 						*a4 = dist;
 				}
 			}
-			const bbox_t *box = &a1->mass.bbox;
+			const bbox_t *box = &map->mass.bbox;
 			*a5 = (box->min + box->max) * 0.5f;
-			a1->mass.axial.matrix.mult_point(a5);
-			a1->mesh_item->unfix(1);
+			map->mass.axial.matrix.mult_point(a5);
+			map->mesh_item->unfix(1);
 		}
 	}
 	return true;
@@ -258,10 +258,10 @@ class_137000 *class_12d858::sub_398a0()
 	}
 }
 
-void class_12d858::sub_398b0(colldesc_t *a1, vec3_t *normal)
+void class_12d858::sub_398b0(colldesc_t *desc, vec3_t *normal)
 {
-	if (a1) {
-		normal->set(a1->plane[0], a1->plane[1], a1->plane[2]);
+	if (desc) {
+		normal->set(desc->plane[0], desc->plane[1], desc->plane[2]);
 		normal->normalize();
 	}
 }
@@ -278,57 +278,57 @@ entity_base_t *class_12d858::sub_39920()
 	return 0;
 }
 
-void class_12d858::vf_133(class_130c50 *a1)
+void class_12d858::vf_133(class_130c50 *new_weapon)
 {
 	if (weapon)
 		weapon->sub_51040(this);
-	weapon = a1;
+	weapon = new_weapon;
 }
 
-void class_12d858::sub_39980(class_137000 *a1)
+void class_12d858::sub_39980(class_137000 *new_shooter)
 {
 	if (shooter)
 		shooter->sub_8bab0(this);
-	shooter = a1;
+	shooter = new_shooter;
 	if (shooter)
 		shooter->sub_8ba80(this);
 }
 
-void class_12d858::vf_134(const vec3_t &a1)
+void class_12d858::vf_134(const vec3_t &velocity)
 {
-	apply_acceleration(a1);
-	cartes_2_ypr(&mass.c_rotation, a1);
+	apply_acceleration(velocity);
+	cartes_2_ypr(&mass.c_rotation, velocity);
 }
 
-void class_12d858::apply_acceleration(const vec3_t &a1)
+void class_12d858::apply_acceleration(const vec3_t &acceleration)
 {
-	actor_mover_e::apply_acceleration(a1);
-	cartes_2_ypr(&mass.c_rotation, a1);
+	actor_mover_e::apply_acceleration(acceleration);
+	cartes_2_ypr(&mass.c_rotation, acceleration);
 }
 
-void class_12d858::store_user_state(void *a1)
+void class_12d858::store_user_state(void *file)
 {
 	int version = 1;
-	actor_mover_e::store_user_state(a1);
-	vfs_write(a1, &version, 4);
-	vfs_write(a1, &mass.r_position, sizeof(vec3_t));
-	vfs_write(a1, &mass.c_rotation, sizeof(vec3_t));
-	vfs_write(a1, &mass.position_velocity, sizeof(vec3_t));
-	vfs_write(a1, &damage, 4);
-	vfs_write(a1, &damage_radius, 4);
-	vfs_write(a1, &field_bc8, 4);
+	actor_mover_e::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &mass.r_position, sizeof(vec3_t));
+	vfs_write(file, &mass.c_rotation, sizeof(vec3_t));
+	vfs_write(file, &mass.position_velocity, sizeof(vec3_t));
+	vfs_write(file, &damage, 4);
+	vfs_write(file, &damage_radius, 4);
+	vfs_write(file, &field_bc8, 4);
 }
 
-void class_12d858::restore_user_state(void *a1)
+void class_12d858::restore_user_state(void *file)
 {
 	int version;
-	actor_mover_e::restore_user_state(a1);
-	vfs_read(a1, &version, 4);
-	vfs_read(a1, &mass.r_position, sizeof(vec3_t));
-	vfs_read(a1, &mass.c_rotation, sizeof(vec3_t));
-	vfs_read(a1, &mass.position_velocity, sizeof(vec3_t));
-	vfs_read(a1, &damage, 4);
-	vfs_read(a1, &damage_radius, 4);
-	vfs_read(a1, &field_bc8, 4);
+	actor_mover_e::restore_user_state(file);
+	vfs_read(file, &version, 4);
+	vfs_read(file, &mass.r_position, sizeof(vec3_t));
+	vfs_read(file, &mass.c_rotation, sizeof(vec3_t));
+	vfs_read(file, &mass.position_velocity, sizeof(vec3_t));
+	vfs_read(file, &damage, 4);
+	vfs_read(file, &damage_radius, 4);
+	vfs_read(file, &field_bc8, 4);
 }
 

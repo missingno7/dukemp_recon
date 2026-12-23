@@ -51,16 +51,16 @@ public:
 	virtual void build_camera_matrices(matrix_t *, matrix_t *);
 	virtual void vf_95();
 	virtual void vf_96();
-	virtual void vf_97(entity_proc_t *a1);
+	virtual void vf_97(entity_proc_t *new_server);
 	virtual void vf_107();	// slot 107
 	virtual void vf_108();	// slot 108
 	virtual void vf_109();	// slot 109
 	virtual void vf_110();	// slot 110
 	void sub_8c2f0();
 	void sub_8cbb0(camera_shot_t *a1);
-	void sub_8cc80(class_137000 *a1);
-	class_137000 *sub_8d590(class_137000 *a1);
-	void sub_8d5c0(class_137000 *a1);
+	void sub_8cc80(class_137000 *target);
+	class_137000 *sub_8d590(class_137000 *target);
+	void sub_8d5c0(class_137000 *target);
 };
 
 #endif

@@ -222,12 +222,12 @@ cdata_t *map_e::link_clist(const vec3_t &a1, const vec3_t &a2, const vec3_t &a3)
 	return cdata;
 }
 
-bool map_e::clip_vector(object_e *object, cdata_t *planes, const vec3_t &a3, const vec3_t &a4, const vec3_t &a5, vec3_t *pos, vec4_t *plane, void **a8)
+bool map_e::clip_vector(object_e *object, cdata_t *planes, const vec3_t &from, const vec3_t &to, const vec3_t &box, vec3_t *pos, vec4_t *plane, void **clist)
 {
 	vec3_t start, end, size;
-	start = a3;
-	end = a4;
-	size = a5;
+	start = from;
+	end = to;
+	size = box;
 	float offset = object ? -object->mass.dimensions_yred : 0.0f;
 	if (object)
 		size[1] -= (float)fabs(object->mass.dimensions_yred);
@@ -418,11 +418,11 @@ bool map_e::clip_point(object_e *a1, cdata_t *a2, const vec3_t &a3, const vec3_t
 	return true;
 }
 
-int map_e::refl_planes(object_e *object, cdata_t *a2, const vec3_t &a3, const vec3_t &dir, const vec3_t &a5, vec4_t *planes, int max_count)
+int map_e::refl_planes(object_e *object, cdata_t *a2, const vec3_t &position, const vec3_t &dir, const vec3_t &box, vec4_t *planes, int max_count)
 {
 	vec3_t center, size;
-	center = a3;
-	size = a5;
+	center = position;
+	size = box;
 	float offset = object ? -object->mass.dimensions_yred : 0.0f;
 	if (object)
 		size[1] -= (float)fabs(object->mass.dimensions_yred);
@@ -450,12 +450,12 @@ int map_e::refl_planes(object_e *object, cdata_t *a2, const vec3_t &a3, const ve
 	return count;
 }
 
-bool map_e::ray_test(const vec3_t &a1, const vec3_t &a2)
+bool map_e::ray_test(const vec3_t &from, const vec3_t &to)
 {
 	vec3_t pos, start, end;
 	pos = get_world_pos();
-	start.subm(a1, pos);
-	end.subm(a2, pos);
+	start.subm(from, pos);
+	end.subm(to, pos);
 	if (find_ray_boxes(start, end)) {
 		vec3_t points[3];
 		float t;
@@ -466,12 +466,12 @@ bool map_e::ray_test(const vec3_t &a1, const vec3_t &a2)
 	return false;
 }
 
-bool map_e::ray_collide(const vec3_t &a1, const vec3_t &a2, vec3_t *hit, vec4_t *hit_plane, void **a5, int *hit_material)
+bool map_e::ray_collide(const vec3_t &from, const vec3_t &to, vec3_t *hit, vec4_t *hit_plane, void **clist, int *hit_material)
 {
 	vec3_t pos = get_world_pos();
 	vec3_t start, end;
-	start.subm(a1, pos);
-	end.subm(a2, pos);
+	start.subm(from, pos);
+	end.subm(to, pos);
 	if (find_ray_boxes(start, end)) {
 		vec3_t points[3];
 		vec4_t plane;

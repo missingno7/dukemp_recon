@@ -72,23 +72,23 @@ void timer_e::init()
 		active.receive(sid, uid, start_running);
 }
 
-void timer_e::store_user_state(void *a1)
+void timer_e::store_user_state(void *file)
 {
-	char v1 = active.value;
-	vfs_write(a1, &v1, 1);
-	v1 = signal.value;
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, &curr_time.value, 4);
-	vfs_write(a1, &field_21c, 4);
+	char value = active.value;
+	vfs_write(file, &value, 1);
+	value = signal.value;
+	vfs_write(file, &value, 1);
+	vfs_write(file, &curr_time.value, 4);
+	vfs_write(file, &field_21c, 4);
 }
 
-void timer_e::restore_user_state(void *a1)
+void timer_e::restore_user_state(void *file)
 {
-	char v1;
-	vfs_read(a1, &v1, 1);
-	active.value = v1;
-	vfs_read(a1, &v1, 1);
-	signal.value = v1;
-	vfs_read(a1, &curr_time.value, 4);
-	vfs_read(a1, &field_21c, 4);
+	char value;
+	vfs_read(file, &value, 1);
+	active.value = value;
+	vfs_read(file, &value, 1);
+	signal.value = value;
+	vfs_read(file, &curr_time.value, 4);
+	vfs_read(file, &field_21c, 4);
 }

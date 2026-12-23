@@ -45,10 +45,10 @@ void actor_proj_qr_barrel_e::c_handler()
 	}
 }
 
-void actor_proj_qr_barrel_e::touch(colldesc_t *a1)
+void actor_proj_qr_barrel_e::touch(colldesc_t *desc)
 {
 	if (!field_c44) {
-		actor_proj_pbomb_e::touch(a1);
+		actor_proj_pbomb_e::touch(desc);
 		vf_132();
 	}
 }
@@ -60,7 +60,7 @@ void actor_proj_qr_barrel_e::physics()
 	}
 }
 
-void actor_proj_qr_barrel_e::draw(const vec3_t &a1)
+void actor_proj_qr_barrel_e::draw(const vec3_t &camera)
 {
-	actor_proj_pbomb_e::draw(a1);
+	actor_proj_pbomb_e::draw(camera);
 }

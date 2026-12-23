@@ -50,16 +50,16 @@ public:
 	virtual void vf_186();
 	virtual void vf_187();
 	virtual void vf_188();
-	virtual void vf_190(const monst_alert_t *a1);
-	virtual void vf_192(bool a1, bool a2, int a3, int a4);
-	virtual void vf_194(bool a1);
+	virtual void vf_190(const monst_alert_t *alert);
+	virtual void vf_192(bool gib, bool in_front, int chance, int type);
+	virtual void vf_194(bool gib);
 	virtual bool vf_195();
 	virtual bool vf_196();
-	virtual void vf_199(int a1);
+	virtual void vf_199(int anim);
 	virtual const char *vf_204() { return "femech_anims"; }
 	virtual void vf_205();
 	virtual monst_anim_set_t *vf_206() { return &anims; }
-	virtual void vf_207(int a1, const monst_event_t *a2);
+	virtual void vf_207(int event, const monst_event_t *data);
 	bool sub_199a0();
 	void sub_1a390();
 	void sub_1a420();

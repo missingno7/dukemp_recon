@@ -183,10 +183,10 @@ void class_129970::destroy()
 }
 
 // The linker folded this copy with class_12b4d8::draw (0x2b420).
-void class_129970::draw(const vec3_t &a1)
+void class_129970::draw(const vec3_t &camera)
 {
-	class_12b838::draw(a1);
-	sub_34e70(a1);
+	class_12b838::draw(camera);
+	sub_34e70(camera);
 }
 
 void class_129970::vf_147()
@@ -259,12 +259,12 @@ void class_129970::c_handler()
 	}
 }
 
-void class_129970::vf_107(double a1, unsigned char a2)
+void class_129970::vf_107(double time, unsigned char type)
 {
-	class_12b838::vf_107(a1, a2);
+	class_12b838::vf_107(time, type);
 	if (flash_state == 0 && !flags.alert)
 		flags.sees_player = false;
-	if (!flags.dead && !field_a14 && a2 == 1) {
+	if (!flags.dead && !field_a14 && type == 1) {
 		if (!snd_playing(idle_sound)) {
 			snd_position(idle_sound, get_world_pos());
 			snd_play(idle_sound);
@@ -402,15 +402,15 @@ void class_129970::sub_223c0()
 	}
 }
 
-void class_129970::vf_192(bool a1, bool a2, int a3, int a4)
+void class_129970::vf_192(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(a1, a2, a3, a4);
+	class_12b838::vf_192(gib, in_front, chance, type);
 	if (draw_enabled) {
 		if (flare) {
 			srv_kill(server, flare);
 			flare = 0;
 		}
-		if (a4 != 10 || a3 != -1) {
+		if (type != 10 || chance != -1) {
 			flags.gibbed = true;
 			draw_enabled = false;
 			gravity_disabled = false;
@@ -430,7 +430,7 @@ void class_129970::vf_192(bool a1, bool a2, int a3, int a4)
 	}
 }
 
-void class_129970::sub_226d0(bool a1)
+void class_129970::sub_226d0(bool on)
 {
 	actor_explo_e *explosion = (actor_explo_e *)game_module->sub_e9120(server, classname_actor_explo, 0);
 	if (explosion) {
@@ -438,7 +438,7 @@ void class_129970::sub_226d0(bool a1)
 		explosion->set_value("damage_amount", "40");
 		explosion->mass.r_position = mass.r_position;
 		explosion->init();
-		if (a1)
+		if (on)
 			srv_kill(explosion->server, explosion);
 	}
 	actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
@@ -452,7 +452,7 @@ void class_129970::sub_226d0(bool a1)
 		debris->sub_65780("flare_deg", 180.0f);
 		debris->mass.r_position = mass.r_position;
 		debris->init();
-		if (a1)
+		if (on)
 			srv_kill(debris->server, debris);
 	}
 }
@@ -599,9 +599,9 @@ void class_129970::vf_205()
 	class_12b838::vf_205();
 }
 
-void class_129970::vf_106(unsigned char a1)
+void class_129970::vf_106(unsigned char message)
 {
-	switch (a1) {
+	switch (message) {
 	case 0x85:
 		noticed = true;
 		break;
@@ -610,7 +610,7 @@ void class_129970::vf_106(unsigned char a1)
 		vf_192(true, true, 1, 0);
 		break;
 	default:
-		class_12c288::vf_106(a1);
+		class_12c288::vf_106(message);
 		break;
 	}
 }
@@ -627,11 +627,11 @@ void monst_hovermech1_e::vf_186()
 {
 }
 
-void monst_hovermech1_e::touch(colldesc_t *a1)
+void monst_hovermech1_e::touch(colldesc_t *desc)
 {
-	class_12b838::touch(a1);
+	class_12b838::touch(desc);
 	if (!field_a14 && !flags.dead) {
-		entity_t *other = a1->entity;
+		entity_t *other = desc->entity;
 		if ((other->type & 2) && (other->type_user & 2) && (server->flags & 8)) {
 			unsigned char message = 0x86;
 			net_send(&message, sizeof(message), true);

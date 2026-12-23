@@ -70,17 +70,17 @@ void sun_light_e::luminate(unsigned long *out, const unsigned long *in, const ve
 		rgb_stream_add(out, colors, in, count);
 }
 
-int sun_light_e::edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4)
+int sun_light_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &view)
 {
 	return 0;
 }
 
-void sun_light_e::store_user_state(void *a1)
+void sun_light_e::store_user_state(void *file)
 {
-	entity_t::store_user_state(a1);
+	entity_t::store_user_state(file);
 }
 
-void sun_light_e::restore_user_state(void *a1)
+void sun_light_e::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
+	entity_t::restore_user_state(file);
 }

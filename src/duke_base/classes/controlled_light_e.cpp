@@ -67,21 +67,21 @@ void controlled_light_e::init()
 	}
 }
 
-void controlled_light_e::store_user_state(void *a1)
+void controlled_light_e::store_user_state(void *file)
 {
-	entity_t::store_user_state(a1);
-	char v1 = activate.value;
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, &power.value, 4);
+	entity_t::store_user_state(file);
+	char value = activate.value;
+	vfs_write(file, &value, 1);
+	vfs_write(file, &power.value, 4);
 }
 
-void controlled_light_e::restore_user_state(void *a1)
+void controlled_light_e::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
-	char v1;
-	vfs_read(a1, &v1, 1);
-	activate.value = v1;
-	vfs_read(a1, &power.value, 4);
+	entity_t::restore_user_state(file);
+	char value;
+	vfs_read(file, &value, 1);
+	activate.value = value;
+	vfs_read(file, &power.value, 4);
 }
 
 void controlled_light_e::system()

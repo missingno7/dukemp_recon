@@ -25,17 +25,17 @@ area_secret_e::~area_secret_e()
 {
 }
 
-void area_secret_e::vf_111(actor_player_e *a1)
+void area_secret_e::vf_111(actor_player_e *player)
 {
-	if (vf_110(a1))
+	if (vf_110(player))
 		output.send(sid, uid, 1);
 	else
 		output.send(sid, uid, 0);
-	help_area_e::vf_111(a1);
-	if (area_active.value && vf_110(a1) && (a1->type & 2) && (a1->type_user & 0x100)) {
+	help_area_e::vf_111(player);
+	if (area_active.value && vf_110(player) && (player->type & 2) && (player->type_user & 0x100)) {
 		area_active.send(sid, uid, 0);
-		a1->field_111c->secrets += 1.0f;
-		a1->sub_792f0(1, 0, 5, true, false);
+		player->field_111c->secrets += 1.0f;
+		player->sub_792f0(1, 0, 5, true, false);
 		if (field_1074 && !game_module->game->paused)
 			snd_play(field_1074);
 	}

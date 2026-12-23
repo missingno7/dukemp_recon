@@ -52,14 +52,14 @@ const char *scale_e::get_classname()
 	return "scale";
 }
 
-void scale_e::store_user_state(void *a1)
+void scale_e::store_user_state(void *file)
 {
-	vfs_write(a1, &input.value, 4);
-	vfs_write(a1, &output.value, 4);
+	vfs_write(file, &input.value, 4);
+	vfs_write(file, &output.value, 4);
 }
 
-void scale_e::restore_user_state(void *a1)
+void scale_e::restore_user_state(void *file)
 {
-	vfs_read(a1, &input.value, 4);
-	vfs_read(a1, &output.value, 4);
+	vfs_read(file, &input.value, 4);
+	vfs_read(file, &output.value, 4);
 }

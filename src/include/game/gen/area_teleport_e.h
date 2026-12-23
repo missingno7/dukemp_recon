@@ -38,8 +38,8 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_111(actor_player_e *a1);
-	void sub_9d6e0(actor_player_e *a1);	// start the transport
+	virtual void vf_111(actor_player_e *player);
+	void sub_9d6e0(actor_player_e *player);	// start the transport
 	void sub_9d890();
 	static evalue_def_t evd_rotation, evd_target, evd_start_on, evd_effect_type, evd_fade_style, evd_delay;
 	static evalue_def_t *last_evalue_def() { return &evd_delay; }

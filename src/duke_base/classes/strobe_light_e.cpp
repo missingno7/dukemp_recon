@@ -76,25 +76,25 @@ void strobe_light_e::init()
 	activate.receive(sid, uid, start_on);
 }
 
-void strobe_light_e::store_user_state(void *a1)
+void strobe_light_e::store_user_state(void *file)
 {
-	entity_t::store_user_state(a1);
-	char v1 = activate.value;
-	vfs_write(a1, &v1, 1);
-	v1 = field_a90;
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, &field_a8c, 4);
-	vfs_write(a1, &period, 4);
+	entity_t::store_user_state(file);
+	char value = activate.value;
+	vfs_write(file, &value, 1);
+	value = field_a90;
+	vfs_write(file, &value, 1);
+	vfs_write(file, &field_a8c, 4);
+	vfs_write(file, &period, 4);
 }
 
-void strobe_light_e::restore_user_state(void *a1)
+void strobe_light_e::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
-	char v1;
-	vfs_read(a1, &v1, 1);
-	activate.value = v1;
-	vfs_read(a1, &v1, 1);
-	field_a90 = v1 != 0;
-	vfs_read(a1, &field_a8c, 4);
-	vfs_read(a1, &period, 4);
+	entity_t::restore_user_state(file);
+	char value;
+	vfs_read(file, &value, 1);
+	activate.value = value;
+	vfs_read(file, &value, 1);
+	field_a90 = value != 0;
+	vfs_read(file, &field_a8c, 4);
+	vfs_read(file, &period, 4);
 }

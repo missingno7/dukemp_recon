@@ -154,11 +154,11 @@ void mover_adv_e::update_sound(snd_element_t **element, int point)
 	}
 }
 
-void mover_adv_e::vf_118(int a1)
+void mover_adv_e::vf_118(int point)
 {
-	mover_e::vf_118(a1);
-	if (((mover_adv_e *)path)->way_sound_count > (unsigned int)a1 && ((mover_adv_e *)path)->way_sound[a1][0])
-		snd_play(way_elements[a1]);
+	mover_e::vf_118(point);
+	if (((mover_adv_e *)path)->way_sound_count > (unsigned int)point && ((mover_adv_e *)path)->way_sound[point][0])
+		snd_play(way_elements[point]);
 }
 
 void mover_adv_e::vf_116()
@@ -178,14 +178,14 @@ void mover_adv_e::touch(colldesc_t *desc)
 	}
 }
 
-int mover_adv_e::edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4)
+int mover_adv_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &view)
 {
-	return mover_e::edit_draw(a1, a2, a3, a4);
+	return mover_e::edit_draw(commands, points, state, view);
 }
 
-void mover_adv_e::edit_set_initial(evalue_def_t *a1, int a2)
+void mover_adv_e::edit_set_initial(evalue_def_t *def, int index)
 {
-	mover_e::edit_set_initial(a1, a2);
+	mover_e::edit_set_initial(def, index);
 }
 
 bool mover_adv_e::edit_evalue_valid(evalue_def_t *def)

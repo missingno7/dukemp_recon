@@ -10,10 +10,10 @@ ui_fade_image_e::~ui_fade_image_e()
 {
 }
 
-void ui_fade_image_e::vf_84(unsigned char a1)
+void ui_fade_image_e::vf_84(unsigned char alpha)
 {
-	char v1[256];
-	sprintf((char *)v1, "<IMG SRC=%s COLOR=%X%s XSCALE=STRETCH YSCALE=STRETCH>", fade_text, a1, color);
-	text.set((const char *)v1);
+	char pml[256];
+	sprintf((char *)pml, "<IMG SRC=%s COLOR=%X%s XSCALE=STRETCH YSCALE=STRETCH>", fade_text, alpha, color);
+	text.set((const char *)pml);
 	vf_83(1);
 }

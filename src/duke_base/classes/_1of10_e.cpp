@@ -116,55 +116,55 @@ void _1of10_e::handler()
 	}
 }
 
-void _1of10_e::store_user_state(void *a1)
+void _1of10_e::store_user_state(void *file)
 {
-	char v1 = output0.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output1.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output2.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output3.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output4.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output5.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output6.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output7.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output8.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output9.value;
-	vfs_write(a1, &v1, 1);
-	v1 = input.value;
-	vfs_write(a1, &v1, 1);
+	char value = output0.value;
+	vfs_write(file, &value, 1);
+	value = output1.value;
+	vfs_write(file, &value, 1);
+	value = output2.value;
+	vfs_write(file, &value, 1);
+	value = output3.value;
+	vfs_write(file, &value, 1);
+	value = output4.value;
+	vfs_write(file, &value, 1);
+	value = output5.value;
+	vfs_write(file, &value, 1);
+	value = output6.value;
+	vfs_write(file, &value, 1);
+	value = output7.value;
+	vfs_write(file, &value, 1);
+	value = output8.value;
+	vfs_write(file, &value, 1);
+	value = output9.value;
+	vfs_write(file, &value, 1);
+	value = input.value;
+	vfs_write(file, &value, 1);
 }
 
-void _1of10_e::restore_user_state(void *a1)
+void _1of10_e::restore_user_state(void *file)
 {
-	char v1;
-	vfs_read(a1, &v1, 1);
-	output0.value = v1;
-	vfs_read(a1, &v1, 1);
-	output1.value = v1;
-	vfs_read(a1, &v1, 1);
-	output2.value = v1;
-	vfs_read(a1, &v1, 1);
-	output3.value = v1;
-	vfs_read(a1, &v1, 1);
-	output4.value = v1;
-	vfs_read(a1, &v1, 1);
-	output5.value = v1;
-	vfs_read(a1, &v1, 1);
-	output6.value = v1;
-	vfs_read(a1, &v1, 1);
-	output7.value = v1;
-	vfs_read(a1, &v1, 1);
-	output8.value = v1;
-	vfs_read(a1, &v1, 1);
-	output9.value = v1;
-	vfs_read(a1, &v1, 1);
-	input.value = v1;
+	char value;
+	vfs_read(file, &value, 1);
+	output0.value = value;
+	vfs_read(file, &value, 1);
+	output1.value = value;
+	vfs_read(file, &value, 1);
+	output2.value = value;
+	vfs_read(file, &value, 1);
+	output3.value = value;
+	vfs_read(file, &value, 1);
+	output4.value = value;
+	vfs_read(file, &value, 1);
+	output5.value = value;
+	vfs_read(file, &value, 1);
+	output6.value = value;
+	vfs_read(file, &value, 1);
+	output7.value = value;
+	vfs_read(file, &value, 1);
+	output8.value = value;
+	vfs_read(file, &value, 1);
+	output9.value = value;
+	vfs_read(file, &value, 1);
+	input.value = value;
 }

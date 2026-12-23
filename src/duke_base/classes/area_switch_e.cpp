@@ -105,10 +105,10 @@ bool area_switch_e::vf_115()
 	return result;
 }
 
-bool area_switch_e::edit_val_changed(const char *a1, int a2, const char *a3, const char *a4)
+bool area_switch_e::edit_val_changed(const char *name, int index, const char *value, const char *old_value)
 {
 	bool result = false;
-	if (!stricmp(a1, "switch_type")) {
+	if (!stricmp(name, "switch_type")) {
 		if (switch_type <= 2)
 			sound_type = 0;
 		else
@@ -135,19 +135,19 @@ void area_switch_e::s_handler()
 	}
 }
 
-void area_switch_e::vf_111(actor_player_e *a1)
+void area_switch_e::vf_111(actor_player_e *player)
 {
 	unsigned char old_state = field_af4;
 	bool state = field_af4;
 	bool force = false;
-	if ((!(a1->type_user & 0x100) || trigger_type == 0 || trigger_type == 1) && area_active.value && (server->flags & 8)) {
-		bool inside = vf_110(a1);
-		bool was_inside = users.find_ptr_try(a1, 0) != 0;
+	if ((!(player->type_user & 0x100) || trigger_type == 0 || trigger_type == 1) && area_active.value && (server->flags & 8)) {
+		bool inside = vf_110(player);
+		bool was_inside = users.find_ptr_try(player, 0) != 0;
 		if (inside) {
 			if (!was_inside)
-				users.append(a1);
-		} else if (users.find_ptr_try(a1, 0)) {
-			users.remove_pos(users.find_ptr(a1, 0));
+				users.append(player);
+		} else if (users.find_ptr_try(player, 0)) {
+			users.remove_pos(users.find_ptr(player, 0));
 			on_exit.send(sid, uid, 1);
 		}
 		switch (switch_type) {
@@ -209,36 +209,36 @@ void area_switch_e::vf_111(actor_player_e *a1)
 	}
 }
 
-void area_switch_e::vf_116(snd_element_t *a1)
+void area_switch_e::vf_116(snd_element_t *sound)
 {
 	vec3_t pos(0.0f, 0.0f, 0.0f);
-	if (a1) {
+	if (sound) {
 			const matrix_t *camera = rend_camera_matrix();
 		if (camera) {
 			pos.set(0.0f, 0.0f, 0.0f);
 			camera->mult_point(&pos);
 			float distance = (pos - get_world_pos()).length();
-			snd_position(a1, get_world_pos());
-			snd_distances(a1, distance * 2.0f, distance * 4.0f);
-			snd_play(a1);
+			snd_position(sound, get_world_pos());
+			snd_distances(sound, distance * 2.0f, distance * 4.0f);
+			snd_play(sound);
 		}
 	}
 }
 
-void area_switch_e::store_user_state(void *a1)
+void area_switch_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	class_1379c8::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_af4, 1);
+	int version = 1;
+	class_1379c8::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &field_af4, 1);
 }
 
-void area_switch_e::restore_user_state(void *a1)
+void area_switch_e::restore_user_state(void *file)
 {
-	class_1379c8::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &field_af4, 1);
+	class_1379c8::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &field_af4, 1);
 }
 
 void area_switch_e::net_recv_update(bool)

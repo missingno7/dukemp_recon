@@ -87,9 +87,9 @@ void boss_wozma_e::destroy()
 	game_module->sub_e7f10(0, 0, 0);
 }
 
-void boss_wozma_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void boss_wozma_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	if (a5 != player)
+	if (owner != player)
 		return;
 	if (waiting) {
 		if (!alive)
@@ -102,7 +102,7 @@ void boss_wozma_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, enti
 			game_module->sub_e7060(server)->field_ed8 = true;
 	}
 	if (alive) {
-		health -= a2;
+		health -= damage;
 		if (health <= 0.0f) {
 			game_module->sub_e7f10(0, 0, 0);
 			dead.send(sid, uid, 1);
@@ -225,11 +225,11 @@ void boss_wozma_e::sub_17910()
 	}
 }
 
-void boss_wozma_e::touch(colldesc_t *a1)
+void boss_wozma_e::touch(colldesc_t *desc)
 {
-	if (a1->entity == player)
+	if (desc->entity == player)
 		player->vf_102(2, 20000.0f, field_b20, this, this);
-	actor_mover_e::touch(a1);
+	actor_mover_e::touch(desc);
 }
 
 void boss_wozma_e::pre_draw()
@@ -238,9 +238,9 @@ void boss_wozma_e::pre_draw()
 	entity_t::pre_draw();
 }
 
-void boss_wozma_e::draw(const vec3_t &a1)
+void boss_wozma_e::draw(const vec3_t &camera)
 {
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	if (game_module->sub_e6eb0())
 		rend_set_projection_type(PM_FRUSTUM);
 }

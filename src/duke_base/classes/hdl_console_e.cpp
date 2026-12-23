@@ -64,9 +64,9 @@ void hdl_console_e::handler()
 	}
 }
 
-bool hdl_console_e::vf_64(int id, int message, void *a3, void *a4)
+bool hdl_console_e::vf_64(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, a3, a4);
+	ui_handler_default_e::vf_64(id, message, data, extra);
 	if (message == 5 && id == 1) {
 		ui_inputline_e *input = (ui_inputline_e *)window->vf_74(1);
 		if (game_module->game->field_564 || !stricmp(input->get_text(), "quit")) {
@@ -74,16 +74,16 @@ bool hdl_console_e::vf_64(int id, int message, void *a3, void *a4)
 		}
 	} else if (id == 999) {
 		if (message == 11) {
-			unsigned short key = *(unsigned short *)a3;
+			unsigned short key = *(unsigned short *)data;
 			if (key == 0xc9 || key == 0xd1) {
 				scrolling = false;
 			}
 		} else if (message == 10) {
-			unsigned short key = *(unsigned short *)a3;
+			unsigned short key = *(unsigned short *)data;
 			if (key == 0xc9) {
 				scrolling = true;
 				scroll_time = clock;
-				unsigned char shift = *(unsigned char *)a4;
+				unsigned char shift = *(unsigned char *)extra;
 				if (shift & 0x30) {
 					scroll_lines = message_history_count();
 				} else if (shift & 3) {
@@ -94,7 +94,7 @@ bool hdl_console_e::vf_64(int id, int message, void *a3, void *a4)
 			} else if (key == 0xd1) {
 				scrolling = true;
 				scroll_time = clock;
-				unsigned char shift = *(unsigned char *)a4;
+				unsigned char shift = *(unsigned char *)extra;
 				if (shift & 0x30) {
 					scroll_lines = -message_history_count();
 				} else if (shift & 3) {

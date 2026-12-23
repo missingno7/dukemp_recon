@@ -31,7 +31,7 @@ fog_area_e::fog_area_e()
 	run_level = 1;
 }
 
-void fog_area_e::draw(const vec3_t &a1)
+void fog_area_e::draw(const vec3_t &camera)
 {
 }
 
@@ -76,26 +76,26 @@ void fog_area_e::handler()
 	field_a90 = pack_color(color[0], color[1], color[2]);
 }
 
-float fog_area_e::inside_dist(const vec3_t &a1, const vec3_t &a2)
+float fog_area_e::inside_dist(const vec3_t &from, const vec3_t &to)
 {
 	if (field_a94) {
-		return area_dist(field_a94, a1, a2);
+		return area_dist(field_a94, from, to);
 	} else {
 		return 0.0f;
 	}
 }
 
-unsigned long fog_area_e::inside_color(float a1)
+unsigned long fog_area_e::inside_color(float dist)
 {
 	return field_a8c;
 }
 
-float fog_area_e::inside_intensity(float a1)
+float fog_area_e::inside_intensity(float dist)
 {
-	if (0.0f > (a1 * field_ac8)) {
+	if (0.0f > (dist * field_ac8)) {
 		return 0.0f;
 	} else {
-		return (a1 * field_ac8);
+		return (dist * field_ac8);
 	}
 }
 

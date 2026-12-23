@@ -41,14 +41,14 @@ public:
 	virtual void touch(colldesc_t *);
 	virtual void vf_95();
 	virtual void vf_96();
-	virtual void vf_99(camera_shot_t *a1);
+	virtual void vf_99(camera_shot_t *shot);
 	virtual void check_ground();
 	virtual void vf_131();	// slot 131
 	virtual void vf_132();	// slot 132
 	virtual void vf_133();	// slot 133
-	virtual void vf_134(const vec3_t &a1, const vec3_t &a2);	// slot 134
-	virtual void vf_135(vec3_t *a1);	// slot 135
-	virtual void vf_136(vec3_t *a1);	// slot 136
+	virtual void vf_134(const vec3_t &position, const vec3_t &rotation);	// slot 134
+	virtual void vf_135(vec3_t *dir);	// slot 135
+	virtual void vf_136(vec3_t *origin);	// slot 136
 	virtual int vf_137(int a1, int a2) { return a2; }	// slot 137
 	virtual int vf_138(int a1) { return 0; }	// slot 138
 	virtual const char *vf_139() { return "scripts/particles/decal_shadow.sc"; }	// slot 139

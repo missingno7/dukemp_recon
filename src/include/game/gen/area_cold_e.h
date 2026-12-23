@@ -20,7 +20,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	virtual void vf_111(actor_player_e *a1);
+	virtual void vf_111(actor_player_e *player);
 };
 
 #endif

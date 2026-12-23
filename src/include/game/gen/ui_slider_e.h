@@ -35,9 +35,9 @@ public:
 	virtual const char *get_classname();
 	virtual void handler();
 	virtual void vf_70();
-	virtual bool vf_72(const char *a1);
+	virtual bool vf_72(const char *command);
 	virtual void vf_78(ui_event_t *event);
-	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);
+	virtual bool vf_80(ui_view_e *view, int message, void *data, void *extra);
 	virtual void vf_83(int flags);
 	virtual int vf_84(int value);	// slot 84
 	virtual int vf_85(int value);	// slot 85

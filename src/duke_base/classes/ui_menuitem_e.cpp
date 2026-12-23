@@ -143,14 +143,14 @@ void ui_menuitem_e::vf_84(int index, const char *command)
 	}
 }
 
-bool ui_menuitem_e::vf_72(const char *a1)
+bool ui_menuitem_e::vf_72(const char *command)
 {
-	bool handled = ui_view_e::vf_72(a1);
+	bool handled = ui_view_e::vf_72(command);
 	if (handled) {
 		return handled;
 	}
 	arg_t args;
-	args.separate(a1, ' ', -1, true, false);
+	args.separate(command, ' ', -1, true, false);
 	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_cmd")) {
 		vf_84(v_atoi(args.argv[2]), args.argv[3]);
 		return true;

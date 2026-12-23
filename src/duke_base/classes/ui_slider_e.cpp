@@ -260,9 +260,9 @@ void ui_slider_e::handler()
 	}
 }
 
-bool ui_slider_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_slider_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
 {
-	bool result = ui_view_e::vf_80(view, message, a3, a4);
+	bool result = ui_view_e::vf_80(view, message, data, extra);
 	if (view == this) {
 		if (message == 0x32) {
 			if (mouse_buttons & 1) {
@@ -327,14 +327,14 @@ void ui_slider_e::drag(float x, float y)
 	}
 }
 
-bool ui_slider_e::vf_72(const char *a1)
+bool ui_slider_e::vf_72(const char *command)
 {
-	bool handled = ui_view_e::vf_72(a1);
+	bool handled = ui_view_e::vf_72(command);
 	if (handled) {
 		return handled;
 	}
 	arg_t args;
-	args.separate(a1, ' ', -1, true, false);
+	args.separate(command, ' ', -1, true, false);
 	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_value")) {
 		vf_84(v_atoi(args.argv[2]));
 		return true;

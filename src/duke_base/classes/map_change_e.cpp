@@ -60,11 +60,11 @@ void map_change_e::init()
 	force_change.receive(sid, uid, 0);
 }
 
-void map_change_e::vf_111(actor_player_e *a1)
+void map_change_e::vf_111(actor_player_e *player)
 {
 	if (target_map[0] && area_active.value) {
-		int inside = vf_110(a1);
-		if ((a1->type & 2) && (a1->type_user & 0x100)) {
+		int inside = vf_110(player);
+		if ((player->type & 2) && (player->type_user & 0x100)) {
 			if (!inside) {
 				field_c58 = true;
 			} else {

@@ -313,9 +313,9 @@ void actor_weap_prpg_e::vf_133(vec3_t *out, const vec3_t &offset)
 	}
 }
 
-void actor_weap_prpg_e::vf_131(int a1)
+void actor_weap_prpg_e::vf_131(int event)
 {
-	if (!a1) {
+	if (!event) {
 		loaded = true;
 	}
 }
@@ -325,9 +325,9 @@ void actor_weap_prpg_e::vf_128()
 	precache_sound("sounds/e01/explo/pipe-explode.ogg", 0);
 }
 
-void actor_weap_prpg_e::draw(const vec3_t &a1)
+void actor_weap_prpg_e::draw(const vec3_t &camera)
 {
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	draw_puffs();
 }
 

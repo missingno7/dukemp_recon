@@ -482,15 +482,15 @@ void actor_weap_geagle_e::sub_55500()
 	sub_8bb60(250000.0f);
 }
 
-void actor_weap_geagle_e::draw(const vec3_t &a1)
+void actor_weap_geagle_e::draw(const vec3_t &camera)
 {
-	class_131598::draw(a1);
+	class_131598::draw(camera);
 	vf_141(&flash);
 }
 
-void actor_weap_geagle_e::vf_131(int a1)
+void actor_weap_geagle_e::vf_131(int event)
 {
-	switch (a1) {
+	switch (event) {
 	case 0:
 		shot_ready = true;
 		return;

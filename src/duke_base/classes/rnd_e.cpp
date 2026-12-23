@@ -55,25 +55,25 @@ void rnd_e::handler()
 	field_1b4 = false;
 }
 
-void rnd_e::store_user_state(void *a1)
+void rnd_e::store_user_state(void *file)
 {
-	char v1 = trigger.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output.value;
-	vfs_write(a1, &v1, 1);
-	v1 = field_1b4;
-	vfs_write(a1, &v1, 1);
+	char value = trigger.value;
+	vfs_write(file, &value, 1);
+	value = output.value;
+	vfs_write(file, &value, 1);
+	value = field_1b4;
+	vfs_write(file, &value, 1);
 }
 
-void rnd_e::restore_user_state(void *a1)
+void rnd_e::restore_user_state(void *file)
 {
-	char v1;
-	vfs_read(a1, &v1, 1);
-	trigger.value = v1;
-	vfs_read(a1, &v1, 1);
-	output.value = v1;
-	vfs_read(a1, &v1, 1);
-	field_1b4 = v1;
+	char value;
+	vfs_read(file, &value, 1);
+	trigger.value = value;
+	vfs_read(file, &value, 1);
+	output.value = value;
+	vfs_read(file, &value, 1);
+	field_1b4 = value;
 }
 
 void rnd_e::system()

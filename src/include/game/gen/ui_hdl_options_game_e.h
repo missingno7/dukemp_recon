@@ -16,7 +16,7 @@ public:
 	ui_hdl_options_game_e();
 	virtual ~ui_hdl_options_game_e();
 	virtual void handler();
-	virtual bool vf_64(int id, int message, void *a3, void *a4);
+	virtual bool vf_64(int id, int message, void *data, void *extra);
 	virtual void vf_70();
 	void update_texts();	// 0xa7040
 	void set_text(int id, int on, const char *on_text, const char *off_text);	// 0xa7100

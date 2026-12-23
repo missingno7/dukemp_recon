@@ -523,17 +523,17 @@ void actor_player_e::sub_77560()
 	}
 }
 
-float actor_player_e::sub_775b0(int a1)
+float actor_player_e::sub_775b0(int index)
 {
-	return player_cvars[a1].value;
+	return player_cvars[index].value;
 }
 
-void actor_player_e::sub_775d0(int a1)
+void actor_player_e::sub_775d0(int new_state)
 {
 	int previous = field_b7c;
-	states[previous]->leave(this, a1);
-	field_b7c = a1;
-	states[a1]->enter(this, previous);
+	states[previous]->leave(this, new_state);
+	field_b7c = new_state;
+	states[new_state]->enter(this, previous);
 }
 
 void actor_player_e::sub_77610(int a1)
@@ -659,7 +659,7 @@ void actor_player_e::sub_77a70()
 	}
 }
 
-void actor_player_e::build_camera_matrices(matrix_t *a1, matrix_t *a2)
+void actor_player_e::build_camera_matrices(matrix_t *matrix, matrix_t *inverse)
 {
 	axial_t axial;
 	float near_clip, far_clip, fov;
@@ -682,13 +682,13 @@ void actor_player_e::build_camera_matrices(matrix_t *a1, matrix_t *a2)
 		axial.translate(get_world_pos() + vec3_t(0.0f, 40.0f, 0.0f));
 		axial.rotate(mass.c_rotation);
 	}
-	*a1 = axial.matrix;
-	*a2 = axial.inverse;
+	*matrix = axial.matrix;
+	*inverse = axial.inverse;
 }
 
-void actor_player_e::vf_97(entity_proc_t *a1)
+void actor_player_e::vf_97(entity_proc_t *new_server)
 {
-	class_137378::vf_97(a1);
+	class_137378::vf_97(new_server);
 	field_b20 = 0;
 	field_e10 = 0.0f;
 	field_e14 = 0.0f;
@@ -706,11 +706,11 @@ void actor_player_e::vf_97(entity_proc_t *a1)
 	vf_140();
 }
 
-bool actor_player_e::sub_77e30(int a1)
+bool actor_player_e::sub_77e30(int index)
 {
-	if (a1 < 0 || a1 > 1 || !field_edc[a1])
+	if (index < 0 || index > 1 || !field_edc[index])
 		return false;
-	return snd_playing(field_edc[a1]) ? true : false;
+	return snd_playing(field_edc[index]) ? true : false;
 }
 
 void actor_player_e::sub_77e60(int event, int channel)
@@ -747,13 +747,13 @@ void actor_player_e::sub_77e60(int event, int channel)
 	}
 }
 
-void actor_player_e::sub_77fb0(const char *a1, float a2, bool a3, bool a4)
+void actor_player_e::sub_77fb0(const char *path, float delay, bool a3, bool a4)
 {
 	def_pool_t *pool = game_module->sub_e6d10(0);
 	const char *file = 0;
-	if (a2 > 0.0f && !field_10f9) {
-		field_10f0 = a1;
-		field_10f4 = a2;
+	if (delay > 0.0f && !field_10f9) {
+		field_10f0 = path;
+		field_10f4 = delay;
 		field_10f8 = a3;
 		field_10f9 = a4;
 		return;
@@ -768,7 +768,7 @@ void actor_player_e::sub_77fb0(const char *a1, float a2, bool a3, bool a4)
 		snd_delete(field_edc[0]);
 	field_edc[0] = 0;
 	if (a3) {
-		file = a1;
+		file = path;
 	} else {
 		if (!pool)
 			return;
@@ -776,13 +776,13 @@ void actor_player_e::sub_77fb0(const char *a1, float a2, bool a3, bool a4)
 		if (!def)
 			return;
 		int count = 1;
-		const char *value = def->get_value(a1, 0);
+		const char *value = def->get_value(path, 0);
 		if (!value)
 			return;
 		while (value && *value) {
 			if (rand() % 100 < 100 / count)
 				file = value;
-			value = def->get_value(a1, count++);
+			value = def->get_value(path, count++);
 		}
 	}
 	if (!file)
@@ -795,19 +795,19 @@ void actor_player_e::sub_77fb0(const char *a1, float a2, bool a3, bool a4)
 	field_10f9 = false;
 }
 
-void actor_player_e::sub_78170(entity_t *a1)
+void actor_player_e::sub_78170(entity_t *target)
 {
 	hint_arrow_t *hint = 0;
 	float yaw = 0.0f;
 	bool on_ground = false;
 	int end = 0;
 	bool show = true;
-	if (a1 && atoi(cvar_get("g_hint_arrows")->get_value())) {
-		game_track_auto_e *track = (game_track_auto_e *)a1;
+	if (target && atoi(cvar_get("g_hint_arrows")->get_value())) {
+		game_track_auto_e *track = (game_track_auto_e *)target;
 		vec3_t pos;
 		vec3_t ground;
 		float to_start, to_end;
-		if ((a1->type & 0x20) && (a1->type_user & 1) && track->vf_112() == 2) {
+		if ((target->type & 0x20) && (target->type_user & 1) && track->vf_112() == 2) {
 			show = track->hint_arrow;
 			track->vf_122(this, &to_start, &to_end, 0);
 			if (to_start < to_end) {
@@ -819,15 +819,15 @@ void actor_player_e::sub_78170(entity_t *a1)
 			}
 			pos[1] = mass.r_position[1];
 		} else {
-			if ((a1->type & 0x20) && (a1->type_user & 0x20))
-				show = ((area_switch_e *)a1)->hint_arrow;
-			pos = ((object_e *)a1)->get_world_pos();
+			if ((target->type & 0x20) && (target->type_user & 0x20))
+				show = ((area_switch_e *)target)->hint_arrow;
+			pos = ((object_e *)target)->get_world_pos();
 		}
 		if (show) {
 			vptrlist_t::node_t *n = field_eb0->get_first();
 			while (n && !hint) {
 				hint_arrow_t *h = (hint_arrow_t *)n->ptr;
-				if (h->target == a1 && h->field_10 == end)
+				if (h->target == target && h->field_10 == end)
 					hint = h;
 				n = n->next;
 			}
@@ -860,7 +860,7 @@ void actor_player_e::sub_78170(entity_t *a1)
 				hint = (hint_arrow_t *)mem_sys_alloc(sizeof(hint_arrow_t));
 				hint->arrow = create_arrow(server, pos, 0.0f, on_ground, ground, yaw);
 				hint->alpha = 0.0f;
-				hint->target = a1;
+				hint->target = target;
 				hint->server = server;
 				hint->field_10 = end;
 				if (hint->arrow)
@@ -897,45 +897,45 @@ void actor_player_e::sub_785f0()
 	}
 }
 
-void actor_player_e::vf_99(camera_shot_t *a1)
+void actor_player_e::vf_99(camera_shot_t *shot)
 {
-	camera_shot_t old = *a1;
+	camera_shot_t old = *shot;
 	float part = __max(0.0f, __min(1.0f, 1.0f - field_e28));
-	field_1118->sub_8ab90(this, (float)server->loc_tdelta, &field_b2c, a1);
-	class_137378::vf_99(a1);
+	field_1118->sub_8ab90(this, (float)server->loc_tdelta, &field_b2c, shot);
+	class_137378::vf_99(shot);
 	float speed = __min(100.0f, field_b2c.length());
-	a1->field_1c = player_cvars[19].value * speed;
-	a1->field_18 = player_cvars[20].value * speed * part;
-	a1->field_1c *= part;
+	shot->field_1c = player_cvars[19].value * speed;
+	shot->field_18 = player_cvars[20].value * speed * part;
+	shot->field_1c *= part;
 	if ((field_b20 || field_b28) && field_b28 != field_b20) {
-		a1->duration = 0.0f;
-		float distance = old.position.dist(a1->position);
+		shot->duration = 0.0f;
+		float distance = old.position.dist(shot->position);
 		if (distance > camera_near || !field_b1c) {
 			if (field_b28 && field_b20 && !field_b20->camera_trans)
-				a1->field_20 = true;
+				shot->field_20 = true;
 			else
-				a1->field_21 = true;
+				shot->field_21 = true;
 			if (!(distance >= camera_far) && field_b1c)
-				a1->duration = (distance - camera_near) / (camera_far - camera_near) * 1.5f;
+				shot->duration = (distance - camera_near) / (camera_far - camera_near) * 1.5f;
 			else
-				a1->duration = 1.5f;
+				shot->duration = 1.5f;
 		}
 	}
 	if (field_b20)
 		field_b28 = field_b20;
-	states[field_b7c]->camera(this, a1);
+	states[field_b7c]->camera(this, shot);
 }
 
-void actor_player_e::vf_135(vec3_t *a1)
+void actor_player_e::vf_135(vec3_t *dir)
 {
 	update_transforms();
-	states[field_b7c]->get_fire_dir(this, a1);
+	states[field_b7c]->get_fire_dir(this, dir);
 }
 
-void actor_player_e::vf_136(vec3_t *a1)
+void actor_player_e::vf_136(vec3_t *origin)
 {
 	update_transforms();
-	states[field_b7c]->get_fire_origin(this, a1);
+	states[field_b7c]->get_fire_origin(this, origin);
 }
 
 vec3_t actor_player_e::vf_100()
@@ -946,14 +946,14 @@ vec3_t actor_player_e::vf_100()
 	return v;
 }
 
-void actor_player_e::apply_acceleration(const vec3_t &a1)
+void actor_player_e::apply_acceleration(const vec3_t &acceleration)
 {
-	class_137378::apply_acceleration(a1);
-	if (on_ground && (a1[0] != 0.0f || a1[2] != 0.0f))
+	class_137378::apply_acceleration(acceleration);
+	if (on_ground && (acceleration[0] != 0.0f || acceleration[2] != 0.0f))
 		friction = 0.0f;
 }
 
-void actor_player_e::sub_78aa0(bool a1, colldesc_t *a2)
+void actor_player_e::sub_78aa0(bool a1, colldesc_t *desc)
 {
 	vec3_t from, to, hit;
 	float height = mass.dimensions[1];
@@ -966,20 +966,20 @@ void actor_player_e::sub_78aa0(bool a1, colldesc_t *a2)
 		if (!data)
 			return;
 	} else {
-		if (!a2) {
+		if (!desc) {
 			if (!phys_ray_collide(server, from, to, &hit, &mass.stop_matcher, &mass.coll_matcher))
 				return;
 			vdatalist_t *history = phys_collide_history(server);
 			if (!history || !history->get_first())
 				return;
-			a2 = (colldesc_t *)vdatalist_t::get_data(history->get_first());
-			if (!a2)
+			desc = (colldesc_t *)vdatalist_t::get_data(history->get_first());
+			if (!desc)
 				return;
 		}
-		hit = a2->local_pos;
-		if (!a2->entity || !(a2->entity->type & 0x100))
+		hit = desc->local_pos;
+		if (!desc->entity || !(desc->entity->type & 0x100))
 			return;
-		data = material_get_data(a2->material_idx);
+		data = material_get_data(desc->material_idx);
 		if (!data)
 			return;
 	}
@@ -990,10 +990,10 @@ void actor_player_e::sub_78aa0(bool a1, colldesc_t *a2)
 		if ((float)server->loc_time - field_e18 > (double)0.3f) {
 			material->play_footland(get_world_pos());
 			mass.axial.inverse.mult_point(&hit);
-			sub_8e900(hit + vec3_t(-mass.dimensions[0], 0.0f, 0.0f), vec3_t(-1.0f, 0.0f, 0.0f), a2);
-			sub_8e900(hit + vec3_t(mass.dimensions[0], 0.0f, 0.0f), vec3_t(1.0f, 0.0f, 0.0f), a2);
-			sub_8e900(hit + vec3_t(0.0f, 0.0f, -mass.dimensions[2]), vec3_t(0.0f, 0.0f, -1.0f), a2);
-			sub_8e900(hit + vec3_t(0.0f, 0.0f, mass.dimensions[2]), vec3_t(0.0f, 0.0f, 1.0f), a2);
+			sub_8e900(hit + vec3_t(-mass.dimensions[0], 0.0f, 0.0f), vec3_t(-1.0f, 0.0f, 0.0f), desc);
+			sub_8e900(hit + vec3_t(mass.dimensions[0], 0.0f, 0.0f), vec3_t(1.0f, 0.0f, 0.0f), desc);
+			sub_8e900(hit + vec3_t(0.0f, 0.0f, -mass.dimensions[2]), vec3_t(0.0f, 0.0f, -1.0f), desc);
+			sub_8e900(hit + vec3_t(0.0f, 0.0f, mass.dimensions[2]), vec3_t(0.0f, 0.0f, 1.0f), desc);
 			field_e18 = server->loc_time;
 		}
 	} else {
@@ -1001,83 +1001,83 @@ void actor_player_e::sub_78aa0(bool a1, colldesc_t *a2)
 	}
 }
 
-void actor_player_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void actor_player_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	if (field_111c->power[1] > 0.0f && (a4->type & 2) && (a4->type_user & 0x20000))
-		((class_137000 *)a4)->vf_102(2, 99999.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
-	if (a1 == 2) {
+	if (field_111c->power[1] > 0.0f && (source->type & 2) && (source->type_user & 0x20000))
+		((class_137000 *)source)->vf_102(2, 99999.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
+	if (type == 2) {
 		if (field_c1c == 4)
 			return;
-		if (field_b7c == 15 && a4 && (a4->type & 2) && (a4->type_user & 0x20))
+		if (field_b7c == 15 && source && (source->type & 2) && (source->type_user & 0x20))
 			return;
 	}
 	if (field_a14 || field_ec0)
 		return;
-	if (a1 != 5 && (wm_get_input(0) != this || field_b7c == 0))
+	if (type != 5 && (wm_get_input(0) != this || field_b7c == 0))
 		return;
 	if ((server->flags & 8) && !server->state) {
 		net_send_u8(4, true);
-		net_send(&a1, sizeof(a1), true);
-		net_send(&a2, sizeof(a2), true);
-		net_send(&a3, sizeof(a3), true);
+		net_send(&type, sizeof(type), true);
+		net_send(&damage, sizeof(damage), true);
+		net_send(&direction, sizeof(direction), true);
 	}
 }
 
-void actor_player_e::vf_143(int a1, float a2, const vec3_t &a3, entity_t *a4, entity_t *a5)
+void actor_player_e::vf_143(int type, float damage, const vec3_t &direction, entity_t *source, entity_t *owner)
 {
-	vec3_t dir = a3;
+	vec3_t dir = direction;
 	int level = 0;
 	game_state_t *state = game_module->state;
 	if (state->field_1c0 > 0.0f)
-		a2 = hurt_scale * a2;
-	float force = a2 * 0.01f;
+		damage = hurt_scale * damage;
+	float force = damage * 0.01f;
 	memset(field_dc0, 0, sizeof(field_dc0));
 	if (field_111c->health <= 0 || sub_775b0(21) > 0.0f)
 		level = 1;
 	if (!draw_enabled || field_111c->power[1] > 0.0f)
 		level = 2;
 	for (vptrlist_t::node_t *n = field_eb4->get_first(); n && level < 2; n = n->next) {
-		if (((damage_effect_t *)n->ptr)->sub_cc770() == a1)
+		if (((damage_effect_t *)n->ptr)->sub_cc770() == type)
 			level = 2;
 	}
-	if (a1 != 5) {
+	if (type != 5) {
 		if (dir.length_squared() < 0.001f)
 			dir.set(0.0f, 0.0f, 1.0f);
 		dir.normalize();
 		dir.negate();
 		cartes_2_ypr(&dir, dir);
-		if (a2 > 0.0f)
+		if (damage > 0.0f)
 			sub_7adf0(dir);
 	}
 	if (rend_camera_matrix()) {
 		vec3_t push;
-		rend_camera_matrix()->mult_vector(&push, a3);
+		rend_camera_matrix()->mult_vector(&push, direction);
 		push.negate();
 		push.mul(force * 10000.0f);
 		game_module->sub_e89a0(push[0], push[1], 0.05f);
 	}
-	if (a1 == 5) {
-		sub_79e70(a1, 0, -1.0f);
+	if (type == 5) {
+		sub_79e70(type, 0, -1.0f);
 		return;
 	}
 	if (level == 0) {
-		sub_792f0(1, 0, (int)-a2, true, false);
+		sub_792f0(1, 0, (int)-damage, true, false);
 		sub_77e60(3, 0);
 		if (field_b7c != 2) {
-			float rest = field_111c->health - a2;
+			float rest = field_111c->health - damage;
 			if (rest <= 0.0f) {
-				sub_79e70(a1, &a3, rest);
-				sub_7acb0(a3, 400);
-			} else if (a1 == 0 || a1 == 1 || a1 == 2 || a1 == 9) {
+				sub_79e70(type, &direction, rest);
+				sub_7acb0(direction, 400);
+			} else if (type == 0 || type == 1 || type == 2 || type == 9) {
 				sub_776b0(1);
-				field_e08 = __min(1.0, a2 * 0.05f + field_e08);
+				field_e08 = __min(1.0, damage * 0.05f + field_e08);
 			}
 		}
 	}
 	if (field_111c->health > 0 && level < 2) {
-		if (damage_effect_t::sub_cc360(a1)) {
+		if (damage_effect_t::sub_cc360(type)) {
 			damage_effect_t *effect = new damage_effect_t;
-			effect->sub_cc420(this, a1, 1.5f);
+			effect->sub_cc420(this, type, 1.5f);
 			field_eb4->append(effect);
 		}
 	}
@@ -1609,11 +1609,11 @@ void actor_player_e::touch(colldesc_t *desc)
 	states[field_b7c]->touch(this, desc);
 }
 
-void actor_player_e::block(object_e *a1, object_e *a2)
+void actor_player_e::block(object_e *blocker, object_e *blocked)
 {
-	class_137000::block(a1, a2);
-	if (a1 != a2 && (a1->type & 0x200000)) {
-		mover_adv_e *mover = (mover_adv_e *)a1;
+	class_137000::block(blocker, blocked);
+	if (blocker != blocked && (blocker->type & 0x200000)) {
+		mover_adv_e *mover = (mover_adv_e *)blocker;
 		if (mover->type_user & 8) {
 			if (mover->type_user & 0x10)
 				mover = (mover_adv_e *)mover->path;
@@ -1623,11 +1623,11 @@ void actor_player_e::block(object_e *a1, object_e *a2)
 	}
 }
 
-void actor_player_e::sub_7acb0(vec3_t a1, int a2)
+void actor_player_e::sub_7acb0(vec3_t push, int a2)
 {
-	if (mass.position_velocity[1] > 0.0f && a1[1] > 0.0f)
-		a1[1] = 0.0f;
-	field_e4c = a1;
+	if (mass.position_velocity[1] > 0.0f && push[1] > 0.0f)
+		push[1] = 0.0f;
+	field_e4c = push;
 	field_e4c[1] = field_e4c[1] < 0.0f ? 0.0f : field_e4c[1];
 	field_e4c.normalize();
 	field_e4c.mul((float)a2);
@@ -1637,7 +1637,7 @@ void actor_player_e::sub_7acb0(vec3_t a1, int a2)
 		field_e58 = 1;
 }
 
-void actor_player_e::sub_7adf0(vec3_t a1)
+void actor_player_e::sub_7adf0(vec3_t point)
 {
 	entity_base_t *child = child_list;
 	actor_forcefield_e *shield = 0;
@@ -1648,7 +1648,7 @@ void actor_player_e::sub_7adf0(vec3_t a1)
 			child = child->next_in_context;
 		}
 		if (shield)
-			shield->add_hit(&a1);
+			shield->add_hit(&point);
 	}
 }
 
@@ -1727,7 +1727,7 @@ void actor_player_e::c_handler()
 	sub_7b380();
 }
 
-void actor_player_e::vf_107(double a1, unsigned char a2)
+void actor_player_e::vf_107(double time, unsigned char type)
 {
 	sub_7b730();
 	double now = server->loc_time;
@@ -1955,9 +1955,9 @@ int actor_player_e::sub_7bbe0(entity_t *monst, int kind)
 	return score;
 }
 
-void actor_player_e::sub_7bdc0(class_130c50 *a1)
+void actor_player_e::sub_7bdc0(class_130c50 *gun)
 {
-	int weapon = a1->weapon;
+	int weapon = gun->weapon;
 	int best = -1;
 	int step = -1;
 	if (field_110c != -1 || sub_775b0(26) <= 0.0f)
@@ -2303,10 +2303,10 @@ void actor_player_e::physics()
 	field_e9c = get_world_pos();
 }
 
-void actor_player_e::sub_7d1e0(int a1)
+void actor_player_e::sub_7d1e0(int type_user_bits)
 {
 	entity_proc_t *old_server = server;
-	spawn_search("s=%d?t=%d?Y=%d", sid, 0x20, a1);
+	spawn_search("s=%d?t=%d?Y=%d", sid, 0x20, type_user_bits);
 	for (entity_t *e = spawn_search_get(); e && server == old_server; e = spawn_search_get()) {
 		if (((actor_model_e *)e)->model_inst)
 			((class_1379c8 *)e)->vf_111(this);
@@ -2314,28 +2314,28 @@ void actor_player_e::sub_7d1e0(int a1)
 	spawn_search_stop();
 }
 
-void actor_player_e::process_input(int a1)
+void actor_player_e::process_input(int slot)
 {
 	unsigned int input = 0;
-	if (a1 < 0)
+	if (slot < 0)
 		return;
 	field_e04 = field_e00;
 	if ((server->flags & 8) && !server->state) {
-		if (inp_impulse_value(0x69, a1) != 0.0f)
+		if (inp_impulse_value(0x69, slot) != 0.0f)
 			input |= 4;
-		if (inp_impulse_value(0x6a, a1) != 0.0f)
+		if (inp_impulse_value(0x6a, slot) != 0.0f)
 			input |= 0x20;
-		if (inp_impulse_value(0x6b, a1) != 0.0f)
+		if (inp_impulse_value(0x6b, slot) != 0.0f)
 			input |= 0x40;
-		if (inp_impulse_value(0x6c, a1) != 0.0f)
+		if (inp_impulse_value(0x6c, slot) != 0.0f)
 			input |= 0x80;
-		if (inp_impulse_value(0x6f, a1) != 0.0f)
+		if (inp_impulse_value(0x6f, slot) != 0.0f)
 			input |= 0x400;
-		if (inp_impulse_value(0x70, a1) != 0.0f)
+		if (inp_impulse_value(0x70, slot) != 0.0f)
 			input |= 0x800;
-		if (inp_impulse_value(0x6d, a1) != 0.0f)
+		if (inp_impulse_value(0x6d, slot) != 0.0f)
 			input |= 0x100;
-		if (inp_impulse_value(0x6e, a1) != 0.0f)
+		if (inp_impulse_value(0x6e, slot) != 0.0f)
 			input |= 0x200;
 		if (field_ebf) {
 			if (input == 0)
@@ -2343,13 +2343,13 @@ void actor_player_e::process_input(int a1)
 			else
 				input = 0;
 		}
-		if (inp_impulse_value(0x65, a1) != 0.0f)
+		if (inp_impulse_value(0x65, slot) != 0.0f)
 			input |= 1;
-		if (inp_impulse_value(0x66, a1) != 0.0f)
+		if (inp_impulse_value(0x66, slot) != 0.0f)
 			input |= 2;
-		if (inp_impulse_value(0x67, a1) != 0.0f)
+		if (inp_impulse_value(0x67, slot) != 0.0f)
 			input |= 8;
-		if (inp_impulse_value(0x68, a1) != 0.0f)
+		if (inp_impulse_value(0x68, slot) != 0.0f)
 			input |= 0x10;
 		if (field_c10 == 2 && !(field_e04 & 1))
 			input &= ~1;
@@ -2373,15 +2373,15 @@ void actor_player_e::update_local_transforms()
 	mass.axial.rotate(field_e90);
 }
 
-void actor_player_e::draw(const vec3_t &a1)
+void actor_player_e::draw(const vec3_t &camera)
 {
 	vptrlist_t::node_t *n = field_eb4->get_first();
 	if (field_b7c == 17)
 		return;
-	class_137378::draw(a1);
+	class_137378::draw(camera);
 	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
 	while (n) {
-		((damage_effect_t *)n->ptr)->sub_cca40(a1, server->loc_tdelta);
+		((damage_effect_t *)n->ptr)->sub_cca40(camera, server->loc_tdelta);
 		n = n->next;
 	}
 	rend_pop();
@@ -2419,10 +2419,10 @@ void actor_player_e::vf_147()
 		((flashlight_e *)field_dfc)->activate.send(sid, uid, 0);
 }
 
-void actor_player_e::vf_134(const vec3_t &a1, const vec3_t &a2)
+void actor_player_e::vf_134(const vec3_t &position, const vec3_t &rotation)
 {
 	sub_77800(true);
-	class_137378::vf_134(a1, a2);
+	class_137378::vf_134(position, rotation);
 	if (field_c10 != 18) {
 		sub_775d0(3);
 		sub_77610(1);
@@ -2435,26 +2435,26 @@ void actor_player_e::vf_134(const vec3_t &a1, const vec3_t &a2)
 	set_transforms_dirty();
 }
 
-int actor_player_e::vf_137(int a1, int a2)
+int actor_player_e::vf_137(int kind, int amount)
 {
 	if (field_ed8)
-		return a2;
+		return amount;
 	if (field_111c) {
-		short *ammo = &field_111c->ammo[a1];
-		if (ammo && *ammo >= a2) {
-			*ammo = __max(0, *ammo - a2);
-			return a2;
+		short *ammo = &field_111c->ammo[kind];
+		if (ammo && *ammo >= amount) {
+			*ammo = __max(0, *ammo - amount);
+			return amount;
 		}
 	}
 	return 0;
 }
 
-int actor_player_e::vf_138(int a1)
+int actor_player_e::vf_138(int kind)
 {
 	if (field_ed8)
 		return 9999;
 	if (field_111c) {
-		short *ammo = &field_111c->ammo[a1];
+		short *ammo = &field_111c->ammo[kind];
 		if (ammo)
 			return *ammo;
 	}
@@ -2463,9 +2463,9 @@ int actor_player_e::vf_138(int a1)
 
 void actor_player_e::check_ground()
 {
-	bool v1 = on_ground;
+	bool was_on_ground = on_ground;
 	class_137378::check_ground();
-	if (!v1 && on_ground) {
+	if (!was_on_ground && on_ground) {
 		sub_78aa0(true, 0);
 	}
 }
@@ -2511,51 +2511,51 @@ void actor_player_e::sub_7db90()
 	field_1118->sub_8a700(this);
 }
 
-void actor_player_e::vf_148(const char *a1, const char *a2)
+void actor_player_e::vf_148(const char *what, const char *count)
 {
 	if (!field_111c)
 		return;
-	int amount = a2 ? v_atoi(a2) : -1;
-	if (!strcmp(a1, "all")) {
+	int amount = count ? v_atoi(count) : -1;
+	if (!strcmp(what, "all")) {
 		vf_148("ammo", 0);
 		vf_148("health", 0);
 		vf_148("keys", 0);
 		vf_148("weap", 0);
 		vf_148("bomb", 0);
-	} else if (!strcmp(a1, "kill")) {
+	} else if (!strcmp(what, "kill")) {
 		if (amount < 1)
 			amount = 1;
 		field_111c->kills += amount;
 		message("%d kills given. (cheater!)", amount);
-	} else if (!strcmp(a1, "secret")) {
+	} else if (!strcmp(what, "secret")) {
 		if (amount < 1)
 			amount = 1;
 		field_111c->secrets += amount;
 		message("%d secrets given. (cheater!)", amount);
-	} else if (!strcmp(a1, "ammo")) {
+	} else if (!strcmp(what, "ammo")) {
 		sub_792f0(2, 0, 500, false, false);
 		sub_792f0(2, 1, 500, false, false);
 		sub_792f0(2, 2, 500, false, false);
 		message("all ammo provided. (cheater!)");
-	} else if (!strcmp(a1, "forcefield")) {
+	} else if (!strcmp(what, "forcefield")) {
 		sub_792f0(8, 0, 0, false, false);
 		message("forcefield provided. (cheater!)");
-	} else if (!strcmp(a1, "health")) {
+	} else if (!strcmp(what, "health")) {
 		if (amount < 1)
 			amount = 100;
 		sub_792f0(1, 0, amount, false, false);
 		message("%d health provided. (cheater!)", amount);
-	} else if (!strcmp(a1, "berserk")) {
+	} else if (!strcmp(what, "berserk")) {
 		sub_792f0(4, 0, 0, false, false);
 		message("berserk provided. (cheater!)");
-	} else if (!strcmp(a1, "jetpack")) {
+	} else if (!strcmp(what, "jetpack")) {
 		sub_792f0(9, 0, 0, false, false);
 		message("jetpack provided. (cheater!)");
-	} else if (!strcmp(a1, "keys")) {
+	} else if (!strcmp(what, "keys")) {
 		for (int i = 0; i < 3; i++)
 			sub_792f0(7, i, 1, false, false);
 		message("all keys provided. (cheater!)");
-	} else if (!strcmp(a1, "weap")) {
+	} else if (!strcmp(what, "weap")) {
 		if (amount >= 0 && amount < 10) {
 			if (amount == 7 && game_module->state->field_1c4 <= 0.0f)
 				return;
@@ -2568,17 +2568,17 @@ void actor_player_e::vf_148(const char *a1, const char *a2)
 				vf_148("weap", number);
 			}
 		}
-	} else if (!strcmp(a1, "nuke")) {
+	} else if (!strcmp(what, "nuke")) {
 		if (amount <= 0)
 			amount = 10;
 		sub_792f0(6, 0, amount, false, false);
 		message("%d nuke(s) provided. (cheater!)", amount);
-	} else if (!strcmp(a1, "bomb")) {
+	} else if (!strcmp(what, "bomb")) {
 		if (amount <= 0)
 			amount = 1;
 		sub_792f0(5, 0, amount, false, false);
 		message("%d diffused bomb(s) provided. (cheater!)", amount);
-	} else if (!strcmp(a1, "power")) {
+	} else if (!strcmp(what, "power")) {
 		sub_792f0(10, 0, 0, false, false);
 		message("power up provided. (cheater!)");
 	}
@@ -2706,63 +2706,63 @@ void actor_player_e::sub_7e3a0(int a1, float a2, int a3)
 	field_dc0[2].field_8 = a3;
 }
 
-void actor_player_e::store_user_state(void *a1)
+void actor_player_e::store_user_state(void *file)
 {
 	int version = 2;
 	int count = 0;
 	int weapon = -1;
 	int track = -1;
-	class_137378::store_user_state(a1);
+	class_137378::store_user_state(file);
 	if (field_df0)
 		weapon = field_df0->weapon;
 	if (field_b20)
 		track = field_b20->uid;
-	vfs_write(a1, &version, sizeof(version));
-	vfs_write(a1, &weapon, sizeof(weapon));
-	vfs_write(a1, &mass.r_position, sizeof(mass.r_position));
-	vfs_write(a1, &mass.c_rotation, sizeof(mass.c_rotation));
-	vfs_write(a1, &track, sizeof(track));
-	vfs_write(a1, &field_b58, sizeof(field_b58));
-	vfs_write(a1, &field_b5c, sizeof(field_b5c));
-	vfs_write(a1, field_dc0, sizeof(field_dc0));
+	vfs_write(file, &version, sizeof(version));
+	vfs_write(file, &weapon, sizeof(weapon));
+	vfs_write(file, &mass.r_position, sizeof(mass.r_position));
+	vfs_write(file, &mass.c_rotation, sizeof(mass.c_rotation));
+	vfs_write(file, &track, sizeof(track));
+	vfs_write(file, &field_b58, sizeof(field_b58));
+	vfs_write(file, &field_b5c, sizeof(field_b5c));
+	vfs_write(file, field_dc0, sizeof(field_dc0));
 	count = field_eb4->get_count();
-	vfs_write(a1, &count, sizeof(count));
+	vfs_write(file, &count, sizeof(count));
 	for (vptrlist_t::node_t *n = field_eb4->get_first(); n; n = n->next) {
 		damage_effect_t *effect = (damage_effect_t *)n->ptr;
-		vfs_write(a1, &effect->type, sizeof(effect->type));
-		vfs_write(a1, &effect->time, sizeof(effect->time));
+		vfs_write(file, &effect->type, sizeof(effect->type));
+		vfs_write(file, &effect->time, sizeof(effect->time));
 	}
-	vfs_write(a1, &field_b7c, sizeof(field_b7c));
-	states[field_b7c]->store(this, a1);
-	vfs_write(a1, &field_e40, sizeof(field_e40));
-	vfs_write(a1, &field_e34, sizeof(field_e34));
-	vfs_write(a1, &field_e4c, sizeof(field_e4c));
+	vfs_write(file, &field_b7c, sizeof(field_b7c));
+	states[field_b7c]->store(this, file);
+	vfs_write(file, &field_e40, sizeof(field_e40));
+	vfs_write(file, &field_e34, sizeof(field_e34));
+	vfs_write(file, &field_e4c, sizeof(field_e4c));
 }
 
-void actor_player_e::restore_user_state(void *a1)
+void actor_player_e::restore_user_state(void *file)
 {
 	int version, weapon, track, state, count;
-	class_137378::restore_user_state(a1);
-	vfs_read(a1, &version, sizeof(version));
-	vfs_read(a1, &weapon, sizeof(weapon));
-	vfs_read(a1, &mass.r_position, sizeof(mass.r_position));
-	vfs_read(a1, &mass.c_rotation, sizeof(mass.c_rotation));
-	vfs_read(a1, &track, sizeof(track));
-	vfs_read(a1, &field_b58, sizeof(field_b58));
-	vfs_read(a1, &field_b5c, sizeof(field_b5c));
-	vfs_read(a1, field_dc0, sizeof(field_dc0));
-	vfs_read(a1, &count, sizeof(count));
+	class_137378::restore_user_state(file);
+	vfs_read(file, &version, sizeof(version));
+	vfs_read(file, &weapon, sizeof(weapon));
+	vfs_read(file, &mass.r_position, sizeof(mass.r_position));
+	vfs_read(file, &mass.c_rotation, sizeof(mass.c_rotation));
+	vfs_read(file, &track, sizeof(track));
+	vfs_read(file, &field_b58, sizeof(field_b58));
+	vfs_read(file, &field_b5c, sizeof(field_b5c));
+	vfs_read(file, field_dc0, sizeof(field_dc0));
+	vfs_read(file, &count, sizeof(count));
 	while (count--) {
 		int type;
 		float time;
 		damage_effect_t *effect = new damage_effect_t;
-		vfs_read(a1, &type, sizeof(type));
-		vfs_read(a1, &time, sizeof(time));
+		vfs_read(file, &type, sizeof(type));
+		vfs_read(file, &time, sizeof(time));
 		effect->sub_cc420(this, type, time);
 		field_eb4->append(effect);
 	}
-	vfs_read(a1, &state, sizeof(state));
-	states[state]->restore(this, a1);
+	vfs_read(file, &state, sizeof(state));
+	states[state]->restore(this, file);
 	if (state == 0)
 		state = 3;
 	set_transforms_dirty();
@@ -2780,9 +2780,9 @@ void actor_player_e::restore_user_state(void *a1)
 	}
 	sub_775d0(state);
 	if (version >= 2) {
-		vfs_read(a1, &field_e40, sizeof(field_e40));
-		vfs_read(a1, &field_e34, sizeof(field_e34));
-		vfs_read(a1, &field_e4c, sizeof(field_e4c));
+		vfs_read(file, &field_e40, sizeof(field_e40));
+		vfs_read(file, &field_e34, sizeof(field_e34));
+		vfs_read(file, &field_e4c, sizeof(field_e4c));
 	}
 }
 
@@ -2795,13 +2795,13 @@ void actor_player_e::sub_7e7c0()
 	}
 }
 
-void actor_player_e::vf_106(unsigned char a1)
+void actor_player_e::vf_106(unsigned char message)
 {
 	unsigned long id = 0;
 	unsigned char type, reset, sub, show, sound;
 	vec3_t pos, rot, angles, side, position, rotation;
 	int b58, b5c;
-	switch (a1) {
+	switch (message) {
 	case 1:
 		net_receive(&field_e00, sizeof(field_e00));
 		break;
@@ -2931,15 +2931,15 @@ void actor_player_e::vf_106(unsigned char a1)
 	}
 }
 
-void actor_player_e::sub_7efc0(vec3_t *a1)
+void actor_player_e::sub_7efc0(vec3_t *out)
 {
 	vec3_t dir, result;
 	vf_135(&dir);
 	if (rend_camera_matrix())
 		rend_camera_matrix()->mult_vector(&result, dir);
 	result[1] *= -1.0f;
-	if (a1)
-		*a1 = result;
+	if (out)
+		*out = result;
 }
 
 bool actor_player_e::sub_7f030()
@@ -3011,13 +3011,13 @@ bool actor_player_e::sub_7f090()
 	return found;
 }
 
-void actor_player_e::sub_7f2f0(area_teleport_e *a1)
+void actor_player_e::sub_7f2f0(area_teleport_e *teleport)
 {
 	vec3_t own, target, dir;
-	if (a1->field_d30 || field_b7c == 7)
+	if (teleport->field_d30 || field_b7c == 7)
 		return;
 	own = vec3_t(mass.r_position[0], 0.0f, mass.r_position[2]);
-	target = a1->get_world_pos();
+	target = teleport->get_world_pos();
 	if (field_b20 && field_b1c)
 		field_b20->vf_123(&target);
 	target[1] = 0.0f;
@@ -3031,7 +3031,7 @@ void actor_player_e::sub_7f2f0(area_teleport_e *a1)
 		net_send_u8(11, true);
 		net_send(&target, sizeof(target), true);
 		net_send(&rot, sizeof(rot), true);
-		net_send_u32(a1->uid, true);
+		net_send_u32(teleport->uid, true);
 	}
 }
 

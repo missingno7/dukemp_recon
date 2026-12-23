@@ -17,8 +17,8 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void vf_70();
-	virtual bool vf_72(const char *a1);
-	virtual void vf_84(const char *a1);	// slot 84
+	virtual bool vf_72(const char *command);
+	virtual void vf_84(const char *anim_name);	// slot 84
 	virtual void vf_85(const char *name);	// slot 85
 	virtual void vf_86(int index, const char *skin);	// slot 86
 	virtual int vf_87(int a1);	// slot 87

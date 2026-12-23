@@ -37,12 +37,12 @@ void ui_handler_e::vf_74()
 {
 }
 
-bool ui_handler_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_handler_e::vf_64(int id, int message, void *data, void *extra)
 {
 	return false;
 }
 
-bool ui_handler_e::vf_65(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_handler_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
 {
 	return false;
 }
@@ -71,14 +71,14 @@ void ui_handler_e::handler()
 	entity_t::handler();
 }
 
-void ui_handler_e::set_window(ui_window_e *a1)
+void ui_handler_e::set_window(ui_window_e *new_window)
 {
 	if (window) {
 		window->refs--;
 		window = 0;
 	}
-	if (a1) {
-		window = a1;
-		a1->refs++;
+	if (new_window) {
+		window = new_window;
+		new_window->refs++;
 	}
 }

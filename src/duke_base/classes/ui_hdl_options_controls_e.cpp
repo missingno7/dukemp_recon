@@ -117,12 +117,12 @@ int ui_hdl_options_controls_e::add_action(impulse_t *impulse)
 	return i;
 }
 
-bool ui_hdl_options_controls_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_hdl_options_controls_e::vf_64(int id, int message, void *data, void *extra)
 {
 	int i;
 
 	if (selected == -1) {
-		ui_handler_default_e::vf_64(id, message, a3, a4);
+		ui_handler_default_e::vf_64(id, message, data, extra);
 		if (message == 5) {
 			switch (id) {
 			case 20:
@@ -184,21 +184,21 @@ bool ui_hdl_options_controls_e::vf_64(int id, int message, void *a3, void *a4)
 	return false;
 }
 
-bool ui_hdl_options_controls_e::vf_65(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_hdl_options_controls_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
 {
 	if (selected > -1) {
 		unsigned short code;
 		if (message == 11) {
-			code = *(unsigned short *)a3;
+			code = *(unsigned short *)data;
 			if (code == 0x1c) {
 				enter_count++;
 				if (enter_count <= 1) {
 					return false;
 				}
-				code = *(unsigned short *)a3;
+				code = *(unsigned short *)data;
 			}
 		} else if (message == 50) {
-			code = lowest_bit(*(unsigned int *)a3 & 0xffff) + 0x106;
+			code = lowest_bit(*(unsigned int *)data & 0xffff) + 0x106;
 		} else {
 			return false;
 		}
@@ -207,7 +207,7 @@ bool ui_hdl_options_controls_e::vf_65(ui_view_e *view, int message, void *a3, vo
 		}
 		return false;
 	}
-	return ui_handler_default_e::vf_65(view, message, a3, a4);
+	return ui_handler_default_e::vf_65(view, message, data, extra);
 }
 
 void ui_hdl_options_controls_e::read_actions()

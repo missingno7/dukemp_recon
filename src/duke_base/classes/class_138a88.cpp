@@ -13,7 +13,7 @@ class_138a88::~class_138a88()
 {
 }
 
-void class_138a88::vf_111(actor_player_e *a1)
+void class_138a88::vf_111(actor_player_e *player)
 {
 }
 

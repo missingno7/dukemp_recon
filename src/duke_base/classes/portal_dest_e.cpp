@@ -28,10 +28,10 @@ const char *portal_dest_e::get_classname()
 	return "portal_dest";
 }
 
-void portal_dest_e::retransform(axial_t *a1)
+void portal_dest_e::retransform(axial_t *axial)
 {
-	a1->mult(&field_b04.matrix, &field_b04.inverse);
-	a1->mult(&mass.axial.inverse, &mass.axial.matrix);
+	axial->mult(&field_b04.matrix, &field_b04.inverse);
+	axial->mult(&mass.axial.inverse, &mass.axial.matrix);
 }
 
 void portal_dest_e::pre_init()

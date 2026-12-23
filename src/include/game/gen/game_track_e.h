@@ -39,19 +39,19 @@ public:
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
 	virtual int vf_112();
-	virtual void vf_113(class_137378 *a1, vec3_t *a2);
-	virtual bool vf_114(class_137378 *a1, vec3_t *a2);
-	virtual int vf_115(class_137378 *a1);
-	virtual void vf_116(class_137378 *a1);
-	virtual void vf_117(vec3_t *a1, class_137378 *a2);
-	virtual void vf_118(vec3_t *a1, const vec3_t &a2);
-	virtual void vf_119(class_137378 *a1, camera_shot_t *a2);
-	virtual void vf_120(class_137378 *a1, const vec3_t &a2);
-	virtual bool vf_121(class_137378 *a1);
-	virtual bool vf_122(class_137378 *a1, float *a2, float *a3, bool *a4);
-	virtual void vf_123(vec3_t *a1);
-	virtual void vf_124(vec3_t *a1, const vec3_t &a2, int a3, int a4);	// slot 124
-	virtual void vf_125(vec3_t *a1, const vec3_t &a2, int a3, int a4);	// slot 125
+	virtual void vf_113(class_137378 *object, vec3_t *move);
+	virtual bool vf_114(class_137378 *object, vec3_t *angles);
+	virtual int vf_115(class_137378 *object);
+	virtual void vf_116(class_137378 *object);
+	virtual void vf_117(vec3_t *offset, class_137378 *object);
+	virtual void vf_118(vec3_t *offset, const vec3_t &position);
+	virtual void vf_119(class_137378 *object, camera_shot_t *shot);
+	virtual void vf_120(class_137378 *object, const vec3_t &position);
+	virtual bool vf_121(class_137378 *object);
+	virtual bool vf_122(class_137378 *object, float *a2, float *a3, bool *a4);
+	virtual void vf_123(vec3_t *position);
+	virtual void vf_124(vec3_t *offset, const vec3_t &position, int segment, int step);	// slot 124
+	virtual void vf_125(vec3_t *out, const vec3_t &position, int segment, int step);	// slot 125
 	// Names of the following functions are ours. A segment is -1 before the start, -2 after the end, -3 unknown.
 	void build_curve();
 	void get_side_dir(vec3_t *dir, int from, int to);

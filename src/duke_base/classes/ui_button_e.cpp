@@ -213,14 +213,14 @@ void ui_button_e::vf_87(int index, const char *command)
 	}
 }
 
-bool ui_button_e::vf_72(const char *a1)
+bool ui_button_e::vf_72(const char *command)
 {
-	bool handled = ui_view_e::vf_72(a1);
+	bool handled = ui_view_e::vf_72(command);
 	if (handled) {
 		return handled;
 	}
 	arg_t args;
-	args.separate(a1, ' ', -1, true, false);
+	args.separate(command, ' ', -1, true, false);
 	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "push")) {
 		vf_85(v_atoi(args.argv[2]) != 0);
 		return true;
@@ -264,10 +264,10 @@ void ui_button_e::vf_83(int flags)
 	ui_view_e::vf_83(flags);
 }
 
-bool ui_button_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_button_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
 {
 	if (message == 1 && !field_258) {
 		vf_85(0);
 	}
-	return ui_view_e::vf_80(view, message, a3, a4);
+	return ui_view_e::vf_80(view, message, data, extra);
 }

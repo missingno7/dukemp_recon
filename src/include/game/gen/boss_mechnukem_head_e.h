@@ -111,7 +111,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void update_local_transforms();
 	virtual void touch(colldesc_t *);
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
 	virtual void load_model();
 	double get_tdelta() const { return server->loc_tdelta; }	// existence and name inferred, as in mechnukem_crane_e: 0x3e20

@@ -88,9 +88,9 @@ void class_137378::physics()
 	actor_mover_e::physics();
 }
 
-void class_137378::draw(const vec3_t &a1)
+void class_137378::draw(const vec3_t &camera)
 {
-	actor_mover_e::draw(a1);
+	actor_mover_e::draw(camera);
 	if (rend_sphere_visible(get_world_pos(), mass.bsphere.radius * 3.0f)) {
 		field_b71 = true;
 		field_b74 = (float)server->loc_time;
@@ -267,20 +267,20 @@ void class_137378::vf_133()
 		field_b20->vf_116(this);
 }
 
-void class_137378::touch(colldesc_t *a1)
+void class_137378::touch(colldesc_t *desc)
 {
-	actor_mover_e::touch(a1);
-	if (a1->field_34)
+	actor_mover_e::touch(desc);
+	if (desc->field_34)
 		field_b70 = true;
 }
 
-void class_137378::clip_delta(vec3_t *a1)
+void class_137378::clip_delta(vec3_t *move)
 {
 	bool stopped = false;
 	if (field_b1c && field_b20) {
 		vec3_t size = mass.dimensions;
 		vec3_t delta, wanted;
-		wanted = delta = *a1;
+		wanted = delta = *move;
 		field_b20->vf_113(this, &delta);
 		if (field_b70 && (delta[0] != 0.0f || delta[2] != 0.0f)) {
 			if (fabs(delta[0] - wanted[0]) > 0.0 || fabs(delta[2] - wanted[2]) > 0.0) {
@@ -324,7 +324,7 @@ void class_137378::clip_delta(vec3_t *a1)
 			}
 			field_b70 = false;
 		}
-		*a1 = delta;
+		*move = delta;
 	}
 }
 
@@ -335,26 +335,26 @@ void class_137378::vf_131()
 	mass.position_velocity[2] = 0.0f;
 }
 
-void class_137378::vf_135(vec3_t *a1)
+void class_137378::vf_135(vec3_t *dir)
 {
-	*a1 = mass.c_rotation;
-	ypr_2_cartes(a1, *a1);
+	*dir = mass.c_rotation;
+	ypr_2_cartes(dir, *dir);
 }
 
-void class_137378::vf_136(vec3_t *a1)
+void class_137378::vf_136(vec3_t *origin)
 {
-	*a1 = mass.r_position;
+	*origin = mass.r_position;
 }
 
-void class_137378::vf_134(const vec3_t &a1, const vec3_t &a2)
+void class_137378::vf_134(const vec3_t &position, const vec3_t &rotation)
 {
 	vec3_t velocity = mass.position_velocity;
-	mass.r_position = a1 + vec3_t(0.0f, 0.01f, 0.0f);
-	mass.c_rotation = a2;
+	mass.r_position = position + vec3_t(0.0f, 0.01f, 0.0f);
+	mass.c_rotation = rotation;
 	velocity.negate();
 	apply_acceleration(velocity);
 	set_transforms_dirty();
-	field_b44 = a2;
+	field_b44 = rotation;
 	field_b58 = -1;
 	field_b5c = -1;
 	field_b24 = 0;
@@ -366,10 +366,10 @@ void class_137378::vf_134(const vec3_t &a1, const vec3_t &a2)
 		camera->sub_8cc80(this);
 }
 
-void class_137378::vf_99(camera_shot_t *a1)
+void class_137378::vf_99(camera_shot_t *shot)
 {
 	if (field_b20)
-		field_b20->vf_119(this, a1);
+		field_b20->vf_119(this, shot);
 }
 
 void class_137378::vf_95()
@@ -417,26 +417,26 @@ void class_137378::sub_8e900(const vec3_t &pos, const vec3_t &dir, colldesc_t *d
 	}
 }
 
-void class_137378::store_user_state(void *a1)
+void class_137378::store_user_state(void *file)
 {
 	int version = 1;
-	actor_mover_e::store_user_state(a1);
-	vfs_write(a1, &version, sizeof(version));
-	vfs_write(a1, &field_b1c, sizeof(field_b1c));
-	vfs_write(a1, &field_b60, sizeof(field_b60));
-	vfs_write(a1, &field_b64, sizeof(field_b64));
-	vfs_write(a1, &field_b71, sizeof(field_b71));
-	vfs_write(a1, &field_b38, sizeof(field_b38));
+	actor_mover_e::store_user_state(file);
+	vfs_write(file, &version, sizeof(version));
+	vfs_write(file, &field_b1c, sizeof(field_b1c));
+	vfs_write(file, &field_b60, sizeof(field_b60));
+	vfs_write(file, &field_b64, sizeof(field_b64));
+	vfs_write(file, &field_b71, sizeof(field_b71));
+	vfs_write(file, &field_b38, sizeof(field_b38));
 }
 
-void class_137378::restore_user_state(void *a1)
+void class_137378::restore_user_state(void *file)
 {
 	int version;
-	actor_mover_e::restore_user_state(a1);
-	vfs_read(a1, &version, sizeof(version));
-	vfs_read(a1, &field_b1c, sizeof(field_b1c));
-	vfs_read(a1, &field_b60, sizeof(field_b60));
-	vfs_read(a1, &field_b64, sizeof(field_b64));
-	vfs_read(a1, &field_b71, sizeof(field_b71));
-	vfs_read(a1, &field_b38, sizeof(field_b38));
+	actor_mover_e::restore_user_state(file);
+	vfs_read(file, &version, sizeof(version));
+	vfs_read(file, &field_b1c, sizeof(field_b1c));
+	vfs_read(file, &field_b60, sizeof(field_b60));
+	vfs_read(file, &field_b64, sizeof(field_b64));
+	vfs_read(file, &field_b71, sizeof(field_b71));
+	vfs_read(file, &field_b38, sizeof(field_b38));
 }

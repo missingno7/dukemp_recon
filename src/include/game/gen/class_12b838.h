@@ -119,13 +119,13 @@ public:
 	virtual void vf_95();
 	virtual void vf_96();
 	virtual vec3_t vf_100();
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_blood.sc"; }
-	virtual void vf_106(unsigned char a1);
-	virtual void vf_107(double a1, unsigned char a2);
+	virtual void vf_106(unsigned char message);
+	virtual void vf_107(double time, unsigned char type);
 	virtual void load_model();
 	virtual void load_attachments();
-	virtual void set_alpha(float a1);
+	virtual void set_alpha(float alpha);
 	virtual void vf_143();	// slot 143
 	virtual void vf_144();	// slot 144
 	virtual bool vf_145() { return health > 0.0f; }	// slot 145
@@ -148,8 +148,8 @@ public:
 	virtual void vf_155();	// slot 155
 	virtual bool vf_156();	// slot 156
 	virtual bool vf_157();	// slot 157
-	virtual bool vf_158(const vec3_t &a1);	// slot 158
-	virtual bool vf_159(const vec3_t &a1);	// slot 159
+	virtual bool vf_158(const vec3_t &point);	// slot 158
+	virtual bool vf_159(const vec3_t &point);	// slot 159
 	virtual bool vf_160(object_e *a1);	// slot 160
 	virtual bool vf_161(object_e *a1);	// slot 161
 	virtual bool vf_162();	// slot 162
@@ -171,33 +171,33 @@ public:
 	virtual void vf_178();	// slot 178
 	virtual void vf_179();	// slot 179
 	virtual bool vf_180();	// slot 180
-	virtual bool vf_181(const vec3_t *a1) = 0;	// slot 181
-	virtual void vf_182(const vec3_t &a1) = 0;	// slot 182
-	virtual void vf_183(float a1) = 0;	// slot 183
-	virtual vec3_t vf_184(int a1) = 0;	// slot 184
+	virtual bool vf_181(const vec3_t *point) = 0;	// slot 181
+	virtual void vf_182(const vec3_t &point) = 0;	// slot 182
+	virtual void vf_183(float speed) = 0;	// slot 183
+	virtual vec3_t vf_184(int index) = 0;	// slot 184
 	virtual void vf_185();	// slot 185
 	virtual void vf_186() {}	// slot 186
 	virtual void vf_187() {}	// slot 187
 	virtual void vf_188() {}	// slot 188
 	virtual void vf_189();	// slot 189
-	virtual void vf_190(const monst_alert_t *a1);	// slot 190
-	virtual void vf_191(int a1, float a2, const vec3_t &a3, int a4, entity_t *a5);	// slot 191
-	virtual void vf_192(bool a1, bool a2, int a3, int a4);	// slot 192
+	virtual void vf_190(const monst_alert_t *alert);	// slot 190
+	virtual void vf_191(int type, float damage, const vec3_t &dir, int how, entity_t *who);	// slot 191
+	virtual void vf_192(bool gib, bool in_front, int chance, int type);	// slot 192
 	virtual void vf_193();	// slot 193
-	virtual void vf_194(bool a1);	// slot 194
+	virtual void vf_194(bool gib);	// slot 194
 	virtual bool vf_195();	// slot 195
 	virtual bool vf_196();	// slot 196
 	virtual void vf_197(const vec3_t &a1);	// slot 197
 	virtual void vf_198();	// slot 198
-	virtual void vf_199(int a1);	// slot 199
+	virtual void vf_199(int anim);	// slot 199
 	virtual void vf_200();	// slot 200
-	virtual void vf_201(int a1);	// slot 201
-	virtual bool vf_202(int a1);	// slot 202
+	virtual void vf_201(int anim);	// slot 201
+	virtual bool vf_202(int new_anim);	// slot 202
 	virtual int vf_203();	// slot 203
 	virtual const char *vf_204();	// slot 204
 	virtual void vf_205();	// slot 205
 	virtual monst_anim_set_t *vf_206() = 0;	// slot 206
-	virtual void vf_207(int a1, const monst_event_t *a2);	// slot 207
+	virtual void vf_207(int event, const monst_event_t *data);	// slot 207
 	virtual void vf_208();	// slot 208
 	virtual void vf_209();	// slot 209
 	virtual void vf_210(class_12b838 *a1);	// slot 210

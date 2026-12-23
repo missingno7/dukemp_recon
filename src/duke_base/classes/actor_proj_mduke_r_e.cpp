@@ -53,9 +53,9 @@ void actor_proj_mduke_r_e::destroy()
 	field_c08 = 0;
 }
 
-void actor_proj_mduke_r_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void actor_proj_mduke_r_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	if (a4 != this && a5 != this && !a1)
+	if (source != this && owner != this && !type)
 		vf_136(get_world_pos());
 }
 
@@ -117,9 +117,9 @@ void actor_proj_mduke_r_e::sub_42cc0(vec3_t &velocity, const vec3_t &direction, 
 	velocity.rotate_delta(turn);
 }
 
-void actor_proj_mduke_r_e::draw(const vec3_t &a1)
+void actor_proj_mduke_r_e::draw(const vec3_t &camera)
 {
-	actor_proj_prpg_e::draw(a1);
+	actor_proj_prpg_e::draw(camera);
 	if (game_module->sub_e6eb0()) {
 		matrix_t m;
 		m.unify();

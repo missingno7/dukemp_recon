@@ -31,9 +31,9 @@ const char *and_4_e::get_classname()
 void and_4_e::handler()
 {
 	if (input1.changed || input2.changed || input3.changed || input4.changed) {
-		int v1 = input1.value && input2.value && input3.value && input4.value;
-		if (!signal_type || (signal_type == 1 && v1) || (signal_type == 2 && !v1)) {
-			output.send(sid, uid, v1);
+		int result = input1.value && input2.value && input3.value && input4.value;
+		if (!signal_type || (signal_type == 1 && result) || (signal_type == 2 && !result)) {
+			output.send(sid, uid, result);
 		}
 		input1.reset();
 		input2.reset();
@@ -42,33 +42,33 @@ void and_4_e::handler()
 	}
 }
 
-void and_4_e::store_user_state(void *a1)
+void and_4_e::store_user_state(void *file)
 {
-	char v1 = input1.value;
-	vfs_write(a1, &v1, 1);
-	v1 = input2.value;
-	vfs_write(a1, &v1, 1);
-	v1 = input3.value;
-	vfs_write(a1, &v1, 1);
-	v1 = input4.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output.value;
-	vfs_write(a1, &v1, 1);
+	char value = input1.value;
+	vfs_write(file, &value, 1);
+	value = input2.value;
+	vfs_write(file, &value, 1);
+	value = input3.value;
+	vfs_write(file, &value, 1);
+	value = input4.value;
+	vfs_write(file, &value, 1);
+	value = output.value;
+	vfs_write(file, &value, 1);
 }
 
-void and_4_e::restore_user_state(void *a1)
+void and_4_e::restore_user_state(void *file)
 {
-	char v1;
-	vfs_read(a1, &v1, 1);
-	input1.value = v1;
-	vfs_read(a1, &v1, 1);
-	input2.value = v1;
-	vfs_read(a1, &v1, 1);
-	input3.value = v1;
-	vfs_read(a1, &v1, 1);
-	input4.value = v1;
-	vfs_read(a1, &v1, 1);
-	output.value = v1;
+	char value;
+	vfs_read(file, &value, 1);
+	input1.value = value;
+	vfs_read(file, &value, 1);
+	input2.value = value;
+	vfs_read(file, &value, 1);
+	input3.value = value;
+	vfs_read(file, &value, 1);
+	input4.value = value;
+	vfs_read(file, &value, 1);
+	output.value = value;
 }
 
 void and_4_e::system()

@@ -185,14 +185,14 @@ void babe_e::c_handler()
 	}
 }
 
-void babe_e::vf_129(entity_t *a1)
+void babe_e::vf_129(entity_t *user)
 {
 	if (field_d5c) {
 		return;
 	}
 	field_da8.send(sid, uid, 1);
-	if ((a1->type & 2) && (a1->type_user & 0x100)) {
-		actor_player_e *player = (actor_player_e *)a1;
+	if ((user->type & 2) && (user->type_user & 0x100)) {
+		actor_player_e *player = (actor_player_e *)user;
 		if (field_e10 == 0) {
 			player->sub_792f0(5, 0, 1, true, true);
 			player->sub_792f0(1, 0, 20, true, true);
@@ -204,7 +204,7 @@ void babe_e::vf_129(entity_t *a1)
 		player->sub_775d0(1);
 		field_e10 = 1;
 		field_e5c = (float)server->loc_time + 0.25f;
-		activated_item_e::vf_129(a1);
+		activated_item_e::vf_129(user);
 	}
 }
 
@@ -240,22 +240,22 @@ void babe_e::sub_60c30(skmod_anim_data_t *data, bool loop)
 	}
 }
 
-void babe_e::store_user_state(void *a1)
+void babe_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	activated_item_e::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_d5c, 1);
-	vfs_write(a1, &field_e10, 4);
+	int version = 1;
+	activated_item_e::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &field_d5c, 1);
+	vfs_write(file, &field_e10, 4);
 }
 
-void babe_e::restore_user_state(void *a1)
+void babe_e::restore_user_state(void *file)
 {
 	int version;
-	activated_item_e::restore_user_state(a1);
-	vfs_read(a1, &version, 4);
-	vfs_read(a1, &field_d5c, 1);
-	vfs_read(a1, &field_e10, 4);
+	activated_item_e::restore_user_state(file);
+	vfs_read(file, &version, 4);
+	vfs_read(file, &field_d5c, 1);
+	vfs_read(file, &field_e10, 4);
 	if (field_e10 > 0) {
 		sub_60c30(field_e2c, true);
 		if (field_e3c && field_e38) {

@@ -72,9 +72,9 @@ void ui_hdl_msgbox_e::vf_71()
 	}
 }
 
-bool ui_hdl_msgbox_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_hdl_msgbox_e::vf_64(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, a3, a4);
+	ui_handler_default_e::vf_64(id, message, data, extra);
 	if (message == 5) {
 		switch (id) {
 		case 2:
@@ -91,13 +91,13 @@ bool ui_hdl_msgbox_e::vf_64(int id, int message, void *a3, void *a4)
 	}
 }
 
-bool ui_hdl_msgbox_e::vf_65(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_hdl_msgbox_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
 {
 	game_base_proc_t *game = game_module->game;
 
-	ui_handler_default_e::vf_65(view, message, a3, a4);
+	ui_handler_default_e::vf_65(view, message, data, extra);
 	if (message == 10) {
-		unsigned short code = *(unsigned short *)a3;
+		unsigned short code = *(unsigned short *)data;
 		const char *key = inp_trigger(code)->key;
 		if (!stricmp(key, "Y")) {
 			sub_a4b40();

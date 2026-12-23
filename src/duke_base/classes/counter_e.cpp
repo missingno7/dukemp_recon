@@ -172,35 +172,35 @@ void counter_e::handler()
 	}
 }
 
-void counter_e::store_user_state(void *a1)
+void counter_e::store_user_state(void *file)
 {
-	char v1 = start.value;
-	vfs_write(a1, &v1, 1);
-	v1 = stop.value;
-	vfs_write(a1, &v1, 1);
-	v1 = reset.value;
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, &output.value, 4);
-	vfs_write(a1, &field_298, 4);
-	vfs_write(a1, &field_29c, 4);
-	vfs_write(a1, &field_2a0, 4);
-	vfs_write(a1, &field_2a4, 4);
-	vfs_write(a1, &field_2a8, 4);
+	char value = start.value;
+	vfs_write(file, &value, 1);
+	value = stop.value;
+	vfs_write(file, &value, 1);
+	value = reset.value;
+	vfs_write(file, &value, 1);
+	vfs_write(file, &output.value, 4);
+	vfs_write(file, &field_298, 4);
+	vfs_write(file, &field_29c, 4);
+	vfs_write(file, &field_2a0, 4);
+	vfs_write(file, &field_2a4, 4);
+	vfs_write(file, &field_2a8, 4);
 }
 
-void counter_e::restore_user_state(void *a1)
+void counter_e::restore_user_state(void *file)
 {
-	char v1;
-	vfs_read(a1, &v1, 1);
-	start.value = v1;
-	vfs_read(a1, &v1, 1);
-	stop.value = v1;
-	vfs_read(a1, &v1, 1);
-	reset.value = v1;
-	vfs_read(a1, &output.value, 4);
-	vfs_read(a1, &field_298, 4);
-	vfs_read(a1, &field_29c, 4);
-	vfs_read(a1, &field_2a0, 4);
-	vfs_read(a1, &field_2a4, 4);
-	vfs_read(a1, &field_2a8, 4);
+	char value;
+	vfs_read(file, &value, 1);
+	start.value = value;
+	vfs_read(file, &value, 1);
+	stop.value = value;
+	vfs_read(file, &value, 1);
+	reset.value = value;
+	vfs_read(file, &output.value, 4);
+	vfs_read(file, &field_298, 4);
+	vfs_read(file, &field_29c, 4);
+	vfs_read(file, &field_2a0, 4);
+	vfs_read(file, &field_2a4, 4);
+	vfs_read(file, &field_2a8, 4);
 }

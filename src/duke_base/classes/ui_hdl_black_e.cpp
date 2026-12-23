@@ -38,12 +38,12 @@ void ui_hdl_black_e::handler()
 	field_1dc = field_1d4;
 }
 
-void ui_hdl_black_e::sub_9eae0(float a1, bool a2, bool a3)
+void ui_hdl_black_e::sub_9eae0(float amount, bool show2, bool show3)
 {
 	char text[256];
 	bool visible2 = false;
 	bool visible3 = false;
-	a1 = V_MIN(1.0f, V_MAX(0.0f, a1));
+	amount = V_MIN(1.0f, V_MAX(0.0f, amount));
 	if (window) {
 		ui_text_e *black = (ui_text_e *)window->vf_74(1);
 		ui_view_e *view2 = window->vf_74(2);
@@ -55,9 +55,9 @@ void ui_hdl_black_e::sub_9eae0(float a1, bool a2, bool a3)
 			visible3 = view3->is_visible();
 		}
 		if (black && view2 && view3) {
-			if (a1 != field_1d4 || visible2 != a2 || visible3 != a3) {
-				if (a1 > 0.0f) {
-					unsigned int alpha = (unsigned int)(a1 * 255.0f);
+			if (amount != field_1d4 || visible2 != show2 || visible3 != show3) {
+				if (amount > 0.0f) {
+					unsigned int alpha = (unsigned int)(amount * 255.0f);
 					if (alpha >= 255) {
 						alpha = 255;
 					}
@@ -65,12 +65,12 @@ void ui_hdl_black_e::sub_9eae0(float a1, bool a2, bool a3)
 					black->vf_77(1);
 					black->text = text;
 					black->vf_83(1);
-					if (a1 >= 1.0f && a2) {
+					if (amount >= 1.0f && show2) {
 						view2->vf_77(1);
 					} else {
 						view2->vf_77(0);
 					}
-					if (a1 >= 1.0f && a3) {
+					if (amount >= 1.0f && show3) {
 						view3->vf_77(1);
 					} else {
 						view3->vf_77(0);
@@ -80,7 +80,7 @@ void ui_hdl_black_e::sub_9eae0(float a1, bool a2, bool a3)
 					view3->vf_77(0);
 					black->vf_77(0);
 				}
-				field_1d4 = a1;
+				field_1d4 = amount;
 			}
 		}
 	}

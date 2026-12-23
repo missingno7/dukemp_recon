@@ -348,9 +348,9 @@ void actor_proj_pbomb_e::vf_136()
 	object_e::force_insert(gravity_force, (float)server->loc_tdelta);
 }
 
-void actor_proj_pbomb_e::draw(const vec3_t &a1)
+void actor_proj_pbomb_e::draw(const vec3_t &camera)
 {
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	if (game_module->sub_e6eb0()) {
 		matrix_t m;
 		vec3_t rotation;
@@ -402,39 +402,39 @@ void actor_proj_pbomb_e::draw(const vec3_t &a1)
 	}
 }
 
-void actor_proj_pbomb_e::vf_134(const vec3_t &a1)
+void actor_proj_pbomb_e::vf_134(const vec3_t &velocity)
 {
-	class_12d858::vf_134(a1);
-	vec3_t dir = a1;
+	class_12d858::vf_134(velocity);
+	vec3_t dir = velocity;
 	dir.normalize();
 	cartes_2_ypr(&dir, dir);
 	rest_yaw = dir[1];
 }
 
-void actor_proj_pbomb_e::store_user_state(void *a1)
+void actor_proj_pbomb_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	class_12d858::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &angles, 12);
-	vfs_write(a1, &spin, 12);
-	vfs_write(a1, &rest_yaw, 4);
-	vfs_write(a1, &landed, 1);
-	vfs_write(a1, &rest_rotation, 12);
-	vfs_write(a1, &field_c34, 1);
+	int version = 1;
+	class_12d858::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &angles, 12);
+	vfs_write(file, &spin, 12);
+	vfs_write(file, &rest_yaw, 4);
+	vfs_write(file, &landed, 1);
+	vfs_write(file, &rest_rotation, 12);
+	vfs_write(file, &field_c34, 1);
 }
 
-void actor_proj_pbomb_e::restore_user_state(void *a1)
+void actor_proj_pbomb_e::restore_user_state(void *file)
 {
-	class_12d858::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &angles, 12);
-	vfs_read(a1, &spin, 12);
-	vfs_read(a1, &rest_yaw, 4);
-	vfs_read(a1, &landed, 1);
-	vfs_read(a1, &rest_rotation, 12);
-	vfs_read(a1, &field_c34, 1);
+	class_12d858::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &angles, 12);
+	vfs_read(file, &spin, 12);
+	vfs_read(file, &rest_yaw, 4);
+	vfs_read(file, &landed, 1);
+	vfs_read(file, &rest_rotation, 12);
+	vfs_read(file, &field_c34, 1);
 }
 
 void actor_proj_pbomb_e::destroy()

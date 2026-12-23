@@ -45,9 +45,9 @@ void trigger_porkchopper_e::handler()
 void trigger_porkchopper_e::sub_18a40()
 {
 	spawn_search("s=%d?t=%d?Y=%d", sid, 2, 0x2000);
-	entity_t *v1 = spawn_search_get();
-	if (v1) {
-		((boss_porkchopper_e *)v1)->sub_db90(trigger_type, track_name);
+	entity_t *boss = spawn_search_get();
+	if (boss) {
+		((boss_porkchopper_e *)boss)->sub_db90(trigger_type, track_name);
 	}
 	spawn_search_stop();
 }

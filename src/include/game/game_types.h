@@ -92,8 +92,8 @@ public:
 	void sub_8a510(bool resize, bool all);
 	void sub_8a650();
 	void sub_8a700(actor_player_e *p);
-	void sub_8ab90(actor_player_e *p, double dt, vec3_t *a3, camera_shot_t *shot);
-	void sub_8ac10(actor_player_e *p, vec3_t *a2);
+	void sub_8ab90(actor_player_e *p, double dt, vec3_t *offset_out, camera_shot_t *shot);
+	void sub_8ac10(actor_player_e *p, vec3_t *offset);
 	void add(entity_t *owner, float value);
 	float sub_8af30();
 };

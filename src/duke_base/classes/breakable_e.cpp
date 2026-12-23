@@ -137,9 +137,9 @@ void breakable_e::vf_110()
 	mass.physics = 1;
 }
 
-void breakable_e::vf_109(float a1)
+void breakable_e::vf_109(float amount)
 {
-	field_b0c = (a1 + field_b0c);
+	field_b0c = (amount + field_b0c);
 	if (field_b0c > 0.0) {
 		broken.value = 0;
 		broken.send(sid, uid, 0);
@@ -148,24 +148,24 @@ void breakable_e::vf_109(float a1)
 	}
 }
 
-void breakable_e::store_user_state(void *a1)
+void breakable_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_b0c, 4);
-	vfs_write(a1, &mass.physics, 1);
-	vfs_write(a1, &broken.value, 4);
-	entity_t::store_user_state(a1);
+	int version = 1;
+	vfs_write(file, &version, 4);
+	vfs_write(file, &field_b0c, 4);
+	vfs_write(file, &mass.physics, 1);
+	vfs_write(file, &broken.value, 4);
+	entity_t::store_user_state(file);
 }
 
-void breakable_e::restore_user_state(void *a1)
+void breakable_e::restore_user_state(void *file)
 {
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &field_b0c, 4);
-	vfs_read(a1, &mass.physics, 1);
-	vfs_read(a1, &broken.value, 4);
-	entity_t::restore_user_state(a1);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &field_b0c, 4);
+	vfs_read(file, &mass.physics, 1);
+	vfs_read(file, &broken.value, 4);
+	entity_t::restore_user_state(file);
 }
 
 void breakable_e::system()

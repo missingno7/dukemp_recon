@@ -40,8 +40,8 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_107(double a1, unsigned char a2);
-	virtual void vf_129(entity_t *a1);
+	virtual void vf_107(double time, unsigned char type);
+	virtual void vf_129(entity_t *user);
 	void sub_60b80(int index, bool positional);
 	void sub_60c30(skmod_anim_data_t *data, bool loop);
 	void sub_60de0(bool a1);

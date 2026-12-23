@@ -170,9 +170,9 @@ void actor_proj_mduke_ray_e::vf_136()
 	}
 }
 
-void actor_proj_mduke_ray_e::touch(colldesc_t *a1)
+void actor_proj_mduke_ray_e::touch(colldesc_t *desc)
 {
-	class_12da78::touch(a1);
+	class_12da78::touch(desc);
 }
 
 void actor_proj_mduke_ray_e::draw(const vec3_t &a1)

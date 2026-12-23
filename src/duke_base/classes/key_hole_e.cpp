@@ -53,15 +53,15 @@ void key_hole_e::destroy()
 	field_e14 = 0;
 }
 
-void key_hole_e::vf_129(entity_t *a1)
+void key_hole_e::vf_129(entity_t *user)
 {
 	const char *key_name = "";
 	bool unlocked = false;
 	if (field_d5c)
 		return;
-	if (!(a1->type & 2) || !(a1->type_user & 0x100))
+	if (!(user->type & 2) || !(user->type_user & 0x100))
 		return;
-	actor_player_e *player = (actor_player_e *)a1;
+	actor_player_e *player = (actor_player_e *)user;
 	if (!player->field_111c->keys[key_type]) {
 		char text[256];
 		player->sub_77fb0("find_key", 0.5f, false, false);
@@ -89,7 +89,7 @@ void key_hole_e::vf_129(entity_t *a1)
 			snd_position(field_e14, get_world_pos());
 			snd_play(field_e14);
 		}
-		activated_item_e::vf_129(a1);
+		activated_item_e::vf_129(user);
 		output.send(sid, uid, 0);
 	} else {
 		if (field_e10) {

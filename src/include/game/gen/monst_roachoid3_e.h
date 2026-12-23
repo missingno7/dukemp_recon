@@ -15,12 +15,12 @@ public:
 	virtual void init();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual void vf_152();
 	virtual void vf_168();
 	virtual bool vf_180();
-	virtual void vf_199(int a1);
-	virtual void vf_201(int a1);
+	virtual void vf_199(int anim);
+	virtual void vf_201(int anim);
 	virtual void vf_205();
 };
 

@@ -18,7 +18,7 @@ public:
 	virtual evalue_def_t *get_evalue_root() { return &evd_falloff_dist; }
 	virtual const char *get_classname() { return classname_area_resist; }
 	virtual const char *get_default_name() { return classname_area_resist; }
-	virtual void vf_111(actor_player_e *a1);
+	virtual void vf_111(actor_player_e *player);
 	static evalue_def_t evd_resistance, evd_ground_factor, evd_air_factor, evd_falloff_dist;
 	static evalue_def_t *last_evalue_def() { return &evd_falloff_dist; }
 };

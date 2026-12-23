@@ -162,14 +162,14 @@ const char **denum_contents(void *data)
 	return enum_contents_nothing;
 }
 
-void class_134af0::sub_683d0(const char *a1, int a2)
+void class_134af0::sub_683d0(const char *type_name, int variant)
 {
 	def_pool_t *pool = game_module->sub_e6d10(DEF_EXPLODERS);
 	if (pool) {
-		field_c08 = pool->find(a1, -1);
+		field_c08 = pool->find(type_name, -1);
 		if (field_c08) {
 			int part = game_module->sub_e9270(server->name, 0, 0);
-			set_model_skin(field_c08->get_value("model_path", part), field_c08->get_value("skin_path", a2 + part * 10));
+			set_model_skin(field_c08->get_value("model_path", part), field_c08->get_value("skin_path", variant + part * 10));
 			field_c0c = field_c08->get_value("break_sound", part);
 			field_c00 = snd_new(field_c0c, 0, server);
 			field_c04 = field_c08->get_value("debri_type", part);
@@ -216,10 +216,10 @@ const char *class_134af0::get_content_script(int index)
 	return 0;
 }
 
-void class_134af0::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void class_134af0::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (mass.physics && (server->flags & 8)) {
-		field_bfc -= a2;
+		field_bfc -= damage;
 		if (field_bfc <= 0.0f) {
 			mass.physics = 0;
 			unsigned char message = 1;
@@ -236,9 +236,9 @@ void class_134af0::vf_144()
 	}
 }
 
-void class_134af0::vf_106(unsigned char a1)
+void class_134af0::vf_106(unsigned char message)
 {
-	switch (a1) {
+	switch (message) {
 	case 1:
 		vf_144();
 		return;
@@ -264,7 +264,7 @@ void class_134af0::c_handler()
 	}
 }
 
-void class_134af0::vf_145(int a1)
+void class_134af0::vf_145(int how)
 {
 	draw_enabled = false;
 	mass.physics = 0;
@@ -275,7 +275,7 @@ void class_134af0::vf_145(int a1)
 	actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
 	if (debris && !strcmp("actor_debris", debris->get_classname())) {
 		debris->sub_655b0(field_c04.get_text());
-		debris->sub_65780("force_multiplier", a1 + 2.0f);
+		debris->sub_65780("force_multiplier", how + 2.0f);
 		debris->sub_65780("amount_min", 8.0f);
 		debris->sub_65780("amount_max", 12.0f);
 		debris->sub_65780("scale_min", 1.0f);
@@ -284,9 +284,9 @@ void class_134af0::vf_145(int a1)
 		debris->mass.r_position = get_world_pos();
 		debris->init();
 	}
-	if (a1 > -1 && field_bf8 != 0) {
+	if (how > -1 && field_bf8 != 0) {
 		if (field_bf8 == 1) {
-			if (a1 == 0) {
+			if (how == 0) {
 				actor_explo_e *explo = (actor_explo_e *)game_module->sub_e9120(server, classname_actor_explo, 0);
 				if (explo) {
 					explo->set_value("explosion_type", "1");
@@ -295,7 +295,7 @@ void class_134af0::vf_145(int a1)
 					explo->init();
 					explo->mass.r_position = mass.r_position;
 				}
-			} else if (a1 == 1) {
+			} else if (how == 1) {
 				actor_explo_e *explo = (actor_explo_e *)game_module->sub_e9120(server, classname_actor_explo, 0);
 				if (explo) {
 					explo->set_value("explosion_type", "2");
@@ -343,22 +343,22 @@ const char *class_134af0::vf_103(float *)
 	return "scripts/particles/damage_metal.sc";
 }
 
-void class_134af0::store_user_state(void *a1)
+void class_134af0::store_user_state(void *file)
 {
-	int v1 = 1;
-	class_137378::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_c14, 4);
-	vfs_write(a1, &field_bfc, 4);
+	int version = 1;
+	class_137378::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &field_c14, 4);
+	vfs_write(file, &field_bfc, 4);
 }
 
-void class_134af0::restore_user_state(void *a1)
+void class_134af0::restore_user_state(void *file)
 {
-	class_137378::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &field_c14, 4);
-	vfs_read(a1, &field_bfc, 4);
+	class_137378::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &field_c14, 4);
+	vfs_read(file, &field_bfc, 4);
 }
 
 evalue_def_t *class_134af0::get_evalue_root()

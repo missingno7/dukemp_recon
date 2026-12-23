@@ -15,8 +15,8 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void touch(colldesc_t *);
-	void sub_39ba0(class_12a088 *a1);
-	void sub_39bd0(class_12a088 *a1);
+	void sub_39ba0(class_12a088 *ratoid);
+	void sub_39bd0(class_12a088 *ratoid);
 	void sub_44420();
 	bool sub_47680(entity_t *entity, vec3_t *pos, vec4_t *normal, float *dist);
 };

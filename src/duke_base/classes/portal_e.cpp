@@ -24,7 +24,7 @@ portal_e::portal_e()
 	field_b28.set(0.0f, 0.0f, 0.0f);
 }
 
-void portal_e::draw(const vec3_t &a1)
+void portal_e::draw(const vec3_t &camera)
 {
 }
 
@@ -32,7 +32,7 @@ void portal_e::pre_init()
 {
 }
 
-void portal_e::draw_portals(const vec3_t &a1, bool a2)
+void portal_e::draw_portals(const vec3_t &camera, bool mirrored)
 {
 }
 

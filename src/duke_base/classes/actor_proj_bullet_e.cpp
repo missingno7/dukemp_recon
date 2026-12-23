@@ -165,9 +165,9 @@ void actor_proj_bullet_e::spawn_effects(colldesc_t *desc, vec3_t *pos)
 	}
 }
 
-void actor_proj_bullet_e::draw(const vec3_t &a1)
+void actor_proj_bullet_e::draw(const vec3_t &camera)
 {
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	if (game_module->sub_e6eb0()) {
 		matrix_t m;
 		m.unify();
@@ -284,7 +284,7 @@ void actor_proj_bullet_e::place_decals(const vec3_t &from, const vec3_t &to, col
 	}
 }
 
-void actor_proj_bullet_e::touch(colldesc_t *a1)
+void actor_proj_bullet_e::touch(colldesc_t *desc)
 {
-	class_12da78::touch(a1);
+	class_12da78::touch(desc);
 }

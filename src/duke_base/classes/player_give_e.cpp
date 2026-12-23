@@ -90,7 +90,7 @@ void player_give_e::c_handler()
 	}
 }
 
-bool player_give_e::edit_val_changed(const char *name, int index, const char *old_value, const char *new_value)
+bool player_give_e::edit_val_changed(const char *name, int index, const char *value, const char *old_value)
 {
 	return strcmp(name, "statistic") == 0;
 }

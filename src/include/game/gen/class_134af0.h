@@ -33,13 +33,13 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual const char *vf_103(float *);
-	virtual void vf_106(unsigned char a1);
+	virtual void vf_106(unsigned char message);
 	virtual void vf_143(int a1) { sub_683d0((const char *)a1, 0); }	// slot 143
 	virtual void vf_144();	// slot 144
-	virtual void vf_145(int a1);	// slot 145
-	void sub_683d0(const char *a1, int a2);
+	virtual void vf_145(int how);	// slot 145
+	void sub_683d0(const char *type_name, int variant);
 	void sub_68230();	// makes the spawner of the contents
 	const char *get_content_script(int index);	// 0x684b0, name ours
 	void sub_68a50();

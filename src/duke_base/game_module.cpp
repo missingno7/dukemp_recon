@@ -302,11 +302,11 @@ actor_camera_e *game_module_t::sub_e70e0(entity_proc_t *server)
 	return camera;
 }
 
-void game_module_t::sub_e7170(float fade, bool a2, bool a3)
+void game_module_t::sub_e7170(float fade, bool show2, bool show3)
 {
 	ui_window_e *window = ui_wget("system_02", "black", 0);
 	if (window)
-		((ui_hdl_black_e *)window->handler_entity)->sub_9eae0(fade, a2, a3);
+		((ui_hdl_black_e *)window->handler_entity)->sub_9eae0(fade, show2, show3);
 }
 
 float game_module_t::sub_e71b0()
@@ -711,7 +711,7 @@ float game_module_t::sub_e8540(const vec3_t &pos, const vec3_t &dir, float dista
 	return distance;
 }
 
-void game_module_t::sub_e89a0(float a1, float a2, float duration)
+void game_module_t::sub_e89a0(float x, float y, float duration)
 {
 	static cvar_t *joystick = cvar_get("i_joystick1");
 	static double last_time;
@@ -723,7 +723,7 @@ void game_module_t::sub_e89a0(float a1, float a2, float duration)
 		last_time = now;
 	}
 	if (game && !game->paused && value > 0)
-		inp_add_constant_force(value + INPUT_JOYSTICK, (int)a1, (int)a2, duration);
+		inp_add_constant_force(value + INPUT_JOYSTICK, (int)x, (int)y, duration);
 }
 
 void game_module_t::sub_e8ab0(vec3_t *result, const vec3_t &pos, const vec3_t &target, const vec3_t &old_target, float spring, float damp, float min_distance, float dt)
@@ -836,33 +836,33 @@ void game_module_t::sub_e8f90(class_1402d0 *area)
 		force_areas.remove_pos(node);
 }
 
-void game_module_t::sub_e8fc0(entity_proc_t *server, vec3_t *a2, vec3_t *a3, vec3_t *a4)
+void game_module_t::sub_e8fc0(entity_proc_t *server, vec3_t *offset, vec3_t *rotation, vec3_t *roll)
 {
-	vec3_t v1(0.0f, 0.0f, 0.0f);
-	vec3_t v2(0.0f, 0.0f, 0.0f);
+	vec3_t total_offset(0.0f, 0.0f, 0.0f);
+	vec3_t total_rotation(0.0f, 0.0f, 0.0f);
 
 	for (vptrlist_t::node_t *node = force_areas.get_first(); node; node = force_areas.get_next(node)) {
 		class_1402d0 *area = (class_1402d0 *)vptrlist_t::get_ptr(node);
 		if (area && (!server || area->server == server)) {
-			v1[0] += area->shake_offset[0];
-			v1[1] += area->shake_offset[1];
-			v1[2] += area->shake_offset[2];
-			v2[0] += area->shake_rotation[0];
-			v2[1] += area->shake_rotation[1];
-			v2[2] += area->shake_rotation[2];
+			total_offset[0] += area->shake_offset[0];
+			total_offset[1] += area->shake_offset[1];
+			total_offset[2] += area->shake_offset[2];
+			total_rotation[0] += area->shake_rotation[0];
+			total_rotation[1] += area->shake_rotation[1];
+			total_rotation[2] += area->shake_rotation[2];
 		}
 	}
-	if (a2)
-		*a2 = v1;
-	if (a3) {
-		(*a3)[0] = v2[0];
-		(*a3)[1] = v2[1];
-		(*a3)[2] = 0.0f;
+	if (offset)
+		*offset = total_offset;
+	if (rotation) {
+		(*rotation)[0] = total_rotation[0];
+		(*rotation)[1] = total_rotation[1];
+		(*rotation)[2] = 0.0f;
 	}
-	if (a4) {
-		(*a4)[0] = 0.0f;
-		(*a4)[1] = 0.0f;
-		(*a4)[2] = v2[2];
+	if (roll) {
+		(*roll)[0] = 0.0f;
+		(*roll)[1] = 0.0f;
+		(*roll)[2] = total_rotation[2];
 	}
 }
 

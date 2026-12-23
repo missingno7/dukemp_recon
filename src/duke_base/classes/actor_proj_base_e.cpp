@@ -132,11 +132,11 @@ void actor_proj_base_e::c_handler()
 	}
 }
 
-void actor_proj_base_e::touch(colldesc_t *a1)
+void actor_proj_base_e::touch(colldesc_t *desc)
 {
 	if (state > 0)
 		return;
-	entity_t *entity = a1->entity;
+	entity_t *entity = desc->entity;
 	if (entity->type & 2) {
 		if (sub_39860(entity) == true)
 			return;
@@ -144,15 +144,15 @@ void actor_proj_base_e::touch(colldesc_t *a1)
 	}
 	mass.position_velocity.set(0.0f, 0.0f, 0.0f);
 	vec3_t normal;
-	sub_398b0(a1, &normal);
+	sub_398b0(desc, &normal);
 	rotation = normal;
 	cartes_2_ypr(&rotation, rotation);
 	state = 1;
 }
 
-void actor_proj_base_e::draw(const vec3_t &a1)
+void actor_proj_base_e::draw(const vec3_t &camera)
 {
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	switch (state) {
 	case 0:
 		draw_bolt();

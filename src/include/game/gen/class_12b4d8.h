@@ -45,13 +45,13 @@ public:
 	virtual void touch(colldesc_t *);
 	virtual void vf_101(int type, float damage, const damage_source_t *source);
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
-	virtual void vf_104(entity_t *a1);
+	virtual void vf_104(entity_t *entity);
 	virtual void vf_152();
 	virtual void vf_186();
 	virtual void vf_188();
-	virtual void vf_192(bool a1, bool a2, int a3, int a4);
-	virtual void vf_199(int a1);
-	virtual void vf_201(int a1);
+	virtual void vf_192(bool gib, bool in_front, int chance, int type);
+	virtual void vf_199(int anim);
+	virtual void vf_201(int anim);
 	virtual const char *vf_204() { return "securitymech_anims"; }
 	virtual monst_anim_set_t *vf_206() { return &anims; }
 	void sub_2ab60(float delay, int type);	// adds an event

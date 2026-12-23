@@ -87,7 +87,7 @@ public:
 	virtual void vf_128() {}	// slot 128
 	virtual void vf_129();	// slot 129
 	virtual void vf_130();	// slot 130
-	virtual void vf_131(int a1) {}	// slot 131
+	virtual void vf_131(int event) {}	// slot 131
 	virtual void vf_132(vec3_t *dir);	// slot 132
 	virtual void vf_133(vec3_t *out, const vec3_t &offset);	// slot 133
 	virtual void vf_134(vec3_t *out, const vec3_t &offset);	// slot 134
@@ -114,7 +114,7 @@ public:
 	void sub_51520();	// state of the player that owns the weapon
 	void sub_516b0(vec3_t *velocity);
 	void sub_51730();
-	void sub_51500(const char *a1);
+	void sub_51500(const char *path);
 };
 
 #endif

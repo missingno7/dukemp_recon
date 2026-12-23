@@ -224,7 +224,7 @@ void model_e::c_handler()
 	}
 }
 
-void model_e::edit_draw_3d(edit_draw_state_t a1, const vec3_t &a2, const vec3_t &a3)
+void model_e::edit_draw_3d(edit_draw_state_t state, const vec3_t &position, const vec3_t &a3)
 {
 	edit_drawn = true;
 	if (!model_inst) {
@@ -234,45 +234,45 @@ void model_e::edit_draw_3d(edit_draw_state_t a1, const vec3_t &a2, const vec3_t 
 		if (max_lights > -1 && model_inst)
 			skmod_set_light_limit(model_inst, max_lights);
 	}
-	mass.r_position = a2;
+	mass.r_position = position;
 	set_transforms_dirty();
 	draw(get_world_pos());
 }
 
-void model_e::vf_128(char *a1, const char *a2)
+void model_e::vf_128(char *skin, const char *model_name)
 {
-	strcpy(a1, a2);
-	_strlwr(a1);
-	char *ext = strstr(a1, ".grn");
+	strcpy(skin, model_name);
+	_strlwr(skin);
+	char *ext = strstr(skin, ".grn");
 	if (ext)
 		*ext = 0;
-	strcat(a1, ".shd");
+	strcat(skin, ".shd");
 }
 
-bool model_e::edit_val_changed(const char *a1, int a2, const char *a3, const char *a4)
+bool model_e::edit_val_changed(const char *name, int index, const char *value, const char *old_value)
 {
 	const char *names[32] = { "model_path", "skin_path", "skin_part", "att_bone_prnt", "att_bone_chld", "att_model", "att_skin", "model_color", 0 };
 	char skin[64];
 	int i = 0;
 	bool changed = false;
-	if (!_stricmp(a1, "model_path")) {
+	if (!_stricmp(name, "model_path")) {
 		if (!skin_path_count) {
-			vf_128(skin, a3);
+			vf_128(skin, value);
 			set_value_size("skin_path", 1);
 			set_value("skin_path", 0, skin);
 			set_value_size("skin_part", 1);
 			set_value("skin_part", 0, "");
 		}
 		changed = true;
-	} else if (!_stricmp(a1, "att_model")) {
-		if ((int)att_skin_count > a2 && !att_skin[a2 * 64]) {
-			vf_128(skin, a3);
-			set_value("att_skin", a2, skin);
+	} else if (!_stricmp(name, "att_model")) {
+		if ((int)att_skin_count > index && !att_skin[index * 64]) {
+			vf_128(skin, value);
+			set_value("att_skin", index, skin);
 		}
 		changed = true;
 	}
 	while (edit_drawn && i >= 0 && names[i]) {
-		if (!_stricmp(a1, names[i])) {
+		if (!_stricmp(name, names[i])) {
 			load_model();
 			load_attachments();
 			update_dimensions(true);
@@ -283,7 +283,7 @@ bool model_e::edit_val_changed(const char *a1, int a2, const char *a3, const cha
 	return changed;
 }
 
-int model_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &a4)
+int model_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &view)
 {
 	int command_count = 0;
 	int point_count = 0;
@@ -310,38 +310,38 @@ void model_e::update_local_transforms()
 	mass.axial.scale(vec3_t(s, s, s));
 }
 
-void model_e::draw(const vec3_t &a1)
+void model_e::draw(const vec3_t &camera)
 {
 	if (visible.value || edit_drawn) {
-		actor_model_e::draw(a1);
+		actor_model_e::draw(camera);
 	}
 	if (model_inst) {
 		skmod_set_model_enabled(model_inst, anim > 0);
 	}
 }
 
-void model_e::store_user_state(void *a1)
+void model_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	actor_model_e::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &animate.value, 4);
-	vfs_write(a1, &visible.value, 4);
-	vfs_write(a1, &hide_parts_pin.value, 4);
-	vfs_write(a1, &alt_skins.value, 4);
-	vfs_write(a1, &scale.value, 4);
+	int version = 1;
+	actor_model_e::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &animate.value, 4);
+	vfs_write(file, &visible.value, 4);
+	vfs_write(file, &hide_parts_pin.value, 4);
+	vfs_write(file, &alt_skins.value, 4);
+	vfs_write(file, &scale.value, 4);
 }
 
-void model_e::restore_user_state(void *a1)
+void model_e::restore_user_state(void *file)
 {
-	actor_model_e::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &animate.value, 4);
-	vfs_read(a1, &visible.value, 4);
-	vfs_read(a1, &hide_parts_pin.value, 4);
-	vfs_read(a1, &alt_skins.value, 4);
-	vfs_read(a1, &scale.value, 4);
+	actor_model_e::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &animate.value, 4);
+	vfs_read(file, &visible.value, 4);
+	vfs_read(file, &hide_parts_pin.value, 4);
+	vfs_read(file, &alt_skins.value, 4);
+	vfs_read(file, &scale.value, 4);
 	hide_parts_pin.changed = 1;
 	alt_skins.changed = 1;
 	scale.changed = 1;

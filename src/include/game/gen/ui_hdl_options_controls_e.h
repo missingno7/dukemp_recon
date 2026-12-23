@@ -26,8 +26,8 @@ public:
 	ui_hdl_options_controls_e();
 	virtual ~ui_hdl_options_controls_e();
 	virtual void handler();
-	virtual bool vf_64(int id, int message, void *a3, void *a4);
-	virtual bool vf_65(ui_view_e *view, int message, void *a3, void *a4);
+	virtual bool vf_64(int id, int message, void *data, void *extra);
+	virtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);
 	virtual void vf_70();
 	int add_action(impulse_t *impulse);	// 0xa5ed0
 	void read_actions();	// 0xa62f0

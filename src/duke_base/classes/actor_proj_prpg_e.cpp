@@ -19,10 +19,10 @@ void actor_proj_prpg_e::physics()
 {
 	sub_38fc0(&mass.coll_matcher);
 	sub_38fc0(&mass.stop_matcher);
-	entity_base_t *v1 = sub_39920();
-	if (v1) {
-		mass.stop_matcher.deny_ptr(v1);
-		mass.coll_matcher.deny_ptr(v1);
+	entity_base_t *shield = sub_39920();
+	if (shield) {
+		mass.stop_matcher.deny_ptr(shield);
+		mass.coll_matcher.deny_ptr(shield);
 	}
 }
 
@@ -174,9 +174,9 @@ void actor_proj_prpg_e::vf_136(vec3_t position)
 	draw_enabled = false;
 }
 
-void actor_proj_prpg_e::draw(const vec3_t &a1)
+void actor_proj_prpg_e::draw(const vec3_t &camera)
 {
-	class_12da78::draw(a1);
+	class_12da78::draw(camera);
 	if (game_module->sub_e6eb0()) {
 		matrix_t m;
 		vec3_t rotation;

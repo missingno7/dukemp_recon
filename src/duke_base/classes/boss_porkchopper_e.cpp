@@ -1800,7 +1800,7 @@ void boss_porkchopper_e::pre_draw()
 	}
 }
 
-void boss_porkchopper_e::draw(const vec3_t &a1)
+void boss_porkchopper_e::draw(const vec3_t &camera)
 {
 	int i;
 	if ((villain_state == 3 || villain_state == 1 || villain_state == 2) && villain) {
@@ -1817,7 +1817,7 @@ void boss_porkchopper_e::draw(const vec3_t &a1)
 	float sphere = mass.bsphere.radius;
 	if (vulcan_state != CHOPPER_WAIT)
 		mass.bsphere.radius *= 10.0f;
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	mass.bsphere.radius = sphere;
 	if (!model_enabled) {
 		model_enabled = true;
@@ -1901,7 +1901,7 @@ void boss_porkchopper_e::vf_131(matrix_t *m)
 	m->data[15] = mass.axial.matrix.data[15];
 }
 
-void boss_porkchopper_e::build_camera_matrices(matrix_t *a1, matrix_t *a2)
+void boss_porkchopper_e::build_camera_matrices(matrix_t *matrix, matrix_t *inverse)
 {
 	axial_t axial;
 	vec3_t shake(0.0f, 0.0f, 0.0f);
@@ -1923,8 +1923,8 @@ void boss_porkchopper_e::build_camera_matrices(matrix_t *a1, matrix_t *a2)
 	axial.translate(eye + shake);
 	axial.rotate(look + turn);
 	axial.rotate(roll);
-	*a1 = axial.matrix;
-	*a2 = axial.inverse;
+	*matrix = axial.matrix;
+	*inverse = axial.inverse;
 }
 
 void boss_porkchopper_e::trace_jetwash()
@@ -1961,9 +1961,9 @@ void boss_porkchopper_e::restore_user_state(void *file)
 	vfs_read(file, &started, sizeof(started));
 }
 
-void boss_porkchopper_e::touch(colldesc_t *a1)
+void boss_porkchopper_e::touch(colldesc_t *desc)
 {
-	actor_mover_e::touch(a1);
+	actor_mover_e::touch(desc);
 }
 
 void boss_porkchopper_e::set_villain(int state)

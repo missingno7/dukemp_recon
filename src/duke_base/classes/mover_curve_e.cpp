@@ -25,11 +25,11 @@ evalue_def_t mover_curve_e::evd_way_curve = { &mover_curve_e::evd_way_rot, "way_
 evalue_def_t mover_curve_e::evd_way_factor = { &mover_curve_e::evd_way_curve, "way_factor", 0, &def_way_factor, ET_REAL, 0x102, 4, 8, 0xb14, -1, 0xb24, 0, ME_REAL, 0 };
 evalue_def_t mover_curve_e::evd_way_path = { &mover_curve_e::evd_way_factor, "way_path", 0, 0, ET_STRUCT, 0x100, 0, -1, 0xffffffff, -1, -1, 0, ME_GROUP, (void *)"way_point way_rot way_curve way_factor" };
 
-void mover_curve_e::store_user_state(void *a1)
+void mover_curve_e::store_user_state(void *file)
 {
 }
 
-void mover_curve_e::restore_user_state(void *a1)
+void mover_curve_e::restore_user_state(void *file)
 {
 }
 

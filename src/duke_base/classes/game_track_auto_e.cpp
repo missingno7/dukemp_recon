@@ -47,10 +47,10 @@ void game_track_auto_e::destroy()
 	start_point = 0;
 }
 
-bool game_track_auto_e::vf_122(class_137378 *a1, float *a2, float *a3, bool *a4)
+bool game_track_auto_e::vf_122(class_137378 *object, float *a2, float *a3, bool *a4)
 {
 	bool result = false;
-	actor_player_e *player = (actor_player_e *)a1;
+	actor_player_e *player = (actor_player_e *)object;
 	object_e *camera = (object_e *)wm_get_object(0);
 	if (a4)
 		*a4 = false;
@@ -58,17 +58,17 @@ bool game_track_auto_e::vf_122(class_137378 *a1, float *a2, float *a3, bool *a4)
 		vec3_t start, end, dir[2];
 		start = start_point[0];
 		end = start_point[route_point_count - 1];
-		float start_dist = start.dist_squared(a1->get_world_pos());
-		float end_dist = end.dist_squared(a1->get_world_pos());
+		float start_dist = start.dist_squared(object->get_world_pos());
+		float end_dist = end.dist_squared(object->get_world_pos());
 		if (auto_type == 1 || (start_dist <= end_dist && auto_type == 2) || (end_dist <= start_dist && auto_type == 3))
 			result = true;
-		if ((a1->type_user & 0x100) && a1->on_ground && !(player->field_e00 & 0x200)) {
+		if ((object->type_user & 0x100) && object->on_ground && !(player->field_e00 & 0x200)) {
 			if ((player->field_e00 & 8) && !(player->field_e04 & 8)) {
 				if (a4)
 					*a4 = true;
 				result = true;
-			} else if ((player->field_e00 & 0x10) && !(player->field_e04 & 0x10) && a1->field_b20 && camera) {
-				dir[0] = camera->get_world_pos() - a1->get_world_pos();
+			} else if ((player->field_e00 & 0x10) && !(player->field_e04 & 0x10) && object->field_b20 && camera) {
+				dir[0] = camera->get_world_pos() - object->get_world_pos();
 				dir[0][1] = 0.0f;
 				dir[0].normalize();
 				dir[1] = end - start;
@@ -93,20 +93,20 @@ bool game_track_auto_e::vf_122(class_137378 *a1, float *a2, float *a3, bool *a4)
 	return result;
 }
 
-void game_track_auto_e::store_user_state(void *a1)
+void game_track_auto_e::store_user_state(void *file)
 {
 	int version = 1;
-	class_1379c8::store_user_state(a1);
-	vfs_write(a1, &version, 4);
-	vfs_write(a1, start_point, route_point_count * sizeof(vec3_t));
+	class_1379c8::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, start_point, route_point_count * sizeof(vec3_t));
 }
 
-void game_track_auto_e::restore_user_state(void *a1)
+void game_track_auto_e::restore_user_state(void *file)
 {
 	int version;
-	class_1379c8::restore_user_state(a1);
-	vfs_read(a1, &version, 4);
-	vfs_read(a1, start_point, route_point_count * sizeof(vec3_t));
+	class_1379c8::restore_user_state(file);
+	vfs_read(file, &version, 4);
+	vfs_read(file, start_point, route_point_count * sizeof(vec3_t));
 }
 
 int game_track_auto_e::vf_112()

@@ -53,14 +53,14 @@ void ui_window_e::set_selected_view(ui_view_e *view)
 	}
 }
 
-void ui_window_e::set_key_view(ui_view_e *a1)
+void ui_window_e::set_key_view(ui_view_e *view)
 {
-	key_view = a1;
+	key_view = view;
 }
 
-void ui_window_e::set_mouse_view(ui_view_e *a1)
+void ui_window_e::set_mouse_view(ui_view_e *view)
 {
-	mouse_view = a1;
+	mouse_view = view;
 }
 
 void ui_window_e::clear_mouse_view()
@@ -171,7 +171,7 @@ void ui_window_e::vf_70()
 	ui_group_e::vf_70();
 }
 
-bool ui_window_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_window_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
 {
 	if (view == this) {
 		if (message == 0x38 && (field_208 & 2) && !field_20d) {
@@ -212,9 +212,9 @@ bool ui_window_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
 		}
 	}
 	if (handler_entity) {
-		bool done = handler_entity->vf_65(view, message, a3, a4);
+		bool done = handler_entity->vf_65(view, message, data, extra);
 		if (!done && view->get_id() > 0)
-			return handler_entity->vf_64(view->get_id(), message, a3, a4);
+			return handler_entity->vf_64(view->get_id(), message, data, extra);
 		return done;
 	}
 	return false;
@@ -242,18 +242,18 @@ void ui_window_e::set_handler(const char *source)
 
 int compare_tabs(const void *a, const void *b);
 
-void ui_window_e::vf_88(float a1, float a2)
+void ui_window_e::vf_88(float x, float y)
 {
-	ui_view_e::vf_73((a1 - field_220), (a2 - field_224), 0);
-	field_220 = a1;
-	field_224 = a2;
+	ui_view_e::vf_73((x - field_220), (y - field_224), 0);
+	field_220 = x;
+	field_224 = y;
 }
 
-void ui_window_e::vf_73(float a1, float a2, bool a3)
+void ui_window_e::vf_73(float dx, float dy, bool a3)
 {
-	ui_view_e::vf_73(a1, a2, 0);
-	field_220 = (a1 + field_220);
-	field_224 = (a2 + field_224);
+	ui_view_e::vf_73(dx, dy, 0);
+	field_220 = (dx + field_220);
+	field_224 = (dy + field_224);
 }
 
 void ui_window_e::collect_tabs(ui_group_e *group)

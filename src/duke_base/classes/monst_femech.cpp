@@ -192,9 +192,9 @@ void class_127ab0::vf_152()
 		notice_time = 5.0f;
 		noticed = true;
 	}
-	vec3_t v1 = player->mass.r_position;
-	vec3_t v2 = mass.r_position;
-	float dist = (v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[2] - v2[2]) * (v1[2] - v2[2]);
+	vec3_t target = player->mass.r_position;
+	vec3_t here = mass.r_position;
+	float dist = (target[0] - here[0]) * (target[0] - here[0]) + (target[2] - here[2]) * (target[2] - here[2]);
 	if (dist <= melee_dist * melee_dist) {
 		if (((anim < 24 || anim > 40) && now > next_attack_time && !player->sub_7b350()) || (anim >= 15 && anim <= 16))
 			state = 15;
@@ -231,19 +231,19 @@ void class_127ab0::vf_168()
 
 bool class_127ab0::sub_199a0()
 {
-	vec3_t v1 = get_world_pos();
-	vec3_t v2 = player->get_world_pos();
-	return (v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[2] - v2[2]) * (v1[2] - v2[2]) > melee_dist * melee_dist;
+	vec3_t here = get_world_pos();
+	vec3_t target = player->get_world_pos();
+	return (here[0] - target[0]) * (here[0] - target[0]) + (here[2] - target[2]) * (here[2] - target[2]) > melee_dist * melee_dist;
 }
 
 void class_127ab0::vf_186()
 {
-	vec3_t v1(0.0f, scale * -30.0f, scale * 115.0f);
+	vec3_t muzzle(0.0f, scale * -30.0f, scale * 115.0f);
 	matrix_t m;
 	m.unify();
 	m.rotate(mass.c_rotation);
-	m.mult_point(&v1);
-	v1 += get_world_pos();
+	m.mult_point(&muzzle);
+	muzzle += get_world_pos();
 	vec3_t direction;
 	ypr_2_cartes(&direction, mass.c_rotation);
 	direction[1] = 0.0f;
@@ -251,7 +251,7 @@ void class_127ab0::vf_186()
 	if (bolt) {
 		bolt->init();
 		bolt->damage = damage_ranged;
-		bolt->mass.r_position = v1;
+		bolt->mass.r_position = muzzle;
 		bolt->mass.position_velocity = direction * 500.0f;
 		bolt->sub_39000(this, 0.5f, true, false);
 		gun_light->state = 1;
@@ -292,16 +292,16 @@ void class_127ab0::vf_187()
 	}
 }
 
-void class_127ab0::vf_192(bool a1, bool a2, int a3, int a4)
+void class_127ab0::vf_192(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(a1, a2, a3, a4);
+	class_12b838::vf_192(gib, in_front, chance, type);
 	for (int i = 0; i < 3; i++)
 		bolts[i].active = false;
 }
 
-void class_127ab0::vf_194(bool a1)
+void class_127ab0::vf_194(bool gib)
 {
-	if (!flags.gibbed && death_type != 3 && (a1 || !(health > -30.0f))) {
+	if (!flags.gibbed && death_type != 3 && (gib || !(health > -30.0f))) {
 		flags.gibbed = true;
 		vf_188();
 		mass.physics = false;
@@ -335,9 +335,9 @@ void class_127ab0::vf_188()
 	field_b80 = 1;
 }
 
-void class_127ab0::vf_199(int a1)
+void class_127ab0::vf_199(int anim)
 {
-	switch (a1) {
+	switch (anim) {
 	case 27:
 	case 33:
 		if (attack_sound) {
@@ -350,7 +350,7 @@ void class_127ab0::vf_199(int a1)
 			taunt_end_time = (float)server->loc_time + 1.0f;
 		break;
 	}
-	class_12b838::vf_199(a1);
+	class_12b838::vf_199(anim);
 }
 
 bool class_127ab0::vf_195()
@@ -415,11 +415,11 @@ void class_127ab0::vf_205()
 	class_12b838::vf_205();
 }
 
-void class_127ab0::vf_207(int a1, const monst_event_t *a2)
+void class_127ab0::vf_207(int event, const monst_event_t *data)
 {
 	if (flags.dead == true)
 		return;
-	switch (a1) {
+	switch (event) {
 	case 5:
 		sub_1a420();
 		break;
@@ -430,20 +430,20 @@ void class_127ab0::vf_207(int a1, const monst_event_t *a2)
 		}
 		break;
 	default:
-		class_12b838::vf_207(a1, a2);
+		class_12b838::vf_207(event, data);
 		break;
 	}
 }
 
-void class_127ab0::draw(const vec3_t &a1)
+void class_127ab0::draw(const vec3_t &camera)
 {
-	class_12b838::draw(a1);
+	class_12b838::draw(camera);
 	for (int i = 0; i < 3; i++)
 		bolts[i].draw();
 	if (flash == true)
 		sub_1a500();
-	sparks.draw(a1, true);
-	sub_34e70(a1);
+	sparks.draw(camera, true);
+	sub_34e70(camera);
 }
 
 void class_127ab0::sub_1a390()
@@ -472,34 +472,34 @@ void class_127ab0::sub_1a390()
 
 void class_127ab0::sub_1a420()
 {
-	vec3_t v1(0.0f, scale * -30.0f, scale * 115.0f);
+	vec3_t muzzle(0.0f, scale * -30.0f, scale * 115.0f);
 	matrix_t m;
 	m.unify();
 	m.rotate(mass.c_rotation);
-	m.mult_point(&v1);
-	v1 += get_world_pos();
-	flash_position = v1;
+	m.mult_point(&muzzle);
+	muzzle += get_world_pos();
+	flash_position = muzzle;
 	flash = true;
 	flash_time = 0.2f;
 	flash_alpha = 1.0f;
 	flash_rate = 5.0f;
-	sub_1a6d0(v1);
+	sub_1a6d0(muzzle);
 }
 
 void class_127ab0::sub_1a500()
 {
-	vec3_t v1 = flash_position;
+	vec3_t position = flash_position;
 	matrix_t m;
 	m.unify();
-	m.translate(v1);
+	m.translate(position);
 	if (wm_get_object) {
 		object_e *view = (object_e *)wm_get_object(0);
 		if (view && (view->type & 2) && (view->type_user & 0x200)) {
-			vec3_t v2;
-			v2 = view->get_world_pos();
-			vec3_t v3 = v1 - v2;
-			cartes_2_ypr(&v3, v3);
-			m.rotate(v3);
+			vec3_t eye;
+			eye = view->get_world_pos();
+			vec3_t angles = position - eye;
+			cartes_2_ypr(&angles, angles);
+			m.rotate(angles);
 		}
 	}
 	rend_push_mult(&m, &m);
@@ -531,7 +531,7 @@ void class_127ab0::sub_1a650()
 
 void class_127ab0::sub_1a6d0(const vec3_t &position)
 {
-	vec3_t v1(90.0f, 0.0f, 0.0f);
+	vec3_t tilt(90.0f, 0.0f, 0.0f);
 	for (int i = 0; i < 5; i++) {
 		psys_particle_t *particle = sparks.add_particle();
 		if (!particle)
@@ -540,11 +540,11 @@ void class_127ab0::sub_1a6d0(const vec3_t &position)
 		float yaw = rand() % 101;
 		yaw *= 0.01;
 		yaw *= 30.0f;
-		vec3_t v2(0.0f, 0.0f, (float)(rand() % 360));
+		vec3_t roll(0.0f, 0.0f, (float)(rand() % 360));
 		particle->velocity.set(0.0f, 0.0f, 1.0f);
 		particle->velocity.rotate_yaw(yaw);
-		particle->velocity.rotate(v2);
-		particle->velocity.rotate(v1);
+		particle->velocity.rotate(roll);
+		particle->velocity.rotate(tilt);
 		particle->velocity *= (rand() % 100 + 20.0f);
 		particle->velocity *= 2.0f;
 		particle->life = 1.0f;
@@ -566,48 +566,48 @@ void class_127ab0::sub_1a890()
 	if (!bolts[0].active)
 		return;
 	for (int i = 0; i < 3; i++) {
-		int v1, v2;
+		int start_bone, end_bone;
 		switch (i) {
 		case 0:
-			v1 = skmod_get_bone_index(model_inst, "Box01");
-			v2 = skmod_get_bone_index(model_inst, "Box03");
+			start_bone = skmod_get_bone_index(model_inst, "Box01");
+			end_bone = skmod_get_bone_index(model_inst, "Box03");
 			break;
 		case 1:
-			v1 = skmod_get_bone_index(model_inst, "Box03");
-			v2 = skmod_get_bone_index(model_inst, "Box05");
+			start_bone = skmod_get_bone_index(model_inst, "Box03");
+			end_bone = skmod_get_bone_index(model_inst, "Box05");
 			break;
 		case 2:
-			v1 = skmod_get_bone_index(model_inst, "Box05");
-			v2 = skmod_get_bone_index(model_inst, "Box07");
+			start_bone = skmod_get_bone_index(model_inst, "Box05");
+			end_bone = skmod_get_bone_index(model_inst, "Box07");
 			break;
 		default:
 			continue;
 		}
-		if (v1 == -1 || v2 == -1)
+		if (start_bone == -1 || end_bone == -1)
 			continue;
-		electric_finger_t *v3 = &bolts[i];
-		vec3_t v4(0.0f, 0.0f, 0.0f), v5(0.0f, 0.0f, 0.0f);
-		matrix_t v6, v7;
-		v6.unify();
-		v6.scale(vec3_t(scale, scale, scale));
-		skmod_get_bone_transform(model_inst, v1, &v7);
-		v7 *= v6;
-		v7.mult_point(&v4);
-		skmod_get_bone_transform(model_inst, v2, &v7);
-		v7 *= v6;
-		v7.mult_point(&v5);
-		matrix_t v8 = mass.axial.matrix;
-		v8.mult_point(&v4);
-		v8.mult_point(&v5);
-		v3->start = v4;
-		v3->end = v5;
-		v3->update(server);
+		electric_finger_t *bolt = &bolts[i];
+		vec3_t start(0.0f, 0.0f, 0.0f), end(0.0f, 0.0f, 0.0f);
+		matrix_t scaling, bone;
+		scaling.unify();
+		scaling.scale(vec3_t(scale, scale, scale));
+		skmod_get_bone_transform(model_inst, start_bone, &bone);
+		bone *= scaling;
+		bone.mult_point(&start);
+		skmod_get_bone_transform(model_inst, end_bone, &bone);
+		bone *= scaling;
+		bone.mult_point(&end);
+		matrix_t axial = mass.axial.matrix;
+		axial.mult_point(&start);
+		axial.mult_point(&end);
+		bolt->start = start;
+		bolt->end = end;
+		bolt->update(server);
 	}
 }
 
-void class_127ab0::vf_190(const monst_alert_t *a1)
+void class_127ab0::vf_190(const monst_alert_t *alert)
 {
-	class_12b838::vf_190(a1);
+	class_12b838::vf_190(alert);
 }
 
 void monst_femech1_e::init()
@@ -628,19 +628,19 @@ void monst_femech2_e::init()
 	run_chance = 50;
 	melee_damage_type = 7;
 	explosion_part = 0.3f;
-	entity_t *v1 = srv_spawn_entity(server, classname_actor_proj_fm_bolt2, 0);
-	if (v1) {
-		v1->init();
-		srv_kill(server, v1);
+	entity_t *precached = srv_spawn_entity(server, classname_actor_proj_fm_bolt2, 0);
+	if (precached) {
+		precached->init();
+		srv_kill(server, precached);
 	}
 }
 
-void monst_femech3_e::set_alpha(float a1)
+void monst_femech3_e::set_alpha(float alpha)
 {
 	if (death_type == 3) {
-		class_12b838::set_alpha(a1);
+		class_12b838::set_alpha(alpha);
 	} else {
-		set_brightness(a1);
+		set_brightness(alpha);
 	}
 }
 
@@ -654,34 +654,34 @@ void monst_femech3_e::init()
 	run_chance = 65;
 	idle_delay = 0.3f;
 	melee_damage_type = 7;
-	entity_t *v1 = srv_spawn_entity(server, classname_actor_proj_fm_bolt2, 0);
-	if (v1) {
-		v1->init();
-		srv_kill(server, v1);
+	entity_t *precached = srv_spawn_entity(server, classname_actor_proj_fm_bolt2, 0);
+	if (precached) {
+		precached->init();
+		srv_kill(server, precached);
 	}
 }
 
 // The linker folded this copy with monst_femech3_e::vf_199 (0x1ac50).
-void monst_femech2_e::vf_199(int a1)
+void monst_femech2_e::vf_199(int anim)
 {
-	if (a1 == 27 || a1 == 33) {
+	if (anim == 27 || anim == 33) {
 		for (int i = 0; i < 3; i++)
 			bolts[i].active = true;
 		sub_33d50(0.6f, 6, 0);
 		sub_33d50(0.3f, 5, 0);
 	}
-	class_127ab0::vf_199(a1);
+	class_127ab0::vf_199(anim);
 }
 
-void monst_femech3_e::vf_199(int a1)
+void monst_femech3_e::vf_199(int anim)
 {
-	if (a1 == 27 || a1 == 33) {
+	if (anim == 27 || anim == 33) {
 		for (int i = 0; i < 3; i++)
 			bolts[i].active = true;
 		sub_33d50(0.6f, 6, 0);
 		sub_33d50(0.3f, 5, 0);
 	}
-	class_127ab0::vf_199(a1);
+	class_127ab0::vf_199(anim);
 }
 
 monst_femechB_e::monst_femechB_e()

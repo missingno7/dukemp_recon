@@ -42,18 +42,18 @@ void mover_sub_train_car_e::init()
 	track_direction = 1;
 	track_speed = 0.0f;
 	starting = false;
-	snd_element_t *v1 = snd_new("sounds/e04/other/train-car_derail.ogg", 1, server);
-	derail_element = v1;
-	snd_distances(v1, 2000.0f, 20000.0f);
+	snd_element_t *derail = snd_new("sounds/e04/other/train-car_derail.ogg", 1, server);
+	derail_element = derail;
+	snd_distances(derail, 2000.0f, 20000.0f);
 	if (tstart_sound[0]) {
-		snd_element_t *v2 = snd_new(tstart_sound, 1, server);
-		train_start_element = v2;
-		snd_distances(v2, 2000.0f, 20000.0f);
+		snd_element_t *start = snd_new(tstart_sound, 1, server);
+		train_start_element = start;
+		snd_distances(start, 2000.0f, 20000.0f);
 	}
 	if (trun_sound[0]) {
-		snd_element_t *v3 = snd_new(trun_sound, 5, server);
-		train_run_element = v3;
-		snd_distances(v3, 2000.0f, 20000.0f);
+		snd_element_t *run = snd_new(trun_sound, 5, server);
+		train_run_element = run;
+		snd_distances(run, 2000.0f, 20000.0f);
 	}
 }
 
@@ -146,9 +146,9 @@ void mover_sub_train_car_e::physics()
 	}
 }
 
-void mover_sub_train_car_e::draw(const vec3_t &a1)
+void mover_sub_train_car_e::draw(const vec3_t &camera)
 {
-	mover_adv_e::draw(a1);
+	mover_adv_e::draw(camera);
 	if (derailed) {
 		mass.physics = 0;
 	}

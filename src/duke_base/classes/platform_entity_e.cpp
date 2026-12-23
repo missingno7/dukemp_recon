@@ -181,7 +181,7 @@ int platform_entity_e::start_breaking()
 	return 0;
 }
 
-void platform_entity_e::damage(object_e *a1, float a2)
+void platform_entity_e::damage(object_e *source, float amount)
 {
 	start_breaking();
 }

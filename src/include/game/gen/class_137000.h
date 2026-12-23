@@ -63,16 +63,16 @@ public:
 	}	// slot 94
 	virtual void vf_95();	// slot 95
 	virtual void vf_96();	// slot 96
-	virtual void vf_97(entity_proc_t *a1);	// slot 97: moves it to another server
-	virtual void vf_98(const vec3_t &a1);	// slot 98
-	virtual void vf_99(camera_shot_t *a1);	// slot 99
+	virtual void vf_97(entity_proc_t *new_server);	// slot 97: moves it to another server
+	virtual void vf_98(const vec3_t &size);	// slot 98
+	virtual void vf_99(camera_shot_t *shot);	// slot 99
 	virtual vec3_t vf_100();	// slot 100
 	virtual void vf_101(int type, float damage, const damage_source_t *source);	// slot 101
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5) {}	// slot 102; a3 is a const vec3_t &
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner) {}	// slot 102; a3 is a const vec3_t &
 	virtual const char *vf_103(float *a1) { return 0; }	// slot 103
-	virtual void vf_104(entity_t *a1) {}	// slot 104
-	virtual void vf_105(vec3_t *a1, vec3_t a2);	// slot 105
-	virtual void vf_106(unsigned char a1) {}	// slot 106
+	virtual void vf_104(entity_t *entity) {}	// slot 104
+	virtual void vf_105(vec3_t *out, vec3_t from);	// slot 105
+	virtual void vf_106(unsigned char message) {}	// slot 106
 	void sub_8ba80(class_12d858 *projectile);
 	void sub_8bab0(class_12d858 *projectile);
 	bool sub_8bae0(class_12d858 *projectile);	// known already
@@ -80,7 +80,7 @@ public:
 	void sub_8bb60(float distance);
 	float sub_8bc30(vec3_t pos, object_e *object, float radius);
 	popup_text_t *sub_8bfc0();
-	void sub_8c030(popup_text_t *a1);
+	void sub_8c030(popup_text_t *entry);
 	void sub_8b520(class_137000 *a1);	// attaches it to this object
 	void sub_8b580(class_137000 *a1);	// detaches it
 };

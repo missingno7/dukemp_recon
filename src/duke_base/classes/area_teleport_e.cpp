@@ -83,30 +83,30 @@ void area_teleport_e::destroy()
 	entity_t::destroy();
 }
 
-void area_teleport_e::vf_111(actor_player_e *a1)
+void area_teleport_e::vf_111(actor_player_e *player)
 {
-	int inside = vf_110(a1);
-	int was_inside = users.find_ptr_try(a1, 0) != 0;
+	int inside = vf_110(player);
+	int was_inside = users.find_ptr_try(player, 0) != 0;
 	if (inside) {
 		if (!was_inside)
-			users.append(a1);
-	} else if (users.find_ptr_try(a1, 0)) {
-		users.remove_pos(users.find_ptr(a1, 0));
+			users.append(player);
+	} else if (users.find_ptr_try(player, 0)) {
+		users.remove_pos(users.find_ptr(player, 0));
 	}
 	if (area_active.value && inside) {
 		if (!was_inside && effect_type == 1)
-			sub_9d6e0(a1);
-		else if (force_trigger.value && effect_type == 0 && (a1->type_user & 0x100))
-			a1->sub_7f2f0(this);
+			sub_9d6e0(player);
+		else if (force_trigger.value && effect_type == 0 && (player->type_user & 0x100))
+			player->sub_7f2f0(this);
 	}
 }
 
-void area_teleport_e::sub_9d6e0(actor_player_e *a1)
+void area_teleport_e::sub_9d6e0(actor_player_e *player)
 {
 	if (!field_d30 && teleport_on.value && field_d2c) {
 		field_d68 = 1;
 		field_d38 = 1;
-		field_d30 = a1;
+		field_d30 = player;
 		field_d3c = 0.0f;
 		if (effect_type == 0) {
 			if (!field_d34) {
@@ -120,13 +120,13 @@ void area_teleport_e::sub_9d6e0(actor_player_e *a1)
 			if (field_d30->type_user & 2)
 				field_d34->sub_748a0(field_d30->model_inst, 0);
 		} else {
-			if ((a1->type & 2) && (a1->type_user & 0x100))
-				a1->sub_775d0(0);
+			if ((player->type & 2) && (player->type_user & 0x100))
+				player->sub_775d0(0);
 			field_d6c = true;
 		}
 		field_d70 = server->loc_time;
 	} else if (!teleport_on.value) {
-		a1->vf_102(0, 1000.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
+		player->vf_102(0, 1000.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
 	}
 }
 
@@ -197,33 +197,33 @@ void area_teleport_e::c_handler()
 	}
 }
 
-void area_teleport_e::store_user_state(void *a1)
+void area_teleport_e::store_user_state(void *file)
 {
 	int version = 1;
 	int id = 0;
-	area_waypoint_e::store_user_state(a1);
-	vfs_write(a1, &version, 4);
+	area_waypoint_e::store_user_state(file);
+	vfs_write(file, &version, 4);
 	for (vptrlist_t::node_t *node = users.get_first(); node; node = node->next) {
 		id = ((entity_t *)node->ptr)->uid;
-		vfs_write(a1, &id, 4);
+		vfs_write(file, &id, 4);
 	}
 	id = -2;
-	vfs_write(a1, &id, 4);
+	vfs_write(file, &id, 4);
 }
 
-void area_teleport_e::restore_user_state(void *a1)
+void area_teleport_e::restore_user_state(void *file)
 {
 	int version;
 	int id;
-	area_waypoint_e::restore_user_state(a1);
-	vfs_read(a1, &version, 4);
-	vfs_read(a1, &id, 4);
+	area_waypoint_e::restore_user_state(file);
+	vfs_read(file, &version, 4);
+	vfs_read(file, &id, 4);
 	while (id != -2) {
 		spawn_search("s=%d?t=%d?u=%d", sid, 2, id);
 		entity_t *entity = spawn_search_get();
 		if (entity)
 			users.append(entity);
 		spawn_search_stop();
-		vfs_read(a1, &id, 4);
+		vfs_read(file, &id, 4);
 	}
 }

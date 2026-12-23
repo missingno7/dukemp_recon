@@ -53,9 +53,9 @@ void ui_hdl_security_cam_e::handler()
 	ui_handler_default_e::handler();
 }
 
-bool ui_hdl_security_cam_e::vf_65(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_hdl_security_cam_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_65(view, message, a3, a4);
+	ui_handler_default_e::vf_65(view, message, data, extra);
 	if (window && window->is_visible() && view == window && (message == 11 || message == 51)) {
 		cmd_execute("ui h :securitycam");
 	}

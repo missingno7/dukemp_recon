@@ -57,10 +57,10 @@ void crate_e::edit_init()
 	field_bf4 = 1;
 }
 
-bool crate_e::edit_val_changed(const char *name, int a2, const char *value, const char *a4)
+bool crate_e::edit_val_changed(const char *name, int index, const char *value, const char *old_value)
 {
 	int kind = atoi(value);
-	bool result = entity_base_t::edit_val_changed(name, a2, value, a4);
+	bool result = entity_base_t::edit_val_changed(name, index, value, old_value);
 	if (!strncmp(name, "crate_type", 10)) {
 		if (kind == 0) {
 			for (int i = contents_count - 1; i >= 0; i--) {

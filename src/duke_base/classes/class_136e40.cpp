@@ -17,18 +17,18 @@ class_136e40::~class_136e40()
 {
 	class_136e40::vf_110();
 }
-void class_136e40::vf_108(unsigned char a1, unsigned int a2)
+void class_136e40::vf_108(unsigned char type, unsigned int limit)
 {
 	ai_server_t *ai = game_module->sub_e6cf0(server);
 	if (ai)
-		ai->set_limit(a1, a2);
+		ai->set_limit(type, limit);
 }
 
-void class_136e40::vf_109(double a1, unsigned char a2)
+void class_136e40::vf_109(double time, unsigned char type)
 {
 	ai_server_t *ai = game_module->sub_e6cf0(server);
 	if (ai)
-		ai->add_request(this, a1, a2);
+		ai->add_request(this, time, type);
 }
 
 

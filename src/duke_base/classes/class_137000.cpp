@@ -58,19 +58,19 @@ void class_137000::c_handler()
 	}
 }
 
-void class_137000::vf_98(const vec3_t &a1)
+void class_137000::vf_98(const vec3_t &size)
 {
-	mass.dimensions = a1;
+	mass.dimensions = size;
 	build_collision_data();
 	compute_bbox();
 	compute_bsphere();
 }
 
-void class_137000::vf_97(entity_proc_t *a1)
+void class_137000::vf_97(entity_proc_t *new_server)
 {
-	if (a1 != server) {
+	if (new_server != server) {
 		srv_remove(server, this);
-		srv_insert(a1, this);
+		srv_insert(new_server, this);
 	}
 }
 
@@ -110,14 +110,14 @@ vec3_t class_137000::vf_100()
 	return velocity;
 }
 
-void class_137000::vf_105(vec3_t *a1, vec3_t a2)
+void class_137000::vf_105(vec3_t *out, vec3_t from)
 {
 	vec3_t below, hit;
-	below = a2;
+	below = from;
 	below[1] = -1e9f;
-	if (phys_bound_collide(server, a2, below, mass.dimensions, &hit, &mass.stop_matcher, &mass.stop_matcher)) {
-		*a1 = a2;
-		(*a1)[1] = hit[1];
+	if (phys_bound_collide(server, from, below, mass.dimensions, &hit, &mass.stop_matcher, &mass.stop_matcher)) {
+		*out = from;
+		(*out)[1] = hit[1];
 	}
 }
 
@@ -400,9 +400,9 @@ popup_text_t *class_137000::sub_8bfc0()
 	return popup;
 }
 
-void class_137000::sub_8c030(popup_text_t *a1)
+void class_137000::sub_8c030(popup_text_t *entry)
 {
-	vptrlist_t::node_t *node = popups.find_ptr_try(a1, 0);
+	vptrlist_t::node_t *node = popups.find_ptr_try(entry, 0);
 	popup_text_t *popup = node ? (popup_text_t *)popups.get_ptr(node) : 0;
 	if (node && popup) {
 		ui_wremove3d(server, popup->window);
@@ -412,9 +412,9 @@ void class_137000::sub_8c030(popup_text_t *a1)
 }
 
 // The popup texts: each one a quad of its width and height at its position, which may be local to the model.
-void class_137000::draw(const vec3_t &a1)
+void class_137000::draw(const vec3_t &camera)
 {
-	object_e::draw(a1);
+	object_e::draw(camera);
 	for (vptrlist_t::node_t *node = popups.get_first(); node; node = popups.get_next(node)) {
 		popup_text_t *popup = (popup_text_t *)popups.get_ptr(node);
 		vec3_t axis[2];
@@ -428,7 +428,7 @@ void class_137000::draw(const vec3_t &a1)
 	}
 }
 
-void class_137000::vf_99(camera_shot_t *a1)
+void class_137000::vf_99(camera_shot_t *shot)
 {
 }
 

@@ -50,7 +50,7 @@ public:
 	virtual void destroy();
 	virtual void pre_draw();
 	virtual void vf_128();
-	virtual void vf_131(int a1);
+	virtual void vf_131(int event);
 	virtual void vf_133(vec3_t *out, const vec3_t &offset);
 	virtual void vf_140(const char *key, def_obj_t *def);
 	void check_ammo();

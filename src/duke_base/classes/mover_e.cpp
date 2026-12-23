@@ -587,54 +587,54 @@ bool mover_e::edit_evalue_valid(evalue_def_t *def)
 	return true;
 }
 
-void mover_e::store_user_state(void *a1)
+void mover_e::store_user_state(void *file)
 {
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &mass.r_position, 12);
-	vfs_write(a1, &mass.c_rotation, 12);
-	vfs_write(a1, &cur_point, 4);
-	vfs_write(a1, &next_point, 4);
-	vfs_write(a1, &target_point, 4);
-	vfs_write(a1, &ascending, 1);
-	vfs_write(a1, &move_time, 4);
-	vfs_write(a1, &way_rotation, 12);
-	vfs_write(a1, &way_position, 12);
-	vfs_write(a1, &ramp, 4);
-	vfs_write(a1, &last_ramp, 4);
-	vfs_write(a1, &velocity, 12);
-	vfs_write(a1, &pause_start, 4);
-	vfs_write(a1, &run_to.value, 4);
-	vfs_write(a1, &active.value, 4);
-	vfs_write(a1, &loop_toggle.value, 4);
-	vfs_write(a1, &reverse.value, 4);
-	vfs_write(a1, &point_signal.value, 4);
-	vfs_write(a1, &pos_signal.value, 4);
-	vfs_write(a1, &running.value, 4);
+	entity_t::store_user_state(file);
+	vfs_write(file, &mass.r_position, 12);
+	vfs_write(file, &mass.c_rotation, 12);
+	vfs_write(file, &cur_point, 4);
+	vfs_write(file, &next_point, 4);
+	vfs_write(file, &target_point, 4);
+	vfs_write(file, &ascending, 1);
+	vfs_write(file, &move_time, 4);
+	vfs_write(file, &way_rotation, 12);
+	vfs_write(file, &way_position, 12);
+	vfs_write(file, &ramp, 4);
+	vfs_write(file, &last_ramp, 4);
+	vfs_write(file, &velocity, 12);
+	vfs_write(file, &pause_start, 4);
+	vfs_write(file, &run_to.value, 4);
+	vfs_write(file, &active.value, 4);
+	vfs_write(file, &loop_toggle.value, 4);
+	vfs_write(file, &reverse.value, 4);
+	vfs_write(file, &point_signal.value, 4);
+	vfs_write(file, &pos_signal.value, 4);
+	vfs_write(file, &running.value, 4);
 }
 
-void mover_e::restore_user_state(void *a1)
+void mover_e::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
-	vfs_read(a1, &mass.r_position, 12);
-	vfs_read(a1, &mass.c_rotation, 12);
-	vfs_read(a1, &cur_point, 4);
-	vfs_read(a1, &next_point, 4);
-	vfs_read(a1, &target_point, 4);
-	vfs_read(a1, &ascending, 1);
-	vfs_read(a1, &move_time, 4);
-	vfs_read(a1, &way_rotation, 12);
-	vfs_read(a1, &way_position, 12);
-	vfs_read(a1, &ramp, 4);
-	vfs_read(a1, &last_ramp, 4);
-	vfs_read(a1, &velocity, 12);
-	vfs_read(a1, &pause_start, 4);
-	vfs_read(a1, &run_to.value, 4);
-	vfs_read(a1, &active.value, 4);
-	vfs_read(a1, &loop_toggle.value, 4);
-	vfs_read(a1, &reverse.value, 4);
-	vfs_read(a1, &point_signal.value, 4);
-	vfs_read(a1, &pos_signal.value, 4);
-	vfs_read(a1, &running.value, 4);
+	entity_t::restore_user_state(file);
+	vfs_read(file, &mass.r_position, 12);
+	vfs_read(file, &mass.c_rotation, 12);
+	vfs_read(file, &cur_point, 4);
+	vfs_read(file, &next_point, 4);
+	vfs_read(file, &target_point, 4);
+	vfs_read(file, &ascending, 1);
+	vfs_read(file, &move_time, 4);
+	vfs_read(file, &way_rotation, 12);
+	vfs_read(file, &way_position, 12);
+	vfs_read(file, &ramp, 4);
+	vfs_read(file, &last_ramp, 4);
+	vfs_read(file, &velocity, 12);
+	vfs_read(file, &pause_start, 4);
+	vfs_read(file, &run_to.value, 4);
+	vfs_read(file, &active.value, 4);
+	vfs_read(file, &loop_toggle.value, 4);
+	vfs_read(file, &reverse.value, 4);
+	vfs_read(file, &point_signal.value, 4);
+	vfs_read(file, &pos_signal.value, 4);
+	vfs_read(file, &running.value, 4);
 	if (!active.value) {
 		pos_signal.send(sid, uid, cur_point);
 	}

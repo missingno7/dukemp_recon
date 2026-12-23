@@ -51,15 +51,15 @@ public:
 	virtual void get_coords(rect_t *rect);	// slot 69
 	virtual void vf_70();	// slot 70
 	virtual void vf_71();	// slot 71
-	virtual bool vf_72(const char *a1);	// slot 72
-	virtual void vf_73(float a1, float a2, bool a3);	// slot 73
+	virtual bool vf_72(const char *command);	// slot 72
+	virtual void vf_73(float dx, float dy, bool a3);	// slot 73
 	virtual ui_view_e *vf_74(int a1);	// slot 74: the child with this id
 	virtual ui_view_e *vf_75(const char *view_name);	// slot 75: the child with this name
 	virtual void vf_76();	// slot 76
 	virtual bool vf_77(bool on);	// slot 77
 	virtual void vf_78(ui_event_t *event);	// slot 78
 	virtual void vf_79(ui_event_t *event);	// slot 79
-	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);	// slot 80
+	virtual bool vf_80(ui_view_e *view, int message, void *data, void *extra);	// slot 80
 	virtual ui_view_e *vf_81(ui_view_e *view);	// slot 81: the next one in the order of the tabs
 	virtual ui_view_e *vf_82(ui_view_e *view);	// slot 82: the one before
 	virtual void vf_83(int what);	// slot 83: something has changed

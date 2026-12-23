@@ -45,9 +45,9 @@ void trigger_queenroach_e::handler()
 void trigger_queenroach_e::sub_18d90()
 {
 	spawn_search("s=%d?t=%d?Y=%d", sid, 2, 0x4000);
-	entity_t *v1 = spawn_search_get();
-	if (v1) {
-		((boss_queenroach_e *)v1)->set_state(trigger_type, track_name);
+	entity_t *boss = spawn_search_get();
+	if (boss) {
+		((boss_queenroach_e *)boss)->set_state(trigger_type, track_name);
 	}
 	spawn_search_stop();
 }

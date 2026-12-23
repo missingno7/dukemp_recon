@@ -86,8 +86,8 @@ void area_cold_e::vf_111(actor_player_e *player)
 	}
 }
 
-void area_cold_e::draw(const vec3_t &a1)
+void area_cold_e::draw(const vec3_t &camera)
 {
-	class_1379c8::draw(a1);
+	class_1379c8::draw(camera);
 	rend_sprite(breath_shader, vec3_t(0.0f, 0.0f, 0.0f), mass.bound_radius, 8, breath, 1.0f, 1.0f, 0, -1.0f);
 }

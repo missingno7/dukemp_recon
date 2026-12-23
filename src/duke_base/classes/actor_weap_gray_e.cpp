@@ -369,9 +369,9 @@ void actor_weap_gray_e::sub_56910(vec3_t *pos, vec3_t *dir)
 	}
 }
 
-void actor_weap_gray_e::draw(const vec3_t &a1)
+void actor_weap_gray_e::draw(const vec3_t &camera)
 {
-	class_131598::draw(a1);
+	class_131598::draw(camera);
 }
 
 void actor_weap_gray_e::vf_133(vec3_t *out, const vec3_t &offset)

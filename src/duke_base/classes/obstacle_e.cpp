@@ -150,42 +150,42 @@ void obstacle_e::vf_129()
 	mass.physics = 0;
 }
 
-void obstacle_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void obstacle_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	if (a1 == 9) {
-		a2 += a2;
-		if (a2 > 30.0f) {
+	if (type == 9) {
+		damage += damage;
+		if (damage > 30.0f) {
 			health = 0;
 			return;
 		}
 	}
-	health -= (int)a2;
+	health -= (int)damage;
 }
 
-void obstacle_e::store_user_state(void *a1)
+void obstacle_e::store_user_state(void *file)
 {
 	int version = 1;
-	model_e::store_user_state(a1);
-	vfs_write(a1, &version, 4);
-	vfs_write(a1, &mass.physics, 1);
-	vfs_write(a1, &field_15b0, 4);
-	vfs_write(a1, &field_15b4, 4);
-	vfs_write(a1, &field_15b8, 4);
-	vfs_write(a1, &field_15bc, sizeof(vec3_t));
-	vfs_write(a1, &field_15c8, 1);
+	model_e::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &mass.physics, 1);
+	vfs_write(file, &field_15b0, 4);
+	vfs_write(file, &field_15b4, 4);
+	vfs_write(file, &field_15b8, 4);
+	vfs_write(file, &field_15bc, sizeof(vec3_t));
+	vfs_write(file, &field_15c8, 1);
 }
 
-void obstacle_e::restore_user_state(void *a1)
+void obstacle_e::restore_user_state(void *file)
 {
-	model_e::restore_user_state(a1);
+	model_e::restore_user_state(file);
 	int version;
-	vfs_read(a1, &version, 4);
-	vfs_read(a1, &mass.physics, 1);
-	vfs_read(a1, &field_15b0, 4);
-	vfs_read(a1, &field_15b4, 4);
-	vfs_read(a1, &field_15b8, 4);
-	vfs_read(a1, &field_15bc, sizeof(vec3_t));
-	vfs_read(a1, &field_15c8, 1);
+	vfs_read(file, &version, 4);
+	vfs_read(file, &mass.physics, 1);
+	vfs_read(file, &field_15b0, 4);
+	vfs_read(file, &field_15b4, 4);
+	vfs_read(file, &field_15b8, 4);
+	vfs_read(file, &field_15bc, sizeof(vec3_t));
+	vfs_read(file, &field_15c8, 1);
 	if (!mass.physics && manager) {
 		manager->vf_94(this);
 		draw_enabled = false;

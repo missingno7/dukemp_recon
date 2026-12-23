@@ -48,20 +48,20 @@ int area_waypoint_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, ed
 	return command_count;
 }
 
-void area_waypoint_e::vf_111(actor_player_e *a1)
+void area_waypoint_e::vf_111(actor_player_e *player)
 {
-	if (!tripped.value && area_active.value && vf_110(a1)) {
-		if (!(a1->type_user & 0x100) || a1->on_ground) {
-			vf_113(a1, this, true);
+	if (!tripped.value && area_active.value && vf_110(player)) {
+		if (!(player->type_user & 0x100) || player->on_ground) {
+			vf_113(player, this, true);
 			tripped.send(sid, uid, 1);
 		}
 	}
 }
 
-void area_waypoint_e::vf_113(actor_player_e *a1, area_waypoint_e *a2, bool a3)
+void area_waypoint_e::vf_113(actor_player_e *player, area_waypoint_e *destination, bool a3)
 {
-	if ((a1->type & 2) && (a1->type_user & 0x100) && !a1->sub_7e050()) {
-		a1->vf_145(a2->server->name, a2->name);
+	if ((player->type & 2) && (player->type_user & 0x100) && !player->sub_7e050()) {
+		player->vf_145(destination->server->name, destination->name);
 		if (a3)
 			game_module->game->sub_e1a00(0, 0);
 	}

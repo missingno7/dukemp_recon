@@ -102,18 +102,18 @@ void mover_elect_e::draw(const vec3_t &camera)
 	}
 }
 
-void mover_elect_e::store_user_state(void *a1)
+void mover_elect_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	mover_e::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &electrified.value, 4);
+	int version = 1;
+	mover_e::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &electrified.value, 4);
 }
 
-void mover_elect_e::restore_user_state(void *a1)
+void mover_elect_e::restore_user_state(void *file)
 {
-	mover_e::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &electrified.value, 4);
+	mover_e::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &electrified.value, 4);
 }

@@ -166,9 +166,9 @@ const char *ui_hdl_help_e::sub_a0da0(const char *device, const char *impulse)
 	return game_module->sub_e8480(impulse, false);
 }
 
-bool ui_hdl_help_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_hdl_help_e::vf_64(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, a3, a4);
+	ui_handler_default_e::vf_64(id, message, data, extra);
 	if (message == 5) {
 		if (id == 2) {
 			sub_a0eb0(-1, 0);
@@ -186,11 +186,11 @@ bool ui_hdl_help_e::vf_64(int id, int message, void *a3, void *a4)
 	}
 }
 
-bool ui_hdl_help_e::vf_65(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_hdl_help_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_65(view, message, a3, a4);
+	ui_handler_default_e::vf_65(view, message, data, extra);
 	if (view == window && message == 10) {
-		unsigned short key = *(unsigned short *)a3;
+		unsigned short key = *(unsigned short *)data;
 		if (key == 0xcb) {
 			sub_a0eb0(-1, true);
 		} else if (key == 0xcd) {

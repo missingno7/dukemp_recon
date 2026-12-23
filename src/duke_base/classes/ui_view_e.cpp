@@ -225,10 +225,10 @@ bool ui_view_e::vf_72(const char *command)
 	return false;
 }
 
-bool ui_view_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_view_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
 {
 	if (owner)
-		return ((ui_view_e *)owner)->vf_80(view, message, a3, a4);
+		return ((ui_view_e *)owner)->vf_80(view, message, data, extra);
 	return false;
 }
 

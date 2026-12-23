@@ -437,9 +437,9 @@ bool ui_hdl_options_graphics_e::restore_gamma()
 	return true;
 }
 
-bool ui_hdl_options_graphics_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_hdl_options_graphics_e::vf_64(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, a3, a4);
+	ui_handler_default_e::vf_64(id, message, data, extra);
 	if ((message == 10 || message == 51 || message == 55) && id == 17) {
 		ui_slider_e *slider = (ui_slider_e *)window->vf_74(17);
 		if (slider) {

@@ -38,7 +38,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void touch(colldesc_t *);
-	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
+	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual void vf_129();	// slot 129
 	static evalue_def_t evd_manager_name, evd_debris_name, evd_damage, evd_health, evd_sound, evd_speed;
 	static evalue_def_t *last_evalue_def() { return &evd_speed; }

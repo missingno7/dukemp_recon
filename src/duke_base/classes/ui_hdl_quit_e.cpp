@@ -43,9 +43,9 @@ void ui_hdl_quit_e::vf_70()
 	}
 }
 
-bool ui_hdl_quit_e::vf_64(int id, int message, void *a3, void *a4)
+bool ui_hdl_quit_e::vf_64(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, a3, a4);
+	ui_handler_default_e::vf_64(id, message, data, extra);
 	if (message == 5) {
 		switch (id) {
 		case 2:
@@ -62,11 +62,11 @@ bool ui_hdl_quit_e::vf_64(int id, int message, void *a3, void *a4)
 	}
 }
 
-bool ui_hdl_quit_e::vf_65(ui_view_e *view, int message, void *a3, void *a4)
+bool ui_hdl_quit_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_65(view, message, a3, a4);
+	ui_handler_default_e::vf_65(view, message, data, extra);
 	if (message == 10) {
-		unsigned short code = *(unsigned short *)a3;
+		unsigned short code = *(unsigned short *)data;
 		const char *key = inp_trigger(code)->key;
 		if (!strcmp(key, "y") || !strcmp(key, "Y")) {
 			if (field_f4) {

@@ -150,9 +150,9 @@ void class_128f48::c_handler()
 	last_dist = get_world_pos().dist_squared(destination);
 }
 
-void class_128f48::vf_107(double a1, unsigned char a2)
+void class_128f48::vf_107(double time, unsigned char type)
 {
-	class_12b838::vf_107(a1, a2);
+	class_12b838::vf_107(time, type);
 	if (!flags.dead && ambient_sound) {
 		if (!snd_playing(ambient_sound)) {
 			snd_play(ambient_sound);
@@ -334,13 +334,13 @@ bool class_128f48::vf_157()
 	return result;
 }
 
-bool class_128f48::vf_158(const vec3_t &a1)
+bool class_128f48::vf_158(const vec3_t &point)
 {
 	vec3_t direction;
 	ypr_2_cartes(&direction, mass.c_rotation);
 	direction[1] = 0.0f;
 	vec3_t to;
-	to = a1 - get_world_pos();
+	to = point - get_world_pos();
 	vec3_normalize_fast(&to, to);
 	if ((to ^ direction) < 0.0f)
 		return false;
@@ -363,14 +363,14 @@ void class_128f48::sub_20130()
 	}
 }
 
-void class_128f48::vf_192(bool a1, bool a2, int a3, int a4)
+void class_128f48::vf_192(bool gib, bool in_front, int chance, int type)
 {
 	charge = 0.0f;
 	charged = false;
 	sub_206b0();
 	mass.c_rotation[2] = 0.0f;
 	mass.c_rotation[0] = 0.0f;
-	class_12b838::vf_192(a1, a2, a3, a4);
+	class_12b838::vf_192(gib, in_front, chance, type);
 	if (ambient_sound) {
 		if (snd_playing(ambient_sound)) {
 			snd_stop(ambient_sound);
@@ -383,9 +383,9 @@ void class_128f48::vf_192(bool a1, bool a2, int a3, int a4)
 	}
 }
 
-void class_128f48::vf_199(int a1)
+void class_128f48::vf_199(int anim)
 {
-	class_12b838::vf_199(a1);
+	class_12b838::vf_199(anim);
 	if (charged) {
 		anim_speed += anim_speed;
 	}
@@ -431,9 +431,9 @@ void class_128f48::vf_205()
 	class_12b838::vf_205();
 }
 
-void class_128f48::draw(const vec3_t &a1)
+void class_128f48::draw(const vec3_t &camera)
 {
-	class_12b838::draw(a1);
+	class_12b838::draw(camera);
 }
 
 void class_128f48::sub_20630()

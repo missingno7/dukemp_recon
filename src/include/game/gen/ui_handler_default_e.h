@@ -25,8 +25,8 @@ public:
 	ui_handler_default_e();
 	virtual const char *get_classname() { return classname_ui_handler_default; }
 	virtual void handler();
-	virtual bool vf_64(int id, int message, void *a3, void *a4);
-	virtual bool vf_65(ui_view_e *view, int message, void *a3, void *a4);
+	virtual bool vf_64(int id, int message, void *data, void *extra);
+	virtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);
 	virtual void vf_68();
 	virtual void vf_69();
 	virtual void vf_70();

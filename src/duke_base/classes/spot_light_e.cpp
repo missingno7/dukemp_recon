@@ -27,19 +27,19 @@ spot_light_e::spot_light_e()
 	activate.set_type((pin_type_t)0);
 }
 
-void spot_light_e::store_user_state(void *a1)
+void spot_light_e::store_user_state(void *file)
 {
-	entity_t::store_user_state(a1);
-	char v1 = activate.value;
-	vfs_write(a1, &v1, 1);
+	entity_t::store_user_state(file);
+	char value = activate.value;
+	vfs_write(file, &value, 1);
 }
 
-void spot_light_e::restore_user_state(void *a1)
+void spot_light_e::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
-	char v1;
-	vfs_read(a1, &v1, 1);
-	activate.value = v1;
+	entity_t::restore_user_state(file);
+	char value;
+	vfs_read(file, &value, 1);
+	activate.value = value;
 }
 
 spot_light_e::~spot_light_e()

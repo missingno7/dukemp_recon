@@ -23,9 +23,9 @@ static int def_morph_target_level = 1;
 
 evalue_def_t monst_fly_e::evd_morph_target_level = { class_12b838::last_evalue_def(), "morph_target_level", 0, &def_morph_target_level, ET_INT, 0x0, sizeof(int), -1, offsetof(monst_fly_e, morph_target_level), -1, -1, 0, ME_INT, 0 };
 
-void monst_fly_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
+void monst_fly_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	class_12b838::vf_102(a1, a2, a3, a4, a5);
+	class_12b838::vf_102(type, damage, direction, source, owner);
 }
 
 monst_fly_e::monst_fly_e()
@@ -109,16 +109,16 @@ void monst_fly_e::c_handler()
 	}
 }
 
-void monst_fly_e::vf_192(bool a1, bool a2, int a3, int a4)
+void monst_fly_e::vf_192(bool gib, bool in_front, int chance, int type)
 {
 	flags.gibbed = true;
-	class_12b838::vf_192(a1, a2, a3, a4);
+	class_12b838::vf_192(gib, in_front, chance, type);
 	mass.coll_matcher.deny_superset(2, 0, false);
 	mass.stop_matcher.deny_superset(2, 0, false);
 	alarm_time = server->loc_time;
 }
 
-vec3_t monst_fly_e::vf_184(int a1)
+vec3_t monst_fly_e::vf_184(int index)
 {
 	vec3_t position = mass.r_position;
 	if ((float)get_time() > alarm_time || flags.dead) {
@@ -157,16 +157,16 @@ void monst_fly_e::vf_149()
 	}
 }
 
-void monst_fly_e::vf_190(const monst_alert_t *a1)
+void monst_fly_e::vf_190(const monst_alert_t *alert)
 {
 	if (flags.dead == true)
 		return;
-	if (a1->kind != 3) {
-		class_12b838::vf_190(a1);
+	if (alert->kind != 3) {
+		class_12b838::vf_190(alert);
 		return;
 	}
-	alert_position = a1->position;
-	a1->monster->flags.bit_4 = true;
+	alert_position = alert->position;
+	alert->monster->flags.bit_4 = true;
 	alarmed = true;
 	alarm_time = (float)server->loc_time + 25.0f;
 	next_state_time = (float)server->loc_time;
@@ -184,36 +184,36 @@ bool monst_fly_e::vf_164()
 	return false;
 }
 
-void monst_fly_e::vf_194(bool a1)
+void monst_fly_e::vf_194(bool gib)
 {
 	if (!flags.gibbed && death_type != 3) {
-		if (!a1 && health > -30.0f)
+		if (!gib && health > -30.0f)
 			return;
 		flags.gibbed = true;
 		mass.physics = 0;
 	}
 }
 
-void monst_fly_e::store_user_state(void *a1)
+void monst_fly_e::store_user_state(void *file)
 {
-	int v1;
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &alarmed, 1);
+	int version;
+	vfs_write(file, &version, 4);
+	vfs_write(file, &alarmed, 1);
 	float time = alarm_time - (float)get_time();
-	vfs_write(a1, &time, 4);
-	vfs_write(a1, &alert_position, 12);
-	vfs_write(a1, &brightness, 4);
-	class_12c288::store_user_state(a1);
+	vfs_write(file, &time, 4);
+	vfs_write(file, &alert_position, 12);
+	vfs_write(file, &brightness, 4);
+	class_12c288::store_user_state(file);
 }
 
-void monst_fly_e::restore_user_state(void *a1)
+void monst_fly_e::restore_user_state(void *file)
 {
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &alarmed, 1);
-	vfs_read(a1, &alarm_time, 4);
-	vfs_read(a1, &brightness, 4);
-	class_12c288::restore_user_state(a1);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &alarmed, 1);
+	vfs_read(file, &alarm_time, 4);
+	vfs_read(file, &brightness, 4);
+	class_12c288::restore_user_state(file);
 }
 
 void monst_fly_e::vf_205()
@@ -222,9 +222,9 @@ void monst_fly_e::vf_205()
 	class_12b838::vf_205();
 }
 
-void monst_fly_e::draw(const vec3_t &a1)
+void monst_fly_e::draw(const vec3_t &camera)
 {
-	class_12b838::draw(a1);
+	class_12b838::draw(camera);
 	draw_sprite();
 }
 
@@ -248,7 +248,7 @@ void monst_fly_e::draw_sprite()
 	}
 }
 
-void monst_fly_e::set_alpha(float a1)
+void monst_fly_e::set_alpha(float alpha)
 {
-	brightness = __max(0.0f, __min(255.0f, a1 * 255.0f));
+	brightness = __max(0.0f, __min(255.0f, alpha * 255.0f));
 }

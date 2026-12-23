@@ -29,7 +29,7 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void net_recv_update(bool);
-	virtual void vf_111(actor_player_e *a1);
+	virtual void vf_111(actor_player_e *player);
 	void sub_9ad00();
 	static evalue_def_t evd_rotation, evd_target_map, evd_target_dest, evd_change_type, evd_fade_style, evd_loading_message;
 	static evalue_def_t *last_evalue_def() { return &evd_loading_message; }

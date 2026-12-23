@@ -29,7 +29,7 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_111(actor_player_e *a1);
+	virtual void vf_111(actor_player_e *player);
 	void sub_99c20();
 	virtual evalue_def_t *get_evalue_root() { return &evd_pause_game; }
 	static evalue_def_t evd_message, evd_hint_level, evd_show_multiple, evd_display_time, evd_pause_game;

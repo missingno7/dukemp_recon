@@ -303,9 +303,9 @@ void class_129cd8::vf_152()
 		notice_time = 3.0f;
 		noticed = true;
 	}
-	vec3_t v1 = player->get_world_pos();
-	vec3_t v2 = get_world_pos();
-	float dist = (v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[2] - v2[2]) * (v1[2] - v2[2]);
+	vec3_t target = player->get_world_pos();
+	vec3_t here = get_world_pos();
+	float dist = (target[0] - here[0]) * (target[0] - here[0]) + (target[2] - here[2]) * (target[2] - here[2]);
 	if (anim >= 24 && anim <= 40) {
 		sub_24920();
 		return;
@@ -406,9 +406,9 @@ void class_129cd8::sub_24920()
 		if (!vf_158(player->mass.r_position)) {
 			flags.want_turn = true;
 		} else if (flags.sees_player && sub_25520() == true && !vf_156() && !vf_157()) {
-			vec3_t v1 = player->get_world_pos();
-			vec3_t v2 = get_world_pos();
-			float z = v1[2] - v2[2], x = v1[0] - v2[0];
+			vec3_t target = player->get_world_pos();
+			vec3_t here = get_world_pos();
+			float z = target[2] - here[2], x = target[0] - here[0];
 			if (x * x + z * z <= melee_dist * melee_dist) {
 				state = 15;
 			} else {
@@ -483,11 +483,11 @@ void class_129cd8::vf_216()
 	sub_33d50(delay, 3, 0);
 }
 
-void class_129cd8::touch(colldesc_t *a1)
+void class_129cd8::touch(colldesc_t *desc)
 {
-	class_12b838::touch(a1);
+	class_12b838::touch(desc);
 	if (riding) {
-		class_137378 *other = (class_137378 *)a1->entity;
+		class_137378 *other = (class_137378 *)desc->entity;
 		if (other && (other->type & 2) && ((other->type_user & 0x20) || (other->type_user & 0x100))) {
 			vec3_t direction;
 			if (other->mass.r_position[0] == mass.r_position[0] && other->mass.r_position[2] == mass.r_position[2]) {
@@ -537,10 +537,10 @@ void class_129cd8::physics()
 	}
 }
 
-void class_129cd8::vf_199(int a1)
+void class_129cd8::vf_199(int anim)
 {
 	monst_event_t data;
-	switch (a1) {
+	switch (anim) {
 	case 24:
 	case 35:
 		vf_216();
@@ -567,7 +567,7 @@ void class_129cd8::vf_199(int a1)
 		sub_33d50(0.1f, 4, &data);
 		break;
 	default:
-		class_12b838::vf_199(a1);
+		class_12b838::vf_199(anim);
 		break;
 	}
 }
@@ -716,9 +716,9 @@ bool class_129cd8::sub_25520()
 	return true;
 }
 
-void class_129cd8::vf_190(const monst_alert_t *a1)
+void class_129cd8::vf_190(const monst_alert_t *alert)
 {
-	class_12b838::vf_190(a1);
+	class_12b838::vf_190(alert);
 }
 
 bool class_129cd8::vf_214()
@@ -783,11 +783,11 @@ void class_129cd8::pre_draw()
 	}
 }
 
-void class_129cd8::draw(const vec3_t &a1)
+void class_129cd8::draw(const vec3_t &camera)
 {
-	class_12b838::draw(a1);
+	class_12b838::draw(camera);
 	if (anim == 9)
-		pee.draw(a1, true);
+		pee.draw(camera, true);
 	if (flash == true)
 		sub_25c40();
 }
@@ -814,8 +814,8 @@ void class_129cd8::sub_25c40()
 	if (flash_shader) {
 		matrix_t m;
 		m.unify();
-		vec3_t v1 = flash_position;
-		m.translate(v1);
+		vec3_t position = flash_position;
+		m.translate(position);
 		m = m * mass.axial.matrix;
 		rend_push_mult(&m, &m);
 		vec3_t *vertices = flash_vertices;
@@ -826,11 +826,11 @@ void class_129cd8::sub_25c40()
 	}
 }
 
-void class_129cd8::vf_207(int a1, const monst_event_t *a2)
+void class_129cd8::vf_207(int event, const monst_event_t *data)
 {
 	if (flags.dead == true)
 		return;
-	switch (a1) {
+	switch (event) {
 	case 3:
 		if (cock_sound) {
 			snd_position(cock_sound, get_world_pos());
@@ -838,7 +838,7 @@ void class_129cd8::vf_207(int a1, const monst_event_t *a2)
 		}
 		break;
 	case 4:
-		if (a2->flag == true) {
+		if (data->flag == true) {
 			muzzle_y = muzzle_high;
 			flash_position = flash_position_high;
 		} else {
@@ -851,7 +851,7 @@ void class_129cd8::vf_207(int a1, const monst_event_t *a2)
 		vf_186();
 		break;
 	default:
-		class_12b838::vf_207(a1, a2);
+		class_12b838::vf_207(event, data);
 		break;
 	}
 }
@@ -875,10 +875,10 @@ void class_129cd8::vf_217()
 	}
 }
 
-void class_129cd8::sub_25ff0(boss_porkchopper_e *a1)
+void class_129cd8::sub_25ff0(boss_porkchopper_e *new_chopper)
 {
-	chopper = a1;
-	a1->riders.append(this);
+	chopper = new_chopper;
+	new_chopper->riders.append(this);
 	gravity_disabled = false;
 	always_awake = true;
 	have_pre_draw = true;
@@ -895,8 +895,8 @@ void class_129cd8::sub_25ff0(boss_porkchopper_e *a1)
 	mass.coll_matcher.deny_ptr(this);
 	mass.coll_matcher.accept_superset(2, 0x100, true);
 	mass.stop_imatcher.accept_superset(2, 0x100, true);
-	if (a1->player)
-		field_b20 = a1->player->field_b20;
+	if (new_chopper->player)
+		field_b20 = new_chopper->player->field_b20;
 	else
 		field_b20 = 0;
 	state = 19;
@@ -946,13 +946,13 @@ void class_129cd8::sub_26120()
 	}
 }
 
-void class_129cd8::vf_192(bool a1, bool a2, int a3, int a4)
+void class_129cd8::vf_192(bool gib, bool in_front, int chance, int type)
 {
 	if (chopper && !flags.dead) {
 		chopper->rider_count--;
 		game_module->sub_e7f30(chopper->rider_count);
 	}
-	class_12b838::vf_192(a1, a2, a3, a4);
+	class_12b838::vf_192(gib, in_front, chance, type);
 }
 
 void class_129cd8::vf_193()

@@ -894,44 +894,44 @@ void actor_debris_e::draw(const vec3_t &camera)
 	}
 }
 
-void actor_debris_e::sub_655b0(const char *a1)
+void actor_debris_e::sub_655b0(const char *type_name)
 {
-	int v1 = _stricmp("glopp particles", a1);
+	int v1 = _stricmp("glopp particles", type_name);
 	if (!v1) {
 		type = v1;
 	} else {
-		if (!_stricmp("pipe bomb scrap", a1)) {
+		if (!_stricmp("pipe bomb scrap", type_name)) {
 			type = 1;
 		} else {
-			if (!_stricmp("smoke", a1)) {
+			if (!_stricmp("smoke", type_name)) {
 				type = 2;
 			} else {
-				if (!_stricmp("casing", a1)) {
+				if (!_stricmp("casing", type_name)) {
 					type = 3;
 				} else {
-					if (!_stricmp("brick", a1)) {
+					if (!_stricmp("brick", type_name)) {
 						type = 4;
 					} else {
-						if (_stricmp("metal", a1)) {
-							if (_stricmp("ladder", a1)) {
-								if (!_stricmp("wood", a1)) {
+						if (_stricmp("metal", type_name)) {
+							if (_stricmp("ladder", type_name)) {
+								if (!_stricmp("wood", type_name)) {
 									type = 6;
 								} else {
-									if (!_stricmp("sparks", a1)) {
+									if (!_stricmp("sparks", type_name)) {
 										type = 7;
 									} else {
-										if (!_stricmp("generic", a1)) {
+										if (!_stricmp("generic", type_name)) {
 											type = 8;
 										} else {
-											if (_stricmp("cinder block", a1)) {
-												if (_stricmp("concrete", a1)) {
-													if (!_stricmp("glass", a1)) {
+											if (_stricmp("cinder block", type_name)) {
+												if (_stricmp("concrete", type_name)) {
+													if (!_stricmp("glass", type_name)) {
 														type = 10;
 													} else {
-														if (!_stricmp("earth", a1)) {
+														if (!_stricmp("earth", type_name)) {
 															type = 11;
 														} else {
-															if (!_stricmp("robot", a1)) {
+															if (!_stricmp("robot", type_name)) {
 																type = 12;
 															}
 														}
@@ -1232,9 +1232,9 @@ float actor_debris_e::random_fraction(int range, float min)
 	return (rand() % range) * 0.01f + min;
 }
 
-void actor_debris_e::sub_662c0(float a1, float a2)
+void actor_debris_e::sub_662c0(float min, float max)
 {
-	field_f88 = a1;
-	field_f8c = a2;
-	field_f84 = (int)((a2 - a1) * 100.0f);
+	field_f88 = min;
+	field_f8c = max;
+	field_f84 = (int)((max - min) * 100.0f);
 }

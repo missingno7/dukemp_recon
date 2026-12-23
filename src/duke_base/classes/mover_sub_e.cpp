@@ -232,12 +232,12 @@ bool mover_sub_e::vf_110()
 	return false;
 }
 
-void mover_sub_e::vf_118(int a1)
+void mover_sub_e::vf_118(int point)
 {
-	mover_e::vf_118(a1);
+	mover_e::vf_118(point);
 	if (play_way_sounds) {
-		if (((mover_adv_e *)path)->way_sound_count > (unsigned int)a1 && ((mover_adv_e *)path)->way_sound[a1][0])
-			snd_play(way_elements[a1]);
+		if (((mover_adv_e *)path)->way_sound_count > (unsigned int)point && ((mover_adv_e *)path)->way_sound[point][0])
+			snd_play(way_elements[point]);
 	}
 }
 
@@ -274,31 +274,31 @@ bool mover_sub_e::edit_evalue_valid(evalue_def_t *def)
 	return mover_adv_e::edit_evalue_valid(def);
 }
 
-void mover_sub_e::draw(const vec3_t &a1)
+void mover_sub_e::draw(const vec3_t &camera)
 {
 	if (!field_fa6) {
-		mover_adv_e::draw(a1);
+		mover_adv_e::draw(camera);
 	}
 }
 
-void mover_sub_e::store_user_state(void *a1)
+void mover_sub_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	mover_e::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_fa0, 4);
-	vfs_write(a1, &field_fa4, 1);
-	vfs_write(a1, &field_fa5, 1);
-	vfs_write(a1, &field_fa6, 1);
+	int version = 1;
+	mover_e::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &field_fa0, 4);
+	vfs_write(file, &field_fa4, 1);
+	vfs_write(file, &field_fa5, 1);
+	vfs_write(file, &field_fa6, 1);
 }
 
-void mover_sub_e::restore_user_state(void *a1)
+void mover_sub_e::restore_user_state(void *file)
 {
-	mover_e::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &field_fa0, 4);
-	vfs_read(a1, &field_fa4, 1);
-	vfs_read(a1, &field_fa5, 1);
-	vfs_read(a1, &field_fa6, 1);
+	mover_e::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &field_fa0, 4);
+	vfs_read(file, &field_fa4, 1);
+	vfs_read(file, &field_fa5, 1);
+	vfs_read(file, &field_fa6, 1);
 }

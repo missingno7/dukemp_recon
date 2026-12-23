@@ -31,7 +31,7 @@ public:
 	ui_hdl_options_graphics_e();
 	virtual ~ui_hdl_options_graphics_e();
 	virtual void handler();
-	virtual bool vf_64(int id, int message, void *a3, void *a4);
+	virtual bool vf_64(int id, int message, void *data, void *extra);
 	virtual void vf_70();
 	void update_device();	// 0xa77f0
 	void update_renderer();	// 0xa78e0

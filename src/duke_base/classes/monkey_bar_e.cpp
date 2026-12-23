@@ -53,7 +53,7 @@ void monkey_bar_e::vf_94(vec3_t *start, vec3_t *end)
 	mass.axial.matrix.mult_point(end, bar_end);
 }
 
-void monkey_bar_e::vf_95(vec3_t *a1, vec3_t *a2)
+void monkey_bar_e::vf_95(vec3_t *start, vec3_t *end)
 {
 	if (tangents_dirty) {
 		vec3_t ends[2], curves[2];
@@ -82,8 +82,8 @@ void monkey_bar_e::vf_95(vec3_t *a1, vec3_t *a2)
 		tangents[1] = tangents[1] + curves[0] - ends[1];
 		tangents_dirty = false;
 	}
-	*a1 = tangents[0];
-	*a2 = tangents[1];
+	*start = tangents[0];
+	*end = tangents[1];
 }
 
 void monkey_bar_e::c_handler()
@@ -117,7 +117,7 @@ void monkey_bar_e::draw(const vec3_t &view)
 	}
 }
 
-bool monkey_bar_e::edit_val_changed(const char *name, int index, const char *old_value, const char *new_value)
+bool monkey_bar_e::edit_val_changed(const char *name, int index, const char *value, const char *old_value)
 {
 	if (stricmp(name, "bar_end") == 0 && bar_curve.length_squared() > 0.001) {
 		bar_curve = bar_end - mass.r_position;
@@ -156,25 +156,25 @@ int monkey_bar_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_
 	return 2;
 }
 
-void monkey_bar_e::store_user_state(void *a1)
+void monkey_bar_e::store_user_state(void *file)
 {
-	int v1 = 1;
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &mass.r_position, sizeof(vec3_t));
-	vfs_write(a1, tangents, sizeof(tangents));
-	vfs_write(a1, &old_pos, sizeof(vec3_t));
-	vfs_write(a1, &velocity, sizeof(vec3_t));
+	int version = 1;
+	entity_t::store_user_state(file);
+	vfs_write(file, &version, 4);
+	vfs_write(file, &mass.r_position, sizeof(vec3_t));
+	vfs_write(file, tangents, sizeof(tangents));
+	vfs_write(file, &old_pos, sizeof(vec3_t));
+	vfs_write(file, &velocity, sizeof(vec3_t));
 }
 
-void monkey_bar_e::restore_user_state(void *a1)
+void monkey_bar_e::restore_user_state(void *file)
 {
-	entity_t::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &mass.r_position, sizeof(vec3_t));
-	vfs_read(a1, tangents, sizeof(tangents));
-	vfs_read(a1, &old_pos, sizeof(vec3_t));
-	vfs_read(a1, &velocity, sizeof(vec3_t));
+	entity_t::restore_user_state(file);
+	int version;
+	vfs_read(file, &version, 4);
+	vfs_read(file, &mass.r_position, sizeof(vec3_t));
+	vfs_read(file, tangents, sizeof(tangents));
+	vfs_read(file, &old_pos, sizeof(vec3_t));
+	vfs_read(file, &velocity, sizeof(vec3_t));
 	set_transforms_dirty();
 }

@@ -116,10 +116,10 @@ void breakable_adv_e::init_info()
 	info.valid = true;
 }
 
-void breakable_adv_e::damage(object_e *a1, float a2)
+void breakable_adv_e::damage(object_e *source, float amount)
 {
 	if (active.value) {
-		breakable_e::damage(a1, a2);
+		breakable_e::damage(source, amount);
 	}
 }
 

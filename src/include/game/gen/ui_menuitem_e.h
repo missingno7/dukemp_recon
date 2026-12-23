@@ -25,7 +25,7 @@ public:
 	virtual const char *get_classname();
 	virtual void handler();
 	virtual void vf_70();
-	virtual bool vf_72(const char *a1);
+	virtual bool vf_72(const char *command);
 	virtual void vf_78(ui_event_t *event);
 	virtual void vf_83(int flags);
 	virtual void vf_84(int index, const char *command);	// slot 84

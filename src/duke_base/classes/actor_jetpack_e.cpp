@@ -436,9 +436,9 @@ void actor_jetpack_e::pre_draw()
 	update_wash();
 }
 
-void actor_jetpack_e::draw(const vec3_t &a1)
+void actor_jetpack_e::draw(const vec3_t &camera)
 {
-	actor_model_e::draw(a1);
+	actor_model_e::draw(camera);
 	if (fuel > 0.0f && wash && draw_enabled && wash_visible) {
 		rend_push_mult(&wash_axial.matrix, &wash_axial.inverse);
 		skmod_draw(wash);

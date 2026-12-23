@@ -14,13 +14,13 @@ area_flashlight_e::~area_flashlight_e()
 {
 }
 
-void area_flashlight_e::vf_111(actor_player_e *a1)
+void area_flashlight_e::vf_111(actor_player_e *player)
 {
-	if (area_active.value && a1->type & 2 && a1->type_user & 0x100) {
-		if (vf_110(a1)) {
-			a1->vf_146();
+	if (area_active.value && player->type & 2 && player->type_user & 0x100) {
+		if (vf_110(player)) {
+			player->vf_146();
 		} else {
-			a1->vf_147();
+			player->vf_147();
 		}
 	}
 }

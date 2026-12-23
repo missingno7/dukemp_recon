@@ -457,24 +457,24 @@ void actor_gibs_e::spawn()
 	delay_left = delay;
 }
 
-void actor_gibs_e::draw(const vec3_t &a1)
+void actor_gibs_e::draw(const vec3_t &camera)
 {
-	actor_mover_e::draw(a1);
+	actor_mover_e::draw(camera);
 	set_transforms_dirty();
 	if (!rend_sphere_visible(center, (float)sqrt(radius_squared))) {
 		visible = false;
 		return;
 	}
 	visible = true;
-	particles.draw(a1, true);
+	particles.draw(camera, true);
 }
 
-void actor_gibs_e::sub_6b5c0(const char *a1)
+void actor_gibs_e::sub_6b5c0(const char *type_name)
 {
-	if (!_stricmp("chunks", a1)) {
+	if (!_stricmp("chunks", type_name)) {
 		type = 1;
 	} else {
-		if (!_stricmp("duke", a1)) {
+		if (!_stricmp("duke", type_name)) {
 			type = 2;
 		}
 	}

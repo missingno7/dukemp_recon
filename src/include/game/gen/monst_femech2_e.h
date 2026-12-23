@@ -11,7 +11,7 @@ public:
 	virtual const char *get_classname() { return classname_monst_femech2; }
 	virtual const char *get_default_name() { return classname_monst_femech2; }
 	virtual void init();
-	virtual void vf_199(int a1);
+	virtual void vf_199(int anim);
 };
 
 #endif

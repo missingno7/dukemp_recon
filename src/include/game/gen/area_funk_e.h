@@ -12,7 +12,7 @@ public:
 	virtual ~area_funk_e();
 	virtual const char *get_classname() { return classname_area_funk; }
 	virtual const char *get_default_name() { return classname_area_funk; }
-	virtual void vf_111(actor_player_e *a1);
+	virtual void vf_111(actor_player_e *player);
 };
 
 #endif

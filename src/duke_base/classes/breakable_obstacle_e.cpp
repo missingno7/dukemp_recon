@@ -89,9 +89,9 @@ void breakable_obstacle_e::destroy()
 	breakable_adv_e::destroy();
 }
 
-void breakable_obstacle_e::damage(object_e *a1, float a2)
+void breakable_obstacle_e::damage(object_e *source, float amount)
 {
-	breakable_adv_e::damage(a1, a2);
+	breakable_adv_e::damage(source, amount);
 }
 
 void breakable_obstacle_e::handler()
@@ -157,10 +157,10 @@ void breakable_obstacle_e::touch(colldesc_t *desc)
 		vf_111();
 }
 
-void breakable_obstacle_e::draw(const vec3_t &a1)
+void breakable_obstacle_e::draw(const vec3_t &camera)
 {
 	if (!destroyed) {
-		breakable_e::draw(a1);
+		breakable_e::draw(camera);
 	}
 }
 
