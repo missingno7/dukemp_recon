@@ -8,3 +8,5 @@ __pycache__/
 *.dll
 *.pdb
 .claude/settings.local.json
+/port/android/local.properties
+/port/android/.gradle/

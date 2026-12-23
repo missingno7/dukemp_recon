@@ -88,7 +88,7 @@ The sounds use *floor 0* of Vorbis, which stb_vorbis cannot decode. Xiph's libog
 ## Input
 
 Keyboard and pointer come as events of the window, by the way the engine has for a computer without DirectInput. Module `input` has the gamepads, numbered as an Xbox gamepad under
-DirectInput; the game binds them itself (`input.cfg`: `js_up`, `js_b1` ...). Only gamepads that are there at the start are seen, as in the original.
+DirectInput; the game binds them itself (`input.cfg`: `js_up`, `js_b1` ...). One that comes or goes later is taken over too, other than in the original.
 In dialogs of the game only up and down of a gamepad move the choice (`duke_base/game_callbacks.cpp`); that is so in the original.
 
 ## Files, saves, threads
@@ -96,7 +96,30 @@ In dialogs of the game only up and down of a gamepad move the choice (`duke_base
 - `port_path` knows two folders: the current one, where the port writes, and `DUKEMP_DATA`, which it only reads. A file to be changed is copied first. Saves, configuration and log go to the first.
 - Where upper and lower case matter, names are looked up without regard to case.
 - The engine runs on one thread. SDL has one more for sound, which touches only the mixer.
-- The engine puts large buffers on the stack (`_alloca`). On Android it must run on a thread with a stack of several MB: **not done yet**.
+- The engine puts large buffers on the stack (`_alloca`). On Android the activity starts it on a thread with 16 MB.
+
+## Android
+
+`port/android` is one activity on SDL's, without another library. `GameActivity` says where the data is (`DUKEMP_DATA`: `files/game` of the app's own external storage) and where the port writes
+(`DUKEMP_HOME`: `files`), and starts the engine. `GameFiles` copies the folder that the user picks: first to `game.part`, so a copy that was stopped never counts as the game; no .dll and .exe.
+
+| Event | What happens |
+|---|---|
+| Home, another app | SDL stops the thread of the engine. Before that the settings are saved, because Android may end the app there. `port_ms` leaves the time out, so the game does not jump |
+| Return | Goes on. The engine's own way for a lost focus (close the window, load all textures again) is for Windows and is not used |
+| GL context lost | `r_restart` of the engine: new window, textures again |
+| Another app plays sound | Audio focus: the mixer goes on but gives silence, so the sounds keep their time |
+| Back | Escape. Volume keys belong to the system |
+| Rotation | Landscape only, both ways round |
+
+**Controls for fingers**: `engine/touch.cpp` (rules, places, pictures as lines) and `render.cpp` (one shader draws them over the finished picture). In menus and dialogs a finger is the pointer. In the game there
+are: move (left, right, up, down; down crouches), jump, attack, kick, pipe bomb, look, previous and next weapon, menu. Each drives the impulse with that name in `input.cfg`, so the keys the player
+binds do not matter and nothing is written to the settings. `input.cfg` has no "use". They are hidden while a gamepad is connected. On a wide screen they stand beside the 4:3 picture.
+Not there: a keyboard for text fields, a second set of places, a size to choose.
+
+**Where Android's C library differs** (`include/crt_posix.h`, `prelude.h`): `src/` has Microsoft's numbers for the flags of `open` (0x101), so `_O_*` keep them and are translated at the call. Android has a
+`sincos` of its own, which the compiler calls for a pair of `sin` and `cos`; the engine's is renamed. SDL takes relative names from another folder than the C library, so `sdl_files.cpp` makes them absolute.
+New memory is often zero on Android and hardly ever on Windows: that brought out a wrong class in `actor_player_e::sub_7d1e0` (corrected in `src/`), with which no trigger of a level worked.
 
 ## Stand-ins
 

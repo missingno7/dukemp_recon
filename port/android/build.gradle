@@ -1,0 +1,74 @@
+// The Android app around port/CMakeLists.txt: one activity on SDL's, no other library. How to build: ../docs/BUILD.md
+import java.security.MessageDigest
+
+plugins {
+    id "com.android.application" version "8.13.0"
+}
+
+// Everything that is made goes to build/run/android of the repository, which Git ignores.
+def repository = projectDir.parentFile.parentFile
+def output = new File(repository, "build/run/android")
+layout.buildDirectory = new File(output, "gradle")
+
+// SDL comes as the official SDL3-devel-3.4.16-android.zip with an .aar in it: its Java classes, and libSDL3.so and headers for CMake.
+def sdlZip = providers.environmentVariable("DUKEMP_SDL_ZIP").getOrElse("C:/tools/sdl3-3.4.16-android/dl/SDL3-devel-3.4.16-android.zip")
+def sdlSum = "e1da8d9298471ea4ab8c6d48a804c0ac5415f35f30fcf7eba61aa7357e165765"
+def sdl = new File(output, "sdl3-3.4.16")
+if (!new File(sdl, "classes.jar").exists()) {
+    if (!file(sdlZip).exists())
+        throw new GradleException("DUKEMP_SDL_ZIP: no file ${sdlZip}")
+    def sum = MessageDigest.getInstance("SHA-256").digest(file(sdlZip).bytes).encodeHex().toString()
+    if (sum != sdlSum)
+        throw new GradleException("${sdlZip} has SHA-256 ${sum}, expected ${sdlSum}")
+    copy {
+        from zipTree(zipTree(sdlZip).matching { include "*.aar" }.singleFile)
+        into sdl
+    }
+}
+
+android {
+    namespace "org.dukemp.port"
+    compileSdk 36
+    ndkVersion "28.2.13676358"
+
+    defaultConfig {
+        applicationId "org.dukemp.port"
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName "0.1"
+        ndk {
+            // -Pabi=x86_64: only the one of the emulator on a PC
+            abiFilters(*(providers.gradleProperty("abi").getOrElse("arm64-v8a,x86_64").split(",")))
+        }
+        externalNativeBuild {
+            cmake {
+                arguments "-DDUKEMP_SDL_ANDROID=${sdl.path.replace('\\', '/')}", "-DANDROID_STL=none", "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+                    // not all processors of the computer: 6 compilers at once
+                    "-DCMAKE_JOB_POOLS=compile=6", "-DCMAKE_JOB_POOL_COMPILE=compile"
+                def xiph = System.getenv("DUKEMP_XIPH")
+                if (xiph)
+                    arguments "-DDUKEMP_XIPH=${xiph.replace('\\', '/')}"
+                targets "main"
+            }
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path "../CMakeLists.txt"
+            version "3.30.4"
+            buildStagingDirectory new File(output, "cmake")
+        }
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation files(new File(sdl, "classes.jar"))
+}

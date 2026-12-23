@@ -141,6 +141,8 @@ private:
 	program_t *program;             // the one in use
 	GLuint present_program;
 	GLint present_gamma;
+	GLuint control_program;         // the controls for fingers
+	GLint control_line, control_look;
 	texture_t *bound[UNITS];
 	unsigned int bad_states;        // messages given once
 
@@ -153,6 +155,7 @@ private:
 	void apply_state();
 	void draw(GLuint mode, int v_count, const unsigned short *index, int i_count);
 	void present();
+	void draw_controls();
 };
 
 static render_proc_t *guard;
@@ -492,6 +495,17 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 		"out vec2 tc;\nvoid main() {\n\ttc = vec2(gl_VertexID == 1 ? 2.0 : 0.0, gl_VertexID == 2 ? 2.0 : 0.0);\n\tgl_Position = vec4(tc * 2.0 - 1.0, 0.0, 1.0);\n}\n",
 		"in vec2 tc;\nuniform sampler2D map;\nuniform float gamma;\nout vec4 result;\nvoid main() {\n\tresult = vec4(pow(texture(map, tc).rgb, vec3(gamma)), 1.0);\n}\n");
 	present_gamma = gl.GetUniformLocation(present_program, "gamma");
+	control_program = build(
+		"out vec2 tc;\nvoid main() {\n\ttc = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);\n\tgl_Position = vec4(tc, 0.0, 1.0);\n}\n",
+		// look: number of lines, size of a pixel, 1 when pressed, half width of a line. A disc with a ring at its edge and the lines on it
+		"in vec2 tc;\nuniform vec4 line[8];\nuniform vec4 look;\nout vec4 result;\nvoid main() {\n\tfloat d = length(tc), n = 1.0;\n"
+		"\tfor (int i = 0; i < int(look.x); i++) {\n\t\tvec2 a = tc - line[i].xy, b = line[i].zw - line[i].xy;\n"
+		"\t\tn = min(n, length(a - b * clamp(dot(a, b) / dot(b, b), 0.0, 1.0)));\n\t}\n"
+		"\tfloat a = mix(0.18, 0.5, look.z) * (1.0 - smoothstep(1.0 - look.y, 1.0, d));\n"
+		"\ta = max(a, 0.6 * (1.0 - smoothstep(0.4 * look.w, 0.4 * look.w + look.y, abs(d - 0.98 + 0.4 * look.w))));\n"
+		"\ta = max(a, 0.8 * (1.0 - smoothstep(look.w, look.w + look.y, n)));\n\tresult = vec4(1.0, 1.0, 1.0, a);\n}\n");
+	control_line = gl.GetUniformLocation(control_program, "line[0]");
+	control_look = gl.GetUniformLocation(control_program, "look");
 	gl_gamma.read_only = windowed;
 	gl_wireframe.user = this;
 	if (!open_frame(mode->x_res, mode->y_res))
@@ -524,6 +538,23 @@ void render_device_t::mode_shutdown()
 	r_device_t::mode_shutdown();
 }
 
+void render_device_t::draw_controls()
+{
+	int w, h;
+
+	port_window_size(&w, &h);
+	gl.UseProgram(control_program);
+	gl.Enable(GL_BLEND);
+	gl.BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	for (int k = 0; k < PORT_CONTROLS; k++) {
+		const port_control_t &c = port_controls[k];
+		gl.Viewport((GLint)(c.x - c.r), (GLint)(h - c.y - c.r), (GLint)(2.0f * c.r), (GLint)(2.0f * c.r));
+		gl.Uniform4fv(control_line, c.line_count, c.lines[0]);
+		gl.Uniform4f(control_look, (float)c.line_count, 1.5f / c.r, c.down ? 1.0f : 0.0f, 0.004f * h / c.r);
+		gl.DrawArrays(GL_TRIANGLES, 0, 3);
+	}
+}
+
 void render_device_t::present()
 {
 	int x, y, w, h;
@@ -545,6 +576,8 @@ void render_device_t::present()
 	gl.BindTexture(GL_TEXTURE_2D, frame_color);
 	gl.DisableVertexAttribArray(A_POSITION);
 	gl.DrawArrays(GL_TRIANGLES, 0, 3);
+	if (port_controls_shown)
+		draw_controls();
 	port_gl_swap(gl_sync.get_value()[0] != '0');
 
 	program = 0;

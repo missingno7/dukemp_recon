@@ -12,7 +12,7 @@ bool port_list(const char *dir, void (*each)(void *user, const char *name), void
 void port_set_data(const char *dir);
 
 // Clock and computer (sdl_system.cpp)
-unsigned int port_ms();
+unsigned int port_ms();                                                        // the time an Android app spends in the background is left out
 unsigned long long port_counter();
 unsigned int port_counts_per_us();
 const char *port_platform();
@@ -24,17 +24,21 @@ struct HINSTANCE__ *port_open_module(const char *name);                       //
 extern "C" int port_main(int argc, char **argv);                              // WinMain, port/functions/winmain.cpp; called through GetProcAddress
 
 // Window and events (sdl_window.cpp). Coordinates are pixels of the picture the engine draws (port_view_size).
-enum port_event_type_t { PE_KEY_DOWN, PE_KEY_UP, PE_BUTTON_DOWN, PE_BUTTON_UP, PE_POINTER, PE_WHEEL, PE_FOCUS, PE_BLUR, PE_RECT, PE_CLOSE };
+enum port_event_type_t { PE_KEY_DOWN, PE_KEY_UP, PE_BUTTON_DOWN, PE_BUTTON_UP, PE_POINTER, PE_WHEEL, PE_FOCUS, PE_BLUR, PE_RECT, PE_CLOSE,
+	PE_FINGER_DOWN, PE_FINGER_MOVE, PE_FINGER_UP, PE_RESTORE };
 struct port_event_t {
 	port_event_type_t type;
-	int code;          // key: number of the PC keyboard (set 1, 0x80 added for the second block), as in DirectInput; button 0-2 left, middle, right; wheel 1 or -1
+	int code;          // key: number of the PC keyboard (set 1, 0x80 added for the second block), as in DirectInput; button 0-2 left, middle, right; wheel 1 or -1;
+	                   // finger from 0 to PORT_FINGERS - 1
 	int repeat;
 	int shift, ctrl, alt;
 	char text[3];      // characters of the key
-	int x, y;          // pointer; PE_RECT: place
+	int x, y;          // pointer; PE_RECT: place; finger: pixels of the window
 	int dx, dy;        // pointer: way since the last event; PE_RECT: size
 };
-bool port_next_event(port_event_t *e);
+enum { PORT_FINGERS = 10 };
+bool port_next_event(port_event_t *e);                                        // PE_RESTORE: the GL context was lost, there is a new one without contents
+extern void (*port_on_hide)();                                                // called before an Android app stops in the background; it may be killed there
 struct HWND__ *port_window_open(const char *title);
 void port_window_close();
 void port_window_mode(int width, int height, bool fullscreen);
@@ -42,16 +46,31 @@ void port_screen_size(int *width, int *height);
 void port_pointer_grab(bool on);                                              // hidden and without borders
 void port_view_size(int width, int height);                                     // size of the picture the engine draws
 void port_view(int *x, int *y, int *width, int *height);                      // where it stands in the window: whole, in the middle
+void port_window_size(int *width, int *height);                               // in pixels
 bool port_gl_open(int *width, int *height);
 void port_gl_close();
 void port_gl_swap(int interval);
 extern void (*port_on_swap)();                                                // tests: called when a picture is complete
 void *port_gl_proc(const char *name);
 
+// Controls on the screen for fingers: engine/touch.cpp works them, render.cpp draws them over the finished picture
+struct port_control_t {
+	float x, y, r;               // circle in pixels of the window
+	const float (*lines)[4];     // picture: x, y, x, y from -1 to 1, up positive
+	int line_count;              // up to PORT_LINES
+	bool down;
+};
+enum { PORT_CONTROLS = 9, PORT_LINES = 8 };
+extern port_control_t port_controls[PORT_CONTROLS];
+extern bool port_controls_shown;
+bool port_wants_controls();                                                   // a screen for fingers and no gamepad
+void port_finger_area(int *x, int *y, int *width, int *height);               // of the window, without the holes for cameras
+
 // Sound (sdl_sound.cpp): voices with a volume for each side, mixed on a thread of SDL. Samples have 16 bits; a frame has one of each channel.
 struct port_voice_t;
 const char *port_sound_open(int rate);                                        // 0, or the error
 void port_sound_close();                                                      // deletes the voices
+void port_sound_silence(bool on);                                             // from any thread; the voices go on unheard
 const char *port_sound_driver();
 port_voice_t *port_voice_new(const short *samples, int frames, int channels, int rate);  // copies the samples
 port_voice_t *port_voice_stream(const void *file, int size);                  // Ogg Vorbis, decoded while it plays; copies the file; 0: not such a file
@@ -69,7 +88,8 @@ int port_ogg_read(port_ogg_t *o, short *samples);                             //
 // Gamepads (sdl_gamepad.cpp)
 enum { PORT_PADS = 10 };
 struct port_pad_t { float x, y, z, rx, ry; int right, down; unsigned int buttons; };  // -1 to 1, down and right positive; z: triggers, left - right
-int port_pads_open();                                                         // number of them
+void port_pads_open();
+int port_pads_count();                                                        // changes when one comes or goes
 void port_pads_close();
 const char *port_pad_name(int i);
 void port_pad_read(int i, port_pad_t *p);

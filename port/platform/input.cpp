@@ -82,7 +82,8 @@ gamepad_device_t::gamepad_device_t()
 bool gamepad_device_t::init()
 {
 	memset(last, 0, sizeof(last));
-	count = port_pads_open();
+	port_pads_open();
+	count = port_pads_count();
 	for (int i = 0; i < count; i++)
 		message("<inp> found JoyStick/GamePad device - %s", port_pad_name(i));
 	active = true;
@@ -112,7 +113,9 @@ void gamepad_device_t::process_input()
 
 	if (!active)
 		return;
-	for (int i = 0; i < count; i++) {
+	int now = port_pads_count(), end = now > count ? now : count;  // one that is gone reads as released
+	count = now;
+	for (int i = 0; i < end; i++) {
 		port_pad_t p;
 		inp_event_t e;
 		port_pad_read(i, &p);

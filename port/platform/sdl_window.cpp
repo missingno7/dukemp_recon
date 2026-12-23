@@ -3,8 +3,14 @@
 #include "port.h"
 
 void (*port_on_swap)();
+void (*port_on_hide)();
+port_control_t port_controls[PORT_CONTROLS];
+bool port_controls_shown;
+extern Uint64 hidden_ms;  // sdl_system.cpp
+void pads_changed();      // sdl_gamepad.cpp
 
 static SDL_Window *window;
+static SDL_FingerID fingers[PORT_FINGERS];  // which finger of SDL has which number; 0: free
 static SDL_GLContext context;
 static float last_x, last_y;
 static int view_width = 640, view_height = 480;
@@ -59,15 +65,74 @@ void port_view_size(int width, int height)
 	view_height = height;
 }
 
+void port_window_size(int *width, int *height)
+{
+	*width = view_width;
+	*height = view_height;
+	if (window)
+		SDL_GetWindowSizeInPixels(window, width, height);
+}
+
 void port_view(int *x, int *y, int *width, int *height)
 {
-	int w = view_width, h = view_height;
-	if (window)
-		SDL_GetWindowSizeInPixels(window, &w, &h);
+	int w, h;
+	port_window_size(&w, &h);
 	*width = SDL_min(w, h * view_width / view_height);
 	*height = SDL_min(h, w * view_height / view_width);
 	*x = (w - *width) / 2;
 	*y = (h - *height) / 2;
+}
+
+// SDL stops the thread of the engine while an Android app is in the background, and tells it here before and after.
+static bool SDLCALL hidden(void *, SDL_Event *s)
+{
+	static Uint64 since;
+	if (s->type == SDL_EVENT_DID_ENTER_BACKGROUND) {
+		since = SDL_GetTicks();
+		if (port_on_hide)
+			port_on_hide();
+	} else if (s->type == SDL_EVENT_WILL_ENTER_FOREGROUND)
+		hidden_ms += SDL_GetTicks() - since;
+	return true;
+}
+
+static bool finger(port_event_t *e, const SDL_TouchFingerEvent &f)
+{
+	int i, w, h;
+	for (i = 0; i < PORT_FINGERS && fingers[i] != f.fingerID; i++);
+	if (f.type == SDL_EVENT_FINGER_DOWN && i == PORT_FINGERS)
+		for (i = 0; i < PORT_FINGERS && fingers[i]; i++);
+	if (i == PORT_FINGERS)
+		return false;
+	bool up = f.type == SDL_EVENT_FINGER_UP || f.type == SDL_EVENT_FINGER_CANCELED;
+	fingers[i] = up ? 0 : f.fingerID;
+	e->type = up ? PE_FINGER_UP : f.type == SDL_EVENT_FINGER_DOWN ? PE_FINGER_DOWN : PE_FINGER_MOVE;
+	e->code = i;
+	port_window_size(&w, &h);
+	e->x = (int)(f.x * w);
+	e->y = (int)(f.y * h);
+	return true;
+}
+
+bool port_wants_controls()
+{
+#ifdef __ANDROID__
+	return !port_pads_count();
+#else
+	return SDL_getenv("DUKEMP_TOUCH") && !port_pads_count();  // tests
+#endif
+}
+
+void port_finger_area(int *x, int *y, int *width, int *height)
+{
+	SDL_Rect r;
+	float scale = window ? SDL_GetWindowPixelDensity(window) : 1.0f;
+	if (!window || !SDL_GetWindowSafeArea(window, &r))
+		r = { 0, 0, view_width, view_height };
+	*x = (int)(r.x * scale);
+	*y = (int)(r.y * scale);
+	*width = (int)(r.w * scale);
+	*height = (int)(r.h * scale);
 }
 
 static void get_rect(port_event_t *e)
@@ -139,6 +204,21 @@ bool port_next_event(port_event_t *e)
 			get_rect(e);
 			return true;
 		case SDL_EVENT_QUIT: e->type = PE_CLOSE; return true;
+		case SDL_EVENT_FINGER_DOWN:
+		case SDL_EVENT_FINGER_MOTION:
+		case SDL_EVENT_FINGER_UP:
+		case SDL_EVENT_FINGER_CANCELED:
+			if (finger(e, s.tfinger))
+				return true;
+			continue;
+		case SDL_EVENT_GAMEPAD_ADDED:
+		case SDL_EVENT_GAMEPAD_REMOVED:
+			pads_changed();
+			continue;
+		case SDL_EVENT_RENDER_DEVICE_RESET:  // Android took the context away in the background; SDL has made another
+			context = SDL_GL_GetCurrentContext();
+			e->type = PE_RESTORE;
+			return true;
 		}
 	}
 	return false;
@@ -146,10 +226,15 @@ bool port_next_event(port_event_t *e)
 
 HWND__ *port_window_open(const char *title)
 {
+	SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");         // engine/touch.cpp decides when a finger is the pointer
+	SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");  // Back is the key Escape
+	bool first = !SDL_WasInit(SDL_INIT_VIDEO);
 	if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
 		SDL_Log("SDL video: %s", SDL_GetError());
 		return 0;
 	}
+	if (first)
+		SDL_AddEventWatch(hidden, 0);
 	if (!window) {
 #ifdef __ANDROID__
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
@@ -182,6 +267,9 @@ void port_window_mode(int width, int height, bool fullscreen)
 {
 	if (!window)
 		return;
+#ifdef __ANDROID__
+	fullscreen = true;
+#endif
 	SDL_SetWindowFullscreen(window, fullscreen);
 	if (!fullscreen) {
 		SDL_SetWindowSize(window, width, height);

@@ -3,7 +3,8 @@
 #include <malloc.h>
 #include "port.h"
 
-unsigned int port_ms() { return (unsigned int)SDL_GetTicks(); }
+Uint64 hidden_ms;  // sdl_window.cpp
+unsigned int port_ms() { return (unsigned int)(SDL_GetTicks() - hidden_ms); }
 unsigned long long port_counter() { return SDL_GetPerformanceCounter(); }
 unsigned int port_counts_per_us() { return (unsigned int)SDL_max(SDL_GetPerformanceFrequency() / 1000000, 1); }
 const char *port_platform() { return SDL_GetPlatform(); }

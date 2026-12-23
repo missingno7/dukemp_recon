@@ -17,6 +17,18 @@ def picture(p):
     return w, h, len(c), 1 - c[b'\0\0\0'] / (w * h), sum(d) / len(d)
 
 
+def blocks(p, top=0, n=40):
+    """Mean of the colours in squares of n pixels below the row top: the coarse look of a picture"""
+    b = p.read_bytes(); w, h = map(int, b.split(None, 3)[1:3]); d = b[-w * h * 3:]
+    return [sum(sum(d[(y * w + x) * 3 + c:(y * w + x + n) * 3:3]) for y in range(y0, y0 + n, 4)) / (n * n / 4) for y0 in range(top, h - n + 1, n) for x in range(0, w - n + 1, n) for c in range(3)]
+
+
+def difference(p, q, top=0):
+    """Mean difference of the blocks, 0 to 255; 999: a picture is missing. The logo over the menu pulses: top=160 leaves it out"""
+    if not p or not q or not p.exists() or not q.exists(): return 999
+    a, b = blocks(p, top), blocks(q, top); return sum(abs(x - y) for x, y in zip(a, b)) / len(a) if len(a) == len(b) else 999
+
+
 class Run:
     def __init__(self, a, name, args, files={}, env={}, timeout=60):
         self.dir = ROOT / 'build/run/tests' / name; shutil.rmtree(self.dir, ignore_errors=True); self.dir.mkdir(parents=True)
@@ -51,7 +63,22 @@ def start(a):
             ({'sys/loaders', 'sys/skmod', 'duke/sys/duke_base', 'sys/client'} <= linked, f'{len(linked)} modules asked for'), (r.log.count('<cor> class ') > 100, f'{r.log.count("<cor> class ")} classes registered'), (bool(r.log) and not left, f'no error but {len(r.errors)} expected ones' if not left else str(left[:5]))]
 
 
-def play(a, name, script, timeout=60): return Run(a, name, [], {'script.txt': script}, {'DUKEMP_SCRIPT': 'script.txt'}, timeout)
+def play(a, name, script, timeout=60, env={}): return Run(a, name, [], {'script.txt': script}, {'DUKEMP_SCRIPT': 'script.txt', **env}, timeout)
+
+
+TOUCH = ['left', 'right', 'up', 'down', 'right up', 'jump', 'attack', 'kick', 'pipebomb', 'prev', 'next', 'look', 'escape']     # what check_touch in engine/check.cpp does
+
+
+@check
+def touch(a):
+    """The controls for fingers: each gives its impulse of input.cfg and nothing else, and nothing when it is let go; none with a gamepad. In the menu a finger is the pointer: QUIT, YES"""
+    r = Run(a, 'touch', ['-portcheck'], env={'DUKEMP_TOUCH': '1', 'DUKEMP_TEST_PAD': '1'}); f = r.dir / 'touch.out'; got = f.read_text().splitlines() if f.exists() else []; want = [w + ('| ' if w == 'escape' else ' | ') for w in TOUCH] + ['1 gamepad, controls hidden']
+    with ThreadPoolExecutor(2) as ex:
+        m = ex.submit(play, a, 'finger', MENU + '4500 touch 0 320 392\n4600 lift 0 320 392\n6500 touch 0 426 326\n6600 lift 0 426 326\n', 20, {'DUKEMP_TOUCH': '1'})
+        lost = ex.submit(play, a, 'lost', MENU + '5000 shot before.ppm\n5500 lost\n7500 shot after.ppm\n8000 quit\n'); m, lost = m.result(), lost.result()
+    d = difference(lost.dir / 'before.ppm', lost.dir / 'after.ppm', 160)
+    return [(got == want, f'{max(len(got) - 1, 0)} touches: ' + ('each its own impulse, hidden with a gamepad' if got == want else str(got))), (m.code == 0, f'finger on QUIT and YES: exit code {m.code} after {m.time:.1f} s'),
+            (lost.code == 0 and d < 0.5 and lost.pictures['after'][2] > 300, f'GL context lost: the menu before and after differs by {d:.2f} of 255')]
 
 
 @check

@@ -7,8 +7,13 @@
 #include "prism3d/prism3d.h"
 #include "prism3d/vfs.h"
 #include "prism3d/cmd.h"
+#include "prism3d/inp.h"
 #include "prism3d/rend.h"
 #include "port.h"
+
+void port_touch(const port_event_t &p);  // touch.cpp
+void port_touch_frame();
+extern bool port_touch_draw;
 
 static unsigned int crc32(unsigned int crc, const unsigned char *p, int n)
 {
@@ -19,6 +24,49 @@ static unsigned int crc32(unsigned int crc, const unsigned char *p, int n)
 			crc = crc >> 1 ^ (crc & 1 ? 0xedb88320 : 0);
 	}
 	return ~crc;
+}
+
+// Puts a finger on each control of port/engine/touch.cpp and writes the impulses and the key Escape that the engine then sees to touch.out
+static void check_touch()
+{
+	static const float way[5][2] = { { -0.8f, 0 }, { 0.8f, 0 }, { 0, -0.8f }, { 0, 0.8f }, { 0.6f, -0.6f } };  // on the cross
+	FILE *out = fopen("touch.out", "wb");
+	port_event_t e;
+
+	port_touch_frame();
+	memset(&e, 0, sizeof(e));
+	for (int i = 0; out && port_controls_shown && i < 5 + PORT_CONTROLS - 1; i++) {
+		const port_control_t &c = port_controls[i < 5 ? 0 : i - 4];
+		e.type = PE_FINGER_DOWN;
+		e.x = (int)c.x;
+		e.y = (int)c.y;
+		port_touch(e);
+		if (i < 5) {
+			e.type = PE_FINGER_MOVE;
+			e.x += (int)(way[i][0] * c.r);
+			e.y += (int)(way[i][1] * c.r);
+			port_touch(e);
+		}
+		for (int up = 0; up < 2; up++) {
+			inp_reset_impulses();
+			inp_process();
+			for (int k = 0; k < IMPULSES; k++)
+				if (inp_impulse_value(k, 0) != 0.0f)
+					fprintf(out, "%s ", inp_impulse_get(k)->alias);
+			fprintf(out, "%s", inp_trigger(1)->down ? "escape" : "");
+			fprintf(out, up ? "\n" : "| ");
+			e.type = PE_FINGER_UP;
+			if (!up)
+				port_touch(e);
+		}
+	}
+	port_pads_open();
+	port_touch_frame();
+	if (out) {
+		fprintf(out, "%d gamepad, controls %s\n", port_pads_count(), port_controls_shown ? "shown" : "hidden");
+		fclose(out);
+	}
+	port_pads_close();
 }
 
 void port_check()
@@ -47,6 +95,7 @@ void port_check()
 		fclose(in);
 	if (out)
 		fclose(out);
+	check_touch();
 	message("<port> check done");
 }
 
@@ -75,7 +124,8 @@ static void shot()
 }
 
 // Environment variable DUKEMP_SCRIPT: a file with lines "MILLISECONDS WHAT", the time counted from the first call. WHAT is key NUMBER (down and
-// up 50 ms later; numbers of port_event_t), keydown, keyup, pointer X Y, button NUMBER, pad X Y BUTTONS, shot FILE.ppm, or a command of the console.
+// up 50 ms later; numbers of port_event_t), keydown, keyup, pointer X Y, button NUMBER, touch, slide or lift FINGER X Y (pixels of
+// the window), pad X Y BUTTONS, lost (as if Android had taken the GL context), controls (draws those for fingers), shot FILE.ppm, or a command of the console.
 // Called with the events of every frame; true: e is one more event.
 bool port_script(port_event_t *e)
 {
@@ -129,6 +179,20 @@ bool port_script(port_event_t *e)
 			sscanf(arg, "%f %f %d", &x, &y, &buttons);
 			port_pad_test(x, y, buttons);
 			continue;
+		}
+		bool touch = word == 5 && !strncmp(what, "touch", 5), slide = word == 5 && !strncmp(what, "slide", 5);
+		if (touch || slide || (word == 4 && !strncmp(what, "lift", 4))) {
+			e->type = touch ? PE_FINGER_DOWN : slide ? PE_FINGER_MOVE : PE_FINGER_UP;
+			sscanf(arg, "%d %d %d", &e->code, &e->x, &e->y);
+			return true;
+		}
+		if (!strcmp(what, "controls")) {
+			port_touch_draw = true;
+			continue;
+		}
+		if (!strcmp(what, "lost")) {
+			e->type = PE_RESTORE;
+			return true;
 		}
 		if (word == 7 && !strncmp(what, "pointer", 7)) {
 			e->type = PE_POINTER;

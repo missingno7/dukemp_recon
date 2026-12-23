@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FILE = {'loaders': 'sys/loaders', 'gl': 'sys/gl', 'ds8': 'sys/ds8', 'input': 'sys/input', 'psm': 'sys/psm', 'pmd': 'sys/pmd', 'skmod': 'sys/skmod', 'client': 'sys/client', 'duke_base': 'duke/sys/duke_base', 'prism3d': '', 'p3shared': 'p3shared'}
-EXTRA = {'prism3d': ['port/engine/window.cpp', 'port/engine/check.cpp']}
+EXTRA = {'prism3d': ['port/engine/window.cpp', 'port/engine/touch.cpp', 'port/engine/check.cpp']}
 
 HEAD = """#ifdef _WIN32
 #define CTOR_SECTION(x) __attribute__((section(x), used)) static

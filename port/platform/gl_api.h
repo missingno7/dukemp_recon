@@ -48,7 +48,7 @@ enum {
 	F(void, ShaderSource, (GLuint, GLint, const char *const *, const GLint *)) \
 	F(void, TexImage2D, (GLuint, GLint, GLint, GLint, GLint, GLint, GLuint, GLuint, const void *)) F(void, TexParameteri, (GLuint, GLuint, GLint)) \
 	F(void, TexSubImage2D, (GLuint, GLint, GLint, GLint, GLint, GLint, GLuint, GLuint, const void *)) F(void, Uniform1f, (GLint, float)) \
-	F(void, Uniform1i, (GLint, GLint)) F(void, Uniform4f, (GLint, float, float, float, float)) F(void, UniformMatrix4fv, (GLint, GLint, unsigned char, const float *)) \
+	F(void, Uniform1i, (GLint, GLint)) F(void, Uniform4f, (GLint, float, float, float, float)) F(void, Uniform4fv, (GLint, GLint, const float *)) F(void, UniformMatrix4fv, (GLint, GLint, unsigned char, const float *)) \
 	F(unsigned char, UnmapBuffer, (GLuint)) F(void, UseProgram, (GLuint)) F(void, VertexAttrib4f, (GLuint, float, float, float, float)) \
 	F(void, VertexAttribPointer, (GLuint, GLint, GLuint, unsigned char, GLint, const void *)) F(void, Viewport, (GLint, GLint, GLint, GLint))
 

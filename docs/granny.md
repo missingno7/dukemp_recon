@@ -187,6 +187,13 @@ Proven patterns:
 - Original behaviour: GrannySetControlUserData and GrannySetPoseUserData call the getter with the address of the value; nothing is stored.
 - `GrannySetControlUserData` and `GrannySetPoseUserData` checked in the original: the calls at 0xdfc0 and 0xe430 go to 0x32f90 and 0x33e60, as those of the getters do.
 
+## Facts from the leftovers
+
+- A unit with 6 pairs of initialisers must not pull `vector_types.h` (which brings geometry_constants.h): a forward declaration `struct vector3;` and plain `real32 [3]` members are enough (section_0c00.h). `weight_word` is now in `weight_word.h`,
+  `texture_map` in `texture_map.h`. This placed the 12 initialisers of 0xf010, 0x24ff0, 0x25a10, 0x296a0. The match of the functions of those files was unchanged.
+- EH handler stubs and funclets are never listed in config/accepted.json (0 of 322): they are checked with their owner. 204 of the 255 "open" thunks behind 0x50000 belong to strict functions.
+- CharacterTypes (0x6f2c4): 4 bytes at 0x6f3c4 (a pointer to 0x75fb0, nobody refers to it) belong to no unit; because of them IsDigit 0x2ff20 cannot be proven.
+
 ## Avoid
 - Names from later Granny versions (2.x) or from memory of the SDK. Only what this file or `skmod` proves counts as original.
 - `-Ob2` habits of the game's code: a helper that is called in the original is not `inline` here.

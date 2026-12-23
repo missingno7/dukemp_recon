@@ -149,6 +149,9 @@ static void mix_voice(port_voice_t *v, float *out, int frames)
 	}
 }
 
+static SDL_AtomicInt silent;
+void port_sound_silence(bool on) { SDL_SetAtomicInt(&silent, on); }
+
 static void SDLCALL mix(void *, SDL_AudioStream *stream, int more, int)
 {
 	float buffer[1024];
@@ -162,6 +165,8 @@ static void SDLCALL mix(void *, SDL_AudioStream *stream, int more, int)
 				mix_voice(v, buffer, frames);
 		for (int i = 0; i < frames * 2; i++)
 			buffer[i] = SDL_clamp(buffer[i], -1.0f, 1.0f);
+		if (SDL_GetAtomicInt(&silent))
+			SDL_zeroa(buffer);
 		SDL_PutAudioStreamData(stream, buffer, frames * 2 * sizeof(float));
 		more -= frames * 2 * sizeof(float);
 	}

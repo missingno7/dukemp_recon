@@ -16,14 +16,20 @@
 #define _chdir chdir
 inline int _mkdir(const char *path) { return mkdir(path, 0777); }
 #define _alloca alloca
-#define _O_RDONLY O_RDONLY
-#define _O_WRONLY O_WRONLY
-#define _O_RDWR O_RDWR
-#define _O_APPEND O_APPEND
-#define _O_CREAT O_CREAT
-#define _O_TRUNC O_TRUNC
-#define _O_EXCL O_EXCL
-#define _O_BINARY 0
+// Microsoft's numbers, because src/ also has them as numbers (vfs_open(path, 0x101, 0666)); port_posix_flags makes those of the system of them.
+#define _O_RDONLY 0
+#define _O_WRONLY 1
+#define _O_RDWR 2
+#define _O_APPEND 8
+#define _O_CREAT 0x100
+#define _O_TRUNC 0x200
+#define _O_EXCL 0x400
+#define _O_BINARY 0x8000
+inline int port_posix_flags(int f)
+{
+	return (f & _O_RDWR ? O_RDWR : f & _O_WRONLY ? O_WRONLY : O_RDONLY) | (f & _O_APPEND ? O_APPEND : 0) | (f & _O_CREAT ? O_CREAT : 0) | (f & _O_TRUNC ? O_TRUNC : 0) |
+		(f & _O_EXCL ? O_EXCL : 0);
+}
 #define _S_IFMT S_IFMT
 #define _S_IFDIR S_IFDIR
 #define _S_IFREG S_IFREG
@@ -41,6 +47,7 @@ inline int _mkdir(const char *path) { return mkdir(path, 0777); }
 #define strupr port_strupr
 #define _strrev port_strrev
 #define _itoa port_itoa
+#define itoa port_itoa
 
 inline char *port_strlwr(char *s) { for (char *p = s; *p; p++) if (*p >= 'A' && *p <= 'Z') *p += 32; return s; }
 inline char *port_strupr(char *s) { for (char *p = s; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32; return s; }

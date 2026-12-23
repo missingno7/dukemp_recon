@@ -6,13 +6,33 @@ static SDL_Gamepad *pads[PORT_PADS];
 static int pad_count;
 static SDL_JoystickID virtual_id;
 
-int port_pads_open()
+// Opens the new ones and closes those that are gone; sdl_window.cpp calls it for the events of SDL.
+void pads_changed()
+{
+	int n = 0, k = 0;
+	for (int i = 0; i < pad_count; i++) {
+		if (SDL_GamepadConnected(pads[i]))
+			pads[k++] = pads[i];
+		else
+			SDL_CloseGamepad(pads[i]);
+	}
+	pad_count = k;
+	SDL_JoystickID *ids = SDL_GetGamepads(&n);
+	for (int i = 0; i < n && pad_count < PORT_PADS; i++)
+		if (!SDL_GetGamepadFromID(ids[i]) && (!virtual_id || ids[i] == virtual_id) && (pads[pad_count] = SDL_OpenGamepad(ids[i])))
+			pad_count++;
+	SDL_free(ids);
+}
+
+int port_pads_count() { return pad_count; }
+
+void port_pads_open()
 {
 	port_pads_close();
 	if (SDL_getenv("DUKEMP_TEST_PAD"))
 		SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");  // the window of a test is hidden
 	if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
-		return 0;
+		return;
 	if (SDL_getenv("DUKEMP_TEST_PAD")) {  // tests: a gamepad that port_pad_test moves
 		SDL_VirtualJoystickDesc d;
 		SDL_INIT_INTERFACE(&d);
@@ -22,13 +42,7 @@ int port_pads_open()
 		d.name = "Test gamepad";
 		virtual_id = SDL_AttachVirtualJoystick(&d);
 	}
-	int n = 0;
-	SDL_JoystickID *ids = SDL_GetGamepads(&n);
-	for (int i = 0; i < n && pad_count < PORT_PADS; i++)
-		if ((!virtual_id || ids[i] == virtual_id) && (pads[pad_count] = SDL_OpenGamepad(ids[i])))
-			pad_count++;
-	SDL_free(ids);
-	return pad_count;
+	pads_changed();
 }
 
 void port_pads_close()
@@ -53,9 +67,11 @@ void port_pad_read(int i, port_pad_t *p)
 	static const SDL_GamepadButton order[] = { SDL_GAMEPAD_BUTTON_SOUTH, SDL_GAMEPAD_BUTTON_EAST, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_NORTH,
 		SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_START,
 		SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_RIGHT_STICK };
+	SDL_zerop(p);
+	if (i >= pad_count)
+		return;
 	SDL_Gamepad *g = pads[i];
 	SDL_UpdateGamepads();
-	SDL_zerop(p);
 	for (int b = 0; b < (int)SDL_arraysize(order); b++)
 		p->buttons |= SDL_GetGamepadButton(g, order[b]) << b;
 	p->x = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFTX) / 32767.0f;

@@ -1,4 +1,4 @@
-// Start of the program: folders, static constructors of the two modules that the original loads before WinMain, then the engine.
+// Start of the program: folders (on Android GameActivity sets the two variables), static constructors of the two modules that the original loads before WinMain, then the engine.
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #ifdef _WIN32
@@ -16,10 +16,6 @@ int main(int argc, char **argv)
 {
 	port_crash_log();
 	const char *data = SDL_getenv("DUKEMP_DATA"), *home = SDL_getenv("DUKEMP_HOME");
-#ifdef __ANDROID__
-	if (!home)
-		home = SDL_GetAndroidExternalStoragePath();
-#endif
 	if (data)
 		port_set_data(data);
 	if (home && _chdir(home)) {

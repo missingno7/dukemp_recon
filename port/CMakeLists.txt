@@ -93,7 +93,7 @@ add_library(granny OBJECT granny/granny.cpp)
 target_link_libraries(granny PRIVATE engine-flags)
 add_dependencies(granny overlay)
 
-set(PROGRAM $<TARGET_OBJECTS:granny> engine/modules.cpp platform/sdl_files.cpp platform/sdl_system.cpp platform/sdl_window.cpp platform/sdl_sound.cpp platform/sdl_gamepad.cpp platform/sdl_main.cpp platform/pc_crash.cpp "${CMAKE_BINARY_DIR}/modules_table.cpp")
+set(PROGRAM $<TARGET_OBJECTS:granny> engine/modules.cpp platform/sdl_files.cpp platform/sdl_system.cpp platform/sdl_window.cpp platform/sdl_sound.cpp platform/sdl_gamepad.cpp platform/sdl_main.cpp platform/pc_crash.cpp platform/android.cpp "${CMAKE_BINARY_DIR}/modules_table.cpp")
 if(ANDROID)
     add_library(main SHARED ${PROGRAM})
 else()

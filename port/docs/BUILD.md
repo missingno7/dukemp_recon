@@ -7,8 +7,9 @@ Nothing is downloaded by the build. What it needs is found by these variables; t
 | Android NDK (its Clang compiles both targets) | 28.2.13676358 | environment `ANDROID_NDK` |
 | MSYS2 mingw64: GCC links, binutils | | `DUKEMP_BINUTILS`, `port/toolchain-pc.cmake` |
 | SDL3 for MinGW | 3.4.16, `C:/tools/sdl3-3.4.16-mingw` | `port/toolchain-pc.cmake` |
-| SDL3 for Android: the official `SDL3-devel-3.4.16-android.zip`, its `.aar` unpacked | `C:/tools/sdl3-3.4.16-android/dl` | `DUKEMP_SDL_ANDROID` |
-| Sources of libogg 1.1.3 and libvorbis 1.2.0 (BSD licence of Xiph.Org) | found in `D:/Prog/icytower_rerecon/third_party`, only read | `DUKEMP_XIPH` |
+| SDL3 for Android: the official `SDL3-devel-3.4.16-android.zip` | `C:/tools/sdl3-3.4.16-android/dl` | environment `DUKEMP_SDL_ZIP`; Gradle checks its SHA-256 and unpacks it |
+| Android SDK 36, CMake 3.30.4 of the SDK, JDK 17, Gradle 8.14.3, Android Gradle plugin 8.13.0 | | `ANDROID_HOME`, `JAVA_HOME` |
+| Sources of libogg 1.1.3 and libvorbis 1.2.0 (BSD licence of Xiph.Org) | found in `D:/Prog/icytower_rerecon/third_party`, only read | `DUKEMP_XIPH` (for Gradle in the environment) |
 | Python 3, CMake 3.22, Ninja | | |
 
 libvorbis 1.2.0 is old and has known faults with damaged files. The port reads only the files of the game; a newer version in the same folder layout would be better.
@@ -22,11 +23,21 @@ None of these third-party files belongs into this repository.
 The build puts `SDL3.dll` beside `dukemp.exe`. To play: a folder for what the game writes as current folder,
 `DUKEMP_DATA` = the folder of the game (only read), then start `dukemp.exe`.
 
-## Android (arm64, Android 10+): library only
+## Android (Android 10 and newer, arm64-v8a and x86_64)
 
-    cmake -S port -B build/run/arm64 -G Ninja -DCMAKE_TOOLCHAIN_FILE=<NDK>/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=none -DDUKEMP_SDL_ANDROID=<folder> -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    gradle --offline -p port/android assembleDebug            # -Pabi=x86_64: only the one of an emulator on a PC
 
-gives `libmain.so`. It links; it has **never run**. The Android project around it does not exist yet.
+gives `build/run/android/gradle/outputs/apk/debug/dukemp-debug.apk`. All that is made goes to `build/run/android`. The APK has no data of the game and is signed with the debug key of the computer.
+Android Studio would write `port/android/local.properties` and `port/android/.gradle/`: these two belong into `.gitignore`.
+
+To play: copy the folder of the game (with `prism3d.ini` and `duke` in it) to the device, start the app and choose that folder. The app copies it (227 MB) into its own storage; the original can then be deleted.
+
+An emulator of its own for the tests, without a window; the folder keeps it apart from other ones:
+
+    set ANDROID_AVD_HOME=<repository>/build/run/avd
+    avdmanager create avd -n DukeMP -k "system-images;android-36;google_apis;x86_64" -d pixel_6
+    emulator -avd DukeMP -port 5580 -no-window -no-audio -no-boot-anim -no-snapshot -gpu host
+    python -I port/tests/android.py                             # installs the APK, brings the data with adb, runs the checks below
 
 ## Checks
 
@@ -34,18 +45,25 @@ gives `libmain.so`. It links; it has **never run**. The Android project around i
 |---|---|
 | `python -I port/tests/run.py` | all below but `levels`; the window stays hidden, nothing is heard |
 | `... run.py start` | milestone b: archives mounted, 422 files read as in the archives, init.cfg run, no unexpected error |
-| `... run.py screen` | milestone c: first screen drawn, coarse statistics of the picture; no comparison with the original |
+| `... run.py screen` | logos and main menu drawn, coarse statistics of the picture; no comparison with the original |
+| `... run.py touch` | each control for fingers gives its impulse and nothing else; none with a gamepad; a finger works the menu; a lost GL context |
 | `... run.py first_level`, `levels` | one level, all 63 levels: loads, draws, saves, ends with code 0 |
-| `... run.py input` | milestone d: keyboard, mouse, a gamepad pretended by SDL choose QUIT in the dialog |
+| `... run.py input` | milestone d: keyboard, mouse, a gamepad pretended by SDL choose QUIT in the menu |
 | `... run.py sound` | milestone d: loudness of the mixed sound in a level, silence when switched off |
 | `... run.py format` | formats of printf with `long` |
+| `python -I port/tests/android.py` | the seven below, on a device or emulator; about four minutes |
+| `... android.py setup` | first start: the picker of the system, a missing file is named, the copy has no difference |
+| `... android.py screen`, `level` | menu and level against the pictures of the PC program; state saved; clean end |
+| `... android.py touch` | real touches: Duke walks, the menu button opens the menu |
+| `... android.py pause`, `lost`, `back` | Home and return, lost GL context, Back is Escape |
 | `python -I port/tools/survey.py --target android` (or `mingw`) | every unit compiles, no unlisted loss of pointer bits |
 | `python -I port/tools/layouts.py`, `interfaces.py` | classes and functions that are declared more than once agree |
 | `python -I port/tools/check_changes.py` | the entries of `overlay.json` keep the machine code of Visual C++ 6 |
 
 `survey.py` and the tools after it read the copies in `build/run/overlay`: run `python -I port/tools/overlay.py build/run/overlay` first.
 
-Environment variables for tests: `DUKEMP_HIDDEN=1`, `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1`.
+Environment variables for tests: `DUKEMP_HIDDEN=1`, `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1`,
+`DUKEMP_TOUCH=1` (controls for fingers on the PC). The debug APK takes them from the intent: `am start -n org.dukemp.port/.GameActivity --es DUKEMP_SCRIPT script.txt`.
 A crash prints addresses on stderr; `python -I port/tools/trace.py dukemp.exe < stderr.txt` names them.
 
 ## When src/ changes

@@ -22,6 +22,7 @@
 #include <direct.h>
 #include <io.h>
 #include <malloc.h>
+inline int port_posix_flags(int flags) { return flags; }
 #else
 #include <alloca.h>
 #include <strings.h>
@@ -39,7 +40,7 @@ inline FILE *port_fopen(const char *name, const char *mode)
 inline int port_open(const char *name, int flags, int mode = 0)
 {
 	char buf[1024];
-	return _open(port_path(buf, sizeof(buf), name, !(flags & (_O_WRONLY | _O_RDWR)) ? PORT_READ : flags & _O_TRUNC ? PORT_REPLACE : PORT_CHANGE), flags, mode);
+	return _open(port_path(buf, sizeof(buf), name, !(flags & (_O_WRONLY | _O_RDWR)) ? PORT_READ : flags & _O_TRUNC ? PORT_REPLACE : PORT_CHANGE), port_posix_flags(flags), mode);
 }
 inline int port_unlink(const char *name) { return _unlink(name); }
 #define fopen port_fopen
@@ -81,6 +82,9 @@ inline int port_fstat(int fd, struct port_stat_t *d)
 #endif
 // A word of the compiler with -fms-extensions; the headers of MinGW make a macro of it, which the next definition would break.
 #undef __int64
+
+// The engine has a function of this name, and so has the C library of Android, for which the compiler replaces a pair of sin and cos by a call of it.
+#define sincos port_sincos
 
 // All modules are one program: nothing is imported from a library. Units of p3shared and prism3d define P3_API themselves.
 #ifndef P3_API

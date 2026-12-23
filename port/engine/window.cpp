@@ -13,6 +13,10 @@
 
 bool rend_set_active(bool active);
 bool port_script(port_event_t *e);  // check.cpp
+void port_touch(const port_event_t &p);  // touch.cpp
+void port_touch_reset();
+void port_touch_frame();
+void process_store_cfg();
 
 HWND main_hwnd;  // the port has no hidden main window: any value but 0
 HWND gwindow;
@@ -55,7 +59,7 @@ static void pointer(const port_event_t &p)
 	inp_event(&e);
 }
 
-static void handle(const port_event_t &p)
+void port_handle(const port_event_t &p)
 {
 	inp_event_t e;
 
@@ -84,18 +88,33 @@ static void handle(const port_event_t &p)
 			inp_event(&e);
 		}
 		break;
+	// Windows needs its screen back when another program comes to the front, so the engine closes the window and loads all textures again later.
+	// Android's screen is shared, and both events come at once after the return, when nothing can be drawn between them.
 	case PE_FOCUS:
 		if (wnd_lock >= 0) {
 			inp_set_active(true);
+#ifndef __ANDROID__
 			rend_set_active(false);
+#endif
 		}
 		break;
 	case PE_BLUR:
 		if (wnd_lock >= 0) {
 			inp_set_active(false);
 			inp_reset_impulses();
+			port_touch_reset();
+#ifndef __ANDROID__
 			rend_set_active(true);
+#endif
 		}
+		break;
+	case PE_RESTORE:
+		cmd_execute("r_restart");  // a new window, and all textures again
+		break;
+	case PE_FINGER_DOWN:
+	case PE_FINGER_MOVE:
+	case PE_FINGER_UP:
+		port_touch(p);
 		break;
 	case PE_RECT:
 		win_rect.l = (float)p.x;
@@ -115,7 +134,8 @@ BOOL PeekMessage(MSG *, HWND, unsigned int, unsigned int, unsigned int)
 	port_event_t e;
 
 	while (port_next_event(&e) || port_script(&e))
-		handle(e);
+		port_handle(e);
+	port_touch_frame();
 	return FALSE;
 }
 
@@ -139,6 +159,7 @@ P3_EXPORT HWND core_create_context_window()
 {
 	cvar_t *v = cvar_get("TITLE");
 
+	port_on_hide = process_store_cfg;  // as at the end of the program, which an Android app may never reach
 	return port_window_open(v ? v->get_string() : "Prism3D Engine");
 }
 

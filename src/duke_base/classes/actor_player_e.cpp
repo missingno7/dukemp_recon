@@ -2309,7 +2309,7 @@ void actor_player_e::sub_7d1e0(int type_user_bits)
 	entity_proc_t *old_server = server;
 	spawn_search("s=%d?t=%d?Y=%d", sid, 0x20, type_user_bits);
 	for (entity_t *e = spawn_search_get(); e && server == old_server; e = spawn_search_get()) {
-		if (((actor_model_e *)e)->model_inst)
+		if (((class_1379c8 *)e)->area_active.value)
 			((class_1379c8 *)e)->vf_111(this);
 	}
 	spawn_search_stop();

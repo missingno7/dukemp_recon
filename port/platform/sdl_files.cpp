@@ -15,7 +15,23 @@ void port_set_data(const char *dir)
 		SDL_strlcat(data_dir, "/", sizeof(data_dir));
 }
 
-static bool exists(const char *path) { return SDL_GetPathInfo(path, 0); }
+#ifdef __ANDROID__
+// SDL takes relative names from the internal storage of the app, the C library from the current folder.
+#include <unistd.h>
+static const char *full(const char *path)
+{
+	static char buf[2048];
+	if (*path == '/' || !getcwd(buf, 1024))
+		return path;
+	SDL_strlcat(buf, "/", sizeof(buf));
+	SDL_strlcat(buf, path, sizeof(buf));
+	return buf;
+}
+#else
+static const char *full(const char *path) { return path; }
+#endif
+
+static bool exists(const char *path) { return SDL_GetPathInfo(full(path), 0); }
 
 #ifndef _WIN32
 // The names in the scripts of the game do not keep to upper and lower case. Corrects path, part by part, from start on.
@@ -45,7 +61,7 @@ static bool find(char *path, size_t start)
 			search_t s = { part, "" };
 			char c = *part;
 			*part = 0;
-			SDL_EnumerateDirectory(*path ? path : "./", compare, &s);
+			SDL_EnumerateDirectory(full(*path ? path : "./"), compare, &s);
 			*part = c;
 			if (strlen(s.found) != strlen(part)) {
 				if (end)
@@ -93,13 +109,13 @@ const char *port_path(char *buf, size_t size, const char *name, int use)
 		*slash = 0;
 		SDL_snprintf(other, sizeof(other), "%s%s", data_dir, buf);
 		if (!exists(buf) && find(other, strlen(data_dir)))
-			SDL_CreateDirectory(buf);
+			SDL_CreateDirectory(full(buf));
 		*slash = '/';
 	}
 	if (use == PORT_CHANGE && in_data) {
 		SDL_snprintf(other, sizeof(other), "%s%s", data_dir, name);
 		find(other, strlen(data_dir));
-		SDL_CopyFile(other, buf);
+		SDL_CopyFile(other, full(buf));
 	}
 	return buf;
 }
@@ -126,7 +142,7 @@ bool port_list(const char *dir, void (*each)(void *user, const char *name), void
 	bool found = false;
 	SDL_strlcpy(path, dir, sizeof(path));
 	if (find(path, 0))
-		found = SDL_EnumerateDirectory(path, add, &l);
+		found = SDL_EnumerateDirectory(full(path), add, &l);
 	if (*data_dir && !absolute(dir)) {
 		SDL_snprintf(path, sizeof(path), "%s%s", data_dir, dir);
 		if (find(path, strlen(data_dir)))
