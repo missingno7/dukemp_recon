@@ -1,6 +1,4 @@
-/* granny.dll 0x43830: the expansion of one plane of a frame of the video decompression. All names are ours. Near: the original copies the blocks of 8 x 8 pixels
-   with inline assembler (COPY_BLOCK, PUT_LOCAL_BLOCK, GET_LOCAL_BLOCK, PUT_PACKED). With those four macros in assembler the function is equal in all its 4972 bytes;
-   here they are C and do the same. */
+/* granny.dll 0x43830: the expansion of one plane of a frame of the video decompression. All names are ours. */
 #include <string.h>
 
 #include "granny/bink/bink_expand.h"
@@ -23,7 +21,8 @@ void __stdcall put_block(unsigned char *to, unsigned int pitch, short *coefficie
 void __stdcall put_scaled_block(unsigned char *to, unsigned int pitch, short *coefficients, unsigned int quantizer);  /* 0x4a2d0 */
 void __stdcall add_block(unsigned char *to, unsigned int pitch, short *coefficients, unsigned int quantizer, unsigned char *predicted);  /* 0x4a770 */
 
-static unsigned char const scan_patterns[1024] = {
+/* 16 orders of the 64 pixels of a block. In the original 8 bytes of zero stand behind them, as behind codes_15 in expand.c; nothing reads them. */
+static unsigned char const scan_patterns[1032] = {
 	0, 8, 16, 24, 32, 40, 48, 56, 57, 49, 41, 33, 25, 17, 9, 1,
 	2, 10, 18, 26, 34, 42, 50, 58, 59, 51, 43, 35, 27, 19, 11, 3,
 	4, 12, 20, 28, 36, 44, 52, 60, 61, 53, 45, 37, 29, 21, 13, 5,
@@ -108,30 +107,7 @@ static unsigned int const double_mask_first[4] = {
 	0xffffffff, 0xffff0000, 0x0000ffff, 0x00000000,
 };
 
-/* 8 rows of 8 bytes, two rows at a time: as the original, four dwords are loaded before the first of them is stored (it matters where source and target overlap) */
-static __inline void copy_block(unsigned char *to, unsigned int to_step, unsigned char const *from, unsigned int from_step)
-{
-	unsigned int first, second, third, fourth;
-	int pair;
-
-	for (pair = 0; pair < 4; pair++) {
-		first = ((unsigned int const *)from)[0];
-		second = ((unsigned int const *)from)[1];
-		third = ((unsigned int const *)(from + from_step))[0];
-		fourth = ((unsigned int const *)(from + from_step))[1];
-		from += from_step * 2;
-		((unsigned int *)to)[0] = first;
-		((unsigned int *)to)[1] = second;
-		((unsigned int *)(to + to_step))[0] = third;
-		((unsigned int *)(to + to_step))[1] = fourth;
-		to += to_step * 2;
-	}
-}
-
-#define COPY_BLOCK(to, from, pitch) copy_block(to, pitch, from, pitch)
-#define PUT_LOCAL_BLOCK(to, block, pitch) copy_block(to, pitch, block, 8)
-#define GET_LOCAL_BLOCK(block, from, pitch) copy_block(block, 8, from, pitch)
-#define PUT_PACKED(to, from, pitch) copy_block(to, pitch, from, 8)
+/* The copies of 8 x 8 blocks are inline assembler, as in the original. */
 
 /* 4 pixels from 2: every byte twice */
 static __inline unsigned int double_pixels(unsigned short pair)
@@ -181,7 +157,7 @@ static __inline unsigned int double_pixels(unsigned short pair)
 
 /* the same with doubled pixels, 4 pixels of two rows */
 #define DOUBLE_PATTERN(k, two)                                                  \
-	value = (double_mask_first[two] & first) | (double_mask_second[two] & second); \
+	value = (double_mask_second[two] & second) | (double_mask_first[two] & first); \
 	((unsigned int *)row)[k] = value;                                       \
 	((unsigned int *)next_row)[k] = value
 
@@ -250,7 +226,57 @@ unsigned char *expand_plane(unsigned char *to, unsigned char *old, unsigned int 
 				unsigned char *source;
 
 				source = previous;
-				COPY_BLOCK(dest, source, pitch);
+				__asm {
+					push esi
+					push edi
+					push ebp
+					push ebx
+					mov esi, source
+					mov edi, dest
+					mov ebp, pitch
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + ebp]
+					mov edx, [esi + ebp + 4]
+					lea esi, [esi + ebp * 2]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					lea edi, [edi + ebp * 2]
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + ebp]
+					mov edx, [esi + ebp + 4]
+					lea esi, [esi + ebp * 2]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					lea edi, [edi + ebp * 2]
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + ebp]
+					mov edx, [esi + ebp + 4]
+					lea esi, [esi + ebp * 2]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					lea edi, [edi + ebp * 2]
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + ebp]
+					mov edx, [esi + ebp + 4]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					pop ebx
+					pop ebp
+					pop edi
+					pop esi
+				}
 				break;
 			}
 			case 3: {                                                /* runs along a scan pattern */
@@ -263,7 +289,51 @@ unsigned char *expand_plane(unsigned char *to, unsigned char *old, unsigned int 
 				scan = scan_patterns + value * 64;
 				row_dirty[column >> 1] = 1;
 				READ_PATTERN_BLOCK;
-				PUT_LOCAL_BLOCK(dest, block, pitch);
+				__asm {
+					push esi
+					push edi
+					push ebx
+					mov edi, dest
+					mov esi, pitch
+					mov eax, dword ptr block[0]
+					mov ebx, dword ptr block[4]
+					mov ecx, dword ptr block[8]
+					mov edx, dword ptr block[12]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + esi], ecx
+					mov [edi + esi + 4], edx
+					lea edi, [edi + esi * 2]
+					mov eax, dword ptr block[16]
+					mov ebx, dword ptr block[20]
+					mov ecx, dword ptr block[24]
+					mov edx, dword ptr block[28]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + esi], ecx
+					mov [edi + esi + 4], edx
+					lea edi, [edi + esi * 2]
+					mov eax, dword ptr block[32]
+					mov ebx, dword ptr block[36]
+					mov ecx, dword ptr block[40]
+					mov edx, dword ptr block[44]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + esi], ecx
+					mov [edi + esi + 4], edx
+					lea edi, [edi + esi * 2]
+					mov eax, dword ptr block[48]
+					mov ebx, dword ptr block[52]
+					mov ecx, dword ptr block[56]
+					mov edx, dword ptr block[60]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + esi], ecx
+					mov [edi + esi + 4], edx
+					pop ebx
+					pop edi
+					pop esi
+				}
 				break;
 			}
 			case 5: {                                                /* transformed */
@@ -285,7 +355,51 @@ unsigned char *expand_plane(unsigned char *to, unsigned char *old, unsigned int 
 				source = previous + (signed char)*y_motion.read * (int)pitch + (signed char)*x_motion.read;
 				x_motion.read++;
 				y_motion.read++;
-				GET_LOCAL_BLOCK(block, source, pitch);
+				__asm {
+					push esi
+					push edi
+					push ebx
+					mov esi, source
+					mov edi, pitch
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + edi]
+					mov edx, [esi + edi + 4]
+					lea esi, [esi + edi * 2]
+					mov dword ptr block[0], eax
+					mov dword ptr block[4], ebx
+					mov dword ptr block[8], ecx
+					mov dword ptr block[12], edx
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + edi]
+					mov edx, [esi + edi + 4]
+					lea esi, [esi + edi * 2]
+					mov dword ptr block[16], eax
+					mov dword ptr block[20], ebx
+					mov dword ptr block[24], ecx
+					mov dword ptr block[28], edx
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + edi]
+					mov edx, [esi + edi + 4]
+					lea esi, [esi + edi * 2]
+					mov dword ptr block[32], eax
+					mov dword ptr block[36], ebx
+					mov dword ptr block[40], ecx
+					mov dword ptr block[44], edx
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + edi]
+					mov edx, [esi + edi + 4]
+					mov dword ptr block[48], eax
+					mov dword ptr block[52], ebx
+					mov dword ptr block[56], ecx
+					mov dword ptr block[60], edx
+					pop ebx
+					pop edi
+					pop esi
+				}
 				GET_BITS(value, 7);
 				add_residue(dest, pitch, &input, value, block);
 				break;
@@ -298,7 +412,51 @@ unsigned char *expand_plane(unsigned char *to, unsigned char *old, unsigned int 
 				source = previous + (signed char)*y_motion.read * (int)pitch + (signed char)*x_motion.read;
 				x_motion.read++;
 				y_motion.read++;
-				GET_LOCAL_BLOCK(block, source, pitch);
+				__asm {
+					push esi
+					push edi
+					push ebx
+					mov esi, source
+					mov edi, pitch
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + edi]
+					mov edx, [esi + edi + 4]
+					lea esi, [esi + edi * 2]
+					mov dword ptr block[0], eax
+					mov dword ptr block[4], ebx
+					mov dword ptr block[8], ecx
+					mov dword ptr block[12], edx
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + edi]
+					mov edx, [esi + edi + 4]
+					lea esi, [esi + edi * 2]
+					mov dword ptr block[16], eax
+					mov dword ptr block[20], ebx
+					mov dword ptr block[24], ecx
+					mov dword ptr block[28], edx
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + edi]
+					mov edx, [esi + edi + 4]
+					lea esi, [esi + edi * 2]
+					mov dword ptr block[32], eax
+					mov dword ptr block[36], ebx
+					mov dword ptr block[40], ecx
+					mov dword ptr block[44], edx
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + edi]
+					mov edx, [esi + edi + 4]
+					mov dword ptr block[48], eax
+					mov dword ptr block[52], ebx
+					mov dword ptr block[56], ecx
+					mov dword ptr block[60], edx
+					pop ebx
+					pop edi
+					pop esi
+				}
 				coefficients[0] = *(short *)inter_dc.read;
 				inter_dc.read += 2;
 				read_coefficients(coefficients, &input);
@@ -376,12 +534,109 @@ unsigned char *expand_plane(unsigned char *to, unsigned char *old, unsigned int 
 				source = previous + (signed char)*y_motion.read * (int)pitch + (signed char)*x_motion.read;
 				x_motion.read++;
 				y_motion.read++;
-				COPY_BLOCK(dest, source, pitch);
+				__asm {
+					push esi
+					push edi
+					push ebp
+					push ebx
+					mov esi, source
+					mov edi, dest
+					mov ebp, pitch
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + ebp]
+					mov edx, [esi + ebp + 4]
+					lea esi, [esi + ebp * 2]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					lea edi, [edi + ebp * 2]
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + ebp]
+					mov edx, [esi + ebp + 4]
+					lea esi, [esi + ebp * 2]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					lea edi, [edi + ebp * 2]
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + ebp]
+					mov edx, [esi + ebp + 4]
+					lea esi, [esi + ebp * 2]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					lea edi, [edi + ebp * 2]
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + ebp]
+					mov edx, [esi + ebp + 4]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					pop ebx
+					pop ebp
+					pop edi
+					pop esi
+				}
 				break;
 			}
 			case 9:                                                  /* 64 pixels as they are */
 				row_dirty[column >> 1] = 1;
-				PUT_PACKED(dest, colors.read, pitch);
+				__asm {
+					push esi
+					push edi
+					push ebp
+					push ebx
+					mov esi, colors.read
+					mov edi, dest
+					mov ebp, pitch
+					mov eax, [esi]
+					mov ebx, [esi + 4]
+					mov ecx, [esi + 8]
+					mov edx, [esi + 12]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					lea edi, [edi + ebp * 2]
+					mov eax, [esi + 16]
+					mov ebx, [esi + 20]
+					mov ecx, [esi + 24]
+					mov edx, [esi + 28]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					lea edi, [edi + ebp * 2]
+					mov eax, [esi + 32]
+					mov ebx, [esi + 36]
+					mov ecx, [esi + 40]
+					mov edx, [esi + 44]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					lea edi, [edi + ebp * 2]
+					mov eax, [esi + 48]
+					mov ebx, [esi + 52]
+					mov ecx, [esi + 56]
+					mov edx, [esi + 60]
+					mov [edi], eax
+					mov [edi + 4], ebx
+					mov [edi + ebp], ecx
+					mov [edi + ebp + 4], edx
+					pop ebx
+					pop ebp
+					pop edi
+					pop esi
+				}
 				colors.read += 64;
 				break;
 			case 1:                                                  /* a block of 16 x 16; the row of blocks below it is already written */
@@ -408,16 +663,16 @@ unsigned char *expand_plane(unsigned char *to, unsigned char *old, unsigned int 
 						break;
 					}
 					case 8: {
-						unsigned int value, first, second, pattern;
+						unsigned int value, second, first, pattern;
 						int i;
 						unsigned char *row, *next_row;
 
-						second = *colors.read++;
 						first = *colors.read++;
-						second |= second << 8;
+						second = *colors.read++;
 						first |= first << 8;
-						second |= second << 16;
+						second |= second << 8;
 						first |= first << 16;
+						second |= second << 16;
 						row = dest;
 						next_row = row + pitch;
 						for (i = 8; i; i--) {

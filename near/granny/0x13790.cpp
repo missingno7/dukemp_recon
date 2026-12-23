@@ -1,1 +1,0 @@
-// 0x13790 ReadTriangles, 756 bytes: ours 752, same calls and inlining; about 60 variants. Open: ours keeps a zero in edi for the whole function, the original holds the mesh there. Source: src/granny/skeleton_reader.cpp (needed there, it instantiates 0x14800, 0x14950 and 0x14f10)

@@ -186,7 +186,7 @@
   },
   "_end_mmx": {
    "rva": "0x47cb0",
-   "evidence": "jumped to from 0x47c9d"
+   "evidence": "jumped to at 0x47c9d, the end of draw_picture 0x47880"
   },
   "_choose_lead": {
    "rva": "0x47f00",

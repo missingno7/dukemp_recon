@@ -44,10 +44,9 @@ void measure_lead(void)
 {
 }
 
-// unit: near/bink/bink_read.c
-// replaces: static __inline void fill_words(short *to, short value, unsigned int count)
-static __inline void fill_words(short *to, short value, unsigned int count)
+// unit: src/granny/bink/bink_blit_assembly.c
+// replaces: void end_mmx(void)                                               /* 0x47cb0 */
+// Port: emms in the original; no MMX register is used here.
+void end_mmx(void)
 {
-	while (count--)
-		*to++ = value;
 }

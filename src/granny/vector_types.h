@@ -370,20 +370,19 @@ template <class T> inline void MultiplyInPlace(T const *A, T *B)
 	}
 }
 
-// Brings the length close to one. Good for lengths that are nearly one already.
-template <class T> inline T InverseLengthFast(tquaternion<T> const &Q)
+template <class T> inline T SquareLength(tquaternion<T> const &Q)
 {
-	T Length = (Q[0] * Q[0] + Q[1] * Q[1] + Q[2] * Q[2] + Q[3] * Q[3]);
-	return (3.0f - Length) * 0.5f;
+	return (Q[0] * Q[0] + Q[1] * Q[1] + Q[2] * Q[2] + Q[3] * Q[3]);
 }
 
+// Brings the length close to one. Good for lengths that are nearly one already.
 template <class T> inline void NormalizeFast(tquaternion<T> &Q)
 {
-	T Scale = InverseLengthFast(Q);
-	Q[0] *= Scale;
-	Q[1] *= Scale;
-	Q[2] *= Scale;
-	Q[3] *= Scale;
+	real64 Scale = (3.0f - SquareLength(Q)) * 0.5f;
+	Q[0] *= (T)Scale;
+	Q[1] *= (T)Scale;
+	Q[2] *= (T)Scale;
+	Q[3] *= (T)Scale;
 }
 
 void Normalize(vector3 *Vector, uint32 Count);

@@ -1,2 +1,0 @@
-// 0x11a30 ReadShape, 3278 bytes: ours 3278, 29 bytes differ; about 40 rounds and several batches. Open: position of one mov in the box loop, operand order of two products of the expanded Inverse, registers of the last Append. All three follow the number of temporaries the compiler makes while expanding, so some helper before the box loop is still written differently. Source: src/granny/shape_reader.cpp
-// The text of Inverse(matrix3) that makes 0x26fc0 equal leaves this one at 29; a flag or IsZero(D) in it gives 33. A local for the element in vector3(zero_tag) gives 21.

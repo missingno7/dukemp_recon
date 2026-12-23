@@ -203,16 +203,7 @@ void read_motion_values(struct bundle *bundle, struct bit_stream *stream)
 	}
 }
 
-/* count words with one value; inline assembler in the original (cld, rep stosd, rep stosw) */
-static __inline void fill_words(short *to, short value, unsigned int count)
-{
-	while (count--) {
-		*to++ = value;
-	}
-}
-
-/* 0x460d0: values of 16 bits, each the one before plus a difference; the differences come in runs of up to 8 with their own number of bits.
-   Near: the original fills the words with inline assembler; with it the function is equal in all its 805 bytes, here fill_words does the same. */
+/* 0x460d0: values of 16 bits, each the one before plus a difference; the differences come in runs of up to 8 with their own number of bits */
 void read_dc_values(struct bundle *bundle, struct bit_stream *stream)
 {
 	struct bit_stream input;
@@ -261,7 +252,20 @@ void read_dc_values(struct bundle *bundle, struct bit_stream *stream)
 					} else {
 						/* run * 2 values are written although only run are counted: what follows is overwritten by the next run */
 						words = run * 2;
-						fill_words(to, value, words);
+						__asm {
+							mov edi, to
+							mov ax, value
+							mov ecx, words
+							shl eax, 16
+							cld
+							mov ax, value
+							mov bl, cl
+							shr ecx, 1
+							rep stosd
+							mov cl, bl
+							and cl, 1
+							rep stosw
+						}
 						to += run;
 					}
 					count -= run;

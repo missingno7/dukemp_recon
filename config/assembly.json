@@ -339,6 +339,70 @@
    ],
    "level": "STRONG",
    "evidence": "rdtsc; mov ecx, address of a variable; mov edx, eax; sub eax, [ecx]; mov [ecx], eax. VC6 has no intrinsic for rdtsc; the copy in edx is never read, and the variable is read again from memory right behind."
+  },
+  {
+   "file": "src/granny/bink/bink_read.c",
+   "function": "read_dc_values",
+   "size": 22,
+   "sites": [
+    "granny:0x463a2"
+   ],
+   "level": "STRONG",
+   "evidence": "shl eax, 16; cld; mov ax, value; mov bl, cl; shr ecx, 1; rep stosd; mov cl, bl; and cl, 1; rep stosw. VC6 never writes cld, and it has no intrinsic that fills words: the value is doubled by hand, loaded twice from its stack slot, and the count is saved in bl and not on the stack. All operands (to, value, words) are read back from the stack although they are in registers right before."
+  },
+  {
+   "file": "src/granny/bink/expand_plane.c",
+   "function": "expand_plane",
+   "blocks": [
+    {
+     "size": 114,
+     "sites": [
+      "granny:0x43b14"
+     ]
+    },
+    {
+     "size": 153,
+     "sites": [
+      "granny:0x43cc2"
+     ]
+    },
+    {
+     "size": 153,
+     "sites": [
+      "granny:0x43e4d"
+     ]
+    },
+    {
+     "size": 153,
+     "sites": [
+      "granny:0x43f9e"
+     ]
+    },
+    {
+     "size": 114,
+     "sites": [
+      "granny:0x44459"
+     ]
+    },
+    {
+     "size": 104,
+     "sites": [
+      "granny:0x444f9"
+     ]
+    }
+   ],
+   "level": "STRONG",
+   "evidence": "Six copies of a block of 8 x 8 pixels in three shapes and one more for the packed data. Each stands between push esi, edi, (ebp,) ebx and the pops in reverse order, although the function has saved these registers and VC6 never saves them around a part of a function. ebp holds the line step inside a function that addresses its variables with ebp. Source, target and pitch are loaded from their stack slots although they are in registers right before. Four dwords are loaded, then four stored, without the scheduling that VC6 does for all code around."
+  },
+  {
+   "file": "src/granny/bink/bink_blit_assembly.c",
+   "function": "end_mmx",
+   "size": 2,
+   "sites": [
+    "granny:0x47cb0"
+   ],
+   "level": "STRONG",
+   "evidence": "emms; ret. The profile has no Processor Pack, so VC6 has no intrinsic for emms. A C function (nop as filler in front and behind, between C functions of the same object), not one of the assembler file at 0x4ab90."
   }
  ]
 }

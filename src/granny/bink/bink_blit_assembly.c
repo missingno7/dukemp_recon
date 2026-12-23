@@ -5,6 +5,11 @@
 unsigned int blit_stamp;
 int blit_has_stamp;
 
+void end_mmx(void)                                               /* 0x47cb0 */
+{
+	__asm emms
+}
+
 unsigned int choose_lead(unsigned int head, unsigned int odd)    /* 0x47f00 */
 {
 	unsigned int state = *blit_state;

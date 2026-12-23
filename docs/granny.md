@@ -214,6 +214,46 @@ Sizes are inline units of cl 12 (diagnostic: each empty statement `0;` adds 2). 
 - 0x15af0 (7 bytes), 0x2b7a0 (7), 0x1ee70 (2, order of M[J][I] and M[I][J], 850 spellings), 0xf860 (1 byte of the unwinding code, 1,000 spellings), 0x36fa0 (79, `this` is loaded before the arguments of WriteBone, 39 forms).
 - collection::Release 0x18a60, 0x19580, 0x19e40 (69 each) and ~lock/~read_lock 0x19060, 0x19220, 0x19b50, 0x1a180, 0x1a310 (42 each): only the registers of `this` and the second list are exchanged. 12,000 spellings NEGATIVE.
 
+## Facts from GR19
+
+Equal since the sections before were written: 0x274f0, 0x27df0, 0x2ce60, 0x3a070, 0x3a3d0, 0x3a670, 0x26020, 0x28b90, 0x2a050, 0x1b970, 0x1bc40, 0x1bf60, 0x1c410, 0x11a30, 0x14c60.
+
+### The small vector types are templates (STRONG)
+- PROVEN by experiment: cl 12 writes the body of an ordinary inline function directly behind its first user; only instances of templates (and bodies defined after the use)
+  come behind the last function of the unit. No compiler option changes this.
+- In the original the bodies of the vector3, quaternion and matrix3 functions stand behind the last function of their units (bone_binding, matrix_multiply, rst_controller,
+  skeleton_reader). So `tvector3<T>`, `tvector4<T>`, `tquaternion<T>`, `tmatrix3<T>` with typedefs. 49 names changed (config/renames.json).
+- Consequence: a body compiled earlier is known not to throw, and the unwinding state round `new mesh_point[]` in later functions disappears. That made ReadComponent 0x135f0
+  and ReadShape 0x11a30 equal in one unit.
+- HYPOTHESIS: operator+ and operator* of the quaternion (0x27fc0, 0x28010), the constructor of transform 0x2d160 and Conjugate 0x2d530 stand late in the original too.
+
+### What moves operands and slots of the FPU code
+All of these change no value and no size. Each was the last step of an accepted function.
+- Parentheses round a whole sum of products, and a result in a local variable of its own: 0x1b970, 0x1bc40, 0x1bf60, 0x274f0.
+- `X = X + Y` instead of `X += Y`: 0x274f0. In 0x2aa80 `+=` is the nearer one.
+- A named reference to an element or member (`real32 const &Low = From[Axis]`): 0x11a30.
+- A `real64` local for a scale that is made from floats, with `(real32)Scale` at its uses: 0x27df0 (`NormalizeFast` in vector_types.h). A `real64` sum before the constants is
+  NEGATIVE: it turns the constants into doubles.
+- The TYPE of the pointers of a product (`vector3 *` for rows or `real32 *`) decides registers and size: 0x278d0 went from 672 to 701 bytes, 0x2aa80 from 859 to 856.
+  The order of terms and factors in the text of such a product has no effect (NEGATIVE, all 6 orders and 8 swaps in 0x2aa80 and 0x278d0).
+
+### PROVEN texts (each by strict users)
+- `array::operator=`: `GetCount() != Other.GetCount()`, `Allocate(Other.Count, false)`, then a local count for the copy (0x14c60).
+- `ReadParts`, a function template for the lists of 0x26020.
+- `NormalizeFast(quaternion)`: `SquareLength(Q)` in a function of its own, `real64 Scale = (3.0f - SquareLength(Q)) * 0.5f`.
+- ReadShape belongs to the unit of the skeleton reader (one unit makes `Zero` and the bodies agree).
+
+### Open, body in src complete
+| function | differs | cause, what is excluded |
+|---|---|---|
+| 0x2aa80 Deform | 5 of 856 | third column of the product: factors B[2][2] and A[2] exchanged. About 36,000 spellings of product, wrappers and loop body |
+| 0x278d0 transform::Multiply | 14 of 701 | first row of the first product: A[0]B[0] is added before A[1]B[3]. About 34,000 spellings of product, normalisation and references |
+| 0x27650 transform::Blend | 6 of 631 | `add esp,0x24` one instruction early after operator+. About 15,000 spellings, doubles included |
+| 0x13790 ReadTriangles | agree 0.925, 756 of 756 | count loaded before the call of Find; mesh in one register instead of two. At least 2,500 |
+| 0x30e70 MakeTables | 53, 282 of 278 | a second counter for -Index. About 3,100 |
+| 0x1ee70 ToQuaternion | 2 of 361 | M[I][K] + M[K][I]: index registers exchanged. About 4,800 with doubles and helper functions |
+Another attempt is justified by a new fact about the type or the unit of the helpers, not by more spellings.
+
 ## The session class (0x31c60-0x3c280)
 
 All names are ours (inferred) unless said otherwise.
@@ -295,11 +335,6 @@ Proven patterns:
 reorder functions need every source in a local first (x0r = a[..]), then the stores; a butterfly function matches when written as load sums into x0r..x3i,
 store, rotate through x0r/x0i; declaring locals inside the innermost block changes register allocation (bink_decode_frame, feed_sound).
 
-**Near misses** (in `near/`): transform_16_2 0x42010 (1792 bytes, two stack slots swapped, 552 differ), make_twiddles 0x3e950 (10 bytes), reorder 0x3eda0
-and reorder_conjugate 0x3f070 (far), GetLayout 0x3c460 (5), GetLayoutAs 0x3c510 (3), bink_open 0x3c7f0 (403), bink_decode_frame 0x3def0 (922; 8 with
-`volatile` on reader.read_error and the three reader times, which is not proven), bink_set_sound_on 0x3e620 (2). search.py refuses functions of fft.c and
-bink_decode.c ("the function in the scratch unit does not give the code of the normal build").
-
 **Inline assembly of the original:** `multiply_divide` (mul with div of the 64-bit product) in `bink_assembly.h`; `lock_increment` and `lock_decrement` in `src/granny/lock_counter.h`,
 used by Granny's own code too (evidence and sites: `config/assembly.json`). The file reader uses them at 0x468d0 (mul/div) and 0x46570, 0x46960, 0x469c0, 0x46a40, 0x46aa0 (lock).
 A constant or a value that is written to the stack and read back at once, in a function that has a frame pointer without need, is their sign.
@@ -322,22 +357,18 @@ RTTI; both are duplicates of functions placed elsewhere.
 - Audio decompressor 0x2688 bytes + samples + work buffer: size 0, scale 4, overlap 8, work 0x0c, samples 0x10, first 0x14, bands 0x18, limits 0x1c, ip 0x84, w 0x484, last samples 0x2484.
 - Video bundle 0x30 bytes: read 0, end 4, element bits 8, sign bit 0x0c, 16 symbols 0x10, code bits 0x20, code table 0x24, length bits 0x28, data 0x2c. Bit stream: next, start, bits, count.
   16 code tables at 0x607f8 (pointers 0x6fd98, lengths 0x60bd0), runs 4, 8, 12, 32 at 0x60be0, scan patterns 16 x 64 at 0x603f0, pixel masks 0x60be4, 0x60c24, 0x60c64, 0x60c74.
-  There are 8 zero bytes behind the last code table: it is declared with 136 entries in near/bink/expand_with_near.c (HYPOTHESIS).
+  There are 8 zero bytes behind the last code table: it is declared with 136 entries in expand.c (HYPOTHESIS).
 - Proven patterns (bink profile): a test `if (table[i] >= limit) break;` with `half = size >> 1` assigned before the other uses of size; `value = (float)unsigned; value = (float)(value * table[..])` gives the
   registers of 0x43490; `if (n > 0) { p = ...; for (...) }` puts the load of p behind the guard (0x42fe0). A multiplication by 0x7fffffff before `shl 1` is `a * 2 - b * 2` with unsigned values.
 - Genuine inline assembly: `convert_samples` 0x434d0 (in src, evidence in `config/assembly.json`) and the block copies in 0x43830 (`mov ebp, [ebp+0x18]` at 0x43b11 overwrites the
-  frame pointer; six places, 0x43b07-0x44564), draft with them in `near/bink/expand_plane_asm.c`. C versions for the 64-bit port: `near/bink/convert_samples.c`, `near/bink/expand_plane.c`.
+  frame pointer; six places, 0x43b07-0x44564). C versions for the 64-bit port: `near/bink/convert_samples.c`, `near/bink/expand_plane.c`.
 - `fistp` gives the smallest integer for NaN and for values out of range, so such samples become -32768. The copies load two rows before they store them: that matters where source and target overlap.
-Near misses, all with complete bodies:
-- near/bink/expand_with_near.c: 0x436b0 (register choice, 267 of 368 differ), 0x44ba0 (138 of 176, mostly shifted by one byte), 0x44c70 (65 of 1152), 0x450f0 (registers, 130 of 192), 0x45210 (registers).
-- near/bink/expand_plane.c: 0x43830, read from the machine code; assembler copies written as C helpers.
-- tools/search.py stops on these C files with "the function in the scratch unit does not give the code of the normal build" (0x430d0, 0x436b0, 0x44ba0, 0x450f0).
 
 ## The Bink file reader, bundle readers and blitters (package B4)
 - `src/granny/bink/bink_file.c` 0x46400-0x46c08 (profile `bink`, PROVEN). `struct bink_io` (bink_internal.h): all private fields and the timing fields are
   `volatile` except most_buffered; each removal loses a strict function. Pattern: one DWORD reused for "used" and "remaining"; the second memcpy stands in both branches.
 - `src/granny/bink/bink_blit.c`: wrappers 0x47830, 0x48000, 0x48610, 0x48670, 0x48bf0, 0x48c40 call draw_picture 0x47880 with a table; 0x47cc0 sets the
-  routines. `struct blit_table` (bink_blit.h, 0x68 bytes). The descriptor tables 0x6fde8-0x6fff0 are extern: they hold pointers to MASM routines.
+  routines. `struct blit_table` (bink_blit.h, 0x64 bytes). The descriptor tables 0x6fde8-0x6fff0 are extern: they hold pointers to MASM routines.
 - Video readers: `bink_expand.h` holds struct bundle, bit_stream, color_trees. Residue (0x49660) and coefficients (0x48c90) keep a list of bytes
   (place << 2 | kind) that grows both ways from the middle of an array; blocks of both are read in one fixed order, the same for both (in the drafts).
 - IDCT 0x49ee0: whole numbers, factors 2896, 3784, -5352, 2217 (>> 11), rounding + 0x7f >> 8; tables 0x60fc8 (and 0x62fc8 for blocks of motion), 64 ints per quantizer.
@@ -354,23 +385,37 @@ Origin (evidence level STRONG unless marked)
 - 0x4ff30 (has MMX): separate MASM object (saves ds/es, two exits, pushfd/popfd/cpuid, among the MMX objects 0x4ab90-0x4ff6c). tools/nasm.py is NASM only and
   cannot prove it: open. Description: near/bink/has_mmx.c (complete).
 
-Drafts (all COMPLETE, read statement by statement from this DLL); bytes differing
-- near/bink/bink_read.c: 0x454b0 (695), 0x457a0 (595), 0x45a80 (496), 0x45c80 (437), 0x45e70 (561), 0x460d0 (32; needs the entry above).
-- near/bink/bink_coefficients.c: 0x48c90 (same structure; frame 4 bytes smaller, so most displacements differ).
-- near/bink/bink_residue.c: 0x49660 (register/slot choice), 0x49ba0 (664; with -Ow only the names of two registers differ).
-- near/bink/bink_idct.c: 0x49ee0, 0x4a300, 0x4a770 (register allocation and frame size).
-- near/bink/blit_tables.c: 0x46c30 (constant stores of the second loop become rep stos; 1744 vs 1736).
-- near/bink/draw_picture.c: 0x47880 (566 of 1056).
-- near/bink/blit_assembly.c: 0x47300 (layout of filter/handler), 0x47cb0 (bytes equal).
+#### State and findings of GR18 (all bodies are in src), VC6 SP4 -O2 -G6
+- `-Oa` is the switch of fft.c, bink_residue.c, expand.c, expand_plane.c, bink_read.c, bink_coefficients.c and bink_idct.c (PROVEN by the bytes; `-Ow` gives the same code everywhere tested). Not of bink_decode.c and the blit unit.
+- Stack slots go by weight, and the weight is the number of references in the text. Block-scoped locals in every `case` give all slots of expand_plane; function-wide variables do not. Homes of parameters are reused for locals.
+- The number of block-scoped symbols in front of a place changes the order of operands (expand_plane, case 8: exact after `bit` was dropped).
+- `x << 2` and `x * 4` are different expressions for the common subexpression search.
+- `8 x 8` rows: `next_row = row + pitch` stands between reading the pattern and the stores.
+- SEH: VC6 copies the epilogue into the `__try` path only for the first function of a unit. test_time_stamp alone gives 124 bytes, behind blit_46c30 in the same unit the 106 of the original. So 0x46c30 and 0x47300 are one unit (STRONG).
+- .rdata: scan_patterns 0x603f0, codes_* 0x607f8 and the masks 0x60be4 stand together; the bit tables 0x60ca0-0x60fc8 are behind the SEH record 0x60c88, so in another unit. symbol_lengths and symbol_codes are read by nothing.
+- Behind scan_patterns and codes_15 stand 8 bytes of zero that nothing reads (arrays of 1032 and 136 elements in src; the original declaration is unknown).
+- `/FAcs` (cc.build(..., asm=True)) names the variable of each stack slot: the best tool for stack questions.
+- Trap: a comparison that masks relocations calls a function equal although it takes the wrong table. The two colours of a doubled pattern block were exchanged that way; only the full check found it.
 
-Rest of B1/B2 (GR11): all have complete bodies
-0x3c460 (5), 0x3c510 (3): near/bink/bink_texture_handler_layouts.cpp.
-0x3c7f0 (403), 0x3def0 (now 8: the volatile fields of bink_io are proven by bink_file.c),
-0x3e620 (9, now reads sound_buffered back like the original): near/bink/bink_decode_with_assembly.c. 0x3e950 (10), 0x3eda0, 0x3f070: near/bink/fft_with_near.c
-(number of loads/stores/negations checked: the conjugate has the same, 0x3eda0 has six more loads and stores only because the original copies one float as an integer).
-0x42010 (552, two slots swapped): near/bink/fft_transform_16_2.c.
-- `choose_lead` 0x47f00 and `measure_lead` 0x47f50 are in src.
-- HYPOTHESIS: the object of 0x49660-0x49ee0 was built with -Ow (0x49ba0 then differs only in the names of two registers).
+### Open functions, what is excluded
+- 0x47880 draw_picture, 1059 of 1059 bytes long, 225 differ. In the loop the original has left in ebx and width in memory. Excluded: about 6500 spellings of the loop, types of all parameters and locals, order of declarations, `*2`/`>>1`, 368 forms of the loop, 228 assignments of variables, spelling and order of the products (1470), all globals static, all blit units as one, -Oa, -Ow.
+- 0x3def0 bink_decode_frame, 8 bytes: order of two loads at +0x2f0. Excluded: about 4800 variants, also scopes of all locals and shapes of the wrap branch.
+- 0x3c460 GetLayout (5 bytes) and 0x3c510 GetLayoutAs (3 bytes): the register of Height. Excluded: about 10000 variants, functions and declarations in front, 16 switches.
+
+### Assembly
+expand_plane 0x43830, read_dc_values 0x460d0 and end_mmx 0x47cb0 are STRICT with their entries in config/assembly.json. The same in C for the port: near/bink/expand_plane.c, near/bink/bink_read.c.
+The text of test_time_stamp: near/bink/bink_blit_tables_with_assembly.c (for src/granny/bink/bink_blit_tables.c). It is byte-equal with all targets (106 bytes), but the census splits it into 0x47300, 0x47344 (filter) and 0x4734a (handler). The record at 0x60c88 {-1, 0x47344, 0x4734a}, which the function pushes in front of
+__except_handler3, and the jump at 0x47342 to 0x47356 behind both prove that it is one function. The census would have to join such parts.
+
+### Proposal: proof for the assembler file(s) 0x4ab90-0x4fe60 and 0x4ff30
+| Sign | assembler 0x4ab90-0x4fe60 | Bink C 0x3c280-0x4ab90 | Granny C++ 0x1000-0x3c280 |
+|---|---|---|---|
+| `lea esp,[esp+0]` with 7 bytes | 46 | 0 | 0 |
+| `lea ebx,[ebx+0]` with 6 bytes | 21, all end at a multiple of 16 | 0 | 0 |
+| `lea esp,[esp-12]` as frame | 12 | 0 | 0 |
+| four `nop` in a row | 0 | yes | yes |
+A test could ask: every filler is one of the `align 16` fillers of MASM and ends at a multiple of 16; the frame is made with `lea esp`; no filler of nops. 0x4ff30: `int3` in front as filler, push ds / push es, pushfd / popfd,
+cpuid. The Rich header names MASM 6.14.8444 with 9 objects. C:/tools has only 6.15.8803 (no test was made with it).
 
 ## What the game's own Granny files use (GOG, all 760 .grn files of the archives; PROVEN by reading them)
 

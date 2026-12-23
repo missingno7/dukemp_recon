@@ -6,7 +6,6 @@
 
 /* A processor without MMX and without the time stamp counter: the original has these ways too. The counter only chooses between two places to begin at; the picture is the same. */
 int has_mmx(void) { return 0; }                                  /* 0x4ff30 */
-void end_mmx(void) {}                                            /* 0x47cb0 */
 void test_time_stamp(void) { blit_has_stamp = -1; }              /* 0x47300 */
 
 unsigned int bgr32_part(unsigned int count, unsigned int from_x);

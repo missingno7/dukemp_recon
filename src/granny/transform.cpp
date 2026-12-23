@@ -103,6 +103,16 @@ void transform::Blend(real32 Weight, transform const &Other)
 	NormalizeFast(Rotation);
 }
 
+inline real32 SquareLength(real32 X, real32 Y, real32 Z, real32 W)
+{
+	return X * X + Y * Y + Z * Z + W * W;
+}
+
+inline real32 ScaleOf(real32 const &Length)
+{
+	return (3.0f - Length) * 0.5f;
+}
+
 // The same with the length brought close to one.
 inline void MultiplyNormalized(real32 const *A, real32 const *B, real32 *Result)
 {
@@ -110,34 +120,47 @@ inline void MultiplyNormalized(real32 const *A, real32 const *B, real32 *Result)
 	real32 BY = B[1];
 	real32 BZ = B[2];
 	real32 BW = B[3];
-	real32 X = BZ * A[1] - BY * A[2] + BW * A[0] + BX * A[3];
-	real32 Y = BX * A[2] - BZ * A[0] + BW * A[1] + BY * A[3];
-	real32 Z = BY * A[0] - BX * A[1] + BW * A[2] + BZ * A[3];
-	real32 W = BW * A[3] - (BX * A[0] + BY * A[1] + BZ * A[2]);
-	real32 Scale = (3.0f - (((W * W + Z * Z) + Y * Y) + X * X)) * 0.5f;
-	Result[0] = X * Scale;
-	Result[1] = Y * Scale;
-	Result[2] = Z * Scale;
-	Result[3] = W * Scale;
+	real32 X = ((BZ * A[1] - BY * A[2]) + BW * A[0] + BX * A[3]);
+	real32 Y = ((BX * A[2] - BZ * A[0]) + BW * A[1] + BY * A[3]);
+	real32 Z = ((BY * A[0] - BX * A[1]) + BW * A[2] + BZ * A[3]);
+	real32 W = (BW * A[3] - ((BX * A[0]) + (BY * A[1]) + (BZ * A[2])));
+	real64 Scale = ScaleOf(SquareLength(X, Y, Z, W));
+	Result[0] = (real32)(X * Scale);
+	Result[1] = (real32)(Y * Scale);
+	Result[2] = (real32)(Z * Scale);
+	Result[3] = (real32)(W * Scale);
 }
 
-// Near: the same steps, but the operand order in ToMatrix and one of the expansions differ. The first matrix product is an index form that the original expands
-// (budget: size 180 to 277), unlike the pointer form 0x27b90; 0x27b90, 0x27c00 and 0x27c70 stay equal as inline functions and are then called here as in the original.
+// Rows of A times B.
+inline void MultiplyRows(real32 const *A, real32 const *B, vector3 *Result)
+{
+	for (uint32 Row = 0; Row < 3; ++Row) {
+		(*Result)[0] = (A[0] * B[0] + A[1] * B[3] + A[2] * B[6]);
+		(*Result)[1] = (A[0] * B[1] + A[1] * B[4] + A[2] * B[7]);
+		(*Result)[2] = (A[0] * B[2] + A[1] * B[5] + A[2] * B[8]);
+		A += 3;
+		++Result;
+	}
+}
+
+// Near: 14 of 701 bytes. In the first row of the first product the original adds A[0] * B[0] before A[1] * B[3], ours after it; the order in the text has no
+// effect. 0x27b90, 0x27c00 and 0x27c70 stay equal as inline functions and are then called here as in the original.
 void transform::Multiply(transform const &Other)
 {
 	MultiplyNormalized(&Other.Rotation[0], &Rotation[0], &Rotation[0]);
-	matrix3 OtherMatrix = ToMatrix(Other.Rotation);
+	quaternion const &OtherRotation = Other.Rotation;
+	matrix3 OtherMatrix = ToMatrix(OtherRotation);
 	matrix3 Matrix = ToMatrix(Rotation);
 	matrix3 Result;
-	::Multiply(Matrix[0], Scale[0], Result[0]);
+	MultiplyRows(Matrix[0], Scale[0], (vector3 *)&Result);
 	MultiplyMatrices(Other.Scale[0], Result[0], Scale[0]);
 	MultiplyTransposed(Matrix[0], Scale[0], Result[0]);
 	MemoryCopy(&Scale, &Result, sizeof(Scale));
 	MultiplyVector(Other.Scale[0], &Position[0]);
 	MultiplyVector(OtherMatrix[0], &Position[0]);
-	Position[0] += Other.Position[0];
-	Position[1] += Other.Position[1];
-	Position[2] += Other.Position[2];
+	Position[0] = Position[0] + Other.Position[0];
+	Position[1] = Position[1] + Other.Position[1];
+	Position[2] = Position[2] + Other.Position[2];
 }
 
 void MultiplyMatrices(real32 const *A, real32 const *B, real32 *Result)                 // 0x27b90
@@ -200,8 +223,6 @@ void transform::Clear(uint32 Keep)
 	Scale = NewScale;
 }
 
-// Near: 10 of 456 bytes: one constant is loaded one instruction too early. One more pair of parentheses around any result of ToMatrix makes this function
-// equal, but then the standalone ToMatrix 0x16b40 differs.
 void Convert(matrix_transform &To, transform const &From)
 {
 	To.Rotation = From.Rotation;

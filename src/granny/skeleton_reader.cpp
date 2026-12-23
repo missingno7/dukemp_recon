@@ -529,6 +529,8 @@ void ReadComponent(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, component
 	}
 }
 
+// Near: 756 of 756 bytes, 0.925 of the instructions agree. The original loads Data.Count after the call of Find, ours before it; it keeps the mesh in esi and edi,
+// ours in edi only; and it computes the address of Corner two instructions later. At least 2,500 combinations of these forms.
 void ReadTriangles(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, texture_map &Textures, triangle_data const &Data)
 {
 	lock<mesh> Lock(Skeleton.Meshes[MeshIndex].Mesh);
@@ -537,23 +539,27 @@ void ReadTriangles(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, texture_m
 	uint32 Number = Data.Kind & 0x00ffffff;
 	switch (Data.Kind & 0xff000000) {
 		case 0x00000000: {
-			Mesh->field_38.Allocate(Data.Count);
-			uint16 *To = Lock.GetObject()->field_38.Begin();
+			Lock.GetObject()->field_38.Allocate(Data.Count);
+			uint16 *To = Mesh->field_38.Begin();
 			for (uint32 Index = 0; Index < Data.Count; ++Index) {
 				To[Index] = (uint16)Value[Index];
 			}
 			break;
 		}
 		case 0x01000000: {
+			uint32 Count = Data.Count;
 			reference<texture> *Texture = Textures.Find(Number);
-			if (Data.Count > 0 && Texture) {
+			if (Count > 0 && Texture) {
 				Mesh->Triangles.SetCount(Mesh->Triangles.GetCount() + 1);
-				Mesh->field_68.Allocate(Mesh->Triangles.GetCount() + 1);
-				Mesh->field_68.Fill(0);
+				mesh &Target = *Lock.GetObject();
+				Target.field_68.Allocate(Mesh->Triangles.GetCount() + 1);
+				Target.field_68.Fill(0);
 				Mesh->Triangles.Last().Allocate(Data.Count * 3);
-				for (uint32 Index = 0; Index < Data.Count; ++Index) {
-					uint16 const *Corner = &Mesh->field_38[Data.GetValues()[Index] * 3];
-					Mesh->Triangles.Last()[Index * 3] = Corner[0];
+				uint32 const *V = Data.GetValues();
+				for (uint32 Index = 0; Index < Data.Count; ++Index, ++V) {
+					uint32 Triangle = V[0];
+					uint16 const *Corner = &Mesh->field_38[Triangle * 3];
+					Mesh->Triangles.Last()[Index * 3 + 0] = Corner[0];
 					Mesh->Triangles.Last()[Index * 3 + 1] = Corner[1];
 					Mesh->Triangles.Last()[Index * 3 + 2] = Corner[2];
 				}

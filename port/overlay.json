@@ -670,7 +670,7 @@
      "\tsize_t *state, unsigned int open_flags, unsigned int video_flags"
     ],
     [
-     "src/granny/bink/expand_plane.c",
+     "near/bink/expand_plane.c",
      "unsigned int plane, unsigned int *state",
      "unsigned int plane, size_t *state"
     ],

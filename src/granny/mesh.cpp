@@ -238,7 +238,7 @@ inline void MultiplyColumn(real32 const *A, real32 const *B, real32 *Result)
 }
 
 // Near: 5 of 856 bytes differ. In the third column of the product the original multiplies B[2][2] by A[2], ours A[2] by B[2][2], one addition
-// earlier. The order of terms and factors in the text has no effect; about 32,000 spellings of the product and of the lines around it.
+// earlier. The order of terms and factors in the text has no effect; about 36,000 spellings of the product and of the lines around it.
 void mesh::Deform(mesh_binding const &Binding, array<mesh_point> &NewPoints, bool PointsWanted, array<mesh_point> &NewNormals, bool NormalsWanted, bool Normalized)
 {
 	skeleton *Skeleton = Binding.Skeleton;

@@ -198,14 +198,15 @@ void set_blit_routines(unsigned int flags, int *pitch, unsigned int width, unsig
 	blit_align_mask = blit_align - 1;
 }
 
-/* 0x47880: draws the planes of a picture into the output with the routines of a blit_table. Near: registers and stack places differ. */
+/* 0x47880: draws the planes of a picture into the output with the routines of a blit_table. Near: in the loop over the rows the original keeps left in ebx and width in memory,
+   here it is the other way round. */
 void draw_picture(void *to, unsigned int x, unsigned int y, int pitch, unsigned char *from, unsigned int from_x, unsigned int from_y,
 	unsigned int width, unsigned int height, unsigned int full_width, unsigned int full_height, unsigned int flags, unsigned char *mask,
 	struct blit_table *table)
 {
 	unsigned int from_pitch, half_pitch;
 	int from_skip, half_skip;
-	unsigned int row, last_row, head, odd, count, left, rest, source_x, offset;
+	unsigned int row, last_row, head, odd, count;
 	int line_pitch = pitch;
 
 	if ((flags & 0x70000000) == 0x60000000) {
@@ -292,39 +293,41 @@ void draw_picture(void *to, unsigned int x, unsigned int y, int pitch, unsigned 
 		*blit_state = 0x80;
 	}
 	for (; (int)row < (int)last_row; row += 2) {
-			left = width;
-			source_x = from_x;
-			count = choose_lead(head, odd);
-			if (count) {
-				source_x = blit_part(count, source_x);
-				left = width - count;
+		unsigned int source_x, left, lead;
+
+		left = width;
+		source_x = from_x;
+		lead = choose_lead(head, odd);
+		if (lead) {
+			source_x = blit_part(lead, source_x);
+			left = width - lead;
+		}
+		count = (~blit_align_mask >> 2) & (left >> 2);
+		left -= count << 2;
+		if (count) {
+			if (source_x & 1) {
+				blit_run_odd(count);
+			} else {
+				blit_run_even(count);
 			}
-			count = (~blit_align_mask >> 2) & (left >> 2);
-			left -= count * 4;
-			if (count) {
-				if (source_x & 1) {
-					blit_run_odd(count);
-				} else {
-					blit_run_even(count);
-				}
-			}
-			if (left) {
-				blit_part(left, source_x + count * 4);
-			}
-			measure_lead();
-			blit_from_first = blit_from_second + from_skip;
-			blit_from_second = blit_from_first + from_pitch;
-			blit_extra_first = blit_extra_second + from_skip;
-			blit_extra_second = blit_extra_first + from_pitch;
-			blit_from_13c += half_skip;
-			blit_from_138 += half_skip;
-			blit_to_first = blit_to_second + (int)full_width;
-			blit_to_second = blit_to_first + pitch;
+		}
+		if (left) {
+			blit_part(left, source_x + count * 4);
+		}
+		measure_lead();
+		blit_from_first = blit_from_second + from_skip;
+		blit_from_second = blit_from_first + from_pitch;
+		blit_extra_first = blit_extra_second + from_skip;
+		blit_extra_second = blit_extra_first + from_pitch;
+		blit_from_138 += half_skip;
+		blit_from_13c += half_skip;
+		blit_to_first = blit_to_second + (int)full_width;
+		blit_to_second = blit_to_first + pitch;
 	}
 	if ((int)row <= (int)last_row) {
 		blit_row(from_x, width);
 	}
-	if (!(flags & 0x40000) && blit_has_mmx) {
+	if (blit_has_mmx && !(flags & 0x40000)) {
 		end_mmx();
 	}
 }
