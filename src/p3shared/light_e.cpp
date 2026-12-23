@@ -137,12 +137,23 @@ evalue_def_t light_e::evd_separate_map = {
 	ME_BOOL, NULL
 };
 
-// Names of the helpers of this file are ours.
+// Names of the helpers of this file are ours. luminate (0x14c70, not here yet) calls pack_color_clamped and, once, a copy of pack_color (0x15880).
 inline unsigned long pack_color(float r, float g, float b)
 {
 	int ir = round_int(r);
 	int ig = round_int(g);
 	int ib = round_int(b);
+	return (((ib << 8) | ig) << 8) | ir;
+}
+
+unsigned long pack_color_clamped(float r, float g, float b)
+{
+	unsigned int ir = round_int(r);
+	unsigned int ig = round_int(g);
+	unsigned int ib = round_int(b);
+	ir = __min(ir, 255);
+	ig = __min(ig, 255);
+	ib = __min(ib, 255);
 	return (((ib << 8) | ig) << 8) | ir;
 }
 

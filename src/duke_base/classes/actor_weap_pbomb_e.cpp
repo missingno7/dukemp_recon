@@ -3,7 +3,6 @@
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/weapon_anims.h"
-#include "game/gen/actor_weap_pbomb_e.h"
 #include "game/gen/class_130c50.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
@@ -11,6 +10,8 @@
 #include "game/game_state.h"
 #include "p3/p3_collide.h"
 #include "p3/p3_defs.h"
+#pragma hdrstop
+#include "game/gen/actor_weap_pbomb_e.h"
 
 static weapon_anim_set_t weapon_anims;
 const char *classname_actor_weap_pbomb = "actor_weap_pbomb";
@@ -138,6 +139,11 @@ void actor_weap_pbomb_e::c_handler()
 	spawn_search_stop();
 	if (empty == true)
 		check_ammo();
+}
+
+void actor_weap_pbomb_e::pre_draw()
+{
+	entity_t::pre_draw();
 }
 
 void actor_weap_pbomb_e::check_ammo()
@@ -418,11 +424,6 @@ void actor_weap_pbomb_e::vf_131(int id)
 			draw_enabled = true;
 		break;
 	}
-}
-
-void actor_weap_pbomb_e::pre_draw()
-{
-	entity_t::pre_draw();
 }
 
 void actor_weap_pbomb_e::vf_128()

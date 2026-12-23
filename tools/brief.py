@@ -818,6 +818,7 @@ class Brief:
                 p = r[0]; s.use(r); s.outer(v[1], v[2], v[3])
                 if r[5]: p += f'+{hx(r[5])}'
                 if i.mnemonic == 'lea' and r[5] == 0 and not v[3] and c[0] == 'c' and not v[2]: return raw(), None
+                if o.mem.disp < 0 and v[3] and p.count('[i]') == 1: p = p.replace('[i]', f'[i{o.mem.disp // v[3]}]')     # an element in front of the index
                 if idx and '[i]' in p and p.count('[i]') == 1 and not b[3] and not (st.get(idx) or 'x')[0] == 'M': p = p.replace('[i]', f'[{idx}]')
                 if b and b[0] == 'P' and (b[2] or b[3]) and c[0] == 'c' and not s.offs: reg = f'{reg}{{{hx(b[2])}}}' if b[2] and not b[3] else reg
                 sz = w.size(s.leaf(r[4])) if r[4][0] != 'v' else 4

@@ -141,6 +141,11 @@ void actor_proj_mduke_ray_e::vf_136()
 	}
 }
 
+void actor_proj_mduke_ray_e::touch(colldesc_t *a1)
+{
+	class_12da78::touch(a1);
+}
+
 void actor_proj_mduke_ray_e::draw(const vec3_t &a1)
 {
 	actor_camera_e *camera = game_module->sub_e70e0(server);
@@ -224,11 +229,6 @@ void actor_proj_mduke_ray_e::draw(const vec3_t &a1)
 		rend_cache_render(5, 0, 0, 0.0f, (g_type)0, flash_shader, 6, 0, &pos, 0, &uv, 0, 0, 0, 0, 0.0f, 0);
 		rend_pop();
 	}
-}
-
-void actor_proj_mduke_ray_e::touch(colldesc_t *a1)
-{
-	class_12da78::touch(a1);
 }
 
 void actor_proj_mduke_ray_e::sub_4a240(bool on)

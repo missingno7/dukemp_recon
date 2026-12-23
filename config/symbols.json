@@ -3220,7 +3220,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x1666e0"
 },
-"?evd_no_push@class_178ab0@@2Uevalue_def_t@@A": {
+"?evd_no_push@mover_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x178a50"
 },
@@ -3320,7 +3320,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16fe60"
 },
-"?evd_orientation@class_178ab0@@2Uevalue_def_t@@A": {
+"?evd_orientation@mover_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x178990"
 },
@@ -3688,7 +3688,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x161970"
 },
-"?evd_rotation@class_178ab0@@2Uevalue_def_t@@A": {
+"?evd_rotation@mover_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x1789f0"
 },
@@ -4248,7 +4248,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17d250"
 },
-"?evd_start_point@class_178ab0@@2Uevalue_def_t@@A": {
+"?evd_start_point@mover_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x186bd8"
 },
@@ -4256,7 +4256,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17ab90"
 },
-"?evd_start_running@class_178ab0@@2Uevalue_def_t@@A": {
+"?evd_start_running@mover_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class unnamed",
 "rva": "0x178ab0"
 },

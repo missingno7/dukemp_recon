@@ -3,7 +3,6 @@
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/weapon_anims.h"
-#include "game/gen/actor_weap_pcannon_e.h"
 #include "game/gen/actor_debris_e.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_plasma_e.h"
@@ -12,6 +11,8 @@
 #include "game/loop_forever.h"
 #include "p3/p3_defs.h"
 #include <float.h>
+#pragma hdrstop
+#include "game/gen/actor_weap_pcannon_e.h"
 
 static weapon_anim_set_t weapon_anims;
 static const float CHARGE_TIME = 4.0f;
@@ -490,6 +491,15 @@ void actor_weap_pcannon_e::draw(const vec3_t &a1)
 	}
 }
 
+void actor_weap_pcannon_e::vf_128()
+{
+	precache_sound("sounds/e01/weap/ge_dryfire.ogg", 0);
+	precache_sound("sounds/e05/weap/pc_dryfire.ogg", 0);
+	precache_sound("sounds/e05/weap/pc_charge.ogg", 0);
+	precache_sound("sounds/e05/weap/pc_discharge.ogg", 0);
+	precache_sound("sounds/e05/weap/pc_attack.ogg", 0);
+}
+
 void actor_weap_pcannon_e::get_launch_velocity(vec3_t *velocity, const vec3_t &dir)
 {
 	sub_516b0(velocity);
@@ -532,13 +542,4 @@ void actor_weap_pcannon_e::run_charge_anim()
 	skmod_model_t *model = vf_142();
 	if (model && cur_anim)
 		skmod_set_anim_parm(model, cur_anim, 4, charge);
-}
-
-void actor_weap_pcannon_e::vf_128()
-{
-	precache_sound("sounds/e01/weap/ge_dryfire.ogg", 0);
-	precache_sound("sounds/e05/weap/pc_dryfire.ogg", 0);
-	precache_sound("sounds/e05/weap/pc_charge.ogg", 0);
-	precache_sound("sounds/e05/weap/pc_discharge.ogg", 0);
-	precache_sound("sounds/e05/weap/pc_attack.ogg", 0);
 }

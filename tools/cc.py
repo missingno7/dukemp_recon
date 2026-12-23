@@ -36,7 +36,7 @@ def build(src, flags, include=(ROOT / 'src', ROOT / 'src/include'), tree=TREE, n
         else: s = d / (name or 't.cpp'); s.write_text(src, encoding='latin1')
         a = [str(tree / 'VC98/BIN/CL.EXE'), '/nologo', '/c', *flags, f'/Fo{d / "o.obj"}'] + ([f'/FAcs', f'/Fa{d / "o.asm"}'] if asm else []) + [str(s)]
         r = subprocess.run(a, env=env(d, tree, include), cwd=d, capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL)
-        if r.returncode or not (d / 'o.obj').exists(): raise CompileError(r.stdout + r.stderr)
+        if r.returncode or not (d / 'o.obj').exists(): raise CompileError(''.join(x for x in (r.stdout + r.stderr).splitlines(True) if ': warning C' not in x))
         o = (d / 'o.obj').read_bytes()
         return (o, (d / 'o.asm').read_text(errors='replace')) if asm else o
     finally: shutil.rmtree(d, ignore_errors=True)

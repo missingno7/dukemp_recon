@@ -46,9 +46,9 @@ void *ld_bmp_load(c_item_t *item)
 	compression = get_le32(data + 0x1e);
 	left = size - offset;
 	if (bits == 8) {
-		unsigned int palette_size = colors ? colors * 4 : 1024;
+		colors = colors ? colors * 4 : 1024;
 		src = (unsigned char *)mm_alloc_mem(left + 1024);
-		memcpy(src, data + 0x36, palette_size);
+		memcpy(src, data + 0x36, colors);
 		pixels = data + offset;
 		memcpy(src + 1024, pixels, left);
 	} else {

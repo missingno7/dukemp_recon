@@ -10,7 +10,6 @@
 
 const char *classname_mover_sub = "mover_sub";
 
-class class_178ab0 { public: static evalue_def_t evd_start_running; static evalue_def_t *last_evalue_def() { return &evd_start_running; } };
 static const int def_type = 1;
 static const bool def_play_way_sounds = false;
 static const bool def_precede = false;
@@ -25,7 +24,7 @@ static const char *enum_type[] = { "Independent", (const char *)0, "Synchronized
 static const char *enum_damage_type[] = { "Impact Only", (const char *)0, "Any Contact", (const char *)1, 0 };
 static const char *enum_when_blocked[] = { "Kill", (const char *)0, "Reverse", (const char *)1, "Wait", (const char *)2, 0 };
 
-evalue_def_t mover_sub_e::evd_parent = { &class_178ab0::evd_start_running, "parent", 0, 0, ET_STRING, 0x0, 4, -1, offsetof(mover_sub_e, parent), -1, -1, 0, ME_DSTRING, 0 };
+evalue_def_t mover_sub_e::evd_parent = { &mover_e::evd_start_running, "parent", 0, 0, ET_STRING, 0x0, 4, -1, offsetof(mover_sub_e, parent), -1, -1, 0, ME_DSTRING, 0 };
 evalue_def_t mover_sub_e::evd_type = { &mover_sub_e::evd_parent, "type", 0, &def_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(mover_sub_e, type), -1, -1, 0, ME_INT, (void *)enum_type };
 evalue_def_t mover_sub_e::evd_play_way_sounds = { &mover_sub_e::evd_type, "play_way_sounds", 0, &def_play_way_sounds, ET_BOOL, 0x0, 1, -1, offsetof(mover_sub_e, play_way_sounds), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t mover_sub_e::evd_precede = { &mover_sub_e::evd_play_way_sounds, "precede", 0, &def_precede, ET_BOOL, 0x0, 1, -1, offsetof(mover_sub_e, precede), -1, -1, 0, ME_BOOL, 0 };

@@ -43,43 +43,6 @@ void actor_proj_homing_fragment_e::init()
 	engine_sound = snd_new("sounds/e03/monst/rat_bomb_jet.ogg", 5, server);
 }
 
-void actor_proj_homing_fragment_e::store_user_state(void *a1)
-{
-	int v1 = 1;
-	actor_proj_prpg_e::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-}
-
-void actor_proj_homing_fragment_e::restore_user_state(void *a1)
-{
-	actor_proj_prpg_e::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-}
-
-void actor_proj_homing_fragment_e::destroy()
-{
-	actor_proj_prpg_e::destroy();
-	if (engine_sound) {
-		snd_delete(engine_sound);
-	}
-	engine_sound = 0;
-}
-
-void actor_proj_homing_fragment_e::draw(const vec3_t &a1)
-{
-	actor_proj_prpg_e::draw(a1);
-	if (game_module->sub_e6eb0()) {
-		matrix_t m;
-		m.unify();
-		m.translate(get_world_pos());
-		rend_set_projection_type((projection_mode_t)1);
-		rend_push_mult(&m, &m);
-		rend_line_plain(0xffffff, vec3_t(0.0f, 0.0f, 0.0f), mass.position_velocity);
-		rend_pop();
-	}
-}
-
 // Another projectile does not destroy it.
 void actor_proj_homing_fragment_e::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5)
 {
@@ -139,6 +102,43 @@ void actor_proj_prpg_e::sub_42cc0(vec3_t &velocity, const vec3_t &direction, flo
 	else
 		turn[1] = V_MIN(to[1], rate);
 	velocity.rotate_delta(turn);
+}
+
+void actor_proj_homing_fragment_e::store_user_state(void *a1)
+{
+	int v1 = 1;
+	actor_proj_prpg_e::store_user_state(a1);
+	vfs_write(a1, &v1, 4);
+}
+
+void actor_proj_homing_fragment_e::restore_user_state(void *a1)
+{
+	actor_proj_prpg_e::restore_user_state(a1);
+	int v1;
+	vfs_read(a1, &v1, 4);
+}
+
+void actor_proj_homing_fragment_e::destroy()
+{
+	actor_proj_prpg_e::destroy();
+	if (engine_sound) {
+		snd_delete(engine_sound);
+	}
+	engine_sound = 0;
+}
+
+void actor_proj_homing_fragment_e::draw(const vec3_t &a1)
+{
+	actor_proj_prpg_e::draw(a1);
+	if (game_module->sub_e6eb0()) {
+		matrix_t m;
+		m.unify();
+		m.translate(get_world_pos());
+		rend_set_projection_type((projection_mode_t)1);
+		rend_push_mult(&m, &m);
+		rend_line_plain(0xffffff, vec3_t(0.0f, 0.0f, 0.0f), mass.position_velocity);
+		rend_pop();
+	}
 }
 
 void actor_proj_prpg_e::sub_491c0(vec3_t &ypr)

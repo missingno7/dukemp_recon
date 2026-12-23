@@ -20,6 +20,11 @@ ui_text_e::~ui_text_e()
 {
 }
 
+void ui_text_e::init()
+{
+	ui_view_e::init();
+}
+
 void ui_text_e::handler()
 {
 	ui_view_e::handler();
@@ -27,11 +32,6 @@ void ui_text_e::handler()
 		text_flags &= ~4;
 		vf_83(0x10);
 	}
-}
-
-void ui_text_e::init()
-{
-	ui_view_e::init();
 }
 
 void ui_text_e::vf_70()

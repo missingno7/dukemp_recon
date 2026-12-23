@@ -49,6 +49,7 @@ struct z_inflate_state_t {  // member names after zlib
 	unsigned int len;       // 0x7c
 	unsigned int get;       // 0x80  bits to get for extra
 	unsigned int dist;      // 0x84
+	int unk_88[2];          // 0x88
 };
 
 enum {  // z_inflate_state_t::mode

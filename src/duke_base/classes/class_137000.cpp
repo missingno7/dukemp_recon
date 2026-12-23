@@ -140,6 +140,41 @@ void class_137000::vf_105(vec3_t *a1, vec3_t a2)
 	}
 }
 
+void class_137000::sub_8b520(class_137000 *object)
+{
+	if (object && !object->field_a18) {
+		attached_object_t *node = (attached_object_t *)mem_sys_alloc(sizeof(attached_object_t));
+		node->object = object;
+		node->prev = 0;
+		node->next = 0;
+		if (field_a20)
+			field_a20->prev = node;
+		node->next = field_a20;
+		field_a20 = node;
+		object->field_a18 = this;
+	}
+}
+
+void class_137000::sub_8b580(class_137000 *object)
+{
+	if (object && field_a20) {
+		attached_object_t *next;
+		for (attached_object_t *node = field_a20; node; node = next) {
+			next = node->next;
+			if (node->object == object) {
+				object->field_a18 = 0;
+				if (node->next)
+					node->next->prev = node->prev;
+				if (node->prev)
+					node->prev->next = node->next;
+				if (node == field_a20)
+					field_a20 = node->next;
+				mem_sys_free(node);
+			}
+		}
+	}
+}
+
 void class_137000::net_recv_update(bool)
 {
 	unsigned char code;
@@ -408,41 +443,6 @@ void class_137000::update_local_transforms()
 {
 	mass.axial.translate(mass.r_position);
 	mass.axial.rotate(mass.c_rotation);
-}
-
-void class_137000::sub_8b520(class_137000 *object)
-{
-	if (object && !object->field_a18) {
-		attached_object_t *node = (attached_object_t *)mem_sys_alloc(sizeof(attached_object_t));
-		node->object = object;
-		node->prev = 0;
-		node->next = 0;
-		if (field_a20)
-			field_a20->prev = node;
-		node->next = field_a20;
-		field_a20 = node;
-		object->field_a18 = this;
-	}
-}
-
-void class_137000::sub_8b580(class_137000 *object)
-{
-	if (object && field_a20) {
-		attached_object_t *next;
-		for (attached_object_t *node = field_a20; node; node = next) {
-			next = node->next;
-			if (node->object == object) {
-				object->field_a18 = 0;
-				if (node->next)
-					node->next->prev = node->prev;
-				if (node->prev)
-					node->prev->next = node->next;
-				if (node == field_a20)
-					field_a20 = node->next;
-				mem_sys_free(node);
-			}
-		}
-	}
 }
 
 vec3_t class_137000::vf_94(float *radius)

@@ -6,12 +6,13 @@
 #include "game/effects.h"
 #include "game/electric_finger.h"
 #include "game/model_effect.h"
-#include "game/gen/actor_weap_x3000_e.h"
 #include "game/gen/class_12b838.h"
 #include "game/gen/game_module_t.h"
 #include "p3/if_rend.h"
 #include "p3/p3_defs.h"
 #include "pmd/engine_inline.h"
+#pragma hdrstop
+#include "game/gen/actor_weap_x3000_e.h"
 
 static weapon_anim_set_t weapon_anims;
 const char *classname_actor_weap_x3000 = "actor_weap_x3000";

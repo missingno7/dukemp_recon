@@ -67,7 +67,42 @@ PROVEN: read in C2.DLL 13.00.9044, traced in the running compiler, then used to 
 - So a helper inside a helper is called early in a function with many later sites; a direct helper is called late, when the budget is used up. Every site counts in `n`, also `[]`, getters and the constructor of a local vector.
 - Levers: a declaration `vec3_t d;` at the top or in the block (0xfc6a0), a struct member instead of `[]` and a `do { } while (0)` macro (0xc2c40, S + 9 each). A used-up budget without visible code points to a computation the optimizer removed (0x3f190: HYPOTHESIS which one).
 
-Sizes: `vec3_t()` 20, `dp` 22, `[]` 31, `normalize()` 28, `cross_product` 37, `mult_point` 40, `fix`/`lock` 51, `vec3_normalize` 56, `set` 62, `*=` 72, constructor 74, `vec3_dot` 80, `length_squared` 84, `unfix` 86, `=` 89, `length` 90, `+=` 93, `vec3_sub` 111, `subm` 127, `get_mem_fix` 132, `* f` 134, `+` and `-` 155, `dist_squared` 156, `dist` 163, `minimum` 210.
+Sizes: `vec3_t()` 20, `dp` 22, `[]` 31, `normalize()` 28, `cross_product` 37, `mult_point` 40, `fix`/`lock` 51, `vec3_normalize` 56, `set` 62, `*=` / `mul` 69, constructor 74, `vec3_dot` 80, `length_squared` 84, `unfix` 86, `=` 89, `length` 90, `+=` 93, `vec3_sub` 111, `subm` 127, `get_mem_fix` 132, `* f` 134, `+` and `-` 155, `dist_squared` 156, `dist` 163, `minimum` 210.
+
+### Which sizes the original allows (lane BUDGET)
+
+All 2187 duke_base functions accepted before were traced and the decisions replayed with one size changed at a time (2165 replay exactly). The second column is the range that keeps every accepted
+decision; the numbers in brackets are functions / calls that take part.
+
+| function | our S | allowed | function | our S | allowed |
+|---|---|---|---|---|---|
+| `=` | 89 | 89 (354/60) | `length` | 90 | 90..91 (33/9) |
+| `-` | 155 | 155 (112/19) | `* f` | 134 | 132..134 (132/8) |
+| `+` | 155 | 150..156 (96/15) | `length_squared` | 84 | 83..87 (48/8) |
+| `+=` | 93 | 92..96 (116/12) | `vec3_dot` | 80 | 78..82 (69/29) |
+| `mul` | 72, now 69 | 69..74 (55/29) | `vec3_normalize` | 56 | 55..58 (51/19) |
+| `*= f` | 72, now 69 | 67..74 (82/3) | constructor(x, y, z) | 74 | 71..74 (194/5) |
+| `set` | 62 | 59..64 (180/18) | `??_H` | 49 | 49..50 |
+| `subm` | 127 | 114..158 | `dist` | 163 | 146..163 |
+| `-=` | 93 | 76..98 | `dist_squared` | 156 | 90..182 |
+
+- PROVEN: parentheses and braces count in S: `(f)` or `(a + b)` one each, a block around one statement 2, `do { } while (0)` 9, `const T &` instead of `T` one per use. Macros with `(f)` make an inline function bigger.
+- PROVEN (0x5abe0, 0xc6750): the one shared error was `V3_MUL` with `(f)`: `*=` and `mul` are 69, not 72. No accepted function changed.
+- NEGATIVE: no second shared cause. The table leaves no room in the other sizes, and the size of the caller is fixed to a few units on both sides in many accepted functions.
+  Where the budget of a large function is wrong, the text of that function is wrong; it was too large in every case, and these were the reasons:
+
+| the original | ours | evidence |
+|---|---|---|
+| `end = start; float drop = ..; end[1] += drop;` (variable used again), `vec3_t v(0, 0, 1)` | a new vector, `v.set(..)` | PROVEN 0xc87e0 |
+| all vectors of a loop declared before the `switch`; `v = vec3_t(1, 0, 0)` inside a `case` | declared in the loop, `v.set(..)` | PROVEN 0x1077e0: budget and slots |
+| `fast_inverse(sqrt_rgh(len))` nested | a `float` of its own | PROVEN 0x1077e0: `sub ecx, [mem]` against `mov edx, [mem]; sub ecx, edx` |
+| `vec3_t lowest; .. lowest = normal;` of which only `[2]` is used | `float lowest` | PROVEN on the budget and 8 unused bytes of the frame, 0xbca70 (near) |
+| `axial.matrix.mult_vector(&v)` (40, free, one more site) | `mult_vector_matrix(&v, &v, &m, 1, 12, 12)` | PROVEN on the budget, 0xbca70 (near) |
+| `rgb_pack(c[0] * l, c[1] * l, c[2] * l)` | `v = c * l; rgb_pack(v[0], ..)` | STRONG 0xf57c0 (near): the products go to three separate slots |
+| an inline helper around `map_add_patch` + `set_change` | both written in place | HYPOTHESIS 0xf57c0 (then all calls agree), 0x1081a0 |
+| `vec3_t a, b, from, to, dir;` before the outer loop, one `dir` for both inner loops | declared in the loops | PROVEN on code and frame, 0x97160 (near): same address as a call argument does not share a slot between two blocks |
+| `float length = v.length() * 0.5f; center = forward * length;` and `float t = (float)j / steps;` | the expression in place | PROVEN 0xbca70: the commutative order `fld [center]; fadd [v]` of an earlier statement and the split `mov; inc; mov` of a counter; 0x97160 (near): `fld`/`fadd` and SIB order |
+| `corners[4]` at the top of the function | after the loop before its use | PROVEN 0xbca70: registers of the block |
 
 ## Stack slots (lane VECTOR)
 
@@ -562,7 +597,10 @@ All tested by strict or byte-equal matches of the named function; the alternativ
 | `jae`/`jbe` with the constant as first operand | `max(CONST, x)`, `min(CONST, x)` with the constant first (0x15610) |
 | `fild; fild; fchs; faddp` | `(float)` of an `unsigned __int64` (0x11d90) |
 | vector copied with reused registers, against a copy through a pointer | `v = *p;` against `vec3_t v = *p;` (0xff80) |
-| the code of the LAST case stands first behind the comparisons of a `switch` with two cases | normal layout: the first case of the source follows behind it (STRONG, 0x17e20; seen in our own compilation too) |
+| a function is expanded at late calls but called at an earlier one with plenty of budget | the earlier call stands inside a small inline wrapper (`draw_char`), whose sites only get `remaining / n` (0x17e20) |
+| missing size S of a caller (`tools/inl.py`: a helper is called too early) | some uses of a small helper are written out in place; compute S from the last site that is still expanded and the first that is called (0x17e20) |
+| `mov edi,[list]; test edi,edi` before a loop, against `mov eax,[list]; test eax,eax; mov edi,eax` | the list is a non-static global; a `static` one goes through a temporary (0x17e20, counterpart of 0x1f480) |
+| rectangles of different blocks in the same stack slots | one `rect_t r, uv;` for the whole function, assigned in each block (0x17e20) |
 | `movzx esi,[esi+40]; push esi` for an unsigned short argument | a local `unsigned short hash = f->hash;`; the member as argument gives `xor ecx,ecx; mov cx` (STRONG, 0x16fe0) |
 
 - PROVEN: a function that differs in one pair of scheduled instructions can become equal through an earlier function of the same file, even if that one is itself not exact yet (0xf1b0 needs 0xeb00, 0xeb00 needs 0xda40, 0x12480 needed the file complete). Test near misses in the full draft of the unit before trying variants.
@@ -632,3 +670,62 @@ All tested by strict or byte-equal matches of the named function; the alternativ
 - PROVEN (0x81d20): `f(a * b * g(), get_tdelta())` with the inline double getter evaluates the delta before `g()` and keeps it as a double temporary; that double is what gives the function an ebp frame aligned to 8. `server->loc_tdelta` is read after `g()` and the frame stays normal.
 - PROVEN (0x81d20): `float limit = f(); if (v.length() >= limit)` keeps both on the FPU (`fcomp st(1)`); with the call inside the condition the length is stored first.
 - PROVEN (0x80130): a 36-byte slot behind the 12-byte slots although only two vectors are used: `vec3_t line[3]`.
+- PROVEN (0x84c20): the ORDER of the functions in the file decides whether an element of a local table is folded: `swing_time[8]` after a member that takes the table was already compiled (its body is known, it only reads) becomes the constant; with that member BEHIND the function, as in the original, it is read from memory. Test a draft at its address position, not at the end of the file.
+- PROVEN (0x84c20): one vector used in two consecutive blocks and passed to a called member the first time (`step.rotate_yaw()` as a call) keeps its zero components in memory; two vectors, or a first use that is fully inline, fold the zeros.
+- PROVEN (0x84c20): `a - vec3_t(p->get_world_pos()[0], 0.0f, p->get_world_pos()[2])` gives `fld [eax]; fld [ebp+8]; fstp tmp; fsubr` (the values are copied first); `vec3_t(a[0] - pos()[0], a[1], a[2] - pos()[2])` subtracts from memory.
+- STRONG (0x84c20; 0x96410 has the same mark): `fld st(0); fmul s; faddp st(2); fstp st(0)` in an inlined yaw rotation (a dead copy of x) is not `rotate_yaw` but a body that computes both results before the first store; `v.rotatem_yaw(v, a)` in p3/p3_rotatem.h does it. The name is the one CodeView offers for such a method, not proven for these places. 25 bodies of `rotate_yaw_rad` were tested: none gives the copy and keeps the accepted users.
+- PROVEN (0x6a6e0, 0x86d00): two more inline bodies in p3_math.h change ties elsewhere (two stack slots, one lea/push pair). Put a new inline body into a header of its own if the check reports LOST.
+
+## Lane G18 (class_12b838, the common monster class; each PROVEN by a strict function unless marked)
+
+| Machine code | Source | Where |
+|---|---|---|
+| order of `fld`/`fmul` around integer moves in `v *= a * b` | redundant parentheses around the argument: `v *= (scale * 50.0f);`, `from[1] += (size[1] * 0.5f);` | 0x309b0, 0x30c50, 0x31040, 0x311c0, 0x35120 |
+| components loaded as `[esi+off]`, or through `lea` and `[eax]`, `[eax+4]`, `[eax+8]` | `vec3_t a; a = m;` (assignment), or `vec3_t a = m;` (copy constructor) | 0x30c50, 0x30f00, 0x314b0 |
+| the constant 1 instead of 0 is kept in a register through a whole function, `or [mem], imm` instead of load/or/store | a call at the end of both branches is written once behind the `if`/`else`; writing it in each branch changes the use counts | 0x34120 |
+| `jne` or `je` at a two-way test whose arms are equal calls | `if (x == 5) a = f(); else a = f();` against a `switch` with one case and `default` | 0x33730 |
+| which copy of equal `case` bodies survives, `jne`/`je` in front of it | order of the cases, also inside nested switches: write `default` first in all of them, the group of plain cases first in the outer switch; vary the order before anything else | 0x33730 |
+| `default` body first, then the cases backwards after a `dec` chain | `default:` written last behind `case 3`, `case 4` | 0x2f560 |
+| `lea esp, [esp]` behind a loop inside a branch | a disabled `V_ASSERT` behind the loop | 0x35930 |
+| `mov dl, bl; and dl, 1; dec dl; neg dl; sbb` | `((unsigned char)i & 1) == 1 ? -1 : 1`; with int the 32-bit register is used | 0x35450 |
+| constants 0.5 and 125 multiplied separately, not folded to 62.5 | the integer factor stands between them: `125.0f * side * ((i + 1.0f) * 0.5f)` | 0x35450 |
+| four `fld` first, then `fsubp st(2)`; the square goes to a parameter slot | two `vec2_t` built from x and z, then `a[0] -= b[0]; float d = a[0] * a[0]; a[1] -= b[1]; d += a[1] * a[1];` | 0x35ba0 |
+| `fld [m]; .. push ecx; fstp [esp]` for a float argument | the member is copied to a local before another member is read | 0x35120 |
+| load, `fsubr [m]`, `fstp [m]` | `float time = server->loc_tdelta; m -= time;`; `m -= server->loc_tdelta` loads m first | 0x34120 |
+| the index is stored, then used for the address | `path_index += step` in one branch, `path_index = n` in the other, `path_point[path_index]` behind both | 0x35e40 |
+| state number of the member destructor stays in the destructor of the owner | the member destructor holds only a disabled check, `~monst_sounds_t() { LIST_CHECK(); }`; an empty body or one out of line gives other states | 0x2bd80, 0x2c0f0 |
+| byte at the bottom of a four-byte slot for `net_send(&n, 1, true)` | parameter of an inlined helper `send_byte(unsigned char n)` | 0x2d420, 0x2f3f0 |
+| stack space without any use | a local struct or array whose address is not taken: its dead stores vanish, its size stays | 0x2cef0 |
+| `mov eax, 1` / `xor eax, eax` against `mov al, 1` | `return a && b && c;` against `if (a \|\| b) return true; return false;` | 0x30860, 0x308c0 |
+| z, y, x against x, y, z | `a.dist_squared(b)` against `(a - b).length_squared()` | 0x301f0, 0x30310, 0x314b0 |
+| `jnp` against `jne` after `fcomp` | `!(x <= 0.0f)` against `x > 0.0f` | 0x2f560, 0x314b0, 0x32e30 |
+| `cmp [m], 0x7f7d87d7` | `m != 3.37e38f` is compared as an integer | 0x32800 |
+| `fld st(0); fadd [x]` | `float now = server->loc_time; x = now + x;` | 0x32800 |
+| a member moves through the FPU instead of an integer register | an inline getter that returns float | 0x31be0 |
+| four bytes less of frame | `double age` declared in each branch, not once for the function | 0x31be0, 0x321f0 |
+| the same vector code twice, the second time with calls | the inline budget is used up; the text is the same | 0x2f560 |
+
+## Player states and object base classes (lane G22, duke_base 0x87330-0x8eba0)
+
+| Seen in the original | Source | Evidence |
+|---|---|---|
+| 24-byte slots, points used in twos | two points used together are `vec3_t line[2]`; two results are `float t[2]` (keeps the second ratio from being computed late) | PROVEN, 0x88cf0, 0x89510 |
+| two distances share the differences but not the squares and `sqrt` | `(a - b).length()` written twice; `a.dist(b)` twice is shared completely | PROVEN, 0x89510 |
+| `test ah, 1; je` against `test ah, 5; jp` | `if (x >= 0.0f) return false;` against `if (x < 0.0f) { ... }` | PROVEN, 0x89510 |
+| vector copied from the returned pointer after the call | `velocity = f();` as a statement of its own, not an initialisation | PROVEN, 0x89510 |
+| constant loaded with `fld [m]` as the first operand | `static const float reach = 0.25f;` at file level | PROVEN, 0x89390, 0x8a510 |
+| the same bit tested twice | `input & BIT` spelled out again in the later condition, no local for it | PROVEN, 0x8a700 |
+| operands of later float products exchanged, no other trace | `double now = (float)server->loc_time;` instead of `float now` | PROVEN, 0x8ac10, 0x8a700 |
+| `xor ebx, ebx` at the top of the function | the counters are declared before the first statement | PROVEN, 0x8ac10 |
+| dead store of a component missing | `v = a; v[1] = c;` | PROVEN, 0x8b4a0, 0x8a2b0, 0x8a390 |
+| `neg; sbb; inc` | `x ? false : true` | PROVEN, 0x8a390 |
+| a dword is spilled between two calls | `(float)f() - (float)g()` in one expression | PROVEN, 0x89160 |
+| `fcomp [m]` with a local | the float is a named local that is compared | PROVEN, 0x89230 |
+| sum of two vectors written straight to the target | `dim.addm(a, b)`; `dim = a + b` goes through a temporary | PROVEN, 0x8b660, 0x8b7d0 |
+| loop that counts down with the test at the end | `int i = max - 1; do { ... } while (i--);` | PROVEN, 0x8b8b0 |
+| float sum stored after every step | `d = x; d += y; d += z;` | PROVEN, 0x8bc30 |
+| call shared by both arms | the call stands once after the `if` | PROVEN, 0x87330 |
+| result byte kept in a register to the end | `bool result = false; ... return result;` | PROVEN, 0x87b70, 0x886a0 |
+| height computed once, `fxch` between two stores of `to` | `to = from + vec3_t(0.0f, dy, 0.0f)`; `to.set(...)` computes it again | STRONG by component, 0x89a40 (near) |
+| `fmul c; fadd r; fadd k` | `float extra = c * r; float reach = extra + r + k;`; in one expression it is factored to `(c + 1) * r` | STRONG by component, 0x89a40 (near) |
+| `fmul st(1); ... fstp st(0)` | `double diagonal = sqrt(..)`; a float gives `fmulp` | STRONG by component, 0x89a40 (near) |

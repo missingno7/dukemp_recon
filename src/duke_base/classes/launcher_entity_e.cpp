@@ -35,17 +35,6 @@ launcher_entity_e::~launcher_entity_e()
 {
 }
 
-void launcher_entity_e::handler()
-{
-	if (active.changed) {
-		if (active.value) {
-			sub_afa50();
-			active.value = 0;
-		}
-		active.reset();
-	}
-}
-
 void launcher_entity_e::init()
 {
 	object_e::init();
@@ -67,6 +56,17 @@ void launcher_entity_e::destroy()
 {
 	entity_t::destroy();
 	mem_sys_free(entities);
+}
+
+void launcher_entity_e::handler()
+{
+	if (active.changed) {
+		if (active.value) {
+			sub_afa50();
+			active.value = 0;
+		}
+		active.reset();
+	}
 }
 
 void launcher_entity_e::sub_afa50()

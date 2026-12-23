@@ -78,6 +78,10 @@ void map_e::pre_init()
 	object_e::pre_init();
 }
 
+void map_e::vf_103(mesh_t *mesh, rpacket_t *packet)
+{
+}
+
 void map_e::client_init()
 {
 	char path[256];
@@ -543,6 +547,11 @@ bool map_e::next_ray_triangle(vec3_t *a, vec3_t *b, vec3_t *c, float *t, int *ma
 	}
 }
 
+bool map_e::visible(void *a1, unsigned int a2, const vec3_t *const a3)
+{
+	return true;
+}
+
 bool map_e::visible(const vec3_t &a1, unsigned int a2, const vec3_t *const a3)
 {
 	return true;
@@ -628,15 +637,6 @@ void map_e::unlink_clist(cdata_t *a1)
 
 void map_e::net_send_update()
 {
-}
-
-void map_e::vf_103(mesh_t *mesh, rpacket_t *packet)
-{
-}
-
-bool map_e::visible(void *a1, unsigned int a2, const vec3_t *const a3)
-{
-	return true;
 }
 
 void map_e::handler()

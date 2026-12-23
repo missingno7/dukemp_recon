@@ -78,16 +78,16 @@ void seesaw_e::pre_destroy()
 	object_e::pre_destroy();
 }
 
-void seesaw_e::update_local_transforms()
-{
-	mass.axial.translate(mass.r_position);
-	mass.axial.rotate(mass.c_rotation);
-}
-
 void seesaw_e::set_rotation(const vec3_t &rotation)
 {
 	mass.c_rotation = rotation;
 	set_transforms_dirty();
+}
+
+void seesaw_e::update_local_transforms()
+{
+	mass.axial.translate(mass.r_position);
+	mass.axial.rotate(mass.c_rotation);
 }
 
 void seesaw_e::start(int target)

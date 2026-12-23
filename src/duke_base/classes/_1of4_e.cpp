@@ -21,40 +21,6 @@ _1of4_e::~_1of4_e()
 {
 }
 
-void _1of4_e::store_user_state(void *a1)
-{
-	char v1 = output0.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output1.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output2.value;
-	vfs_write(a1, &v1, 1);
-	v1 = output3.value;
-	vfs_write(a1, &v1, 1);
-	v1 = input.value;
-	vfs_write(a1, &v1, 1);
-}
-
-void _1of4_e::restore_user_state(void *a1)
-{
-	char v1;
-	vfs_read(a1, &v1, 1);
-	output0.value = v1;
-	vfs_read(a1, &v1, 1);
-	output1.value = v1;
-	vfs_read(a1, &v1, 1);
-	output2.value = v1;
-	vfs_read(a1, &v1, 1);
-	output3.value = v1;
-	vfs_read(a1, &v1, 1);
-	input.value = v1;
-}
-
-void _1of4_e::system()
-{
-	entity_t::system();
-}
-
 void _1of4_e::handler()
 {
 	if (input.changed) {
@@ -91,4 +57,38 @@ void _1of4_e::handler()
 		field_2ec = input.value;
 		input.reset();
 	}
+}
+
+void _1of4_e::store_user_state(void *a1)
+{
+	char v1 = output0.value;
+	vfs_write(a1, &v1, 1);
+	v1 = output1.value;
+	vfs_write(a1, &v1, 1);
+	v1 = output2.value;
+	vfs_write(a1, &v1, 1);
+	v1 = output3.value;
+	vfs_write(a1, &v1, 1);
+	v1 = input.value;
+	vfs_write(a1, &v1, 1);
+}
+
+void _1of4_e::restore_user_state(void *a1)
+{
+	char v1;
+	vfs_read(a1, &v1, 1);
+	output0.value = v1;
+	vfs_read(a1, &v1, 1);
+	output1.value = v1;
+	vfs_read(a1, &v1, 1);
+	output2.value = v1;
+	vfs_read(a1, &v1, 1);
+	output3.value = v1;
+	vfs_read(a1, &v1, 1);
+	input.value = v1;
+}
+
+void _1of4_e::system()
+{
+	entity_t::system();
 }

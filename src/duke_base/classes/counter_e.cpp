@@ -41,39 +41,6 @@ counter_e::~counter_e()
 {
 }
 
-void counter_e::store_user_state(void *a1)
-{
-	char v1 = start.value;
-	vfs_write(a1, &v1, 1);
-	v1 = stop.value;
-	vfs_write(a1, &v1, 1);
-	v1 = reset.value;
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, &output.value, 4);
-	vfs_write(a1, &field_298, 4);
-	vfs_write(a1, &field_29c, 4);
-	vfs_write(a1, &field_2a0, 4);
-	vfs_write(a1, &field_2a4, 4);
-	vfs_write(a1, &field_2a8, 4);
-}
-
-void counter_e::restore_user_state(void *a1)
-{
-	char v1;
-	vfs_read(a1, &v1, 1);
-	start.value = v1;
-	vfs_read(a1, &v1, 1);
-	stop.value = v1;
-	vfs_read(a1, &v1, 1);
-	reset.value = v1;
-	vfs_read(a1, &output.value, 4);
-	vfs_read(a1, &field_298, 4);
-	vfs_read(a1, &field_29c, 4);
-	vfs_read(a1, &field_2a0, 4);
-	vfs_read(a1, &field_2a4, 4);
-	vfs_read(a1, &field_2a8, 4);
-}
-
 void counter_e::system()
 {
 	entity_t::system();
@@ -193,4 +160,37 @@ void counter_e::handler()
 		}
 		output.send(sid, uid, field_298);
 	}
+}
+
+void counter_e::store_user_state(void *a1)
+{
+	char v1 = start.value;
+	vfs_write(a1, &v1, 1);
+	v1 = stop.value;
+	vfs_write(a1, &v1, 1);
+	v1 = reset.value;
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, &output.value, 4);
+	vfs_write(a1, &field_298, 4);
+	vfs_write(a1, &field_29c, 4);
+	vfs_write(a1, &field_2a0, 4);
+	vfs_write(a1, &field_2a4, 4);
+	vfs_write(a1, &field_2a8, 4);
+}
+
+void counter_e::restore_user_state(void *a1)
+{
+	char v1;
+	vfs_read(a1, &v1, 1);
+	start.value = v1;
+	vfs_read(a1, &v1, 1);
+	stop.value = v1;
+	vfs_read(a1, &v1, 1);
+	reset.value = v1;
+	vfs_read(a1, &output.value, 4);
+	vfs_read(a1, &field_298, 4);
+	vfs_read(a1, &field_29c, 4);
+	vfs_read(a1, &field_2a0, 4);
+	vfs_read(a1, &field_2a4, 4);
+	vfs_read(a1, &field_2a8, 4);
 }

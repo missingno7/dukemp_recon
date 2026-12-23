@@ -38,27 +38,6 @@ random_light_e::~random_light_e()
 {
 }
 
-void random_light_e::store_user_state(void *a1)
-{
-	entity_t::store_user_state(a1);
-	char v1 = activate.value;
-	vfs_write(a1, &v1, 1);
-	v1 = field_aa0;
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, &field_a9c, 4);
-}
-
-void random_light_e::restore_user_state(void *a1)
-{
-	entity_t::restore_user_state(a1);
-	char v1;
-	vfs_read(a1, &v1, 1);
-	activate.value = v1;
-	vfs_read(a1, &v1, 1);
-	field_aa0 = v1;
-	vfs_read(a1, &field_a9c, 4);
-}
-
 void random_light_e::system()
 {
 	entity_t::system();
@@ -100,4 +79,25 @@ void random_light_e::init()
 	mass.scale = (int)(on_value * 65535.0f);
 	flare_power = on_value;
 	field_a9c = ((float (*)())sys_rand)() * (on_delay_max - on_delay_min) + on_delay_min;
+}
+
+void random_light_e::store_user_state(void *a1)
+{
+	entity_t::store_user_state(a1);
+	char v1 = activate.value;
+	vfs_write(a1, &v1, 1);
+	v1 = field_aa0;
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, &field_a9c, 4);
+}
+
+void random_light_e::restore_user_state(void *a1)
+{
+	entity_t::restore_user_state(a1);
+	char v1;
+	vfs_read(a1, &v1, 1);
+	activate.value = v1;
+	vfs_read(a1, &v1, 1);
+	field_aa0 = v1;
+	vfs_read(a1, &field_a9c, 4);
 }

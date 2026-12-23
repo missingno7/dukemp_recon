@@ -67,6 +67,54 @@ void electric_finger_t::release()
 	shader = 0;
 }
 
+void electric_finger_t::alloc(int segments)
+{
+	if (custom_shader)
+		shader = mm_precache(shader_name.get_text());
+	else
+		shader = mm_precache(electric_finger_shader);
+	this->segments = segments;
+	vertex_count = segments * 2;
+	index_count = (segments - 1) * 6;
+	drawn_index_count = 0;
+	vertices = new vec3_t[vertex_count];
+	normals = new vec3_t[vertex_count];
+	texcoords = new vec2_t[vertex_count];
+	indices = new unsigned short[index_count];
+	colors = new unsigned long[vertex_count];
+
+	int i, j = 0;
+	float alpha = 1.0f;
+	float step;
+	int solid = (int)(segments * 0.9f);
+	step = 1.0f;
+	int fading = segments - solid;
+	if (fading > 0)
+		step = 1.0f / fading;
+	for (i = 0; i < segments; i++, j += 2) {
+		if (i >= solid) {
+			alpha -= step;
+			if (alpha < 0.0f)
+				alpha = 0.0f;
+		}
+		int c = (int)(alpha * 255.0f);
+		unsigned long color = (((255 << 8 | c) << 8 | c) << 8) | c;
+		colors[j] = color;
+		colors[j + 1] = color;
+	}
+	int row = segments;
+	segments--;
+	j = 0;
+	for (i = 0; i < segments; i++, j += 6) {
+		indices[j] = i;
+		indices[j + 1] = i + row + 1;
+		indices[j + 2] = i + row;
+		indices[j + 3] = i;
+		indices[j + 4] = i + 1;
+		indices[j + 5] = i + row + 1;
+	}
+}
+
 void electric_finger_t::init(int segments)
 {
 	flash_shader = mm_precache("shaders/particles/proj_plasma_explo.shd");

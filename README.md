@@ -7,8 +7,8 @@ As far as we know, neither the game nor this version of the engine was ever rele
 function. A function counts as done only when the original compiler produces the same bytes as the original program, and every address in it
 points to the right place.
 
-**This is an early stage.** The tools, the compiler settings and the first part of the code are in place. The game cannot be built or
-played from this source yet.
+**The game cannot be built or played from this source yet.** Most functions are done; the rest, and linking them into whole programs, are
+still in progress.
 
 ## Status
 
@@ -16,21 +16,21 @@ played from this source yet.
 
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| Game code (duke_base.dll) | `█████████████████████████░░░░░` 85.5% | 6,309 / 8,697 | 977,246 / 1,141,844 |
-| Shared engine library (p3shared.dll) | `█████████████████████████░░░░░` 83.5% | 1,362 / 1,605 | 162,297 / 194,346 |
-| Engine and main program (prism3d.exe) | `████████████████████████░░░░░░` 82.2% | 1,094 / 1,279 | 119,864 / 145,774 |
+| Game code (duke_base.dll) | `██████████████████████████░░░░` 87.0% | 6,335 / 8,697 | 994,157 / 1,141,844 |
+| Shared engine library (p3shared.dll) | `█████████████████████████░░░░░` 85.1% | 1,369 / 1,605 | 165,452 / 194,346 |
+| Engine and main program (prism3d.exe) | `█████████████████████████░░░░░` 85.0% | 1,103 / 1,279 | 124,036 / 145,774 |
 | OpenGL renderer (gl.dll) | `█████████████████████████░░░░░` 85.8% | 63 / 67 | 20,418 / 23,785 |
 | Direct3D 8 renderer (dx8.dll) | `█████████████████████████░░░░░` 83.8% | 101 / 135 | 19,196 / 22,888 |
 | Model code (pmd.dll, psm.dll, skmod.dll) | `████████████████████████████░░` 96.1% | 310 / 314 | 61,570 / 64,006 |
 | Image, sound and other loaders (loaders.dll) | `█████████████████████████████░` 97.7% | 73 / 74 | 23,579 / 24,131 |
 | Sound, input and client (ds8.dll, input.dll, client.dll) | `█████████████████████████████░` 97.3% | 151 / 166 | 26,675 / 27,412 |
-| **Total** | `█████████████████████████░░░░░` 85.8% | 9,463 / 12,337 | 1,410,845 / 1,644,186 |
+| **Total** | `██████████████████████████░░░░` 87.2% | 9,505 / 12,337 | 1,435,083 / 1,644,186 |
 
-Of this, 6,392 functions (1,008,911 bytes) come from source that our tools generate: the game classes and the functions that connect the modules. In the generated game classes many members and functions still have placeholder names such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.
+Of this, 105 functions (38,807 bytes) come from source that our tools generate: the functions that connect the modules. The game classes were first drafted by a tool and are now written and maintained by hand. 1,066 matched functions still have a placeholder name such as `sub_e1930` or `vf_94`, and many members one such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.
 
-3,154 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
+3,176 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
 
-51 of the matched functions (27,903 bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). A further 88 functions (12,628 bytes) come from separate assembler files, which the original had for the fast versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.
+54 of the matched functions (29,535 bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). A further 88 functions (12,628 bytes) come from separate assembler files, which the original had for the fast versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.
 
 <!-- progress:end -->
 

@@ -33,6 +33,10 @@ pendulum_e::pendulum_e()
 	swing.set(axis, 0.0f);
 }
 
+pendulum_e::~pendulum_e()
+{
+}
+
 void pendulum_e::init()
 {
 	object_e::init();
@@ -82,8 +86,4 @@ void pendulum_e::update_local_transforms()
 void pendulum_e::system()
 {
 	entity_t::system();
-}
-
-pendulum_e::~pendulum_e()
-{
 }

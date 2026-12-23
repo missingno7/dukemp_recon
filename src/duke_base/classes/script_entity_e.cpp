@@ -235,6 +235,12 @@ void script_entity_e::handler()
 	}
 }
 
+void script_entity_e::sub_b40f0()
+{
+	pending = started = true;
+	handler();
+}
+
 void script_entity_e::send_skip()
 {
 	if (playing)
@@ -467,10 +473,4 @@ void script_entity_e::restore_user_state(void *a1)
 	int v1;
 	vfs_read(a1, &v1, 4);
 	vfs_read(a1, &started, 1);
-}
-
-void script_entity_e::sub_b40f0()
-{
-	pending = started = true;
-	handler();
 }

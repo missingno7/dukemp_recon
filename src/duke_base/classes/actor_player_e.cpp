@@ -2472,17 +2472,6 @@ void actor_player_e::sub_7db90()
 	field_1118->sub_8a700(this);
 }
 
-// Force of a push of the player.
-float sub_7dfe0()
-{
-	float force = push_force;
-	if (game_module->state->field_1bc > 0.0f)
-		force = power_scale * push_force;
-	if (game_module->state->stats.power[2] > 0.0f)
-		force *= 10.0f;
-	return force;
-}
-
 void actor_player_e::vf_148(const char *a1, const char *a2)
 {
 	if (!field_111c)
@@ -2554,6 +2543,17 @@ void actor_player_e::vf_148(const char *a1, const char *a2)
 		sub_792f0(10, 0, 0, false, false);
 		message("power up provided. (cheater!)");
 	}
+}
+
+// Force of a push of the player.
+float sub_7dfe0()
+{
+	float force = push_force;
+	if (game_module->state->field_1bc > 0.0f)
+		force = power_scale * push_force;
+	if (game_module->state->stats.power[2] > 0.0f)
+		force *= 10.0f;
+	return force;
 }
 
 bool actor_player_e::sub_7e030(int state)

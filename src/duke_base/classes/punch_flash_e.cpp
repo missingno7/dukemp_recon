@@ -19,16 +19,6 @@ punch_flash_e::~punch_flash_e()
 {
 }
 
-void punch_flash_e::destroy()
-{
-	entity_t::destroy();
-	ci_dec_refs(shader);
-	if (sound) {
-		snd_delete(sound);
-	}
-	sound = 0;
-}
-
 void punch_flash_e::set_sound(const char *name)
 {
 	if (sound)
@@ -48,6 +38,16 @@ void punch_flash_e::init()
 	sprite.uv1.set(1.0f, 1.0f);
 	if (!sound)
 		set_sound("sounds/e01/weap/kick.ogg");
+}
+
+void punch_flash_e::destroy()
+{
+	entity_t::destroy();
+	ci_dec_refs(shader);
+	if (sound) {
+		snd_delete(sound);
+	}
+	sound = 0;
 }
 
 void punch_flash_e::c_handler()

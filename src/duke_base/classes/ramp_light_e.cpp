@@ -38,6 +38,15 @@ ramp_light_e::~ramp_light_e()
 {
 }
 
+void ramp_light_e::init()
+{
+	light_e::init();
+	mass.scale = (int)(on_value * 65535.0);
+	flare_power = on_value;
+	field_b08 = 0;
+	activate.receive(sid, uid, start_on);
+}
+
 void ramp_light_e::store_user_state(void *a1)
 {
 	entity_t::store_user_state(a1);
@@ -60,13 +69,4 @@ void ramp_light_e::restore_user_state(void *a1)
 void ramp_light_e::system()
 {
 	entity_t::system();
-}
-
-void ramp_light_e::init()
-{
-	light_e::init();
-	mass.scale = (int)(on_value * 65535.0);
-	flare_power = on_value;
-	field_b08 = 0;
-	activate.receive(sid, uid, start_on);
 }

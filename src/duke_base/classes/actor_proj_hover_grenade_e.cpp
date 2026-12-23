@@ -57,6 +57,18 @@ actor_proj_hover_grenade_e::~actor_proj_hover_grenade_e()
 {
 }
 
+void actor_proj_hover_grenade_e::destroy()
+{
+	class_12da78::destroy();
+	if (bounce_sound)
+		snd_delete(bounce_sound);
+	if (spin_sound)
+		snd_delete(spin_sound);
+	if (shoot_sound)
+		snd_delete(shoot_sound);
+	bounce_sound = 0;
+}
+
 void actor_proj_hover_grenade_e::init()
 {
 	class_12da78::init();
@@ -86,18 +98,6 @@ void actor_proj_hover_grenade_e::init()
 		spin_sound = snd_new("sounds/e03/monst/rat_bomb_spin.ogg", 5, server);
 		shoot_sound = snd_new("sounds/e03/monst/rat_bomb_shoot.ogg", 5, server);
 	}
-}
-
-void actor_proj_hover_grenade_e::destroy()
-{
-	class_12da78::destroy();
-	if (bounce_sound)
-		snd_delete(bounce_sound);
-	if (spin_sound)
-		snd_delete(spin_sound);
-	if (shoot_sound)
-		snd_delete(shoot_sound);
-	bounce_sound = 0;
 }
 
 // Flies, spins up, rises over the ground and shoots to all sides before it explodes.

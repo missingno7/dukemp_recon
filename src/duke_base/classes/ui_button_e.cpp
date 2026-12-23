@@ -41,31 +41,6 @@ ui_button_e::~ui_button_e()
 {
 }
 
-void ui_button_e::init()
-{
-	ui_view_e::init();
-	if (!_stricmp(type, "check")) {
-		field_258 = 1;
-	} else {
-		if (!_stricmp(type, "radio")) {
-			field_258 = 2;
-		}
-	}
-}
-
-void ui_button_e::handler()
-{
-	ui_view_e::handler();
-	if ((n_pml_flags & 4) || (s_pml_flags & 4) || (s2_pml_flags & 4) || (p_pml_flags & 4) || (d_pml_flags & 4)) {
-		n_pml_flags &= ~4;
-		s_pml_flags &= ~4;
-		s2_pml_flags &= ~4;
-		p_pml_flags &= ~4;
-		d_pml_flags &= ~4;
-		vf_83(0x10);
-	}
-}
-
 void ui_button_e::vf_70()
 {
 	ui_view_e::vf_70();
@@ -142,6 +117,19 @@ void ui_button_e::vf_70()
 	}
 }
 
+void ui_button_e::handler()
+{
+	ui_view_e::handler();
+	if ((n_pml_flags & 4) || (s_pml_flags & 4) || (s2_pml_flags & 4) || (p_pml_flags & 4) || (d_pml_flags & 4)) {
+		n_pml_flags &= ~4;
+		s_pml_flags &= ~4;
+		s2_pml_flags &= ~4;
+		p_pml_flags &= ~4;
+		d_pml_flags &= ~4;
+		vf_83(0x10);
+	}
+}
+
 void ui_button_e::vf_78(ui_event_t *event)
 {
 	ui_view_e::vf_78(event);
@@ -173,6 +161,18 @@ void ui_button_e::vf_78(ui_event_t *event)
 	}
 }
 
+void ui_button_e::init()
+{
+	ui_view_e::init();
+	if (!_stricmp(type, "check")) {
+		field_258 = 1;
+	} else {
+		if (!_stricmp(type, "radio")) {
+			field_258 = 2;
+		}
+	}
+}
+
 bool ui_button_e::vf_84()
 {
 	return field_254;
@@ -192,14 +192,6 @@ bool ui_button_e::vf_85(bool on)
 	return old;
 }
 
-bool ui_button_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
-{
-	if (message == 1 && !field_258) {
-		vf_85(0);
-	}
-	return ui_view_e::vf_80(view, message, a3, a4);
-}
-
 void ui_button_e::vf_87(int index, const char *command)
 {
 	if (index < 0) {
@@ -209,6 +201,29 @@ void ui_button_e::vf_87(int index, const char *command)
 	} else {
 		evd_commands.set(this, &evd_commands, index % 16, command);
 	}
+}
+
+bool ui_button_e::vf_72(const char *a1)
+{
+	bool handled = ui_view_e::vf_72(a1);
+	if (handled) {
+		return handled;
+	}
+	arg_t args;
+	args.separate(a1, ' ', -1, true, false);
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "push")) {
+		vf_85(v_atoi(args.argv[2]) != 0);
+		return true;
+	}
+	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_cmd")) {
+		vf_87(v_atoi(args.argv[2]), args.argv[3]);
+		return true;
+	}
+	if (args.argc == 2 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "press")) {
+		vf_86();
+		return true;
+	}
+	return false;
 }
 
 void ui_button_e::vf_86()
@@ -239,25 +254,10 @@ void ui_button_e::vf_83(int flags)
 	ui_view_e::vf_83(flags);
 }
 
-bool ui_button_e::vf_72(const char *a1)
+bool ui_button_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
 {
-	bool handled = ui_view_e::vf_72(a1);
-	if (handled) {
-		return handled;
+	if (message == 1 && !field_258) {
+		vf_85(0);
 	}
-	arg_t args;
-	args.separate(a1, ' ', -1, true, false);
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "push")) {
-		vf_85(v_atoi(args.argv[2]) != 0);
-		return true;
-	}
-	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_cmd")) {
-		vf_87(v_atoi(args.argv[2]), args.argv[3]);
-		return true;
-	}
-	if (args.argc == 2 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "press")) {
-		vf_86();
-		return true;
-	}
-	return false;
+	return ui_view_e::vf_80(view, message, a3, a4);
 }

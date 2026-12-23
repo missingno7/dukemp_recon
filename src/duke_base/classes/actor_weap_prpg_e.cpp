@@ -3,7 +3,6 @@
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/weapon_anims.h"
-#include "game/gen/actor_weap_prpg_e.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_prpg_e.h"
 #include "game/gen/game_module_t.h"
@@ -12,6 +11,8 @@
 #include "p3/if_rend.h"
 #include "p3/p3_collide.h"
 #include "p3/p3_defs.h"
+#pragma hdrstop
+#include "game/gen/actor_weap_prpg_e.h"
 
 static weapon_anim_set_t weapon_anims;
 const char *classname_actor_weap_prpg = "actor_weap_prpg";

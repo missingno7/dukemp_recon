@@ -21,24 +21,6 @@
 
 const char *classname_actor_proj_pbomb = "actor_proj_pbomb";
 
-actor_proj_pbomb_e::~actor_proj_pbomb_e()
-{
-}
-
-void actor_proj_pbomb_e::vf_132()
-{
-	field_bfc = true;
-}
-
-void actor_proj_pbomb_e::destroy()
-{
-	class_12da78::destroy();
-	if (field_c38) {
-		snd_delete(field_c38);
-	}
-	field_c38 = 0;
-}
-
 actor_proj_pbomb_e::actor_proj_pbomb_e()
 {
 	gravity_disabled = false;
@@ -57,6 +39,10 @@ actor_proj_pbomb_e::actor_proj_pbomb_e()
 	field_c30 = 0.4f;
 	damage = 45.0f;
 	field_c34 = true;
+}
+
+actor_proj_pbomb_e::~actor_proj_pbomb_e()
+{
 }
 
 void actor_proj_pbomb_e::init()
@@ -218,6 +204,11 @@ void actor_proj_pbomb_e::touch(colldesc_t *c)
 		field_c0c = false;
 		velocity.set(0.0f, 0.0f, 0.0f);
 	}
+}
+
+void actor_proj_pbomb_e::vf_132()
+{
+	field_bfc = true;
 }
 
 void actor_proj_pbomb_e::sub_4b220()
@@ -441,4 +432,13 @@ void actor_proj_pbomb_e::restore_user_state(void *a1)
 	vfs_read(a1, &landed, 1);
 	vfs_read(a1, &rest_rotation, 12);
 	vfs_read(a1, &field_c34, 1);
+}
+
+void actor_proj_pbomb_e::destroy()
+{
+	class_12da78::destroy();
+	if (field_c38) {
+		snd_delete(field_c38);
+	}
+	field_c38 = 0;
 }

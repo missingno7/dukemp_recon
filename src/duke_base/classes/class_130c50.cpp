@@ -61,6 +61,15 @@ void class_130c50::init()
 	}
 }
 
+int class_130c50::vf_143(const char *name)
+{
+	for (int i = 0; i < WPS_COUNT; i++) {
+		if (stricmp(name, weapon_state_names[i]) == 0)
+			return i;
+	}
+	return -1;
+}
+
 void class_130c50::vf_132(vec3_t *dir)
 {
 	class_137378 *actor = (class_137378 *)owner;
@@ -221,15 +230,6 @@ void class_130c50::vf_139(float time, bool keep_status)
 			fade.keep_status = keep_status;
 		}
 	}
-}
-
-int class_130c50::vf_143(const char *name)
-{
-	for (int i = 0; i < WPS_COUNT; i++) {
-		if (stricmp(name, weapon_state_names[i]) == 0)
-			return i;
-	}
-	return -1;
 }
 
 skmod_model_t *class_130c50::vf_142()

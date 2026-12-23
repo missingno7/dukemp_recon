@@ -36,81 +36,6 @@ ui_menuitem_e::~ui_menuitem_e()
 {
 }
 
-void ui_menuitem_e::handler()
-{
-	ui_view_e::handler();
-	if ((text_flags & 4) || (n_pml_flags & 4) || (s_pml_flags & 4) || (d_pml_flags & 4)) {
-		text_flags &= ~4;
-		n_pml_flags &= ~4;
-		s_pml_flags &= ~4;
-		d_pml_flags &= ~4;
-		vf_83(0x10);
-	}
-}
-
-void ui_menuitem_e::vf_78(ui_event_t *event)
-{
-	ui_view_e::vf_78(event);
-	if (window && window->field_20c) {
-		return;
-	}
-	if (is_selected() && (ui_get_ctrlcallback()(event) & 1)) {
-		vf_85();
-		event->type = UIE_NONE;
-	}
-}
-
-void ui_menuitem_e::vf_84(int index, const char *command)
-{
-	if (index < 0) {
-		for (int i = 0; i < 16; i++) {
-			commands[i].set("");
-		}
-	} else {
-		evd_commands.set(this, &evd_commands, index % 16, command);
-	}
-}
-
-void ui_menuitem_e::vf_85()
-{
-	vf_80(this, 5, 0, 0);
-	for (int i = 0; !window->field_20c && i < 16 && commands[i].get_text()[0]; i++) {
-		vf_72(commands[i].get_text());
-	}
-}
-
-void ui_menuitem_e::vf_83(int flags)
-{
-	if (flags & 0x1d) {
-		field_23c = false;
-	}
-	if (flags & 0x11) {
-		for (int i = 0; i < 3; i++) {
-			cached[i] = false;
-		}
-	}
-	ui_view_e::vf_83(flags);
-}
-
-bool ui_menuitem_e::vf_72(const char *a1)
-{
-	bool handled = ui_view_e::vf_72(a1);
-	if (handled) {
-		return handled;
-	}
-	arg_t args;
-	args.separate(a1, ' ', -1, true, false);
-	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_cmd")) {
-		vf_84(v_atoi(args.argv[2]), args.argv[3]);
-		return true;
-	}
-	if (args.argc == 2 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "press")) {
-		vf_85();
-		return true;
-	}
-	return false;
-}
-
 void ui_menuitem_e::vf_70()
 {
 	ui_view_e::vf_70();
@@ -171,4 +96,79 @@ void ui_menuitem_e::vf_70()
 	} else {
 		pml_buffer_flush(&buffers[2], 0, 0);
 	}
+}
+
+void ui_menuitem_e::handler()
+{
+	ui_view_e::handler();
+	if ((text_flags & 4) || (n_pml_flags & 4) || (s_pml_flags & 4) || (d_pml_flags & 4)) {
+		text_flags &= ~4;
+		n_pml_flags &= ~4;
+		s_pml_flags &= ~4;
+		d_pml_flags &= ~4;
+		vf_83(0x10);
+	}
+}
+
+void ui_menuitem_e::vf_78(ui_event_t *event)
+{
+	ui_view_e::vf_78(event);
+	if (window && window->field_20c) {
+		return;
+	}
+	if (is_selected() && (ui_get_ctrlcallback()(event) & 1)) {
+		vf_85();
+		event->type = UIE_NONE;
+	}
+}
+
+void ui_menuitem_e::vf_84(int index, const char *command)
+{
+	if (index < 0) {
+		for (int i = 0; i < 16; i++) {
+			commands[i].set("");
+		}
+	} else {
+		evd_commands.set(this, &evd_commands, index % 16, command);
+	}
+}
+
+bool ui_menuitem_e::vf_72(const char *a1)
+{
+	bool handled = ui_view_e::vf_72(a1);
+	if (handled) {
+		return handled;
+	}
+	arg_t args;
+	args.separate(a1, ' ', -1, true, false);
+	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_cmd")) {
+		vf_84(v_atoi(args.argv[2]), args.argv[3]);
+		return true;
+	}
+	if (args.argc == 2 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "press")) {
+		vf_85();
+		return true;
+	}
+	return false;
+}
+
+void ui_menuitem_e::vf_85()
+{
+	vf_80(this, 5, 0, 0);
+	for (int i = 0; !window->field_20c && i < 16 && commands[i].get_text()[0]; i++) {
+		vf_72(commands[i].get_text());
+	}
+}
+
+void ui_menuitem_e::vf_83(int flags)
+{
+	if (flags & 0x1d) {
+		field_23c = false;
+	}
+	if (flags & 0x11) {
+		for (int i = 0; i < 3; i++) {
+			cached[i] = false;
+		}
+	}
+	ui_view_e::vf_83(flags);
 }

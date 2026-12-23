@@ -29,27 +29,6 @@ timer_e::~timer_e()
 {
 }
 
-void timer_e::store_user_state(void *a1)
-{
-	char v1 = active.value;
-	vfs_write(a1, &v1, 1);
-	v1 = signal.value;
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, &curr_time.value, 4);
-	vfs_write(a1, &field_21c, 4);
-}
-
-void timer_e::restore_user_state(void *a1)
-{
-	char v1;
-	vfs_read(a1, &v1, 1);
-	active.value = v1;
-	vfs_read(a1, &v1, 1);
-	signal.value = v1;
-	vfs_read(a1, &curr_time.value, 4);
-	vfs_read(a1, &field_21c, 4);
-}
-
 void timer_e::system()
 {
 	entity_t::system();
@@ -81,4 +60,25 @@ void timer_e::init()
 	entity_t::init();
 	if (start_running)
 		active.receive(sid, uid, start_running);
+}
+
+void timer_e::store_user_state(void *a1)
+{
+	char v1 = active.value;
+	vfs_write(a1, &v1, 1);
+	v1 = signal.value;
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, &curr_time.value, 4);
+	vfs_write(a1, &field_21c, 4);
+}
+
+void timer_e::restore_user_state(void *a1)
+{
+	char v1;
+	vfs_read(a1, &v1, 1);
+	active.value = v1;
+	vfs_read(a1, &v1, 1);
+	signal.value = v1;
+	vfs_read(a1, &curr_time.value, 4);
+	vfs_read(a1, &field_21c, 4);
 }

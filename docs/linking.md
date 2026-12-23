@@ -29,6 +29,8 @@ The fourth object is an empty file here; what it was is unknown.
 - `operator new/delete` are the first inline functions of the headers and the project uses automatic precompiled headers (`/YX`, default of VC6 projects). The
   compiler then emits an inline function only when the source has consumed as much inline code as stood before it in the headers. STRONG: gives the position
   of `operator delete` in client, skmod, dx8 and pmd. CL stops with an internal error if `/YX` is used in a directory with a name of more than about 50 characters.
+- Which modules were built with `/YX`, tested on all accepted functions (2026-12-23): duke_base loses none of 6,334 and needs it for 0x86120 and 0xc6160 (STRONG: whole module);
+  prism3d.exe loses 0xd6a0, 0xd820, 0x127c0 and 0x22000 with it (STRONG: built without); p3shared and the plugins show no difference in their code.
 - `.bss`: variables stand in the order of a hash of their name. Within one bucket the one declared first has the higher address. This gives the order in which the
   headers were included. Variables with `= 0` follow behind all others. STRONG (client, input, dx8, gl, skmod, psm, loaders).
 - The slot of a variable therefore tests a name. Agreeing: `client`, `input_dlguard`, `dinput_device`, `dinput_hinst`, `dx8_device`, `psm_loader_handle`,

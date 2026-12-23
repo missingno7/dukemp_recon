@@ -184,11 +184,6 @@ void particles_e::draw(const vec3_t &a1)
 	}
 }
 
-bool particles_e::edit_val_changed(const char *a1, int a2, const char *a3, const char *a4)
-{
-	return false;
-}
-
 void particles_e::system()
 {
 	entity_t::system();
@@ -318,6 +313,11 @@ bool particles_e::edit_evalue_valid(evalue_def_t *def)
 	if (!strcmp(def->name, "radius") && mass.dimensions.length_squared() > 0.001)
 		return false;
 	return true;
+}
+
+bool particles_e::edit_val_changed(const char *a1, int a2, const char *a3, const char *a4)
+{
+	return false;
 }
 
 // Lines of the editor: one command takes the next vertices of v. The macros are ours.

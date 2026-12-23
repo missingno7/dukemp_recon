@@ -2,14 +2,18 @@
 #define P3_IMAGE_H
 #include "p3_types.h"
 
-struct png_conv_struct_t {  // size 0x20; used fields only, names ours
+struct png_conv_struct_t {  // size 0x20; names ours
     unsigned int width;  // 0x0
     unsigned int height;  // 0x4
-    int unk_8;
-    int unk_c;
-    unsigned int temp_size;  // 0x10
+    unsigned int row_size;  // 0x8  bytes of a row of the result
+    unsigned int image_size;  // 0xc
+    unsigned int temp_size;  // 0x10  unpacked data, with one filter byte for each row
     hbmp_type type;  // 0x14
-    int unk_18[2];
+    unsigned char bit_depth;  // 0x18
+    unsigned char color_type;  // 0x19  2 RGB, 3 palette, 6 RGBA
+    unsigned char out_bytes;  // 0x1a  bytes of a pixel of the result
+    unsigned char in_bytes;  // 0x1b  bytes of a pixel in the file
+    int header_size;  // 0x1c  offset of the chunk behind IHDR
 };
 
 P3_API bool decompress_jpeg(const unsigned char *, int, unsigned char *);

@@ -20,7 +20,7 @@
 
 // Not matched yet.
 bool uvmod_matrix(ireg_t *);    // 0x22a70
-bool uv_environment(ireg_t *);  // 0x22ad0
+static bool uv_environment(ireg_t *);  // 0x22ad0, below
 bool color_center(ireg_t *);    // 0x21f20
 
 static r_stream_t streams[32];
@@ -480,6 +480,46 @@ static const matrix_t flip_z = {
 	0, 0, -1, 0,
 	0, 0, 0, 1
 };
+
+// Sphere map computed here: the mirrored view vector of every point, in the space of the camera.
+static bool uv_environment(ireg_t *r)
+{
+	r->c_stream[r->layer]->hw = true;
+	float *dst = (float *)r->c_stream[r->layer]->dst;
+	const vec3_t *points = (const vec3_t *)r->v_stream->src;
+	r_stream_t *ns = r->n_stream;
+	const vec3_t *normals = (const vec3_t *)ns->src;
+	unsigned int count = r->vpacket->driver->v_count(r->vpacket);
+	matrix_t m;
+	mult_matrix_matrix_no(&m, *r->modelview, *rend_camera_matrix());
+	mult_matrix_matrix_lo(&m, m, flip_z);
+	vec3_t *v = (vec3_t *)_alloca(count * sizeof(vec3_t));
+	vec3_t *n = (vec3_t *)_alloca(count * sizeof(vec3_t));
+	mult_point_matrixf(v, points, &m, count, sizeof(vec3_t), sizeof(vec3_t));
+	mult_vector_matrixf(n, normals, &m, count, sizeof(vec3_t), sizeof(vec3_t));
+	for (unsigned int i = count; i; i--) {
+		vec3_normalize_fast(v, *v);
+		float d = (*v ^ *n) * 2.0f;
+		const vec3_t &b = *n;
+		const vec3_t &a = *v++;
+		n++;
+		vec3_t t;
+		t[0] = a[0] - b[0] * d;
+		t[1] = a[1] - b[1] * d;
+		t[2] = a[2] - b[2] * d + 1.0f;
+		float length = sqrt_rgh(t[0] * t[0] + t[1] * t[1] + t[2] * t[2]) * 2.0f;
+		if (length == 0.0f) {
+			dst[0] = 0.5f;
+			dst[1] = 0.5f;
+		} else {
+			length = 1.0f / length;
+			dst[0] = t[0] * length + 0.5f;
+			dst[1] = t[1] * length + 0.5f;
+		}
+		dst += 2;
+	}
+	return true;
+}
 
 // Sphere map computed by the renderer.
 static bool uv_environment_hw(ireg_t *r)

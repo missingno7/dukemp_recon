@@ -45,16 +45,16 @@ void crate_e::vf_144()
 	}
 }
 
+const char *crate_e::vf_103(float *)
+{
+	return "scripts/particles/damage_wood.sc";
+}
+
 void crate_e::edit_init()
 {
 	entity_base_t::edit_init();
 	sub_68a50();
 	field_bf4 = 1;
-}
-
-const char *crate_e::vf_103(float *)
-{
-	return "scripts/particles/damage_wood.sc";
 }
 
 bool crate_e::edit_val_changed(const char *name, int a2, const char *value, const char *a4)

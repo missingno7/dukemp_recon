@@ -57,6 +57,11 @@ platform_entity_e::~platform_entity_e()
 {
 }
 
+void platform_entity_e::destroy()
+{
+	map_e::destroy();
+}
+
 void platform_entity_e::init()
 {
 	object_e::init();
@@ -68,11 +73,6 @@ void platform_entity_e::init()
 		fade_to = 0;
 	reset();
 	active.receive(sid, uid, start_active);
-}
-
-void platform_entity_e::destroy()
-{
-	map_e::destroy();
 }
 
 void platform_entity_e::handler()

@@ -9,7 +9,6 @@
 #include "p3/p3_image.h"
 #include "p3/p3_render.h"
 
-
 // the larger of two integers (name ours; a function, not __max: the result stays in one register)
 inline int v_imax(int a, int b) { return a > b ? a : b; }
 
@@ -50,6 +49,7 @@ inline float fast_inverse(float f)
 	float y = *(float *)&i;
 	return y * (2.0f - y * f);
 }
+
 unsigned long pack_light_color(float r, float g, float b);
 
 inline void scale_vector(vec3_t &out, const vec3_t &v, float s)
@@ -57,6 +57,113 @@ inline void scale_vector(vec3_t &out, const vec3_t &v, float s)
 	out[0] = s * v[0];
 	out[1] = s * v[1];
 	out[2] = s * v[2];
+}
+
+void warn_light_e::system()
+{
+	entity_t::system();
+}
+
+void warn_light_e::init()
+{
+	light_e::init();
+	activate.receive(sid, uid, start_on);
+}
+
+void warn_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *lightmap, const matrix_t &matrix)
+{
+	if (activate.value) {
+		const vec3_t *points = proto->packet[0]->driver->control_points(proto->packet[0]);
+		vec3_t dir;
+		mult_vector_matrix(&dir, &direction, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		vec3_t pos = get_world_pos();
+		mult_point_matrixf(&pos, &pos, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		unsigned int width = lightmap->x_size;
+		unsigned int rows = lightmap->y_size;
+		unsigned int x_orig = lightmap->x_orig;
+		unsigned int y_orig = lightmap->y_orig;
+		unsigned char *levels = (unsigned char *)_alloca(width * rows * 2);
+		unsigned char *q = levels;
+		vec3_t d;
+		vec3_t p, row;
+		p = row = points[0] + points[1] * (float)x_orig + points[2] * (float)y_orig;
+		if (cone_type == 0) {
+			for (unsigned int y = 0; y < rows; y++) {
+				for (unsigned int x = 0; x < width; x++) {
+					d.subm(p, pos);
+					switch (rot_axis) {
+					case 0: d[0] = 0.0f; break;
+					case 1: d[1] = 0.0f; break;
+					case 2: d[2] = 0.0f; break;
+					}
+					vec3_normalize_fast(&d, d);
+					int level = (int)(vec3_dot(dir, d) * mass.scale);
+					*q++ = v_imax(0, level) >> 8;
+					p += points[1];
+				}
+				row += points[2];
+				p = row;
+			}
+		} else {
+			for (unsigned int y = 0; y < rows; y++) {
+				for (unsigned int x = 0; x < width; x++) {
+					d.subm(p, pos);
+					switch (rot_axis) {
+					case 0: d[0] = 0.0f; break;
+					case 1: d[1] = 0.0f; break;
+					case 2: d[2] = 0.0f; break;
+					}
+					float f = vec3_dot(dir, d);
+					int level = (int)(f * f / d.length_squared() * mass.scale);
+					*q++ = v_imax(0, level) >> 8;
+					p += points[1];
+				}
+				row += points[2];
+				p = row;
+			}
+		}
+		map_add_map_scaled_patch((unsigned char *)bitmap->surface, (const unsigned char *)lightmap->surface, levels, bitmap->x_size, bitmap->y_size, width, rows, x_orig, y_orig);
+		bitmap->set_change(lightmap->x_orig, lightmap->y_orig, lightmap->x_orig + lightmap->x_size, lightmap->y_orig + lightmap->y_size);
+	}
+}
+
+void warn_light_e::handler()
+{
+	float delta = server->loc_tdelta;
+	light_e::handler();
+	if (activate.value) {
+		if (clockwise)
+			field_a94 += delta * speed;
+		else
+			field_a94 -= delta * speed;
+		float angle = fmod(field_a94, 360.0);
+		field_a94 = angle;
+		change++;
+		switch (rot_axis) {
+		case 0: {
+			quat_t q;
+			q.set(vec3_t(1.0f, 0.0f, 0.0f), angle);
+			direction = q.get_cartes();
+			break;
+		}
+		case 1: {
+			quat_t q;
+			q.set(vec3_t(0.0f, 1.0f, 0.0f), angle);
+			direction = q.get_cartes();
+			break;
+		}
+		case 2: {
+			quat_t q;
+			q.set(vec3_t(0.0f, 0.0f, 1.0f), angle);
+			matrix_t m;
+			vec3_t v(1.0f, 0.0f, 0.0f);
+			q.get_matrix(&m);
+			mult_vector_matrixf(&direction, &v, &m, 1, sizeof(vec3_t), sizeof(vec3_t));
+			break;
+		}
+		}
+		mass.axial.matrix.mult_vector(&direction);
+	}
 }
 
 void warn_light_e::luminate(unsigned long *out, const unsigned long *in, const vec3_t *verts, const vec3_t *normals, int count, const matrix_t &matrix, const vec3_t &, light_qual_t)
@@ -139,56 +246,6 @@ void warn_light_e::pre_draw()
 	}
 }
 
-void warn_light_e::system()
-{
-	entity_t::system();
-}
-
-void warn_light_e::init()
-{
-	light_e::init();
-	activate.receive(sid, uid, start_on);
-}
-
-void warn_light_e::handler()
-{
-	float delta = server->loc_tdelta;
-	light_e::handler();
-	if (activate.value) {
-		if (clockwise)
-			field_a94 += delta * speed;
-		else
-			field_a94 -= delta * speed;
-		float angle = fmod(field_a94, 360.0);
-		field_a94 = angle;
-		change++;
-		switch (rot_axis) {
-		case 0: {
-			quat_t q;
-			q.set(vec3_t(1.0f, 0.0f, 0.0f), angle);
-			direction = q.get_cartes();
-			break;
-		}
-		case 1: {
-			quat_t q;
-			q.set(vec3_t(0.0f, 1.0f, 0.0f), angle);
-			direction = q.get_cartes();
-			break;
-		}
-		case 2: {
-			quat_t q;
-			q.set(vec3_t(0.0f, 0.0f, 1.0f), angle);
-			matrix_t m;
-			vec3_t v(1.0f, 0.0f, 0.0f);
-			q.get_matrix(&m);
-			mult_vector_matrixf(&direction, &v, &m, 1, sizeof(vec3_t), sizeof(vec3_t));
-			break;
-		}
-		}
-		mass.axial.matrix.mult_vector(&direction);
-	}
-}
-
 void warn_light_e::store_user_state(void *a1)
 {
 	entity_t::store_user_state(a1);
@@ -210,62 +267,4 @@ void warn_light_e::restore_user_state(void *a1)
 	vfs_read(a1, &direction[0], 4);
 	vfs_read(a1, &direction[1], 4);
 	vfs_read(a1, &direction[2], 4);
-}
-
-
-void warn_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *lightmap, const matrix_t &matrix)
-{
-	if (activate.value) {
-		const vec3_t *points = proto->packet[0]->driver->control_points(proto->packet[0]);
-		vec3_t dir;
-		mult_vector_matrix(&dir, &direction, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
-		vec3_t pos = get_world_pos();
-		mult_point_matrixf(&pos, &pos, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
-		unsigned int width = lightmap->x_size;
-		unsigned int rows = lightmap->y_size;
-		unsigned int x_orig = lightmap->x_orig;
-		unsigned int y_orig = lightmap->y_orig;
-		unsigned char *levels = (unsigned char *)_alloca(width * rows * 2);
-		unsigned char *q = levels;
-		vec3_t d;
-		vec3_t p, row;
-		p = row = points[0] + points[1] * (float)x_orig + points[2] * (float)y_orig;
-		if (cone_type == 0) {
-			for (unsigned int y = 0; y < rows; y++) {
-				for (unsigned int x = 0; x < width; x++) {
-					d.subm(p, pos);
-					switch (rot_axis) {
-					case 0: d[0] = 0.0f; break;
-					case 1: d[1] = 0.0f; break;
-					case 2: d[2] = 0.0f; break;
-					}
-					vec3_normalize_fast(&d, d);
-					int level = (int)(vec3_dot(dir, d) * mass.scale);
-					*q++ = v_imax(0, level) >> 8;
-					p += points[1];
-				}
-				row += points[2];
-				p = row;
-			}
-		} else {
-			for (unsigned int y = 0; y < rows; y++) {
-				for (unsigned int x = 0; x < width; x++) {
-					d.subm(p, pos);
-					switch (rot_axis) {
-					case 0: d[0] = 0.0f; break;
-					case 1: d[1] = 0.0f; break;
-					case 2: d[2] = 0.0f; break;
-					}
-					float f = vec3_dot(dir, d);
-					int level = (int)(f * f / d.length_squared() * mass.scale);
-					*q++ = v_imax(0, level) >> 8;
-					p += points[1];
-				}
-				row += points[2];
-				p = row;
-			}
-		}
-		map_add_map_scaled_patch((unsigned char *)bitmap->surface, (const unsigned char *)lightmap->surface, levels, bitmap->x_size, bitmap->y_size, width, rows, x_orig, y_orig);
-		bitmap->set_change(lightmap->x_orig, lightmap->y_orig, lightmap->x_orig + lightmap->x_size, lightmap->y_orig + lightmap->y_size);
-	}
 }

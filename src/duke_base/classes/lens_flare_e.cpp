@@ -48,16 +48,6 @@ lens_flare_e::lens_flare_e()
 	type |= 0x200000;
 }
 
-lens_flare_e::~lens_flare_e()
-{
-	mem_sys_free(shader);
-}
-
-void lens_flare_e::c_handler()
-{
-	entity_t::c_handler();
-}
-
 void lens_flare_e::init()
 {
 	object_e::init();
@@ -91,6 +81,11 @@ void lens_flare_e::init()
 	mass.stop_matcher.deny_superset(0x100, 0x20000, false);
 }
 
+lens_flare_e::~lens_flare_e()
+{
+	mem_sys_free(shader);
+}
+
 void lens_flare_e::destroy()
 {
 	for (unsigned int i = 0; i < shader_count; i++) {
@@ -119,6 +114,11 @@ static inline void normalize_rgh(vec2_t &v)
 	float scale = recip_rgh(sqrt_rgh(v[0] * v[0] + v[1] * v[1]));
 	v[0] *= scale;
 	v[1] *= scale;
+}
+
+void lens_flare_e::c_handler()
+{
+	entity_t::c_handler();
 }
 
 void lens_flare_e::draw(const vec3_t &p)

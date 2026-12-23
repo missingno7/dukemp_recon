@@ -59,69 +59,6 @@ mover_lin_e::~mover_lin_e()
 {
 }
 
-void mover_lin_e::handler()
-{
-	map_e::handler();
-	if (active.value) {
-		sub_fbf00();
-	}
-	if (active.changed) {
-		running.send(sid, uid, active.value);
-		active.reset();
-	}
-}
-
-unsigned int mover_lin_e::edit_camera_ctrl()
-{
-	if (!loop_type && way_point_count) {
-		return (way_point_count + 1);
-	} else {
-		return way_point_count;
-	}
-}
-
-bool mover_lin_e::edit_get_camera(vec3_t *position, vec3_t *rotation, float *fov, float time)
-{
-	int from, to;
-	switch (loop_type) {
-	case 0:
-		time *= way_point_count;
-		from = (unsigned int)floor(time) % way_point_count;
-		to = (unsigned int)ceil(time) % way_point_count;
-		break;
-	case 1:
-	case 2:
-		time *= way_point_count - 1;
-		from = floor(time);
-		to = ceil(time);
-		break;
-	default:
-		from = to = 0;
-		time = 0.0f;
-		error("unknown loop_type");
-		break;
-	}
-	time -= from;
-	position->lerp(way_point[from], way_point[to], time);
-	rot_from.set_ypr(way_rot[from]);
-	rot_to.set_ypr(way_rot[to]);
-	quat_t q;
-	q.slerp(rot_from, rot_to, time);
-	*rotation = q.get_ypr();
-	*fov = 90.0f;
-	return true;
-}
-
-void mover_lin_e::store_user_state(void *a1)
-{
-	entity_t::store_user_state(a1);
-	vfs_write(a1, &field_cc4, 4);
-	vfs_write(a1, &field_cc8, 4);
-	vfs_write(a1, &remaining, 4);
-	char v1 = field_ccc;
-	vfs_write(a1, &v1, 1);
-}
-
 void mover_lin_e::update_local_transforms()
 {
 	object_e::update_local_transforms();
@@ -131,22 +68,6 @@ void mover_lin_e::update_local_transforms()
 void mover_lin_e::system()
 {
 	entity_t::system();
-}
-
-void mover_lin_e::restore_user_state(void *a1)
-{
-	vec3_t delta;
-	entity_t::restore_user_state(a1);
-	vfs_read(a1, &field_cc4, 4);
-	vfs_read(a1, &field_cc8, 4);
-	set_segment();
-	float old = remaining;
-	vfs_read(a1, &remaining, 4);
-	delta = dir * (old - remaining);
-	set_delta(delta);
-	char v1;
-	vfs_read(a1, &v1, 1);
-	field_ccc = v1 != 0;
 }
 
 void mover_lin_e::init()
@@ -159,6 +80,18 @@ void mover_lin_e::init()
 	sub_fbce0();
 	if (start_running)
 		active.receive(sid, uid, 1);
+}
+
+void mover_lin_e::handler()
+{
+	map_e::handler();
+	if (active.value) {
+		sub_fbf00();
+	}
+	if (active.changed) {
+		running.send(sid, uid, active.value);
+		active.reset();
+	}
 }
 
 void mover_lin_e::clip_delta(vec3_t *delta)
@@ -241,6 +174,34 @@ void mover_lin_e::sub_fbf00()
 	}
 }
 
+// The way as a line strip; a looping mover also gets the line back to its first point.
+int mover_lin_e::edit_draw(edit_draw_command_t *cmd, vec3_t *points, edit_draw_state_t, const vec3_t &)
+{
+	if (!way_point_count)
+		return 0;
+	unsigned int i;
+	for (i = 0; i < way_point_count; i++)
+		points[i] = way_point[i];
+	do { } while (0);  // a compiled-out check of the original
+	cmd[0].type = DTE_LINE_STRIP;
+	cmd[0].offset = 0;
+	cmd[0].count = way_point_count;
+	cmd[0].color = 0;
+	unsigned int last = way_point_count;
+	int count = 1;
+	bool closed = loop_type == 0;
+	if (closed) {
+		points[last] = way_point[last - 1];
+		points[last + 1] = way_point[0];
+		cmd[1].type = DTE_LINE;
+		cmd[1].offset = last;
+		cmd[1].count = 1;
+		cmd[1].color = 0xffa0a0a0;
+		count = 2;
+	}
+	return count;
+}
+
 void mover_lin_e::edit_set_initial(evalue_def_t *def, int index)
 {
 	if (!stricmp(def->name, "way_point")) {
@@ -265,4 +226,71 @@ void mover_lin_e::edit_set_initial(evalue_def_t *def, int index)
 		else
 			way_rot[index] = way_rot[index - 1];
 	}
+}
+
+unsigned int mover_lin_e::edit_camera_ctrl()
+{
+	if (!loop_type && way_point_count) {
+		return (way_point_count + 1);
+	} else {
+		return way_point_count;
+	}
+}
+
+bool mover_lin_e::edit_get_camera(vec3_t *position, vec3_t *rotation, float *fov, float time)
+{
+	int from, to;
+	switch (loop_type) {
+	case 0:
+		time *= way_point_count;
+		from = (unsigned int)floor(time) % way_point_count;
+		to = (unsigned int)ceil(time) % way_point_count;
+		break;
+	case 1:
+	case 2:
+		time *= way_point_count - 1;
+		from = floor(time);
+		to = ceil(time);
+		break;
+	default:
+		from = to = 0;
+		time = 0.0f;
+		error("unknown loop_type");
+		break;
+	}
+	time -= from;
+	position->lerp(way_point[from], way_point[to], time);
+	rot_from.set_ypr(way_rot[from]);
+	rot_to.set_ypr(way_rot[to]);
+	quat_t q;
+	q.slerp(rot_from, rot_to, time);
+	*rotation = q.get_ypr();
+	*fov = 90.0f;
+	return true;
+}
+
+void mover_lin_e::store_user_state(void *a1)
+{
+	entity_t::store_user_state(a1);
+	vfs_write(a1, &field_cc4, 4);
+	vfs_write(a1, &field_cc8, 4);
+	vfs_write(a1, &remaining, 4);
+	char v1 = field_ccc;
+	vfs_write(a1, &v1, 1);
+}
+
+void mover_lin_e::restore_user_state(void *a1)
+{
+	vec3_t delta;
+	entity_t::restore_user_state(a1);
+	vfs_read(a1, &field_cc4, 4);
+	vfs_read(a1, &field_cc8, 4);
+	set_segment();
+	float old = remaining;
+	vfs_read(a1, &remaining, 4);
+	delta = dir * (old - remaining);
+	set_delta(delta);
+	char v1;
+	vfs_read(a1, &v1, 1);
+	field_ccc = v1 != 0;
 }

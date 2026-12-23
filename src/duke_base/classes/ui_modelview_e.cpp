@@ -38,21 +38,6 @@ void ui_modelview_e::sub_11d350()
 	}
 }
 
-void ui_modelview_e::vf_84(const char *a1)
-{
-	if (field_4a8) {
-		pmd_play_idx(field_4a8, pmd_find_anim_name(field_4a8, a1), 1);
-	}
-}
-
-void ui_modelview_e::handler()
-{
-	ui_view_e::handler();
-	if (field_4a8) {
-		pmd_update_time(field_4a8, server->loc_tdelta);
-	}
-}
-
 void ui_modelview_e::vf_85(const char *name)
 {
 	sub_11d350();
@@ -81,38 +66,18 @@ int ui_modelview_e::vf_87(int skin)
 	return old;
 }
 
+void ui_modelview_e::vf_84(const char *a1)
+{
+	if (field_4a8) {
+		pmd_play_idx(field_4a8, pmd_find_anim_name(field_4a8, a1), 1);
+	}
+}
+
 void ui_modelview_e::init()
 {
 	if (model[0]) {
 		vf_85(model);
 	}
-}
-
-bool ui_modelview_e::vf_72(const char *a1)
-{
-	bool handled = ui_view_e::vf_72(a1);
-	if (handled) {
-		return handled;
-	}
-	arg_t args;
-	args.separate(a1, ' ', -1, true, false);
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_animation")) {
-		vf_84(args.argv[2]);
-		return true;
-	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_model")) {
-		vf_85(args.argv[2]);
-		return true;
-	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "change_skin")) {
-		vf_87(v_atoi(args.argv[2]));
-		return true;
-	}
-	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_skin")) {
-		vf_86(v_atoi(args.argv[2]), args.argv[3]);
-		return true;
-	}
-	return false;
 }
 
 void ui_modelview_e::vf_70()
@@ -142,4 +107,39 @@ void ui_modelview_e::vf_70()
 		rend_pop();
 		rend_cache_flush();
 	}
+}
+
+void ui_modelview_e::handler()
+{
+	ui_view_e::handler();
+	if (field_4a8) {
+		pmd_update_time(field_4a8, server->loc_tdelta);
+	}
+}
+
+bool ui_modelview_e::vf_72(const char *a1)
+{
+	bool handled = ui_view_e::vf_72(a1);
+	if (handled) {
+		return handled;
+	}
+	arg_t args;
+	args.separate(a1, ' ', -1, true, false);
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_animation")) {
+		vf_84(args.argv[2]);
+		return true;
+	}
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_model")) {
+		vf_85(args.argv[2]);
+		return true;
+	}
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "change_skin")) {
+		vf_87(v_atoi(args.argv[2]));
+		return true;
+	}
+	if ((args.argc == 3 || args.argc == 4) && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_skin")) {
+		vf_86(v_atoi(args.argv[2]), args.argv[3]);
+		return true;
+	}
+	return false;
 }

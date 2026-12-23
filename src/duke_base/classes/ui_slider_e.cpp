@@ -38,51 +38,6 @@ ui_slider_e::ui_slider_e()
 	max_value = 100;
 }
 
-int ui_slider_e::vf_87()
-{
-	return (int)floor((max_value - min_value) * position + min_value + 0.5f);
-}
-
-int ui_slider_e::vf_84(int value)
-{
-	int old = vf_87();
-	position = (float)(value - min_value) / (float)(max_value - min_value);
-	return old;
-}
-
-int ui_slider_e::vf_85(int value)
-{
-	int old = min_value;
-	min_value = value;
-	return old;
-}
-
-int ui_slider_e::vf_86(int value)
-{
-	int old = max_value;
-	max_value = value;
-	return old;
-}
-
-void ui_slider_e::handler()
-{
-	ui_view_e::handler();
-	if (field_2d8 && !window->is_visible()) {
-		window->clear_mouse_view();
-		int value = vf_87();
-		vf_80(this, 5, &value, 0);
-		field_2d8 = 0;
-	}
-	if ((n_pml_flags & 4) || (s_pml_flags & 4) || (p_pml_flags & 4) || (d_pml_flags & 4) || (background_flags & 4)) {
-		n_pml_flags &= ~4;
-		s_pml_flags &= ~4;
-		p_pml_flags &= ~4;
-		d_pml_flags &= ~4;
-		background_flags &= ~4;
-		vf_83(0x10);
-	}
-}
-
 void ui_slider_e::vf_70()
 {
 	ui_view_e::vf_70();
@@ -184,40 +139,49 @@ void ui_slider_e::vf_70()
 	}
 }
 
-void ui_slider_e::vf_83(int flags)
+int ui_slider_e::vf_87()
 {
-	if (flags & 0x1d) {
-		field_2dc = false;
-	}
-	if (flags & 0x11) {
-		for (int i = 0; i < 5; i++) {
-			cached[i] = false;
-		}
-	}
-	ui_view_e::vf_83(flags);
+	return (int)floor((max_value - min_value) * position + min_value + 0.5f);
 }
 
-bool ui_slider_e::vf_72(const char *a1)
+int ui_slider_e::vf_84(int value)
 {
-	bool handled = ui_view_e::vf_72(a1);
-	if (handled) {
-		return handled;
+	int old = vf_87();
+	position = (float)(value - min_value) / (float)(max_value - min_value);
+	return old;
+}
+
+int ui_slider_e::vf_85(int value)
+{
+	int old = min_value;
+	min_value = value;
+	return old;
+}
+
+int ui_slider_e::vf_86(int value)
+{
+	int old = max_value;
+	max_value = value;
+	return old;
+}
+
+void ui_slider_e::handler()
+{
+	ui_view_e::handler();
+	if (field_2d8 && !window->is_visible()) {
+		window->clear_mouse_view();
+		int value = vf_87();
+		vf_80(this, 5, &value, 0);
+		field_2d8 = 0;
 	}
-	arg_t args;
-	args.separate(a1, ' ', -1, true, false);
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_value")) {
-		vf_84(v_atoi(args.argv[2]));
-		return true;
+	if ((n_pml_flags & 4) || (s_pml_flags & 4) || (p_pml_flags & 4) || (d_pml_flags & 4) || (background_flags & 4)) {
+		n_pml_flags &= ~4;
+		s_pml_flags &= ~4;
+		p_pml_flags &= ~4;
+		d_pml_flags &= ~4;
+		background_flags &= ~4;
+		vf_83(0x10);
 	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_min")) {
-		vf_85(v_atoi(args.argv[2]));
-		return true;
-	}
-	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_max")) {
-		vf_86(v_atoi(args.argv[2]));
-		return true;
-	}
-	return false;
 }
 
 bool ui_slider_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
@@ -248,4 +212,77 @@ bool ui_slider_e::vf_80(ui_view_e *view, int message, void *a3, void *a4)
 		}
 	}
 	return result;
+}
+
+static inline float interpolate(int base, int range, float t)
+{
+	return range * t + base;
+}
+
+// The value that belongs to a distance along the track. Name ours.
+inline int ui_slider_e::value_at(int pos)
+{
+	if (pos < 0) {
+		pos = 0;
+	}
+	if (pos > track_length) {
+		pos = track_length;
+	}
+	return round_int(interpolate(min_value, max_value - min_value, (float)pos / track_length));
+}
+
+// The handle follows the mouse, given in normalized screen coordinates.
+void ui_slider_e::drag(float x, float y)
+{
+	rect_t point;
+	point.l = 0.0f;
+	point.r = x;
+	point.t = y;
+	point.b = 0.0f;
+	to_csystem(&point);
+	if (vertical) {
+		vf_84(value_at((int)(point.t - track.t)));
+	} else {
+		vf_84(value_at((int)(point.r - track.l)));
+	}
+	if (action_on_drag) {
+		int now = vf_87();
+		vf_80(this, 5, &now, 0);
+	}
+}
+
+bool ui_slider_e::vf_72(const char *a1)
+{
+	bool handled = ui_view_e::vf_72(a1);
+	if (handled) {
+		return handled;
+	}
+	arg_t args;
+	args.separate(a1, ' ', -1, true, false);
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_value")) {
+		vf_84(v_atoi(args.argv[2]));
+		return true;
+	}
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_min")) {
+		vf_85(v_atoi(args.argv[2]));
+		return true;
+	}
+	if (args.argc == 3 && (!_stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !_stricmp(args.argv[1], "set_max")) {
+		vf_86(v_atoi(args.argv[2]));
+		return true;
+	}
+	return false;
+}
+
+void ui_slider_e::vf_83(int flags)
+{
+	if (flags & 0x1d) {
+		field_2dc = false;
+	}
+	if (flags & 0x11) {
+		for (int i = 0; i < 5; i++) {
+			cached[i] = false;
+		}
+	}
+	ui_view_e::vf_83(flags);
 }

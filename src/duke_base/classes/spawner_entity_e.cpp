@@ -106,17 +106,6 @@ void spawner_entity_e::destroy()
 	entity_t::destroy();
 }
 
-void spawner_entity_e::c_handler()
-{
-	entity_t::c_handler();
-	if (spawn_parent) {
-		vec3_t offset;
-		mass.r_position = spawn_parent->get_world_pos() + offset.rotatem(spawn_offset, spawn_parent->mass.c_rotation);
-		set_transforms_dirty();
-	}
-	vf_94();
-}
-
 void spawner_entity_e::s_handler()
 {
 	entity_t::s_handler();
@@ -126,6 +115,17 @@ void spawner_entity_e::s_handler()
 			sub_b5f70();
 		}
 	}
+}
+
+void spawner_entity_e::c_handler()
+{
+	entity_t::c_handler();
+	if (spawn_parent) {
+		vec3_t offset;
+		mass.r_position = spawn_parent->get_world_pos() + offset.rotatem(spawn_offset, spawn_parent->mass.c_rotation);
+		set_transforms_dirty();
+	}
+	vf_94();
 }
 
 void spawner_entity_e::vf_94()

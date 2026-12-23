@@ -2,9 +2,10 @@
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
-#include "game/gen/life_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
+#pragma hdrstop
+#include "game/gen/life_e.h"
 
 const char *classname_life = "life";
 
@@ -17,6 +18,15 @@ life_e::life_e()
 const char *life_e::get_model_name()
 {
 	return "life";
+}
+
+unsigned long life_e::get_edit_color()
+{
+	return 0xff663333;
+}
+
+life_e::~life_e()
+{
 }
 
 int life_e::pick_up(actor_player_e *player)
@@ -43,13 +53,4 @@ void life_e::init()
 			}
 		}
 	}
-}
-
-unsigned long life_e::get_edit_color()
-{
-	return 0xff663333;
-}
-
-life_e::~life_e()
-{
 }

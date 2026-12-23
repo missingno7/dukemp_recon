@@ -77,12 +77,6 @@ actor_explo_e::~actor_explo_e()
 {
 }
 
-void actor_explo_e::init()
-{
-	actor_model_e::init();
-	field_b20.send(sid, uid, start_active);
-}
-
 void actor_explo_e::destroy()
 {
 	actor_model_e::destroy();
@@ -92,6 +86,12 @@ void actor_explo_e::destroy()
 		srv_kill(light->server, light);
 	}
 	light = 0;
+}
+
+void actor_explo_e::init()
+{
+	actor_model_e::init();
+	field_b20.send(sid, uid, start_active);
 }
 
 void precache_explosions(entity_proc_t *server)

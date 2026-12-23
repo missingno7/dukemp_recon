@@ -2,12 +2,13 @@
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
-#include "game/gen/ammo_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
 #include "p3/p3_defs.h"
 #include "game/player_stats.h"
 #include <stddef.h>
+#pragma hdrstop
+#include "game/gen/ammo_e.h"
 
 const char *classname_ammo = "ammo";
 
@@ -22,6 +23,15 @@ ammo_e::ammo_e()
 	vf_98(vec3_t(24.0f, 24.0f, 24.0f));
 	full_sound = 0;
 	full_told = false;
+}
+
+unsigned long ammo_e::get_edit_color()
+{
+	return 0xff3366ff;
+}
+
+ammo_e::~ammo_e()
+{
 }
 
 void ammo_e::init()
@@ -59,15 +69,6 @@ void ammo_e::init()
 	}
 	full_sound = snd_new("sounds/e01/powerups/pu_no_ammo.ogg", 0, server);
 	precache();
-}
-
-unsigned long ammo_e::get_edit_color()
-{
-	return 0xff3366ff;
-}
-
-ammo_e::~ammo_e()
-{
 }
 
 void ammo_e::destroy()

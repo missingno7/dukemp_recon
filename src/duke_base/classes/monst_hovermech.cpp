@@ -1,4 +1,5 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// First draft by tools/classgen.py, maintained by hand; names: see the headers.
+// One source file in the original: the data of the headers exists once for all these classes. The name of the file is ours.
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
@@ -16,12 +17,17 @@
 #include "p3/p3_collide.h"
 #include <math.h>
 #include <stdlib.h>
+#include "game/gen/monst_hovermech1_e.h"
+#include "game/gen/monst_hovermech2_e.h"
+#include "game/gen/actor_proj_laser_bolt_e.h"
+#include "game/gen/monst_hovermech3_e.h"
 
 extern const char *classname_actor_explo;
 extern const char *classname_actor_debris;
-extern const char *classname_monst_hovermech1;
-extern const char *classname_monst_hovermech2;
-extern const char *classname_monst_hovermech3;
+
+const char *classname_monst_hovermech1 = "monst_hovermech1";
+const char *classname_monst_hovermech2 = "monst_hovermech2";
+const char *classname_monst_hovermech3 = "monst_hovermech3";
 
 monst_anim_set_t class_129970::anims;
 
@@ -600,4 +606,172 @@ void class_129970::vf_106(unsigned char a1)
 		class_12c288::vf_106(a1);
 		break;
 	}
+}
+
+void monst_hovermech1_e::init()
+{
+	class_129970::init();
+	click_delay = 5.0f;
+	field_b60 = 0.6f;
+	ranged_dist = 5.0f;
+}
+
+bool monst_hovermech1_e::vf_145()
+{
+	return false;
+}
+
+void monst_hovermech1_e::vf_186()
+{
+}
+
+void monst_hovermech1_e::touch(colldesc_t *a1)
+{
+	class_12b838::touch(a1);
+	if (!field_a14 && !flags.dead) {
+		entity_t *other = a1->entity;
+		if ((other->type & 2) && (other->type_user & 2) && (server->flags & 8)) {
+			unsigned char message = 0x86;
+			net_send(&message, sizeof(message), true);
+		}
+	}
+}
+
+bool monst_hovermech1_e::vf_156()
+{
+	if (player && player->mass.r_position[1] - player->mass.dimensions_yred - (player->mass.dimensions[1] - player->mass.dimensions_yred) > mass.r_position[1])
+		return true;
+	return false;
+}
+
+bool monst_hovermech1_e::vf_157()
+{
+	if (player && mass.r_position[1] + 5.0f > player->mass.r_position[1] - player->mass.dimensions_yred + (player->mass.dimensions[1] - player->mass.dimensions_yred))
+		return true;
+	return false;
+}
+
+void monst_hovermech2_e::init()
+{
+	class_129970::init();
+	click_delay = 3.5f;
+	height_factor = 0.65f;
+	srv_kill(server, srv_spawn_script(server, "scripts/proj/proj_laser_bolt.sc", "laser-bolt"));
+}
+
+void monst_hovermech2_e::vf_186()
+{
+	vec3_t direction;
+	ypr_2_cartes(&direction, mass.c_rotation);
+	actor_proj_laser_bolt_e *bolt = (actor_proj_laser_bolt_e *)srv_spawn_script(server, "scripts/proj/proj_laser_bolt.sc", "laser-bolt");
+	if (bolt) {
+		bolt->damage = damage_ranged;
+		int bone = skmod_get_bone_index(model_inst, "hover_gun");
+		matrix_t m;
+		skmod_get_bone_transform(model_inst, bone, &m);
+		vec3_t position(0.0f, 23.0f, 0.0f);
+		m.mult_point(&position);
+		mass.axial.matrix.mult_point(&position);
+		bolt->mass.r_position = position;
+		bolt->mass.c_rotation = mass.c_rotation;
+		bolt->mass.position_velocity = direction * 1000.0f;
+		bolt->sub_39000(this, 10.0f, true, true);
+		bolt->vf_131("beam_length", 30.0f);
+		bolt->vf_131("update", 1.0f);
+		snd_position(attack_sound, mass.r_position);
+		snd_play(attack_sound);
+	}
+}
+
+bool monst_hovermech2_e::vf_156()
+{
+	if (player && player->mass.r_position[1] - player->mass.dimensions_yred + (player->mass.dimensions[1] - player->mass.dimensions_yred) * 0.5f > mass.r_position[1])
+		return true;
+	return false;
+}
+
+bool monst_hovermech2_e::vf_157()
+{
+	if (player && player->mass.r_position[1] - player->mass.dimensions_yred + (player->mass.dimensions[1] - player->mass.dimensions_yred) * 0.8f < mass.r_position[1])
+		return true;
+	return false;
+}
+
+void monst_hovermech3_e::init()
+{
+	class_129970::init();
+	click_delay = 2.0f;
+	actor_debris_e *casing = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+	if (casing) {
+		casing->sub_655b0("casing");
+		casing->amount_min = 1;
+		casing->amount_max = 1;
+		casing->field_c0c = 1.0f;
+		casing->field_c10 = 1.0f;
+		casing->flare_degree = 0.0f;
+		casing->force_multiplier = 2.0f;
+		casing->number_of_uses = 0;
+		casing->auto_reset = true;
+		casing->start_active = false;
+		casing->particles.sprite_width = 0.4f;
+		casing->particles.sprite_height = 0.25f;
+		casing->field_c24 = false;
+		casing->sub_66250("shaders/particles/hovermech_bullet_casing.shd");
+		casing->init();
+		casing->sub_8b520(this);
+	}
+	height_factor = 0.65f;
+	srv_kill(server, srv_spawn_script(server, "scripts/proj/proj_laser_bolt.sc", "laser-bolt"));
+}
+
+void monst_hovermech3_e::vf_186()
+{
+	if (model_inst) {
+		vec3_t direction;
+		ypr_2_cartes(&direction, mass.c_rotation);
+		actor_proj_laser_bolt_e *bolt = (actor_proj_laser_bolt_e *)srv_spawn_script(server, "scripts/proj/proj_laser_bolt.sc", "laser-bolt");
+		if (bolt) {
+			bolt->damage = damage_ranged;
+			int bone = skmod_get_bone_index(model_inst, "hover_barrels");
+			matrix_t m;
+			skmod_get_bone_transform(model_inst, bone, &m);
+			vec3_t position(0.0f, -2.0f, 0.0f);
+			m.mult_point(&position);
+			mass.axial.matrix.mult_point(&position);
+			bolt->mass.r_position = position;
+			bolt->mass.c_rotation = mass.c_rotation;
+			bolt->mass.position_velocity = direction * 1000.0f;
+			bolt->sub_39000(this, 10.0f, true, true);
+			bolt->vf_131("beam_length", 60.0f);
+			bolt->vf_131("update", 1.0f);
+			if (bolt->beam.shader)
+				ci_dec_refs(bolt->beam.shader);
+			bolt->beam.shader = 0;
+			bolt->beam.shader = mm_precache("shaders/particles/proj_laserbolt_hm3.shd");
+			direction = direction * -1.0f;
+			vec3_t rotation(0.0f, 0.0f, 1.0f);
+			vec3_t turn(60.0f, rand() % 5 + 15.0f, 0.0f);
+			rotation.rotate(turn);
+			cartes_2_ypr(&turn, direction);
+			rotation.rotate(turn);
+			cartes_2_ypr(&rotation, rotation);
+			sub_22c70(position, rotation);
+			snd_position(attack_sound, mass.r_position);
+			snd_play(attack_sound);
+		}
+	}
+}
+
+bool monst_hovermech3_e::vf_156()
+{
+	if (player && mass.r_position[1] - 10.0f < player->mass.r_position[1] - player->mass.dimensions_yred + (player->mass.dimensions[1] - player->mass.dimensions_yred) * 0.5f)
+		return true;
+	return false;
+}
+
+bool monst_hovermech3_e::vf_157()
+{
+	if (player && mass.r_position[1] - 10.0f > player->mass.r_position[1] - player->mass.dimensions_yred + (player->mass.dimensions[1] - player->mass.dimensions_yred) * 0.8f)
+		return true;
+	return false;
 }

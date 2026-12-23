@@ -1,4 +1,5 @@
-// First draft by tools/classgen.py, maintained by hand; names: see the header.
+// First draft by tools/classgen.py, maintained by hand; names: see the headers.
+// One source file in the original: the data of the headers exists once for all these classes. The name of the file is ours.
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
@@ -10,8 +11,18 @@
 #include "game/gen/class_12da78.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/free_light_e.h"
+#include "game/gen/monst_femech1_e.h"
+#include "game/gen/monst_femech2_e.h"
+#include "game/gen/monst_femech3_e.h"
+#include "game/gen/class_12bbc0.h"
+#include "game/gen/monst_femechB_e.h"
 
-extern const char *classname_monst_femech3, *classname_monst_femechB, *classname_actor_proj_fm_bolt2;
+extern const char *classname_actor_proj_fm_bolt2;
+
+const char *classname_monst_femech1 = "monst_femech1";
+const char *classname_monst_femech2 = "monst_femech2";
+const char *classname_monst_femech3 = "monst_femech3";
+const char *classname_monst_femechB = "monst_femechB";
 
 monst_anim_set_t class_127ab0::anims;
 
@@ -597,4 +608,101 @@ void class_127ab0::sub_1a890()
 void class_127ab0::vf_190(const monst_alert_t *a1)
 {
 	class_12b838::vf_190(a1);
+}
+
+void monst_femech1_e::init()
+{
+	class_127ab0::init();
+	ranged_dist = 1.0f;
+	melee_dist = 150.0f;
+	run_chance = 40;
+	melee_damage_type = 1;
+	explosion_part = 0.6f;
+}
+
+void monst_femech2_e::init()
+{
+	class_127ab0::init();
+	ranged_dist = 1.0f;
+	melee_dist = 150.0f;
+	run_chance = 50;
+	melee_damage_type = 7;
+	explosion_part = 0.3f;
+	entity_t *v1 = srv_spawn_entity(server, classname_actor_proj_fm_bolt2, 0);
+	if (v1) {
+		v1->init();
+		srv_kill(server, v1);
+	}
+}
+
+void monst_femech3_e::set_alpha(float a1)
+{
+	if (death_type == 3) {
+		class_12b838::set_alpha(a1);
+	} else {
+		set_brightness(a1);
+	}
+}
+
+void monst_femech3_e::init()
+{
+	flags.gun_light = true;
+	class_127ab0::init();
+	gun_light->light->mass.color.set(50.0f, 50.0f, 255.0f);
+	ranged_dist = 600.0f;
+	melee_dist = 150.0f;
+	run_chance = 65;
+	idle_delay = 0.3f;
+	melee_damage_type = 7;
+	entity_t *v1 = srv_spawn_entity(server, classname_actor_proj_fm_bolt2, 0);
+	if (v1) {
+		v1->init();
+		srv_kill(server, v1);
+	}
+}
+
+void monst_femech3_e::vf_199(int a1)
+{
+	if (a1 == 27 || a1 == 33) {
+		for (int i = 0; i < 3; i++)
+			bolts[i].active = true;
+		sub_33d50(0.6f, 6, 0);
+		sub_33d50(0.3f, 5, 0);
+	}
+	class_127ab0::vf_199(a1);
+}
+
+monst_femechB_e::monst_femechB_e()
+{
+	flags.boss = true;
+	flags.dormant = true;
+	activate.assign(PA_input);
+	activate.set_type(PT_logical);
+	regp(&activate, "activate");
+}
+
+void monst_femechB_e::init()
+{
+	monst_femech3_e::init();
+}
+
+monst_femechB_e::~monst_femechB_e()
+{
+}
+
+void monst_femechB_e::destroy()
+{
+	class_127ab0::destroy();
+}
+
+void monst_femechB_e::s_handler()
+{
+	if (flags.dormant) {
+		if (activate.changed && activate.value)
+			net_send_u8(0x83, true);
+	} else {
+		class_12b838::s_handler();
+		if (!flags.dormant)
+			sub_2ea30(20.0f, true);
+	}
 }

@@ -135,15 +135,6 @@ void babe_e::destroy()
 	field_e58 = 0;
 }
 
-void babe_e::store_user_state(void *a1)
-{
-	int v1 = 1;
-	activated_item_e::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_d5c, 1);
-	vfs_write(a1, &field_e10, 4);
-}
-
 void babe_e::c_handler()
 {
 	game_module->sub_e7060(server);
@@ -247,6 +238,15 @@ void babe_e::sub_60c30(skmod_anim_data_t *data, bool loop)
 	if (field_e30 && loop) {
 		skmod_set_anim_parm(model_inst, field_e30, 3, loop_forever);
 	}
+}
+
+void babe_e::store_user_state(void *a1)
+{
+	int v1 = 1;
+	activated_item_e::store_user_state(a1);
+	vfs_write(a1, &v1, 4);
+	vfs_write(a1, &field_d5c, 1);
+	vfs_write(a1, &field_e10, 4);
 }
 
 void babe_e::restore_user_state(void *a1)

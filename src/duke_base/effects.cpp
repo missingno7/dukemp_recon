@@ -272,18 +272,6 @@ void electric_effect_t::add_sparks(int count, vec3_t position)
 	}
 }
 
-// A point on a sphere around the origin.
-void electric_effect_t::random_on_sphere(vec3_t *position, float radius)
-{
-	float yaw = rand() % 101 * 0.01f;
-	yaw *= 360.0f;
-	vec3_t rotation(0.0f, 0.0f, rand() % 360);
-	vec3_t v(0.0f, 0.0f, 1.0f);
-	v.rotate_yaw(yaw);
-	v.rotate(rotation);
-	*position = v * radius;
-}
-
 bool electric_effect_t::is_active()
 {
 	bool active = flash;
@@ -377,17 +365,6 @@ void fire_effect_t::draw(const vec3_t &camera, float frame_time)
 	systems[0].draw(camera, true);
 	systems[1].draw(camera, true);
 	drawn = true;
-}
-
-void fire_effect_t::random_on_sphere(vec3_t *position, float radius)
-{
-	float yaw = rand() % 101 * 0.01f;
-	yaw *= 360.0f;
-	vec3_t rotation(0.0f, 0.0f, rand() % 360);
-	vec3_t v(0.0f, 0.0f, 1.0f);
-	v.rotate_yaw(yaw);
-	v.rotate(rotation);
-	*position = v * radius;
 }
 
 void fire_effect_t::add(int count)
@@ -519,6 +496,29 @@ void glow_effect_t::draw(const vec3_t &camera, float frame_time)
 	matrix = *rend_get_matrix();
 	particles.draw(camera, true);
 	drawn = true;
+}
+
+void fire_effect_t::random_on_sphere(vec3_t *position, float radius)
+{
+	float yaw = rand() % 101 * 0.01f;
+	yaw *= 360.0f;
+	vec3_t rotation(0.0f, 0.0f, rand() % 360);
+	vec3_t v(0.0f, 0.0f, 1.0f);
+	v.rotate_yaw(yaw);
+	v.rotate(rotation);
+	*position = v * radius;
+}
+
+// A point on a sphere around the origin.
+void electric_effect_t::random_on_sphere(vec3_t *position, float radius)
+{
+	float yaw = rand() % 101 * 0.01f;
+	yaw *= 360.0f;
+	vec3_t rotation(0.0f, 0.0f, rand() % 360);
+	vec3_t v(0.0f, 0.0f, 1.0f);
+	v.rotate_yaw(yaw);
+	v.rotate(rotation);
+	*position = v * radius;
 }
 
 void glow_effect_t::random_on_sphere(vec3_t *position, float radius)

@@ -3,13 +3,14 @@
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/weapon_anims.h"
-#include "game/gen/actor_weap_base_e.h"
 #include "game/gen/actor_debris_e.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_base_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/game_state.h"
 #include "p3/p3_defs.h"
+#pragma hdrstop
+#include "game/gen/actor_weap_base_e.h"
 
 static weapon_anim_set_t weapon_anims;
 const char *classname_actor_weap_base = "actor_weap_base";

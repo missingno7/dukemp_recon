@@ -5,7 +5,7 @@
 FILE is any unit, also a class file with many functions; -f picks the function (needed if the file has several). Several files are variants: they are compiled in
 parallel and only ranked. Flags default to those of the unit in config/, else -O2 -G6 -MD -GX. Put scratch files next to the unit or give full include names.
 """
-import difflib, json, os, sys
+import difflib, json, os, re, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -47,7 +47,11 @@ def measure(obj, module, rva, sub):
     for q in orel: a[q:q + 4] = bytes(4)
     for q in rel: b[q:q + 4] = bytes(4)
     diff = sum(x != y for x, y in zip(a, b)) + abs(len(a) - len(b)); same = sum(x.size for x in sm.get_matching_blocks()) / max(len(A), len(B), 1)
-    return dict(name=f.name + (' (bytes before the edit of GOG)' if edited else ''), size=size, ours=n, diff=diff, agree=same, equal=len(a) == len(b) and not diff and set(orel) == set(rel)), sm, A, B
+    if 0 < same < 1:                                                 # the same without the offsets of stack slots: tells a wrong slot order from a wrong structure
+        X, Y = ([re.sub(r'\[(esp|ebp)(?: [+-] (?!\w*[*])\w+)?\]', r'[\1]', x[0]) for x in L] for L in (A, B))
+        masked = sum(x.size for x in difflib.SequenceMatcher(None, X, Y, False).get_matching_blocks()) / max(len(A), len(B), 1)
+    else: masked = same
+    return dict(name=f.name + (' (bytes before the edit of GOG)' if edited else ''), size=size, ours=n, diff=diff, agree=same, masked=masked, equal=len(a) == len(b) and not diff and set(orel) == set(rel)), sm, A, B
 
 
 def show(res, ctx=2):
@@ -72,7 +76,8 @@ def main(a):
     with ThreadPoolExecutor(6) as ex: R = list(ex.map(one, fs))
     for f, r in zip(fs, R):
         if isinstance(r, str): print(Path(f).name, 'ERROR', r); continue
-        h = r[0]; print(f"{Path(f).name if len(fs) > 1 else h['name'][:100]}: size {h['ours']}/{h['size']}, {h['diff']} bytes differ, instructions agree {h['agree']:.3f}{'  EQUAL (targets not proven here)' if h['equal'] else ''}")
+        h = r[0]; near = f" ({h['masked']:.3f} without stack offsets)" if h['masked'] - h['agree'] > .002 else ''
+        print(f"{Path(f).name if len(fs) > 1 else h['name'][:100]}: size {h['ours']}/{h['size']}, {h['diff']} bytes differ, instructions agree {h['agree']:.3f}{near}{'  EQUAL (targets not proven here)' if h['equal'] else ''}")
         if len(fs) == 1 and not quiet and not h['equal']: show(r, ctx)
         if h['equal']:
             for x, y in {(p[1].split(' ; ')[1], q[1].split(' ; ')[1]) for p, q in zip(r[2], r[3]) if ' ; ' in p[1] and ' ; ' in q[1]}:

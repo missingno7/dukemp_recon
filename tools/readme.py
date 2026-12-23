@@ -36,11 +36,13 @@ def section():
             e = extents(m, True); a = acc.get(m, {})
             assert set(a) <= set(e), f'{m}: accepted address outside the first-party census'
             t = [x + y for x, y in zip(t, (len(a), len(e), sum(e[r] for r in a), sum(e.values())))]
-            g = [r for r in a if a[r]['unit'].startswith(('src/duke_base/', 'src/vexgen/')) or re.match(r'\?\w+_if_init@@', a[r]['name'])]; gen[0] += len(g); gen[1] += sum(e[r] for r in g)
+            g = [r for r in a if a[r]['unit'].startswith('src/vexgen/') or re.match(r'\?\w+_if_init@@', a[r]['name'])]; gen[0] += len(g); gen[1] += sum(e[r] for r in g)
         row(name, t); T = [x + y for x, y in zip(T, t)]
     row('**Total**', T); own = [v for a in acc.values() for v in a.values() if v.get('self')]; asm = [v for a in acc.values() for v in a.values() if v.get('asm', 'nasm') != 'nasm']; sep = [e[1] for m in FIRST_PARTY for e in [(r, extents(m, True)[r]) for r, v in acc.get(m, {}).items() if v.get('asm') == 'nasm']]
-    return '\n'.join(out + ['', f'Of this, {gen[0]:,} functions ({gen[1]:,} bytes) come from source that our tools generate: the game classes and the functions that connect the modules. '
-                                'In the generated game classes many members and functions still have placeholder names such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.', '',
+    place = sum(bool(re.search(r'\?(sub|vf)_[0-9a-f]+@', v['name'])) for a in acc.values() for v in a.values())
+    return '\n'.join(out + ['', f'Of this, {gen[0]:,} functions ({gen[1]:,} bytes) come from source that our tools generate: the functions that connect the modules. '
+                                'The game classes were first drafted by a tool and are now written and maintained by hand. '
+                                f'{place:,} matched functions still have a placeholder name such as `sub_e1930` or `vf_94`, and many members one such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.', '',
                                f'{len(own):,} of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the '
                                 'checker proves that our source always means the same thing by our name for it.', '',
                                f"{len(asm):,} of the matched functions ({sum(v['size'] for v in asm):,} bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an "

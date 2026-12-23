@@ -57,6 +57,19 @@ particle_system_t::particle_system_t()
 }
 
 // Gives back the shader, the models and the sounds.
+particle_system_t::~particle_system_t()
+{
+	if (particles)
+		mem_sys_free(particles);
+	particles = 0;
+	if (debris)
+		mem_sys_free(debris);
+	debris = 0;
+	if (sorted)
+		mem_sys_free(sorted);
+	sorted = 0;
+}
+
 void particle_system_t::release()
 {
 	if (shader)
@@ -829,6 +842,37 @@ void particle_system_t::draw_debris()
 			rend_pop();
 		}
 		d = d->next;
+	}
+}
+
+// Draws the parts of a debris model with the texture coordinates of the model instance. Name ours; the original has no copy of its own.
+static inline void draw_mesh_parts(psys_mesh_part_t *part, model_inst_t *inst, vec3_t *camera, psys_debris_t *d)
+{
+	vec3_t *vertices;
+	vec3_t *normals;
+	vec2_t *texcoords;
+	unsigned short *indices;
+	while (part) {
+		if (part->shader && part->data && part->vertex_count <= 200) {
+			vertices = part->data;
+			normals = vertices + part->vertex_count;
+			indices = (unsigned short *)(normals + part->vertex_count);
+			texcoords = inst->texcoords[part->index];
+			rend_cache_render(0x8007, 1, 0, 0.0f, G_TRIANGLE_LIST, part->shader, part->vertex_count, part->index_count, &vertices, 0, &texcoords, &normals, 0,
+				indices, camera, 25.0f, d->color);
+		}
+		part = part->next;
+	}
+}
+
+void particle_system_t::draw_debris_mesh(psys_debris_t *d, vec3_t *camera)
+{
+	if (d->mesh) {
+		psys_mesh_part_t *part = d->mesh->parts;
+		model_inst_t *inst = (model_inst_t *)d->model->get_mem_fix();
+		draw_mesh_parts(part, inst, camera, d);
+		if (inst)
+			d->model->unfix(1);
 	}
 }
 

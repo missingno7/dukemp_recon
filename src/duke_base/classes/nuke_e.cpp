@@ -2,9 +2,10 @@
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
-#include "game/gen/nuke_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
+#pragma hdrstop
+#include "game/gen/nuke_e.h"
 
 const char *classname_nuke = "nuke";
 
@@ -19,6 +20,15 @@ nuke_e::nuke_e()
 const char *nuke_e::get_model_name()
 {
 	return "nuke";
+}
+
+unsigned long nuke_e::get_edit_color()
+{
+	return 0xff00ffff;
+}
+
+nuke_e::~nuke_e()
+{
 }
 
 void nuke_e::init()
@@ -41,12 +51,22 @@ void nuke_e::init()
 	}
 }
 
+void nuke_e::destroy()
+{
+	class_132820::destroy();
+}
+
 int nuke_e::pick_up(actor_player_e *player)
 {
 	if (fade_start == 0.0f) {
 		player->sub_792f0(6, 0, 1, true, true);
 	}
 	return class_132820::pick_up(player);
+}
+
+void nuke_e::c_handler()
+{
+	class_132820::c_handler();
 }
 
 void nuke_e::set_alpha(unsigned char alpha)
@@ -64,23 +84,4 @@ void nuke_e::set_alpha(unsigned char alpha)
 			}
 		}
 	}
-}
-
-unsigned long nuke_e::get_edit_color()
-{
-	return 0xff00ffff;
-}
-
-nuke_e::~nuke_e()
-{
-}
-
-void nuke_e::destroy()
-{
-	class_132820::destroy();
-}
-
-void nuke_e::c_handler()
-{
-	class_132820::c_handler();
 }

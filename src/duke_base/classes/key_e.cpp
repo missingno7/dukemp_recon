@@ -2,10 +2,11 @@
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
-#include "game/gen/key_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
 #include <stddef.h>
+#pragma hdrstop
+#include "game/gen/key_e.h"
 
 const char *classname_key = "key";
 
@@ -19,6 +20,15 @@ key_e::key_e()
 	key_type = def_key_type;
 	fade_glow = 1;
 	gravity_disabled = true;
+}
+
+unsigned long key_e::get_edit_color()
+{
+	return 0xffaa6666;
+}
+
+key_e::~key_e()
+{
 }
 
 void key_e::init()
@@ -66,13 +76,4 @@ const char *key_e::get_model_name()
 		return "key_red";
 	}
 	return "";
-}
-
-unsigned long key_e::get_edit_color()
-{
-	return 0xffaa6666;
-}
-
-key_e::~key_e()
-{
 }

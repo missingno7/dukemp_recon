@@ -26,15 +26,6 @@ actor_proj_smech_r_e::~actor_proj_smech_r_e()
 {
 }
 
-void actor_proj_smech_r_e::destroy()
-{
-	actor_proj_prpg_e::destroy();
-	if (fly_sound) {
-		snd_delete(fly_sound);
-		fly_sound = 0;
-	}
-}
-
 void actor_proj_smech_r_e::init()
 {
 	static unsigned int sound_number;
@@ -64,6 +55,15 @@ void actor_proj_smech_r_e::init()
 		sound_number = 0;
 	sprintf(name, "/sounds/e05/weap/smech_rocket%i.ogg", sound_number);
 	fly_sound = snd_new(name, 1, server);
+}
+
+void actor_proj_smech_r_e::destroy()
+{
+	actor_proj_prpg_e::destroy();
+	if (fly_sound) {
+		snd_delete(fly_sound);
+		fly_sound = 0;
+	}
 }
 
 void actor_proj_smech_r_e::c_handler()

@@ -45,6 +45,12 @@ void spot_light_e::system()
 	entity_t::system();
 }
 
+void spot_light_e::init()
+{
+	light_e::init();
+	activate.receive(sid, uid, start_on);
+}
+
 void spot_light_e::pre_draw()
 {
 	if (activate.value) {
@@ -60,12 +66,6 @@ void spot_light_e::handler()
 	if (activate.value) {
 		change++;
 	}
-}
-
-void spot_light_e::init()
-{
-	light_e::init();
-	activate.receive(sid, uid, start_on);
 }
 
 // Called by luminate (near/108700.cpp); p3shared has the same body (r_ops.cpp).

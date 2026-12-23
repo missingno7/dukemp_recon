@@ -137,6 +137,11 @@ void mover_adv_e::handler()
 		update_sound(&way_elements[i], i);
 }
 
+void mover_adv_e::physics()
+{
+	mover_e::physics();
+}
+
 void mover_adv_e::update_sound(snd_element_t **element, int point)
 {
 	if (*element) {
@@ -155,6 +160,11 @@ void mover_adv_e::vf_118(int a1)
 		snd_play(way_elements[a1]);
 }
 
+void mover_adv_e::vf_116()
+{
+	mover_e::vf_116();
+}
+
 void mover_adv_e::touch(colldesc_t *desc)
 {
 	object_e::touch(desc);
@@ -165,6 +175,16 @@ void mover_adv_e::touch(colldesc_t *desc)
 		if (damage_ > 0 && desc->entity->type & 2)
 			((class_137000 *)desc->entity)->vf_102(2, amount, velocity, this, this);
 	}
+}
+
+int mover_adv_e::edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4)
+{
+	return mover_e::edit_draw(a1, a2, a3, a4);
+}
+
+void mover_adv_e::edit_set_initial(evalue_def_t *a1, int a2)
+{
+	mover_e::edit_set_initial(a1, a2);
 }
 
 bool mover_adv_e::edit_evalue_valid(evalue_def_t *def)
@@ -208,24 +228,4 @@ void mover_adv_e::draw(const vec3_t &camera)
 	if (touch_time > 0.0f && (float)server->loc_time - touch_time < 1.0)
 		mass.physics = true;
 	mesh_item->unfix(1);
-}
-
-void mover_adv_e::physics()
-{
-	mover_e::physics();
-}
-
-void mover_adv_e::vf_116()
-{
-	mover_e::vf_116();
-}
-
-int mover_adv_e::edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4)
-{
-	return mover_e::edit_draw(a1, a2, a3, a4);
-}
-
-void mover_adv_e::edit_set_initial(evalue_def_t *a1, int a2)
-{
-	mover_e::edit_set_initial(a1, a2);
 }

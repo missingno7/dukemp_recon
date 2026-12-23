@@ -127,3 +127,83 @@ void player_state_6_t::think(actor_player_e *p)
 void player_state_6_t::physics(actor_player_e *p)
 {
 }
+
+// The movement on the ladder.
+void player_state_6_t::vf_16(actor_player_e *p)
+{
+	vec3_t move(0.0f, 0.0f, 0.0f);
+	double dt = p->server->loc_tdelta;
+	unsigned int input = p->field_e00;
+	unsigned int old_input = p->field_e04;
+	p->sub_77610(9);
+	p->sub_77620(1);
+	vec3_t view, range[2];
+	move = sub_87fd0(p, false, &view);
+	if (move.length_squared() > 0.001) {
+		p->mass.c_rotation = move;
+		p->mass.c_rotation.normalize();
+		cartes_2_ypr(&p->mass.c_rotation, p->mass.c_rotation);
+	}
+	field_4 = false;
+	vec3_t top;
+	top = vec3_t(0.0f, p->mass.dimensions[1], 0.0f);
+	top[1] += p->get_world_pos()[1];
+	if (p->field_bcc) {
+		p->field_bcc->get_range(&range[0], &range[1]);
+		p->field_bcc->update_transforms();
+		p->field_bcc->mass.axial.matrix.mult_point(&range[1]);
+		if (top[1] >= range[1][1])
+			field_4 = true;
+	}
+	move.set(0.0f, 0.0f, 0.0f);
+	if (p->field_df0 && !(p->field_df0->status & 4)) {
+		if (!(input & PI_LOOK) && (input & PI_UP) && !(input & PI_DOWN)) {
+			if (!field_4) {
+				move[1] = 1.0f;
+				p->sub_77610(10);
+			}
+		} else if (!(input & PI_LOOK) && !(input & PI_UP) && (input & PI_DOWN)) {
+			move[1] = -1.0f;
+			p->sub_77610(11);
+		}
+	}
+	move *= p->sub_775b0(0) * 0.5f;
+	move *= V_MIN(0.1f, dt);
+	if (move.length_squared() > 0.0001)
+		p->move_along_ground(move);
+	if (p->field_df0) {
+		p->field_df0->command &= ~WPF_FIRE;
+		bool fire = (input & PI_FIRE) != 0;
+		if (p->field_df0->weapon == 1)
+			fire |= (input & PI_FIRE2) != 0;
+		if (fire && !p->field_df4 && (p->field_df0 && p->field_df0->get_classname() == classname_actor_weap_pcannon || move.length_squared() < 0.0001))
+			p->field_df0->command |= WPF_FIRE;
+	}
+	if ((input & PI_JUMP) && !(old_input & PI_JUMP))
+		sub_88210(p);
+	if (p->field_bcc) {
+		if ((input & PI_LEFT || input & PI_RIGHT) && p->field_bcc->type) {
+			move = sub_87fd0(p, false, &range[0]);
+			move.normalize();
+			vec3_t forward(0.0f, 0.0f, 1.0f);
+			vec3_t &facing = range[0];
+			p->mass.axial.matrix.mult_vector(&facing, forward);
+			move = facing + move;
+			if (move.length_squared() < 0.1f) {
+				p->sub_775d0(3);
+				p->field_d8d = true;
+			}
+		}
+	}
+}
+
+// On a ladder whose type is not 0 the direction is the opposite of the one the player faces.
+void player_state_6_t::get_fire_dir(actor_player_e *p, vec3_t *dir)
+{
+	if (p->field_bcc && p->field_bcc->type) {
+		ypr_2_cartes(dir, p->mass.c_rotation);
+		dir->negate();
+	} else {
+		player_state_t::get_fire_dir(p, dir);
+	}
+}

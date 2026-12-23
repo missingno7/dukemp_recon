@@ -63,20 +63,20 @@ bool blocker_e::edit_val_changed(const char *name, int a2, const char *a3, const
 	return false;
 }
 
+void blocker_e::draw(const vec3_t &a1)
+{
+	update_transforms();
+	if (!invisible && active.value) {
+		map_e::draw(a1);
+	}
+}
+
 void blocker_e::handler()
 {
 	map_e::handler();
 	if (active.changed) {
 		active.reset();
 		mass.physics = active.value != 0;
-	}
-}
-
-void blocker_e::draw(const vec3_t &a1)
-{
-	update_transforms();
-	if (!invisible && active.value) {
-		map_e::draw(a1);
 	}
 }
 

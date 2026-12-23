@@ -3,7 +3,6 @@
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/weapon_anims.h"
-#include "game/gen/actor_weap_gray_e.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_gray_e.h"
 #include "game/gen/free_light_e.h"
@@ -11,6 +10,8 @@
 #include "game/game_state.h"
 #include "p3/p3_collide.h"
 #include "p3/p3_defs.h"
+#pragma hdrstop
+#include "game/gen/actor_weap_gray_e.h"
 
 static weapon_anim_set_t weapon_anims;
 const char *classname_actor_weap_gray = "actor_weap_gray";

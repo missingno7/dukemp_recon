@@ -39,6 +39,10 @@ void fade_to_black_e::init()
 	trigger.changed = 0;
 }
 
+fade_to_black_e::~fade_to_black_e()
+{
+}
+
 void fade_to_black_e::c_handler()
 {
 	entity_t::c_handler();
@@ -55,10 +59,6 @@ void fade_to_black_e::c_handler()
 		}
 		game_module->sub_e7170(fadetype ? 1.0f - field_a18 / fadetime : field_a18 / fadetime, false, false);
 	}
-}
-
-fade_to_black_e::~fade_to_black_e()
-{
 }
 
 void fade_to_black_e::store_user_state(void *a1)

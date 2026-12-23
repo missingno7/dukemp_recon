@@ -9,7 +9,10 @@
 #include <stddef.h>
 #include <string.h>
 
-class class_178ab0 { public: static evalue_def_t evd_start_running; static evalue_def_t *last_evalue_def() { return &evd_start_running; } };
+static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
+static vec3_t def_way_point(0.0f, 0.0f, 0.0f);
+static vec3_t def_way_rot(0.0f, 0.0f, 0.0f);
+static vec3_t def_way_curve(0.0f, 0.0f, 0.0f);
 static const float def_way_factor = 1.0f;
 static const float def_way_pause = 0.0f;
 static const int def_way_speed = -1;
@@ -20,16 +23,23 @@ static const float def_active_ramp_time = 0.0f;
 static const int def_speed = 100;
 static const int def_movement = 0;
 static const int def_path_type = 0;
+static const int def_orientation = 0;
 static const int def_start_direction = 0;
+static const int def_start_point = 0;
+static const bool def_no_push = false;
+static const bool def_start_running = true;
 static const bool def_way_stop_only = false;
 static const char *enum_movement[] = { "loop", (const char *)0, "bounce", (const char *)1, "teleport", (const char *)2, 0 };
 static const char *enum_path_type[] = { "linear", (const char *)0, "bezier curve", (const char *)1, 0 };
+static const char *enum_orientation[] = { "ignore", (const char *)0, "use way_rot", (const char *)1, "align to path", (const char *)2, 0 };
 static const char *enum_start_direction[] = { "ascending", (const char *)0, "descending", (const char *)1, 0 };
-static vec3_t def_way_point(0.0f, 0.0f, 0.0f);
-static vec3_t def_way_curve(0.0f, 0.0f, 0.0f);
-static vec3_t def_way_rot(0.0f, 0.0f, 0.0f);
 
-evalue_def_t mover_e::evd_way_stop_only = { &class_178ab0::evd_start_running, "way_stop_only", 0, &def_way_stop_only, ET_BOOL, 0x0, 1, -1, offsetof(mover_e, way_stop_only), -1, -1, 0, ME_BOOL, 0 };
+evalue_def_t mover_e::evd_start_point = { class_145ea0::last_evalue_def(), "start_point", 0, &def_start_point, ET_INT, 0x0, sizeof(int), -1, offsetof(mover_e, start_point), -1, -1, 0, ME_INT, 0 };
+evalue_def_t mover_e::evd_orientation = { &mover_e::evd_start_point, "orientation", 0, &def_orientation, ET_ENUM, 0x0, sizeof(int), -1, offsetof(mover_e, orientation), -1, -1, 0, ME_INT, (void *)enum_orientation };
+evalue_def_t mover_e::evd_rotation = { &mover_e::evd_orientation, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t mover_e::evd_no_push = { &mover_e::evd_rotation, "no_push", 0, &def_no_push, ET_BOOL, 0x0, 1, -1, offsetof(mover_e, no_push), -1, -1, 0, ME_BOOL, 0 };
+evalue_def_t mover_e::evd_start_running = { &mover_e::evd_no_push, "start_running", 0, &def_start_running, ET_BOOL, 0x0, 1, -1, offsetof(mover_e, start_running), -1, -1, 0, ME_BOOL, 0 };
+evalue_def_t mover_e::evd_way_stop_only = { &mover_e::evd_start_running, "way_stop_only", 0, &def_way_stop_only, ET_BOOL, 0x0, 1, -1, offsetof(mover_e, way_stop_only), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t mover_e::evd_speed = { &mover_e::evd_way_stop_only, "speed", 0, &def_speed, ET_INT, 0x0, sizeof(int), -1, offsetof(mover_e, speed), -1, -1, 0, ME_INT, 0 };
 evalue_def_t mover_e::evd_active_ramp_time = { &mover_e::evd_speed, "active_ramp_time", 0, &def_active_ramp_time, ET_REAL, 0x0, 4, -1, offsetof(mover_e, active_ramp_time), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t mover_e::evd_way_point = { &mover_e::evd_active_ramp_time, "way_point", 0, &def_way_point, ET_POINT, 0x382, sizeof(vec3_t), 8, 0xb08, -1, 0xb2c, 0, ME_POINT, 0 };

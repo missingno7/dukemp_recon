@@ -59,12 +59,6 @@ ui_frame_e::~ui_frame_e()
 	release_image(parts[5].item);
 }
 
-void ui_frame_e::init()
-{
-	ui_view_e::init();
-	vf_83(0x10);
-}
-
 // draws the rendered pieces; inline: the loop on members gives [this + i] instead of [i + this] (0x11bfc0)
 inline void flush_cached(const bool *cached, pml_buffer_t *buffers, int count)
 {
@@ -73,6 +67,7 @@ inline void flush_cached(const bool *cached, pml_buffer_t *buffers, int count)
 		pml_buffer_flush(&buffers[i], 0.0f, 0.0f);
 	}
 }
+
 }
 
 // Lays out the frame: the inside, the sides, the corners and the two tips, each rendered into a buffer of its own.
@@ -268,6 +263,12 @@ void ui_frame_e::vf_70()
 		field_485 = false;
 	}
 	flush_cached(cached, buffers, 17);
+}
+
+void ui_frame_e::init()
+{
+	ui_view_e::init();
+	vf_83(0x10);
 }
 
 void ui_frame_e::vf_78(ui_event_t *event)

@@ -24,8 +24,7 @@ struct zip_entry_t {  // size 0x14; vfs_inode::priv
 enum { ZIP_IN_SIZE = 0x8000, ZIP_DICT_SIZE = 0x8000, ZIP_WINDOW_SIZE = 0x17f80 };
 
 struct zip_stream_t {  // size 0x2001c
-	z_inflate_state_t z;
-	char unk_88[8];
+	z_inflate_state_t z;                     // 0x90 bytes
 	unsigned char in[ZIP_IN_SIZE];           // 0x90
 	int window_size;                         // 0x8090
 	long window_pos;                         // 0x8094: position of the window in the unpacked file

@@ -477,6 +477,39 @@ void game_track_e::vf_117(vec3_t *a1, class_137378 *a2)
 		vf_124(a1, a2->mass.r_position, a2->field_b58, a2->field_b5c);
 }
 
+void game_track_e::edit_set_initial(evalue_def_t *a1, int a2)
+{
+	if (!stricmp(a1->name, "camera_offset")) {
+		if (route_point_count == 1) {
+			route_point[a2] = mass.r_position;
+			route_point[a2][0] += 32.0f;
+			route_dir[a2] = route_point[a2];
+			route_dir[a2][0] += 32.0f;
+			route_dir[a2][2] += 32.0f;
+			camera_offset[a2] = route_point[a2];
+			camera_offset[a2][2] -= 100.0f;
+		} else if (a2 > 0 && (unsigned int)a2 < route_point_count - 1) {
+			route_point[a2].lerp(route_point[a2 - 1], route_point[a2 + 1], 0.5f);
+			route_dir[a2].lerp(route_dir[a2 - 1], route_dir[a2 + 1], 0.5f);
+			camera_offset[a2].lerp(camera_offset[a2 - 1], camera_offset[a2 + 1], 0.5f);
+		} else if ((unsigned int)route_point_count > 0 && a2 == 0) {
+			route_point[a2].lerp(route_dir[a2 + 1], route_point[a2 + 1], 1.6f);
+			route_dir[a2] = route_dir[a2 + 1] - route_point[a2 + 1];
+			route_dir[a2] = route_point[a2] + route_dir[a2];
+			camera_offset[a2] = camera_offset[a2 + 1] - route_point[a2 + 1];
+			vec3_t offset;
+			offset = route_point[a2] + camera_offset[a2];
+			camera_offset[a2] = offset;
+		} else {
+			route_point[a2].lerp(route_point[a2 - 1], route_dir[a2 - 1], 1.5f);
+			route_dir[a2] = route_dir[a2 - 1] - route_point[a2 - 1];
+			route_dir[a2] = route_point[a2] + route_dir[a2];
+			camera_offset[a2] = camera_offset[a2 - 1] - route_point[a2 - 1];
+			camera_offset[a2] = route_point[a2] + camera_offset[a2];
+		}
+	}
+}
+
 unsigned int game_track_e::edit_camera_ctrl()
 {
 	return route_point_count;

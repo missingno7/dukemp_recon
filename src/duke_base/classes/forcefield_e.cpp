@@ -2,9 +2,10 @@
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
-#include "game/gen/forcefield_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
+#pragma hdrstop
+#include "game/gen/forcefield_e.h"
 
 const char *classname_forcefield = "forcefield";
 

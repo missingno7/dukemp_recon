@@ -345,6 +345,46 @@ bool player_state_t::sub_89390(actor_player_e *p)
 	return result;
 }
 
+bool player_state_t::sub_89510(actor_player_e *p, monkey_bar_e *bar, vec3_t *pos)
+{
+	float dt = p->server->loc_tdelta;
+	float reach = p->mass.dimensions[1] * 1.35f;
+	float move = bar->velocity.length() * dt;
+	if (p->vf_100()[1] >= 0.0f)
+		return false;
+	vec3_t velocity, ends[2], dir[2];
+	velocity = p->vf_100();
+	bar->vf_94(&ends[0], &ends[1]);
+	bar->vf_95(&dir[0], &dir[1]);
+	vec3_t line[2], center[2], near_pos[2], top[2], curve[2][2];
+	line[0].set(ends[0][0], 0.0f, ends[0][2]);
+	line[1].set(ends[1][0], 0.0f, ends[1][2]);
+	center[0] = p->get_world_pos();
+	center[1] = p->get_world_pos() + velocity * dt;
+	center[1][1] = 0.0f;
+	center[0][1] = 0.0f;
+	get_line_point_squaredist(line[0], line[1], center[0], &near_pos[0]);
+	if (get_line_point_squaredist(line[0], line[1], center[1], &near_pos[1]) - move * move <= 1024.0f && point_on_line_xz(line[0], line[1], near_pos[1]) == 2) {
+		float t[2];
+		t[0] = (near_pos[0] - line[0]).length() / (line[0] - line[1]).length();
+		t[1] = (near_pos[1] - line[0]).length() / (line[0] - line[1]).length();
+		line[0].set(0.0f, ends[0][1], 0.0f);
+		line[1].set(0.0f, ends[1][1], 0.0f);
+		top[0] = p->get_world_pos() + vec3_t(0.0f, move + reach, 0.0f);
+		top[1] = p->get_world_pos() + vec3_t(0.0f, dt * p->mass.position_velocity[1] + reach - move, 0.0f);
+		top[1][0] = top[1][2] = 0.0f;
+		top[0][0] = top[0][2] = 0.0f;
+		smooth_curve(ends[0], dir[0], ends[1], dir[1], t[0], &curve[0][0], &curve[0][1]);
+		smooth_curve(ends[0], dir[0], ends[1], dir[1], t[1], &curve[1][0], &curve[1][1]);
+		if ((top[0][1] >= curve[0][0][1] && top[1][1] <= curve[0][0][1]) || (top[0][1] >= curve[1][0][1] && top[1][1] <= curve[1][0][1])) {
+			if (pos)
+				*pos = vec3_t(p->get_world_pos()[0], curve[0][0][1], p->get_world_pos()[2]) + vec3_t(0.0f, -reach, 0.0f);
+			return true;
+		}
+	}
+	return false;
+}
+
 bool player_state_t::sub_8a2b0(actor_player_e *p, unsigned int *type, unsigned int *type_user)
 {
 	vec3_t from, to, size;

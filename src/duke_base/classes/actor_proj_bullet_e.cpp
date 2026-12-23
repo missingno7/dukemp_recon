@@ -79,6 +79,11 @@ void actor_proj_bullet_e::c_handler()
 	}
 }
 
+int compare_hits(const void *a, const void *b)
+{
+	return (int)(((const bullet_hit_t *)a)->distance - ((const bullet_hit_t *)b)->distance);
+}
+
 void actor_proj_bullet_e::hit(entity_t *entity, colldesc_t *desc)
 {
 	if (entity && desc) {
@@ -275,9 +280,4 @@ void actor_proj_bullet_e::place_decals(const vec3_t &from, const vec3_t &to, col
 void actor_proj_bullet_e::touch(colldesc_t *a1)
 {
 	class_12da78::touch(a1);
-}
-
-int compare_hits(const void *a, const void *b)
-{
-	return (int)(((const bullet_hit_t *)a)->distance - ((const bullet_hit_t *)b)->distance);
 }

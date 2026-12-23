@@ -3,12 +3,13 @@
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
 #include "game/loop_forever.h"
-#include "game/gen/gun_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
 #include "p3/p3_defs.h"
 #include <float.h>
 #include <stddef.h>
+#pragma hdrstop
+#include "game/gen/gun_e.h"
 
 const char *classname_gun = "gun";
 

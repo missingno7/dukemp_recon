@@ -29,13 +29,6 @@ barrel_e::~barrel_e()
 {
 }
 
-void barrel_e::edit_init()
-{
-	entity_base_t::edit_init();
-	sub_68a50();
-	field_bf4 = 0;
-}
-
 void barrel_e::init()
 {
 	class_134af0::init();
@@ -91,6 +84,13 @@ void barrel_e::handler()
 			}
 		}
 	}
+}
+
+void barrel_e::edit_init()
+{
+	entity_base_t::edit_init();
+	sub_68a50();
+	field_bf4 = 0;
 }
 
 bool barrel_e::edit_val_changed(const char *name, int a2, const char *value, const char *a4)

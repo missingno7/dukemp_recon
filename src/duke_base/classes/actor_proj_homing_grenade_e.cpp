@@ -53,9 +53,14 @@ actor_proj_homing_grenade_e::~actor_proj_homing_grenade_e()
 {
 }
 
-void actor_proj_homing_grenade_e::vf_132()
+void actor_proj_homing_grenade_e::destroy()
 {
-	triggered = true;
+	class_12da78::destroy();
+	if (bounce_sound)
+		snd_delete(bounce_sound);
+	if (beep_sound)
+		snd_delete(beep_sound);
+	bounce_sound = 0;
 }
 
 void actor_proj_homing_grenade_e::init()
@@ -88,16 +93,6 @@ void actor_proj_homing_grenade_e::init()
 		bounce_sound = snd_new("sounds/e01/weap/pipe_hit.ogg", 1, server);
 	beep_sound = snd_new("sounds/e03/monst/rat_bomb_beep.ogg", 1, server);
 	explode_sound = "sounds/e03/monst/ratbomb3.ogg";
-}
-
-void actor_proj_homing_grenade_e::destroy()
-{
-	class_12da78::destroy();
-	if (bounce_sound)
-		snd_delete(bounce_sound);
-	if (beep_sound)
-		snd_delete(beep_sound);
-	bounce_sound = 0;
 }
 
 void actor_proj_homing_grenade_e::c_handler()
@@ -232,6 +227,11 @@ void actor_proj_homing_grenade_e::vf_102(int a1, float a2, const vec3_t &a3, obj
 {
 	if (a1 != 3 && !(a5->type_user & 0x400000))
 		triggered = true;
+}
+
+void actor_proj_homing_grenade_e::vf_132()
+{
+	triggered = true;
 }
 
 // Same gravity as in actor_proj_incend_grenade_e.
@@ -430,4 +430,3 @@ void actor_proj_homing_grenade_e::restore_user_state(void *a1)
 	vfs_read(a1, &left, 4);
 	beep_time = (float)server->loc_time + left;
 }
-

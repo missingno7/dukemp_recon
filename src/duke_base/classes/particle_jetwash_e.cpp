@@ -23,13 +23,6 @@ particle_jetwash_e::~particle_jetwash_e()
 {
 }
 
-void particle_jetwash_e::vf_95(const vec3_t &a1)
-{
-	if (active) {
-		particle_e::draw(a1);
-	}
-}
-
 void particle_jetwash_e::init()
 {
 	particle_e::init();
@@ -99,5 +92,12 @@ void particle_jetwash_e::handler()
 		p->sprite->color = ((char)(p->life * 255.0f) << 24) | 0xffffff;
 		if (p->life < 0.0f)
 			free_particle(p);
+	}
+}
+
+void particle_jetwash_e::vf_95(const vec3_t &a1)
+{
+	if (active) {
+		particle_e::draw(a1);
 	}
 }

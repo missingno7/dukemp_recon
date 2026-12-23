@@ -81,5 +81,6 @@
 {"module": "p3shared", "src": "src/p3shared/mass.cpp", "profile": "dll", "flags": ["-GX"]},
 {"module": "p3shared", "src": "src/p3shared/shader.cpp", "profile": "dll", "flags": ["-GX"]},
 {"module": "p3shared", "src": "src/p3shared/jpeg.cpp", "profile": "dll", "flags": ["-GX"]},
-{"module": "p3shared", "src": "src/p3shared/object_e.cpp", "profile": "dll", "flags": ["-GX"]}
+{"module": "p3shared", "src": "src/p3shared/object_e.cpp", "profile": "dll", "flags": ["-GX"]},
+{"module": "p3shared", "src": "src/p3shared/png.cpp", "profile": "dll", "flags": ["-GX"]}
 ]}

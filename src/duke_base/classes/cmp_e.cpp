@@ -31,24 +31,6 @@ cmp_e::~cmp_e()
 {
 }
 
-void cmp_e::store_user_state(void *a1)
-{
-	vfs_write(a1, &input_A.value, 4);
-	vfs_write(a1, &input_A.changed, 4);
-	vfs_write(a1, &input_B.value, 4);
-	vfs_write(a1, &input_B.changed, 4);
-	vfs_write(a1, &output.value, 4);
-}
-
-void cmp_e::restore_user_state(void *a1)
-{
-	vfs_read(a1, &input_A.value, 4);
-	vfs_read(a1, &input_A.changed, 4);
-	vfs_read(a1, &input_B.value, 4);
-	vfs_read(a1, &input_B.changed, 4);
-	vfs_read(a1, &output.value, 4);
-}
-
 void cmp_e::system()
 {
 	entity_t::system();
@@ -97,4 +79,22 @@ void cmp_e::handler()
 		input_A.reset();
 		input_B.reset();
 	}
+}
+
+void cmp_e::store_user_state(void *a1)
+{
+	vfs_write(a1, &input_A.value, 4);
+	vfs_write(a1, &input_A.changed, 4);
+	vfs_write(a1, &input_B.value, 4);
+	vfs_write(a1, &input_B.changed, 4);
+	vfs_write(a1, &output.value, 4);
+}
+
+void cmp_e::restore_user_state(void *a1)
+{
+	vfs_read(a1, &input_A.value, 4);
+	vfs_read(a1, &input_A.changed, 4);
+	vfs_read(a1, &input_B.value, 4);
+	vfs_read(a1, &input_B.changed, 4);
+	vfs_read(a1, &output.value, 4);
 }

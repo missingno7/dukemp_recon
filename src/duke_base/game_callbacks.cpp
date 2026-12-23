@@ -83,15 +83,6 @@ int control_flags(ui_event_t *event)
 	return flags;
 }
 
-const char *localize(const char *text)
-{
-	static char buffer[10000];
-	strcpy(buffer, text);
-	if (game_module)
-		game_module->sub_e8070(text, buffer, sizeof(buffer));
-	return buffer;
-}
-
 void picture_taken(const hbmp_t *picture)
 {
 	const hbmp_t *bitmap = picture;
@@ -141,6 +132,15 @@ void picture_taken(const hbmp_t *picture)
 		game->sub_e0ae0(10);
 		game->unk_562 = false;
 	}
+}
+
+const char *localize(const char *text)
+{
+	static char buffer[10000];
+	strcpy(buffer, text);
+	if (game_module)
+		game_module->sub_e8070(text, buffer, sizeof(buffer));
+	return buffer;
 }
 
 // Variables of the console; name, value and flags are data of the original. The last flag marks a cheat.

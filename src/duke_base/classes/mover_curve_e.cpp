@@ -73,33 +73,6 @@ mover_curve_e::~mover_curve_e()
 {
 }
 
-void mover_curve_e::handler()
-{
-	map_e::handler();
-	if (active.value) {
-		sub_fd4e0();
-	}
-	if (active.changed) {
-		running.send(sid, uid, active.value);
-		active.reset();
-	}
-}
-
-void mover_curve_e::update_local_transforms()
-{
-	object_e::update_local_transforms();
-	mass.axial.rotate(mass.c_rotation);
-}
-
-unsigned int mover_curve_e::edit_camera_ctrl()
-{
-	if (!loop_type && way_point_count) {
-		return (way_point_count + 1);
-	} else {
-		return way_point_count;
-	}
-}
-
 void mover_curve_e::system()
 {
 	entity_t::system();
@@ -140,6 +113,18 @@ void mover_curve_e::sub_fd0f0()
 			field_cd4[i] += (pos - last).length();
 			last = pos;
 		}
+	}
+}
+
+void mover_curve_e::handler()
+{
+	map_e::handler();
+	if (active.value) {
+		sub_fd4e0();
+	}
+	if (active.changed) {
+		running.send(sid, uid, active.value);
+		active.reset();
 	}
 }
 
@@ -189,6 +174,12 @@ void mover_curve_e::sub_fd330()
 	}
 }
 
+void mover_curve_e::update_local_transforms()
+{
+	object_e::update_local_transforms();
+	mass.axial.rotate(mass.c_rotation);
+}
+
 void mover_curve_e::edit_set_initial(evalue_def_t *def, int index)
 {
 	if (!stricmp(def->name, "way_point")) {
@@ -212,6 +203,15 @@ void mover_curve_e::edit_set_initial(evalue_def_t *def, int index)
 			way_rot[0] = way_rot[1];
 		else
 			way_rot[index] = way_rot[index - 1];
+	}
+}
+
+unsigned int mover_curve_e::edit_camera_ctrl()
+{
+	if (!loop_type && way_point_count) {
+		return (way_point_count + 1);
+	} else {
+		return way_point_count;
 	}
 }
 

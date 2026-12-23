@@ -81,7 +81,7 @@ static bool in_3d;
 static r_pool_t *pool;
 static bool localized;
 static bmem_manager resource_mm;
-static vdatalist_t resources;
+vdatalist_t resources;
 
 static unsigned long color = 0xffffffff;
 static unsigned long img_color = 0xffffffff;
@@ -562,7 +562,7 @@ static inline r_pool_t *get_pool()
 }
 
 // Inline in the original: draw() has two expanded copies.
-void draw_image(c_item_t *item, const rect_t &r, const rect_t &uv, unsigned long c)
+static inline void draw_image(c_item_t *item, const rect_t &r, const rect_t &uv, unsigned long c)
 {
 	if (!in_3d)
 		rend_sub_bitmap(item, r, uv, c);
@@ -573,7 +573,8 @@ void draw_image(c_item_t *item, const rect_t &r, const rect_t &uv, unsigned long
 		r_geomentry_t g;
 		int width, height;
 
-		((shader_t *)ci_get_mem_fix(item))->layer_sizes(&width, &height);
+		shader_t *shader = (shader_t *)ci_get_mem_fix(item);
+		shader->layer_sizes(&width, &height);
 		ci_unfix(item);
 		float offset = rend_texel_offset();
 		float u = offset / (float)width;
@@ -606,7 +607,180 @@ void draw_image(c_item_t *item, const rect_t &r, const rect_t &uv, unsigned long
 	}
 }
 
-void draw(pml_buffer_t *b, float x, float y);  // 0x17e20, does not match yet
+// Bodies inferred; the same as in game/ui_draw.h
+inline float rect_t::width(void) const
+{
+	return (float)fabs(l - r);
+}
+
+inline float rect_t::height(void) const
+{
+	return (float)fabs(b - t);
+}
+
+inline rect_t &rect_t::offset(float x, float y)
+{
+	l += x;
+	r += x;
+	t += y;
+	b += y;
+	return *this;
+}
+
+static inline bool outside(const rect_t &r)
+{
+	return r.r < scissor.rect.l || r.l > scissor.rect.r || r.b > scissor.rect.t || r.t < scissor.rect.b;
+}
+
+// Cuts a rectangle and its texture coordinates at the scissor.
+static inline void clip(rect_t &r, rect_t &uv)
+{
+	float part;
+
+	if (r.r > scissor.rect.r) {
+		part = (r.r - scissor.rect.r) / r.width();
+		r.r = scissor.rect.r;
+		uv.r -= uv.width() * part;
+	}
+	if (r.l < scissor.rect.l) {
+		part = (scissor.rect.l - r.l) / r.width();
+		r.l = scissor.rect.l;
+		uv.l += uv.width() * part;
+	}
+	if (r.b < scissor.rect.b) {
+		part = (scissor.rect.b - r.b) / r.height();
+		r.b = scissor.rect.b;
+		uv.b -= uv.height() * part;
+	}
+	if (r.t > scissor.rect.t) {
+		part = (r.t - scissor.rect.t) / r.height();
+		r.t = scissor.rect.t;
+		uv.t += uv.height() * part;
+	}
+}
+
+// Draws one character: with the text functions of the renderer, or as a rectangle of the world.
+static inline void draw_char(font_data_t *data, int type, rect_t *r, rect_t *uv, unsigned long c)
+{
+	if (!in_3d)
+		data->char_type(type, r, uv, c);
+	else
+		draw_image(data->report_shader(type), *r, *uv, c);
+}
+
+// 0x17e20. The size of this function decides which copies of draw_image() are expanded: the two for the tiles, not the one for a plain picture.
+void draw(pml_buffer_t *b, float x, float y)
+{
+	char face[64];
+	c_item_t *res = 0;
+	pml_item_t *item;
+	rect_t r, uv;
+
+	face[0] = 0;
+	b->set_position(0, 0);
+	if (scissor.on) {
+		b->get_bounds(&r);
+		if (outside(r))
+			return;
+	}
+	while ((item = b->get()) != 0) {
+		if (item->length == sizeof(pml_face_t)) {
+			pml_face_t *f = (pml_face_t *)item->text;
+			PML_COPY(face, f->name);
+			unsigned short hash = f->hash;
+			res = get_resource(face, hash);
+		}
+		if (item->flags & ITEM_HIDDEN)
+			continue;
+		switch (*(int *)res->user_p) {
+		case USER_FONT: {
+			r = item->bounds;
+			uv = item->uv;
+			r.l += x;
+			r.r += x;
+			r.t += y;
+			r.b += y;
+			if (scissor.on) {
+				if (r.r < scissor.rect.l || r.l > scissor.rect.r || r.b > scissor.rect.t || r.t < scissor.rect.b)
+					break;
+				clip(r, uv);
+			}
+			font_data_t *data = (font_data_t *)ci_get_mem_fix(res);
+			if (!data) {
+				message("<pml> cannot load font %s. Character '%c' skipped.", res->name, (char)item->type);
+				break;
+			}
+			draw_char(data, item->type, &r, &uv, item->color);
+			ci_unfix(res);
+			break;
+		}
+		case USER_SHADER:
+			if (((item->flags & ITEM_REPEAT_X) && (item->uv.l != 0.0f || item->uv.r != 1.0))
+				|| ((item->flags & ITEM_REPEAT_Y) && (item->uv.t != 0.0f || item->uv.b != 1.0)) || scissor.on) {
+				rect_t pos = item->bounds;
+				pos.offset(x, y);
+				rect_t tex = item->uv;
+				float width = item->bounds.width();
+				float height = item->bounds.height();
+				while (pos.t >= item->clip_b) {
+					pos.l = item->bounds.l;
+					pos.r = item->bounds.r;
+					tex.r = item->uv.r;
+					tex.t = item->uv.t;
+					while (pos.l <= item->clip_r) {
+						if (pos.r > item->clip_r) {
+							float part = (pos.r - item->clip_r) / pos.width();
+							pos.r = item->clip_r;
+							tex.r = tex.width() * (1.0f - part) + tex.l;
+						}
+						if (pos.b < item->clip_b) {
+							float part = (item->clip_b - pos.b) / pos.height();
+							pos.b = item->clip_b;
+							tex.b -= tex.height() * part;
+						}
+						r = pos;
+						uv = tex;
+						if (scissor.on) {
+							if (!(pos.r < scissor.rect.l || pos.l > scissor.rect.r || pos.b > scissor.rect.t || pos.t < scissor.rect.b)) {
+								clip(r, uv);
+								draw_image(res, r, uv, item->color);
+							}
+						} else
+							draw_image(res, r, uv, item->color);
+						pos.l += width;
+						pos.r += width;
+						if (!(item->flags & ITEM_REPEAT_X))
+							pos.l = item->clip_r + 1.0f;
+					}
+					pos.t -= height;
+					pos.b -= height;
+					if (!(item->flags & ITEM_REPEAT_Y))
+						pos.t = item->clip_b - 1.0f;
+				}
+			} else {
+				rect_t pos = item->bounds;
+				pos.offset(x, y);
+				draw_image(res, pos, item->uv, item->color);
+			}
+			break;
+		}
+	}
+	vdatalist_t::node_t *n = resources.get_first();
+	while (n) {
+		pml_res_t *p = (pml_res_t *)vdatalist_t::get_data(n);
+		if (p->item->size && *(int *)p->item->user_p == USER_FONT) {
+			font_data_t *data = (font_data_t *)ci_get_mem_fix(p->item);
+			if (data) {
+				data->flush();
+				ci_unfix(p->item);
+			}
+		}
+		n = resources.get_next(n);
+	}
+	if (!in_3d)
+		rend_cache_flush();
+}
+
 
 P3_EXPORT void pml_flush()
 {

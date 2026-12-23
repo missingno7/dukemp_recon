@@ -142,6 +142,29 @@ void actor_camera_e::build_camera_matrices(matrix_t *a1, matrix_t *a2)
 	*a2 = axial.inverse;
 }
 
+static float camera_direction = -1.0f;
+
+void actor_camera_e::process_input(int a1)
+{
+	if (a1 >= 0) {
+		game_base_proc_t *game = game_module->game;
+		float dt = sys_get_timedelta(&game->timer);
+		vec3_t delta(0.0f, 0.0f, 0.0f);
+		delta[0] += inp_impulse_value(0x66, a1);
+		delta[0] -= inp_impulse_value(0x65, a1);
+		delta[1] += inp_impulse_value(0x6f, a1);
+		delta[1] -= inp_impulse_value(0x70, a1);
+		delta[2] += inp_impulse_value(0x67, a1);
+		delta[2] -= inp_impulse_value(0x68, a1);
+		delta *= camera_direction * dt;
+		mass.axial.matrix.mult_vector(&delta);
+		mass.r_position += delta;
+		vec3_t turn(inp_impulse_value(0xcc, a1) - inp_impulse_value(0xcb, a1), inp_impulse_value(0xc9, a1) - inp_impulse_value(0xca, a1), 0.0f);
+		mass.c_rotation += turn;
+		set_transforms_dirty();
+	}
+}
+
 void actor_camera_e::vf_95()
 {
 	class_137000::vf_95();
@@ -297,6 +320,7 @@ void actor_camera_e::vf_108()
 
 // Two forms of the conversions, existence inferred: the inline sites that the budget of 0x8d3b0 needs. Names ours.
 inline void to_cartes(vec3_t *r, const vec3_t &v) { ypr_2_cartes(r, v); }
+
 inline void to_ypr(vec3_t *r, const vec3_t &v) { cartes_2_ypr(r, v); }
 
 void actor_camera_e::vf_109()
@@ -336,29 +360,6 @@ void actor_camera_e::sub_8d5c0(class_137000 *a1)
 {
 	if (field_b34 == a1) {
 		field_b34 = 0;
-	}
-}
-
-static float camera_direction = -1.0f;
-
-void actor_camera_e::process_input(int a1)
-{
-	if (a1 >= 0) {
-		game_base_proc_t *game = game_module->game;
-		float dt = sys_get_timedelta(&game->timer);
-		vec3_t delta(0.0f, 0.0f, 0.0f);
-		delta[0] += inp_impulse_value(0x66, a1);
-		delta[0] -= inp_impulse_value(0x65, a1);
-		delta[1] += inp_impulse_value(0x6f, a1);
-		delta[1] -= inp_impulse_value(0x70, a1);
-		delta[2] += inp_impulse_value(0x67, a1);
-		delta[2] -= inp_impulse_value(0x68, a1);
-		delta *= camera_direction * dt;
-		mass.axial.matrix.mult_vector(&delta);
-		mass.r_position += delta;
-		vec3_t turn(inp_impulse_value(0xcc, a1) - inp_impulse_value(0xcb, a1), inp_impulse_value(0xc9, a1) - inp_impulse_value(0xca, a1), 0.0f);
-		mass.c_rotation += turn;
-		set_transforms_dirty();
 	}
 }
 

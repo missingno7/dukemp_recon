@@ -34,6 +34,11 @@ static const char *enum_contents_bullet[] = { "Nuke", (const char *)0, "Small Bu
 static const char *enum_contents_c5[] = { "Nuke", (const char *)0, "Small C5", (const char *)1, "Large C5", (const char *)2, 0 };
 static const char *enum_contents_glopp[] = { "Nuke", (const char *)0, "Small Glopp", (const char *)1, "Large Glopp", (const char *)2, 0 };
 
+void class_134af0::vf_143(int a1)
+{
+	sub_683d0((const char *)a1, 0);
+}
+
 class_134af0::class_134af0()
 {
 	type_user |= 0x4000000;
@@ -57,11 +62,6 @@ class_134af0::class_134af0()
 	regp(&explode, "explode");
 	s_role = NET_authority;
 	c_role = NET_simulated;
-}
-
-void class_134af0::vf_143(int a1)
-{
-	sub_683d0((const char *)a1, 0);
 }
 
 class_134af0::~class_134af0()
@@ -119,48 +119,6 @@ void class_134af0::destroy()
 	if (field_c18)
 		field_c18->refs--;
 	field_c18 = 0;
-}
-
-void class_134af0::vf_144()
-{
-	mass.physics = 0;
-	if (field_c18) {
-		field_c18->sub_b5f70();
-	}
-}
-
-void class_134af0::vf_106(unsigned char a1)
-{
-	switch (a1) {
-	case 1:
-		vf_144();
-		return;
-	default:
-		return;
-	}
-}
-
-void class_134af0::store_user_state(void *a1)
-{
-	int v1 = 1;
-	class_137378::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_c14, 4);
-	vfs_write(a1, &field_bfc, 4);
-}
-
-void class_134af0::restore_user_state(void *a1)
-{
-	class_137378::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &field_c14, 4);
-	vfs_read(a1, &field_bfc, 4);
-}
-
-int class_134af0::edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4)
-{
-	return 0;
 }
 
 void class_134af0::sub_68230()
@@ -274,6 +232,25 @@ void class_134af0::vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, enti
 	}
 }
 
+void class_134af0::vf_144()
+{
+	mass.physics = 0;
+	if (field_c18) {
+		field_c18->sub_b5f70();
+	}
+}
+
+void class_134af0::vf_106(unsigned char a1)
+{
+	switch (a1) {
+	case 1:
+		vf_144();
+		return;
+	default:
+		return;
+	}
+}
+
 void class_134af0::c_handler()
 {
 	if (!ambient) {
@@ -363,4 +340,27 @@ void class_134af0::sub_68a50()
 		if (def)
 			vf_98(def->get_point("dimensions", -1));
 	}
+}
+
+void class_134af0::store_user_state(void *a1)
+{
+	int v1 = 1;
+	class_137378::store_user_state(a1);
+	vfs_write(a1, &v1, 4);
+	vfs_write(a1, &field_c14, 4);
+	vfs_write(a1, &field_bfc, 4);
+}
+
+void class_134af0::restore_user_state(void *a1)
+{
+	class_137378::restore_user_state(a1);
+	int v1;
+	vfs_read(a1, &v1, 4);
+	vfs_read(a1, &field_c14, 4);
+	vfs_read(a1, &field_bfc, 4);
+}
+
+int class_134af0::edit_draw(edit_draw_command_t *a1, vec3_t *a2, edit_draw_state_t a3, const vec3_t &a4)
+{
+	return 0;
 }

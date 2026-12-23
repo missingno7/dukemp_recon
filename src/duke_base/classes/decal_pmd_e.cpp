@@ -98,6 +98,14 @@ void decal_pmd_e::draw(const vec3_t &)
 	}
 }
 
+void decal_pmd_e::handler()
+{
+	decal_e::handler();
+	if (model) {
+		pmd_update_time(model, server->loc_tdelta);
+	}
+}
+
 void decal_pmd_e::new_at(const colldesc_t *collision, void *params, bool permanent)
 {
 	pmd_shard_t *shard = (pmd_shard_t *)vdatalist_t::get_data(shards.append());
@@ -224,12 +232,4 @@ void decal_pmd_e::restore_user_state(void *file)
 		}
 	}
 	decal_register(server, this, shards.get_count());
-}
-
-void decal_pmd_e::handler()
-{
-	decal_e::handler();
-	if (model) {
-		pmd_update_time(model, server->loc_tdelta);
-	}
 }

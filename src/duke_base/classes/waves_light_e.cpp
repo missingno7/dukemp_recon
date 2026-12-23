@@ -48,23 +48,6 @@ waves_light_e::~waves_light_e()
 {
 }
 
-void waves_light_e::store_user_state(void *a1)
-{
-	entity_t::store_user_state(a1);
-	char v1 = activate.value;
-	vfs_write(a1, &v1, 1);
-	vfs_write(a1, &field_a80, 4);
-}
-
-void waves_light_e::restore_user_state(void *a1)
-{
-	entity_t::restore_user_state(a1);
-	char v1;
-	vfs_read(a1, &v1, 1);
-	activate.value = v1;
-	vfs_read(a1, &field_a80, 4);
-}
-
 static inline float clamp_level(float level)
 {
 	if (level < 0.0f)
@@ -82,19 +65,6 @@ void waves_light_e::init()
 	max = clamp_level(max);
 	if (max < min)
 		max = min;
-}
-
-void waves_light_e::handler()
-{
-	float delta = server->loc_tdelta;
-	light_e::handler();
-	if (activate.value) {
-		change++;
-		if (wave_out)
-			field_a80 -= delta * speed;
-		else
-			field_a80 += delta * speed;
-	}
 }
 
 // The bitmap gets a pattern of rings around the foot of the light on the surface.
@@ -132,4 +102,34 @@ void waves_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *light
 		map_add_map_scaled_patch((unsigned char *)bitmap->surface, (const unsigned char *)lightmap->surface, levels, bitmap->x_size, bitmap->y_size, width, rows, lightmap->x_orig, lightmap->y_orig);
 		bitmap->set_change(lightmap->x_orig, lightmap->y_orig, lightmap->x_orig + lightmap->x_size, lightmap->y_orig + lightmap->y_size);
 	}
+}
+
+void waves_light_e::handler()
+{
+	float delta = server->loc_tdelta;
+	light_e::handler();
+	if (activate.value) {
+		change++;
+		if (wave_out)
+			field_a80 -= delta * speed;
+		else
+			field_a80 += delta * speed;
+	}
+}
+
+void waves_light_e::store_user_state(void *a1)
+{
+	entity_t::store_user_state(a1);
+	char v1 = activate.value;
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, &field_a80, 4);
+}
+
+void waves_light_e::restore_user_state(void *a1)
+{
+	entity_t::restore_user_state(a1);
+	char v1;
+	vfs_read(a1, &v1, 1);
+	activate.value = v1;
+	vfs_read(a1, &field_a80, 4);
 }

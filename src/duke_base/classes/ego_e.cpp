@@ -2,10 +2,11 @@
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
-#include "game/gen/ego_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
 #include <stddef.h>
+#pragma hdrstop
+#include "game/gen/ego_e.h"
 
 const char *classname_ego = "ego";
 

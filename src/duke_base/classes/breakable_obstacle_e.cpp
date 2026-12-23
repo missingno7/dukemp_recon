@@ -63,27 +63,6 @@ void breakable_obstacle_e::init()
 	mass.stop_matcher.reset_rules(false);
 }
 
-void breakable_obstacle_e::destroy()
-{
-	if (loop_sound) {
-		snd_delete(loop_sound);
-	}
-	loop_sound = 0;
-	breakable_adv_e::destroy();
-}
-
-void breakable_obstacle_e::damage(object_e *a1, float a2)
-{
-	breakable_adv_e::damage(a1, a2);
-}
-
-void breakable_obstacle_e::draw(const vec3_t &a1)
-{
-	if (!destroyed) {
-		breakable_e::draw(a1);
-	}
-}
-
 // Obstacles with a manager wait for their turn.
 void breakable_obstacle_e::post_init()
 {
@@ -99,6 +78,20 @@ void breakable_obstacle_e::post_init()
 		}
 		manager = 0;
 	}
+}
+
+void breakable_obstacle_e::destroy()
+{
+	if (loop_sound) {
+		snd_delete(loop_sound);
+	}
+	loop_sound = 0;
+	breakable_adv_e::destroy();
+}
+
+void breakable_obstacle_e::damage(object_e *a1, float a2)
+{
+	breakable_adv_e::damage(a1, a2);
 }
 
 void breakable_obstacle_e::handler()
@@ -162,6 +155,13 @@ void breakable_obstacle_e::touch(colldesc_t *desc)
 	}
 	if (mass.physics && desc->entity->type & 2 && desc->entity->type_user & 0x8000)
 		vf_111();
+}
+
+void breakable_obstacle_e::draw(const vec3_t &a1)
+{
+	if (!destroyed) {
+		breakable_e::draw(a1);
+	}
 }
 
 void breakable_obstacle_e::store_user_state(void *file)

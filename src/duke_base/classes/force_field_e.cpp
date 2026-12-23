@@ -80,6 +80,125 @@ force_field_e::~force_field_e()
 {
 }
 
+void force_field_e::init()
+{
+	object_e::init();
+	axial_t axial;
+	vec3_t corners[4];
+	unsigned int count = 0;
+	int side = -1;
+	if (!mesh_item)
+		return;
+	mesh_table_t *model = (mesh_table_t *)mesh_item->get_mem_fix();
+	center.reset();
+	for (unsigned int i = 0; i < model->count; i++) {
+		mesh_t *mesh = model->meshes[i];
+		for (unsigned int j = 0; j < mesh->vertex_count; j++) {
+			count++;
+			center += mesh->vertices[j];
+		}
+	}
+	if (count > 0)
+		center *= 1.0f / count;
+	direction = center;
+	direction[1] = 0.0f;
+	vec3_normalize(&direction);
+	cartes_2_ypr(&direction, direction);
+	vec3_t forward;
+	forward.set(0.0f, 0.0f, 1.0f);
+	float length = center.length() * 0.5f;
+	center = forward * length;
+	axial.unify();
+	axial.rotate(direction);
+	vec3_t lowest;
+	lowest.set(0.0f, 0.0f, 1.0f);
+	for (i = 0; i < model->count; i++) {
+		mesh_t *mesh = model->meshes[i];
+		if (mesh && mesh->always && mesh->vertex_count >= 4 && mesh->shader) {
+			shader_t *shader = (shader_t *)mesh->shader->get_mem();
+			if (shader->pass_count > 0) {
+				vec3_t normal;
+				axial.inverse.mult_vector(&normal, mesh->normals[0]);
+				if (normal[2] < lowest[2]) {
+					side = i;
+					lowest = normal;
+				}
+			}
+		}
+	}
+	if (side > -1) {
+		mesh_t *mesh = model->meshes[side];
+		if (mesh) {
+			memcpy(corners, mesh->vertices, sizeof(corners));
+			for (i = 0; i < 4; i++)
+				mult_vector_matrix(&corners[i], &corners[i], &axial.inverse, 1, sizeof(vec3_t), sizeof(vec3_t));
+			qsort(corners, 4, sizeof(vec3_t), compare_vertices);
+			for (i = 0; i < 4; i++)
+				axial.matrix.mult_vector(&corners[i]);
+		}
+	}
+	if (mesh_item)
+		mesh_item->unfix(1);
+	vertices[0] = corners[1];
+	vertices[1] = corners[0];
+	vertices[2].set(0.0f, 0.0f, 0.0f);
+	vertices[3] = corners[1];
+	vertices[4] = corners[3];
+	vertices[5].set(0.0f, 0.0f, 0.0f);
+	vertices[6] = corners[3];
+	vertices[7] = corners[2];
+	vertices[8].set(0.0f, 0.0f, 0.0f);
+	vertices[9] = corners[0];
+	vertices[10] = corners[2];
+	vertices[11].set(0.0f, 0.0f, 0.0f);
+	for (i = 0; i < 4; i++) {
+		texcoords[i * 3].set(center.length() * 0.025f, 0.0f);
+		texcoords[i * 3 + 1].set(0.0f, 0.0f);
+		texcoords[i * 3 + 2].set(0.5f, center.length() * 0.025f);
+	}
+	memset(colors, 0xff, sizeof(colors));
+	colors[0] = 0;
+	colors[1] = 0;
+	colors[3] = 0;
+	colors[4] = 0;
+	colors[6] = 0;
+	colors[7] = 0;
+	colors[9] = 0;
+	colors[10] = 0;
+	field_b08.receive(sid, uid, start_active);
+	switch (key_type) {
+	case 0:
+		field_c94 = mm_precache("shaders/effects/forceeffect_b.shd");
+		break;
+	case 1:
+		field_c94 = mm_precache("shaders/effects/forceeffect_y.shd");
+		break;
+	case 2:
+		field_c94 = mm_precache("shaders/effects/forceeffect_r.shd");
+		break;
+	}
+	field_c98 = mm_precache("shaders/effects/forceeffect_flare.shd");
+	sub_bd0c0();
+}
+
+void force_field_e::destroy()
+{
+	map_e::destroy();
+	if (field_c94) {
+		ci_dec_refs(field_c94);
+	}
+	if (field_c98) {
+		ci_dec_refs(field_c98);
+	}
+	sub_bd290();
+}
+
+void force_field_e::edit_destroy()
+{
+	entity_base_t::edit_destroy();
+	sub_bd290();
+}
+
 void force_field_e::sub_bd0c0()
 {
 	sub_bd290();
@@ -108,24 +227,6 @@ void force_field_e::sub_bd0c0()
 				skmod_set_color(field_c9c, emitter_part, 0xff0000ff);
 		}
 	}
-}
-
-void force_field_e::destroy()
-{
-	map_e::destroy();
-	if (field_c94) {
-		ci_dec_refs(field_c94);
-	}
-	if (field_c98) {
-		ci_dec_refs(field_c98);
-	}
-	sub_bd290();
-}
-
-void force_field_e::edit_destroy()
-{
-	entity_base_t::edit_destroy();
-	sub_bd290();
 }
 
 void force_field_e::sub_bd290()
@@ -164,6 +265,74 @@ void force_field_e::c_handler()
 	}
 }
 
+// Writes the unit vector of v to r. Overload of the library's vec3_normalize, name inferred (compare vec3_normalize_fast).
+static __inline void vec3_normalize(vec3_t *r, const vec3_t &v)
+{
+	*r = v;
+	float l = vec3_dot(*r, *r);
+	if (l != 0.0f) {
+		l = 1.0f / (float)sqrt(l);
+		r->dp()[0] = v.dp()[0] * l;
+		r->dp()[1] = v.dp()[1] * l;
+		r->dp()[2] = v.dp()[2] * l;
+	}
+}
+
+void force_field_e::touch(colldesc_t *desc)
+{
+	if (desc->entity->type & 2 && desc->entity->type_user & 0x100) {
+		vec3_t push(desc->plane[0], desc->plane[1], desc->plane[2]);
+		push.normalize();
+		push *= 1000.0f;
+		((class_137000 *)desc->entity)->vf_102(7, 10.0f, push, this, this);
+	}
+}
+
+void force_field_e::draw(const vec3_t &camera)
+{
+	if (visible_ && field_b08.value && mesh_item) {
+		map_e::draw(camera);
+		if (projection) {
+			update_transforms();
+			vec3_t *vertex_list = vertices;
+			vec2_t *texcoord_list = texcoords;
+			unsigned long *color_list = colors;
+			rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+			rend_cache_render(0x45, 0, 0, 0.0f, G_TRIANGLE_LIST, field_c94, 12, 0, &vertex_list, &color_list, &texcoord_list, 0, 0, 0, &center, 0.0f, 0);
+			rend_pop();
+			if (field_c98) {
+				vec3_t position;
+				rend_get_camera(&position);
+				vec3_normalize(&position, position - get_world_pos());
+				position *= 10.0f;
+				position += get_world_pos();
+				sprite_t sprite;
+				sprite.pos = position;
+				sprite.size = 0.2f;
+				if (key_type == 0)
+					sprite.color = 0xffff0000;
+				else if (key_type == 1)
+					sprite.color = 0xff00ffff;
+				else if (key_type == 2)
+					sprite.color = 0xff0000ff;
+				sprite.uv0.set(0.0f, 0.0f);
+				sprite.uv1.set(1.0f, 1.0f);
+				rend_sprite(field_c98, get_world_pos(), 255.0f, 1, &sprite, 1.0f, 1.0f, 0, -1.0f);
+			}
+		}
+	}
+	if (generator && field_c9c) {
+		axial_t axial;
+		axial.unify();
+		axial.translate(mass.r_position);
+		axial.rotate(mass.c_rotation);
+		axial.translate(generator_offset);
+		rend_push_mult(&axial.matrix, &axial.inverse);
+		skmod_draw(field_c9c);
+		rend_pop();
+	}
+}
+
 void force_field_e::store_user_state(void *a1)
 {
 	int v1 = 1;
@@ -183,16 +352,6 @@ void force_field_e::restore_user_state(void *a1)
 
 void force_field_e::damage(object_e *a1, float a2)
 {
-}
-
-void force_field_e::touch(colldesc_t *desc)
-{
-	if (desc->entity->type & 2 && desc->entity->type_user & 0x100) {
-		vec3_t push(desc->plane[0], desc->plane[1], desc->plane[2]);
-		push.normalize();
-		push *= 1000.0f;
-		((class_137000 *)desc->entity)->vf_102(7, 10.0f, push, this, this);
-	}
 }
 
 void force_field_e::edit_draw_3d(edit_draw_state_t state, const vec3_t &position, const vec3_t &camera)

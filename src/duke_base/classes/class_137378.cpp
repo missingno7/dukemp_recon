@@ -19,10 +19,6 @@ int class_137378::vf_137(int a1, int a2)
 	return a2;
 }
 
-class_137378::~class_137378()
-{
-}
-
 class_137378::class_137378()
 {
 	type_user |= 0x10;
@@ -44,6 +40,10 @@ class_137378::class_137378()
 	field_b78 = 0.0f;
 	field_b1c = true;
 	field_b50 = 1.0f;
+}
+
+class_137378::~class_137378()
+{
 }
 
 void class_137378::sub_8d8c0()
@@ -392,6 +392,7 @@ int class_137378::vf_138(int a1)
 {
 	return 0;
 }
+
 void class_137378::sub_8e900(const vec3_t &pos, const vec3_t &dir, colldesc_t *desc)
 {
 	vec3_t origin, vector;
@@ -435,7 +436,6 @@ void class_137378::store_user_state(void *a1)
 	vfs_write(a1, &field_b71, sizeof(field_b71));
 	vfs_write(a1, &field_b38, sizeof(field_b38));
 }
-
 
 void class_137378::restore_user_state(void *a1)
 {

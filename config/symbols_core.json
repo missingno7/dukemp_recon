@@ -1,268 +1,68 @@
 {
  "p3shared": {
-  "?get_value@cvar_t@@QAEPBDXZ": {
-   "rva": "0xa860",
-   "evidence": "name inferred; follows the pointer at 0x74 to another cvar_t; called by 0xa710"
-  },
-  "?get_default@cvar_t@@QAEPBDXZ": {
-   "rva": "0xa8e0",
-   "evidence": "name inferred; default string counterpart of 0xa860; called by 0xa710, 0xa890"
-  },
-  "?crc16_hash@@YAIPBXI@Z": {
-   "rva": "0xa1f0",
-   "evidence": "name inferred; CRC of 16 bits with polynomial 0x1021; entry of the function table at 0x4a63c"
-  },
-  "?crc14_hash@@YAIPBXI@Z": {
-   "rva": "0xa2a0",
-   "evidence": "name inferred; CRC of 14 bits with polynomial 0x202d; entry of the function table at 0x4a63c"
-  },
-  "?crc12_hash@@YAIPBXI@Z": {
-   "rva": "0xa350",
-   "evidence": "name inferred; CRC of 12 bits with polynomial 0x80f; entry of the function table at 0x4a63c"
-  },
-  "?crc10_hash@@YAIPBXI@Z": {
-   "rva": "0xa400",
-   "evidence": "name inferred; CRC of 10 bits with polynomial 0x233; entry of the function table at 0x4a63c"
-  },
-  "?crc8_hash@@YAIPBXI@Z": {
-   "rva": "0xa4b0",
-   "evidence": "name inferred; CRC of 8 bits with polynomial 0x7; entry of the function table at 0x4a63c"
-  },
-  "?crc6_hash@@YAIPBXI@Z": {
-   "rva": "0xa540",
-   "evidence": "name inferred; CRC of 6 bits with polynomial 0x23; entry of the function table at 0x4a63c"
-  },
-  "?crc4_hash@@YAIPBXI@Z": {
-   "rva": "0xa5d0",
-   "evidence": "name inferred; CRC of 4 bits with polynomial 0x3; entry of the function table at 0x4a63c"
-  },
-  "??_C@_00A@?$AA@": {
-   "rva": "0x4ac70",
-   "evidence": "pooled empty string literal; default value of the ME_STRING records of particle_e, sound_e and world_e , stored by the initialisers 0x1aa80 and 0x2e060"
-  },
-  "__imp__stricmp": {
-   "rva": "0x340a4",
-   "evidence": "import table: MSVCRT.dll _stricmp"
-  },
-  "__imp___fileno": {
-   "rva": "0x340b8",
-   "evidence": "import table: MSVCRT.dll _fileno"
-  },
-  "__imp___filelength": {
-   "rva": "0x340b4",
-   "evidence": "import table: MSVCRT.dll _filelength"
-  },
-  "__imp__fileno": {
-   "rva": "0x340b8",
-   "evidence": "import table: MSVCRT.dll _fileno, called by its old name"
-  },
-  "__imp__filelength": {
-   "rva": "0x340b4",
-   "evidence": "import table: MSVCRT.dll _filelength, called by its old name"
-  },
-  "?remove_free@id_sys_t@@AAEPAUnode_t@1@PAU21@@Z": {
-   "rva": "0x122d0",
-   "evidence": "name inferred; unlinks an entry from the free list; called by 0x12400"
+  "??0c_plane_s@r_state_t@@QAE@XZ": {
+   "rva": "0x16600",
+   "evidence": "compiler generated constructor, folded with the other functions that return this; argument of the vector constructor iterator at 0x1e163 in ??0r_device_t"
   },
   "??0def_pool_t@@QAE@PAVdef_obj_t@@@Z": {
    "rva": "0xbfb0",
    "evidence": "constructor with the owning object; called by 0xad40"
   },
-  "?init@def_pool_t@@AAEXPAVdef_obj_t@@@Z": {
-   "rva": "0xc020",
-   "evidence": "name inferred; common part of the constructors; called by 0xbf40"
-  },
-  "?init_mm_only@vdatahash_t@@SAXHHPAVbmem_manager@@@Z": {
-   "rva": "0x27cd0",
-   "evidence": "name inferred from vdatalist_t::init_mm_only; sets the block size of a manager; called by 0xae60"
-  },
-  "?write_to@def_obj_t@@QAEXPAX@Z": {
-   "rva": "0xbe30",
-   "evidence": "name inferred from def_pool_t::write_to; called by 0xc4d0"
-  },
-  "?parse@def_obj_t@@QAE_NPAVtext_parser_t@@@Z": {
-   "rva": "0xbc90",
-   "evidence": "name inferred from def_pool_t::parse; called by 0xc270"
-  },
-  "?inherit@def_obj_t@@QAEXPAV1@@Z": {
-   "rva": "0xbbd0",
-   "evidence": "name inferred; copies an object and records it as a base; called by 0xc270"
-  },
-  "?find@def_pool_t@@AAEPAVdef_obj_t@@PBDH_N@Z": {
-   "rva": "0xc7a0",
-   "evidence": "name inferred; find with a flag for the external pools; called by 0xc780, 0xc270"
-  },
-  "?find@def_pool_t@@AAEPAVdef_obj_t@@PBVarg_t@@H_N@Z": {
-   "rva": "0xc860",
-   "evidence": "name inferred; find of a separated path; called by 0xc7a0"
-  },
-  "?load_extdefs@def_pool_t@@AAEHPBD@Z": {
-   "rva": "0xcdb0",
-   "evidence": "name inferred from the message of the caller; called by 0xc270"
-  },
-  "?cipher@@YAXPAXH_NHPBD@Z": {
-   "rva": "0xc9b0",
-   "evidence": "name inferred from the message; called by 0xc0e0, 0xcc60"
-  },
-  "?cipher_index@@YAXHPADH@Z": {
-   "rva": "0xca60",
-   "evidence": "name inferred; called by 0xc9b0"
-  },
-  "?cipher_counter@@YAXEPAEI@Z": {
-   "rva": "0xca90",
-   "evidence": "name inferred; called by 0xc9b0"
-  },
-  "?cipher_swap@@YAXHPADH@Z": {
-   "rva": "0xcad0",
-   "evidence": "name inferred; called by 0xc9b0"
-  },
-  "?cipher_key@@YAXHPBDPADPAH@Z": {
-   "rva": "0xcb80",
-   "evidence": "name inferred; called by 0xc0e0, 0xcc60"
-  },
   "??0def_value_t@@QAE@XZ": {
    "rva": "0xad00",
    "evidence": "class name inferred; entity_t with one field per value kind; called by 0xacc0"
-  },
-  "??1def_value_t@@UAE@XZ": {
-   "rva": "0xacf0",
-   "evidence": "class name inferred; called by 0xace0, 0xad20"
-  },
-  "??_Gdef_value_t@@UAEPAXI@Z": {
-   "rva": "0xad20",
-   "evidence": "class name inferred; slot 2 of the table at 0x34718 stored by 0xad00"
-  },
-  "?mark_tree@cd_multi_t@@QAEXPAVkdop_node_t@@I@Z": {
-   "rva": "0x8fa0",
-   "evidence": "name inferred; called by cd_multi_t::build_object 0x8ef0 with the tree of the new object and its number << 26"
-  },
-  "?find_all@cd_object_t@@AAE_NPAVkdop_node_t@@@Z": {
-   "rva": "0x3ec0",
-   "evidence": "name inferred; walks the tree and links every leaf; called at 0x3f3c in 0x3f10"
-  },
-  "?find_kdop@cd_object_t@@AAE_NPAVkdop_node_t@@@Z": {
-   "rva": "0x3fc0",
-   "evidence": "name inferred; links the leaves which the query volume touches; called at 0x4217 in 0x40b0"
-  },
-  "?ray_hits_side@cd_object_t@@AAE_NPBVkdop_node_t@@HHH@Z": {
-   "rva": "0x46b0",
-   "evidence": "name inferred; ray against the two sides of one axis; called at 0x4a50 in 0x4840"
-  },
-  "?ray_hits@cd_object_t@@AAE_NPBVkdop_node_t@@@Z": {
-   "rva": "0x4840",
-   "evidence": "name inferred; ray against a volume; called at 0x4a99 in 0x4a90"
-  },
-  "?find_ray@cd_object_t@@AAE_NPAVkdop_node_t@@@Z": {
-   "rva": "0x4a90",
-   "evidence": "name inferred; links the leaves which the ray touches; called at 0x4e34 in 0x4af0"
-  },
-  "?ray_triangle@cd_object_t@@AAE_NABVvec3_t@@00PAM@Z": {
-   "rva": "0x4e60",
-   "evidence": "name inferred; ray against a triangle; called at 0x5184 in 0x5110"
-  },
-  "?draw_kdop_node@@YAXPAVcd_object_t@@PAVkdop_node_t@@KKHH_N@Z": {
-   "rva": "0x34d0",
-   "evidence": "name inferred; recursive part of draw_kdop_tree; called at 0x34c4 in 0x3490"
-  },
-  "?free_tree@cd_multi_t@@AAEXXZ": {
-   "rva": "0x8460",
-   "evidence": "name inferred; frees the tree and the objects; called at 0x82fb in 0x82d0, jumped to at 0x8ee0"
-  },
-  "?split@cd_multi_t@@AAEPAUcd_split_t@@PAVvdatalist_t@@0PAUnode_t@3@1HABVvec3_t@@2H@Z": {
-   "rva": "0x87f0",
-   "evidence": "name inferred; divides a range of objects; called at 0x870e in 0x84d0"
-  },
-  "?measure@cd_multi_t@@AAEHPBUcd_split_t@@PAH@Z": {
-   "rva": "0x8cc0",
-   "evidence": "name inferred; size of the tree in bytes; called at 0x8721 in 0x84d0"
-  },
-  "?make_tree@cd_multi_t@@AAEPAVkdop_node_t@@PAVvdatalist_t@@PBUcd_split_t@@PAPADPAD@Z": {
-   "rva": "0x8d20",
-   "evidence": "name inferred; writes the tree into one memory block; called at 0x874a in 0x84d0"
-  },
-  "?unite_tree@cd_multi_t@@AAEXPAVkdop_node_t@@@Z": {
-   "rva": "0x8ff0",
-   "evidence": "name inferred; called at 0x83ec in 0x83a0"
-  },
-  "?split@cd_mesh_t@@AAEPAUcd_split_t@@PAVvdatalist_t@@0PAUnode_t@3@1HABVvec3_t@@2H_N@Z": {
-   "rva": "0x73e0",
-   "evidence": "name inferred; divides a range of triangles; called at 0x72a1 in 0x6f10"
-  },
-  "?measure@cd_mesh_t@@AAEHPBUcd_split_t@@PAH@Z": {
-   "rva": "0x7950",
-   "evidence": "name inferred; size of the tree in bytes; called at 0x72cc in 0x6f10"
-  },
-  "?make_tree@cd_mesh_t@@AAEPAVkdop_node_t@@PAVvdatalist_t@@PBUcd_split_t@@PAPADPADHPAH444@Z": {
-   "rva": "0x79a0",
-   "evidence": "name inferred; writes the tree into one memory block; called at 0x730b in 0x6f10"
-  },
-  "?encode_byte@@YAXPAEE@Z": {
-   "rva": "0x1aff0",
-   "evidence": "name inferred; run length encoder for one byte; called at 0x1b1ab, 0x1b1da and 0x1b20a in pcx_encode_image"
-  },
-  "?decode_rle32@@YAHPAXPBXH@Z": {
-   "rva": "0x26330",
-   "evidence": "name inferred; run length pixels of 32 bits; called at 0x262e1 in tga_decompress"
-  },
-  "?decode_raw32@@YAHPAXPBXH@Z": {
-   "rva": "0x263a0",
-   "evidence": "name inferred; pixels of 32 bits; called at 0x2627a in tga_decompress"
-  },
-  "?decode_rle24@@YAHPAXPBXH@Z": {
-   "rva": "0x263c0",
-   "evidence": "name inferred; run length pixels of 24 bits; called at 0x262f5 in tga_decompress"
-  },
-  "?decode_raw24@@YAHPAXPBXH@Z": {
-   "rva": "0x26430",
-   "evidence": "name inferred; pixels of 24 bits; called at 0x2628e in tga_decompress"
-  },
-  "?decode_rle_map@@YAHPAXPBXH1I@Z": {
-   "rva": "0x26460",
-   "evidence": "name inferred; run length color indices; called at 0x262c2 in tga_decompress"
-  },
-  "?decode_raw_map@@YAHPAXPBXH1I@Z": {
-   "rva": "0x26500",
-   "evidence": "name inferred; color indices; called at 0x26257 in tga_decompress"
-  },
-  "??0c_plane_s@r_state_t@@QAE@XZ": {
-   "rva": "0x16600",
-   "evidence": "compiler generated constructor, folded with the other functions that return this; argument of the vector constructor iterator at 0x1e163 in ??0r_device_t"
   },
   "??0light_s@r_state_t@@QAE@XZ": {
    "rva": "0x16600",
    "evidence": "compiler generated constructor, folded with the other functions that return this; argument of the vector constructor iterator at 0x1e175 in ??0r_device_t"
   },
-  "?color_alloc@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x218c0",
-   "evidence": "function of the operation table entry at 0x49c78"
+  "??0planes@bbox_t@@QAE@XZ": {
+   "rva": "0x16600",
+   "evidence": "pushed at 0x163f1 in mass_t::mass_t (0x16370) for the vector constructor iterator over the 6 elements of 32 bytes at bbox.planes; body mov eax, ecx; ret, folded with collision_history_t::get_list"
   },
-  "?color_select@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x21900",
-   "evidence": "function of the operation table entry at 0x49c90"
+  "??0vec3_t@@QAE@MMM@Z": {
+   "rva": "0x15490",
+   "evidence": "same code as set, folded; called at 0x22e5f for the argument of rotate"
   },
-  "?color_direct@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x21990",
-   "evidence": "function of the operation table entry at 0x49cd8"
+  "??0vec3_t@@QAE@XZ": {
+   "rva": "0x16600",
+   "evidence": "pushed at 0x163d7 in mass_t::mass_t (0x16370) for the vector constructor iterator over the 8 elements of 12 bytes at bbox.transformed; body mov eax, ecx; ret, folded with collision_history_t::get_list"
   },
-  "?color_wave@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x21a20",
-   "evidence": "function of the operation table entry at 0x49cf0"
+  "??1def_value_t@@UAE@XZ": {
+   "rva": "0xacf0",
+   "evidence": "class name inferred; called by 0xace0, 0xad20"
   },
-  "?wave@@YAMMHMMMMM@Z": {
-   "rva": "0x21ad0",
-   "evidence": "called at 0x21a57 and by seven more wave operations"
+  "??1game_proc_t@@UAE@XZ": {
+   "rva": "0x10800",
+   "evidence": "called by the scalar deleting destructor 0x107e0, slot 0 of the vtable of game_proc_t"
   },
-  "?coloradd_direct@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x21bf0",
-   "evidence": "function of the operation table entry at 0x49d38"
+  "??Yvec3_t@@QAEAAV0@ABV0@@Z": {
+   "rva": "0x10790",
+   "evidence": "called at 0x16358 in 0x15df0 (compute_mapping_vectors) with the origin and the offset of the face; adds three floats"
   },
-  "?colormod_direct@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x21c40",
-   "evidence": "function of the operation table entry at 0x49d20"
+  "??_C@_00A@?$AA@": {
+   "rva": "0x4ac70",
+   "evidence": "pooled empty string literal; default value of the ME_STRING records of particle_e, sound_e and world_e , stored by the initialisers 0x1aa80 and 0x2e060"
+  },
+  "??_Gdef_value_t@@UAEPAXI@Z": {
+   "rva": "0xad20",
+   "evidence": "class name inferred; slot 2 of the table at 0x34718 stored by 0xad00"
+  },
+  "?accel_mm@@3PAVbmem_manager@@A": {
+   "rva": "0x4bc88",
+   "evidence": "name ours; allocated in p3shared_init (0x18de8), given to accel_table_t::init_mm in object_e::object_e (0x17a25)"
+  },
+  "?alloc_buffers@font_data_t@@QAEXXZ": {
+   "rva": "0x100d0",
+   "evidence": "name ours; called by the exported constructor ??0font_data_t at 0x1007c, allocates the quad buffers"
   },
   "?alpha_direct@@YA_NPAVireg_t@@@Z": {
    "rva": "0x21c70",
    "evidence": "function of the operation table entry at 0x49eb8"
+  },
+  "?alpha_iwave@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21e70",
+   "evidence": "function of the operation table entry at 0x49ed0"
   },
   "?alpha_wave@@YA_NPAVireg_t@@@Z": {
    "rva": "0x21d20",
@@ -272,41 +72,253 @@
    "rva": "0x21dc0",
    "evidence": "function of the operation table entry at 0x49f00"
   },
-  "?alpha_iwave@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x21e70",
-   "evidence": "function of the operation table entry at 0x49ed0"
+  "?build_table@@YAPAGPBE0@Z": {
+   "rva": "0x12dc0",
+   "evidence": "called at 0x1306b; table of 64K entries made from a Huffman table"
+  },
+  "?cipher@@YAXPAXH_NHPBD@Z": {
+   "rva": "0xc9b0",
+   "evidence": "name inferred from the message; called by 0xc0e0, 0xcc60"
+  },
+  "?cipher_counter@@YAXEPAEI@Z": {
+   "rva": "0xca90",
+   "evidence": "name inferred; called by 0xc9b0"
+  },
+  "?cipher_index@@YAXHPADH@Z": {
+   "rva": "0xca60",
+   "evidence": "name inferred; called by 0xc9b0"
+  },
+  "?cipher_key@@YAXHPBDPADPAH@Z": {
+   "rva": "0xcb80",
+   "evidence": "name inferred; called by 0xc0e0, 0xcc60"
+  },
+  "?cipher_swap@@YAXHPADH@Z": {
+   "rva": "0xcad0",
+   "evidence": "name inferred; called by 0xc9b0"
+  },
+  "?color_alloc@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x218c0",
+   "evidence": "function of the operation table entry at 0x49c78"
   },
   "?color_center@@YA_NPAVireg_t@@@Z": {
    "rva": "0x21f20",
    "evidence": "function of the operation table entry at 0x49de0"
   },
-  "?light_points@@YA_NPAVireg_t@@PAKPBVvec3_t@@2HW4light_qual_t@@@Z": {
-   "rva": "0x22210",
-   "evidence": "called at 0x21f8d, 0x22085 and 0x22475"
-  },
-  "?color_vertex@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x223f0",
-   "evidence": "function of the operation table entry at 0x49e70"
+  "?color_direct@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21990",
+   "evidence": "function of the operation table entry at 0x49cd8"
   },
   "?color_expand@@YA_NPAVireg_t@@@Z": {
    "rva": "0x225b0",
    "evidence": "function of the operation table entry at 0x49c60"
   },
+  "?color_select@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21900",
+   "evidence": "function of the operation table entry at 0x49c90"
+  },
+  "?color_vertex@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x223f0",
+   "evidence": "function of the operation table entry at 0x49e70"
+  },
+  "?color_wave@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21a20",
+   "evidence": "function of the operation table entry at 0x49cf0"
+  },
+  "?coloradd_direct@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21bf0",
+   "evidence": "function of the operation table entry at 0x49d38"
+  },
   "?coloradd_wave@@YA_NPAVireg_t@@@Z": {
    "rva": "0x22600",
    "evidence": "function of the operation table entry at 0x49d50"
+  },
+  "?colormod_direct@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x21c40",
+   "evidence": "function of the operation table entry at 0x49d20"
   },
   "?colormod_wave@@YA_NPAVireg_t@@@Z": {
    "rva": "0x226d0",
    "evidence": "function of the operation table entry at 0x49d08"
   },
-  "?vertex_alloc@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x22780",
-   "evidence": "function of the operation table entry at 0x4a008"
+  "?convert_colors@@YA_NPAE@Z": {
+   "rva": "0x13ab0",
+   "evidence": "called at 0x12d97; third step, YCbCr to RGB"
   },
-  "?vertex_select@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x227c0",
-   "evidence": "function of the operation table entry at 0x4a020"
+  "?crc10_hash@@YAIPBXI@Z": {
+   "rva": "0xa400",
+   "evidence": "name inferred; CRC of 10 bits with polynomial 0x233; entry of the function table at 0x4a63c"
+  },
+  "?crc12_hash@@YAIPBXI@Z": {
+   "rva": "0xa350",
+   "evidence": "name inferred; CRC of 12 bits with polynomial 0x80f; entry of the function table at 0x4a63c"
+  },
+  "?crc14_hash@@YAIPBXI@Z": {
+   "rva": "0xa2a0",
+   "evidence": "name inferred; CRC of 14 bits with polynomial 0x202d; entry of the function table at 0x4a63c"
+  },
+  "?crc16_hash@@YAIPBXI@Z": {
+   "rva": "0xa1f0",
+   "evidence": "name inferred; CRC of 16 bits with polynomial 0x1021; entry of the function table at 0x4a63c"
+  },
+  "?crc4_hash@@YAIPBXI@Z": {
+   "rva": "0xa5d0",
+   "evidence": "name inferred; CRC of 4 bits with polynomial 0x3; entry of the function table at 0x4a63c"
+  },
+  "?crc6_hash@@YAIPBXI@Z": {
+   "rva": "0xa540",
+   "evidence": "name inferred; CRC of 6 bits with polynomial 0x23; entry of the function table at 0x4a63c"
+  },
+  "?crc8_hash@@YAIPBXI@Z": {
+   "rva": "0xa4b0",
+   "evidence": "name inferred; CRC of 8 bits with polynomial 0x7; entry of the function table at 0x4a63c"
+  },
+  "?decode_raw24@@YAHPAXPBXH@Z": {
+   "rva": "0x26430",
+   "evidence": "name inferred; pixels of 24 bits; called at 0x2628e in tga_decompress"
+  },
+  "?decode_raw32@@YAHPAXPBXH@Z": {
+   "rva": "0x263a0",
+   "evidence": "name inferred; pixels of 32 bits; called at 0x2627a in tga_decompress"
+  },
+  "?decode_raw_map@@YAHPAXPBXH1I@Z": {
+   "rva": "0x26500",
+   "evidence": "name inferred; color indices; called at 0x26257 in tga_decompress"
+  },
+  "?decode_rle24@@YAHPAXPBXH@Z": {
+   "rva": "0x263c0",
+   "evidence": "name inferred; run length pixels of 24 bits; called at 0x262f5 in tga_decompress"
+  },
+  "?decode_rle32@@YAHPAXPBXH@Z": {
+   "rva": "0x26330",
+   "evidence": "name inferred; run length pixels of 32 bits; called at 0x262e1 in tga_decompress"
+  },
+  "?decode_rle_map@@YAHPAXPBXH1I@Z": {
+   "rva": "0x26460",
+   "evidence": "name inferred; run length color indices; called at 0x262c2 in tga_decompress"
+  },
+  "?decode_scan@@YA_NPBE@Z": {
+   "rva": "0x12fa0",
+   "evidence": "called at 0x12d7d; first of the three steps"
+  },
+  "?decode_state@r_device_t@@QAEXI@Z": {
+   "rva": "0x1eb50",
+   "evidence": "codeview name; called by render_bucket (0x1ee80) for every pass, fills reg.state[pass]"
+  },
+  "?default_trig_init_tables@@YA_NXZ": {
+   "rva": "0x26dc0",
+   "evidence": "name ours; stored by p3d_init_cpu_trampoline_pre (0x9b50) in the exported pointer p3d_trig_init_tables"
+  },
+  "?draw_kdop_node@@YAXPAVcd_object_t@@PAVkdop_node_t@@KKHH_N@Z": {
+   "rva": "0x34d0",
+   "evidence": "name inferred; recursive part of draw_kdop_tree; called at 0x34c4 in 0x3490"
+  },
+  "?encode_byte@@YAXPAEE@Z": {
+   "rva": "0x1aff0",
+   "evidence": "name inferred; run length encoder for one byte; called at 0x1b1ab, 0x1b1da and 0x1b20a in pcx_encode_image"
+  },
+  "?enlarge_block@@YAXPBHPAE@Z": {
+   "rva": "0x139e0",
+   "evidence": "called at 0x13b46; 8x8 to 16x16 for the colour planes"
+  },
+  "?find@def_pool_t@@AAEPAVdef_obj_t@@PBDH_N@Z": {
+   "rva": "0xc7a0",
+   "evidence": "name inferred; find with a flag for the external pools; called by 0xc780, 0xc270"
+  },
+  "?find@def_pool_t@@AAEPAVdef_obj_t@@PBVarg_t@@H_N@Z": {
+   "rva": "0xc860",
+   "evidence": "name inferred; find of a separated path; called by 0xc7a0"
+  },
+  "?find_all@cd_object_t@@AAE_NPAVkdop_node_t@@@Z": {
+   "rva": "0x3ec0",
+   "evidence": "name inferred; walks the tree and links every leaf; called at 0x3f3c in 0x3f10"
+  },
+  "?find_kdop@cd_object_t@@AAE_NPAVkdop_node_t@@@Z": {
+   "rva": "0x3fc0",
+   "evidence": "name inferred; links the leaves which the query volume touches; called at 0x4217 in 0x40b0"
+  },
+  "?find_ray@cd_object_t@@AAE_NPAVkdop_node_t@@@Z": {
+   "rva": "0x4a90",
+   "evidence": "name inferred; links the leaves which the ray touches; called at 0x4e34 in 0x4af0"
+  },
+  "?force_mm@@3PAVbmem_manager@@A": {
+   "rva": "0x4be6c",
+   "evidence": "name ours; allocated in p3shared_init (0x18da8), memory of object_e::force_table in object_e::object_e (0x17a19)"
+  },
+  "?free_buffers@font_data_t@@QAEXXZ": {
+   "rva": "0x10110",
+   "evidence": "name ours; called by the exported destructor ??1font_data_t at 0x10094, frees the quad buffers"
+  },
+  "?free_components@@YAXXZ": {
+   "rva": "0x12770",
+   "evidence": "called at 0x1283f; frees the arrays of the components"
+  },
+  "?free_tree@cd_multi_t@@AAEXXZ": {
+   "rva": "0x8460",
+   "evidence": "name inferred; frees the tree and the objects; called at 0x82fb in 0x82d0, jumped to at 0x8ee0"
+  },
+  "?get_cpu_name@@YAPBDXZ": {
+   "rva": "0x9b3c",
+   "evidence": "name ours; stored by p3d_init_cpu_trampoline_pre (0x9b50) in the exported pointer p3d_get_cpu_name"
+  },
+  "?get_cpu_speed@@YAIXZ": {
+   "rva": "0x9b46",
+   "evidence": "name ours; stored by p3d_init_cpu_trampoline_pre (0x9b50) in the exported pointer p3d_get_cpu_speed"
+  },
+  "?get_cpu_vendor@@YAPBDXZ": {
+   "rva": "0x9b32",
+   "evidence": "name ours; stored by p3d_init_cpu_trampoline_pre (0x9b50) in the exported pointer p3d_get_cpu_vendor"
+  },
+  "?get_default@cvar_t@@QAEPBDXZ": {
+   "rva": "0xa8e0",
+   "evidence": "name inferred; default string counterpart of 0xa860; called by 0xa710, 0xa890"
+  },
+  "?get_value@cvar_t@@QAEPBDXZ": {
+   "rva": "0xa860",
+   "evidence": "name inferred; follows the pointer at 0x74 to another cvar_t; called by 0xa710"
+  },
+  "?identify_cpu@@YAIXZ": {
+   "rva": "0x93c0",
+   "evidence": "name ours; stored by p3d_init_cpu_trampoline_pre (0x9b50) in the exported pointer p3d_identify_cpu"
+  },
+  "?inherit@def_obj_t@@QAEXPAV1@@Z": {
+   "rva": "0xbbd0",
+   "evidence": "name inferred; copies an object and records it as a base; called by 0xc270"
+  },
+  "?init@def_pool_t@@AAEXPAVdef_obj_t@@@Z": {
+   "rva": "0xc020",
+   "evidence": "name inferred; common part of the constructors; called by 0xbf40"
+  },
+  "?init_mm_only@vdatahash_t@@SAXHHPAVbmem_manager@@@Z": {
+   "rva": "0x27cd0",
+   "evidence": "name inferred from vdatalist_t::init_mm_only; sets the block size of a manager; called by 0xae60"
+  },
+  "?light_points@@YA_NPAVireg_t@@PAKPBVvec3_t@@2HW4light_qual_t@@@Z": {
+   "rva": "0x22210",
+   "evidence": "called at 0x21f8d, 0x22085 and 0x22475"
+  },
+  "?load_extdefs@def_pool_t@@AAEHPBD@Z": {
+   "rva": "0xcdb0",
+   "evidence": "name inferred from the message of the caller; called by 0xc270"
+  },
+  "?make_tree@cd_mesh_t@@AAEPAVkdop_node_t@@PAVvdatalist_t@@PBUcd_split_t@@PAPADPADHPAH444@Z": {
+   "rva": "0x79a0",
+   "evidence": "name inferred; writes the tree into one memory block; called at 0x730b in 0x6f10"
+  },
+  "?make_tree@cd_multi_t@@AAEPAVkdop_node_t@@PAVvdatalist_t@@PBUcd_split_t@@PAPADPAD@Z": {
+   "rva": "0x8d20",
+   "evidence": "name inferred; writes the tree into one memory block; called at 0x874a in 0x84d0"
+  },
+  "?mark_tree@cd_multi_t@@QAEXPAVkdop_node_t@@I@Z": {
+   "rva": "0x8fa0",
+   "evidence": "name inferred; called by cd_multi_t::build_object 0x8ef0 with the tree of the new object and its number << 26"
+  },
+  "?measure@cd_mesh_t@@AAEHPBUcd_split_t@@PAH@Z": {
+   "rva": "0x7950",
+   "evidence": "name inferred; size of the tree in bytes; called at 0x72cc in 0x6f10"
+  },
+  "?measure@cd_multi_t@@AAEHPBUcd_split_t@@PAH@Z": {
+   "rva": "0x8cc0",
+   "evidence": "name inferred; size of the tree in bytes; called at 0x8721 in 0x84d0"
   },
   "?normal_alloc@@YA_NPAVireg_t@@@Z": {
    "rva": "0x22830",
@@ -316,33 +328,21 @@
    "rva": "0x22870",
    "evidence": "function of the operation table entry at 0x4a050"
   },
-  "?uv_alloc@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x228e0",
-   "evidence": "function of the operation table entry at 0x49f18"
+  "?op_add@@YAXPAUr_op_t@@@Z": {
+   "rva": "0x22f20",
+   "evidence": "called 41 times from r_ops_init, 0x22fb5 first"
   },
-  "?uv_select@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x22930",
-   "evidence": "function of the operation table entry at 0x49f30"
+  "?parse@def_obj_t@@QAE_NPAVtext_parser_t@@@Z": {
+   "rva": "0xbc90",
+   "evidence": "name inferred from def_pool_t::parse; called by 0xc270"
   },
-  "?uvmod_turb@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x229b0",
-   "evidence": "function of the operation table entry at 0x49f78"
+  "?peek_bits@@YAGPBEHHH@Z": {
+   "rva": "0x12f00",
+   "evidence": "called at 0x13248; next bits of the scan"
   },
-  "?uvmod_matrix@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x22a70",
-   "evidence": "function of the operation table entry at 0x49ff0"
-  },
-  "?uv_environment@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x22ad0",
-   "evidence": "function of the operation table entry at 0x49f48"
-  },
-  "?uv_environment_hw@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x22c80",
-   "evidence": "function of the operation table entry at 0x49f60"
-  },
-  "?uvmod_transform@@YA_NPAVireg_t@@@Z": {
-   "rva": "0x22ce0",
-   "evidence": "function of the operation table entry at 0x49fd8"
+  "?r_op_find@@YAPAUr_op_t@@PBD0H@Z": {
+   "rva": "0x22f40",
+   "evidence": "called at 0x1f8cd and at every branch of 0x1f860"
   },
   "?r_stream_alloc@@YAPAUr_stream_t@@XZ": {
    "rva": "0x22ee0",
@@ -352,57 +352,125 @@
    "rva": "0x22f10",
    "evidence": "called at 0x1f192 and 0x1f28c in render_bucket"
   },
-  "?r_op_find@@YAPAUr_op_t@@PBD0H@Z": {
-   "rva": "0x22f40",
-   "evidence": "called at 0x1f8cd and at every branch of 0x1f860"
+  "?ray_hits@cd_object_t@@AAE_NPBVkdop_node_t@@@Z": {
+   "rva": "0x4840",
+   "evidence": "name inferred; ray against a volume; called at 0x4a99 in 0x4a90"
   },
-  "?op_add@@YAXPAUr_op_t@@@Z": {
-   "rva": "0x22f20",
-   "evidence": "called 41 times from r_ops_init, 0x22fb5 first"
+  "?ray_hits_side@cd_object_t@@AAE_NPBVkdop_node_t@@HHH@Z": {
+   "rva": "0x46b0",
+   "evidence": "name inferred; ray against the two sides of one axis; called at 0x4a50 in 0x4840"
   },
-  "??0vec3_t@@QAE@MMM@Z": {
-   "rva": "0x15490",
-   "evidence": "same code as set, folded; called at 0x22e5f for the argument of rotate"
+  "?ray_triangle@cd_object_t@@AAE_NABVvec3_t@@00PAM@Z": {
+   "rva": "0x4e60",
+   "evidence": "name inferred; ray against a triangle; called at 0x5184 in 0x5110"
   },
-  "?verify_transform@r_device_t@@QAEEXZ": {
-   "rva": "0x1f6f0",
-   "evidence": "codeview name; called by render_bucket (0x1ee80) of the same class, compares projection_mode and matrix_stamp with the bucket"
+  "?read_frame@@YA_NPBE@Z": {
+   "rva": "0x12990",
+   "evidence": "called at 0x12bc1; marker 0xc0"
   },
-  "?decode_state@r_device_t@@QAEXI@Z": {
-   "rva": "0x1eb50",
-   "evidence": "codeview name; called by render_bucket (0x1ee80) for every pass, fills reg.state[pass]"
+  "?read_huffman@@YA_NPBE@Z": {
+   "rva": "0x128d0",
+   "evidence": "called at 0x12bd5; marker 0xc4"
+  },
+  "?read_marker@@YA_NPBEPAH@Z": {
+   "rva": "0x12b80",
+   "evidence": "called at 0x12d29; 0xff and the marker"
+  },
+  "?read_quant@@YA_NPBE@Z": {
+   "rva": "0x12850",
+   "evidence": "called at 0x12bed; marker 0xdb"
+  },
+  "?read_restart@@YA_NPBE@Z": {
+   "rva": "0x12b40",
+   "evidence": "called at 0x12c18; marker 0xdd"
+  },
+  "?read_scan@@YA_NPBE@Z": {
+   "rva": "0x12a70",
+   "evidence": "called at 0x12be1; marker 0xda"
+  },
+  "?read_segment@@YA_NPBEH@Z": {
+   "rva": "0x12ba0",
+   "evidence": "called at 0x12d46; switch over the markers"
+  },
+  "?remove_free@id_sys_t@@AAEPAUnode_t@1@PAU21@@Z": {
+   "rva": "0x122d0",
+   "evidence": "name inferred; unlinks an entry from the free list; called by 0x12400"
+  },
+  "?skip_bits@@YAXPBEPAH1H@Z": {
+   "rva": "0x12eb0",
+   "evidence": "called at 0x1326a; moves the position in the scan"
+  },
+  "?split@cd_mesh_t@@AAEPAUcd_split_t@@PAVvdatalist_t@@0PAUnode_t@3@1HABVvec3_t@@2H_N@Z": {
+   "rva": "0x73e0",
+   "evidence": "name inferred; divides a range of triangles; called at 0x72a1 in 0x6f10"
+  },
+  "?split@cd_multi_t@@AAEPAUcd_split_t@@PAVvdatalist_t@@0PAUnode_t@3@1HABVvec3_t@@2H@Z": {
+   "rva": "0x87f0",
+   "evidence": "name inferred; divides a range of objects; called at 0x870e in 0x84d0"
+  },
+  "?transform_blocks@@YA_NXZ": {
+   "rva": "0x13400",
+   "evidence": "called at 0x12d89; second step, inverse DCT"
+  },
+  "?unite_tree@cd_multi_t@@AAEXPAVkdop_node_t@@@Z": {
+   "rva": "0x8ff0",
+   "evidence": "name inferred; called at 0x83ec in 0x83a0"
   },
   "?update@r_device_t@@IAEXXZ": {
    "rva": "0x1f3b0",
    "evidence": "codeview name; the only other private function without parameters, called by render_bucket at 0x1f0e5 when the packet changes"
   },
-  "?alloc_buffers@font_data_t@@QAEXXZ": {
-   "rva": "0x100d0",
-   "evidence": "name ours; called by the exported constructor ??0font_data_t at 0x1007c, allocates the quad buffers"
+  "?uv_alloc@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x228e0",
+   "evidence": "function of the operation table entry at 0x49f18"
   },
-  "?free_buffers@font_data_t@@QAEXXZ": {
-   "rva": "0x10110",
-   "evidence": "name ours; called by the exported destructor ??1font_data_t at 0x10094, frees the quad buffers"
+  "?uv_environment@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22ad0",
+   "evidence": "function of the operation table entry at 0x49f48"
   },
-  "?default_trig_init_tables@@YA_NXZ": {
-   "rva": "0x26dc0",
-   "evidence": "name ours; stored by p3d_init_cpu_trampoline_pre (0x9b50) in the exported pointer p3d_trig_init_tables"
+  "?uv_environment_hw@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22c80",
+   "evidence": "function of the operation table entry at 0x49f60"
   },
-  "?identify_cpu@@YAIXZ": {
-   "rva": "0x93c0",
-   "evidence": "name ours; stored by p3d_init_cpu_trampoline_pre (0x9b50) in the exported pointer p3d_identify_cpu"
+  "?uv_select@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22930",
+   "evidence": "function of the operation table entry at 0x49f30"
   },
-  "?get_cpu_vendor@@YAPBDXZ": {
-   "rva": "0x9b32",
-   "evidence": "name ours; stored by p3d_init_cpu_trampoline_pre (0x9b50) in the exported pointer p3d_get_cpu_vendor"
+  "?uvmod_matrix@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22a70",
+   "evidence": "function of the operation table entry at 0x49ff0"
   },
-  "?get_cpu_name@@YAPBDXZ": {
-   "rva": "0x9b3c",
-   "evidence": "name ours; stored by p3d_init_cpu_trampoline_pre (0x9b50) in the exported pointer p3d_get_cpu_name"
+  "?uvmod_transform@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22ce0",
+   "evidence": "function of the operation table entry at 0x49fd8"
   },
-  "?get_cpu_speed@@YAIXZ": {
-   "rva": "0x9b46",
-   "evidence": "name ours; stored by p3d_init_cpu_trampoline_pre (0x9b50) in the exported pointer p3d_get_cpu_speed"
+  "?uvmod_turb@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x229b0",
+   "evidence": "function of the operation table entry at 0x49f78"
+  },
+  "?vec3_normalize@@YAXPAVvec3_t@@@Z": {
+   "rva": "0x15820",
+   "evidence": "called at 0x15e4d in 0x15df0 (compute_mapping_vectors): the twin in p3builder.exe calls vec3_t::normalize there"
+  },
+  "?verify_transform@r_device_t@@QAEEXZ": {
+   "rva": "0x1f6f0",
+   "evidence": "codeview name; called by render_bucket (0x1ee80) of the same class, compares projection_mode and matrix_stamp with the bucket"
+  },
+  "?vertex_alloc@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x22780",
+   "evidence": "function of the operation table entry at 0x4a008"
+  },
+  "?vertex_select@@YA_NPAVireg_t@@@Z": {
+   "rva": "0x227c0",
+   "evidence": "function of the operation table entry at 0x4a020"
+  },
+  "?wave@@YAMMHMMMMM@Z": {
+   "rva": "0x21ad0",
+   "evidence": "called at 0x21a57 and by seven more wave operations"
+  },
+  "?write_to@def_obj_t@@QAEXPAX@Z": {
+   "rva": "0xbe30",
+   "evidence": "name inferred from def_pool_t::write_to; called by 0xc4d0"
   },
   "@vec3_cmp_cmov@8": {
    "rva": "0x329b0",
@@ -416,45 +484,37 @@
    "rva": "0x32aa0",
    "evidence": "name ours; stored by p3d_init_cpu_trampoline (0x9b90) in the exported pointer vec3_normalize_fast"
   },
-  "??1game_proc_t@@UAE@XZ": {
-   "rva": "0x10800",
-   "evidence": "called by the scalar deleting destructor 0x107e0, slot 0 of the vtable of game_proc_t"
+  "__imp___filelength": {
+   "rva": "0x340b4",
+   "evidence": "import table: MSVCRT.dll _filelength"
   },
-  "?force_mm@@3PAVbmem_manager@@A": {
-   "rva": "0x4be6c",
-   "evidence": "name ours; allocated in p3shared_init (0x18da8), memory of object_e::force_table in object_e::object_e (0x17a19)"
+  "__imp___fileno": {
+   "rva": "0x340b8",
+   "evidence": "import table: MSVCRT.dll _fileno"
   },
-  "?accel_mm@@3PAVbmem_manager@@A": {
-   "rva": "0x4bc88",
-   "evidence": "name ours; allocated in p3shared_init (0x18de8), given to accel_table_t::init_mm in object_e::object_e (0x17a25)"
+  "__imp__filelength": {
+   "rva": "0x340b4",
+   "evidence": "import table: MSVCRT.dll _filelength, called by its old name"
   },
-  "??Yvec3_t@@QAEAAV0@ABV0@@Z": {
-   "rva": "0x10790",
-   "evidence": "called at 0x16358 in 0x15df0 (compute_mapping_vectors) with the origin and the offset of the face; adds three floats"
+  "__imp__fileno": {
+   "rva": "0x340b8",
+   "evidence": "import table: MSVCRT.dll _fileno, called by its old name"
   },
-  "?vec3_normalize@@YAXPAVvec3_t@@@Z": {
-   "rva": "0x15820",
-   "evidence": "called at 0x15e4d in 0x15df0 (compute_mapping_vectors): the twin in p3builder.exe calls vec3_t::normalize there"
-  },
-  "??0planes@bbox_t@@QAE@XZ": {
-   "rva": "0x16600",
-   "evidence": "pushed at 0x163f1 in mass_t::mass_t (0x16370) for the vector constructor iterator over the 6 elements of 32 bytes at bbox.planes; body mov eax, ecx; ret, folded with collision_history_t::get_list"
-  },
-  "??0vec3_t@@QAE@XZ": {
-   "rva": "0x16600",
-   "evidence": "pushed at 0x163d7 in mass_t::mass_t (0x16370) for the vector constructor iterator over the 8 elements of 12 bytes at bbox.transformed; body mov eax, ecx; ret, folded with collision_history_t::get_list"
+  "__imp__stricmp": {
+   "rva": "0x340a4",
+   "evidence": "import table: MSVCRT.dll _stricmp"
   },
   "src/p3shared/inflate.cpp|?huft_build@@YAHPAIIIPBI1PAPAUz_huft_t@@0PAU1@00@Z": {
    "rva": "0x2e450",
    "evidence": "called at 0x2e3f4 in z_inflate_global_init (0x2e360) with the tables of zlib; text of huft_build"
   },
-  "src/p3shared/inflate.cpp|?inflate_codes_new@@YAHPAUz_inflate_state_t@@IIPAUz_huft_t@@1@Z": {
-   "rva": "0x2ef80",
-   "evidence": "called at 0x2ea80 in z_inflate_block (0x2e900) with the fixed tables"
-  },
   "src/p3shared/inflate.cpp|?inflate_codes@@YAHPAUz_inflate_state_t@@@Z": {
    "rva": "0x2efb0",
    "evidence": "called at 0x2eef7 in z_inflate_block (0x2e900) in the states of the codes"
+  },
+  "src/p3shared/inflate.cpp|?inflate_codes_new@@YAHPAUz_inflate_state_t@@IIPAUz_huft_t@@1@Z": {
+   "rva": "0x2ef80",
+   "evidence": "called at 0x2ea80 in z_inflate_block (0x2e900) with the fixed tables"
   },
   "src/p3shared/inflate.cpp|?inflate_trees_bits@@YAHPAI0PAPAUz_huft_t@@PAU1@@Z": {
    "rva": "0x2f330",
@@ -464,65 +524,21 @@
    "rva": "0x2f390",
    "evidence": "called at 0x2eeac in z_inflate_block (0x2e900) with nine and six bits"
   },
-  "?free_components@@YAXXZ": {
-   "rva": "0x12770",
-   "evidence": "called at 0x1283f; frees the arrays of the components"
+  "src/p3shared/png.cpp|?paeth@@YAEEEE@Z": {
+   "rva": "0x1cad0",
+   "evidence": "called at 0x1c9a8, 0x1c9ec and 0x1ca4e in the filter switch at 0x1c7f0, case 4"
   },
-  "?read_quant@@YA_NPBE@Z": {
-   "rva": "0x12850",
-   "evidence": "called at 0x12bed; marker 0xdb"
+  "src/p3shared/png.cpp|?unfilter@@YAHPAEPBEIII@Z": {
+   "rva": "0x1c7f0",
+   "evidence": "called at 0x1c6e8 and 0x1c739 in png_decompress (0x1c580) with the unpacked rows; string \"unknown/unsupported filter used on scanline\""
   },
-  "?read_huffman@@YA_NPBE@Z": {
-   "rva": "0x128d0",
-   "evidence": "called at 0x12bd5; marker 0xc4"
+  "src/p3shared/png.cpp|?write_chunk@@YAJP6AJPAXPBXI@Z0PBD1I@Z": {
+   "rva": "0x1ced0",
+   "evidence": "called at 0x1cbf0 in png_compress (0x1cb30) with \"IHDR\", later with \"IDAT\" and \"IEND\""
   },
-  "?read_frame@@YA_NPBE@Z": {
-   "rva": "0x12990",
-   "evidence": "called at 0x12bc1; marker 0xc0"
-  },
-  "?read_scan@@YA_NPBE@Z": {
-   "rva": "0x12a70",
-   "evidence": "called at 0x12be1; marker 0xda"
-  },
-  "?read_restart@@YA_NPBE@Z": {
-   "rva": "0x12b40",
-   "evidence": "called at 0x12c18; marker 0xdd"
-  },
-  "?read_marker@@YA_NPBEPAH@Z": {
-   "rva": "0x12b80",
-   "evidence": "called at 0x12d29; 0xff and the marker"
-  },
-  "?read_segment@@YA_NPBEH@Z": {
-   "rva": "0x12ba0",
-   "evidence": "called at 0x12d46; switch over the markers"
-  },
-  "?build_table@@YAPAGPBE0@Z": {
-   "rva": "0x12dc0",
-   "evidence": "called at 0x1306b; table of 64K entries made from a Huffman table"
-  },
-  "?skip_bits@@YAXPBEPAH1H@Z": {
-   "rva": "0x12eb0",
-   "evidence": "called at 0x1326a; moves the position in the scan"
-  },
-  "?peek_bits@@YAGPBEHHH@Z": {
-   "rva": "0x12f00",
-   "evidence": "called at 0x13248; next bits of the scan"
-  },
-  "?decode_scan@@YA_NPBE@Z": {
-   "rva": "0x12fa0",
-   "evidence": "called at 0x12d7d; first of the three steps"
-  },
-  "?transform_blocks@@YA_NXZ": {
-   "rva": "0x13400",
-   "evidence": "called at 0x12d89; second step, inverse DCT"
-  },
-  "?enlarge_block@@YAXPBHPAE@Z": {
-   "rva": "0x139e0",
-   "evidence": "called at 0x13b46; 8x8 to 16x16 for the colour planes"
-  },
-  "?convert_colors@@YA_NPAE@Z": {
-   "rva": "0x13ab0",
-   "evidence": "called at 0x12d97; third step, YCbCr to RGB"
+  "?pack_color_clamped@@YAKMMM@Z": {
+   "rva": "0x158c0",
+   "evidence": "called in light_e::luminate (0x14c70) in the branches with a limit of 255"
   }
  }
 }
