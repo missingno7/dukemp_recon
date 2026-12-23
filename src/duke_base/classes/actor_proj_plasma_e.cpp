@@ -351,30 +351,6 @@ void actor_proj_plasma_e::sub_4de20()
 	}
 }
 
-void actor_proj_plasma_e::draw(const vec3_t &camera)
-{
-	if (!exploded && kill_pending <= 0) {
-		actor_model_e::draw(camera);
-		switch (stage) {
-		case 0:
-			sub_4e8f0();
-			sub_4ead0();
-			sub_4e6b0();
-			return;
-		case 1:
-			sub_4ecc0();
-			sub_4eb30();
-			sub_4ebf0();
-			return;
-		case 2:
-			sub_4ebf0();
-			return;
-		default:
-			return;
-		}
-	}
-}
-
 void actor_proj_plasma_e::sub_4dfe0()
 {
 	plasma_flash_t *flash = &core;
@@ -516,6 +492,30 @@ void actor_proj_plasma_e::touch(colldesc_t *c)
 			light->mass.distance = 0.0f;
 			light->mass.intensity = light->mass.get_intensity(light->mass.distance, light->mass.luminance);
 			light->mass.compute_bounding_sphere();
+		}
+	}
+}
+
+void actor_proj_plasma_e::draw(const vec3_t &camera)
+{
+	if (!exploded && kill_pending <= 0) {
+		actor_model_e::draw(camera);
+		switch (stage) {
+		case 0:
+			sub_4e8f0();
+			sub_4ead0();
+			sub_4e6b0();
+			return;
+		case 1:
+			sub_4ecc0();
+			sub_4eb30();
+			sub_4ebf0();
+			return;
+		case 2:
+			sub_4ebf0();
+			return;
+		default:
+			return;
 		}
 	}
 }

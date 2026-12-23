@@ -573,32 +573,6 @@ void game_track_e::adjust_offset(class_137378 *object, vec3_t *offset, int segme
 	(*offset)[2] = target[2];
 }
 
-void game_track_e::vf_123(vec3_t *position)
-{
-	class_137378 object;
-	object.field_b58 = -3;
-	object.field_b5c = -3;
-	object.field_b20 = this;
-	object.field_b1c = true;
-	object.field_b38 = vec3_t(0.0f, 0.0f, 0.0f);
-	object.field_b44 = vec3_t(0.0f, 0.0f, 0.0f);
-	object.mass.r_position = *position;
-	vf_116(&object);
-	*position = object.mass.r_position;
-}
-
-void game_track_e::vf_120(class_137378 *object, const vec3_t &position)
-{
-	vec3_t line[2];
-	line[0] = vec3_t(0.0f, 0.0f, 0.0f);
-	line[1] = position;
-	if (fabs(line[1][0]) > 0.0001 || fabs(line[1][2]) > 0.0001) {
-		vec4_t plane;
-		get_plane(line[0], line[1], &plane);
-		turn_along(plane, object);
-	}
-}
-
 void game_track_e::vf_116(class_137378 *object)
 {
 	vec3_t line[2];
@@ -630,6 +604,32 @@ void game_track_e::vf_116(class_137378 *object)
 			object->field_b5c = new_step;
 			object->set_transforms_dirty();
 		}
+	}
+}
+
+void game_track_e::vf_123(vec3_t *position)
+{
+	class_137378 object;
+	object.field_b58 = -3;
+	object.field_b5c = -3;
+	object.field_b20 = this;
+	object.field_b1c = true;
+	object.field_b38 = vec3_t(0.0f, 0.0f, 0.0f);
+	object.field_b44 = vec3_t(0.0f, 0.0f, 0.0f);
+	object.mass.r_position = *position;
+	vf_116(&object);
+	*position = object.mass.r_position;
+}
+
+void game_track_e::vf_120(class_137378 *object, const vec3_t &position)
+{
+	vec3_t line[2];
+	line[0] = vec3_t(0.0f, 0.0f, 0.0f);
+	line[1] = position;
+	if (fabs(line[1][0]) > 0.0001 || fabs(line[1][2]) > 0.0001) {
+		vec4_t plane;
+		get_plane(line[0], line[1], &plane);
+		turn_along(plane, object);
 	}
 }
 

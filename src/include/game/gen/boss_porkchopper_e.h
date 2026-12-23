@@ -240,6 +240,12 @@ public:
 		pos->set(0.0f, 0.0f, 0.0f);
 		m->mult_point(pos);
 	}
+	void start_villain_laser();
+	void start_villain_idle();
+	boss_porkchopper_e();
+	virtual ~boss_porkchopper_e();
+	virtual const char *get_classname() { return classname_boss_porkchopper; }
+	virtual const char *get_default_name() { return classname_boss_porkchopper; }
 	void start_anim(int n)
 	{
 		anims[n].anim = skmod_add_animation(anims[n].model, anims[n].data);
@@ -252,12 +258,6 @@ public:
 		skmod_set_anim_parm(anims[n].model, anims[n].anim, 8, anims[n].ease_out_time);
 		anims[n].active = true;
 	}
-	void start_villain_laser();
-	void start_villain_idle();
-	boss_porkchopper_e();
-	virtual ~boss_porkchopper_e();
-	virtual const char *get_classname() { return classname_boss_porkchopper; }
-	virtual const char *get_default_name() { return classname_boss_porkchopper; }
 	virtual void c_handler();
 	virtual void s_handler();
 	virtual void init();

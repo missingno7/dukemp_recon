@@ -1997,6 +1997,61 @@ void game_base_proc_t::sub_e52d0()
 	vf_7();
 }
 
+bool write_bmp(void *file, const hbmp_t *bitmap);	// bitmap_file.cpp
+int control_flags(ui_event_t *event);	// 0xe60b0
+void picture_taken(const hbmp_t *picture);	// 0xe5e40
+
+void game_base_proc_t::vf_7()
+{
+	rect_t r;
+	float top = 0;
+	ui_window_e *window = ui_wget("system_game2", "area_help", 0);
+	if (help_fade > 0.0f && mode == 7 && world)
+		ui_wshow(window, 0);
+	else
+		ui_whide(window);
+	if (world && window) {
+		if (help_time > 0.0f)
+			help_time = V_MAX(0, help_time - (float)get_server_tdelta(world));
+		if (help_time != 0.0f)
+			help_fade = V_MIN(1, help_fade + (float)get_server_tdelta(world) * 5.0f);
+		else
+			help_fade = V_MAX(0, help_fade - (float)get_server_tdelta(world) * 5.0f);
+		if (help_fade > 0.0f) {
+			char *pml = (char *)mem_sys_alloc(strlen(help_message.get_text()) + 1024);
+			int c = help_fade * 255.0f;
+			char key[256];
+			if (help_pause)
+				sprintf(key, "<br><COLOR VALUE=%08X>@@i_press_key@@", (c << 24) | 0xffcc99);
+			else
+				key[0] = 0;
+			ui_text_e *text = (ui_text_e *)window->vf_74(1);
+			if (text) {
+				sprintf(pml, "<FONT FACE=help.font><ALIGN VSTYLE=CENTER><COLOR VALUE=%08X><CENTER>%s%s</CENTER></ALIGN>", (c << 24) | 0xffffff, help_message.get_text(), key);
+				r = text->coords;
+				r.t = 0;
+				r.b = text->csystem.b;
+				pml_set_ref(text->csystem.r, text->csystem.b);
+				text->to_screen(&r);
+				pml_set_bounds(&r);
+				pml_get_bounds(pml, &r);
+				text->to_csystem(&r);
+				top = text->coords.b - (r.b - r.t) - 30.0f;
+				text->text.set(pml);
+				text->coords.t = top;
+				text->vf_83(1);
+			}
+			ui_frame_e *frame = (ui_frame_e *)window->vf_74(2);
+			if (frame) {
+				frame->color = (((((c << 8) | c) << 8) | c) << 8) | c;
+				frame->coords.t = top;
+				frame->vf_83(1);
+			}
+			mem_sys_free(pml);
+		}
+	}
+}
+
 void game_base_proc_t::sub_e55d0(object_e *view)
 {
 	snd_set_current_tag(view->server);
@@ -2304,65 +2359,4 @@ void unlock_process()
 	if (game_module->process)
 		game_module->process->unlock();
 }
-
-bool write_bmp(void *file, const hbmp_t *bitmap);	// bitmap_file.cpp
-
-
-
-int control_flags(ui_event_t *event);	// 0xe60b0
-void picture_taken(const hbmp_t *picture);	// 0xe5e40
-
-void game_base_proc_t::vf_7()
-{
-	rect_t r;
-	float top = 0;
-	ui_window_e *window = ui_wget("system_game2", "area_help", 0);
-	if (help_fade > 0.0f && mode == 7 && world)
-		ui_wshow(window, 0);
-	else
-		ui_whide(window);
-	if (world && window) {
-		if (help_time > 0.0f)
-			help_time = V_MAX(0, help_time - (float)get_server_tdelta(world));
-		if (help_time != 0.0f)
-			help_fade = V_MIN(1, help_fade + (float)get_server_tdelta(world) * 5.0f);
-		else
-			help_fade = V_MAX(0, help_fade - (float)get_server_tdelta(world) * 5.0f);
-		if (help_fade > 0.0f) {
-			char *pml = (char *)mem_sys_alloc(strlen(help_message.get_text()) + 1024);
-			int c = help_fade * 255.0f;
-			char key[256];
-			if (help_pause)
-				sprintf(key, "<br><COLOR VALUE=%08X>@@i_press_key@@", (c << 24) | 0xffcc99);
-			else
-				key[0] = 0;
-			ui_text_e *text = (ui_text_e *)window->vf_74(1);
-			if (text) {
-				sprintf(pml, "<FONT FACE=help.font><ALIGN VSTYLE=CENTER><COLOR VALUE=%08X><CENTER>%s%s</CENTER></ALIGN>", (c << 24) | 0xffffff, help_message.get_text(), key);
-				r = text->coords;
-				r.t = 0;
-				r.b = text->csystem.b;
-				pml_set_ref(text->csystem.r, text->csystem.b);
-				text->to_screen(&r);
-				pml_set_bounds(&r);
-				pml_get_bounds(pml, &r);
-				text->to_csystem(&r);
-				top = text->coords.b - (r.b - r.t) - 30.0f;
-				text->text.set(pml);
-				text->coords.t = top;
-				text->vf_83(1);
-			}
-			ui_frame_e *frame = (ui_frame_e *)window->vf_74(2);
-			if (frame) {
-				frame->color = (((((c << 8) | c) << 8) | c) << 8) | c;
-				frame->coords.t = top;
-				frame->vf_83(1);
-			}
-			mem_sys_free(pml);
-		}
-	}
-}
-
-
-
 

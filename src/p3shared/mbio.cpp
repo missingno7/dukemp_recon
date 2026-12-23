@@ -2,6 +2,11 @@
 #include "p3/p3_containers.h"
 #include "p3/p3_system.h"
 
+// Set by p3d_init_cpu_trampoline. Exported name; that it belongs to this file is a guess (its place 0x4b96c is between the blocks of matrix.cpp and object_e.cpp).
+extern "C" {
+P3_API void *(*mm_memcpy)(void *, const void *, unsigned int);
+}
+
 int mbio_t::open(void *data, unsigned int n)
 {
 	base = (char *)data;

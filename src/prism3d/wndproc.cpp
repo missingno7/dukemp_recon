@@ -15,6 +15,8 @@ bool rend_set_active(bool active);
 HWND main_window;
 HWND gwindow;
 rect_t client_rect;
+tagPOINT cursor_pos;
+int wm_lock;
 static HICON icon;
 static inp_event_t *key_event;    // gets the characters of a key
 static unsigned int text_length = 4;  // full: characters without a key are dropped

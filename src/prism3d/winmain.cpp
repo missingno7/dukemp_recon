@@ -24,6 +24,7 @@ core_t *core;
 subsys_t *subsys;
 spawner_t *spawn_mgr;
 ui_mgr_t *ui_mgr;
+class snd_device_t *snd_device;  // its place is in the block of these variables (0xa1e48-0xa1e5d)
 bool no_sound;
 bool edit_ui;
 

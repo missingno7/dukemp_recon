@@ -3,6 +3,13 @@
 #include "p3/p3_image.h"
 #include "p3/p3_system.h"
 
+// The routines that p3d_init_cpu_trampoline chooses. Exported names; their .bss block (0x4b924) belongs to this file.
+extern "C" {
+P3_API void (*map_add_map_scaled_patch)(unsigned char *, const unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
+P3_API void (*map_add_patch)(unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
+P3_API void (*map_add_scaled_patch)(unsigned char *, const unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned char);
+}
+
 // (x, y): position in the map; the patch has w * h texels of 4 bytes.
 void default_map_add_patch(unsigned char *map, const unsigned char *s, unsigned int map_w, unsigned int map_h,
 	unsigned int w, unsigned int h, unsigned int x, unsigned int y)

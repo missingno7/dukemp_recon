@@ -129,6 +129,7 @@ public:
 	snd_element_t *swipe_hit_sound;	// 0x1a4c
 	boss_queenroach_e();
 	virtual ~boss_queenroach_e();
+	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
 	virtual evalue_def_t *get_evalue_root() { return &evd_rotation; }
 	virtual const char *get_classname() { return classname_boss_queenroach; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
@@ -145,7 +146,6 @@ public:
 	virtual void vf_95();
 	virtual void vf_96();
 	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
-	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
 	virtual void load_model();
 	virtual void vf_131(double elapsed);	// slot 131
 	void start_anim(int n)	// 0xda60

@@ -119,8 +119,8 @@ public:
 	double get_time() const { return server->loc_time; }	// existence and name inferred, as in class_12b838
 	actor_debris_e();
 	virtual ~actor_debris_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_use_gravity; }
 	virtual const char *get_classname() { return classname_actor_debris; }
+	virtual evalue_def_t *get_evalue_root() { return &evd_use_gravity; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual const char *get_default_name() { return "Selectable_Debris"; }
 	virtual void c_handler();

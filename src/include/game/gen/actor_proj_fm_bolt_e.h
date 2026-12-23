@@ -2,7 +2,6 @@
 #ifndef GAME_ACTOR_PROJ_FM_BOLT_E_H
 #define GAME_ACTOR_PROJ_FM_BOLT_E_H
 #include "game/gen/class_12da78.h"
-#include "game/effects.h"
 #include "game/electric_finger.h"
 #include "game/model_effect.h"
 #include "game/particle_system.h"

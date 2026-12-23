@@ -84,95 +84,6 @@ const char *slide_door_e::get_classname()
 	return "slide_door";
 }
 
-void slide_door_e::init()
-{
-	object_e::init();
-	sound_pos = get_world_pos();
-	switch (direction) {
-	case 0:
-		axis.set(1.0f, 0.0f, 0.0f);
-		break;
-	case 1:
-		axis.set(-1.0f, 0.0f, 0.0f);
-		break;
-	case 2:
-		axis.set(0.0f, 1.0f, 0.0f);
-		break;
-	case 3:
-		axis.set(0.0f, -1.0f, 0.0f);
-		break;
-	case 4:
-		axis.set(0.0f, 0.0f, 1.0f);
-		break;
-	case 5:
-		axis.set(0.0f, 0.0f, -1.0f);
-		break;
-	}
-	open_pos.mulm(axis, open_distance);
-	closed_pos = mass.r_position;
-	open_pos += mass.r_position;
-	if (start_open) {
-		opened.value = 1;
-		closed.value = 0;
-		mass.r_position = open_pos;
-	} else {
-		opened.value = 0;
-		closed.value = 1;
-	}
-	if (sound_runing[0]) {
-		running_sound = snd_new(sound_runing, 5, (entity_proc_t *)-1);
-		if (running_sound) {
-			snd_volume(running_sound, 1.0f);
-			snd_distances(running_sound, min_sound_dist, max_sound_dist);
-		}
-	}
-	if (sound_on_open[0]) {
-		open_sound = snd_new(sound_on_open, 1, (entity_proc_t *)-1);
-		if (open_sound) {
-			snd_volume(open_sound, 1.0f);
-			snd_distances(open_sound, min_sound_dist, max_sound_dist);
-		}
-	}
-	if (sound_on_close[0]) {
-		close_sound = snd_new(sound_on_close, 1, (entity_proc_t *)-1);
-		if (close_sound) {
-			snd_volume(close_sound, 1.0f);
-			snd_distances(close_sound, min_sound_dist, max_sound_dist);
-		}
-	}
-}
-
-// The linker folded this copy with mover_e::draw (0xfbca0).
-void slide_door_e::draw(const vec3_t &pos)
-{
-	update_transforms();
-	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
-	map_e::vf_106(pos);
-	rend_pop();
-}
-
-void slide_door_e::use(entity_t *user)
-{
-	if (activation == 1 && !locked.value) {
-		if (opened.value) {
-			close.send(sid, uid, 1);
-		} else if (closed.value) {
-			open.send(sid, uid, 1);
-		}
-	}
-}
-
-void slide_door_e::touch(colldesc_t *desc)
-{
-	if (activation == 2 && !locked.value) {
-		if (opened.value) {
-			close.send(sid, uid, 1);
-		} else if (closed.value) {
-			open.send(sid, uid, 1);
-		}
-	}
-}
-
 // Moves the door to a part of the way between the closed and the open position. The helper is ours.
 static inline void slide(slide_door_e *door, vec3_t &pos, float part)
 {
@@ -325,6 +236,95 @@ void slide_door_e::handler()
 			return;
 		}
 		slide(this, pos, opened_part);
+	}
+}
+
+void slide_door_e::init()
+{
+	object_e::init();
+	sound_pos = get_world_pos();
+	switch (direction) {
+	case 0:
+		axis.set(1.0f, 0.0f, 0.0f);
+		break;
+	case 1:
+		axis.set(-1.0f, 0.0f, 0.0f);
+		break;
+	case 2:
+		axis.set(0.0f, 1.0f, 0.0f);
+		break;
+	case 3:
+		axis.set(0.0f, -1.0f, 0.0f);
+		break;
+	case 4:
+		axis.set(0.0f, 0.0f, 1.0f);
+		break;
+	case 5:
+		axis.set(0.0f, 0.0f, -1.0f);
+		break;
+	}
+	open_pos.mulm(axis, open_distance);
+	closed_pos = mass.r_position;
+	open_pos += mass.r_position;
+	if (start_open) {
+		opened.value = 1;
+		closed.value = 0;
+		mass.r_position = open_pos;
+	} else {
+		opened.value = 0;
+		closed.value = 1;
+	}
+	if (sound_runing[0]) {
+		running_sound = snd_new(sound_runing, 5, (entity_proc_t *)-1);
+		if (running_sound) {
+			snd_volume(running_sound, 1.0f);
+			snd_distances(running_sound, min_sound_dist, max_sound_dist);
+		}
+	}
+	if (sound_on_open[0]) {
+		open_sound = snd_new(sound_on_open, 1, (entity_proc_t *)-1);
+		if (open_sound) {
+			snd_volume(open_sound, 1.0f);
+			snd_distances(open_sound, min_sound_dist, max_sound_dist);
+		}
+	}
+	if (sound_on_close[0]) {
+		close_sound = snd_new(sound_on_close, 1, (entity_proc_t *)-1);
+		if (close_sound) {
+			snd_volume(close_sound, 1.0f);
+			snd_distances(close_sound, min_sound_dist, max_sound_dist);
+		}
+	}
+}
+
+// The linker folded this copy with mover_e::draw (0xfbca0).
+void slide_door_e::draw(const vec3_t &pos)
+{
+	update_transforms();
+	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+	map_e::vf_106(pos);
+	rend_pop();
+}
+
+void slide_door_e::use(entity_t *user)
+{
+	if (activation == 1 && !locked.value) {
+		if (opened.value) {
+			close.send(sid, uid, 1);
+		} else if (closed.value) {
+			open.send(sid, uid, 1);
+		}
+	}
+}
+
+void slide_door_e::touch(colldesc_t *desc)
+{
+	if (activation == 2 && !locked.value) {
+		if (opened.value) {
+			close.send(sid, uid, 1);
+		} else if (closed.value) {
+			open.send(sid, uid, 1);
+		}
 	}
 }
 

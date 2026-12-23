@@ -13,12 +13,12 @@ Matching functions one by one does not show unused data, the order of functions 
 | pmd | `.data` 0, `.text` 38, `.reloc` 13, headers 10, `.rdata` 1870 | 5 / 5 (same remark) | debug information: the original has 4 debug directory entries (COFF, MISC, FPO, CodeView NB11), ours 3 without COFF; the CodeView data is the other 206 KB; no open function |
 | skmod | 2057 of 45056 (`.data` 0, headers 0, Rich header and imports same) | 1 / 2 | 0x2f80 (4 bytes), places of `vec3_normalize` and `ci_unfix` |
 | psm | only as a diagnosis | 0 / 3 | 0x4d10 (it alone uses 4 missing quaternion imports), place of 5 functions, name of the variable at 0xc5b0 |
-| gl | only as a diagnosis | 2 / 3 | 0x2610, 0x3320 |
-| dx8 | only as a diagnosis | 0 / 2 | 0x39c0; place of 9 functions; `d3d8.lib` of 8.1 |
-| loaders | only as a diagnosis | 8 / 14 | 0x25e0; place of `ld_font_load`, `ld_bmp_unpack_rle`, `script_process` |
-| ds8 | not possible yet | 0 / 9 | no open function, but the original has 2 objects: the 8 interface files belong into the DLL source as in the other modules; 3 names without address |
-| p3shared | not yet | 56 / 104 (57 / 107 before cd_box, cd_mesh and cd_multi were joined with cd_object, which counted as identical alone) | 107 functions (26 KB); place of 14 units' functions, order of the interface variables (26 units) |
-| prism3d | not yet | 16 / 59 | 13 functions; places 17 units, data 26, `.bss` 27 |
+| gl | 26791 of 61440 bytes differ, exports, imports and size same (docs/build.md) | 2 / 3 | no open function; place of 2 functions; 0x3d00 and 0x5130 became one function |
+| dx8 | 16019 of 53248 bytes differ, exports, imports and size same (docs/build.md) | 0 / 2 | no open function; place of 9 functions; `d3d8.lib` of 8.1 |
+| loaders | 5046 of 49152 bytes differ, exports, imports and size same (docs/build.md) | 10 / 14 | no open function; place of `ld_font_load`, `ld_bmp_unpack_rle`, `script_process` |
+| ds8 | 49152 of 69632 bytes long, `.data` 0 bytes different (docs/build.md) | see `whole.py` | no open function; 2 objects like the original since the interface files are in `ds8_dll.cpp`; `dxerr8.lib` of DirectX 8.1: its DXGetErrorString8A has 4392 bytes and 425 relocations more than that of 8.0, exactly the missing relocations |
+| p3shared | diagnosis: 327680 of 327680 bytes long, 46 imports same, Rich header same but for the number of C++ objects (95, original 115) | 74 / 95 (79,649 of 192,483 bytes of `.text`) | 0xc270 (1 byte), 0x14c70 (4), 0x206a0 (9); cpu and cpuid perhaps one file; places of 0x5e10, 0x18850, 0x218a0; `.bss` 13 units (names of ours) |
+| prism3d | diagnosis: 479232 of 487424 bytes long (the resource section is missing), 364 imports same, Rich header same but for 63 C++ objects (original 65), the resource and the import counter | 33 / 63 (34,314 of 145,768 bytes), counted with the relocations of our objects; `whole.py` itself says 19, see "Two whole modules" | 0xda40 (14 bytes), 0x1f8f0, 4 functions of server, 5 of pml at another place, 10 functions of static objects, `.bss` 28 units (names of ours) |
 | duke_base | not yet | 237 / 314 (488,717 of 1,116,365 bytes) | 77 functions (67 KB); 25 units have every function and still differ: places 24, data 24, `.bss` 16 |
 
 Counts of 2026-12-23, `tools/whole.py`. "Units with a place" are the objects that have code.
@@ -94,21 +94,66 @@ The compiler makes up to four small functions for a static object: entry (`call`
   cannot be told apart. They are not in the source. 10 functions, 30 bytes.
 - `wndproc.cpp` and `core_window.cpp` were one object: their variables alternate at 0xa2190-0xa21b0 and the entry of `client_rect` stands in front of `window_proc` (PROVEN). Done: `wndproc.cpp` holds both. Its 13 functions
   stand in the original order and nothing else is in the object. It is compiled with `/YX`, see "/YX in prism3d.exe". Open: the order of its `.bss`, which depends on the names of the variables, and those are ours.
-- Left: adjustor thunks 0x158e0 (prism3d), 0x10550 and 0x17d70 (p3shared). They need the class with the second base whose table holds them.
+- 0x158e0 (prism3d) is `core_t::handler`, 0x10550 and 0x17d70 (p3shared) are `object_e::force_clear` and `clear_delta` (exported names). They are ordinary methods, not adjustor thunks as this file said before.
 
 ## /YX in prism3d.exe
 
-The former finding "prism3d was built without /YX" is withdrawn. What `/YX` changes is the moment at which the body of an inline function from a covered header is compiled. 57 of 60 units give the same code and order either way.
+The former finding "prism3d was built without /YX" is withdrawn. What `/YX` changes is the moment at which the body of an inline function from a covered header is compiled. See the end of the section for the units that differ.
 
 - `core_create_context_window` (0x26c10) reads `v->ext_value` again after a possible call of `cvar_t::get_string`. That method calls itself. Once its body has been compiled, the compiler knows that the call writes nothing and keeps the
   value. `core_register_window_class` in front of it uses `get_string` too, so without `/YX` the body stands between the two and the code differs (208 bytes). PROVEN by removal: without that use the function is exact in both modes.
   300 orders and additions of headers, other places of the prototype and fewer functions in front change nothing. With `/YX` it is exact from the point where the .pch covers `cmd.h`, which holds `get_string`. So in the original the
   body was delayed. STRONG: `/YX` for this unit; no other cause of a delay is known.
-- The same delay elsewhere: the deleting destructor of `entity_proc_t` (0x1b280) and two functions of pml.cpp stand at their original places only if the headers are covered.
-- Against it, with our headers: `find_contacts` (0xf790) breaks as soon as `physics.h` is covered, `snd_restart` (0x22000) as soon as `cmd.h` is covered. Both are exact if those headers are not covered.
-- HYPOTHESIS that explains all: the whole project used `/YX` with one .pch like the DLLs, and snd.cpp and physics.cpp found a .pch that covered less, or their headers hold other inline code than ours. Which one is not known.
+- Tested on every other unit after the functions stand in the original order (lane LINK3): with `/YX` cvar (place of 0x6740), physics (0xeb00, 6 bytes, and the place of 0xf1b0) and snd_device (`snd_restart`, 54 bytes) get worse, pml gets
+  better (4 misplaced functions instead of 6), all others are the same. 0x1b280 is right either way and no longer a sign. `find_contacts` (0xf790) is exact either way now and no longer counter-evidence.
+- Number of covered headers, tested one by one: cvar and `snd_restart` are right only if `cmd.h` is **not** covered, wndproc only if `cmd.h` **is** covered, physics only if `physics.h` is not covered. 142 other orders of the
+  includes of cvar, snd and physics change nothing. NEGATIVE: "every unit covers all of its own headers". HYPOTHESIS, not decided: one shared .pch that covers less for these three (for example an empty one), or other
+  inline code in `cmd.h` and `physics.h`.
 
-Configuration: `-YX` is set for `wndproc.cpp` only, as a flag of the unit. It reproduces the bytes; it is not proof of the original project settings. The other units stay without it, because it proves nothing there and breaks two functions.
+Configuration: `-YX` is set for `wndproc.cpp` only, as a flag of the unit. It reproduces the bytes; it is not proof of the original project settings. The other units stay without it, because it proves nothing there and breaks three units.
+
+## Two whole modules: p3shared.dll and prism3d.exe (lane LINK3, 2026-12-23)
+
+Before: p3shared 59 of 105 units identical (51,924 bytes), prism3d 16 of 59 (11,087 bytes; 24 and 18,681 with the corrected reading below). After: see the table. What explained the differences, by evidence:
+
+Order of functions
+- A `static` function is compiled behind its first caller, a non-static one at its place in the source (PROVEN by many units). Most misplaced functions were `static` only in our text.
+- An exported inline function is emitted by every object whose headers hold its class, the linker keeps the first. So the place of the kept copy names the first object that includes the class: one header per class for vec3, matrix and
+  the entities (STRONG), for the other classes of the former `p3_math.h` HYPOTHESIS. All 57 exported empty or one-line functions are defined in their classes.
+- `operator delete` (0x1000) belongs to accel, in front of all its functions. That place results if a line of code stands between `p3_accel.h` and the heap header, so that `/YX` does not cover the latter (STRONG). Which line is unknown;
+  a declaration made up for it is not in the source, so the operator stands behind `set` here.
+- NEGATIVE: 36 other places of `operator-` in `vec3_t` do not move 0x5e10. Orders and coverage of the includes do not move the functions of server and rend_if.
+
+Number of source files. Three independent signs: `.bss` holds one object's variables in one block in the order of the name hash; a `.data` variable behind strings of earlier functions belongs to another object; the order of `.text`.
+- PROVEN, two files each: messages = log + messages, rend_cache = rend_cache + rend_fog, snd = snd + snd_device (both signs at the same cut), cmd = cdl + cmd (`.bss`); trig = trig + util_math, vector = vector + vector_def (`.bss`).
+  File names: ours. HYPOTHESIS: hw is two files as well. NEGATIVE: physics is one (split, `find_slides` goes from 14 to 1251 bytes).
+- PROVEN: p3shared.cpp includes the 14 interface files `vexgen/*_if.cpp`, one object. The order of the headers, read from `.bss`: sys snd snd2 vfs cdl cmd cvar mm ci tmr rend spawn message inp impulse srv decal process phys; all but the
+  variables with names of ours are at the original address.
+- HYPOTHESIS: cpu and cpuid are one file (for it: order of `.text` caps, cpuid, trampoline; order of `.bss` caps, trampoline, cpuid) with `#pragma optimize` around the cpuid part.
+  Tested on 2026-12-23 with all ten functions, 9 settings of the file and 7 forms of the pragma (`"tg"`, `"g"`, `""`, each also with `"s"` on, `#pragma function(strcmp)`): nine functions are exact, `identify_name` (0x97ff) never is.
+  The original calls `strcmp` and expands `v_strncpy0`; with `"tg"` off it is the other way round for `strcmp` (1157 bytes differ), with `#pragma function(strcmp)` 92 bytes differ. Two files with `-Od -Os -Ob1` for cpuid are exact, so the source keeps two.
+  (An earlier note here said that all functions are exact with the pragma; that was wrong.)
+- Rich header: 115 C++ objects in p3shared, 95 here; 65 in prism3d, 63 here. So 20 and 2 files are still joined with others, or left no trace (PROVEN count, places unknown). The 7 assembler objects agree.
+
+Data
+- The 51 exported pointers to processor routines are defined in cpu, map_patch, matrix, mbio, rgb_stream, trig, util_math and vector_def; every offset agrees (PROVEN; mbio is a guess, it holds one pointer only).
+- `light_envelope_name` is an exported name (PROVEN), its file light.cpp a guess. `cpu_unknown` and the unused defaults in front of the log name of winmain (0x704b8: "data", "ds8", "prism3d.cfg"): bytes PROVEN, names and structure ours.
+- `snd_device`, `wm_lock` and `cursor_pos` belong to winmain and wndproc by their place in `.bss`. wm.cpp uses the client interface under its real names.
+- `accel_mm`, `force_mm`: 4,032 pairs of names tried against both slots, none fits (NEGATIVE).
+
+C library
+- The Rich header counts 6 old names in p3shared, and exactly 6 of its imports have one: `stricmp strlwr mkdir rmdir filelength fileno` (PROVEN). prism3d has one; `putenv` is a guess, `stricmp` is as possible.
+- With the profile of the program for `client_if.cpp` the 364 imports of prism3d are the same as in the original.
+
+Folding (`/opt:icf`)
+- Inline functions fold only with inline ones, others only with others (PROVEN). The copy that stays is not always that of the first object: `net_udp_t::connect` stays and not that of net_file, `sound_destroy` and not `pool_nop` of rend_if.
+  HYPOTHESIS: it depends on the whole set of functions, so it comes right last. Most shifts of 16 bytes in the linked prism3d are of this kind.
+
+Faults of our tools (not changed): prism3d.exe has no base relocations, so `datamap.py` and `whole.py` take every address in its `.data` for a difference. With the relocations of our own objects 14 more units are identical.
+`linkdll.py` does not know the two modules; the links above were made with a private script (in `build/x/flink.py` of the lane, open functions as near texts), without an order file.
+
+Unmatched text in `src/`, because exact functions need it: `find_slides` 0xda40 (14 bytes) and `light_e::luminate` 0x14c70 (4 bytes). Neither counts as matched.
+The changed symbol numbers moved none of the open functions: 0xda40 14 bytes, 0x14c70 4, 0xc270 1, 0x206a0 9, as before.
 
 ## Methods of p3_math.h
 

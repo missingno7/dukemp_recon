@@ -67,24 +67,6 @@ void spot_light_e::init()
 	activate.receive(sid, uid, start_on);
 }
 
-void spot_light_e::pre_draw()
-{
-	if (activate.value) {
-		if (rend_sphere_visible(get_world_pos(), mass.bound_radius)) {
-			rend_register_light(this, 1);
-		}
-	}
-}
-
-void spot_light_e::handler()
-{
-	light_e::handler();
-	if (activate.value) {
-		change++;
-	}
-}
-
-// src/duke_base/classes/spot_light_e.cpp
 // 1 / f with one step of Newton's method
 inline float fast_inverse(float f)
 {
@@ -181,6 +163,25 @@ void spot_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *, cons
 		}
 	}
 }
+
+void spot_light_e::pre_draw()
+{
+	if (activate.value) {
+		if (rend_sphere_visible(get_world_pos(), mass.bound_radius)) {
+			rend_register_light(this, 1);
+		}
+	}
+}
+
+void spot_light_e::handler()
+{
+	light_e::handler();
+	if (activate.value) {
+		change++;
+	}
+}
+
+// src/duke_base/classes/spot_light_e.cpp
 
 void spot_light_e::luminate(unsigned long *out, const unsigned long *in, const vec3_t *points, const vec3_t *, int count, const matrix_t &matrix, const vec3_t &, light_qual_t)
 {

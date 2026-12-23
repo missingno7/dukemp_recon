@@ -6,18 +6,7 @@
 #include "game/api.h"
 #include "game/gen/game_module_t.h"
 
-
 evalue_def_t ui_button_group_e::evd_text = { ui_group_e::last_evalue_def(), "text", 0, "", ET_STRING, 0x0, 4, -1, 0x1e8, 0x1ec, -1, 0, ME_DSTRING, 0 };
-
-evalue_def_t *ui_button_group_e::get_evalue_root()
-{
-	return &evd_text;
-}
-
-const char *ui_button_group_e::get_classname()
-{
-	return "ui_button_group";
-}
 
 ui_button_group_e::ui_button_group_e()
 {
@@ -28,6 +17,16 @@ ui_button_group_e::ui_button_group_e()
 	for (int i = 0; i < 1; i++) {
 		cached[i] = false;
 	}
+}
+
+evalue_def_t *ui_button_group_e::get_evalue_root()
+{
+	return &evd_text;
+}
+
+const char *ui_button_group_e::get_classname()
+{
+	return "ui_button_group";
 }
 
 ui_button_group_e::~ui_button_group_e()

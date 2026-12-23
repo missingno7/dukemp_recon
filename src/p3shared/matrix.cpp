@@ -3,6 +3,25 @@
 #include "p3/p3_math.h"
 #include <string.h>
 
+// The routines that p3d_init_cpu_trampoline chooses. Exported names; their .bss block (0x4b930) belongs to this file.
+extern "C" {
+P3_API void (__fastcall *unit_matrix)(matrix_t *);
+P3_API void (__fastcall *transpose_matrix)(matrix_t *);
+P3_API void (__fastcall *rotate_matrix)(matrix_t *, const vec3_t &);
+P3_API void (__fastcall *translate_matrix)(matrix_t *, const vec3_t &);
+P3_API void (__fastcall *scale_matrix)(matrix_t *, const vec3_t &);
+P3_API void (__fastcall *mult_matrix_matrix_no)(matrix_t *, const matrix_t &, const matrix_t &);
+P3_API void (__fastcall *mult_matrix_matrix_lo)(matrix_t *, const matrix_t &, const matrix_t &);
+P3_API void (__fastcall *mult_matrix_matrix_ro)(matrix_t *, const matrix_t &, const matrix_t &);
+P3_API void (__fastcall *mult_point_matrix)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+P3_API void (__fastcall *mult_point_matrixf)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+P3_API void (__fastcall *mult_vector_matrix)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+P3_API void (__fastcall *mult_vector_matrixf)(vec3_t *, const vec3_t *, const matrix_t *, int, int, int);
+P3_API void (__fastcall *mult_sparse_matrix_matrix_no)(matrix_t *, const matrix_t &, const matrix_t &);
+P3_API void (__fastcall *mult_point_matrix_z)(float *, const vec3_t *, const matrix_t *, int, int, int);
+P3_API bool (__fastcall *matrix_get_inverse)(matrix_t *, const matrix_t &);
+}
+
 void matrix_t::unify()
 {
 	unit_matrix(this);

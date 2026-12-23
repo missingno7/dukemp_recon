@@ -1,6 +1,5 @@
 // C interface of the spawn process (servers, worlds, connections). File name: ours. Function names: export table; the class and its
 // members are named after the exported function that calls them.
-// Missing here: the empty functions spawn_display_connections and spawn_replicate_entity.
 #include <stdarg.h>
 #include <string.h>
 #include "prism3d/spawn.h"
@@ -145,4 +144,13 @@ P3_EXPORT vdatalist_t *spawn_get_master_list()
 P3_EXPORT vdatalist_t *spawn_get_master_world_list()
 {
 	return spawn_mgr->get_master_list();
+}
+
+// Empty in this version. Exported names; the linker folded them with other empty functions (0x1260), so that they belong to this file is a guess from the prefix.
+P3_EXPORT void spawn_display_connections()
+{
+}
+
+P3_EXPORT void spawn_replicate_entity()
+{
 }

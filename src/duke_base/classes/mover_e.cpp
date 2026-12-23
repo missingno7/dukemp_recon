@@ -229,47 +229,6 @@ void mover_e::pre_destroy()
 	lengths = 0;
 }
 
-void mover_e::vf_111(int from, int to, float dist)
-{
-	vec3_t end;
-	vec3_t start;
-	vec3_t tangent;
-	double length = vf_115(from, to);
-	double t = 0.0;
-	if (length > 0.0)
-		t = dist / length;
-	if (path->path_type && !ascending) {
-		int point = from;
-		from = to;
-		to = point;
-		t = 1.0 - t;
-	}
-	if (path->path_type == 0)
-		vec3_lerp(&way_position, &path->way_point[from], &path->way_point[to], (float)t);
-	else {
-		start = (path->way_curve[from] - path->way_point[from]) * path->way_factor[from];
-		end = path->way_curve[to] - path->way_point[to];
-		smooth_curve(path->way_point[from], start, path->way_point[to], end, (float)t, &way_position, &tangent);
-	}
-	if (orientation == 1) {
-		quat_t rot[3];	// end, start and between: one array (inline budget), in this order (stack)
-		rot[1].set_ypr(path->way_rot[from]);
-		rot[0].set_ypr(path->way_rot[to]);
-		rot[2].slerp(rot[1], rot[0], (float)t);
-		way_rotation = rot[2].get_ypr();
-	} else if (orientation == 2) {
-		if (path_type == 1)
-			cartes_2_ypr(&way_rotation, tangent);
-		else {
-			vec3_t dir;
-			dir = path->way_point[to] - path->way_point[from];
-			way_rotation = dir;
-			way_rotation.normalize();
-			cartes_2_ypr(&way_rotation, way_rotation);
-		}
-	}
-}
-
 // The linker folded this copy with mover_lin_e::draw (0xfbca0).
 void mover_e::draw(const vec3_t &pos)
 {
@@ -411,6 +370,47 @@ void mover_e::vf_119()
 	next_point = point;
 	ascending ^= true;
 	way_position = mass.r_position;
+}
+
+void mover_e::vf_111(int from, int to, float dist)
+{
+	vec3_t end;
+	vec3_t start;
+	vec3_t tangent;
+	double length = vf_115(from, to);
+	double t = 0.0;
+	if (length > 0.0)
+		t = dist / length;
+	if (path->path_type && !ascending) {
+		int point = from;
+		from = to;
+		to = point;
+		t = 1.0 - t;
+	}
+	if (path->path_type == 0)
+		vec3_lerp(&way_position, &path->way_point[from], &path->way_point[to], (float)t);
+	else {
+		start = (path->way_curve[from] - path->way_point[from]) * path->way_factor[from];
+		end = path->way_curve[to] - path->way_point[to];
+		smooth_curve(path->way_point[from], start, path->way_point[to], end, (float)t, &way_position, &tangent);
+	}
+	if (orientation == 1) {
+		quat_t rot[3];	// end, start and between: one array (inline budget), in this order (stack)
+		rot[1].set_ypr(path->way_rot[from]);
+		rot[0].set_ypr(path->way_rot[to]);
+		rot[2].slerp(rot[1], rot[0], (float)t);
+		way_rotation = rot[2].get_ypr();
+	} else if (orientation == 2) {
+		if (path_type == 1)
+			cartes_2_ypr(&way_rotation, tangent);
+		else {
+			vec3_t dir;
+			dir = path->way_point[to] - path->way_point[from];
+			way_rotation = dir;
+			way_rotation.normalize();
+			cartes_2_ypr(&way_rotation, way_rotation);
+		}
+	}
 }
 
 void mover_e::physics()
@@ -597,133 +597,6 @@ void mover_e::vf_117(int *from, int *to, int dir)
 	move_time = 0.0f;
 }
 
-bool mover_e::edit_val_changed(const char *name, int index, const char *new_value, const char *old_value)
-{
-	entity_base_t::edit_val_changed(name, index, new_value, old_value);
-	if (strcmp(name, "speed") == 0) {
-		int old_speed = v_atoi(old_value);
-		for (int i = 0; i < (int)way_speed_count; i++) {
-			if (way_speed[i] == old_speed)
-				way_speed[i] = speed;
-		}
-		return true;
-	}
-	return false;
-}
-
-void mover_e::edit_set_initial(evalue_def_t *def, int index)
-{
-	if (stricmp(def->name, "way_curve") == 0) {
-		if (way_curve_count == 1) {
-			way_point[index] = mass.r_position;
-			way_point[index][0] += 32.0f;
-			way_curve[index] = way_point[index];
-			way_curve[index][0] += 32.0f;
-			way_curve[index][2] += 32.0f;
-		} else if (index > 0 && index < (int)way_point_count - 1) {
-			vec3_lerp(&way_point[index], &way_point[index - 1], &way_point[index + 1], 0.5f);
-			vec3_lerp(&way_curve[index], &way_curve[index - 1], &way_curve[index + 1], 0.5f);
-		} else if (way_point_count > 0 && index == 0) {
-			vec3_lerp(&way_point[0], &way_curve[1], &way_point[1], 1.6f);
-			way_curve[0] = way_curve[1] - way_point[1];
-			way_curve[0] = way_point[0] + way_curve[0];
-		} else {
-			if (path_type == 0) {
-				vec3_t step(0.0f, 0.0f, 32.0f);
-				if (way_point_count > 2)
-					vec3_lerp(&way_point[index], &way_point[index - 2], &way_point[index - 1], 2.0f);
-				else
-					way_point[index] = way_point[index - 1] + step;
-			} else
-				vec3_lerp(&way_point[index], &way_point[index - 1], &way_curve[index - 1], 1.5f);
-			way_curve[index] = way_curve[index - 1] - way_point[index - 1];
-			way_curve[index] = way_point[index] + way_curve[index];
-		}
-	} else if (stricmp(def->name, "way_rot") == 0) {
-		if (way_rot_count == 1)
-			way_rot[index].set(0.0f, 0.0f, 0.0f);
-		else if (index == 0 && way_point_count > 1)
-			way_rot[0] = way_rot[1];
-		else
-			way_rot[index] = way_rot[index - 1];
-	} else if (stricmp(def->name, "way_speed") == 0)
-		way_speed[index] = speed;
-}
-
-bool mover_e::edit_evalue_valid(evalue_def_t *def)
-{
-	if (strcmp(def->name, "way_curve") == 0) {
-		if (path_type != 1)
-			return false;
-	} else if (strcmp(def->name, "way_rot") == 0) {
-		if (orientation != 1)
-			return false;
-	} else if (strcmp(def->name, "rotation") == 0) {
-		if (orientation == 0)
-			return false;
-	}
-	return true;
-}
-
-void mover_e::store_user_state(void *file)
-{
-	entity_t::store_user_state(file);
-	vfs_write(file, &mass.r_position, 12);
-	vfs_write(file, &mass.c_rotation, 12);
-	vfs_write(file, &cur_point, 4);
-	vfs_write(file, &next_point, 4);
-	vfs_write(file, &target_point, 4);
-	vfs_write(file, &ascending, 1);
-	vfs_write(file, &move_time, 4);
-	vfs_write(file, &way_rotation, 12);
-	vfs_write(file, &way_position, 12);
-	vfs_write(file, &ramp, 4);
-	vfs_write(file, &last_ramp, 4);
-	vfs_write(file, &velocity, 12);
-	vfs_write(file, &pause_start, 4);
-	vfs_write(file, &run_to.value, 4);
-	vfs_write(file, &active.value, 4);
-	vfs_write(file, &loop_toggle.value, 4);
-	vfs_write(file, &reverse.value, 4);
-	vfs_write(file, &point_signal.value, 4);
-	vfs_write(file, &pos_signal.value, 4);
-	vfs_write(file, &running.value, 4);
-}
-
-void mover_e::restore_user_state(void *file)
-{
-	entity_t::restore_user_state(file);
-	vfs_read(file, &mass.r_position, 12);
-	vfs_read(file, &mass.c_rotation, 12);
-	vfs_read(file, &cur_point, 4);
-	vfs_read(file, &next_point, 4);
-	vfs_read(file, &target_point, 4);
-	vfs_read(file, &ascending, 1);
-	vfs_read(file, &move_time, 4);
-	vfs_read(file, &way_rotation, 12);
-	vfs_read(file, &way_position, 12);
-	vfs_read(file, &ramp, 4);
-	vfs_read(file, &last_ramp, 4);
-	vfs_read(file, &velocity, 12);
-	vfs_read(file, &pause_start, 4);
-	vfs_read(file, &run_to.value, 4);
-	vfs_read(file, &active.value, 4);
-	vfs_read(file, &loop_toggle.value, 4);
-	vfs_read(file, &reverse.value, 4);
-	vfs_read(file, &point_signal.value, 4);
-	vfs_read(file, &pos_signal.value, 4);
-	vfs_read(file, &running.value, 4);
-	if (!active.value) {
-		pos_signal.send(sid, uid, cur_point);
-	}
-	set_transforms_dirty();
-}
-
-void mover_e::system()
-{
-	entity_t::system();
-}
-
 // Lines and circles that the editor draws for the path: the way points, the curve through them, the directions and the loops.
 int mover_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &camera)
 {
@@ -871,3 +744,131 @@ int mover_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_
 	}
 	return count;
 }
+
+bool mover_e::edit_val_changed(const char *name, int index, const char *new_value, const char *old_value)
+{
+	entity_base_t::edit_val_changed(name, index, new_value, old_value);
+	if (strcmp(name, "speed") == 0) {
+		int old_speed = v_atoi(old_value);
+		for (int i = 0; i < (int)way_speed_count; i++) {
+			if (way_speed[i] == old_speed)
+				way_speed[i] = speed;
+		}
+		return true;
+	}
+	return false;
+}
+
+void mover_e::edit_set_initial(evalue_def_t *def, int index)
+{
+	if (stricmp(def->name, "way_curve") == 0) {
+		if (way_curve_count == 1) {
+			way_point[index] = mass.r_position;
+			way_point[index][0] += 32.0f;
+			way_curve[index] = way_point[index];
+			way_curve[index][0] += 32.0f;
+			way_curve[index][2] += 32.0f;
+		} else if (index > 0 && index < (int)way_point_count - 1) {
+			vec3_lerp(&way_point[index], &way_point[index - 1], &way_point[index + 1], 0.5f);
+			vec3_lerp(&way_curve[index], &way_curve[index - 1], &way_curve[index + 1], 0.5f);
+		} else if (way_point_count > 0 && index == 0) {
+			vec3_lerp(&way_point[0], &way_curve[1], &way_point[1], 1.6f);
+			way_curve[0] = way_curve[1] - way_point[1];
+			way_curve[0] = way_point[0] + way_curve[0];
+		} else {
+			if (path_type == 0) {
+				vec3_t step(0.0f, 0.0f, 32.0f);
+				if (way_point_count > 2)
+					vec3_lerp(&way_point[index], &way_point[index - 2], &way_point[index - 1], 2.0f);
+				else
+					way_point[index] = way_point[index - 1] + step;
+			} else
+				vec3_lerp(&way_point[index], &way_point[index - 1], &way_curve[index - 1], 1.5f);
+			way_curve[index] = way_curve[index - 1] - way_point[index - 1];
+			way_curve[index] = way_point[index] + way_curve[index];
+		}
+	} else if (stricmp(def->name, "way_rot") == 0) {
+		if (way_rot_count == 1)
+			way_rot[index].set(0.0f, 0.0f, 0.0f);
+		else if (index == 0 && way_point_count > 1)
+			way_rot[0] = way_rot[1];
+		else
+			way_rot[index] = way_rot[index - 1];
+	} else if (stricmp(def->name, "way_speed") == 0)
+		way_speed[index] = speed;
+}
+
+bool mover_e::edit_evalue_valid(evalue_def_t *def)
+{
+	if (strcmp(def->name, "way_curve") == 0) {
+		if (path_type != 1)
+			return false;
+	} else if (strcmp(def->name, "way_rot") == 0) {
+		if (orientation != 1)
+			return false;
+	} else if (strcmp(def->name, "rotation") == 0) {
+		if (orientation == 0)
+			return false;
+	}
+	return true;
+}
+
+void mover_e::store_user_state(void *file)
+{
+	entity_t::store_user_state(file);
+	vfs_write(file, &mass.r_position, 12);
+	vfs_write(file, &mass.c_rotation, 12);
+	vfs_write(file, &cur_point, 4);
+	vfs_write(file, &next_point, 4);
+	vfs_write(file, &target_point, 4);
+	vfs_write(file, &ascending, 1);
+	vfs_write(file, &move_time, 4);
+	vfs_write(file, &way_rotation, 12);
+	vfs_write(file, &way_position, 12);
+	vfs_write(file, &ramp, 4);
+	vfs_write(file, &last_ramp, 4);
+	vfs_write(file, &velocity, 12);
+	vfs_write(file, &pause_start, 4);
+	vfs_write(file, &run_to.value, 4);
+	vfs_write(file, &active.value, 4);
+	vfs_write(file, &loop_toggle.value, 4);
+	vfs_write(file, &reverse.value, 4);
+	vfs_write(file, &point_signal.value, 4);
+	vfs_write(file, &pos_signal.value, 4);
+	vfs_write(file, &running.value, 4);
+}
+
+void mover_e::restore_user_state(void *file)
+{
+	entity_t::restore_user_state(file);
+	vfs_read(file, &mass.r_position, 12);
+	vfs_read(file, &mass.c_rotation, 12);
+	vfs_read(file, &cur_point, 4);
+	vfs_read(file, &next_point, 4);
+	vfs_read(file, &target_point, 4);
+	vfs_read(file, &ascending, 1);
+	vfs_read(file, &move_time, 4);
+	vfs_read(file, &way_rotation, 12);
+	vfs_read(file, &way_position, 12);
+	vfs_read(file, &ramp, 4);
+	vfs_read(file, &last_ramp, 4);
+	vfs_read(file, &velocity, 12);
+	vfs_read(file, &pause_start, 4);
+	vfs_read(file, &run_to.value, 4);
+	vfs_read(file, &active.value, 4);
+	vfs_read(file, &loop_toggle.value, 4);
+	vfs_read(file, &reverse.value, 4);
+	vfs_read(file, &point_signal.value, 4);
+	vfs_read(file, &pos_signal.value, 4);
+	vfs_read(file, &running.value, 4);
+	if (!active.value) {
+		pos_signal.send(sid, uid, cur_point);
+	}
+	set_transforms_dirty();
+}
+
+void mover_e::system()
+{
+	entity_t::system();
+}
+

@@ -15,6 +15,47 @@ enum psys_collision_t {	// what a particle does when it hits something; see psys
 	PSYS_COLLIDE_SPLASH	// breaks into three smaller ones on the ground
 };
 
+// Up to three sounds, played in turn
+struct psys_sounds_t {	// size 0x14
+	snd_element_t *sounds[3];	// 0x0
+	int index;	// 0xc
+	int count;	// 0x10
+	psys_sounds_t()
+	{
+		memset(sounds, 0, sizeof(sounds));
+		index = 0;
+		count = 3;
+	}
+	snd_element_t *next()	// 0xc8ec0
+	{
+		snd_element_t *sound = sounds[index];
+		index++;
+		if (index >= count)
+			index = 0;
+		return sound;
+	}
+	~psys_sounds_t() {}
+	// loads the sound into the first `count' slots, which the user sets; inlined into the users
+	void load(const char *name, entity_proc_t *server)
+	{
+		if (snd_new) {
+			for (int i = 0; i < count; i++) {
+				if (sounds[i])
+					snd_delete(sounds[i]);
+				sounds[i] = snd_new(name, 0, server);
+			}
+		}
+	}
+	void release()
+	{
+		for (int i = 0; i < 3; i++) {
+			if (sounds[i])
+				snd_delete(sounds[i]);
+			sounds[i] = 0;
+		}
+	}
+};
+
 struct psys_particle_t : public sprite_t {	// size 0x94
 	psys_particle_t *next;	// 0x2c
 	vec3_t velocity;	// 0x30
@@ -110,47 +151,6 @@ struct psys_debris_t {	// size 0x78
 	float trail_time;	// 0x6c
 	int trail;	// 0x70, 1: smoke, 2: electricity
 	psys_mesh_t *mesh;	// 0x74
-};
-
-// Up to three sounds, played in turn
-struct psys_sounds_t {	// size 0x14
-	snd_element_t *sounds[3];	// 0x0
-	int index;	// 0xc
-	int count;	// 0x10
-	psys_sounds_t()
-	{
-		memset(sounds, 0, sizeof(sounds));
-		index = 0;
-		count = 3;
-	}
-	snd_element_t *next()	// 0xc8ec0
-	{
-		snd_element_t *sound = sounds[index];
-		index++;
-		if (index >= count)
-			index = 0;
-		return sound;
-	}
-	~psys_sounds_t() {}
-	// loads the sound into the first `count' slots, which the user sets; inlined into the users
-	void load(const char *name, entity_proc_t *server)
-	{
-		if (snd_new) {
-			for (int i = 0; i < count; i++) {
-				if (sounds[i])
-					snd_delete(sounds[i]);
-				sounds[i] = snd_new(name, 0, server);
-			}
-		}
-	}
-	void release()
-	{
-		for (int i = 0; i < 3; i++) {
-			if (sounds[i])
-				snd_delete(sounds[i]);
-			sounds[i] = 0;
-		}
-	}
 };
 
 class particle_system_t {	// size 0x2c8

@@ -347,6 +347,11 @@ server_t *spawner_t::try_connect_world(const char *name)
 	return world;
 }
 
+// Empty in this version. Name ours.
+void spawner_t::disconnect()
+{
+}
+
 void spawner_t::disconnect_world(server_t *world)
 {
 	world->disconnect();

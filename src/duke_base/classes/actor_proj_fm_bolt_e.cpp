@@ -3,6 +3,7 @@
 #include "game/menu_command.h"
 #include "game/gen/actor_proj_fm_bolt_e.h"
 #include "game/gen/class_12da78.h"
+#include "game/effects.h"
 #include "game/gen/game_module_t.h"
 #include <stdlib.h>
 #include "p3/if_ci.h"

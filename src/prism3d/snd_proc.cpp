@@ -1,6 +1,7 @@
 // Process of the sound system (0x220a0-0x22135). File name: ours.
 #include "prism3d/snd.h"
 #include "prism3d/snd_proc.h"
+#include "prism3d/new.h"
 #include "p3/if_mm.h"
 
 snd_proc_t::snd_proc_t()

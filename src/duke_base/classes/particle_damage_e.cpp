@@ -58,32 +58,6 @@ static inline float random_percent(int low, int high)
 	return fraction;
 }
 
-void particle_damage_e::spray()
-{
-	if (spray_decal_count > 0) {
-		tmatcher_t matcher;
-		vec3_t dir;
-		ypr_2_cartes(&dir, mass.c_rotation);
-		dir.negate();
-		dir.rotate_yaw((float)(rand() % 40 - 20));
-		dir.rotate_delta(vec3_t((float)(rand() % 20 - 40), 0.0f, 0.0f));
-		decal_params_t params;
-		params.color_2 = params.color_1 = 0xffffffff;
-		float size = random_percent(75, 150);
-		params.height = params.width = size;
-		params.rotation = (float)(rand() % 360);
-		game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
-		matcher.reset_rules(false);
-		matcher.deny_superset(0x100, 0x10000, false);
-		matcher.deny_superset(0x100, 0x20000, false);
-		matcher.deny_superset(0x200000, 0x400, false);
-		matcher.accept_superset(0x100, 0, true);
-		const char *name = spray_decal[rand() % spray_decal_count].get_text();
-		vec3_t to = get_world_pos() + dir * 150.0f;
-		decal_place(server, get_world_pos(), to, &matcher, name, &params, 0, -1.0f);
-	}
-}
-
 void particle_damage_e::init()
 {
 	particle_e::init();
@@ -186,4 +160,30 @@ void particle_damage_e::handler()
 	}
 	if (!used && !replicated)
 		srv_kill(server, this);
+}
+
+void particle_damage_e::spray()
+{
+	if (spray_decal_count > 0) {
+		tmatcher_t matcher;
+		vec3_t dir;
+		ypr_2_cartes(&dir, mass.c_rotation);
+		dir.negate();
+		dir.rotate_yaw((float)(rand() % 40 - 20));
+		dir.rotate_delta(vec3_t((float)(rand() % 20 - 40), 0.0f, 0.0f));
+		decal_params_t params;
+		params.color_2 = params.color_1 = 0xffffffff;
+		float size = random_percent(75, 150);
+		params.height = params.width = size;
+		params.rotation = (float)(rand() % 360);
+		game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+		matcher.reset_rules(false);
+		matcher.deny_superset(0x100, 0x10000, false);
+		matcher.deny_superset(0x100, 0x20000, false);
+		matcher.deny_superset(0x200000, 0x400, false);
+		matcher.accept_superset(0x100, 0, true);
+		const char *name = spray_decal[rand() % spray_decal_count].get_text();
+		vec3_t to = get_world_pos() + dir * 150.0f;
+		decal_place(server, get_world_pos(), to, &matcher, name, &params, 0, -1.0f);
+	}
 }

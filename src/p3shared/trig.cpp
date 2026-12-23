@@ -1,11 +1,19 @@
 #define P3_API __declspec(dllexport)
 #define P3_PROVIDER
 #include "p3/p3_math.h"
-#include <string.h>
 
-P3_API void v_memset32(void *, int, int);
+// The routines that p3d_init_cpu_trampoline chooses. Exported names; .bss 0xbd240-0xbd25b.
+extern "C" {
+P3_API float (*t_sin_d)(float);
+P3_API float (*t_cos_d)(float);
+P3_API float (*t_sin_r)(float);
+P3_API float (*t_cos_r)(float);
+P3_API void (*t_sincos_d)(float, float *, float *);
+P3_API void (*t_sincos_r)(float, float *, float *);
+P3_API bool (*p3d_trig_init_tables)();
+}
 
-// Default (portable) targets of the scalar function pointers, installed by p3d_init_cpu_trampoline; names as in matrix.cpp.
+// Default (portable) targets of the sine and cosine function pointers, installed by p3d_init_cpu_trampoline; names as in matrix.cpp.
 
 // The default routines need no tables.
 bool default_trig_init_tables() { return true; }
@@ -30,17 +38,4 @@ void default_sincos_d(float a, float *s, float *c)
 	sincos(DEG2RAD(a), &ds, &dc);
 	*s = (float)ds;
 	*c = (float)dc;
-}
-
-void __fastcall default_memset32b(void *p, int count, int value) { v_memset32(p, value, count); }
-void __fastcall default_memcpy32b(void *to, const void *from, int count) { memcpy(to, from, count * 4); }
-float default_div_acc(float a, float b) { return a / b; }
-float default_div_rgh(float a, float b) { return a / b; }
-float default_recip_acc(float a) { return 1.0f / a; }
-float default_recip_rgh(float a) { return 1.0f / a; }
-float default_sqrt_acc(float a) { return (float)sqrt(a); }
-float default_sqrt_rgh(float a) { return (float)sqrt(a); }
-
-void build_fast_sqrt()
-{
 }

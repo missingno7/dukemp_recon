@@ -14,9 +14,9 @@ public:
 	snd_element_t *field_e14;	// 0xe14
 	key_hole_e();
 	virtual ~key_hole_e();
-	virtual evalue_def_t *get_evalue_root() { return &evd_bombs_required; }
 	virtual const char *get_classname() { return classname_key_hole; }
 	virtual const char *get_default_name() { return classname_key_hole; }
+	virtual evalue_def_t *get_evalue_root() { return &evd_bombs_required; }
 	virtual void init();
 	virtual void destroy();
 	virtual void vf_129(entity_t *user);

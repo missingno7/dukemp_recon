@@ -285,6 +285,16 @@ void fill_vndt2(DWORD *dst, unsigned int count, const ireg_t *reg)
 	}
 }
 
+// Texture stage states of the three coordinates of obj.addr.
+static int address_states[] = {
+	D3DTSS_ADDRESSU, D3DTSS_ADDRESSV, D3DTSS_ADDRESSW,
+};
+
+// Indexed by p_st from P_CLAMP.
+static int address_modes[] = {
+	D3DTADDRESS_CLAMP, D3DTADDRESS_WRAP,
+};
+
 typedef void (*fill_proc_t)(DWORD *dst, unsigned int count, const ireg_t *reg);
 
 // Indexed by: has normals, has colors, number of texture coordinate sets.
@@ -765,16 +775,6 @@ bool dx8_device_t::mode_init(bool windowed, bool keep_window)
 	swap_buffers();
 	return true;
 }
-
-// Texture stage states of the three coordinates of obj.addr.
-static int address_states[] = {
-	D3DTSS_ADDRESSU, D3DTSS_ADDRESSV, D3DTSS_ADDRESSW,
-};
-
-// Indexed by p_st from P_CLAMP.
-static int address_modes[] = {
-	D3DTADDRESS_CLAMP, D3DTADDRESS_WRAP,
-};
 
 // Puts the new device in its first state.
 void dx8_device_t::start_mode()
@@ -1769,14 +1769,12 @@ void dx8_device_t::recache_i()
 		indices = 0;
 }
 
-// Declaration type for a stream element of n floats.
-static DWORD decl_types[5] = { 0, D3DVSDT_FLOAT1, D3DVSDT_FLOAT2, D3DVSDT_FLOAT3, D3DVSDT_FLOAT4 };
-
 #define HW_STREAM(stream) ((stream) && (stream)->hw)
 
 void dx8_device_t::recache_v(unsigned int pass)
 {
 	static int stream_order[5] = { 1, 2, 3, 4, 5 };
+	static DWORD decl_types[5] = { 0, D3DVSDT_FLOAT1, D3DVSDT_FLOAT2, D3DVSDT_FLOAT3, D3DVSDT_FLOAT4 };  // for a stream element of n floats
 	cspass_t *cpass = &reg.cshader->pass[pass];
 	reg.d_stream = reg.v_stream = reg.n_stream = reg.c_stream[0] = reg.c_stream[1] = 0;
 	bool dynamic = false;

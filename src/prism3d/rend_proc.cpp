@@ -1,6 +1,7 @@
 // Process of the renderer (0x26f60-0x26fe6). File name: ours.
 #include "prism3d/rend.h"
 #include "prism3d/rend_proc.h"
+#include "prism3d/new.h"
 
 rend_proc_t::rend_proc_t()
 {

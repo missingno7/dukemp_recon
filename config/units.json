@@ -1,12 +1,4 @@
 {"units": [
 {"module": "p3shared", "src": "src/p3shared/quat.cpp"},
-{"module": "ds8", "src": "src/vexgen/mem_if.cpp"},
-{"module": "ds8", "src": "src/vexgen/messages_if.cpp"},
-{"module": "ds8", "src": "src/vexgen/vprocess_if.cpp"},
-{"module": "ds8", "src": "src/vexgen/sys_if.cpp"},
-{"module": "ds8", "src": "src/vexgen/vfs_if.cpp"},
-{"module": "ds8", "src": "src/vexgen/cmd_if.cpp"},
-{"module": "ds8", "src": "src/vexgen/hw_if.cpp"},
-{"module": "ds8", "src": "src/vexgen/snd2_if.cpp"},
-{"module": "prism3d", "src": "src/vexgen/client_if.cpp"}
+{"module": "prism3d", "src": "src/vexgen/client_if.cpp", "profile": "exe"}
 ]}

@@ -393,3 +393,8 @@ unsigned __int64 tmr_cycles_to_usec(unsigned __int64 cycles)
 {
 	return cycles / p3d_get_cpu_speed();
 }
+
+// Empty in this version. Exported name; the linker folded it with other empty functions (0x1260), so that it belongs to this file is a guess from the prefix.
+P3_EXPORT void sys_unload_libs()
+{
+}

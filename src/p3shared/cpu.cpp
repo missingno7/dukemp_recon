@@ -4,6 +4,14 @@
 #include "p3/p3_cpu.h"
 #include "p3/if_message.h"
 
+// The routines that p3d_init_cpu_trampoline chooses. Exported names; their .bss block (0x4aa90) belongs to this file.
+extern "C" {
+P3_API const char *(*p3d_get_cpu_name)();
+P3_API unsigned int (*p3d_get_cpu_speed)();
+P3_API const char *(*p3d_get_cpu_vendor)();
+P3_API unsigned int (*p3d_identify_cpu)();
+}
+
 // Nothing refers to it. The bytes (0x46428) stand in front of the strings of this file; not static, as the compiler would have dropped it. Name ours.
 const char *cpu_unknown = "unknown";
 

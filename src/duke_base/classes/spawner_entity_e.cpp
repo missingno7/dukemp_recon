@@ -383,6 +383,25 @@ void spawner_entity_e::sub_b69d0(vec3_t *start, vec3_t *end)
 		*end = tangents[1];
 }
 
+bool spawner_entity_e::edit_evalue_valid(evalue_def_t *def)
+{
+	if (!strcmp(def->name, "spawn_dest")) {
+		if (spawn_type == 0)
+			return false;
+	} else if (!strcmp(def->name, "spawn_dir")) {
+		if (spawn_type == 1)
+			return false;
+	}
+	return true;
+}
+
+void spawner_entity_e::edit_set_initial(evalue_def_t *def, int index)
+{
+	if (!_stricmp(def->name, "spawn_dir")) {
+		spawn_dir = mass.r_position + vec3_t(0.0f, 32.0f, 32.0f);
+	}
+}
+
 int spawner_entity_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &view)
 {
 	int count = 0;
@@ -403,25 +422,6 @@ int spawner_entity_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, e
 		count = 1;
 	}
 	return count;
-}
-
-bool spawner_entity_e::edit_evalue_valid(evalue_def_t *def)
-{
-	if (!strcmp(def->name, "spawn_dest")) {
-		if (spawn_type == 0)
-			return false;
-	} else if (!strcmp(def->name, "spawn_dir")) {
-		if (spawn_type == 1)
-			return false;
-	}
-	return true;
-}
-
-void spawner_entity_e::edit_set_initial(evalue_def_t *def, int index)
-{
-	if (!_stricmp(def->name, "spawn_dir")) {
-		spawn_dir = mass.r_position + vec3_t(0.0f, 32.0f, 32.0f);
-	}
 }
 
 void spawner_entity_e::store_user_state(void *file)

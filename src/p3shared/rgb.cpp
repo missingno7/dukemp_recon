@@ -176,3 +176,8 @@ void rgb_bgr(unsigned char *d, const unsigned char *s, unsigned int n)
 		d += 3;
 	}
 }
+
+// Exported by the original, does nothing and nobody calls it. That it stood in this file is a guess.
+void scheise_diese()
+{
+}

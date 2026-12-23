@@ -149,13 +149,13 @@ bool v_mkdir(const char *path)
 {
 	char buf[0x100];
 	v_strncpy(buf, path, sizeof(buf) - 1);
-	_strlwr(buf);
-	return _mkdir(buf) != 0;
+	strlwr(buf);
+	return mkdir(buf) != 0;
 }
 
 bool v_rmdir(const char *path)
 {
-	return _rmdir(path) != 0;
+	return rmdir(path) != 0;
 }
 
 char *v_get_token(const char *s, char *token, char separator)

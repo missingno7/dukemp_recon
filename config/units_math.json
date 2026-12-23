@@ -44,7 +44,21 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/util_math.cpp",
+   "flags": [
+    "-YX"
+   ]
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/vector.cpp",
+   "flags": [
+    "-YX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/vector_def.cpp",
    "flags": [
     "-YX"
    ]

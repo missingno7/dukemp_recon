@@ -209,18 +209,18 @@ void ui_mgr_t::command()
 		parameters = cmd_argv()[3];
 
 	arg_t args;
-	if (!stricmp(what, "i")) {
+	if (!_stricmp(what, "i")) {
 		if (wget(wclass, name, false))
 			error("<ui> (i) %s:%s already exists", name, wclass);
 		else
 			winsert_src(wclass, name, flags, handler, parameters);
-	} else if (!stricmp(what, "r")) {
+	} else if (!_stricmp(what, "r")) {
 		ui_window_e *w = wget(wclass, name, false);
 		if (!w)
 			error("<ui> (r) %s:%s does not exist", name, wclass);
 		else
 			wremove(w);
-	} else if (!stricmp(what, "s")) {
+	} else if (!_stricmp(what, "s")) {
 		args.argc = 0;
 		if (parameters)
 			args.separate(parameters, ' ', -1, true, false);
@@ -239,7 +239,7 @@ void ui_mgr_t::command()
 			w->vf_88(w->from_x(x), w->from_y(y));
 		}
 		wshow(w, false);
-	} else if (!stricmp(what, "h")) {
+	} else if (!_stricmp(what, "h")) {
 		if (wclass && !*wclass)
 			wclass = 0;
 		if (name && !*name)
@@ -249,7 +249,7 @@ void ui_mgr_t::command()
 			error("<ui> (h) %s:%s was not found", name, wclass);
 		else
 			whide(w);
-	} else if (!stricmp(what, "t")) {
+	} else if (!_stricmp(what, "t")) {
 		args.argc = 0;
 		if (parameters)
 			args.separate(parameters, ' ', -1, true, false);
@@ -272,7 +272,7 @@ void ui_mgr_t::command()
 			w->vf_88(w->from_x(x), w->from_y(y));
 		}
 		wshow(w, false);
-	} else if (!stricmp(what, "c")) {
+	} else if (!_stricmp(what, "c")) {
 		if (*name && *name == '!')
 			special(name, parameters);
 		else {
@@ -610,13 +610,13 @@ ui_window_e *ui_mgr_t::wget(const char *wclass, const char *name, bool shown_onl
 	if (!shown_only) {
 		for (node = hidden.get_first(); node; node = node->next) {
 			ui_window_e *w = (ui_window_e *)node->ptr;
-			if ((!wclass || !stricmp(wclass, w->wclass)) && (!name || !stricmp(name, w->name)))
+			if ((!wclass || !_stricmp(wclass, w->wclass)) && (!name || !_stricmp(name, w->name)))
 				return w;
 		}
 	}
 	for (node = shown.get_first(); node; node = node->next) {
 		ui_window_e *w = (ui_window_e *)node->ptr;
-		if ((!wclass || !stricmp(wclass, w->wclass)) && (!name || !stricmp(name, w->name)))
+		if ((!wclass || !_stricmp(wclass, w->wclass)) && (!name || !_stricmp(name, w->name)))
 			return w;
 	}
 	return 0;
@@ -630,9 +630,9 @@ ui_window_e *ui_mgr_t::search_list(vptrlist_t *list, ui_search_t *q, ui_window_e
 			continue;
 		if (q->by_active && w->is_active() != q->active)
 			continue;
-		if (q->by_name && stricmp(w->name, q->name))
+		if (q->by_name && _stricmp(w->name, q->name))
 			continue;
-		if (q->by_wclass && stricmp(w->wclass, q->wclass))
+		if (q->by_wclass && _stricmp(w->wclass, q->wclass))
 			continue;
 		if (q->by_name_start && strstr(w->name, q->name_start) != w->name)
 			continue;
@@ -737,7 +737,7 @@ void ui_mgr_t::set_splash(ui_window_e *w)
 
 void ui_mgr_t::special(const char *cmd, const char *)
 {
-	if (!stricmp(cmd, "!ls")) {
+	if (!_stricmp(cmd, "!ls")) {
 		message("- name --------------- class ------------- state - flags - handler name ");
 		print_list(&shown);
 		print_list(&hidden);

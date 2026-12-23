@@ -20,8 +20,8 @@ P3_EXPORT void mm_hw_free_all(int type);
 P3_EXPORT r_bucket_t *rend_alloc_bucket(r_proto_t *const proto);
 P3_EXPORT void rend_free_bucket(r_bucket_t *const bucket);
 
-extern int desktop_width;
-extern int desktop_height;
+int desktop_width;
+int desktop_height;
 
 r_device_t *renderer;
 static bool set_merge_size(cvar_t *, const char *value);
@@ -963,4 +963,18 @@ float rend_texel_offset()
 void rend_set_projection_type(projection_mode_t mode)
 {
 	renderer->set_projection(mode);
+}
+
+// Empty in this version. Exported names; the linker folded them with other empty functions (0x1260), so that they belong to this file is a guess from the prefix.
+// Name ours.
+void rend_empty()
+{
+}
+
+void rend_display_renderers(r_device_t *device)
+{
+}
+
+void rend_display_modes()
+{
 }

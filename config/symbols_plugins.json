@@ -644,7 +644,7 @@
    "rva": "0x2170",
    "evidence": "STRONG: called by the constructor's EH funclets 0x6e15 and 0x6e20 for the members at +0x44 and +0x58"
   },
-  "?ds8_volume_table@@3PAHA": {
+  "src/ds8/ds8.cpp|_ds8_volume_table": {
    "rva": "0xc938",
    "evidence": "STRONG: table of 256 DirectSound attenuations (first -10000) read in 0x2e90 with the index volume*255"
   },
@@ -1106,7 +1106,7 @@
    "rva": "0xad4c",
    "evidence": "called at 0x5a0e, index from the streams present"
   },
-  "_decl_types": {
+  "?decl_types@?1??recache_v@dx8_device_t@@UAEXI@Z@4PAKA": {
    "rva": "0xad90",
    "evidence": "indexed by element size / 4 at 0x5a73"
   }

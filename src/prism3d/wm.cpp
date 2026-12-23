@@ -31,11 +31,14 @@ public:
 static void wm_f();
 
 static cmd_t wm_cmd = { "wm", wm_f };
-extern void (*gwindow_hide)(gwindow_t *w);
-extern "C" void (*client_close)(gwindow_t *w);
-extern gwindow_t *(*gwindow_create)(int, void *);
-extern void (*gwindow_show)(gwindow_t *w);
-extern void (*gwindow_draw)(gwindow_t *w, entity_proc_t *world, const matrix_t *m, const matrix_t *i);
+// Interface of client.dll (vexgen/client_if.cpp).
+extern "C" {
+extern void (*client_hide)(gwindow_t *w);
+extern void (*client_close)(gwindow_t *w);
+extern gwindow_t *(*client_create)(int, void *);
+extern void (*client_show)(gwindow_t *w);
+extern void (*client_render_target)(gwindow_t *w, entity_proc_t *world, const matrix_t *m, const matrix_t *i);
+}
 
 static window_t windows[WINDOWS];
 
@@ -79,7 +82,7 @@ P3_EXPORT bool wm_create(int i, void *arg)
 
 	if (w->open)
 		wm_close(i);
-	w->window = gwindow_create(0, arg);
+	w->window = client_create(0, arg);
 	w->open = true;
 	return true;
 }
@@ -95,12 +98,12 @@ P3_EXPORT void wm_close(int i)
 
 P3_EXPORT void wm_show(int i)
 {
-	gwindow_show(windows[i].window);
+	client_show(windows[i].window);
 }
 
 P3_EXPORT void wm_hide(int i)
 {
-	gwindow_hide(windows[i].window);
+	client_hide(windows[i].window);
 }
 
 P3_EXPORT void wm_object(int i, object_e *e)
@@ -182,7 +185,7 @@ P3_EXPORT void wm_draw()
 			if (e && !e->pending_signal) {
 				matrix_t m, inv;
 				e->build_camera_matrices(&m, &inv);
-				gwindow_draw(w->window, e->server, &m, &inv);
+				client_render_target(w->window, e->server, &m, &inv);
 			}
 		}
 	}
@@ -206,7 +209,7 @@ static void wm_f()
 	if (argc < 3)
 		return;
 	int i = v_atoi(argv[1]);
-	if (!stricmp(argv[2], "alt")) {
+	if (!_stricmp(argv[2], "alt")) {
 		if (argc >= 5) {
 			int server = v_atoi(argv[3]);
 			int unit = v_atoi(argv[4]);

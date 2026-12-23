@@ -1,5 +1,6 @@
 // Queue of player movement packets.
 #define P3_API __declspec(dllexport)
+#include "heap.h"
 #include "p3/p3_accel.h"
 
 void accel_table_t::init_mm(bmem_manager *mm)
