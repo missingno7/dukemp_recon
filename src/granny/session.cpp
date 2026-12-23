@@ -45,7 +45,7 @@ image_layout const TextureLayouts[TextureFormatCount] = {        // 0x6f658
 	{0, 0, 0, 0, 4, 4, {16, 8, 0, 24}, {8, 8, 8, 8}}
 };
 
-static vector3 const LargestVector(Largest32, Largest32, Largest32);
+static vector3 const LargestVector(Largest(0.0f), Largest(0.0f), Largest(0.0f));
 static vector3 const SmallestVector = -LargestVector;
 
 template <class T> inline T Minimum(T A, T B)
@@ -103,6 +103,13 @@ uint32 const HandleSteps[8] = {5, 13, 2, 17, 1, 7, 11, 3};
 
 inline bool IsPositive(real64 Value) { return Value > 0.00001; }
 
+inline real32 Absolute(real32 Value) { return (real32)fabs(Value); }
+
+inline real32 Length(vector3 const &A) { return (real32)sqrt(Dot(A, A)); }
+inline vector3 &operator/=(vector3 &A, real32 B) { return A *= 1.0f / B; }
+inline vector3 operator/(vector3 const &A, real32 B) { return A * (1.0f / B); }
+
+// Not equal yet, but complete: equal apart from the folded names in a trial with the step written inside AddHandle and that counting 157 to 164 inline units.
 granny_result session::OpenModel(granny_model *Model, char const *FileName, call_log_entry &Call)
 {
 	owned_pointer<skeleton> Skeleton(true, false, new skeleton);
@@ -444,6 +451,8 @@ granny_result session::SetPoseBoneOrientationQ(granny_pose Pose, uint32 Bone, re
 	return Call.End(GrannyOK);
 }
 
+// Not equal yet, but complete: the original calls the destructor of Affector after the success return, ours is expanded.
+// Equal apart from the folded names in a trial with an AddHandle 60 inline units larger.
 granny_result session::AddControlledPose(granny_sequence Sequence, granny_pose Pose, real64 Duration, granny_control *Control, call_log_entry &Call)
 {
 	sequence_entry *First;
@@ -461,7 +470,7 @@ granny_result session::AddControlledPose(granny_sequence Sequence, granny_pose P
 	control_entry *Entry = new control_entry(Affector.GetPointer());
 	if (AddHandle(Controls, Control->Control, Entry)) {
 		Affector.GetPointer()->SetUncontrolled(false);
-		SetSequence(*Control, Sequence);
+		Control->Sequence = Sequence.Sequence;
 		return Call.End(GrannyOK);
 	} else {
 		delete Entry;
@@ -949,8 +958,8 @@ granny_result session::LockNextRenderingState(rendering_state *State, granny_seq
 	bool HasAlpha;
 	if (RenderingTriangles < RenderingMesh->Textures.GetCount()) {
 		read_lock<texture> Texture(RenderingMesh->Textures[RenderingTriangles]);
-		State->TextureCookie = Texture.GetObject()->field_64;
-		TextureKnown = Texture.GetObject()->field_68;
+		State->TextureCookie = Texture.GetObject()->GetField64();
+		TextureKnown = Texture.GetObject()->GetField68();
 		HasAlpha = Texture.GetObject()->HasAlpha();
 	} else {
 		State->TextureCookie = 0;
@@ -998,9 +1007,8 @@ granny_result session::LockNextRenderingState(rendering_state *State, granny_seq
 		State->Triangles.ComponentCount = 3;
 		State->Triangles.field_10 = 0;
 		if (RenderingTriangles < Mesh->Triangles.GetCount()) {
-			array<uint16> &Triangles = Mesh->Triangles[RenderingTriangles];
-			State->Triangles.Count = Triangles.GetCount() / 3;
-			State->Triangles.Data = Triangles.Begin();
+			State->Triangles.Count = Mesh->Triangles[RenderingTriangles].GetCount() / 3;
+			State->Triangles.Data = Mesh->Triangles[RenderingTriangles].Begin();
 		} else {
 			State->Triangles.Count = 0;
 			State->Triangles.Data = 0;
@@ -1151,13 +1159,14 @@ granny_result session::GetBoneIndexFromName(uint32 *Index, char const *Name, gra
 	return Call.End(GrannyOK);
 }
 
+// Not equal yet, but complete: the same instructions; other registers from the call of WriteBone on.
 granny_result session::GetBoneState(granny_transform_state *State, granny_sequence const &Sequence, uint32 Bone, uint32 Present, call_log_entry &Call)
 {
 	sequence_entry *Entry;
 	if (!Sequences.Get(Sequence.Sequence, Entry)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	skeleton *Object = Entry->Object;
+	skeleton *Object = Entry->GetObject();
 	if (Bone >= Object->GetBoneCount()) {
 		return Call.End(GrannyInvalidIndex);
 	}
@@ -1174,8 +1183,9 @@ granny_result session::GetBoneState(granny_transform_state *State, granny_sequen
 	State->Present = Present;
 	WriteBone(*State, Source->Current, Source->CurrentMatrix);
 	if (State->Present & RadiusPresent) {
-		vector3 Radius = Multiply(Source->CurrentMatrix.Matrix, vector3(Source->field_c, Source->field_c, Source->field_c));
-		State->Radius = Maximum((real32)fabs(Radius[0]), Maximum((real32)fabs(Radius[1]), (real32)fabs(Radius[2])));
+		vector3 Radius;
+		Radius = Multiply(Source->CurrentMatrix.Matrix, vector3(Source->field_c, Source->field_c, Source->field_c));
+		State->Radius = Maximum(Absolute(Radius[0]), Maximum(Absolute(Radius[1]), Absolute(Radius[2])));
 	}
 	if (State->Present & BoxPresent) {
 		vector3 BoxMinimum = LargestVector;
@@ -1192,6 +1202,7 @@ granny_result session::GetBoneState(granny_transform_state *State, granny_sequen
 }
 
 // Finds all triangles of a sequence that a ray goes through and keeps them in the order of their distances.
+// Not equal yet, but complete: the same statements; other registers from the three corner numbers on.
 granny_result session::LockSequenceForRayIntersection(granny_sequence const &Sequence, real32 const *Origin, real32 const *Direction, granny_sequence *Lock, call_log_entry &Call)
 {
 	sequence_entry *Entry;
@@ -1204,9 +1215,9 @@ granny_result session::LockSequenceForRayIntersection(granny_sequence const &Seq
 	}
 	vector3 Start(Origin);
 	vector3 Ray(Direction);
-	real32 Length = (real32)sqrt(Dot(Ray, Ray));
-	if (Length > 0.00001) {
-		Ray *= 1.0f / Length;
+	real32 RayLength = Length(Ray);
+	if (RayLength > 0.00001) {
+		Ray /= RayLength;
 		array<mesh_point> OwnPoints;
 		array<mesh_point> OwnNormals;
 		for (skeleton_mesh *Mesh = Object->GetFirstMesh(); Mesh != Object->GetEndMesh(); ++Mesh) {
@@ -1214,17 +1225,16 @@ granny_result session::LockSequenceForRayIntersection(granny_sequence const &Seq
 			mesh *Shape = MeshLock.GetObject();
 			array<mesh_point> *Points = &OwnPoints;
 			array<mesh_point> *Normals = &OwnNormals;
-			if (Mesh == RenderingMesh) {
+			if (RenderingMesh == Mesh) {
 				Points = &DeformedPoints;
 				Normals = &DeformedNormals;
 			} else {
 				Shape->Deform(Mesh->Binding, OwnPoints, true, OwnNormals, true, true);
 			}
 			for (uint32 Triangle = 0; Triangle < Shape->field_38.GetCount() / 3; ++Triangle) {
-				uint16 const *Corners = &Shape->field_38[3 * Triangle];
-				uint32 A = Corners[0];
-				uint32 B = Corners[1];
-				uint32 C = Corners[2];
+				uint32 A = Shape->field_38[3 * Triangle];
+				uint32 B = Shape->field_38[3 * Triangle + 1];
+				uint32 C = Shape->field_38[3 * Triangle + 2];
 				real32 Distance;
 				real32 U;
 				real32 V;
@@ -1234,14 +1244,13 @@ granny_result session::LockSequenceForRayIntersection(granny_sequence const &Seq
 					vector3 const &NormalC = (*Normals)[C];
 					vector3 Position = Start + Ray * Distance;
 					real32 W = 1.0f - U - V;
-					vector3 Normal = NormalA * W + NormalB * U + NormalC * V;
-					Normal = Normal * (1.0f / (real32)sqrt(Dot(Normal, Normal)));
+					vector3 Normal = W * NormalA + U * NormalB + V * NormalC;
+					Normal = Normal / Length(Normal);
 					real32 Cosine = Dot(Normal, Ray);
 					intersection_record Record;
 					MemoryCopy(Record.Position, &Position, sizeof(Record.Position));
 					MemoryCopy(Record.Normal, &Normal, sizeof(Record.Normal));
 					Record.field_18 = 0;
-					Record.Ray = 0;
 					Record.field_20 = 1;
 					MemoryCopy(Record.OwnRay.Origin, Origin, sizeof(Record.OwnRay.Origin));
 					MemoryCopy(Record.OwnRay.Direction, Direction, sizeof(Record.OwnRay.Direction));
@@ -1639,6 +1648,8 @@ void session::WriteBone(granny_transform_state &State, transform const &Local, m
 }
 
 // Takes the present transform of the bone with the same name; a relative pose gets what differs from the rest pose.
+// Not equal yet, but complete: equal when the product of two transforms counts 61 to 148 inline units more, or with one more
+// inline call after it.
 bool session::CopyBone(pose *Pose, skeleton *Object, uint32 Bone)
 {
 	uint32 Index = 0;
@@ -1656,6 +1667,7 @@ bool session::CopyBone(pose *Pose, skeleton *Object, uint32 Bone)
 	return false;
 }
 
+// The two Combine functions are complete and equal when the quaternion product of vector_types.h counts 290 to 292 inline units.
 void session::Combine(transform const &Old, uint32 Operation, vector3 &Position)
 {
 	switch (Operation) {

@@ -13,11 +13,6 @@ template <class T> struct owner_node {                           // 12 bytes wit
 	}
 	~owner_node()
 	{
-		Next->Previous = Previous;
-		Previous->Next = Next;
-	}
-	void Unlink()
-	{
 		owner_node *After = Next;
 		owner_node *Before = Previous;
 		After->Previous = Before;
@@ -27,6 +22,21 @@ template <class T> struct owner_node {                           // 12 bytes wit
 	owner_node *Next;                                            // 0x00
 	owner_node *Previous;                                        // 0x04
 	T Value;                                                     // 0x08
+};
+
+// The ring of nodes with their number. It is a class of its own in the inlining budget: the destructor of owner_list costs nothing there, that of the ring does
+// (0x18db0 calls ~owner_node in its first list only, 0x177b0 expands the vector deleting destructor at its end).
+template <class T> struct owner_ring : owner_node<T> {           // 16 bytes
+	owner_ring() : Count(0) {}
+	~owner_ring()
+	{
+		while (Next != this)
+			Remove(Next);
+		Count = 0;
+	}
+	void Remove(owner_node<T> *Node) { delete Node; }
+
+	uint32 Count;                                                // 0x0c
 };
 
 template <class T> class owner_list {                            // 16 bytes
@@ -43,12 +53,10 @@ public:
 		owner_node<T> *Node;
 	};
 
-	owner_list() : Count(0) {}
-	~owner_list() { Clear(); }
-	iterator Begin() const { return Head.Next; }
-	iterator End() const { return iterator((owner_node<T> *)&Head); }
-	uint32 GetCount() const { return Count; }
-	bool IsEmpty() const { return Head.Previous == &Head; }
+	iterator Begin() const { return Ring.Next; }
+	iterator End() const { return iterator((owner_node<T> *)&Ring); }
+	uint32 GetCount() const { return Ring.Count; }
+	bool IsEmpty() const { return Ring.Previous == (owner_node<T> const *)&Ring; }
 	iterator Append(T &Value);
 	iterator Insert(iterator const &Before, T &Value);
 	// Only a layer around Find: its place in the inlining budget shows that the original had one (0x17020 calls Find, 0x171a0 expands it but not Begin).
@@ -56,7 +64,7 @@ public:
 	iterator Add(T &Value)
 	{
 		Append(Value);
-		return iterator(Head.Previous);
+		return iterator(Ring.Previous);
 	}
 	iterator Find(void const *Wanted) const                     // the value is a pointer of some kind
 	{
@@ -67,44 +75,34 @@ public:
 		}
 		return End();
 	}
-	void Destroy(owner_node<T> *Node)
+	void Erase(iterator const &Position)
 	{
-		delete Node;
-		--Count;
+		if (Position != End()) {
+			delete Position.Node;
+			--Ring.Count;
+		}
 	}
-	// The second layer is needed for the inlining budget of Remove (0x17c70 calls ??_Eskeleton and ??_Gskeleton).
-	void Erase(owner_node<T> *Node) { Destroy(Node); }
 	T Remove(iterator const &Position)
 	{
-		owner_node<T> *Node = Position.Node;
-		T Value(Node->Value);
-		if (Node != &Head) {
-			Erase(Node);
-		}
+		T Value(*Position);
+		Erase(Position);
 		return Value;
 	}
 	bool Contains(void const *Wanted) const { return Find(Wanted) != End(); }
-	void Clear()
-	{
-		while (Head.Next != &Head)
-			delete Head.Next;
-		Count = 0;
-	}
 
 private:
-	owner_node<T> Head;                                          // 0x00
-	uint32 Count;                                                   // 0x0c
+	owner_ring<T> Ring;                                          // 0x00
 };
 
 template <class T> typename owner_list<T>::iterator owner_list<T>::Append(T &Value)
 {
-	++Count;
-	return new owner_node<T>(Head.Previous->Next, Head.Previous, Value);
+	++Ring.Count;
+	return new owner_node<T>(Ring.Previous->Next, Ring.Previous, Value);
 }
 
 template <class T> typename owner_list<T>::iterator owner_list<T>::Insert(iterator const &Before, T &Value)
 {
-	++Count;
+	++Ring.Count;
 	return new owner_node<T>(Before.Node->Previous->Next, Before.Node->Previous, Value);
 }
 

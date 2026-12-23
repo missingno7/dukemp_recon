@@ -164,7 +164,6 @@ bool rst_controller::GetPlacement(real64 Time, transform &Placement, bool Loop)
 	return Result;
 }
 
-// Not equal yet (22 of 426 bytes): only the order of the operands of the products in the expanded Inverse(matrix3).
 void rst_controller::ChangeBasis(real32 const *Move, real32 const *Matrix)
 {
 	if (Motions.GetCount()) {

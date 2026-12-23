@@ -531,6 +531,146 @@
   "??1?$lock@Vrst_controller@cas@@@@QAE@XZ": {
    "rva": "0x1a310",
    "evidence": "TransformAnimation 0x36af0 destroys its lock at 0x36c25"
+  },
+  "src/granny/session.cpp|_$E5": {
+   "rva": "0x31c80",
+   "evidence": "initialiser 1 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E4": {
+   "rva": "0x31c90",
+   "evidence": "body of the initialiser at 0x31c80, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E8": {
+   "rva": "0x31ca0",
+   "evidence": "initialiser 2 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E7": {
+   "rva": "0x31cb0",
+   "evidence": "body of the initialiser at 0x31ca0, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E11": {
+   "rva": "0x31cc0",
+   "evidence": "initialiser 3 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E10": {
+   "rva": "0x31cd0",
+   "evidence": "body of the initialiser at 0x31cc0, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E14": {
+   "rva": "0x31cf0",
+   "evidence": "initialiser 4 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E13": {
+   "rva": "0x31d00",
+   "evidence": "body of the initialiser at 0x31cf0, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E17": {
+   "rva": "0x31d20",
+   "evidence": "initialiser 5 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E16": {
+   "rva": "0x31d30",
+   "evidence": "body of the initialiser at 0x31d20, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E20": {
+   "rva": "0x31d50",
+   "evidence": "initialiser 6 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E19": {
+   "rva": "0x31d60",
+   "evidence": "body of the initialiser at 0x31d50, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E23": {
+   "rva": "0x31d70",
+   "evidence": "initialiser 7 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E22": {
+   "rva": "0x31d80",
+   "evidence": "body of the initialiser at 0x31d70, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E26": {
+   "rva": "0x31d90",
+   "evidence": "initialiser 8 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E25": {
+   "rva": "0x31da0",
+   "evidence": "body of the initialiser at 0x31d90, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E29": {
+   "rva": "0x31db0",
+   "evidence": "initialiser 9 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E28": {
+   "rva": "0x31dc0",
+   "evidence": "body of the initialiser at 0x31db0, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E32": {
+   "rva": "0x31dd0",
+   "evidence": "initialiser 10 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E31": {
+   "rva": "0x31de0",
+   "evidence": "body of the initialiser at 0x31dd0, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E35": {
+   "rva": "0x31df0",
+   "evidence": "initialiser 11 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E34": {
+   "rva": "0x31e00",
+   "evidence": "body of the initialiser at 0x31df0, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E38": {
+   "rva": "0x31e10",
+   "evidence": "initialiser 12 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E37": {
+   "rva": "0x31e20",
+   "evidence": "body of the initialiser at 0x31e10, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E41": {
+   "rva": "0x31e30",
+   "evidence": "initialiser 13 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E40": {
+   "rva": "0x31e40",
+   "evidence": "body of the initialiser at 0x31e30, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E44": {
+   "rva": "0x31e50",
+   "evidence": "initialiser 14 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E43": {
+   "rva": "0x31e60",
+   "evidence": "body of the initialiser at 0x31e50, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E47": {
+   "rva": "0x31e70",
+   "evidence": "initialiser 15 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E46": {
+   "rva": "0x31e80",
+   "evidence": "body of the initialiser at 0x31e70, jumped to from there"
+  },
+  "src/granny/session.cpp|_$E50": {
+   "rva": "0x31eb0",
+   "evidence": "initialiser 16 of the unit that starts at 0x31c60 (17 pairs, in order)"
+  },
+  "src/granny/session.cpp|_$E49": {
+   "rva": "0x31ec0",
+   "evidence": "body of the initialiser at 0x31eb0, jumped to from there"
+  },
+  "?Allocate@?$array@Umesh_point@@@@QAEXI_N@Z": {
+   "rva": "0x3bb20",
+   "evidence": "called twice in LockSequenceForRayIntersection 0x37780 (constructors of the two point arrays); calls Resize 0x13ae0"
+  },
+  "?SetOwned@?$owned_pointer@Vskeleton@@@@QAEX_N@Z": {
+   "rva": "0x3b910",
+   "evidence": "called in OpenModel 0x31f00, copy constructor of the skeleton pointer"
+  },
+  "?Insert@?$list@Uintersection_record@@@@QAE?AV?$list_iterator@Uintersection_record@@@@ABV2@ABUintersection_record@@@Z": {
+   "rva": "0x3b000",
+   "evidence": "called in LockSequenceForRayIntersection 0x37780"
   }
  }
 }

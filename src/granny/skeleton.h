@@ -21,6 +21,7 @@ struct bone {                                                    // 0x12c bytes
 	void ChangeBasis(vector3 const &Move, matrix3 const &Matrix); // 0x26fc0, of the rest pose
 	transform const &GetRest() const { return Rest; }
 	transform const &GetCurrent() const { return Current; }
+	void SetCurrent(transform const &NewCurrent) { Current = NewCurrent; }
 
 	string Name;                                                 // 0x00
 	string field_4;                                              // 0x04
@@ -67,6 +68,7 @@ public:
 	void SetEnabled(bool Enabled) { field_6c = Enabled; }
 	bool IsAccumulating() const { return field_6d; }
 	void SetAccumulating(bool Accumulating) { field_6d = Accumulating; }
+	transform const &GetPlacement() const { return Placement; }
 	bone *GetFirstBone();                                        // 0x15450
 	bone *GetEndBone();                                          // 0x15460
 	bone *GetBone(uint32 Index);                                 // 0x15500

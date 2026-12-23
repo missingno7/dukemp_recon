@@ -100,7 +100,7 @@ uint32 call_log::WriteMemory(uint32 Size, void const *Memory)
 		Known = Memories.Set(Memory, MemoryUsed);
 		MemoryUsed += Size;
 	}
-	uint32 Place = Known->Value;
+	uint32 Place = Known->Pair.Value;
 	if (File && Detailed) {
 		for (uint32 Index = 0; Index < Size; ++Index) {
 			fprintf(File, "                  %s[%d] = 0x%x;\n", MemoryName, Place + Index, ((uint8 const *)Memory)[Index]);

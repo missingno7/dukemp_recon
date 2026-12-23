@@ -51,7 +51,8 @@ bool raw_motion::Sample(real64 Time, bool Loop, transform &Result)
 
 void raw_motion::ChangeBasis(real32 const *Move, real32 const *Matrix)
 {
-	matrix3 InverseMatrix = Inverse(matrix3(Matrix));
+	matrix3 InverseMatrix;
+	InverseMatrix = Inverse(matrix3(Matrix));
 	for (uint32 Index = 0; Index < Frames.GetCount(); ++Index) {
 		raw_motion_frame *Frame = Frames.Begin() + Index;
 		::ChangeBasis(Move, Matrix, InverseMatrix[0], Frame->Position, Frame->Rotation, Frame->Scale);

@@ -53,7 +53,7 @@ class rst_controller {                                           // 0x60 bytes, 
 public:
 	rst_controller();                                            // 0x2c2e0
 	virtual ~rst_controller();                                   // 0x2c3c0
-	real64 GetDuration() const { return Duration; }
+	real64 GetDuration() const { return (Duration); }                                // the parentheses decide how 0x2dbb0 copies the number
 	uint32 GetBoneCount() const { return Names.GetCount(); }
 	string const *GetBoneNames() const { return Names.Begin(); }
 	void SetPlacement(vector3 const &NewOrigin, matrix3 const &NewAxes) { Origin = NewOrigin; Axes = NewAxes; }

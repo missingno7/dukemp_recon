@@ -135,8 +135,6 @@ skeleton::~skeleton()
 {
 }
 
-// Near (8 bytes, argument order of the bone destructor calls). 0x16520 returns the new element (T *Append matches it
-// strictly) and DestroyAt in Restart makes this function equal, but each of the two changes breaks 0x14150.
 owned_pointer<skeleton> skeleton::Copy(controller &Controller)
 {
 	owned_pointer<skeleton> Result(true, false, new skeleton);

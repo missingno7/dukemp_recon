@@ -1,4 +1,5 @@
 // granny.dll 0x29d60-0x2b150. File and function names are ours.
+#include "granny/mesh_binding.h"
 #include <math.h>
 #include "granny/skeleton.h"
 #include "granny/text.h"
@@ -85,6 +86,31 @@ void mesh::DeformNormals(uint32 BoneNumber, uint32 Count, vector3 const *From, v
 		(*To)[2] = ((Matrix[2][0] * X) + Matrix[2][1] * Y) + Matrix[2][2] * Z;
 		++From;
 		++To;
+	}
+}
+
+void mesh::Transform(vector3 const &Offset, matrix3 const &Matrix)
+{
+	matrix3 InverseMatrix = Inverse(Matrix);
+	matrix3 NormalMatrix = Transpose(InverseMatrix);
+	for (mesh_bone *Bone = Bones.Begin(); Bone != Bones.End(); ++Bone) {
+		Bone->FromRest.ChangeBasis(Matrix, InverseMatrix);
+	}
+	for (uint32 Index = 0; Index < Points.GetCount(); ++Index) {
+		vector3 &Point = Points[Index];
+		vector3 &Normal = Normals[Index];
+		Point = Multiply(Matrix, Point) + Offset;
+		Normal = Multiply(NormalMatrix, Normal);
+	}
+	if (Determinant(Matrix) < 0.0f) {
+		for (uint32 List = 0; List < Triangles.GetCount(); ++List) {
+			array<uint16> &Corners = Triangles[List];
+			for (uint32 Index = 0; Index < Corners.GetCount(); Index += 3) {
+				uint16 First = Corners[Index];
+				Corners[Index] = Corners[Index + 1];
+				Corners[Index + 1] = First;
+			}
+		}
 	}
 }
 

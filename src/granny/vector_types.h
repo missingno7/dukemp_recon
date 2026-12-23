@@ -216,13 +216,15 @@ inline real32 Determinant(matrix3 const &A)                              // 0x14
 	return A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
 }
 
-// A matrix without an inverse is returned as it is.
+// A matrix without an inverse is returned as it is. The two variables for the factor are needed: with one the operands of ten products change places
+// wherever the function is expanded (0x26fc0, 0x2c0c0, 0x2a580).
 inline matrix3 Inverse(matrix3 const &A)                              // 0x13c70
 {
 	matrix3 Result;
 	real32 D = Determinant(A);
 	if (D != 0.0f) {
-		real32 Scale = 1.0f / D;
+		real32 Inverted = 1.0f / D;
+		real32 Scale = Inverted;
 		Result[0][0] = (A[1][1] * A[2][2] - A[1][2] * A[2][1]) * Scale;
 		Result[1][0] = -((A[2][2] * A[1][0] - A[2][0] * A[1][2]) * Scale);
 		Result[2][0] = (A[2][1] * A[1][0] - A[1][1] * A[2][0]) * Scale;

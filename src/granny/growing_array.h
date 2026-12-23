@@ -11,7 +11,7 @@ template <class T> class growing_array {                         // 12 bytes
 public:
 	growing_array() : Count(0), Capacity(0), Data(0) {}
 	growing_array(uint32 NewCount, T const &Default) : Count(0), Capacity(0), Data(0) { SetCount(NewCount, Default); }
-	growing_array(growing_array const &Other) : Count(0), Capacity(0), Data(0) { *this = Other; }
+	growing_array(growing_array const &Other) : Count(0), Capacity(0), Data(0) { operator=(Other); }
 	~growing_array()
 	{
 		for (uint32 Index = 0; Index < Count; ++Index) {
@@ -23,9 +23,8 @@ public:
 	{
 		if (this != &Other) {
 			Restart(Other);
-			for (T const *Element = Other.Begin(); Element != Other.End(); ++Element) {
+			for (T const *Element = Other.Begin(); Element != Other.End(); ++Element)
 				Append(*Element);
-			}
 		}
 		return *this;
 	}
@@ -43,17 +42,16 @@ public:
 	}
 	void Restart(growing_array const &Other)                     // destroys all elements and makes room for those of the other array
 	{
-		for (uint32 Index = 0; Index < Count; ++Index) {
-			Data[Index].~T();
-		}
+		for (uint32 Index = 0; Index < Count; ++Index)
+			DestroyAt(Data[Index]);
 		Count = 0;
 		Reserve(Other.GetCount());
 	}
-	void Append(T const &Element)
+	T &Append(T const &Element)                                  // returns the new element
 	{
 		Reserve(GetCount() + 1);
 		ConstructAt(Data + Count, Element);
-		++Count;
+		return Data[Count++];
 	}
 	growing_array &SetCount(uint32 NewCount, T const &Default = T())
 	{
@@ -76,7 +74,7 @@ public:
 	void Reserve(uint32 Needed)
 	{
 		if (Needed > Capacity) {
-			uint32 NewCapacity = Capacity ? Capacity * 2 : 8;
+			uint32 NewCapacity = Capacity != 0 ? Capacity * 2 : 8;
 			if (Needed <= NewCapacity) {
 				SetCapacity(NewCapacity);
 			} else {

@@ -30,7 +30,6 @@ transform bone::GetTransformFrom(bone const *Ancestor) const
 	return Result;
 }
 
-// Near (22 of 291 bytes): only the order of the operands of the products in the expanded Inverse(matrix3), as in rst_controller::ChangeBasis.
 void bone::ChangeBasis(vector3 const &Move, matrix3 const &Matrix)
 {
 	matrix3 InverseMatrix = Inverse(Matrix);

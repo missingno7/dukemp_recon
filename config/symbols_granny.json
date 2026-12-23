@@ -1,5 +1,11 @@
 {
 "granny": {
+"?Append@?$growing_array@Ubone@@@@QAEAAUbone@@ABU2@@Z": {"rva": "0x16520", "evidence": "called in 0x15d20 for each bone: makes room for one more, copies the element, returns its address"},
+"??4?$reference@Vtexture@@@@QAEAAV0@ABV0@@Z": {"rva": "0x19b00", "evidence": "called in 0x298e0 on the value of the node of a texture_map"},
+"??_Emesh@@QAEPAXI@Z": {"rva": "0x1b050", "evidence": "called in 0x1ab20 with 3, array of 0x70 byte elements destroyed with 0x2af70"},
+"??Xvector3@@QAEAAU0@ABM@Z": {"rva": "0x1fb10", "evidence": "called in 0x37780: multiplies three floats by one"},
+"?Add@?$owner_list@V?$owned_pointer@U?$counted@Vmesh@@@@@@@@QAE?AViterator@1@AAV?$owned_pointer@U?$counted@Vmesh@@@@@@@Z": {"rva": "0x1ae60", "evidence": "called in 0x19220: appends and returns the last node"},
+"??1?$read_lock@Vrst_controller@cas@@@@QAE@XZ": {"rva": "0x1a180", "evidence": "called in 0x2da40"},
 "_butterflies": {"rva": "0x40f30", "evidence": "called in 0x408b0"},
 "_butterflies_2": {"rva": "0x41340", "evidence": "called in 0x40950"},
 "_transform_tree_2": {"rva": "0x40c60", "evidence": "called in 0x40950"},

@@ -8,7 +8,7 @@ template <class T> struct list_node {
 		Next = this;
 		Previous = this;
 	}
-	list_node(list_node *NewNext, list_node *NewPrevious, T const &NewValue) : Next(NewNext), Previous(NewPrevious), Value(NewValue)
+	list_node(list_node *After, T const &NewValue) : Next(After->Next), Previous(After), Value(NewValue)
 	{
 		Next->Previous = this;
 		Previous->Next = this;
@@ -70,13 +70,13 @@ private:
 template <class T> list_iterator<T> list<T>::Insert(T const &Value)
 {
 	++Count;
-	return new list_node<T>(Head.Next, &Head, Value);
+	return new list_node<T>(&Head, Value);
 }
 
 template <class T> list_iterator<T> list<T>::Insert(iterator const &Before, T const &Value)
 {
 	++Count;
-	return new list_node<T>(Before.GetNode()->Previous->Next, Before.GetNode()->Previous, Value);
+	return new list_node<T>(Before.GetNode()->Previous, Value);
 }
 
 #endif

@@ -131,3 +131,4 @@ template class lock<texture>;
 template class lock<cas::rst_controller>;
 template class read_lock<mesh>;
 template class read_lock<texture>;
+template class read_lock<cas::rst_controller>;
