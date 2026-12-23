@@ -351,9 +351,9 @@ template <class T> inline void Multiply(tmatrix3<T> const &A, tvector3<T> const 
 template <class T> inline void Multiply(T const *A, T const *B, T *Result)
 {
 	for (uint32 Row = 0; Row < 3; ++Row) {
-		Result[0] = A[0] * B[0] + A[1] * B[3] + A[2] * B[6];
-		Result[1] = A[0] * B[1] + A[1] * B[4] + A[2] * B[7];
-		Result[2] = A[0] * B[2] + A[1] * B[5] + A[2] * B[8];
+		Result[0] = (A[0] * B[0] + A[1] * B[3] + A[2] * B[6]);
+		Result[1] = (A[0] * B[1] + A[1] * B[4] + A[2] * B[7]);
+		Result[2] = (A[0] * B[2] + A[1] * B[5] + A[2] * B[8]);
 		A += 3;
 		Result += 3;
 	}
@@ -371,19 +371,21 @@ template <class T> inline void MultiplyInPlace(T const *A, T *B)
 }
 
 // Brings the length close to one. Good for lengths that are nearly one already.
-template <class T> inline T InverseLengthFast(T X, T Y, T Z, T W)
+template <class T> inline T InverseLengthFast(tquaternion<T> const &Q)
 {
-	return (3.0f - (((X * X + Y * Y) + Z * Z) + W * W)) * 0.5f;
+	T Length = (Q[0] * Q[0] + Q[1] * Q[1] + Q[2] * Q[2] + Q[3] * Q[3]);
+	return (3.0f - Length) * 0.5f;
 }
 
 template <class T> inline void NormalizeFast(tquaternion<T> &Q)
 {
-	T Scale = InverseLengthFast(Q[0], Q[1], Q[2], Q[3]);
+	T Scale = InverseLengthFast(Q);
 	Q[0] *= Scale;
 	Q[1] *= Scale;
 	Q[2] *= Scale;
 	Q[3] *= Scale;
 }
+
 void Normalize(vector3 *Vector, uint32 Count);
 
 #endif

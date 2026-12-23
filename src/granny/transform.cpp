@@ -35,20 +35,19 @@ inline void Multiply(quaternion const &A, quaternion const &B, quaternion &Resul
 	real32 Y = B[1];
 	real32 Z = B[2];
 	real32 W = B[3];
-	Result[0] = Z * A[1] - Y * A[2] + W * A[0] + X * A[3];
-	Result[1] = X * A[2] - Z * A[0] + W * A[1] + Y * A[3];
-	Result[2] = Y * A[0] - X * A[1] + W * A[2] + Z * A[3];
+	Result[0] = (Z * A[1] - Y * A[2]) + W * A[0] + X * A[3];
+	Result[1] = (X * A[2] - Z * A[0]) + W * A[1] + Y * A[3];
+	Result[2] = (Y * A[0] - X * A[1]) + W * A[2] + Z * A[3];
 	Result[3] = W * A[3] - (X * A[0] + Y * A[1] + Z * A[2]);
 }
 
-// Near: 22 of 343 bytes: order of the three products in the expanded matrix product. Other term orders give 8 to 24 bytes, never with 0x27b90 still equal.
 void matrix_transform::Multiply(matrix_transform const &Other)
 {
 	::Multiply(Other.Rotation, Rotation, Rotation);
 	MultiplyInPlace(Other.Matrix[0], &Position[0]);
-	Position[0] += Other.Position[0];
-	Position[1] += Other.Position[1];
-	Position[2] += Other.Position[2];
+	Position[0] = Position[0] + Other.Position[0];
+	Position[1] = Position[1] + Other.Position[1];
+	Position[2] = Position[2] + Other.Position[2];
 	matrix3 Result;
 	::Multiply(Other.Matrix[0], Matrix[0], Result[0]);
 	MemoryCopy(&Matrix, &Result, sizeof(Matrix));
@@ -82,10 +81,11 @@ inline quaternion Blend(quaternion const &A, quaternion const &B, real32 Weight)
 
 inline void Mix(real32 const &Rest, real32 &A, real32 const &Weight, real32 const &B)
 {
-	A = Rest * A + Weight * B;
+	real32 Sum = Rest * A + Weight * B;
+	A = Sum;
 }
 
-// Near: 12 of 631 bytes: `add esp` and the first load after the call of operator+ are exchanged.
+// Near: 6 of 631 bytes: after the call of operator+ `add esp` stands one instruction too early.
 void transform::Blend(real32 Weight, transform const &Other)
 {
 	real32 Rest = 1.0f - Weight;
@@ -200,8 +200,8 @@ void transform::Clear(uint32 Keep)
 	Scale = NewScale;
 }
 
-// Near: 26 of 456 bytes: order of the factors in ToMatrix. References for the four components, doubled sums (a + b) + (a + b) and a NormalizeFast by pointer
-// make this function equal, but then the standalone ToMatrix 0x16b40 differs (4 bytes at best).
+// Near: 10 of 456 bytes: one constant is loaded one instruction too early. One more pair of parentheses around any result of ToMatrix makes this function
+// equal, but then the standalone ToMatrix 0x16b40 differs.
 void Convert(matrix_transform &To, transform const &From)
 {
 	To.Rotation = From.Rotation;

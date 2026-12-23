@@ -110,7 +110,6 @@ void start_timing(struct bink *bink);
 #define track_bits(type) ((((type) >> 30) & 1) * 8 + 8)                /* a track word: rate in the low half, bit 29 stereo, bit 30 16 bits, bit 31 present */
 #define track_channels(type) ((((type) >> 29) & 1) + 1)
 
-/* Near: registers and stack places differ. */
 struct bink *__stdcall bink_open(void const *source, unsigned int flags)
 {
 	int keys;
@@ -154,12 +153,12 @@ struct bink *__stdcall bink_open(void const *source, unsigned int flags)
 	movie.height = header.height;
 	movie.picture_width = header.width;
 	movie.picture_height = header.height;
+	movie.header_flags = header.header_flags;
 	movie.half_width = ((header.width + 1) / 2 + 7) & ~7;
-	movie.full_width = movie.half_width * 2;
 	movie.half_height = ((header.height + 1) / 2 + 7) & ~7;
 	movie.full_height = movie.half_height * 2;
-	movie.width_blocks = movie.full_width >> 4;
-	movie.header_flags = header.header_flags;
+	movie.width_blocks = (movie.half_width * 2) >> 4;
+	movie.full_width = movie.half_width * 2;
 	movie.open_flags = ((header.header_flags & 0x20000) | flags) & 0x8fffffff;
 	if (!(header.header_flags & 0x100000)) {
 		movie.open_flags &= 0xffefffff;
@@ -171,14 +170,16 @@ struct bink *__stdcall bink_open(void const *source, unsigned int flags)
 			movie.open_flags |= header.header_flags & 0x70000000;
 		}
 		switch (movie.open_flags & 0x70000000) {
+			case 0x10000000:
+			case 0x20000000:
+				movie.height = header.height * 2;
+				break;
 			case 0x30000000:
 				movie.width = header.width * 2;
 				break;
 			case 0x40000000:
 			case 0x50000000:
 				movie.width = header.width * 2;
-			case 0x10000000:
-			case 0x20000000:
 				movie.height = header.height * 2;
 				break;
 		}
@@ -363,7 +364,7 @@ struct bink *__stdcall bink_open(void const *source, unsigned int flags)
 			if (sound_open(&bink->sound, frequency, track_bits(bink->track_types[bink->sound_track]),
 					track_channels(bink->track_types[bink->sound_track]), bink->open_flags, bink)) {
 				sound_open_count++;
-				bink->sound_8_bit = (bink->track_types[bink->sound_track] & 0x40000000) ? 0 : 1;
+				bink->sound_8_bit = ((bink->track_types[bink->sound_track] >> 27) & 8) + 8 == 8;
 				bink->sound_playing = 1;
 				bink->sound_buffer_size = (bink->track_sizes[bink->sound_track] + 255) & ~255;
 				bink->sound_buffer = (unsigned char *)rad_allocate(bink->sound_buffer_size);
@@ -377,8 +378,8 @@ struct bink *__stdcall bink_open(void const *source, unsigned int flags)
 				}
 				bink->sound_decompressor = sound_decompress_open(bink->track_types[bink->sound_track] & 0xffff,
 					track_channels(bink->track_types[bink->sound_track]), 1);
-				bink->sound_buffered = 0;
 				bink->sound_tail_frame = bink->frames - bink->header_rate * 3 / (bink->header_rate_divisor * 4);
+				bink->sound_buffered = 0;
 			}
 		}
 		if (!bink->sound_playing) {

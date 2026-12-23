@@ -3,42 +3,22 @@
 #include <string.h>
 #include "granny/bink/bink_expand.h"
 
-/* the next count bits of the stream, the lowest first */
-#define GET_BITS(value, n)                                                                     \
-	if (stream_copy.count >= (unsigned int)(n)) {                                              \
-		value = stream_copy.bits & (0xffffffff >> (32 - (n)));                                 \
-		stream_copy.bits >>= (n);                                                              \
-		stream_copy.count -= (n);                                                              \
-	} else {                                                                                   \
-		word = *stream_copy.next++;                                                            \
-		value = ((word << stream_copy.count) | stream_copy.bits) & (0xffffffff >> (32 - (n))); \
-		stream_copy.bits = word >> ((n) - stream_copy.count);                                  \
-		stream_copy.count += 32 - (n);                                                         \
-	}
-
-#define GET_BIT(value)                              \
-	if (stream_copy.count) {                        \
-		value = stream_copy.bits & 1;               \
-		stream_copy.bits >>= 1;                     \
-		stream_copy.count--;                        \
-	} else {                                        \
-		word = *stream_copy.next++;                 \
-		stream_copy.bits = word >> 1;               \
-		value = word & 1;                           \
-		stream_copy.count = 31;                     \
-	}
-
 /* a value of the plane: `width` bits below the highest, then the sign */
 #define VALUE(index)                                       \
 	GET_BITS(value, width);                                \
 	value |= mask;                                         \
 	GET_BIT(bit);                                          \
-	coeffs[(index)] = (short)(bit ? -(short)value : value);
+	coeffs[(index)] = (short)(bit ? -(short)value : (short)value);
 
 /* a value of the lowest plane is one, with its sign */
 #define ONE(index)                                         \
 	GET_BIT(bit);                                          \
-	coeffs[(index)] = (short)(bit ? -1 : 1);
+	if (bit) {                                             \
+		value = -1;                                        \
+	} else {                                               \
+		value = 1;                                         \
+	}                                                      \
+	coeffs[(index)] = value;
 
 #define ONE_OF_FOUR(index, FOUND)                           \
 	GET_BIT(bit);                                           \
@@ -61,11 +41,10 @@
 					goto FOUND##_four;                               \
 				case 1:                                              \
 					code >>= 2;                                      \
-					code <<= 2;                                      \
-					*entry = (unsigned char)(code + 2);              \
-					*list_end++ = (unsigned char)(code + 18);        \
-					*list_end++ = (unsigned char)(code + 34);        \
-					*list_end++ = (unsigned char)(code + 50);        \
+					*entry = (unsigned char)((code << 2) + 2);       \
+					*list_end++ = (unsigned char)((code << 2) + 18); \
+					*list_end++ = (unsigned char)((code << 2) + 34); \
+					*list_end++ = (unsigned char)((code << 2) + 50); \
 					continue;                                        \
 				case 2:                                              \
 					code >>= 2;                                      \
@@ -82,41 +61,42 @@
 				case 3:                                              \
 					code >>= 2;                                      \
 					FOUND(code)                                      \
-					*entry++ = 0;                                    \
-					continue;                                        \
+					*entry = 0;                                      \
+					break;                                           \
 				}                                                    \
 			}                                                        \
 		}                                                            \
 		entry++;                                                     \
 	}
 
-/* 0x48c90: fills to[1] to to[63]; to[0] comes from the bundle of those values */
+/* Fills to[1] to to[63]; to[0] comes from the bundle of those values. The values are copied to their places two at a time */
 void __stdcall read_coefficients(short *to, struct bit_stream *stream)
 {
 	struct bit_stream stream_copy;
-	unsigned int word, bit, value, width;
+	unsigned int word, bit, width;
+	unsigned short value;
 	unsigned char *list_start, *list_end, *entry;
 	short coeffs[64];
-	unsigned char list[128];
-	unsigned char planes, code;
+	unsigned char list[132];
+	unsigned char planes, code, left;
 	short mask;
-	unsigned int n;
 
 	stream_copy = *stream;
 	coeffs[1] = 0;
 	memset(&coeffs[2], 0, 62 * sizeof(short));
 	GET_BITS(planes, 4);
-	list_start = &list[64];
-	list_end = &list[70];
-	list[64] = (4 << 2) + 0;
-	list[65] = (24 << 2) + 0;
-	list[66] = (44 << 2) + 0;
-	list[67] = (1 << 2) + 3;
-	list[68] = (2 << 2) + 3;
-	list[69] = (3 << 2) + 3;
-	mask = (short)(1 << (planes - 1));
-	for (n = planes; n > 1; n--) {
-		width = n - 1;
+	list_start = &list[68];
+	list_end = &list[74];
+	list[68] = (4 << 2) + 0;
+	list[69] = (24 << 2) + 0;
+	list[70] = (44 << 2) + 0;
+	list[71] = (1 << 2) + 3;
+	list[72] = (2 << 2) + 3;
+	list[73] = (3 << 2) + 3;
+	value = planes - 1;
+	mask = (short)(1 << value);
+	for (left = planes; left > 1; left--) {
+		width = left - 1;
 		PLANE(VALUE)
 		mask >>= 1;
 	}
@@ -125,66 +105,35 @@ void __stdcall read_coefficients(short *to, struct bit_stream *stream)
 	}
 	*stream = stream_copy;
 	to[1] = coeffs[1];
-	to[2] = coeffs[4];
-	to[3] = coeffs[5];
-	to[4] = coeffs[8];
-	to[5] = coeffs[9];
-	to[6] = coeffs[12];
-	to[7] = coeffs[13];
-	to[8] = coeffs[2];
-	to[9] = coeffs[3];
-	to[10] = coeffs[6];
-	to[11] = coeffs[7];
-	to[12] = coeffs[10];
-	to[13] = coeffs[11];
-	to[14] = coeffs[14];
-	to[15] = coeffs[15];
-	to[16] = coeffs[24];
-	to[17] = coeffs[25];
-	to[18] = coeffs[44];
-	to[19] = coeffs[45];
-	to[20] = coeffs[16];
-	to[21] = coeffs[17];
-	to[22] = coeffs[20];
-	to[23] = coeffs[21];
-	to[24] = coeffs[26];
-	to[25] = coeffs[27];
-	to[26] = coeffs[46];
-	to[27] = coeffs[47];
-	to[28] = coeffs[18];
-	to[29] = coeffs[19];
-	to[30] = coeffs[22];
-	to[31] = coeffs[23];
-	to[32] = coeffs[28];
-	to[33] = coeffs[29];
-	to[34] = coeffs[32];
-	to[35] = coeffs[33];
-	to[36] = coeffs[48];
-	to[37] = coeffs[49];
-	to[38] = coeffs[52];
-	to[39] = coeffs[53];
-	to[40] = coeffs[30];
-	to[41] = coeffs[31];
-	to[42] = coeffs[34];
-	to[43] = coeffs[35];
-	to[44] = coeffs[50];
-	to[45] = coeffs[51];
-	to[46] = coeffs[54];
-	to[47] = coeffs[55];
-	to[48] = coeffs[36];
-	to[49] = coeffs[37];
-	to[50] = coeffs[40];
-	to[51] = coeffs[41];
-	to[52] = coeffs[56];
-	to[53] = coeffs[57];
-	to[54] = coeffs[60];
-	to[55] = coeffs[61];
-	to[56] = coeffs[38];
-	to[57] = coeffs[39];
-	to[58] = coeffs[42];
-	to[59] = coeffs[43];
-	to[60] = coeffs[58];
-	to[61] = coeffs[59];
-	to[62] = coeffs[62];
-	to[63] = coeffs[63];
+	((int *)to)[1] = ((int *)coeffs)[2];
+	((int *)to)[2] = ((int *)coeffs)[4];
+	((int *)to)[3] = ((int *)coeffs)[6];
+	((int *)to)[4] = ((int *)coeffs)[1];
+	((int *)to)[5] = ((int *)coeffs)[3];
+	((int *)to)[6] = ((int *)coeffs)[5];
+	((int *)to)[7] = ((int *)coeffs)[7];
+	((int *)to)[8] = ((int *)coeffs)[12];
+	((int *)to)[9] = ((int *)coeffs)[22];
+	((int *)to)[10] = ((int *)coeffs)[8];
+	((int *)to)[11] = ((int *)coeffs)[10];
+	((int *)to)[12] = ((int *)coeffs)[13];
+	((int *)to)[13] = ((int *)coeffs)[23];
+	((int *)to)[14] = ((int *)coeffs)[9];
+	((int *)to)[15] = ((int *)coeffs)[11];
+	((int *)to)[16] = ((int *)coeffs)[14];
+	((int *)to)[17] = ((int *)coeffs)[16];
+	((int *)to)[18] = ((int *)coeffs)[24];
+	((int *)to)[19] = ((int *)coeffs)[26];
+	((int *)to)[20] = ((int *)coeffs)[15];
+	((int *)to)[21] = ((int *)coeffs)[17];
+	((int *)to)[22] = ((int *)coeffs)[25];
+	((int *)to)[23] = ((int *)coeffs)[27];
+	((int *)to)[24] = ((int *)coeffs)[18];
+	((int *)to)[25] = ((int *)coeffs)[20];
+	((int *)to)[26] = ((int *)coeffs)[28];
+	((int *)to)[27] = ((int *)coeffs)[30];
+	((int *)to)[28] = ((int *)coeffs)[19];
+	((int *)to)[29] = ((int *)coeffs)[21];
+	((int *)to)[30] = ((int *)coeffs)[29];
+	((int *)to)[31] = ((int *)coeffs)[31];
 }

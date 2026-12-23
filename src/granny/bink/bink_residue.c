@@ -2,31 +2,6 @@
 #include <string.h>
 #include "granny/bink/bink_expand.h"
 
-/* the next count bits of the stream, the lowest first */
-#define GET_BITS(value, n)                                                                     \
-	if (stream_copy.count >= (unsigned int)(n)) {                                              \
-		value = stream_copy.bits & (0xffffffff >> (32 - (n)));                                 \
-		stream_copy.bits >>= (n);                                                              \
-		stream_copy.count -= (n);                                                              \
-	} else {                                                                                   \
-		word = *stream_copy.next++;                                                            \
-		value = ((word << stream_copy.count) | stream_copy.bits) & (0xffffffff >> (32 - (n))); \
-		stream_copy.bits = word >> ((n) - stream_copy.count);                                  \
-		stream_copy.count += 32 - (n);                                                         \
-	}
-
-#define GET_BIT(value)                              \
-	if (stream_copy.count) {                        \
-		value = stream_copy.bits & 1;               \
-		stream_copy.bits >>= 1;                     \
-		stream_copy.count--;                        \
-	} else {                                        \
-		word = *stream_copy.next++;                 \
-		stream_copy.bits = word >> 1;               \
-		value = word & 1;                           \
-		stream_copy.count = 31;                     \
-	}
-
 /* a value that has just become other than zero: its place is noted, the next bit is its sign. The count of bits read ends the block */
 #define FOUND(index)                                    \
 	found[found_count++] = (index);                     \
@@ -45,7 +20,7 @@
 		FOUND(index);                                   \
 	}
 
-/* 0x49660: the list holds (place << 2) | kind; kind 0 and 2 are groups of four places, 1 a group of three such groups, 3 one place */
+/* The list holds (place << 2) | kind: kind 0 and 2 are groups of four places, 1 a group of three such groups, 3 one place */
 void read_residue(signed char *block, struct bit_stream *stream, unsigned int limit)
 {
 	struct bit_stream stream_copy;
@@ -54,7 +29,7 @@ void read_residue(signed char *block, struct bit_stream *stream, unsigned int li
 	unsigned char *list_start, *list_end, *entry;
 	unsigned char found[68];
 	unsigned char list[128];
-	unsigned char planes, code;
+	unsigned char planes, code, left;
 	signed char mask;
 
 	stream_copy = *stream;
@@ -64,18 +39,17 @@ void read_residue(signed char *block, struct bit_stream *stream, unsigned int li
 	planes++;
 	list_start = &list[64];
 	list_end = &list[68];
-	found_count = 0;
-	mask = (signed char)(1 << (planes - 1));
 	list[64] = (4 << 2) + 0;
 	list[65] = (24 << 2) + 0;
 	list[66] = (44 << 2) + 0;
 	list[67] = (0 << 2) + 2;
-	for (; planes; planes--) {
+	found_count = 0;
+	mask = (signed char)(1 << (planes - 1));
+	for (left = planes; left > 0; left--) {
 		for (i = 0; i < found_count; i++) {
 			GET_BIT(bit);
 			if (bit) {
-				signed char *value = &block[found[i]];
-				*value += (signed char)(*value < 0 ? -mask : mask);
+				block[found[i]] += (signed char)(block[found[i]] < 0 ? -mask : mask);
 				if (done++ == limit) {
 					goto out;
 				}
@@ -93,11 +67,10 @@ void read_residue(signed char *block, struct bit_stream *stream, unsigned int li
 						goto four;
 					case 1:
 						code >>= 2;
-						code <<= 2;
-						*entry = (unsigned char)(code + 2);
-						*list_end++ = (unsigned char)(code + 18);
-						*list_end++ = (unsigned char)(code + 34);
-						*list_end++ = (unsigned char)(code + 50);
+						*entry = (unsigned char)((code << 2) + 2);
+						*list_end++ = (unsigned char)((code << 2) + 18);
+						*list_end++ = (unsigned char)((code << 2) + 34);
+						*list_end++ = (unsigned char)((code << 2) + 50);
 						continue;
 					case 2:
 						code >>= 2;
@@ -114,8 +87,8 @@ void read_residue(signed char *block, struct bit_stream *stream, unsigned int li
 					case 3:
 						code >>= 2;
 						FOUND(code);
-						*entry++ = 0;
-						continue;
+						*entry = 0;
+						break;
 					}
 				}
 			}
