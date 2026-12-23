@@ -15,12 +15,8 @@ class_1402d0::class_1402d0()
 	active.set_type(PT_logical);
 	regp(&active, "active");
 	start_active = def_start_active;
-	field_150 = 0;
-	field_154 = 0;
-	field_158 = 0;
-	field_15c = 0;
-	field_160 = 0;
-	field_164 = 0;
+	shake_offset.set(0.0f, 0.0f, 0.0f);
+	shake_rotation.set(0.0f, 0.0f, 0.0f);
 }
 
 class_1402d0::~class_1402d0()

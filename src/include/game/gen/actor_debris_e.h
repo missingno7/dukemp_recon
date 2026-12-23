@@ -34,15 +34,15 @@ public:
 	bool field_c25;	// 0xc25
 	char unk_c26[2];
 	vec3_t field_c28;	// 0xc28, size of the source
-	char unk_c34[64];
+	matrix_t box_matrix;	// 0xc34
 	vec3_t field_c74;	// 0xc74
 	particle_system_t particles;	// 0xc80
 	int type;	// 0xf48
 	bool field_f4c;	// 0xf4c
 	bool field_f4d;	// 0xf4d
 	char unk_f4e[2];
-	int field_f50;	// 0xf50
-	char unk_f54[4];
+	float field_f50;	// 0xf50, time of this step
+	float field_f54;	// 0xf54, length of this step
 	float field_f58;	// 0xf58
 	float delay;	// 0xf5c
 	float field_f60;	// 0xf60
@@ -102,6 +102,20 @@ public:
 	void init_earth();
 	void init_robot();
 	void set_sound(const char *name);
+	float random_fraction(int range, float min);	// the code of actor_gibs_e::random_fraction, folded
+	float random_size();
+	float random_spin();
+	void spawn();
+	void precache_type(const char *type, bool all);	// 0x65b20; with all set the type is not used
+	void spawn_glopp();
+	void spawn_pipe_bomb();
+	void spawn_smoke();
+	void spawn_casing();
+	void spawn_sparks();
+	void spawn_generic();	// case 8 calls the same address as the pieces: the linker folded two equal bodies
+	void spawn_pieces();
+	void spawn_robot();
+	void random_position(vec3_t *position);
 	double get_time() const { return server->loc_time; }	// existence and name inferred, as in class_12b838
 	actor_debris_e();
 	virtual ~actor_debris_e();

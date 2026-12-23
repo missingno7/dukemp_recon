@@ -3,6 +3,7 @@
 #include "game/gen/slide_door_e.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+#include <string.h>
 
 static const float def_open_speed = 20.0f;
 static const float def_close_speed = 20.0f;
@@ -31,8 +32,103 @@ evalue_def_t slide_door_e::evd_min_sound_dist = { &slide_door_e::evd_sound_runin
 evalue_def_t slide_door_e::evd_max_sound_dist = { &slide_door_e::evd_min_sound_dist, "max_sound_dist", 0, &def_max_sound_dist, ET_REAL, 0x0, 4, -1, offsetof(slide_door_e, max_sound_dist), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t slide_door_e::evd_direction = { &slide_door_e::evd_max_sound_dist, "direction", 0, &def_direction, ET_ENUM, 0x0, sizeof(int), -1, offsetof(slide_door_e, direction), -1, -1, 0, ME_INT, (void *)enum_direction };
 
+slide_door_e::slide_door_e()
+{
+	sound_on_open[0] = 0;
+	sound_on_close[0] = 0;
+	sound_runing[0] = 0;
+	open_distance = def_open_distance;
+	activation = 1;
+	open_speed = 20.0f;
+	close_speed = 20.0f;
+	powered_mode = false;
+	direction = 0;
+	start_open = false;
+	auto_close_delay = 0;
+	min_sound_dist = def_min_sound_dist;
+	max_sound_dist = def_max_sound_dist;
+	regp(&running, "running");
+	running.assign((pin_assign_t)2);
+	regp(&opened, "opened");
+	opened.assign((pin_assign_t)2);
+	regp(&closed, "closed");
+	closed.assign((pin_assign_t)2);
+	regp(&open_scale, "open_scale");
+	regp(&open, "open");
+	regp(&close, "close");
+	regp(&locked, "locked");
+	run_level = 4;
+	last_scale = -1;
+	move = -1;
+	type |= 4;
+	move_time = 0;
+	running_sound = 0;
+	open_sound = 0;
+	close_sound = 0;
+	useable = 1;
+	mass.physics = true;
+}
+
 slide_door_e::~slide_door_e()
 {
+}
+
+void slide_door_e::init()
+{
+	object_e::init();
+	sound_pos = get_world_pos();
+	switch (direction) {
+	case 0:
+		axis.set(1.0f, 0.0f, 0.0f);
+		break;
+	case 1:
+		axis.set(-1.0f, 0.0f, 0.0f);
+		break;
+	case 2:
+		axis.set(0.0f, 1.0f, 0.0f);
+		break;
+	case 3:
+		axis.set(0.0f, -1.0f, 0.0f);
+		break;
+	case 4:
+		axis.set(0.0f, 0.0f, 1.0f);
+		break;
+	case 5:
+		axis.set(0.0f, 0.0f, -1.0f);
+		break;
+	}
+	open_pos.mulm(axis, open_distance);
+	closed_pos = mass.r_position;
+	open_pos += mass.r_position;
+	if (start_open) {
+		opened.value = 1;
+		closed.value = 0;
+		mass.r_position = open_pos;
+	} else {
+		opened.value = 0;
+		closed.value = 1;
+	}
+	if (sound_runing[0]) {
+		running_sound = snd_new(sound_runing, 5, (entity_proc_t *)-1);
+		if (running_sound) {
+			snd_volume(running_sound, 1.0f);
+			snd_distances(running_sound, min_sound_dist, max_sound_dist);
+		}
+	}
+	if (sound_on_open[0]) {
+		open_sound = snd_new(sound_on_open, 1, (entity_proc_t *)-1);
+		if (open_sound) {
+			snd_volume(open_sound, 1.0f);
+			snd_distances(open_sound, min_sound_dist, max_sound_dist);
+		}
+	}
+	if (sound_on_close[0]) {
+		close_sound = snd_new(sound_on_close, 1, (entity_proc_t *)-1);
+		if (close_sound) {
+			snd_volume(close_sound, 1.0f);
+			snd_distances(close_sound, min_sound_dist, max_sound_dist);
+		}
+	}
 }
 
 void slide_door_e::use(entity_t *a1)
@@ -83,6 +179,57 @@ void slide_door_e::system()
 		}
 	}
 	entity_t::system();
+}
+
+void slide_door_e::store_user_state(void *a1)
+{
+	char v1;
+	v1 = running.value;
+	vfs_write(a1, &v1, 1);
+	v1 = opened.value;
+	vfs_write(a1, &v1, 1);
+	v1 = closed.value;
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, &open_scale.value, 4);
+	v1 = open.value;
+	vfs_write(a1, &v1, 1);
+	v1 = close.value;
+	vfs_write(a1, &v1, 1);
+	v1 = locked.value;
+	vfs_write(a1, &v1, 1);
+	v1 = start_open;
+	vfs_write(a1, &v1, 1);
+	v1 = powered_mode;
+	vfs_write(a1, &v1, 1);
+	v1 = activation;
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, &open_distance, 4);
+	vfs_write(a1, &open_speed, 4);
+	vfs_write(a1, &close_speed, 4);
+	vfs_write(a1, &auto_close_delay, 4);
+	vfs_write(a1, &min_sound_dist, 4);
+	vfs_write(a1, &max_sound_dist, 4);
+	v1 = direction;
+	vfs_write(a1, &v1, 1);
+	v1 = strlen(sound_on_open);
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, sound_on_open, v1);
+	v1 = strlen(sound_on_close);
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, sound_on_close, v1);
+	v1 = strlen(sound_runing);
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, sound_runing, v1);
+	vfs_write(a1, &last_scale, 4);
+	vfs_write(a1, &axis, 12);
+	vfs_write(a1, &move_time, 4);
+	vfs_write(a1, &move, 4);
+	vfs_write(a1, &open_pos, 12);
+	vfs_write(a1, &closed_pos, 12);
+	vfs_write(a1, &sound_pos, 12);
+	vfs_write(a1, &mass.r_position, 12);
+	vfs_write(a1, &mass.c_rotation, 12);
+	vfs_write(a1, &mass.physics, 1);
 }
 
 void slide_door_e::restore_user_state(void *a1)

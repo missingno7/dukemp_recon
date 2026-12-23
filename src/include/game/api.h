@@ -126,6 +126,7 @@ P3_IF(void, skmod_detach_model, (skmod_model_t *));
 P3_IF(void, skmod_overlay_model, (skmod_model_t *, skmod_model_t *));
 P3_IF(void, skmod_unoverlay_model, (skmod_model_t *));
 P3_IF(void, skmod_calc_dimensions, (skmod_model_t *, vec3_t *, vec3_t *));
+P3_IF(void, skmod_flush_models, ());
 P3_IF(void, skmod_set_model_position, (skmod_model_t *, const vec3_t &));
 P3_IF(void, skmod_set_model_bucket, (skmod_model_t *, int));
 P3_IF(bool, skmod_ray_collide, (skmod_model_t *, const vec3_t &, const vec3_t &, vec3_t *, vec3_t *));

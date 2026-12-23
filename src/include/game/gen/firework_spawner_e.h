@@ -7,9 +7,9 @@ extern const char *classname_firework_spawner;
 
 class firework_spawner_e : public spawner_entity_e {	// size 0xb04
 public:
-	int field_aec;	// 0xaec
-	float field_af0;	// 0xaf0
-	bool field_af4;	// 0xaf4
+	int order_index;	// 0xaec
+	float last_time;	// 0xaf0
+	bool enabled;	// 0xaf4
 	float speed;	// 0xaf8
 	char order[5];	// 0xafc
 	firework_spawner_e();
@@ -19,7 +19,7 @@ public:
 	virtual const char *get_default_name() { return classname_firework_spawner; }
 	virtual void handler();
 	virtual void init();
-	void sub_d1f40();
+	void fire();	// 0xd1f40
 	static evalue_def_t evd_speed, evd_order;
 	static evalue_def_t *last_evalue_def() { return &evd_order; }
 };

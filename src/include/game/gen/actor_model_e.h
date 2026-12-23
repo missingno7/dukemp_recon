@@ -71,6 +71,10 @@ public:
 	void get_bone_world_pos(vec3_t *pos, int bone);
 	void get_bone_world_pos(vec3_t *pos, const char *bone);
 	void set_brightness(float level);
+	// load once so that the first use does not stall; names ours
+	void precache_sound(const char *name, int flags);	// 0x66030
+	void precache_shader(const char *name);	// 0x66060
+	void precache_model(const char *path);	// 0x66090
 	static evalue_def_t evd_model_path, evd_skin_path, evd_skin_part, evd_model_scale, evd_att_bone_prnt, evd_att_bone_chld, evd_att_model, evd_att_skin, evd_attach, evd_skins;
 	static evalue_def_t *last_evalue_def() { return &evd_skins; }
 };

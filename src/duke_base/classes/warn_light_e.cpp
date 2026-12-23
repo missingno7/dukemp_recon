@@ -4,6 +4,15 @@
 #include "p3/if_rend.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+#include <malloc.h>
+#include <stdlib.h>
+#include "p3/p3_cpu.h"
+#include "p3/p3_image.h"
+#include "p3/p3_render.h"
+
+
+// the larger of two integers (name ours; a function, not __max: the result stays in one register)
+inline int v_imax(int a, int b) { return a > b ? a : b; }
 
 static const float def_speed = 90.0f;
 static const bool def_clockwise = true;
@@ -116,6 +125,64 @@ void warn_light_e::restore_user_state(void *a1)
 	vfs_read(a1, &direction[0], 4);
 	vfs_read(a1, &direction[1], 4);
 	vfs_read(a1, &direction[2], 4);
+}
+
+
+void warn_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *lightmap, const matrix_t &matrix)
+{
+	if (activate.value) {
+		const vec3_t *points = proto->packet[0]->driver->control_points(proto->packet[0]);
+		vec3_t dir;
+		mult_vector_matrix(&dir, &direction, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		vec3_t pos = get_world_pos();
+		mult_point_matrixf(&pos, &pos, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		unsigned int width = lightmap->x_size;
+		unsigned int rows = lightmap->y_size;
+		unsigned int x_orig = lightmap->x_orig;
+		unsigned int y_orig = lightmap->y_orig;
+		unsigned char *levels = (unsigned char *)_alloca(width * rows * 2);
+		unsigned char *q = levels;
+		vec3_t d;
+		vec3_t p, row;
+		p = row = points[0] + points[1] * (float)x_orig + points[2] * (float)y_orig;
+		if (cone_type == 0) {
+			for (unsigned int y = 0; y < rows; y++) {
+				for (unsigned int x = 0; x < width; x++) {
+					d.subm(p, pos);
+					switch (rot_axis) {
+					case 0: d[0] = 0.0f; break;
+					case 1: d[1] = 0.0f; break;
+					case 2: d[2] = 0.0f; break;
+					}
+					vec3_normalize_fast(&d, d);
+					int level = (int)(vec3_dot(dir, d) * mass.scale);
+					*q++ = v_imax(0, level) >> 8;
+					p += points[1];
+				}
+				row += points[2];
+				p = row;
+			}
+		} else {
+			for (unsigned int y = 0; y < rows; y++) {
+				for (unsigned int x = 0; x < width; x++) {
+					d.subm(p, pos);
+					switch (rot_axis) {
+					case 0: d[0] = 0.0f; break;
+					case 1: d[1] = 0.0f; break;
+					case 2: d[2] = 0.0f; break;
+					}
+					float f = vec3_dot(dir, d);
+					int level = (int)(f * f / d.length_squared() * mass.scale);
+					*q++ = v_imax(0, level) >> 8;
+					p += points[1];
+				}
+				row += points[2];
+				p = row;
+			}
+		}
+		map_add_map_scaled_patch((unsigned char *)bitmap->surface, (const unsigned char *)lightmap->surface, levels, bitmap->x_size, bitmap->y_size, width, rows, x_orig, y_orig);
+		bitmap->set_change(lightmap->x_orig, lightmap->y_orig, lightmap->x_orig + lightmap->x_size, lightmap->y_orig + lightmap->y_size);
+	}
 }
 
 void scale_vector(vec3_t &out, const vec3_t &v, float s)

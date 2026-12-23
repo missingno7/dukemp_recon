@@ -19,7 +19,7 @@ void player_state_12_t::enter(actor_player_e *p, int previous)
 	p->field_e34.set(0.0f, 0.0f, 0.0f);
 	jetpack = p->field_df8;
 	if (jetpack)
-		jetpack->sub_6d6b0();
+		jetpack->extend_rockets();
 	field_8 = 0.0f;
 	velocity.set(0.0f, 0.0f, 0.0f);
 	bounce.set(0.0f, 0.0f, 0.0f);
@@ -73,6 +73,37 @@ void player_state_12_t::physics(actor_player_e *p)
 }
 
 // Lift that keeps the jetpack above the ground; -1: too high.
+
+float player_state_12_t::sub_82340(actor_player_e *p)
+{
+	float lift = -1.0f;
+	vec3_t pos = p->get_world_pos();
+	vec3_t from, to;
+	from = pos;
+	to = pos;
+	vec3_t end;
+	if (p->mass.position_velocity[1] < 0.0f) {
+		float fall = fabs(p->mass.position_velocity[1]);
+		to[1] = pos[1] - V_MAX(p->mass.dimensions[1], fall);
+	} else {
+		to[1] = pos[1] - p->mass.dimensions[1];
+	}
+	height2 = 99999.0f;
+	colldesc_t *hit = phys_ray_test(p->server, from, to - vec3_t(0.0f, 100.0f, 0.0f), &p->mass.stop_matcher, &p->mass.stop_matcher);
+	if (hit)
+		height2 = (hit->local_pos - p->get_world_pos()).length_squared();
+	hit = phys_bound_test(p->server, from, to, p->mass.dimensions, &p->mass.stop_matcher, &p->mass.stop_matcher);
+	if (hit) {
+		if ((hit->local_pos - p->get_world_pos()).length_squared() < 2500.0f)
+			lift = p->sub_775b0(15) * p->mass.weight * 1.5f;
+		else
+			lift = p->sub_775b0(15) * p->mass.weight * 2.0f;
+		to = pos + vec3_t(0.0f, p->mass.dimensions[1], 0.0f);
+		if (phys_bound_collide(p->server, from, to, p->mass.dimensions, &end, &p->mass.stop_matcher, &p->mass.stop_matcher))
+			return lift * 0.745f;
+	}
+	return lift;
+}
 
 void player_state_12_t::touch(actor_player_e *p, colldesc_t *desc)
 {

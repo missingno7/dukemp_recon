@@ -37,3 +37,10 @@ void spawner_entity_e::s_handler()
 		}
 	}
 }
+
+void spawner_entity_e::edit_set_initial(evalue_def_t *a1, int a2)
+{
+	if (!_stricmp(a1->name, "spawn_dir")) {
+		spawn_dir = mass.r_position + vec3_t(0.0f, 32.0f, 32.0f);
+	}
+}

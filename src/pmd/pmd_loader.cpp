@@ -3,6 +3,7 @@
 #include "p3/if_mm.h"
 #include "p3/if_vfs.h"
 #include "p3/if_message.h"
+#include "plugins/byte_order.h"
 #include <fcntl.h>
 #include <string.h>
 
@@ -170,7 +171,6 @@ static void pmd_memmove(c_item_t *item, void *newaddr)
 
 #define FILE_HDR ((pmd_header_t *)pmd_file)
 
-// Not matched yet: same instructions, operand and register choice differs in 12 places.
 static void *pmd_mem_load(c_item_t *item)
 {
 	void *handle;
@@ -203,6 +203,11 @@ static void *pmd_mem_load(c_item_t *item)
 	if (vfs_read(handle, pmd_file, st.st_size) != st.st_size)
 		goto read_error;
 
+	FILE_HDR->version = LITTLE_LONG(FILE_HDR->version);
+	FILE_HDR->num_parts = LITTLE_LONG(FILE_HDR->num_parts);
+	FILE_HDR->num_frames = LITTLE_LONG(FILE_HDR->num_frames);
+	FILE_HDR->num_animations = LITTLE_LONG(FILE_HDR->num_animations);
+	FILE_HDR->user_tags_len = LITTLE_LONG(FILE_HDR->user_tags_len);
 	num_parts = FILE_HDR->num_parts;
 	num_frames = FILE_HDR->num_frames;
 	if (FILE_HDR->version != PMD_VERSION) {
@@ -218,17 +223,17 @@ static void *pmd_mem_load(c_item_t *item)
 		part = (pmd_part_t *)fptr;
 		fptr += PMD_FILE_PART_SIZE;
 		ss += sizeof(pmd_part_t) +
-			ALIGN4(part->num_triangles * 3 * sizeof(short)) +
-			ALIGN4(part->num_triangles * sizeof(short)) +
-			ALIGN4(part->num_vertices * num_frames * sizeof(pmd_packed_data_t)) +
-			ALIGN4(part->num_vertices * sizeof(vec2_t));
+			ALIGN4(LITTLE_LONG(part->num_triangles) * 3 * sizeof(short)) +
+			ALIGN4(LITTLE_LONG(part->num_triangles) * sizeof(short)) +
+			ALIGN4(LITTLE_LONG(part->num_vertices) * num_frames * sizeof(pmd_packed_data_t)) +
+			ALIGN4(LITTLE_LONG(part->num_vertices) * sizeof(vec2_t));
 	}
 	for (ii = 0; ii < FILE_HDR->num_animations; ii++) {
 		anim = (pmd_animation_t *)fptr;
 		fptr += PMD_FILE_ANIMATION_SIZE;
 		ss += sizeof(pmd_animation_t) +
-			ALIGN4(anim->num_frames * sizeof(long)) +
-			ALIGN4(anim->num_frames * sizeof(float));
+			ALIGN4(LITTLE_LONG(anim->num_frames) * sizeof(long)) +
+			ALIGN4(LITTLE_LONG(anim->num_frames) * sizeof(float));
 	}
 	ss += ALIGN4(FILE_HDR->user_tags_len);
 
@@ -246,6 +251,9 @@ static void *pmd_mem_load(c_item_t *item)
 	for (ii = 0; ii < hdr->num_parts; ii++) {
 		memcpy(&hdr->parts[ii], fptr, PMD_FILE_PART_SIZE);
 		fptr += PMD_FILE_PART_SIZE;
+		hdr->parts[ii].num_triangles = LITTLE_LONG(hdr->parts[ii].num_triangles);
+		hdr->parts[ii].num_vertices = LITTLE_LONG(hdr->parts[ii].num_vertices);
+		hdr->parts[ii].flags = LITTLE_LONG(hdr->parts[ii].flags);
 	}
 
 	hdr->animations = (pmd_animation_t *)mptr;
@@ -253,6 +261,7 @@ static void *pmd_mem_load(c_item_t *item)
 	for (ii = 0; ii < hdr->num_animations; ii++) {
 		memcpy(&hdr->animations[ii], fptr, PMD_FILE_ANIMATION_SIZE);
 		fptr += PMD_FILE_ANIMATION_SIZE;
+		hdr->animations[ii].num_frames = LITTLE_LONG(hdr->animations[ii].num_frames);
 	}
 
 	hdr->tri_indices = (unsigned short **)mptr;

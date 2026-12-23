@@ -3,6 +3,8 @@
 #define GAME_WAVE_SET_H
 #include "game/game.h"
 
+extern const char *classname_wave_effecter;	// "wave_effecter", PROVEN by the string: the only original name of the class
+
 enum wave_type_t {
 	WAVE_SINE,
 	WAVE_TRIANGLE,
@@ -28,6 +30,7 @@ public:
 	int count;	// 0x1c4
 	wave_set_t();	// 0xcda10
 	virtual ~wave_set_t();	// 0xcda50
+	virtual const char *get_classname() { return classname_wave_effecter; }	// 0xce090
 	void reset();	// 0xcda60
 	void add(float amplitude, float speed, float length, float phase);	// 0xcda70
 	void add_triangle(float amplitude, float speed, float length, float phase);	// 0xcdae0

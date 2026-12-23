@@ -9,7 +9,7 @@ class actor_jetpack_e;
 class object_e;
 class monkey_bar_e;
 struct camera_shot_t;
-struct player_anim_t;
+struct anim_desc_t;
 
 // Bits of actor_player_e::field_e00. Names ours.
 enum player_input_t {
@@ -30,10 +30,10 @@ public:
 	virtual void restore(actor_player_e *p, void *file) {}	// slot 9
 	virtual void get_fire_dir(actor_player_e *p, vec3_t *dir);	// slot 10
 	virtual void get_fire_origin(actor_player_e *p, vec3_t *pos);	// slot 11
-	virtual bool start_anim(actor_player_e *p, player_anim_t *anim, int slot);	// slot 12
-	virtual void start_transition(actor_player_e *p, player_anim_t *anim, int slot);	// slot 13
-	virtual bool start_additive(actor_player_e *p, player_anim_t *anim, int slot);	// slot 14
-	virtual bool start_pain(actor_player_e *p, player_anim_t *anim, int slot);	// slot 15
+	virtual bool start_anim(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 12
+	virtual void start_transition(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 13
+	virtual bool start_additive(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 14
+	virtual bool start_pain(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 15
 	virtual void vf_16(actor_player_e *p) {}	// slot 16
 	virtual void vf_17(actor_player_e *p);	// slot 17
 	vec3_t sub_87fd0(actor_player_e *p, bool a2, vec3_t *view);	// direction that the input asks for

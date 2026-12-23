@@ -29,4 +29,16 @@ public:
 	vec3_t control[3];	// 0x5c
 };	// size 0x80
 
+// Face of a map polygon; layout: member code, member names ours except where a mangled name shows them.
+class vface_t {
+public:
+    char unk_0[0x4c];
+    vec4_t plane;  // 0x4c
+    vec3_t normal;  // 0x5c
+    char unk_68[0x10];
+    unsigned int point_count;  // 0x78
+    vec3_t *points[64];  // 0x7c, bound inferred
+    char unk_17c[0xc];
+    vec3_t offset;  // 0x188
+};
 #endif

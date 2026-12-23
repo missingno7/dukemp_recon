@@ -336,3 +336,51 @@ The compiler is not deterministic: the same source and flags gave two results fo
 - STRONG by component (0xeed10): a vector function that the original calls out of line although the budget is not spent was reached through a member (`v.normalize()`), so it is a nested site.
 - NEGATIVE: no common body for `vec3_t::minimum`/`maximum` (cd_mesh) and `lower`/`raise` (map_e): eight spellings with `x` and `dp()[0]` tried.
 - PROVEN (0x6a6e0): one more inline function in `p3_math.h`, used nowhere in the unit, exchanged two equal-weight stack slots. Before a helper goes into a common header, run the whole check.
+- PROVEN (0xd6060, 0xd6500, 0xd6b90, 0xd08b0): the clock of an entity was read through inline getters that return double (`p->size += get_tdelta() * growth;`, `delta = get_tdelta();`, `float now = get_time();`). `server->loc_tdelta` or a cast to float loads the object pointers in another order. Try the getters first where only the place of `mov ecx,[this+0e0h]` or of the `fld qword` differs.
+- PROVEN (0xd5630): `vec3_t pos; pos[0] = …; pos[1] = …; pos[2] = …; q->pos = pos;` keeps the calls and stores in source order; `q->pos.set(x, y, z)` with named floats takes other stack slots.
+- PROVEN (0xd4ba0): a reference to the member (`vec3_t &pos = debris->mass.r_position; f(&pos); pos += v;`) loads the member first in the sum; the member spelled twice loads `v` first. `(unsigned char)(rgb >> 8)`, not `(rgb >> 8) & 0xff`, left the frame 0x20 bytes smaller.
+- PROVEN (0xd4ba0): `age *= 0.8f; … life = 1.0f - age;` instead of `life = 1.0f - age * 0.8f;` moves the `fsubr` behind the stores in between. A vector declared at the top of the function together with another one shares no slot with block temporaries.
+- PROVEN (0xcf1b0, 0xd0530): `x *= y` with two members loads y first, `float t = x; x = t * y;` loads x first.
+- PROVEN (0xd2c80): `(1.0f / a) * b` stays a division and a multiplication; `b * 1.0f / a` becomes `b / a`.
+- PROVEN (0xd3f80): `__min(1.0f, __max(0.0f, expr))` with the expression inside keeps the value on the FPU; a named variable is stored.
+- PROVEN (0xce200, 0xd3be0): `matrix->mult_point(&v)` evaluates the matrix before the constant arguments are pushed; `mult_point_matrix(&v, &v, matrix, 1, 12, 12)` pushes the constants first.
+- STRONG (0xd5260): members set again right after an inline constructor remove the stores of the constructor, so the original can look like a constructor with another order.
+- STRONG (0xd1680, 0xd6500): each additional local raises S and with it the inline budget 2*S; an inline call that is one step too late or too early can be fixed by naming a sub-expression.
+
+## Plugins (lane D1: pmd, skmod, input, gl, dx8, loaders, psm, ds8)
+
+PROVEN means: seen in a function that matches with this source. The other rows say what they rest on.
+
+| Original shows | Source that gives it | Level, tested at |
+|---|---|---|
+| empty counting loop `dec r; jne` | `while (--j) a[j] = LITTLE_SHORT(a[j]);` with a macro that returns its argument; other bodies without effect vanish with the loop | STRONG, psm 0x7350 (all bytes equal, one call target unproven) |
+| base and index exchanged in `[ecx+edx+d]`, or two registers rotated, everything else equal | assignments of a member to itself (`x = LITTLE_LONG(x);`) leave no code but are counted; check whether the file reader converts byte order | PROVEN, pmd 0x4e40 (18 to 0 bytes); STRONG, psm 0x7350 |
+| line records without code in front of a check | the same conversions, one line for each member | PROVEN, pmd 0x4e40 |
+| `imul` operand order and place of the pointer store in a block copy | `ptr = (T *)mem; size = n;`, the pointer before the size | STRONG, psm 0x7350 |
+| additions of a size sum kept apart | one `size` variable assigned again for each step; one expression is folded | STRONG, psm 0x7350 |
+| other stack slots for the counter of the last loop | a separate `int k` for that loop | STRONG, psm 0x7350 |
+| `fld st(0); fcomp` | the assignment inside the condition: `if ((x = expr) >= y)`, `(used = a - b) > 0` | PROVEN, psm 0x3fb0 |
+| x and y of a vector stay on the FPU | vectors declared first and assigned later | PROVEN, psm 0x5cc0 |
+| success code stands at the end of the function | success in the `else` branch | PROVEN, ds8 0x3750 |
+| `cmp eax, 0` after a hit, the miss path jumps straight to the error | an inline search function that returns -1 | PROVEN, ds8 0x3750 |
+| other dead parameter slot used for a local | order of the declarations (`size` before `buffer`) | PROVEN, ds8 0x35e0 |
+| compare in front of the stores of both branches | `!=` case first, both branches with `set(...)` | PROVEN, ds8 0x2b50 |
+| bounds check jumps to a shared exit before the pointer moves | `if (fptr + n > end) goto eof; fptr += n;` | PROVEN, psm 0x7cb0 |
+| priority of `item` in a `ci_*` helper | `item->parent ? item->parent : item` instead of an `if` | PROVEN, skmod_alloc, play_animation, ray_collide |
+| shared block of a flag tested after a switch | flag: behind the first case; `goto`: behind the last one | PROVEN, input 0x2290 |
+| register rotation after an allocation | `mem_sys_alloc(count * 4)` against `new char *[count]` | PROVEN, skmod 0x24d0 |
+| which pointer carries a loop over two tables | pointer locals for both, in this order | PROVEN, gl |
+| `cmp [mem], al` against `cmp al, [mem]` | `reg.current.x != state->x` against the reverse | PROVEN, gl |
+| value reloaded after `call get_value` | the inline function of the header is not emitted yet; once emitted, its side effects are known and values stay in registers | PROVEN, dx8, gl |
+| `or` of a bool without `setne` | `bool \|= bool`; CodeView lists bool as `unsigned char` | PROVEN, dx8, gl |
+| `x` in another register | `x ? x * 4 : 1024` against `y = x * 4; if (!x) y = 1024;` | HYPOTHESIS, loaders 0x1000 (46 to 4 bytes) |
+| which of equal case tails survives | order of the cases in the source, across switches | HYPOTHESIS, loaders 0x6110 |
+| `jb` against `jbe` | `if (v >= 255) v = 255;` against `> 255` | PROVEN, loaders |
+
+- A member function that gets a body in a shared header changes functions that do not use it (psm 0x1da0; `operator*` of vec3_t in p3_math.h).
+- Locals of two branches that do not share stack slots are declared at the top of the function; two values in one slot are two variables.
+- `_alloca(n)` rounds to 4 itself.
+- PROVEN (0x6a6e0): one more inline function in `p3_math.h`, used nowhere in the unit, exchanged two equal-weight stack slots. The same function changes when a structure of `game_types.h` gets two more members. Before anything goes into a common header, run the whole check.
+- PROVEN (0xd76e0): `float dt = get_tdelta();` (inline, returns `double`) lets the next load go in between `fld` and `fstp` after the `fld`; `server->loc_tdelta` written in place moves it before the `fld`.
+- PROVEN (0xd7470): in a run of equal stores `v[0] = a; v[1] = b; v[2] = c;` and `v.set(a, b, c)` can differ by one place of one store.
+- PROVEN (0xd76e0): `fld a; fsub st(1); fsubrp st(1)` is a statement written twice: `a -= x * y; a -= x * y;`.

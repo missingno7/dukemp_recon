@@ -4,6 +4,7 @@
 #include "p3/if_mm.h"
 #include "p3/if_vfs.h"
 #include "p3/if_message.h"
+#include "plugins/byte_order.h"
 #include <fcntl.h>
 #include <string.h>
 
@@ -144,14 +145,8 @@ const pdesc_t psm_mesh_desc[2] = {
 		mem_size += ALIGN4(size); \
 	}
 
-// The files are little endian, so on this machine there is nothing to swap. The original has the two loops over the
-// shorts of a part with an empty body, which this compiler leaves only for an assignment of an element to itself; the
-// name of the macro is ours.
-#define LITTLE_SHORT(x) (x)
-
 #define FILE_HDR ((psm_header_t *)file)
 
-// Not matched yet: base and index are exchanged in one access (data->parts[k].skeleton).
 static void *psm_mem_load(c_item_t *item)
 {
 	struct _stat st;
@@ -181,10 +176,10 @@ static void *psm_mem_load(c_item_t *item)
 
 	end = file + st.st_size;
 	fptr = file + sizeof(psm_header_t);
-	version = FILE_HDR->version;
-	num_skeletons = FILE_HDR->skeleton_count;
-	num_parts = FILE_HDR->part_count;
-	user_tags_len = FILE_HDR->user_tags_len;
+	version = LITTLE_LONG(FILE_HDR->version);
+	num_skeletons = LITTLE_LONG(FILE_HDR->skeleton_count);
+	num_parts = LITTLE_LONG(FILE_HDR->part_count);
+	user_tags_len = LITTLE_LONG(FILE_HDR->user_tags_len);
 	if (version != PSM_VERSION) {
 		error("<psm> invalid version (file %s)", item->name);
 		goto free_file;
@@ -194,7 +189,7 @@ static void *psm_mem_load(c_item_t *item)
 	for (i = 0; i < num_skeletons; i++) {
 		if (fptr + sizeof(int) > end)
 			goto eof;
-		unsigned int count = *(unsigned int *)fptr;
+		unsigned int count = LITTLE_LONG(*(unsigned int *)fptr);
 		fptr += sizeof(int);
 		SKIP_BLOCK(count * sizeof(psm_xform_t));
 		size = count * sizeof(psm_xform_t);
@@ -239,6 +234,10 @@ eof:
 	fptr = file;
 	mem = (char *)data;
 	memcpy(mem, fptr, sizeof(psm_header_t));
+	data->version = LITTLE_LONG(data->version);
+	data->skeleton_count = LITTLE_LONG(data->skeleton_count);
+	data->part_count = LITTLE_LONG(data->part_count);
+	data->user_tags_len = LITTLE_LONG(data->user_tags_len);
 	fptr += sizeof(psm_header_t);
 	mem += sizeof(psm_data_t);
 
@@ -248,6 +247,7 @@ eof:
 		psm_skeleton_t *skel = &data->skeletons[i];
 
 		skel->bone_count = *(unsigned int *)fptr;
+		skel->bone_count = LITTLE_LONG(skel->bone_count);
 		fptr += sizeof(int);
 		READ_BLOCK(skel->base, psm_xform_t, skel->bone_count * sizeof(psm_xform_t));
 		skel->ext = (psm_xform_t *)mem;
@@ -302,6 +302,10 @@ eof:
 
 		memcpy(part, fptr, sizeof(psm_part_file_t));
 		fptr += sizeof(psm_part_file_t);
+		part->num_triangles = LITTLE_LONG(part->num_triangles);
+		part->num_vertices = LITTLE_LONG(part->num_vertices);
+		part->skeleton = LITTLE_LONG(part->skeleton);
+		part->num_weights = LITTLE_LONG(part->num_weights);
 		READ_BLOCK(part->vertices, vec3_t, part->num_vertices * sizeof(vec3_t));
 		READ_BLOCK(part->bones, unsigned char, part->num_weights * part->num_vertices);
 		READ_BLOCK(part->weights, float, part->num_weights * part->num_vertices * sizeof(float));

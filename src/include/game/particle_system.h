@@ -216,6 +216,7 @@ public:
 	psys_debris_t *add_debris();	// 0xc77f0
 	void remove_debris(psys_debris_t *d);	// 0xc78a0
 	void move_debris();	// 0xc78d0
+	double get_tdelta() const { return server->loc_tdelta; }	// inline getter, existence and name inferred (as entity_t): 0xc7db0
 	void move_debris_1();	// 0xc7db0, for debris_type 1
 	void draw_debris();	// 0xc8090
 	void draw_debris_mesh(psys_debris_t *d, vec3_t *camera);	// 0xc81c0

@@ -38,6 +38,24 @@ void fade_to_black_e::init()
 	trigger.changed = 0;
 }
 
+void fade_to_black_e::c_handler()
+{
+	entity_t::c_handler();
+	if (trigger.changed && trigger.value) {
+		trigger.changed = 0;
+		trigger.value = 0;
+		field_a18 = fadetime;
+	}
+	if (field_a18 != 0.0f) {
+		field_a18 -= (float)server->loc_tdelta;
+		if (field_a18 < 0.0f) {
+			field_a18 = 0.0f;
+			finished.send(sid, uid, 1);
+		}
+		game_module->sub_e7170(fadetype ? 1.0f - field_a18 / fadetime : field_a18 / fadetime, false, false);
+	}
+}
+
 fade_to_black_e::~fade_to_black_e()
 {
 }

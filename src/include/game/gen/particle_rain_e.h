@@ -9,16 +9,16 @@ class particle_rain_e : public particle_e {	// size 0xb18
 public:
 	pin_t field_a78;	// 0xa78
 	float field_ae0;	// 0xae0
-	float field_ae4;	// 0xae4
+	float floor;	// 0xae4, name ours
 	vec3_t range_min;	// 0xae8, name ours
 	vec3_t range_max;	// 0xaf4, name ours
-	int field_b00;	// 0xb00
-	float field_b04;	// 0xb04
-	bool field_b08;	// 0xb08
+	float delta;	// 0xb00 time of the frame, name ours
+	float phase_time;	// 0xb04, name ours
+	bool rising;	// 0xb08, name ours
 	bool field_b09;	// 0xb09
-	int field_b0c;	// 0xb0c
-	int field_b10;	// 0xb10
-	int field_b14;	// 0xb14
+	int ramp_up;	// 0xb0c seconds, name ours
+	int ramp_down;	// 0xb10 seconds, name ours
+	int speed;	// 0xb14, name ours
 	particle_rain_e();
 	virtual ~particle_rain_e();
 	virtual const char *get_classname() { return classname_particle_rain; }

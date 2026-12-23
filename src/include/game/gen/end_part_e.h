@@ -14,10 +14,10 @@ public:
 	float fade_time;	// 0xa60
 	pin_t activate;	// 0xa64
 	pin_t finished;	// 0xacc
-	int field_b34;	// 0xb34
-	int field_b38;	// 0xb38
-	float field_b3c;	// 0xb3c
-	bool field_b40;	// 0xb40
+	entity_proc_t *background;	// 0xb34: world of background_map, name ours
+	entity_t *old_view;	// 0xb38: object that the camera followed before, name ours
+	float fade_left;	// 0xb3c: negative: no fade, name ours
+	bool shown;	// 0xb40: name ours
 	end_part_e();
 	virtual ~end_part_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_background_cam; }
@@ -26,7 +26,8 @@ public:
 	virtual void handler();
 	virtual void destroy();
 	virtual void pre_draw();
-	void sub_ad290();
+	void sub_ad290();	// 0xad290: shows the results
+	void sub_acef0();	// 0xacef0: takes over the results of the part
 	static evalue_def_t evd_story_file, evd_stats_delay, evd_fade_time, evd_background_map, evd_background_cam;
 	static evalue_def_t *last_evalue_def() { return &evd_background_cam; }
 };

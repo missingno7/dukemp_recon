@@ -711,12 +711,12 @@ void game_module_t::sub_e8fc0(entity_proc_t *server, vec3_t *a2, vec3_t *a3, vec
 	for (vptrlist_t::node_t *node = force_areas.get_first(); node; node = force_areas.get_next(node)) {
 		class_1402d0 *area = (class_1402d0 *)vptrlist_t::get_ptr(node);
 		if (area && (!server || area->server == server)) {
-			v1[0] += area->field_150;
-			v1[1] += area->field_154;
-			v1[2] += area->field_158;
-			v2[0] += area->field_15c;
-			v2[1] += area->field_160;
-			v2[2] += area->field_164;
+			v1[0] += area->shake_offset[0];
+			v1[1] += area->shake_offset[1];
+			v1[2] += area->shake_offset[2];
+			v2[0] += area->shake_rotation[0];
+			v2[1] += area->shake_rotation[1];
+			v2[2] += area->shake_rotation[2];
 		}
 	}
 	if (a2)

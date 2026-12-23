@@ -54,5 +54,7 @@
 {"module": "prism3d", "src": "src/prism3d/lcl.cpp", "profile": "exe"},
 {"module": "prism3d", "src": "src/prism3d/rend_cache.cpp", "profile": "exe"},
 {"module": "prism3d", "src": "src/prism3d/material.cpp", "profile": "exe"},
-{"module": "prism3d", "src": "src/prism3d/physics.cpp", "profile": "exe"}
+{"module": "prism3d", "src": "src/prism3d/physics.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/rend_capture.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/core.cpp", "profile": "exe"}
 ]}

@@ -116,7 +116,6 @@ public:
 	void sub_51730();
 	void sub_550a0();
 	void sub_587f0();
-	void sub_66030(const char *a1, int a2);
 };
 
 #endif

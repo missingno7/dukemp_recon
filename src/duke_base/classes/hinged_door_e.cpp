@@ -3,6 +3,8 @@
 #include "game/gen/hinged_door_e.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+#include <string.h>
+#include "p3/p3_asm.h"
 
 static const float def_open_speed = 20.0f;
 static const float def_close_speed = 20.0f;
@@ -63,8 +65,223 @@ void hinged_door_e::touch(colldesc_t *a1)
 	}
 }
 
+hinged_door_e::hinged_door_e()
+{
+	sound_on_open[0] = 0;
+	sound_on_close[0] = 0;
+	sound_runing[0] = 0;
+	open_angle = def_open_angle;
+	activation = 1;
+	open_speed = 20.0f;
+	close_speed = 20.0f;
+	powered_mode = true;
+	direction = 0;
+	start_open = false;
+	auto_close_delay = 0;
+	min_sound_dist = def_min_sound_dist;
+	max_sound_dist = def_max_sound_dist;
+	regp(&running, "running");
+	running.assign((pin_assign_t)2);
+	regp(&opened, "opened");
+	opened.assign((pin_assign_t)2);
+	regp(&closed, "closed");
+	closed.assign((pin_assign_t)2);
+	regp(&open_scale, "open_scale");
+	regp(&open, "open");
+	regp(&close, "close");
+	regp(&toggle, "toggle");
+	regp(&locked, "locked");
+	run_level = 4;
+	last_scale = -1;
+	move = -1;
+	type |= 4;
+	move_time = 0;
+	running_sound = 0;
+	open_sound = 0;
+	close_sound = 0;
+	useable = 1;
+	mass.physics = true;
+}
+
 hinged_door_e::~hinged_door_e()
 {
+}
+
+void hinged_door_e::set_closed(float &part)
+{
+	move = -1;
+	running.send(sid, uid, 0);
+	opened.send(sid, uid, 0);
+	closed.send(sid, uid, 1);
+	part = 0;
+	move_time = 0;
+	if (running_sound)
+		snd_stop(running_sound);
+	if (close_sound) {
+		snd_play(close_sound);
+		snd_position(close_sound, sound_pos);
+	}
+	mass.physics = true;
+}
+
+void hinged_door_e::set_opened(float &part)
+{
+	move = -1;
+	running.send(sid, uid, 0);
+	opened.send(sid, uid, 1);
+	closed.send(sid, uid, 0);
+	part = 0;
+	move_time = 0;
+	if (running_sound)
+		snd_stop(running_sound);
+	if (open_sound) {
+		snd_play(open_sound);
+		snd_position(open_sound, sound_pos);
+	}
+	mass.physics = false;
+}
+
+void hinged_door_e::set_running()
+{
+	running.send(sid, uid, 1);
+	closed.send(sid, uid, 0);
+	opened.send(sid, uid, 0);
+	if (running_sound) {
+		snd_play(running_sound);
+		snd_position(running_sound, sound_pos);
+	}
+	mass.physics = true;
+}
+
+void hinged_door_e::turn(const float &part)
+{
+	mass.c_rotation.lerp(closed_rotation, open_rotation, part);
+	set_transforms_dirty();
+}
+
+void hinged_door_e::handler()
+{
+	float part = (float)server->loc_tdelta;
+	class_145ea0::handler();
+	if (locked.value)
+		return;
+	if (open.changed) {
+		if (open.value && closed.value) {
+			move = 1;
+			move_time = 0;
+		}
+		open.reset();
+	}
+	if (close.changed) {
+		if (close.value && opened.value) {
+			move = 0;
+			move_time = 0;
+		}
+		close.reset();
+	}
+	if (toggle.changed) {
+		move_time = 0;
+		if (opened.value)
+			move = 0;
+		else
+			move = 1;
+		toggle.reset();
+	}
+	if (move == -1 && auto_close_delay != 0.0f && opened.value) {
+		move_time += part;
+		if (move_time >= auto_close_delay) {
+			move = 0;
+			move_time = 0;
+		}
+	}
+	if (move == 0) {
+		if (!running.value)
+			set_running();
+		move_time += part;
+		if (open_angle < 0.0) {
+			part = (-open_angle - move_time * close_speed) / open_angle;
+			if (part > 0.0)
+				set_closed(part);
+		} else {
+			part = (open_angle - move_time * close_speed) / open_angle;
+			if (part < 0.0)
+				set_closed(part);
+		}
+		turn(part);
+	} else if (move == 1) {
+		move_time += part;
+		part = (move_time * open_speed) / open_angle;
+		if (!running.value)
+			set_running();
+		if (part > 1.0 || part < -1.0) {
+			if (part > 1.0)
+				part = 1.0f;
+			if (part < -1.0)
+				part = -1.0f;
+			turn(part);
+			set_opened(part);
+		} else {
+			turn(part);
+		}
+	}
+}
+
+void hinged_door_e::init()
+{
+	object_e::init();
+	sound_pos = get_world_pos();
+	switch (direction) {
+	case 0:
+		axis.set(1.0f, 0.0f, 0.0f);
+		break;
+	case 1:
+		axis.set(-1.0f, 0.0f, 0.0f);
+		break;
+	case 2:
+		axis.set(0.0f, 1.0f, 0.0f);
+		break;
+	case 3:
+		axis.set(0.0f, -1.0f, 0.0f);
+		break;
+	case 4:
+		axis.set(0.0f, 0.0f, 1.0f);
+		break;
+	case 5:
+		axis.set(0.0f, 0.0f, -1.0f);
+		break;
+	}
+	closed_rotation.set(0.0f, 0.0f, 0.0f);
+	open_rotation.mulm(axis, open_angle);
+	if (start_open) {
+		opened.value = 1;
+		closed.value = 0;
+		mass.c_rotation = open_rotation;
+		set_transforms_dirty();
+	} else {
+		opened.value = 0;
+		closed.value = 1;
+	}
+	if (sound_runing[0]) {
+		running_sound = snd_new(sound_runing, 5, (entity_proc_t *)-1);
+		if (running_sound) {
+			snd_volume(running_sound, 1.0f);
+			snd_distances(running_sound, min_sound_dist, max_sound_dist);
+		}
+	}
+	if (sound_on_open[0]) {
+		open_sound = snd_new(sound_on_open, 1, (entity_proc_t *)-1);
+		if (open_sound) {
+			snd_volume(open_sound, 1.0f);
+			snd_distances(open_sound, min_sound_dist, max_sound_dist);
+		}
+	}
+	if (sound_on_close[0]) {
+		close_sound = snd_new(sound_on_close, 1, (entity_proc_t *)-1);
+		if (close_sound) {
+			snd_volume(close_sound, 1.0f);
+			snd_distances(close_sound, min_sound_dist, max_sound_dist);
+		}
+	}
 }
 
 void hinged_door_e::system()
@@ -84,6 +301,59 @@ void hinged_door_e::system()
 		}
 	}
 	entity_t::system();
+}
+
+void hinged_door_e::store_user_state(void *a1)
+{
+	char v1;
+	v1 = running.value;
+	vfs_write(a1, &v1, 1);
+	v1 = opened.value;
+	vfs_write(a1, &v1, 1);
+	v1 = closed.value;
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, &open_scale.value, 4);
+	v1 = open.value;
+	vfs_write(a1, &v1, 1);
+	v1 = close.value;
+	vfs_write(a1, &v1, 1);
+	v1 = locked.value;
+	vfs_write(a1, &v1, 1);
+	v1 = toggle.value;
+	vfs_write(a1, &v1, 1);
+	v1 = start_open;
+	vfs_write(a1, &v1, 1);
+	v1 = powered_mode;
+	vfs_write(a1, &v1, 1);
+	v1 = activation;
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, &open_angle, 4);
+	vfs_write(a1, &open_speed, 4);
+	vfs_write(a1, &close_speed, 4);
+	vfs_write(a1, &auto_close_delay, 4);
+	vfs_write(a1, &min_sound_dist, 4);
+	vfs_write(a1, &max_sound_dist, 4);
+	v1 = direction;
+	vfs_write(a1, &v1, 1);
+	v1 = strlen(sound_on_open);
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, sound_on_open, v1);
+	v1 = strlen(sound_on_close);
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, sound_on_close, v1);
+	v1 = strlen(sound_runing);
+	vfs_write(a1, &v1, 1);
+	vfs_write(a1, sound_runing, v1);
+	vfs_write(a1, &last_scale, 4);
+	vfs_write(a1, &axis, 12);
+	vfs_write(a1, &move_time, 4);
+	vfs_write(a1, &move, 4);
+	vfs_write(a1, &open_rotation, 12);
+	vfs_write(a1, &closed_rotation, 12);
+	vfs_write(a1, &sound_pos, 12);
+	vfs_write(a1, &mass.r_position, 12);
+	vfs_write(a1, &mass.c_rotation, 12);
+	vfs_write(a1, &mass.physics, 1);
 }
 
 void hinged_door_e::restore_user_state(void *a1)

@@ -289,6 +289,33 @@ void class_129970::vf_154()
 	class_12b838::vf_154();
 }
 
+void class_129970::vf_150()
+{
+	if (anim != 13 && anim != 14 && state != 12 && state != 13) {
+		bool avoided = field_f4f || avoiding;
+		field_f4f = false;
+		avoiding = false;
+		if (!vf_156() && !vf_157()) {
+			if (hyper_mode && hyper_mode->active) {
+				field_b1c = false;
+				float delta = get_tdelta();
+				mass.c_rotation[1] += 360.0f * delta;
+				mass.r_position[1] += 20.0f * delta;
+				set_transforms_dirty();
+			} else if (vf_158(player->mass.r_position) && flags.sees_player) {
+				vf_152();
+			} else {
+				vf_151();
+			}
+		} else {
+			if (!avoided)
+				flags.arrived = true;
+			avoiding = true;
+			vf_151();
+		}
+	}
+}
+
 void class_129970::vf_152()
 {
 	class_12b838::vf_152();

@@ -14,7 +14,7 @@ public:
 	vptrlist_t maps;	// 0xf4: entity_proc_t, the maps that are loaded
 	char unk_108[40];
 	char kept_maps[1028];	// 0x130: names one after the other, size not proven
-	signed char field_534;	// 0x534
+	unsigned char field_534;	// 0x534
 	int field_538;	// 0x538
 	char unk_53c[12];
 	char timer[20];	// 0x548: argument of sys_get_timedelta, type and size not proven
@@ -32,7 +32,9 @@ public:
 	char unk_5b8[16];
 	game_base_proc_t();
 	void sub_e0ae0(int a1);
+	void sub_e52d0();	// 0xe52d0: ends the help message
 	void sub_e55d0(object_e *a1);	// sound and view of this object
+	void sub_e1930(int a1);	// 0xe1930
 	void sub_e1a00(int a1, int a2);
 	entity_proc_t *sub_e2520(int a1, const char *map);	// load a map
 	void sub_e3970(entity_proc_t *map, bool a2);

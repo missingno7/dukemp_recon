@@ -1,4 +1,4 @@
-// security_camera: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// security_camera: layout and slots recovered by tools/classgen.py; the names that no value record has are ours.
 #ifndef GAME_SECURITY_CAMERA_E_H
 #define GAME_SECURITY_CAMERA_E_H
 #include "game/gen/class_137000.h"
@@ -18,17 +18,12 @@ public:
 	bool overlay;	// 0xb4c
 	bool overlay_any_key;	// 0xb4d
 	dstring_t overlay_script;	// 0xb50
-	float field_b54;	// 0xb54
-	float field_b58;	// 0xb58
-	float field_b5c;	// 0xb5c
-	float field_b60;	// 0xb60
-	float field_b64;	// 0xb64
-	float field_b68;	// 0xb68
-	float field_b6c;	// 0xb6c
-	char unk_b70[24];
-	float field_b88;	// 0xb88
-	float field_b8c;	// 0xb8c
-	float field_b90;	// 0xb90
+	float release_time;	// 0xb54
+	vec3_t camera_target;	// 0xb58
+	vec3_t camera_pos;	// 0xb64
+	vec3_t old_target;	// 0xb70
+	vec3_t old_pos;	// 0xb7c
+	vec3_t last_position;	// 0xb88
 	security_camera_e();
 	virtual ~security_camera_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_follow_offset; }
@@ -42,8 +37,9 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void process_input(int);
 	virtual void build_camera_matrices(matrix_t *, matrix_t *);
-	void sub_736c0(int a1, int a2);
-	void sub_737f0(entity_t *a1, int a2);
+	double get_time() const { return server->loc_time; }	// existence and name inferred: 0x73e90
+	void show_overlay(bool show, bool switch_view);	// 0x736c0
+	void follow_target(entity_t *target, bool snap);	// 0x737f0
 	static evalue_def_t evd_rotation, evd_time_out, evd_start_active, evd_no_control, evd_manual_release, evd_overlay, evd_overlay_any_key, evd_overlay_script, evd_follow, evd_follow_offset;
 	static evalue_def_t *last_evalue_def() { return &evd_follow_offset; }
 };

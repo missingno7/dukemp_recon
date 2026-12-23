@@ -19,6 +19,7 @@
 #include "game/gen/map_settings_e.h"
 #include "game/gen/class_138490.h"
 #include "game/gen/mover_adv_e.h"
+#include "game/gen/player_start_e.h"
 #include "game/gen/class_12b838.h"
 #include "game/gen/ui_text_e.h"
 #include "game/ai_server.h"
@@ -166,6 +167,251 @@ static const float camera_far = 100.0f;
 // States in which 0x7f030 says no.
 static int calm_states[] = { 0, 1, 2, 4, 13, 16, 17, -1 };
 
+actor_player_e::actor_player_e()
+{
+	field_df0 = 0;
+	field_df4 = 0;
+	field_1114 = 0;
+	mass.walkable_epsi = 0.7f;
+	type_user |= 0x100;
+	field_111c = &game_module->state->stats;
+	field_111c->field_14a = true;
+	memset(states, 0, sizeof(states));
+	states[0] = new player_state_0_t;
+	states[1] = new player_state_1_t;
+	states[2] = new player_state_2_t;
+	states[3] = new player_state_3_t;
+	states[4] = new player_state_4_t;
+	states[5] = new player_state_5_t;
+	states[6] = new player_state_6_t;
+	states[7] = new player_state_7_t;
+	states[8] = new player_state_8_t;
+	states[9] = new player_state_9_t;
+	states[10] = new player_state_10_t;
+	states[11] = new player_state_11_t;
+	states[12] = new player_state_12_t;
+	states[13] = new player_state_13_t;
+	states[14] = new player_state_14_t;
+	states[15] = new player_state_15_t;
+	states[16] = new player_state_16_t;
+	states[17] = new player_state_17_t;
+	field_b7c = 0;
+	sub_775d0(3);
+	field_c0c = 0;
+	field_c10 = 0;
+	field_c14 = 0;
+	field_c18 = 0;
+	field_c1c = 0;
+	field_c20 = 0;
+	field_c24 = 0;
+	field_c28 = 0;
+	field_c2c = 0;
+	field_d8c = false;
+	field_d8d = false;
+	field_ebf = false;
+	field_ed8 = false;
+	field_e00 = 0;
+	field_e04 = 0;
+	memset(field_edc, 0, sizeof(field_edc));
+	field_e08 = 0.0f;
+	field_e10 = 0.0f;
+	field_e14 = 0.0f;
+	field_e18 = 0.0f;
+	field_ec8 = 0.0f;
+	field_e20 = 0.0f;
+	field_e24 = 0.0f;
+	field_e28 = 0.0f;
+	field_e30 = false;
+	field_e0c = 0.0f;
+	field_ebc = false;
+	field_ea8 = 0.0f;
+	field_c08 = 0;
+	field_e58 = 0;
+	field_e5c = 0.0f;
+	field_eac = new vptrlist_t;
+	field_eac->init_mm(16, &game_module->mm);
+	field_eb0 = new vptrlist_t;
+	field_eb0->init_mm(4, &game_module->mm);
+	field_eb4 = new vptrlist_t;
+	field_eb4->init_mm(4, &game_module->mm);
+	field_eb8 = new vptrlist_t;
+	field_eb8->init_mm(16, &game_module->mm);
+	memset(field_c60, 0, sizeof(field_c60));
+	memset(field_c30, 0, sizeof(field_c30));
+	memset(field_d24, 0, sizeof(field_d24));
+	memset(field_d54, 0, sizeof(field_d54));
+	memset(field_cf4, 0, sizeof(field_cf4));
+	memset(field_c94, 0, sizeof(field_c94));
+	memset(field_cc4, 0, sizeof(field_cc4));
+	memset(field_d90, 0, sizeof(field_d90));
+	field_d84 = 0.0f;
+	field_c90 = 0.0f;
+	field_d88 = 0.0f;
+	field_d8e = false;
+	field_ebe = false;
+	mass.stair_height = -1;
+	field_bc8 = 0;
+	field_bdc = 0;
+	field_bd4 = 0;
+	field_bd8 = 0;
+	field_dfc = 0;
+	field_df8 = 0;
+	field_c04 = 0;
+	field_e2c = 0;
+	memset(field_dc0, 0, sizeof(field_dc0));
+	field_de4 = 0;
+	field_de8 = 0;
+	field_dec = 0.0f;
+	field_1104 = 1.0f;
+	field_10fc = 0.0f;
+	field_1100 = 0.0f;
+	field_1108 = 0.0f;
+	field_1118 = new input_history_t;
+	if (field_1118)
+		field_1118->sub_8a510(false, true);
+	field_e90.set(0.0f, 0.0f, 0.0f);
+	set_transforms_dirty();
+	field_b60 = 1.0f;
+	field_ec4 = 0.0f;
+	field_e4c.set(0.0f, 0.0f, 0.0f);
+	sub_77800(true);
+	field_10fa = false;
+	field_ebd = false;
+	field_ed0 = false;
+	if (game_module->state->field_2a774 < 0) {
+		field_ecc = 4;
+		game_module->state->field_2a774 = 0;
+	} else
+		field_ecc = -1;
+	field_ee8 = 0;
+	field_eec = 0;
+	field_ee4 = 0;
+	field_10f4 = 0.0f;
+	field_10f8 = false;
+	field_10f9 = false;
+	field_ec0 = false;
+	field_110c = -1;
+	field_1110 = 0.0f;
+	field_e31 = false;
+	have_pre_draw = true;
+	memset(field_ef0, 0, sizeof(field_ef0));
+	s_role = (ent_role_t)3;
+	c_role = (ent_role_t)2;
+}
+
+actor_player_e::~actor_player_e()
+{
+	delete field_1118;
+	for (int i = 0; i < 18; i++)
+		delete states[i];
+	field_eac->remove_all();
+	while (field_eb0->get_first()) {
+		mem_sys_free(vptrlist_t::get_ptr(field_eb0->get_first()));
+		field_eb0->remove_pos(field_eb0->get_first());
+	}
+	delete field_eac;
+	delete field_eb0;
+	field_eb8->remove_all();
+	delete field_eb8;
+}
+
+void actor_player_e::init()
+{
+	entity_t *start = 0;
+	vec3_t position = mass.r_position;
+	vec3_t rotation = mass.c_rotation;
+	int tries = 0;
+	int i;
+	sub_77420();
+	sub_77560();
+	sub_77800(true);
+	vf_109(get_time() + 0.25, 6);
+	while (!start && tries < 2) {
+		game_state_t *state;
+		if (tries == 0 && (state = game_module->state, !strcmp(server->name, state->checkpoint_map)))
+			spawn_search("s=%d?t=%d?n=%s", sid, 1, state->checkpoint_name);
+		else
+			spawn_search("s=%d?t=%d?Y=%d", sid, 0x200000, 2);
+		start = spawn_search_get();
+		if (start) {
+			if (start->type & 0x200400)
+				((player_start_e *)start)->utilized.send(sid, start->uid, 1);
+			position = ((player_start_e *)start)->mass.r_position;
+			rotation = ((player_start_e *)start)->mass.c_rotation;
+		}
+		spawn_search_stop();
+		tries++;
+	}
+	if (!game_module->game->paused) {
+		mass.r_position = position;
+		mass.c_rotation = rotation;
+	}
+	set_transforms_dirty();
+	class_137378::init();
+	if (game_module->state->checkpoint_track != -1) {
+		spawn_search("s=%d?t=%d?g=%d?u=%d", sid, 0x20, 1, game_module->state->checkpoint_track);
+		class_138490 *track = (class_138490 *)spawn_search_get();
+		if (track && track != field_b20) {
+			field_b20 = track;
+			field_b5c = field_b58 = -3;
+		}
+		spawn_search_stop();
+	}
+	vf_145(server->name, start ? start->name : "");
+	field_e2c = skmod_get_bone_index(model_inst, "Bip01 R Finger0");
+	field_1118->sub_8a510(false, true);
+	sub_7db90();
+	for (entity_base_t *child = child_list; child; child = child->next_in_context) {
+		if ((child->type & 0x40) && !stricmp(child->name, "flashlight"))
+			field_dfc = (entity_t *)child;
+	}
+	sub_77a70();
+	for (i = 0; i < 4; i++)
+		field_ef0[1][i] = snd_new("sounds/e01/powerups/pu_health.ogg", 0, (entity_proc_t *)-1);
+	for (i = 0; i < 4; i++)
+		field_ef0[2][i] = snd_new("sounds/e01/powerups/pu_ammo.ogg", 0, (entity_proc_t *)-1);
+	for (i = 0; i < 4; i++)
+		field_ef0[3][i] = snd_new("sounds/e01/powerups/pu_weapon.ogg", 0, (entity_proc_t *)-1);
+	for (i = 0; i < 4; i++)
+		field_ef0[4][i] = snd_new("sounds/e01/powerups/pu_berserk.ogg", 0, (entity_proc_t *)-1);
+	for (i = 0; i < 4; i++)
+		field_ef0[7][i] = snd_new("sounds/e01/powerups/pu_key.ogg", 0, (entity_proc_t *)-1);
+	for (i = 0; i < 4; i++)
+		field_ef0[6][i] = snd_new("sounds/e01/powerups/pu_nuke.ogg", 0, (entity_proc_t *)-1);
+	for (i = 0; i < 4; i++)
+		field_ef0[8][i] = snd_new("sounds/e01/powerups/pu_shieldbelt.ogg", 0, (entity_proc_t *)-1);
+	for (i = 0; i < 4; i++)
+		field_ef0[9][i] = snd_new("sounds/e01/powerups/pu_jetpack.ogg", 0, (entity_proc_t *)-1);
+	for (i = 0; i < 4; i++)
+		field_ef0[10][i] = snd_new("sounds/e01/powerups/power_up.ogg", 0, (entity_proc_t *)-1);
+	player_anims.add_ref();
+	player_anims.load("scripts/player.def", "player_anims", 23);
+	player_additive_anims.add_ref();
+	player_additive_anims.load("scripts/player.def", "player_anims_add", 19);
+	player_pain_anims.add_ref();
+	player_pain_anims.load("scripts/player.def", "player_anims_pain", 2);
+	field_ee8 = snd_new("sounds/e01/player/change_weap.ogg", 0, (entity_proc_t *)-1);
+	field_eec = snd_new("sounds/e01/other/double_damage.ogg", 4, server);
+	field_df8 = (actor_jetpack_e *)game_module->sub_e9120(server, classname_actor_jetpack, "player_jetpack");
+	if (field_df8) {
+		possess(field_df8);
+		field_df8->init();
+	}
+	vf_147();
+	vf_144(field_111c->weapon);
+	sub_7a840();
+	field_c0c = 1;
+	sub_7bea0();
+	sub_775d0(3);
+	sub_77550();
+	field_ed4 = 1.0f;
+	int count = model_inst ? skmod_get_part_count(model_inst) : 0;
+	for (i = 0; i < count; i++) {
+		if (!stricmp(skmod_get_part_name(model_inst, i), "hide"))
+			skmod_set_part_visible(model_inst, i, false);
+	}
+}
+
 void actor_player_e::destroy()
 {
 	int i, j;
@@ -196,7 +442,7 @@ void actor_player_e::destroy()
 	field_de4 = 0;
 	field_de8 = 0;
 	if (field_df8)
-		field_df8->sub_6d610();
+		field_df8->detach();
 	for (i = 0; i < 2; i++) {
 		if (field_edc[i])
 			snd_delete(field_edc[i]);
@@ -567,9 +813,38 @@ void actor_player_e::sub_785f0()
 			field_eb0->remove_pos(node);
 		} else {
 			unsigned char c = hint->alpha * 255.0f;
-			hint->arrow->field_a20 = (c << 24) | (c << 16) | (c << 8) | c;
+			hint->arrow->sprite.color = (c << 24) | (c << 16) | (c << 8) | c;
 		}
 	}
+}
+
+void actor_player_e::vf_99(camera_shot_t *a1)
+{
+	camera_shot_t old = *a1;
+	float part = __max(0.0f, __min(1.0f, 1.0f - field_e28));
+	field_1118->sub_8ab90(this, (float)server->loc_tdelta, &field_b2c, a1);
+	class_137378::vf_99(a1);
+	float speed = __min(100.0f, field_b2c.length());
+	a1->field_1c = player_cvars[19].value * speed;
+	a1->field_18 = player_cvars[20].value * speed * part;
+	a1->field_1c *= part;
+	if ((field_b20 || field_b28) && field_b28 != field_b20) {
+		a1->duration = 0.0f;
+		float distance = old.position.dist(a1->position);
+		if (distance > camera_near || !field_b1c) {
+			if (field_b28 && field_b20 && !field_b20->camera_trans)
+				a1->field_20 = true;
+			else
+				a1->field_21 = true;
+			if (!(distance >= camera_far) && field_b1c)
+				a1->duration = (distance - camera_near) / (camera_far - camera_near) * 1.5f;
+			else
+				a1->duration = 1.5f;
+		}
+	}
+	if (field_b20)
+		field_b28 = field_b20;
+	states[field_b7c]->camera(this, a1);
 }
 
 void actor_player_e::vf_135(vec3_t *a1)
@@ -1373,7 +1648,7 @@ bool actor_player_e::sub_7b350()
 void actor_player_e::sub_7b380()
 {
 	double dt = server->loc_tdelta;
-	if (wm_get_object(0) && ((entity_t *)wm_get_object(0))->server == server && game_module->game->field_534 == -1 && !field_ed0 && !sub_7e050()) {
+	if (wm_get_object(0) && ((entity_t *)wm_get_object(0))->server == server && game_module->game->field_534 == 0xff && !field_ed0 && !sub_7e050()) {
 		float fade = game_module->sub_e71b0();
 		if (fade > 0.0f) {
 			fade -= (float)dt * (1.0f / fade_time);
@@ -1485,6 +1760,41 @@ void actor_player_e::sub_7b9a0(const char *text, unsigned long color, float dura
 	}
 }
 
+void actor_player_e::sub_7ba90()
+{
+	char buffer[1024];
+	vptrlist_t::node_t *node;
+	for (node = field_a50.get_first(); node; node = node->next) {
+		popup_text_t *popup = (popup_text_t *)node->ptr;
+		if (popup) {
+			ui_text_e *window = (ui_text_e *)popup->window->vf_74(1);
+			if (window) {
+				float duration = popup->duration;
+				float alpha = popup->alpha;
+				if (alpha < 0.25f)
+					alpha *= 4.0f;
+				else
+					alpha = 1.0f;
+				popup->pos[1] += 80.0 * get_tdelta() * (1.0f / duration);
+				popup->alpha -= get_tdelta() * (1.0f / duration);
+				sprintf(buffer, popup->text, ((int)(alpha * 255.0f) << 24) | (popup->color & 0xffffff));
+				window->text.set(buffer);
+				window->vf_83(true);
+			}
+		}
+	}
+	node = field_a50.get_first();
+	while (node) {
+		popup_text_t *popup = (popup_text_t *)node->ptr;
+		if (popup->alpha <= 0.0f) {
+			sub_8c030(popup);
+			node = field_a50.get_first();
+		} else {
+			node = node->next;
+		}
+	}
+}
+
 int actor_player_e::sub_7bbe0(entity_t *monst, int kind)
 {
 	char voice[256] = { 0 };
@@ -1565,6 +1875,158 @@ void actor_player_e::sub_7bdc0(class_130c50 *a1)
 	}
 	field_110c = best;
 	field_1110 = 0.5f;
+}
+
+void actor_player_e::sub_7bea0()
+{
+	int i, j, n, count;
+	double delta = server->loc_tdelta;
+	double now = server->loc_time;
+	bool dead = false;
+	if (field_a14)
+		dead = true;
+	if ((field_b7c == 7 || !dead) && (field_d8c || field_c10 != field_c0c)) {
+		field_d8e = false;
+		field_d84 = now;
+		i = 0;
+		while (i < 12 && field_cf4[i])
+			skmod_remove_anim(model_inst, field_cf4[i++]);
+		memset(field_cf4, 0, sizeof(field_cf4));
+		i = 0;
+		float remaining = states[field_b7c]->sub_89160(model_inst, field_c94);
+		while (i < 12 && field_c94[i])
+			skmod_remove_anim(model_inst, field_c94[i++]);
+		memset(field_c94, 0, sizeof(field_c94));
+		n = 0;
+		i = 0;
+		while (i < 12 && field_d24[i]) {
+			if (field_c0c != field_c10 && !field_d8d && skmod_get_anim_parm(model_inst, field_d24[i], 3) == pose_time)
+				field_cf4[n++] = field_d24[i++];
+			else
+				skmod_remove_anim(model_inst, field_d24[i++]);
+		}
+		memset(field_d24, 0, sizeof(field_d24));
+		count = player_anims.anim_count(field_c0c);
+		int old_count = player_anims.anim_count(field_c10);
+		field_d88 = 0.0f;
+		for (n = 0, i = 0; n < 12 && i < count; i++) {
+			anim_desc_t *anim = player_anims.get_anim(field_c0c, i);
+			if (states[field_b7c]->start_anim(this, anim, n)) {
+				field_d88 = V_MAX(field_d88, anim->priority);
+				for (j = 0; j < old_count; j++) {
+					if (player_anims.get_anim(field_c10, j)->anim == anim->anim)
+						skmod_set_anim_parm(model_inst, field_d24[n], 6, 0.0);
+				}
+				if (field_d8d) {
+					skmod_set_anim_parm(model_inst, field_d24[n], 6, 0.0);
+					skmod_set_anim_parm(model_inst, field_d24[n], 4, 1.0);
+				}
+				n++;
+			}
+		}
+		count = player_anims.transition_count(field_c10, field_c0c);
+		old_count = player_anims.transition_count(field_c14, field_c10);
+		if (count > 0 && (!old_count || remaining <= 0.0f)) {
+			player_anims.find_transition(field_c10, field_c0c);
+			for (i = 0; i < __min(count, 12); i++) {
+				anim_desc_t *anim = player_anims.transition_anim(field_c10, field_c0c, i);
+				states[field_b7c]->start_transition(this, anim, 0);
+			}
+		}
+		field_c14 = field_c10;
+		field_c10 = field_c0c;
+		field_ec8 = server->loc_time;
+		if (field_d8d && field_df0 && field_df0->cur_anim) {
+			skmod_remove_anim(model_inst, field_df0->cur_anim);
+			field_df0->cur_anim = 0;
+		}
+		field_d8d = false;
+	}
+	if (!field_a14 && (field_d8c || field_c1c != field_c18)) {
+		field_c90 = now;
+		i = 0;
+		while (i < 12 && field_c30[i])
+			skmod_remove_anim(model_inst, field_c30[i++]);
+		memset(field_c30, 0, sizeof(field_c30));
+		n = 0;
+		i = 0;
+		while (field_c60[i] && i < 12) {
+			if (skmod_get_anim_parm(model_inst, field_c60[i], 3) == pose_time)
+				field_c30[n++] = field_c60[i++];
+			else
+				skmod_remove_anim(model_inst, field_c60[i++]);
+		}
+		memset(field_c60, 0, sizeof(field_c60));
+		count = player_additive_anims.anim_count(field_c18);
+		n = 0;
+		for (i = 0; i < __min(count, 12); i++) {
+			anim_desc_t *anim = player_additive_anims.get_anim(field_c18, i);
+			if (states[field_b7c]->start_additive(this, anim, n))
+				n++;
+		}
+		field_c20 = field_c1c;
+		field_c1c = field_c18;
+	}
+	if (!field_a14 && field_c28 != field_c24) {
+		i = 0;
+		while (i < 12 && field_d90[i])
+			skmod_remove_anim(model_inst, field_d90[i++]);
+		memset(field_d90, 0, sizeof(field_d90));
+		n = 0;
+		count = player_pain_anims.anim_count(field_c24);
+		for (i = 0; i < __min(count, 12); i++) {
+			anim_desc_t *anim = player_pain_anims.get_anim(field_c24, i);
+			if (states[field_b7c]->start_pain(this, anim, n))
+				n++;
+		}
+		field_c2c = field_c28;
+		field_c28 = field_c24;
+	}
+	i = 0;
+	float weight = __min(1.0, __max(0.0, 1.0 - (now - field_d84) / 0.1f));
+	if (game_module->game->field_534 != 0xff)
+		weight = 0.0f;
+	for (; i < 12 && field_cf4[i]; i++) {
+		float old_weight = skmod_get_anim_parm(model_inst, field_cf4[i], 4);
+		if (weight > 0.0f)
+			skmod_set_anim_parm(model_inst, field_cf4[i], 4, __min(old_weight, weight));
+		else {
+			skmod_remove_anim(model_inst, field_cf4[i]);
+			field_cf4[i] = 0;
+		}
+	}
+	i = 0;
+	weight = __min(1.0, __max(0.0, 1.0 - (now - field_c90) / 0.1f));
+	if (game_module->game->field_534 != 0xff)
+		weight = 0.0f;
+	for (; i < 12 && field_c30[i]; i++) {
+		float old_weight = skmod_get_anim_parm(model_inst, field_c30[i], 4);
+		if (weight > 0.0f)
+			skmod_set_anim_parm(model_inst, field_c30[i], 4, __min(old_weight, weight));
+		else {
+			skmod_remove_anim(model_inst, field_c30[i]);
+			field_c30[i] = 0;
+		}
+	}
+	i = 0;
+	field_e08 = __max(0.0, field_e08 - delta);
+	for (; i < 12 && field_d90[i]; i++) {
+		if (field_e08 > 0.0f)
+			skmod_set_anim_parm(model_inst, field_d90[i], 4, field_e08);
+		else {
+			skmod_remove_anim(model_inst, field_d90[i]);
+			field_d90[i] = 0;
+		}
+	}
+	if (field_e08 <= 0.0f)
+		sub_776b0(0);
+	for (i = 0; i < 12; i++) {
+		if (field_c94[i] && skmod_anim_finished(model_inst, field_c94[i])) {
+			skmod_remove_anim(model_inst, field_c94[i]);
+			field_c94[i] = 0;
+		}
+	}
+	field_d8c = false;
 }
 
 void actor_player_e::sub_7c7f0()

@@ -573,6 +573,12 @@
   },
   {
    "module": "p3shared",
+   "src": "src/p3shared/vdatahash.cpp",
+   "profile": "dll",
+   "flags": []
+  },
+  {
+   "module": "p3shared",
    "src": "src/p3shared/visbsp.cpp",
    "profile": "dll",
    "flags": [
@@ -614,6 +620,30 @@
   {
    "module": "p3shared",
    "src": "src/p3shared/world_e.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/mapping.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/mass.cpp",
+   "profile": "dll",
+   "flags": [
+    "-GX"
+   ]
+  },
+  {
+   "module": "p3shared",
+   "src": "src/p3shared/shader.cpp",
    "profile": "dll",
    "flags": [
     "-GX"

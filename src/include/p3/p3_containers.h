@@ -14,6 +14,11 @@
 #define LIST_CHECK() do { if (0) abort(); } while (0)
 #endif
 
+// Assertion that is compiled out; the block that it leaves behind aligns the code after it. The conditions are ours.
+#ifndef V_ASSERT
+#define V_ASSERT(exp) do { } while (0)
+#endif
+
 class bmem_manager {  // size 0x14, CV 0x1074
     // vfptr introduced here
     void *f_block;  // 0x4

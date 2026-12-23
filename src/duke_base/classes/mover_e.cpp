@@ -161,6 +161,21 @@ void mover_e::pre_destroy()
 	lengths = 0;
 }
 
+void mover_e::handler()
+{
+	map_e::handler();
+	vf_108();
+	if (!active.value && pause_start > 0.0f) {
+		if (get_time() - pause_start >= path->way_pause[cur_point]) {
+			active.receive(sid, uid, 1);
+			pause_start = 0.0f;
+		}
+	}
+	if (vf_110())
+		pos_signal.send(sid, uid, cur_point);
+	vf_109();
+}
+
 void mover_e::vf_118(int point)
 {
 	if (way_stop_only && !active.value) {
@@ -232,6 +247,38 @@ void mover_e::vf_109()
 		}
 	}
 	last_ramp = ramp;
+}
+
+bool mover_e::vf_110()
+{
+	float delta = (float)get_tdelta();
+	bool reached = false;
+	jumped = false;
+	if (ramp > 0.0f && cur_point != next_point) {
+		float drift = (mass.r_position - way_position).length();
+		if (drift > 0.001) {
+			float time = move_time - vf_113(cur_point, next_point, drift);
+			move_time = V_MAX(0.0f, time);
+		} else
+			move_time += delta * ramp;
+		float dist = vf_112(cur_point, next_point, move_time);
+		float length = vf_115(cur_point, next_point);
+		while (dist - length >= 0.0f) {
+			reached = true;
+			float rest = move_time - vf_113(cur_point, next_point, length);
+			vf_116();
+			if (rest > 0.0f)
+				move_time = rest;
+			length = vf_115(cur_point, next_point);
+			dist = vf_112(cur_point, next_point, move_time);
+			if (ramp <= 0.0f) {
+				dist = 0.0f;
+				move_time = 0.0f;
+			}
+		}
+		vf_111(cur_point, next_point, dist);
+	}
+	return reached;
 }
 
 void mover_e::vf_119()

@@ -18,6 +18,7 @@ public:
 	object_e *input;       // 0x10
 	int profile;           // 0x14
 
+	window_t();
 	void clear();
 	void release(object_e *e);
 	void set_object(object_e *e) { if (object) object->refs--; object = e; if (object) object->refs++; }
@@ -37,6 +38,11 @@ extern void (*gwindow_show)(gwindow_t *w);
 extern void (*gwindow_draw)(gwindow_t *w, entity_proc_t *world, const matrix_t *m, const matrix_t *i);
 
 static window_t windows[WINDOWS];
+
+window_t::window_t()
+{
+	clear();
+}
 
 void window_t::clear()
 {

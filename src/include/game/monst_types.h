@@ -88,6 +88,66 @@ struct monst_sounds_t {	// size 0xec
 	vec3_t position;	// 0xd8
 	int priority;	// 0xe4, of the sound that waits
 	int next;	// 0xe8, the sound that waits or -1
+	monst_sounds_t()
+	{
+		for (int i = 0; i < MSND_COUNT; i++) {
+			voice[i].sound = 0;
+			voice[i].interval = 3.0f;
+			voice[i].wait = 0.0f;
+			voice[i].priority = 0;
+			voice[i].random = false;
+			voice[i].playing = false;
+		}
+		priority = -1;
+		next = -1;
+	}
+	~monst_sounds_t() { LIST_CHECK(); }	// not treated as empty: the destructor of class_12b838 keeps a state for it
+	void release()
+	{
+		for (int i = 0; i < MSND_COUNT; i++) {
+			if (voice[i].sound) {
+				snd_delete(voice[i].sound);
+				voice[i].sound = 0;
+			}
+		}
+	}
+	void update(entity_proc_t *server, vec3_t p)
+	{
+		int i;
+		position = p;
+		float time = server->loc_tdelta;
+		for (i = 0; i < MSND_COUNT; i++) {
+			if (voice[i].sound) {
+				float *w = &voice[i].wait;
+				*w -= time;
+				if (*w <= 0.0f)
+					*w = 0.0f;
+				if (voice[i].random == true)
+					voice[i].delay -= time;
+				if (!snd_playing(voice[i].sound)) {
+					voice[i].playing = false;
+				} else {
+					voice[i].playing = true;
+					snd_position(voice[i].sound, position);
+				}
+			}
+		}
+		if (next != -1) {
+			if (next >= 0 && next < MSND_COUNT) {
+				monst_sound_t &v = voice[next];
+				if (v.sound) {
+					for (i = 0; i < MSND_COUNT; i++) {
+						if (voice[i].sound && snd_playing(voice[i].sound))
+							snd_stop(voice[i].sound);
+					}
+					snd_position(v.sound, position);
+					snd_play(v.sound);
+				}
+			}
+			next = -1;
+			priority = -1;
+		}
+	}
 	// Plays a voice at the next update unless a more important one is playing.
 	void request(int n)
 	{

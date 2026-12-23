@@ -55,8 +55,10 @@ id_sys_t::node_t *id_sys_t::remove_free(node_t *n)
 		first = first->next;
 		if (first)
 			first->prev = NULL;
-		else
+		else {
+			V_ASSERT(n == last);
 			last = NULL;
+		}
 	} else if (n == last) {
 		last = last->prev;
 		if (last)

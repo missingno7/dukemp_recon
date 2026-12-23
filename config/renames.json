@@ -92,5 +92,10 @@
 {"at": "prism3d:0xc6d0", "old": "?try_connect_world@spawn_mgr_t@@QAEPAVclient_world_t@@PBD@Z", "new": "?try_connect_world@spawner_t@@QAEPAVserver_t@@PBD@Z", "why": "class names of the original: '<spawner_t> game_proc NULL when trying to free a server!' at 0xcf11; server_t from game_proc_t::world_alloc (exported by p3shared, called at 0xceee)"},
 {"at": "prism3d:0x1b640", "old": "?vf_19@entity_proc_t@@UAEXHH@Z", "new": "?draw@entity_proc_t@@UAEXPBVvec3_t@@0@Z", "why": "both arguments are points: server_t overrides it (0xa1a0) and passes them to the world, spawn_draw_server passes the eye twice"},
 {"at": "duke_base:0x114cd0", "old": "?vf_69@ui_view_e@@UAEXPAVrect_t@@@Z", "new": "?get_coords@ui_view_e@@UAEXPAVrect_t@@@Z", "why": "meaning of the function read from its code; names are ours"},
-{"at": "duke_base:0x9a460", "old": "?sub_9a460@area_ladder_e@@QAE_NPAVactor_player_e@@H@Z", "new": "?sub_9a460@area_ladder_e@@QAE_NPAVactor_player_e@@PA_N@Z", "why": "0x86120 passes the address of a bool"}
+{"at": "duke_base:0x9a460", "old": "?sub_9a460@area_ladder_e@@QAE_NPAVactor_player_e@@H@Z", "new": "?sub_9a460@area_ladder_e@@QAE_NPAVactor_player_e@@PA_N@Z", "why": "0x86120 passes the address of a bool"},
+{"at": "duke_base:0xa8f40", "old": "?vf_82@ui_hdl_part_end_e@@UAEXH@Z", "new": "?vf_82@ui_hdl_part_end_e@@UAEXM@Z", "why": "the caller 0xad290 passes end_part_e::stats_delay, a float"},
+{"at": "duke_base:0xcfb80", "old": "?sub_cfb80@explo_effect1_e@@QAEXXZ", "new": "?add_sphere@explo_effect1_e@@QAEXXZ", "why": "the class is identified; descriptive name instead of the address, both ours"},
+{"at": "duke_base:0xd0470", "old": "?sub_d0470@explo_effect1_e@@QAEXPAVvec3_t@@0MM@Z", "new": "?place_on_ring@explo_effect1_e@@QAEXPAVvec3_t@@0MM@Z", "why": "the class is identified; descriptive name instead of the address, both ours"},
+{"at": "duke_base:0xd0620", "old": "?sub_d0620@explo_effect1_e@@QAEXXZ", "new": "?draw_flash@explo_effect1_e@@QAEXXZ", "why": "the class is identified; descriptive name instead of the address, both ours"},
+{"at": "duke_base:0x66030", "old": "?sub_66030@class_130c50@@QAEXPBDH@Z", "new": "?precache_sound@actor_model_e@@QAEXPBDH@Z", "why": "actor_debris_e calls it too, so it is a member of the common base; descriptive name, ours"}
 ]

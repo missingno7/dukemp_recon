@@ -41,11 +41,14 @@ void decal_placer_e::init()
 	float length = project_direction.length();
 	while (count) {
 		vec3_t direction;
-		vec3_t ypr = angles + vec3_t((random.rand() - 0.5f) * fluctuation[0] * 2.0f, (random.rand() - 0.5f) * fluctuation[1] * 2.0f, (random.rand() - 0.5f) * fluctuation[2] * 2.0f);
+		vec3_t ypr;
+		ypr.addm(angles, vec3_t((random.rand() - 0.5f) * fluctuation[0] * 2.0f, (random.rand() - 0.5f) * fluctuation[1] * 2.0f, (random.rand() - 0.5f) * fluctuation[2] * 2.0f));
 		ypr_2_cartes(&direction, ypr);
-		direction.normalize();
+		vec3_normalize(&direction);
 		vec3_t from = get_world_pos();
-		decal_place(server, from, direction * length + from, &matcher, decal_script, 0, 1, -1.0f);
+		vec3_t to;
+		to.scaled_addm(from, direction, length);
+		decal_place(server, from, to, &matcher, decal_script, 0, 1, -1.0f);
 		count--;
 	}
 	decal_api_release();

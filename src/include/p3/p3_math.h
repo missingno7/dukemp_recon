@@ -467,11 +467,12 @@ public:
     int clip(float, float, float, float);
 };
 
-class randomizer_t {  // layout unknown; class key unknown
+class randomizer_t {  // class key unknown; field from src/p3shared/random.cpp, name inferred
 public:
     P3_API virtual void seed(unsigned int);  // vslot 0
     P3_API virtual float rand();  // vslot 1
     P3_API randomizer_t();
+    int value;  // 0x4
 };
 
 P3_API float area_dist(bsp_entry_t *, const vec3_t &, const vec3_t &);

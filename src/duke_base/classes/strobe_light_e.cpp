@@ -35,6 +35,27 @@ void strobe_light_e::system()
 	entity_t::system();
 }
 
+void strobe_light_e::handler()
+{
+	light_e::handler();
+	if (frequency != 0.0f) {
+		field_a8c += (float)server->loc_tdelta;
+		while (field_a8c > period) {
+			field_a8c -= period;
+			field_a90 = !field_a90;
+		}
+		if (field_a90 && activate.value) {
+			mass.scale = (int)(on_value * 65535.0f);
+			flare_power = on_value;
+			change++;
+		} else {
+			mass.scale = (int)(off_value * 65535.0f);
+			flare_power = off_value;
+			change++;
+		}
+	}
+}
+
 void strobe_light_e::init()
 {
 	light_e::init();

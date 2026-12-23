@@ -427,6 +427,22 @@
   "?accel_mm@@3PAVbmem_manager@@A": {
    "rva": "0x4bc88",
    "evidence": "name ours; allocated in p3shared_init (0x18de8), given to accel_table_t::init_mm in object_e::object_e (0x17a25)"
+  },
+  "??Yvec3_t@@QAEAAV0@ABV0@@Z": {
+   "rva": "0x10790",
+   "evidence": "called at 0x16358 in 0x15df0 (compute_mapping_vectors) with the origin and the offset of the face; adds three floats"
+  },
+  "?vec3_normalize@@YAXPAVvec3_t@@@Z": {
+   "rva": "0x15820",
+   "evidence": "called at 0x15e4d in 0x15df0 (compute_mapping_vectors): the twin in p3builder.exe calls vec3_t::normalize there"
+  },
+  "??0planes@bbox_t@@QAE@XZ": {
+   "rva": "0x16600",
+   "evidence": "pushed at 0x163f1 in mass_t::mass_t (0x16370) for the vector constructor iterator over the 6 elements of 32 bytes at bbox.planes; body mov eax, ecx; ret, folded with collision_history_t::get_list"
+  },
+  "??0vec3_t@@QAE@XZ": {
+   "rva": "0x16600",
+   "evidence": "pushed at 0x163d7 in mass_t::mass_t (0x16370) for the vector constructor iterator over the 8 elements of 12 bytes at bbox.transformed; body mov eax, ecx; ret, folded with collision_history_t::get_list"
   }
  }
 }

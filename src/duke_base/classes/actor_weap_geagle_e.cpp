@@ -471,11 +471,11 @@ void actor_weap_geagle_e::vf_128()
 	sub_51500("shaders/particles/spark1.shd");
 	sub_51500("scripts/explosions/decal1.sc");
 	sub_51500("shaders/effects/geflash.shd");
-	sub_66030("sounds/e01/weap/ric1.ogg", 1);
-	sub_66030("sounds/e01/weap/ric2.ogg", 1);
-	sub_66030("sounds/e01/weap/ge_attack1.ogg", 0);
-	sub_66030("sounds/e01/weap/ge_attack2.ogg", 0);
-	sub_66030("sounds/e01/weap/ge_attack3.ogg", 0);
-	sub_66030("sounds/e01/weap/ge_dryfire.ogg", 0);
-	sub_66030("sounds/e01/weap/ge_reload.ogg", 0);
+	precache_sound("sounds/e01/weap/ric1.ogg", 1);
+	precache_sound("sounds/e01/weap/ric2.ogg", 1);
+	precache_sound("sounds/e01/weap/ge_attack1.ogg", 0);
+	precache_sound("sounds/e01/weap/ge_attack2.ogg", 0);
+	precache_sound("sounds/e01/weap/ge_attack3.ogg", 0);
+	precache_sound("sounds/e01/weap/ge_dryfire.ogg", 0);
+	precache_sound("sounds/e01/weap/ge_reload.ogg", 0);
 }

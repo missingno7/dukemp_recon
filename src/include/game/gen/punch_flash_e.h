@@ -2,17 +2,16 @@
 #ifndef GAME_PUNCH_FLASH_E_H
 #define GAME_PUNCH_FLASH_E_H
 #include "game/game.h"
+#include "game/game_types.h"
 
 extern const char *classname_punch_flash;
 
 class punch_flash_e : public object_e {	// size 0xa4c
 public:
-	c_item_t *field_a14;	// 0xa14
-	char unk_a18[16];
-	float field_a28;	// 0xa28
-	char unk_a2c[24];
-	snd_element_t *field_a44;	// 0xa44
-	bool field_a48;	// 0xa48
+	c_item_t *shader;	// 0xa14
+	sprite_t sprite;	// 0xa18, its size runs down with time
+	snd_element_t *sound;	// 0xa44
+	bool played;	// 0xa48
 	punch_flash_e();
 	virtual ~punch_flash_e();
 	virtual const char *get_classname() { return classname_punch_flash; }
@@ -21,6 +20,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
+	void set_sound(const char *name);
 };
 
 #endif

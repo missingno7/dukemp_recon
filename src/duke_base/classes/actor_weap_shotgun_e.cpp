@@ -376,10 +376,10 @@ void actor_weap_shotgun_e::vf_128()
 	sub_51500("shaders/particles/spark1.shd");
 	sub_51500("scripts/explosions/decal1.sc");
 	sub_51500("shaders/effects/sgflash.shd");
-	sub_66030("sounds/e01/weap/ric1.ogg", 1);
-	sub_66030("sounds/e01/weap/ric2.ogg", 1);
-	sub_66030("sounds/e01/weap/sg_attack.ogg", 0);
-	sub_66030("sounds/e01/weap/sg_dryfire.ogg", 0);
-	sub_66030("sounds/e01/weap/sg_pump.ogg", 0);
-	sub_66030("sounds/e01/other/sg_shell.ogg", 0);
+	precache_sound("sounds/e01/weap/ric1.ogg", 1);
+	precache_sound("sounds/e01/weap/ric2.ogg", 1);
+	precache_sound("sounds/e01/weap/sg_attack.ogg", 0);
+	precache_sound("sounds/e01/weap/sg_dryfire.ogg", 0);
+	precache_sound("sounds/e01/weap/sg_pump.ogg", 0);
+	precache_sound("sounds/e01/other/sg_shell.ogg", 0);
 }

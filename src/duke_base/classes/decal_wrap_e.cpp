@@ -98,13 +98,11 @@ void decal_wrap_e::draw(const vec3_t &)
 inline int plane_side(const vec3_t &p, int axis, float distance, bool negative)
 {
 	int side = 0;
-	if (p[axis] > distance)
+	if (p.dp()[axis] > distance)
 		side = 1;
-	if (p[axis] < distance)
+	if (p.dp()[axis] < distance)
 		side = -1;
-	if (negative)
-		side = -side;
-	return side;
+	return !negative ? side : -side;
 }
 
 inline void plane_intersect(const vec3_t &a, const vec3_t &b, int axis, float distance, vec3_t *result)
@@ -121,36 +119,34 @@ inline void plane_intersect(const vec3_t &a, const vec3_t &b, int axis, float di
 	}
 }
 
+#define ADD_POINT(point) do { *out = point; out_count++; out++; } while (0)
+
 // Cuts the polygon with the plane x[axis] = distance and returns the number of the points that are left.
 inline int clip_polygon(int axis, float distance, bool negative, int count, vec3_t *points, int max_count)
 {
 	if (!count)
-		return 0;
+		return count;
 	vec3_t *buffer = (vec3_t *)_alloca((count + 1) * sizeof(vec3_t));
-	vec3_t *out = buffer;
 	int out_count = 0;
-	int i = 0;
 	vec3_t *p = points;
+	int i = 0;
 	int side = plane_side(*p, axis, distance, negative);
+	vec3_t *out = buffer;
 	do {
 		i = (i + 1) % count;
 		vec3_t *next = &points[i];
 		int next_side = plane_side(*next, axis, distance, negative);
 		if (side >= 0 && next_side >= 0) {
-			*out++ = *p;
-			out_count++;
+			ADD_POINT(*p);
 		} else if (side * next_side < 0) {
 			vec3_t cut;
 			plane_intersect(*p, *next, axis, distance, &cut);
 			if (side > 0) {
-				*out++ = *p;
-				out_count++;
+				ADD_POINT(*p);
 			}
-			*out++ = cut;
-			out_count++;
+			ADD_POINT(cut);
 		} else if (side == 0) {
-			*out++ = *p;
-			out_count++;
+			ADD_POINT(*p);
 		}
 		p = next;
 		side = next_side;
@@ -166,8 +162,10 @@ inline int clip_polygon(int axis, float distance, bool negative, int count, vec3
 void decal_wrap_e::clip_triangle(axial_t *axial, float width, float height, float depth, decal_shard_t *shard)
 {
 	int i;
-	for (i = 0; i < 3; i++)
-		mult_point_matrix(&shard->points[shard->point_count + i], &shard->points[shard->point_count + i], &axial->inverse, 1, sizeof(vec3_t), sizeof(vec3_t));
+	for (i = 0; i < 3; i++) {
+		vec3_t *p = &shard->points[shard->point_count + i];
+		mult_point_matrix(p, p, &axial->inverse, 1, sizeof(vec3_t), sizeof(vec3_t));
+	}
 	int max_count = max_points - shard->point_count;
 	int count = clip_polygon(0, -width, false, 3, &shard->points[shard->point_count], max_count);
 	count = clip_polygon(0, width, true, count, &shard->points[shard->point_count], max_count);
@@ -185,8 +183,10 @@ void decal_wrap_e::clip_triangle(axial_t *axial, float width, float height, floa
 			shard->indexes[shard->index_count++] = shard->point_count + i + 2;
 		}
 	}
-	for (i = 0; i < count; i++)
-		mult_point_matrix(&shard->points[shard->point_count + i], &shard->points[shard->point_count + i], &axial->matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+	for (i = 0; i < count; i++) {
+		vec3_t *p = &shard->points[shard->point_count + i];
+		mult_point_matrix(p, p, &axial->matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+	}
 	shard->point_count += count;
 }
 

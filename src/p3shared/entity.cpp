@@ -43,11 +43,11 @@ entity_t::entity_t()
 	s_role = NET_none;
 	pending_signal = SIG_none;
 	run_visible = false;
-	state = ES_active;
 	tid = -1;
 	sid = -1;
 	uid = -1;
 	tc_handler = 0;
+	state = ES_active;
 	storeable_state = 1;
 	is_root = 0;
 	replicated = 0;

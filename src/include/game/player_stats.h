@@ -2,6 +2,9 @@
 #ifndef GAME_PLAYER_STATS_H
 #define GAME_PLAYER_STATS_H
 
+// Full amount of every power: jetpack fuel, forcefield, berserk. Name ours; the array stands in the read-only data of every file that reads it.
+static const int max_power[10] = { 20, 30, 30 };
+
 struct player_stats_t {	// size 0x15c
 	short health;	// 0x0
 	short weapon;	// 0x2: index of the weapon in the hand

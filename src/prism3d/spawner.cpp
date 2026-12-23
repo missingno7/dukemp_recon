@@ -6,6 +6,7 @@
 #include "prism3d/process.h"
 #include "prism3d/srv.h"
 #include "prism3d/sys.h"
+#include "p3/p3_asm.h"
 #include "p3/p3_system.h"
 
 void wm_init();
@@ -586,6 +587,66 @@ void spawner_t::game_world_free(server_t *world)
 		game_proc->world_free(world);
 	else
 		error("<spawner_t> game_proc NULL when trying to free a server!");
+}
+
+// Letters: s server, u uid, t type, n name; y, Y, g, G type of the user with the modes 0-3 of match_type_user().
+void spawner_t::search(const char *pattern)
+{
+	search_t *s = &searches[++search_depth];
+	arg_t args;
+	int i;
+
+	args.separate(pattern, '?', -1, true, false);
+	s->by_type = false;
+	s->by_type_user = false;
+	s->by_name = false;
+	s->by_uid = false;
+	s->list = 0;
+	s->node = 0;
+	for (i = 0; i < args.argc; i++) {
+		switch (args.argv[i][0]) {
+		case 's':
+			s->world = get_server(v_atoi(args.argv[i] + 2));
+			break;
+		case 'u':
+			s->uid = v_atoi(args.argv[i] + 2);
+			s->by_uid = true;
+			break;
+		case 't':
+			s->type = v_atoi(args.argv[i] + 2);
+			s->by_type = true;
+			break;
+		case 'g':
+			s->type_user = v_atoi(args.argv[i] + 2);
+			s->type_user_mode = 2;
+			s->by_type_user = true;
+			break;
+		case 'G':
+			s->type_user = v_atoi(args.argv[i] + 2);
+			s->type_user_mode = 3;
+			s->by_type_user = true;
+			break;
+		case 'y':
+			s->type_user = v_atoi(args.argv[i] + 2);
+			s->type_user_mode = 0;
+			s->by_type_user = true;
+			break;
+		case 'Y':
+			s->type_user = v_atoi(args.argv[i] + 2);
+			s->type_user_mode = 1;
+			s->by_type_user = true;
+			break;
+		case 'n':
+			v_strncpy0(s->name, args.argv[i] + 2, sizeof(s->name));
+			s->name_hash = v_strhash(s->name);
+			s->by_name = true;
+			break;
+		default:
+			error("<spawner> illegal search tag encountered [%s]", args.argv[i]);
+			break;
+		}
+	}
+	s->list = !s->by_type ? &s->world->entities : &s->world->types[lowest_bit(s->type)];
 }
 
 void spawner_t::search_stop()

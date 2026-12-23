@@ -8,6 +8,7 @@
 #include "prism3d/process.h"
 #include "prism3d/rend.h"
 #include "prism3d/sys.h"
+#include "prism3d/ui.h"  // nothing here needs it: which header the original had in this place is not known, but with fewer declarations inp_open loads two registers in the other order
 #include "prism3d/vfs.h"
 #include "prism3d/window.h"
 #include <fcntl.h>
@@ -181,6 +182,49 @@ void inp_init()
 
 static void grab_mouse();
 static void release_mouse();
+
+void inp_open()
+{
+	int system, minor, major;
+	int i, count, found;
+	int width, height, depth;
+
+	sys_version(&system, &minor, &major);
+	found = 0;
+	if (system != 5 || major >= 5)
+		if (*i_grabpointer.get_string() == '1')
+			sys_library("sys/input", true);
+	count = hw_device_count();
+	for (i = 0; i < count; i++) {
+		inp_device_t *d = (inp_device_t *)hw_device_get(i);
+
+		if (d->type == HT_input) {
+			d->state = HS_running;
+			d->init();
+			found++;
+			joy_count = d->joy_get_count();
+			for (int j = 0; j < joy_count; j++) {
+				if (d->joy_force_cap(j))
+					triggers[TR_JOYSTICK + j].has_force = true;
+				else
+					triggers[TR_JOYSTICK + j].has_force = false;
+				d->joy_get_name(j, triggers[TR_JOYSTICK + j].title, sizeof(triggers[j].title));
+			}
+		}
+	}
+	if (!found) {
+		message("<inp> can't init dinput, falling back to legacy support");
+		inp_legacy = true;
+	}
+	rend_get_params(&width, &height, &depth);
+	mouse_x = (float)width * 0.5f;
+	mouse_y = (float)height * 0.5f;
+	if (inp_legacy) {
+		grab_mouse();
+		release_mouse();
+	} else
+		inp_cursor_set(mouse_x, mouse_y);
+}
 
 void inp_shutdown()
 {

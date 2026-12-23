@@ -396,6 +396,66 @@ void particle_system_t::collide_ground(psys_particle_t *p)
 	}
 }
 
+void particle_system_t::collide_splash(psys_particle_t *p)
+{
+	if (p) {
+		if (p->ground_state == 1) {
+			vec3_t start = p->pos;
+			vec3_t hit;
+			vec3_t end(start[0], start[1] - 400.0f, start[2]);
+			if (!phys_ray_collide(server, start, end, &hit, &stop_matcher, &coll_matcher)) {
+				p->ground = end[1];
+				p->ground_state = 2;
+				p->ground_normal.set(0.0f, 1.0f, 0.0f);
+			} else {
+				p->ground = hit[1];
+				p->ground_state = 0;
+				get_hit_normal(&p->ground_normal);
+			}
+		}
+		if (p->pos[1] <= p->ground) {
+			vec3_t v = p->velocity;
+			float d = vec3_dot(p->ground_normal, v * -1.0f);
+			p->velocity = p->ground_normal * 2.0f * d + v;
+			vec3_t dir = p->velocity;
+			float speed = p->velocity.length();
+			dir.normalize();
+			for (int i = 0; i < 3; i++) {
+				psys_particle_t *q = add_particle();
+				if (!q)
+					break;
+				q->pos = p->pos;
+				q->velocity = dir;
+				vec3_t forward;
+				vec3_t angles;
+				forward.set(0.0f, 0.0f, 1.0f);
+				angles.set(rand() % 21 - 10.0f, rand() % 21 - 10.0f, 0.0f);
+				forward.rotate(angles);
+				cartes_2_ypr(&angles, q->velocity);
+				forward.rotate(angles);
+				q->velocity = forward;
+				q->velocity *= 0.01f * ((rand() % 50 + 25.0f) * speed);
+				q->life = p->life;
+				q->size = (p->size * 0.75f);
+				q->gravity = true;
+				q->additive = 0;
+				q->alpha = p->alpha;
+				q->collision = PSYS_COLLIDE_GROUND;
+				q->ground_state = 1;
+				q->shrink = 0.0f;
+				q->is_trail = 0;
+			}
+			p->life = 0.0f;
+			p->velocity.set(0.0f, 0.0f, 0.0f);
+			p->collision = PSYS_COLLIDE_NONE;
+			p->gravity = false;
+			p->stopped = true;
+		} else {
+			p->stopped = false;
+		}
+	}
+}
+
 // Normal of the surface that the last collision test found
 void particle_system_t::get_hit_normal(vec3_t *normal)
 {
@@ -649,6 +709,73 @@ void particle_system_t::move_debris()
 		if (n > 0)
 			debris_center *= 1.0f / n;
 	}
+}
+
+void particle_system_t::move_debris_1()
+{
+	float dt = get_tdelta();
+	psys_debris_t *d = first_debris;
+	psys_debris_t *prev = 0;
+	unsigned int n = 0;
+	debris_center.set(0.0f, 0.0f, 0.0f);
+	while (d) {
+		d->life -= dt;
+		if (d->life <= 0.0f) {
+			psys_debris_t *next = d->next;
+			remove_debris(d);
+			d = next;
+			if (prev)
+				prev->next = d;
+		} else {
+			if (d->gravity == true)
+				apply_gravity(&d->velocity);
+			switch (d->collision) {
+			case 1:
+				debris_stop(d);
+				break;
+			case 2:
+				debris_bounce(d);
+				break;
+			case 3:
+				debris_rest(d);
+				break;
+			case 4:
+				debris_splash(d);
+				break;
+			}
+			d->position += d->velocity * dt;
+			add_to_bounds(d->position);
+			d->rotation += d->spin * dt;
+			debris_center += d->position;
+			n++;
+			switch (d->fade_state) {
+			case 1:
+				d->fade_delay -= dt;
+				if (d->fade_delay <= 0.0f)
+					d->fade_state = 2;
+				break;
+			case 2:
+				d->alpha -= d->fade * dt;
+				if (d->alpha < 0.0f)
+					d->alpha = 0.0f;
+				if (d->alpha > 1.0f)
+					d->alpha = 1.0f;
+				d->color = fade_color(color, d->alpha, 1);
+				break;
+			}
+			switch (d->trail) {
+			case 2:
+				if (d->alpha < 0.5f)
+					((model_effect_t *)&electric)->stop();
+				((model_effect_t *)&electric)->update(server);
+				break;
+			}
+			prev = d;
+			d = d->next;
+		}
+	}
+	if (n > 0)
+		debris_center *= 1.0f / n;
 }
 
 void particle_system_t::draw_debris()

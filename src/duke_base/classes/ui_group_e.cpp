@@ -58,50 +58,6 @@ void ui_group_e::remove(ui_view_e *view)
 	remove_child(view);
 }
 
-// Changes places with the neighbour.
-bool ui_group_e::move(ui_view_e *view, bool back)
-{
-	entity_base_t *other;
-	entity_base_t *before;
-	entity_base_t *after;
-	if (!back) {
-		other = view->next_in_context;
-		if (other) {
-			before = view->prev_in_context;
-			after = other->next_in_context;
-			other->prev_in_context = before;
-			other->next_in_context = view;
-			if (before)
-				before->next_in_context = other;
-			else
-				child_list = other;
-			view->prev_in_context = other;
-			view->next_in_context = after;
-			if (after)
-				after->prev_in_context = view;
-			return true;
-		}
-	} else {
-		other = view->prev_in_context;
-		if (other) {
-			before = other->prev_in_context;
-			after = view->next_in_context;
-			other->next_in_context = after;
-			other->prev_in_context = view;
-			if (before)
-				before->next_in_context = view;
-			else
-				child_list = view;
-			view->next_in_context = other;
-			view->prev_in_context = before;
-			if (after)
-				after->prev_in_context = other;
-			return true;
-		}
-	}
-	return false;
-}
-
 void ui_group_e::vf_70()
 {
 	ui_view_e::vf_70();

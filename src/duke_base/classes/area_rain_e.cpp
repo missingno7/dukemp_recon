@@ -7,6 +7,7 @@
 #include <stddef.h>
 
 const char *classname_area_rain = "area_rain";
+static const char *drops_classname = "particle_rain";	// a copy of its own: the original does not use classname_particle_rain here
 
 static int def_num_drops = 100;
 static int def_ramp_up = 100;
@@ -51,19 +52,19 @@ void area_rain_e::sub_9b620()
 	mult_point_matrixf(&range[0], &range[0], &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 	mult_point_matrixf(&range[1], &range[1], &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 	if (num_drops > 0) {
-		particle_rain_e *rain = (particle_rain_e *)game_module->sub_e9120(server, classname_particle_rain, 0);
+		particle_rain_e *rain = (particle_rain_e *)game_module->sub_e9120(server, drops_classname, 0);
 		if (rain) {
 			char buffer[12];
-			rain->set_value("max_particles", 0, itoa(num_drops, buffer, 10));
+			rain->set_value("max_particles", 0, _itoa(num_drops, buffer, 10));
 			rain->set_value("bitmap", 0, "shaders/e01/rain.shd");
-			rain->field_b0c = ramp_up;
-			rain->field_b10 = ramp_down;
+			rain->ramp_up = ramp_up;
+			rain->ramp_down = ramp_down;
 			rain->init();
 			rain->range_min = range[0];
 			rain->range_max = range[1];
-			rain->field_ae4 = range[0][1];
+			rain->floor = range[0][1];
 			rain->mass.c_rotation = mass.c_rotation;
-			rain->field_b14 = speed;
+			rain->speed = speed;
 		}
 	}
 }

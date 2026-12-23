@@ -282,7 +282,7 @@ void actor_weap_prpg_e::vf_131(int a1)
 
 void actor_weap_prpg_e::vf_128()
 {
-	sub_66030("sounds/e01/explo/pipe-explode.ogg", 0);
+	precache_sound("sounds/e01/explo/pipe-explode.ogg", 0);
 }
 
 void actor_weap_prpg_e::draw(const vec3_t &a1)

@@ -91,7 +91,7 @@ void actor_proj_prpg_e::c_handler()
 	class_12da78::c_handler();
 	if (exploded == true) {
 		if (exhaust) {
-			exhaust->field_a78.send(sid, uid, 0);
+			exhaust->active.send(sid, uid, 0);
 			if (exhaust->get_count() > 0)
 				return;
 		}

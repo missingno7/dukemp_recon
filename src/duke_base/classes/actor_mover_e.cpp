@@ -62,6 +62,30 @@ void actor_mover_e::check_ground()
 	}
 }
 
+void actor_mover_e::apply_friction()
+{
+	float dt = (float)get_tdelta();
+	vec3_t velocity;
+	velocity.set(mass.position_velocity[0], 0.0f, mass.position_velocity[2]);
+	if (on_ground && velocity[0] * velocity[0] + velocity[2] * velocity[2] > 0.0001) {
+		float force = friction_scale * friction * mass.weight;
+		vec3_t dir;
+		dir = velocity;
+		dir[0] = -dir[0];
+		dir[2] = -dir[2];
+		dir.normalize();
+		dir = dir * force;
+		dir = dir * dt;
+		dir = velocity + dir;
+		if ((dir - velocity).length_squared() > velocity.length_squared()) {
+			velocity.set(0.0f, 0.0f, 0.0f);
+		} else {
+			velocity = dir;
+		}
+		mass.position_velocity.set(velocity[0], mass.position_velocity[1], velocity[2]);
+	}
+}
+
 void actor_mover_e::apply_acceleration(const vec3_t &acceleration)
 {
 	vec3_t force = acceleration * mass.weight * 1000.0f;

@@ -3,7 +3,7 @@
 #include "game/gen/ui_window_e.h"
 #include "game/gen/game_module_t.h"
 
-void ui_hdl_part_end_e::vf_82(int a1)
+void ui_hdl_part_end_e::vf_82(float a1)
 {
 	field_3a0 = a1;
 }

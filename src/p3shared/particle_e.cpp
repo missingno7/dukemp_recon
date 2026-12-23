@@ -52,12 +52,12 @@ particle_e::particle_e()
 	count = 0;
 	particles = NULL;
 	item = NULL;
+	max_particles = def_max_particles;
+	x_scale = 0.2f;
 	used = NULL;
 	unused = NULL;
 	sprites = NULL;
 	type |= 0x400008;
-	max_particles = def_max_particles;
-	x_scale = 0.2f;
 	y_scale = 0.2f;
 	mass.bound_radius = 255.0f;
 }

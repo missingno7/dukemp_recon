@@ -534,9 +534,9 @@ void actor_weap_pcannon_e::run_charge_anim()
 
 void actor_weap_pcannon_e::vf_128()
 {
-	sub_66030("sounds/e01/weap/ge_dryfire.ogg", 0);
-	sub_66030("sounds/e05/weap/pc_dryfire.ogg", 0);
-	sub_66030("sounds/e05/weap/pc_charge.ogg", 0);
-	sub_66030("sounds/e05/weap/pc_discharge.ogg", 0);
-	sub_66030("sounds/e05/weap/pc_attack.ogg", 0);
+	precache_sound("sounds/e01/weap/ge_dryfire.ogg", 0);
+	precache_sound("sounds/e05/weap/pc_dryfire.ogg", 0);
+	precache_sound("sounds/e05/weap/pc_charge.ogg", 0);
+	precache_sound("sounds/e05/weap/pc_discharge.ogg", 0);
+	precache_sound("sounds/e05/weap/pc_attack.ogg", 0);
 }

@@ -561,12 +561,12 @@ void actor_weap_arifle_e::vf_128()
 	sub_51500("shaders/particles/spark1.shd");
 	sub_51500("scripts/explosions/decal1.sc");
 	sub_51500("shaders/effects/arflash.shd");
-	sub_66030("sounds/e01/weap/ric1.ogg", 1);
-	sub_66030("sounds/e01/weap/ric2.ogg", 1);
-	sub_66030("sounds/e01/weap/ge_dryfire.ogg", 0);
-	sub_66030("sounds/e02/weap/ar_attack_loop.ogg", 0);
-	sub_66030("sounds/e02/weap/ar_attack_end.ogg", 0);
-	sub_66030("sounds/e02/weap/ar_spin.ogg", 4);
+	precache_sound("sounds/e01/weap/ric1.ogg", 1);
+	precache_sound("sounds/e01/weap/ric2.ogg", 1);
+	precache_sound("sounds/e01/weap/ge_dryfire.ogg", 0);
+	precache_sound("sounds/e02/weap/ar_attack_loop.ogg", 0);
+	precache_sound("sounds/e02/weap/ar_attack_end.ogg", 0);
+	precache_sound("sounds/e02/weap/ar_spin.ogg", 4);
 }
 
 void actor_weap_arifle_e::sub_53300()

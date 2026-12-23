@@ -210,6 +210,22 @@ void actor_teleffect_e::sub_74d90()
 		rend_cache_render(0x8007, 0, 0, 0.0f, G_TRIANGLE_LIST, ring_shader, ring.vertex_count, ring.index_count, &ring.vertices, &ring.colors, &ring.coords, &ring.normals, 0, ring.indices, 0, 0.0f, 0xffffffff);
 }
 
+void actor_teleffect_e::sub_74df0()
+{
+	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
+	if (model_shader && model) {
+		for (int i = 0; i < part_count; i++) {
+			vec3_t *mesh = part_mesh[i];
+			vec3_t *vertices = mesh;
+			vec3_t *normals = mesh + mem->vertex_counts[i];
+			rend_cache_render(0x8007, 0, 0, 0.0f, G_TRIANGLE_LIST, model_shader, mem->vertex_counts[i], mem->index_counts[i], &vertices, 0, &mem->coords[i], &normals, 0,
+				(unsigned short *)&normals[mem->vertex_counts[i]], 0, 0.0f, part_color[i]);
+		}
+		if (mem)
+			ci_unfix(model);
+	}
+}
+
 void actor_teleffect_e::sub_74f50()
 {
 	if (model) {

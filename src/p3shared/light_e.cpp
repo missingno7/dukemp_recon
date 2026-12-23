@@ -143,7 +143,7 @@ inline unsigned long pack_color(float r, float g, float b)
 	int ir = round_int(r);
 	int ig = round_int(g);
 	int ib = round_int(b);
-	return (((0xffffff00 | ib) << 8 | ig) << 8) | ir;
+	return (((ib << 8) | ig) << 8) | ir;
 }
 
 light_e::light_e()
@@ -229,7 +229,7 @@ void light_e::draw(const vec3_t &)
 	if (flare_ramp > 0.0f) {
 		float bright = flare_power * flare_ramp;
 		sprite_t sprite;
-		sprite.color = pack_color(mass.color[0] * bright, mass.color[1] * bright, mass.color[2] * bright);
+		sprite.color = pack_color(mass.color[0] * bright, mass.color[1] * bright, mass.color[2] * bright) | 0xff000000;
 		sprite.pos = pos;
 		sprite.uv0.set(0.0f, 0.0f);
 		sprite.uv1.set(1.0f, 1.0f);

@@ -61,12 +61,17 @@ struct pickup_desc_t {	// size 0xe1
 struct camera_shot_t;
 class input_history_t {
 public:
-	char unk_0[136];
+	char unk_4[4];
+	int field_8;	// 0x8
+	int field_c;	// 0xc
+	char unk_10[120];
 	float history[32];	// 0x88
 	float last_time;	// 0x108
 	int index;	// 0x10c
 	float peak;	// 0x110
+	char unk_114[12];
 	input_history_t();	// 0x8a490
+	virtual ~input_history_t();	// vtable 0x136e34, slot 0
 	void sub_8a510(bool a1, bool a2);
 	void sub_8a700(entity_t *owner);
 	void sub_8ab90(entity_t *owner, double dt, vec3_t *a3, camera_shot_t *shot);

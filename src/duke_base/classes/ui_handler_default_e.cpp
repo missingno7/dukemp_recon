@@ -17,6 +17,25 @@ ui_handler_default_e::ui_handler_default_e()
 	tooltip_view = -1;
 }
 
+void ui_handler_default_e::handler()
+{
+	float tdelta = (float)get_tdelta();
+	ui_handler_e::handler();
+	clock += tdelta;
+	if (tooltip_view >= 0 && clock - tooltip_time >= 1.0f) {
+		ui_view_e *view = window->vf_74(tooltip_view);
+		if (view && view->tooltip[0]) {
+			char text[128];
+			v_snprintf(text, sizeof(text), "<CENTER><FONT FACE=arial.font XSCALE=0.55 YSCALE=0.55 SPACING=1.5 TYPE=5>\\0%s</FONT></CENTER>", view->tooltip);
+			text[sizeof(text) - 1] = 0;
+			entity_base_t *tip = (entity_base_t *)ui_pget(1);
+			if (tip) {
+				tip->set_value("pml", text);
+			}
+		}
+	}
+}
+
 void ui_handler_default_e::vf_70()
 {
 	ui_handler_e::init();

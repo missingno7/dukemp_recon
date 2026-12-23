@@ -80,8 +80,6 @@ static bmem_manager bucket_mm;
 
 static bool rend_active;
 static bool was_fullscreen;
-static void (*capture_list[4])(const hbmp_t *);
-static unsigned int capture_count;
 
 static bool set_merge_size(cvar_t *, const char *value)
 {
@@ -972,37 +970,4 @@ float rend_texel_offset()
 void rend_set_projection_type(projection_mode_t mode)
 {
 	renderer->set_projection(mode);
-}
-
-void rend_screen_capture(void (*func)(const hbmp_t *))
-{
-	capture_list[capture_count++] = func;
-}
-
-inline rect_t::rect_t(float _l, float _r, float _t, float _b)
-{
-	l = _l;
-	r = _r;
-	t = _t;
-	b = _b;
-}
-
-void rend_do_screen_capture()
-{
-	int x, y;
-	hbmp_t bmp;
-
-	if (!capture_count)
-		return;
-	rend_get_params(&x, &y, 0);
-	void *buffer = mem_sys_alloc(x * y * 3);
-	rect_t r(0, (float)x, (float)y, 0);
-	rend_get_image(buffer, &r);
-	bmp.x_size = bmp.x_orig = x;
-	bmp.y_size = bmp.y_orig = y;
-	bmp.type = RGB;
-	bmp.surface = buffer;
-	while (capture_count > 0)
-		capture_list[--capture_count](&bmp);
-	mem_sys_free(buffer);
 }

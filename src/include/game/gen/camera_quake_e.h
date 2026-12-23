@@ -9,8 +9,8 @@ class camera_quake_e : public class_1402d0 {	// size 0x178
 public:
 	int intensity;	// 0x168
 	float ramp_time;	// 0x16c
-	float field_170;	// 0x170
-	int field_174;	// 0x174
+	float start_time;	// 0x170
+	int level;	// 0x174, rises to intensity and falls back to 0
 	camera_quake_e();
 	virtual ~camera_quake_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_ramp_time; }

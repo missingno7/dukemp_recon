@@ -1,6 +1,7 @@
 // Memory manager: cached items, their LRU lists and the block allocator behind them.
 // File name: ours. Class, member and method names: pmd.dll debug information; citem_gen_*: export table.
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 #include "prism3d/mem_inl.h"
 #include "p3/if_ci.h"
@@ -463,16 +464,18 @@ c_item_t *memory_manager::get_resource_fld(const char *name, void *loader, c_ite
 	if (len >= sizeof(item->name))
 		return 0;
 	hash = hash_name(name, len);
-	mid = name[len / 2];
+	unsigned int half = len / 2;
+	mid = name[half];
 	for (unsigned int n = 0; n < num_citas; n++) {
-		item = citems[n];
-		if (item->flags & CI_ANON)
-			continue;
-		for (i = 0; i < SECLEVEL_AR_SIZE; i++) {
-			if (item[i].name_hash == hash && item[i].name[len / 2] == mid && item[i].name[len] == 0
-				&& (item[i].flags & CI_USED) && !memcmp(item[i].name, name, len)) {
-				citems[n][i].refs++;
-				return &citems[n][i];
+		if (!(citems[n]->flags & CI_ANON)) {
+			for (i = 0; i < SECLEVEL_AR_SIZE; i++) {
+				item = citems[n] + i;
+				const char *s = item->name;
+				if (hash == item->name_hash && mid == s[half] && s[len] == 0
+					&& (item->flags & CI_USED) && !memcmp(name, s, len)) {
+					citems[n][i].refs++;
+					return &citems[n][i];
+				}
 			}
 		}
 	}
@@ -533,65 +536,6 @@ void memory_manager::insert_free_mb(mem_block *b)
 		p->f.firstsame = b;
 		b->f.firstsame = 0;
 	}
-}
-
-void *memory_manager::alloc_mem(unsigned int size, c_item_t *item)
-{
-	mem_block *b, *n;
-
-	if (size < 8)
-		size = 8;
-	size = (size + 3) & ~3;
-	if (!f_freemem)
-		mlru_free_last();
-	while (f_freemem->size < size)
-		if (mlru_free_last() < 0)
-			break;
-	if (f_freemem->size < size)
-		defragment(size);
-	for (b = f_freemem; b->f.nexts && b->f.nexts->size >= size; b = b->f.nexts)
-		;
-	if (b->f.firstsame) {
-		n = b->f.firstsame;
-		b->f.firstsame = n->f.nexts;
-		if (b->f.firstsame)
-			b->f.firstsame->f.prevs = b;
-		b = n;
-	} else if (f_freemem == b) {
-		if ((f_freemem = f_freemem->f.nexts) != 0)
-			f_freemem->f.prevs = 0;
-	} else {
-		b->f.prevs->f.nexts = b->f.nexts;
-		if (b->f.prevs->f.nexts)
-			b->f.nexts->f.prevs = b->f.prevs;
-	}
-	if (b->size - size >= sizeof(mem_block)) {
-		if (!item) {
-			n = b;
-			b = (mem_block *)((char *)b + (b->size - size));
-			n->size = (char *)b - (char *)n - BLOCK_HEADER;
-			b->next = n->next;
-			if (b->next)
-				b->next->prev = b;
-			b->prev = n;
-			n->next = b;
-			insert_free_mb(n);
-		} else {
-			n = (mem_block *)((char *)b + size + BLOCK_HEADER);
-			n->size = b->size - size - BLOCK_HEADER;
-			n->next = b->next;
-			if (n->next)
-				n->next->prev = n;
-			n->prev = b;
-			b->next = n;
-			insert_free_mb(n);
-		}
-	} else if (!b->next)
-		size = b->size;
-	b->u.item = item;
-	mal_allocated += size;
-	b->size = size | BLOCK_USED;
-	return (char *)b + BLOCK_HEADER;
 }
 
 // A block of the same size hangs either behind its predecessor or below the first block of its size.
@@ -989,4 +933,250 @@ int memory_manager::mlru_free_last()
 		return 0;
 	}
 	return -1;
+}
+
+#define MAX_FRAMES 4
+
+// Closes the gaps: an item whose block follows a free one moves down, another one moves into the smallest known gap that is large enough.
+// size: stop as soon as a free block of this size exists.
+void memory_manager::defragment(unsigned int size)
+{
+	static mem_block *frames[MAX_FRAMES];
+	unsigned int i;
+
+	for (i = 0; i < num_mems; i++) {
+		int count = 0;
+		if (!memories[i])
+			continue;
+		mem_block *b = (mem_block *)memories[i]->amem;
+		while (b) {
+			if (b->size & BLOCK_USED) {
+				unsigned int need = b->size - BLOCK_USED;
+				if (b->u.item && b->u.item->fixed <= 0) {
+					int best = -1;
+					for (int j = 0; j < count; j++)
+						if (frames[j]->size >= need && (best < 0 ? true : frames[j]->size < frames[best]->size))
+							best = j;
+					if (b->next && b->prev && !(b->prev->size & BLOCK_USED)) {
+						mem_block *prev = b->prev;
+						sremove_free_mb(prev);
+						if (count > 0 && frames[count - 1] == prev)
+							count--;
+						prev->u.item = b->u.item;
+						prev->size = b->size;
+						mem_block *next = b->next;
+						c_item_t *item = b->u.item;
+						item->ci_ops->move(item, (char *)prev + BLOCK_HEADER);
+						mem_block *n = (mem_block *)((char *)prev + need + BLOCK_HEADER);
+						n->prev = prev;
+						n->next = next;
+						n->size = (char *)next - (char *)n - BLOCK_HEADER;
+						prev->next = n;
+						next->prev = n;
+						free_mem((char *)n + BLOCK_HEADER);
+						b = prev->next;
+						continue;
+					} else if (best >= 0 && b->next) {
+						sremove_free_mb(frames[best]);
+						frames[best]->size = b->size;
+						frames[best]->u.item = b->u.item;
+						b->u.item->ci_ops->move(b->u.item, (char *)frames[best] + BLOCK_HEADER);
+						if ((char *)frames[best]->next - (char *)frames[best] - need - BLOCK_HEADER >= sizeof(mem_block)) {
+							mem_block *n = (mem_block *)((char *)frames[best] + need + BLOCK_HEADER);
+							n->next = frames[best]->next;
+							n->next->prev = n;
+							n->prev = frames[best];
+							frames[best]->next = n;
+							n->size = (char *)n->next - (char *)n - BLOCK_HEADER;
+							insert_free_mb(n);
+							frames[best] = n;
+						} else {
+							count--;
+							for (; best < count; best++)
+								frames[best] = frames[best + 1];
+						}
+						mem_block *prev = b->prev;
+						free_mem((char *)b + BLOCK_HEADER);
+						b = prev->next;
+					} else
+						b = b->next;
+				} else
+					b = b->next;
+			} else {
+				if (b->size >= size)
+					return;
+				int j;
+				for (j = 0; j < count; j++)
+					if (frames[j] == b)
+						break;
+				if (j == count) {
+					if (count == MAX_FRAMES) {
+						for (j = MAX_FRAMES - 1; j > 0; j--)
+							frames[j - 1] = frames[j];
+						count = MAX_FRAMES - 1;
+					}
+					frames[count++] = b;
+				}
+				b = b->next;
+			}
+		}
+	}
+}
+
+static void flags_string(char *s, c_item_t *item);
+static char *size_string(char *s, int size, int width);
+static const char *name_tail(const char *name, int max);
+
+#define ITEM_NAME(item) ((item)->flags & CI_ANON ? "<anonymous>" : (item)->name)
+
+// What to list: 0 blocks, 1 items, 2 memory LRU, 3 hardware LRUs; + 4: with the children.
+void memory_manager::log_dump(int type)
+{
+	int total = 0;
+	int count = 0;
+
+	if ((type & 3) == 1) {
+		message("Items in memory manager %8.8lx:", this);
+		message("%-32.32s %-8.8s %8.8s %8.8s flags", "Name", "Itemsize", "pos/offs", "hw_cont");
+		for (unsigned int i = 0; i < num_citas; i++) {
+			int step = citems[i]->flags & CI_ANON ? offsetof(c_item_t, name) : sizeof(c_item_t);
+			for (int j = 0; j < SECLEVEL_AR_SIZE; j++) {
+				c_item_t *item = (c_item_t *)((char *)citems[i] + j * step);
+				if ((item->flags & CI_USED) && !item->parent) {
+					char sz[16], fl[16];
+					flags_string(fl, item);
+					message("%-32.32s %s %8.8lx %8.8lx %s", name_tail(ITEM_NAME(item), 32), size_string(sz, item->size, 8), item->mem_data, item->hw_data, fl);
+					total += item->size;
+					count++;
+					if (type & 4) {
+						for (c_item_t *child = item->first_child; child; child = child->group.next) {
+							flags_string(fl, child);
+							unsigned long offset = child->mem_offset;
+							if (child->flags & CI_MEM)
+								offset -= item->mem_offset;
+							message(" %-31.31s %s %8.8lx %8.8lx %s", name_tail(ITEM_NAME(child), 31), size_string(sz, child->size, 8), offset, child->hw_data, fl);
+							total += child->size;
+							count++;
+						}
+					}
+				}
+			}
+		}
+	} else if ((type & 3) == 2) {
+		message("Items in memory-lru for memory manager %8.8lx:", this);
+		message("%-32.32s %-8.8s %8.8s %8.8s flags", "Name", "Itemsize", "pos/offs", "hw_cont");
+		for (c_item_t *item = mem_lru.first; item; item = item->m_lru.next) {
+			char sz[16], fl[16];
+			flags_string(fl, item);
+			message("%-32.32s %s %8.8lx %8.8lx %s", name_tail(ITEM_NAME(item), 32), size_string(sz, item->size, 8), item->mem_data, item->hw_data, fl);
+			total += item->size;
+			count++;
+			if (type & 4) {
+				for (c_item_t *child = item->first_child; child; child = child->group.next) {
+					flags_string(fl, child);
+					unsigned long offset = child->mem_offset;
+					if (child->flags & CI_MEM)
+						offset -= item->mem_offset;
+					message(" %-31.31s %s %8.8lx %8.8lx %s", name_tail(ITEM_NAME(child), 31), size_string(sz, child->size, 8), offset, child->hw_data, fl);
+					total += child->size;
+					count++;
+				}
+			}
+		}
+	} else if ((type & 3) == 3) {
+		message("Items in hw-lru for memory manager %8.8lx:", this);
+		message("%-32.32s %-8.8s %8.8s %8.8s flags", "Name", "Itemsize", "pos/offs", "hw_cont");
+		for (unsigned int i = 0; i < num_hwtypes; i++) {
+			if (hw_types[i]) {
+				message("---- hw %d (%s):", i, hw_types[i]->name);
+				for (c_item_t *item = hw_types[i]->lru.first; item; item = item->hw_lru.next) {
+					char sz[16], fl[16];  // the original prints the flags without setting them
+					unsigned long offset;
+					if (item->parent && (item->flags & CI_MEM))
+						offset = item->mem_offset - item->parent->mem_offset;
+					else
+						offset = item->mem_offset;
+					message("%-32.32s %s %8.8lx %8.8lx %s", name_tail(ITEM_NAME(item), 32), size_string(sz, item->size, 8), offset, item->hw_data, fl);
+					total += item->size;
+					count++;
+				}
+			}
+		}
+	} else if ((type & 3) == 0) {
+		message("Blocks for memory manager %8.8lx:", this);
+		message("%-32.32s %8.8s %8.8s %s", "Name", "MB-addr", "MB-Size", "Flags");
+		for (unsigned int i = 0; i < num_mems; i++) {
+			mem_pool *pool = memories[i];
+			if (pool) {
+				char sz[16], fl[16];
+				message("memory pool %d (unaligned %8.8lx, size %s):", i, memories[i]->mem, size_string(sz, pool->size, -8));
+				for (mem_block *b = (mem_block *)(((unsigned int)memories[i]->mem + 7) & ~7); b; b = b->next) {
+					if ((b->size & BLOCK_USED) && b->u.item) {
+						c_item_t *item = b->u.item;
+						flags_string(fl, item);
+						const char *name = name_tail(ITEM_NAME(item), 32);
+						message("%-32.32s %8.8lx %s %s", name, b, size_string(sz, b->size & ~BLOCK_USED, 8), fl);
+						total += item->size;
+					}
+					count++;
+				}
+			}
+		}
+	} else {
+		error("unknown type in log_dump: %d", type & 3);
+		return;
+	}
+	if (count)
+		message("--\n%d entries, %d bytes occupied", count, total);
+}
+
+static void flags_string(char *s, c_item_t *item)
+{
+	if (item) {
+		s[0] = item->flags & CI_USED ? 'u' : ' ';
+		s[1] = item->flags & CI_ANON ? 'a' : ' ';
+		s[2] = item->parent ? 'c' : ' ';
+		s[3] = item->flags & CI_MEM ? 'm' : ' ';
+		s[4] = item->flags & CI_HW ? 'h' : ' ';
+		s[5] = item->flags & CI_DESTROY ? 'd' : ' ';
+		s[6] = item->flags & CI_PRECACHE ? 'p' : ' ';
+		s[7] = item->flags & CI_MLRU ? 'M' : ' ';
+		s[8] = item->flags & CI_NOMLRU ? 'D' : ' ';
+		s[9] = item->refs > 0 ? 'r' : ' ';
+		s[10] = item->fixed > 0 ? 'f' : ' ';
+		s[11] = item->locked > 0 ? 'l' : ' ';
+		s[12] = 0;
+	} else
+		strcpy(s, "            ");
+}
+
+// The size in the largest unit that needs fewer digits than the width. A negative width: no padding.
+static char *size_string(char *s, int size, int width)
+{
+	unsigned int max = width > 0 ? width : -width;
+	const char *unit = "BKM";
+
+	for (;;) {
+		unsigned int digits = 0;
+		for (int n = size; n > 0; n /= 10)
+			digits++;
+		if (digits < max)
+			break;
+		size = (unsigned int)size >> 10;
+		unit++;
+	}
+	if (width >= 0)
+		sprintf(s, "%*d%c", width, size, *unit);
+	else
+		sprintf(s, "%d%c", size, *unit);
+	return s;
+}
+
+static const char *name_tail(const char *name, int max)
+{
+	int len = strlen(name);
+
+	if (len > max)
+		name += len - max;
+	return name;
 }

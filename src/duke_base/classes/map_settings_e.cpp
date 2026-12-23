@@ -18,6 +18,19 @@ evalue_def_t map_settings_e::evd_recordable = { &map_settings_e::evd_gravity_sca
 evalue_def_t map_settings_e::evd_map_info = { &map_settings_e::evd_recordable, "map_info", 0, "", ET_STRING, 0x2, 4, 2, 0xf8, -1, 0xfc, 0, ME_DSTRING, 0 };
 evalue_def_t map_settings_e::evd_far_clip = { &map_settings_e::evd_map_info, "far_clip", 0, &def_far_clip, ET_INT, 0x0, sizeof(int), -1, offsetof(map_settings_e, far_clip), -1, -1, 0, ME_INT, 0 };
 
+map_settings_e::map_settings_e()
+{
+	type |= 0x200000;
+	type_user |= 0x40000;
+	episode_type = 0;
+	episode_part = 0;
+	gravity_scale = def_gravity_scale;
+	recordable = def_recordable;
+	map_info = 0;
+	map_info_count = 0;
+	far_clip = def_far_clip;
+}
+
 map_settings_e::~map_settings_e()
 {
 	game_module->sub_e6f90(this);

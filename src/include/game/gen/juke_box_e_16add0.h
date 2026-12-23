@@ -11,7 +11,9 @@ public:
 	float fade_out_time;	// 0x410c
 	bool pausable;	// 0x4110
 	pin_t active;	// 0x4114
-	char unk_417c[12];
+	int full_volume;	// 0x417c: names of these three ours
+	float fade_start;	// 0x4180
+	snd_element_t *waiting;	// 0x4184: stopped music that starts from the beginning
 	juke_box_e_16add0();
 	virtual ~juke_box_e_16add0();
 	virtual evalue_def_t *get_evalue_root() { return &evd_pausable; }

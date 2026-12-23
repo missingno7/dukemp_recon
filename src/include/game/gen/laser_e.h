@@ -16,12 +16,12 @@ public:
 	pin_t obstructed;	// 0xa68
 	pin_t world_obstructed;	// 0xad0
 	pin_t active;	// 0xb38
-	c_item_t *field_ba0;	// 0xba0
-	int field_ba4;	// 0xba4
-	int field_ba8;	// 0xba8
-	int field_bac;	// 0xbac
-	char unk_bb0[12];
-	bool field_bbc;	// 0xbbc
+	c_item_t *material;	// 0xba0: names from here on ours
+	vec3_t *points;	// 0xba4
+	vec2_t *texcoords;	// 0xba8
+	unsigned short *indices;	// 0xbac
+	vec3_t end;	// 0xbb0
+	bool visible;	// 0xbbc
 	laser_e();
 	virtual ~laser_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_actor_collide; }

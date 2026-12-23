@@ -10,12 +10,10 @@ public:
 	dstring_t *launch_list;	// 0xa14
 	int launch_list_count;	// 0xa18
 	bool all_at_once;	// 0xa1c
-	int field_a20;	// 0xa20
-	int field_a24;	// 0xa24
-	int field_a28;	// 0xa28
-	float field_a2c;	// 0xa2c
+	vec3_t direction;	// 0xa20: names of these two ours
+	float speed;	// 0xa2c
 	pin_t active;	// 0xa30
-	int field_a98;	// 0xa98
+	entity_t **entities;	// 0xa98: found by the names of launch_list, name ours
 	launcher_entity_e();
 	virtual ~launcher_entity_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_all_at_once; }

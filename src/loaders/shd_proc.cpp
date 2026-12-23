@@ -295,7 +295,7 @@ void parse_common(text_parser_t *parser, shader_t *shader, const char *name)
 		} else if (!_strnicmp(token, "material", 8)) {
 			parser->read_token(token, sizeof(token));
 			material_db_request();
-			shader->material_idx = ((unsigned short (*)(const char *))material_name2idx)(token);
+			shader->material_idx = material_name2idx(token);
 			material_db_release();
 		} else
 			error("unexpected token '%s' in shader %s on line %d", token, name, parser->report_current_line());

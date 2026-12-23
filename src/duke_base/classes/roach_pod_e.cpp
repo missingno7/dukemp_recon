@@ -199,3 +199,23 @@ void roach_pod_e::vf_106(unsigned char a1)
 		return;
 	}
 }
+
+int roach_pod_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &a4)
+{
+	int command_count = 0;
+	int point_count = 0;
+	points[point_count] = mass.c_rotation;
+	ypr_2_cartes(&points[point_count], points[point_count]);
+	points[point_count] *= mass.dimensions[2] * 2.0f;
+	const vec3_t &pos = mass.r_position;
+	points[point_count] += pos;
+	points[point_count + 1] = pos;
+	commands[command_count].type = DTE_LINE;
+	commands[command_count].offset = point_count;
+	commands[command_count].count = 2;
+	commands[command_count].color = 0xff008080;
+	point_count += 2;
+	command_count++;
+	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff008080);
+	return command_count;
+}

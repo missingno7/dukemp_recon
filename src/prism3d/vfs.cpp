@@ -148,46 +148,6 @@ int vfs_put_inode(vfs_inode *n, int count)
 	return left;
 }
 
-// The lists are sorted by name; entries of the same name are sorted by falling mount order.
-void vfs_add_dirent(vfs_inode *dir, vfs_dirent *e)
-{
-	vfs_dirent **list = dir->hash[e->hash & dir->hash_mask];
-	int pos = 0;
-	int count = 0;
-
-	if (list) {
-		for (; list[pos]; pos++) {
-			vfs_dirent *c = list[pos];
-			int r = memcmp(c->name, e->name, c->length < e->length ? c->length : e->length);
-
-			if (r != 0) {
-				if (r >= 0)
-					break;
-				continue;
-			}
-			if (c->length > e->length)
-				break;
-			if (c->length < e->length)
-				continue;
-			if (c->order <= e->order)
-				break;
-		}
-		count = pos;
-		while (list[count])
-			count++;
-		count++;
-	}
-	if (!(count & 15)) {
-		list = (vfs_dirent **)mem_sys_realloc(list, (count + 16) * sizeof(vfs_dirent *));
-		dir->hash[e->hash & dir->hash_mask] = list;
-		if (!count)
-			list[1] = 0;
-	}
-	for (; count > pos; count--)
-		list[count] = list[count - 1];
-	list[pos] = e;
-}
-
 void vfs_mount_add(vfs_mount *m, vfs_inode *n)
 {
 	if (n->mount == m)
@@ -624,14 +584,18 @@ P3_EXPORT void *vfs_open(const char *path, int flags, unsigned short mode)
 	else if (flags & _O_EXCL)
 		errno = -EEXIST;  // sic: negative
 	else {
-		if (VFS_IS_DIR(n->mode) || CAN_OPEN(flags, n->mount->access)) {
+		int failed;
+		if (!VFS_IS_DIR(n->mode) && !CAN_OPEN(flags, n->mount->access)) {
+			f = (vfs_file *)-1;
+			failed = 1;
+		} else {
 			f = n->ops->open(n, flags, mode);
-			if (!VFS_IS_ERR(f))
-				return f;
-			err = (int)f;
-		} else
-			err = -1;
-		errno = -err;
+			failed = VFS_IS_ERR(f);
+		}
+		if (failed)
+			errno = -(int)f;
+		else
+			return f;
 	}
 	if (!VFS_IS_ERR(n) && VFS_IS_DIR(n->mode))
 		return 0;

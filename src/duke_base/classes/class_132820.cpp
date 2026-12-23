@@ -312,6 +312,54 @@ void class_132820::start_respawn()
 	respawned_pin.send(sid, uid, 1);
 }
 
+void class_132820::run_respawn()
+{
+	float dt = get_tdelta();
+	bool done = true;
+	int i;
+	switch (respawn_state) {
+	case 1:
+		for (i = 0; i < NUM_RESPAWN_MOTES; i++) {
+			vec3_t pos;
+			pos = motes[i].sprite->pos;
+			if (i < NUM_RESPAWN_MOTES * 0.5f) {
+				pos[1] -= dt * 30.0f;
+				pos.rotate_yaw(dt * -400.0f);
+			} else {
+				pos[1] += dt * 30.0f;
+				pos.rotate_yaw(dt * 400.0f);
+			}
+			motes[i].fade = V_MAX(0.0f, motes[i].fade - dt);
+			unsigned char c = (unsigned char)((1.0f - motes[i].fade) * 255.0f);
+			if (c < 255)
+				done = false;
+			motes[i].sprite->pos = pos;
+			motes[i].sprite->color = PACK_COLOR(c, c, c, c);
+		}
+		if (done) {
+			for (i = 0; i < NUM_RESPAWN_MOTES; i++)
+				motes[i].fade = 1.0f;
+			respawn_state = 2;
+			if (respawn_sound) {
+				snd_position(respawn_sound, get_world_pos());
+				snd_play(respawn_sound);
+			}
+		}
+		break;
+	case 2:
+		for (i = 0; i < NUM_RESPAWN_MOTES; i++) {
+			unsigned char c = (unsigned char)(motes[i].fade * 255.0f);
+			motes[i].fade = V_MAX(0.0f, motes[i].fade - dt * 0.75f);
+			motes[i].sprite->color = PACK_COLOR(c, c, c, c);
+			if (c > 0)
+				done = false;
+		}
+		if (done)
+			respawn_state = 0;
+		break;
+	}
+}
+
 void class_132820::draw(const vec3_t &a1)
 {
 	vec3_t origin(0.0f, 0.0f, 0.0f);

@@ -1,8 +1,12 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/cvar_e.h"
+#include "p3/p3_defs.h"
+#include "p3/if_cvar.h"
+#include "p3/p3_system.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+#include <stdio.h>
 
 const char *classname_cvar = "cvar";
 
@@ -25,4 +29,23 @@ cvar_e::cvar_e()
 
 cvar_e::~cvar_e()
 {
+}
+
+void cvar_e::c_handler()
+{
+	if (set_value.changed) {
+		cvar_t *var = cvar_get(cvar.get_text());
+		set_value.reset();
+		if (var) {
+			char text[256];
+			sprintf(text, "%d", set_value.value);
+			var->set(text);
+		}
+	}
+	if (get.changed) {
+		cvar_t *var = cvar_get(cvar.get_text());
+		get.reset();
+		if (var)
+			get_value.send(sid, uid, v_atoi(var->value));
+	}
 }

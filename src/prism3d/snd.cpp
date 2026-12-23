@@ -179,6 +179,18 @@ P3_EXPORT int snd_sys_get_hw_type()
 	return sound_ops.hw_type;
 }
 
+void snd_sys_check_playlist()
+{
+	vdatalist_t::node_t *n, *next;
+
+	for (n = play_list.get_first(); n; n = next) {
+		snd_element_t *e = (snd_element_t *)play_list.get_data(n);
+		next = play_list.get_next(n);
+		if (!(e->flags & SND_NOCHECK))
+			snd_playing(e);
+	}
+}
+
 void snd_sys_apply()
 {
 	for (vdatalist_t::node_t *n = play_list.get_first(); n; n = play_list.get_next(n)) {

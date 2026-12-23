@@ -50,10 +50,10 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void update_local_transforms();
 	virtual void touch(colldesc_t *);
-	void set_closed(float *part);	// 0x111220, names ours
-	void set_opened(float *part);	// 0x1112d0
+	void set_closed(float &part);	// 0x111220, names ours
+	void set_opened(float &part);	// 0x1112d0
 	void set_running();	// 0x111380
-	void turn(const float *part);	// 0x111400
+	void turn(const float &part);	// 0x111400
 	static evalue_def_t evd_open_speed, evd_close_speed, evd_open_angle, evd_start_open, evd_powered_mode, evd_activation, evd_auto_close_delay, evd_sound_on_open, evd_sound_on_close, evd_sound_runing, evd_min_sound_dist, evd_max_sound_dist, evd_direction;
 	static evalue_def_t *last_evalue_def() { return &evd_direction; }
 };

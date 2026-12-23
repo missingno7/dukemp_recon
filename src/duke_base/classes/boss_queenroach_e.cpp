@@ -822,7 +822,7 @@ void boss_queenroach_e::begin_leap_swipe()
 	push_velocity *= 300.0f;
 	camera_quake_e *quake = (camera_quake_e *)game_module->sub_e9120(game_module->get_game()->world, classname_camera_quake, 0);
 	if (quake) {
-		quake->field_174 = 50;
+		quake->level = 50;
 		quake->ramp_time = 0.1f;
 		quake->init();
 		quake->vf_64();

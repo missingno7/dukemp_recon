@@ -49,22 +49,22 @@ void pin_t::connect(const char *dest)
 
 void pin_t::disconnect(const char *dest)
 {
-	wire_t *w = wires;
-	if (w) {
-		wire_t *prev = w;
-		if (!strcmp(dest, w->dest_name)) {
+	wire_t *w;
+	if (wires) {
+		wire_t *prev = wires;
+		if (!strcmp(dest, wires->dest_name)) {
+			w = wires;
 			wires = w->next;
 			delete w;
 			return;
 		}
-		while ((w = prev->next) != NULL) {
-			if (!strcmp(dest, w->dest_name)) {
+		for (; prev->next; prev = prev->next) {
+			if (!strcmp(dest, prev->next->dest_name)) {
 				w = prev->next;
 				prev->next = w->next;
 				delete w;
 				return;
 			}
-			prev = w;
 		}
 	}
 }

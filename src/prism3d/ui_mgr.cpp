@@ -118,6 +118,172 @@ ui_mgr_t::~ui_mgr_t()
 	mem_sys_free(events);
 }
 
+void ui_mgr_t::command()
+{
+	if (cmd_argc() <= 1) {
+		error("<ui> bad command arg 0");
+		return;
+	}
+	if (cmd_argv()[1][0] == '?' && !cmd_argv()[1][1]) {
+		message("\\yui command[[:flags] [name[:class[:handler]] [\"parameters\"]]]");
+		message("\\rcommand");
+		message("'s'(how)    - shows a window. Parameters [ui_script [xpos ypos]] ");
+		message("'h'(ide)    - hides a window");
+		message("'t'(oggle)  - toggles window. For parameters see 's'");
+		message("'i'(nsert)  - inserts a window. For parameters see 's'");
+		message("'r'(emove)  - removes a window");
+		message("'c'(ommand) - commands ui component. Parameters [component_name parameters]");
+		message("\\rflags");
+		message("'v'(iew)   - hides a pointer atop this window");
+		message("'l'(ock 0) - doesn't lock input when showing this window");
+		message("'m'(odular)- makes a window modular");
+		message("'f'(ocus 0)- doesn't grab focus when showing this window");
+		message("'k'(eywtch)- create as 'keywatcher'");
+		message("'t'(opmost)- create as topmost");
+		message("'b'(ottomm)- create as bottommost");
+		return;
+	}
+
+	int flags = 0;
+	char *what;
+	char *p = strchr(cmd_argv()[1], ':');
+	if (p) {
+		*p = '\0';
+		what = cmd_argv()[1];
+		for (const char *s = p + 1; *s; s++) {
+			switch (*s) {
+			case 'v':
+				flags |= UIW_VIEW;
+				break;
+			case 'm':
+				flags |= UIW_MODAL;
+				break;
+			case 'l':
+				flags |= UIW_NO_LOCK;
+				break;
+			case 'f':
+				flags |= UIW_NO_FOCUS;
+				break;
+			case 'k':
+				flags |= UIW_KEY_WATCHER;
+				break;
+			case 't':
+				flags |= UIW_TOPMOST;
+				break;
+			case 'b':
+				flags |= UIW_BOTTOMMOST;
+				break;
+			}
+		}
+	} else
+		what = cmd_argv()[1];
+
+	if (*what == '!') {
+		special(what, cmd_argc() > 2 ? cmd_argv()[2] : "");
+		return;
+	}
+	if (cmd_argc() <= 2) {
+		error("<ui> bad command arg 1");
+		return;
+	}
+
+	char *name;
+	char *wclass = 0;
+	char *handler = 0;
+	p = strchr(cmd_argv()[2], ':');
+	if (p) {
+		*p = '\0';
+		name = cmd_argv()[2];
+		p++;
+		char *q = strchr(p, ':');
+		if (q) {
+			*q++ = '\0';
+			wclass = p;
+			handler = q;
+		} else if (*p)
+			wclass = p;
+	} else
+		name = cmd_argv()[2];
+
+	char *parameters = 0;
+	if (cmd_argc() > 3)
+		parameters = cmd_argv()[3];
+
+	arg_t args;
+	if (!stricmp(what, "i")) {
+		if (wget(wclass, name, false))
+			error("<ui> (i) %s:%s already exists", name, wclass);
+		else
+			winsert_src(wclass, name, flags, handler, parameters);
+	} else if (!stricmp(what, "r")) {
+		ui_window_e *w = wget(wclass, name, false);
+		if (!w)
+			error("<ui> (r) %s:%s does not exist", name, wclass);
+		else
+			wremove(w);
+	} else if (!stricmp(what, "s")) {
+		args.argc = 0;
+		if (parameters)
+			args.separate(parameters, ' ', -1, true, false);
+		ui_window_e *w = wget(wclass, name, false);
+		if (!w) {
+			if (parameters)
+				w = winsert_src(wclass, name, flags, handler, args.argv[0]);
+			if (!w) {
+				error("<ui> (s) %s:%s could not be created/found", name, wclass);
+				return;
+			}
+		}
+		if (args.argc >= 3) {
+			float x = v_atof(args.argv[1]);
+			float y = v_atof(args.argv[2]);
+			w->vf_88(w->from_x(x), w->from_y(y));
+		}
+		wshow(w, false);
+	} else if (!stricmp(what, "h")) {
+		if (wclass && !*wclass)
+			wclass = 0;
+		if (name && !*name)
+			name = 0;
+		ui_window_e *w = wget(wclass, name, true);
+		if (!w)
+			error("<ui> (h) %s:%s was not found", name, wclass);
+		else
+			whide(w);
+	} else if (!stricmp(what, "t")) {
+		args.argc = 0;
+		if (parameters)
+			args.separate(parameters, ' ', -1, true, false);
+		ui_window_e *w = wget(wclass, name, false);
+		if (!w) {
+			if (parameters)
+				w = winsert_src(wclass, name, flags, handler, args.argv[0]);
+			if (!w) {
+				error("<ui> (t) %s:%s could not be created/found", name, wclass);
+				return;
+			}
+		}
+		if (w->is_visible()) {
+			whide(w);
+			return;
+		}
+		if (args.argc >= 3) {
+			float x = v_atof(args.argv[1]);
+			float y = v_atof(args.argv[2]);
+			w->vf_88(w->from_x(x), w->from_y(y));
+		}
+		wshow(w, false);
+	} else if (!stricmp(what, "c")) {
+		if (*name && *name == '!')
+			special(name, parameters);
+		else {
+			ui_window_e *w = wget(wclass, name, false);
+			if (w)
+				w->vf_72(parameters);
+		}
+	}
+}
+
 void ui_mgr_t::system()
 {
 	if (pending_signal == GSIG_term) {
@@ -345,6 +511,39 @@ void ui_mgr_t::whide(ui_window_e *w)
 			}
 			wfocus(w);
 		}
+	}
+}
+
+static inline bool is_topmost(const vptrlist_t::node_t *n)
+{
+	return n && (((ui_window_e *)n->ptr)->field_208 & UIW_TOPMOST);
+}
+
+void ui_mgr_t::link_shown(ui_window_e *w, bool bottom)
+{
+	vptrlist_t::node_t *node;
+
+	if (!(w->field_208 & UIW_BOTTOMMOST) && !bottom) {
+		bool focus = true;
+		node = shown.get_first();
+		while (is_topmost(node)) {
+			focus &= (((ui_window_e *)node->ptr)->field_208 & UIW_NO_FOCUS) != 0;
+			node = node->next;
+		}
+		if (node)
+			shown.insert(node, w);
+		else
+			shown.append(w);
+		if (focus && !(w->field_208 & UIW_NO_FOCUS))
+			wfocus(w);
+	} else {
+		for (node = shown.get_last(); node; node = node->prev) {
+			if (!(((ui_window_e *)node->ptr)->field_208 & UIW_BOTTOMMOST)) {
+				shown.append(node, w);
+				return;
+			}
+		}
+		shown.insert(w);
 	}
 }
 

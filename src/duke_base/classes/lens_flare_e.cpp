@@ -1,7 +1,13 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/lens_flare_e.h"
 #include "game/gen/game_module_t.h"
+#include "p3/p3_asm.h"
+#include "p3/if_ci.h"
+#include "p3/if_rend.h"
 #include <stddef.h>
+#include <string.h>
+#include <math.h>
+#include <stdlib.h>
 
 const char *classname_lens_flare = "lens_flare";
 
@@ -26,10 +32,10 @@ lens_flare_e::lens_flare_e()
 	shader = 0;
 	blockedshader[0] = 0;
 	shader_count = 0;
-	field_b14 = 0;
-	field_b18 = 0;
-	field_b1c = 0;
-	field_b20 = 0;
+	items = 0;
+	sprites = 0;
+	blocked_item = 0;
+	blocked_sprite = 0;
 	infinite = def_infinite;
 	directional = def_directional;
 	start_active = def_start_active;
@@ -49,4 +55,131 @@ lens_flare_e::~lens_flare_e()
 void lens_flare_e::c_handler()
 {
 	entity_t::c_handler();
+}
+
+void lens_flare_e::init()
+{
+	object_e::init();
+	active.value = start_active;
+	visible = 0;
+	items = (c_item_t **)mem_sys_alloc(shader_count * sizeof(c_item_t *));
+	memset(items, 0, shader_count * sizeof(c_item_t *));
+	sprites = (sprite_t **)mem_sys_alloc(shader_count * sizeof(sprite_t *));
+	memset(sprites, 0, shader_count * sizeof(sprite_t *));
+	for (unsigned int i = 0; i < shader_count; i++) {
+		items[i] = mm_precache(shader + i * 64);
+		sprites[i] = (sprite_t *)mem_sys_alloc(sizeof(sprite_t));
+		sprites[i]->uv0.set(0.0f, 0.0f);
+		sprites[i]->uv1.set(1.0f, 1.0f);
+		sprites[i]->size = 1.0f;
+	}
+	blocked_item = mm_precache(blockedshader);
+	blocked_sprite = (sprite_t *)mem_sys_alloc(sizeof(sprite_t));
+	blocked_sprite->uv0.set(0.0f, 0.0f);
+	blocked_sprite->uv1.set(1.0f, 1.0f);
+	blocked_sprite->size = 1.0f;
+	mass.radius = 1.0f;
+	distance = 400.0f;
+	mirrored = true;
+	cos_fov = t_cos_d(fov * 0.5f);
+	mass.coll_matcher.reset_rules(true);
+	mass.stop_matcher.reset_rules(true);
+	mass.coll_matcher.deny_superset(0x100, 0x10000, false);
+	mass.stop_matcher.deny_superset(0x100, 0x10000, false);
+	mass.coll_matcher.deny_superset(0x100, 0x20000, false);
+	mass.stop_matcher.deny_superset(0x100, 0x20000, false);
+}
+
+void lens_flare_e::destroy()
+{
+	for (unsigned int i = 0; i < shader_count; i++) {
+		if (!items)
+			break;
+		if (items[i])
+			ci_dec_refs(items[i]);
+		items[i] = 0;
+		if (sprites[i])
+			mem_sys_free(sprites[i]);
+		sprites[i] = 0;
+	}
+	mem_sys_free(items);
+	mem_sys_free(sprites);
+	if (blocked_item) {
+		ci_dec_refs(blocked_item);
+		blocked_item = 0;
+	}
+	mem_sys_free(blocked_sprite);
+	blocked_sprite = 0;
+	entity_t::destroy();
+}
+
+static inline void normalize_rgh(vec2_t &v)
+{
+	float scale = recip_rgh(sqrt_rgh(v[0] * v[0] + v[1] * v[1]));
+	v[0] *= scale;
+	v[1] *= scale;
+}
+
+void lens_flare_e::draw(const vec3_t &p)
+{
+	entity_t::draw(p);
+	update_transforms();
+	if (active.value) {
+		visible = check_visible();
+		if (visible > 0 && visible <= 2) {
+			update_line();
+			float fov_x, fov_y, scale;
+			rend_projection_get(&fov_x, &fov_y, &scale);
+			scale = recip_rgh(1.0001f - t_cos_d(scale * 0.5f));
+			float level = __min(1.0f, __max(0.0f, 1.0f - (1.0f - view_dot) * scale));
+			float turn = __min(1.0f, __max(0.0f, 1.0f - (1.0f - flat_dot) * scale));
+			int c = (int)(level * 255.0f);
+			unsigned int color = (((((0xffffff00 | c) << 8) | c) << 8) | c);
+			float angle_end = turn * 90.0f;
+			float angle_start = angle_end;
+			if (mirrored)
+				angle_start = -angle_start;
+			else
+				angle_end = -angle_end;
+			vec3_t pos;
+			if (visible == 1) {
+				for (unsigned int i = 0; i < shader_count; i++) {
+					float t = div_rgh((float)i, (float)(shader_count - 1));
+					pos.lerp(near_start, near_end, t);
+					sprites[i]->pos = pos;
+					sprites[i]->color = color;
+					sprites[i]->rotation = (float)(shader_count - i - 1) * angle_start + (float)i * angle_end;
+					rend_sprite(items[i], pos, radius, 1, sprites[i], 1.0f, 1.0f, false, -1.0f);
+				}
+			} else {
+				blocked_sprite->pos = near_start;
+				blocked_sprite->color = color;
+				blocked_sprite->rotation = angle_start;
+				rend_sprite(blocked_item, pos, radius, 1, blocked_sprite, 1.0f, 1.0f, false, -1.0f);
+			}
+		}
+	}
+	if (game_module->sub_e6eb0()) {
+		rend_set_projection_type(PM_FRUSTUM);
+		vec3_t dir;
+		ypr_2_cartes(&dir, mass.c_rotation);
+		vec3_t to = get_world_pos() + dir * 100.0f;
+		rend_line_plain(0xff, get_world_pos(), to);
+		if (visible == 1 && active.value)
+			rend_line_plain(0xffffff, start, end);
+	}
+}
+
+int lens_flare_e::edit_draw(edit_draw_command_t *commands, vec3_t *v, edit_draw_state_t, const vec3_t &)
+{
+	v[0] = mass.c_rotation;
+	ypr_2_cartes(&v[0], v[0]);
+	v[0] *= 50.0f;
+	v[0] += mass.r_position;
+	v[1] = mass.r_position;
+	commands->type = DTE_LINE;
+	commands->offset = 0;
+	commands->count = 2;
+	commands->color = 0xff0000ff;
+	return 1;
 }

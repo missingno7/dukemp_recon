@@ -244,7 +244,7 @@ void ai_server_t::play_explosions()
 			game_base_proc_t *game = game_module->game;
 			camera_effect_explosion_e *effect = (camera_effect_explosion_e *)game_module->sub_e9120(game->world, classname_camera_effect_explosion, 0);
 			if (effect) {
-				effect->field_168 = __min(10.0f, (float)total);
+				effect->strength = __min(10.0f, (float)total);
 				effect->init();
 				effect->vf_64();
 			}
