@@ -21,7 +21,6 @@
 #include "p3/if_rend.h"
 #include "p3/if_spawn.h"
 #include "p3/if_message.h"
-#include "p3/if_inp.h"
 #include "p3/if_impulse.h"
 #include "p3/if_srv.h"
 #include "p3/if_decal.h"

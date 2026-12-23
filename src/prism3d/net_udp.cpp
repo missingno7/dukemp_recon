@@ -1,4 +1,5 @@
 // Network interface UDP (0x9a20-0x9df5). Nothing registers it. All names: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <string.h>
 #include <winsock.h>
 #include "prism3d/net.h"
@@ -26,7 +27,7 @@ public:
 
 static vdatalist_t addrs;
 static bmem_manager addr_mm;  // not used
-static char addr_text[32];
+static char addr_buffer[32];
 
 int net_udp_t::set_addr(net_addr_t *a, const char *host, unsigned short port)
 {
@@ -49,8 +50,8 @@ const char *net_udp_t::addr_str(net_addr_t *a)
 {
 	net_udp_addr_t *ua = (net_udp_addr_t *)a;
 
-	v_snprintf0(addr_text, sizeof(addr_text), "%s:%d", inet_ntoa(ua->sa.sin_addr), ntohs(ua->sa.sin_port));
-	return addr_text;
+	v_snprintf0(addr_buffer, sizeof(addr_buffer), "%s:%d", inet_ntoa(ua->sa.sin_addr), ntohs(ua->sa.sin_port));
+	return addr_buffer;
 }
 
 int net_udp_t::open()

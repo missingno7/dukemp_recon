@@ -1373,7 +1373,7 @@
 "?ask@game_base_proc_t@@QAEXPBD00000H@Z": {"evidence": "called at 0xe0f53 in 0xe0c80; name ours", "rva": "0xe5220"},
 "?attach_actor@actor_model_e@@UAEXPBD0PAV1@@Z": {"evidence": "vtable slot 120 at 0x137798; class and member names: see tools/classgen.py", "rva": "0x8f820"},
 "?attach_model@actor_model_e@@UAEXPBD000@Z": {"evidence": "vtable slot 118 at 0x137790; class and member names: see tools/classgen.py", "rva": "0x8f690"},
-"?attack_counter@class_129cd8@@2HA": {"evidence": "counter incremented at 0x24204 in 0x241f0; name ours", "rva": "0x17f684"},
+"?num_attacks@class_129cd8@@2HA": {"evidence": "counter incremented at 0x24204 in 0x241f0; name ours", "rva": "0x17f684"},
 "?attack_finished@boss_mechnukem_e@@QAE_NXZ": {"evidence": "direct call target in the original, name ours; called from 0x44c0 on the torso", "rva": "0x1870"},
 "?begin_leap_swipe@boss_queenroach_e@@QAEXXZ": {"evidence": "direct code reference in the original, name ours; called from 0x14770", "rva": "0x15e50"},
 "?begin_run_spit@boss_queenroach_e@@QAEXXZ": {"evidence": "direct code reference in the original, name ours; called from 0x14770", "rva": "0x16430"},

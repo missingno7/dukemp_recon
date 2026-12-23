@@ -7,11 +7,11 @@
 struct HWND__;
 struct tagPOINT;
 
-extern HWND__ *main_window;
+extern HWND__ *main_hwnd;
 extern HWND__ *gwindow;       // the window that is drawn into
-extern rect_t client_rect;    // its client area on the screen
-extern tagPOINT cursor_pos;   // last position of the mouse on the screen
-extern int wm_lock;
+extern rect_t win_rect;    // its client area on the screen
+extern tagPOINT old_cursor_pos;   // last position of the mouse on the screen
+extern int wnd_lock;
 
 bool core_create_main_window();
 void core_update_main_window();

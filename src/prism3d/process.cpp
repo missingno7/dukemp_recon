@@ -1,5 +1,6 @@
 // Processes: the objects that run once per frame, ordered by priority, and the main loop. Addresses 0x5cb0-0x6231.
 // process_store_cfg is the name of the same function in Hard Truck; the other names of functions that are not exported are ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <windows.h>
 #include "prism3d/process.h"
 #include "prism3d/cmd.h"
@@ -31,7 +32,7 @@ static int next_pid = 1;
 
 static bmem_manager process_mm;
 vdatalist_t process_list;
-char game_path[256];
+char game_dir[256];
 
 inline proc_entry_t *get_entry(vdatalist_t::node_t *n)
 {
@@ -71,7 +72,7 @@ void process_init()
 
 void process_set_game(const char *name)
 {
-	v_strncpy0(game_path, name, sizeof(game_path));
+	v_strncpy0(game_dir, name, sizeof(game_dir));
 }
 
 P3_EXPORT void process_add(vprocess_t *p, unsigned int priority, unsigned int id, void (*deallocator)(vprocess_t *))

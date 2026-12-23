@@ -1,4 +1,5 @@
 // Network interface that writes the packets to a file or reads them from it (0x8460-0x88e4): demos. All names: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include "prism3d/net.h"
 #include "prism3d/prism3d.h"
 #include "prism3d/new.h"
@@ -34,7 +35,7 @@ public:
 
 static vdatalist_t addrs;
 static bmem_manager addr_mm;
-static char addr_text[32];
+static char addr_name[32];
 
 int net_file_t::set_addr(net_addr_t *a, const char *host, unsigned short port)
 {
@@ -48,8 +49,8 @@ int net_file_t::set_addr(net_addr_t *a, const char *host, unsigned short port)
 
 const char *net_file_t::addr_str(net_addr_t *a)
 {
-	v_snprintf0(addr_text, sizeof(addr_text), "file:#%p", ((net_file_addr_t *)a)->file);
-	return addr_text;
+	v_snprintf0(addr_name, sizeof(addr_name), "file:#%p", ((net_file_addr_t *)a)->file);
+	return addr_name;
 }
 
 int net_file_t::ioctl(int cmd, void *arg)

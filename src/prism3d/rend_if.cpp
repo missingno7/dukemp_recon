@@ -1,4 +1,5 @@
 // The renderer of the program: console variables, sorting pools, device, mode and packets (0x1e0c0-0x1fb90). File name: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <windows.h>
 #include <string.h>
 #undef RGB
@@ -20,10 +21,9 @@ P3_EXPORT void mm_hw_free_all(int type);
 P3_EXPORT r_bucket_t *rend_alloc_bucket(r_proto_t *const proto);
 P3_EXPORT void rend_free_bucket(r_bucket_t *const bucket);
 
-int desktop_width;
-int desktop_height;
+int desk_width;
+int rend_desk_height;
 
-r_device_t *renderer;
 static bool set_merge_size(cvar_t *, const char *value);
 
 static cvar_t r_device = { "r_device", "dx8", 2, 0, true };
@@ -61,18 +61,19 @@ static r_pool_ops ortho_pool = { "Ortho [2D] geometry pool", "ortho", 50, rend_o
 // In the order of their initializers (0x1ddb0-0x1e0bf).
 static bmem_manager unused_mm;
 static bmem_manager pool_mm;
-static bmem_manager packet_mm;
-static bmem_manager bucket_mm;
-static bmem_manager proto_mm;
-static bmem_manager bucket_queue_mm;
-static vptrlist_t rend_pools;
-static vdatalist_t rend_protos;
+static bmem_manager packet_manager;
+static bmem_manager rend_bucket_mm;
+static bmem_manager proto_heap;
+static bmem_manager bucket_list_mm;
+static vptrlist_t r_pools;
+static vdatalist_t rend_proto_list;
 static vdatalist_t unused_list;
-static vdatalist_t rend_packets;
-static vdatalist_t rend_buckets;
+static vdatalist_t rend_packet_table;
+static vdatalist_t rend_bucket_table;
 
-static bool rend_active;
-static bool was_fullscreen;
+r_device_t *renderer = 0;
+static bool rend_active = false;
+static bool was_fullscreen = false;
 
 static bool set_merge_size(cvar_t *, const char *value)
 {
@@ -239,23 +240,23 @@ void rend_init()
 	cmd_register_command(&restart_cmd);
 	cmd_register_command(&hw_flush_cmd);
 	rend_display_modes();
-	vdatalist_t::init_mm_only(sizeof(rpacket_t), 1024, &packet_mm);
-	vdatalist_t::init_mm_only(sizeof(r_proto_t), 1024, &proto_mm);
-	vdatalist_t::init_mm_only(sizeof(r_bucket_t), 1024, &bucket_mm);
+	vdatalist_t::init_mm_only(sizeof(rpacket_t), 1024, &packet_manager);
+	vdatalist_t::init_mm_only(sizeof(r_proto_t), 1024, &proto_heap);
+	vdatalist_t::init_mm_only(sizeof(r_bucket_t), 1024, &rend_bucket_mm);
 	vptrlist_t::init_mm_only(32, &pool_mm);
-	vptrlist_t::init_mm_only(2048, &bucket_queue_mm);
-	rend_packets.init_mm(&packet_mm);
-	rend_buckets.init_mm(&bucket_mm);
-	rend_protos.init_mm(&bucket_mm);
-	rend_pools.init_mm(&pool_mm);
+	vptrlist_t::init_mm_only(2048, &bucket_list_mm);
+	rend_packet_table.init_mm(&packet_manager);
+	rend_bucket_table.init_mm(&rend_bucket_mm);
+	rend_proto_list.init_mm(&rend_bucket_mm);
+	r_pools.init_mm(&pool_mm);
 	rend_register_pool(&solid_pool);
 	rend_register_pool(&decal_pool);
 	rend_register_pool(&semitranslucent_pool);
 	rend_register_pool(&translucent_pool);
 	rend_register_pool(&ortho_pool);
 	GetWindowRect(GetDesktopWindow(), &rect);
-	desktop_width = rect.right - rect.left;
-	desktop_height = rect.bottom - rect.top;
+	desk_width = rect.right - rect.left;
+	rend_desk_height = rect.bottom - rect.top;
 	r_ops_init();
 	process_add(new rend_proc_t, -1, 0, 0);
 }
@@ -264,11 +265,11 @@ void rend_shutdown()
 {
 	vptrlist_t::node_t *next;
 
-	for (vptrlist_t::node_t *node = rend_pools.get_first(); node; node = next) {
+	for (vptrlist_t::node_t *node = r_pools.get_first(); node; node = next) {
 		next = node->next;
 		rend_unregister_pool((r_pool_t *)node->ptr);
 	}
-	rend_pools.remove_all();
+	r_pools.remove_all();
 }
 
 void rend_get_system()
@@ -463,8 +464,8 @@ r_renderer_t *rend_eval_rendererstring(r_device_t *d, const char *s)
 
 void rend_desktop_res(int *x, int *y)
 {
-	*x = desktop_width;
-	*y = desktop_height;
+	*x = desk_width;
+	*y = rend_desk_height;
 }
 
 void rend_get_params(int *x, int *y, int *bits)
@@ -504,7 +505,7 @@ bool rend_set_active(bool active)
 		return false;
 	hw_get_context();
 	r_device_t *d = rend_device_get_current();
-	wm_lock--;
+	wnd_lock--;
 	if (d) {
 		r_renderer_t *r = rend_renderer_get_current(d);
 		if (r) {
@@ -527,7 +528,7 @@ bool rend_set_active(bool active)
 			rend_active = active;
 		}
 	}
-	wm_lock++;
+	wnd_lock++;
 	return changed;
 }
 
@@ -590,7 +591,7 @@ bool rend_open()
 	rect_t workspace;
 
 	hw_get_context();
-	wm_lock--;
+	wnd_lock--;
 	r_device_t *device = rend_eval_devicestring(r_device.get_string());
 	if (!device)
 		error("<rnd> Device string evaluation failed! (%s)", r_device.get_string());
@@ -602,8 +603,8 @@ bool rend_open()
 	r_mode_t *mode = rend_eval_modestring(r, r_mode.get_string());
 	if (cvar_get("HOST")) {
 		windowed = true;
-		mode->x_res = (int)(client_rect.r - client_rect.l);
-		mode->y_res = (int)(client_rect.b - client_rect.t);
+		mode->x_res = (int)(win_rect.r - win_rect.l);
+		mode->y_res = (int)(win_rect.b - win_rect.t);
 	}
 	rend_set_renderer(r);
 	if (rend_init_renderer()) {
@@ -614,7 +615,7 @@ bool rend_open()
 			r_displayrefresh.set("0");
 			if (!rend_init_mode(windowed, false)) {
 				error("<rnd> can't switch to default mode : %s", r_mode.get_ext_value());
-				wm_lock++;
+				wnd_lock++;
 				return false;
 			}
 			r_mode.set_default();
@@ -626,7 +627,7 @@ bool rend_open()
 	workspace.set(0.0f, (float)x, (float)y, 0.0f);
 	rend_set_workspace(&workspace);
 	rend_pump_messages();
-	wm_lock++;
+	wnd_lock++;
 	return true;
 }
 
@@ -642,7 +643,7 @@ P3_EXPORT void rend_restart()
 	r_mode_t *mode = rend_eval_modestring(r, r_mode.get_string());
 	rend_end_frame();
 	rend_free_packets();
-	wm_lock--;
+	wnd_lock--;
 	rend_shutdown_mode();
 	rend_close_device();
 	rend_pump_messages();
@@ -664,7 +665,7 @@ P3_EXPORT void rend_restart()
 		GetWindowRect(gwindow, &rect);
 		RedrawWindow(gwindow, &rect, 0, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ERASENOW);
 	}
-	wm_lock++;
+	wnd_lock++;
 	rend_begin_frame();
 }
 
@@ -685,8 +686,8 @@ P3_EXPORT r_pool_t *rend_register_pool(r_pool_ops *ops)
 	if (!ops->post_render)
 		ops->post_render = pool_nop;
 	r_pool_t *pool = new r_pool_t;
-	pool->bucket_queue.init_mm(&bucket_queue_mm);
-	rend_pools.append(pool);
+	pool->bucket_queue.init_mm(&bucket_list_mm);
+	r_pools.append(pool);
 	pool->ops = ops;
 	message("<rnd> registering (%s)", ops->descr);
 	return pool;
@@ -694,7 +695,7 @@ P3_EXPORT r_pool_t *rend_register_pool(r_pool_ops *ops)
 
 P3_EXPORT void *rend_get_pool(const char *name)
 {
-	for (vptrlist_t::node_t *node = rend_pools.get_first(); node; node = node->next) {
+	for (vptrlist_t::node_t *node = r_pools.get_first(); node; node = node->next) {
 		r_pool_t *pool = (r_pool_t *)node->ptr;
 		if (!strcmp(pool->ops->name, name))
 			return pool;
@@ -704,7 +705,7 @@ P3_EXPORT void *rend_get_pool(const char *name)
 
 P3_EXPORT void rend_unregister_pool(r_pool_t *pool)
 {
-	rend_pools.remove_pos(rend_pools.find_ptr(pool, 0));
+	r_pools.remove_pos(r_pools.find_ptr(pool, 0));
 	delete pool;
 }
 
@@ -713,7 +714,7 @@ P3_EXPORT r_proto_t *rend_alloc_proto(unsigned int count)
 	r_proto_t *next = 0;
 
 	while (count--) {
-		vdatalist_t::node_t *node = rend_protos.append();
+		vdatalist_t::node_t *node = rend_proto_list.append();
 		r_proto_t *proto = (r_proto_t *)(node + 1);
 		proto->set_next(next);
 		proto->node = node;
@@ -742,7 +743,7 @@ P3_EXPORT void rend_free_proto(r_proto_t *const proto)
 				ci_dec_refs(item);
 		}
 		p->free();
-		rend_protos.remove_pos(p->node);
+		rend_proto_list.remove_pos(p->node);
 	}
 }
 
@@ -783,7 +784,7 @@ inline rpacket_t::rpacket_t()
 
 P3_EXPORT rpacket_t *rend_alloc_packet()
 {
-	vdatalist_t::node_t *node = rend_packets.append();
+	vdatalist_t::node_t *node = rend_packet_table.append();
 	rpacket_t *packet = (rpacket_t *)(node + 1);
 
 	new (packet) rpacket_t;
@@ -794,12 +795,12 @@ P3_EXPORT rpacket_t *rend_alloc_packet()
 P3_EXPORT void rend_free_packet(rpacket_t *const packet)
 {
 	renderer->free_packet(packet);
-	rend_packets.remove_pos(packet->node);
+	rend_packet_table.remove_pos(packet->node);
 }
 
 void rend_free_packets()
 {
-	for (vdatalist_t::node_t *node = rend_packets.get_first(); node; node = node->next)
+	for (vdatalist_t::node_t *node = rend_packet_table.get_first(); node; node = node->next)
 		renderer->free_packet((rpacket_t *)(node + 1));
 }
 
@@ -809,7 +810,7 @@ P3_EXPORT void rend_flush_pools()
 
 	if (rend_get_viewport(&r))
 		rend_set_viewport(&r);
-	for (vptrlist_t::node_t *n = rend_pools.get_first(); n; n = n->next) {
+	for (vptrlist_t::node_t *n = r_pools.get_first(); n; n = n->next) {
 		r_pool_t *pool = (r_pool_t *)n->ptr;
 		if (pool->bucket_queue.get_count()) {
 			vptrlist_t::node_t *next;
@@ -829,12 +830,12 @@ P3_EXPORT void rend_flush_pools()
 
 P3_EXPORT r_bucket_t *rend_alloc_bucket(r_proto_t *const proto)
 {
-	vdatalist_t::node_t *node = rend_buckets.append();
+	vdatalist_t::node_t *node = rend_bucket_table.append();
 	r_bucket_t *bucket = (r_bucket_t *)(node + 1);
 
 	bucket->node = node;
 	new (&bucket->queue) vptrlist_t;
-	bucket->queue.init_mm(&bucket_queue_mm);
+	bucket->queue.init_mm(&bucket_list_mm);
 	bucket->mode = PM_FRUSTUM;
 	bucket->matrix_stamp = stamp;
 	if (proto->flags & 1) {
@@ -851,7 +852,7 @@ P3_EXPORT r_bucket_t *rend_alloc_bucket(r_proto_t *const proto)
 
 P3_EXPORT void rend_free_bucket(r_bucket_t *const bucket)
 {
-	rend_buckets.remove_pos(bucket->node);
+	rend_bucket_table.remove_pos(bucket->node);
 }
 
 void rend_line_plain(unsigned long color, const vec3_t &a, const vec3_t &b)

@@ -1,4 +1,5 @@
 // Console commands. Addresses 0x1a560-0x1a935.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include "prism3d/cmd.h"
 #include "p3/p3_system.h"
 #include <string.h>
@@ -7,8 +8,8 @@
 #define CMD_LINE_SIZE 128
 
 static char cmd_buffer[CMD_BUFFER_LINES][CMD_LINE_SIZE];
-static int cmd_args_count;
-static char **cmd_args;
+static int cmd_num_args;
+static char **cmd_argv_ptr;
 static int cmd_pending;
 static cmd_t *cmd_list;
 
@@ -53,8 +54,8 @@ P3_EXPORT bool cmd_execute(const char *line)
 		return true;
 	c = cmd_find(args.argv[0]);
 	if (c) {
-		cmd_args_count = args.argc;
-		cmd_args = args.argv;
+		cmd_num_args = args.argc;
+		cmd_argv_ptr = args.argv;
 		c->func();
 		return true;
 	}
@@ -122,10 +123,10 @@ void cmd_flush()
 
 P3_EXPORT char **cmd_argv()
 {
-	return cmd_args;
+	return cmd_argv_ptr;
 }
 
 P3_EXPORT int cmd_argc()
 {
-	return cmd_args_count;
+	return cmd_num_args;
 }

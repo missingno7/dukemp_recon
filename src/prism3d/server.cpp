@@ -1,4 +1,5 @@
 // World of the program (0x9e00-0xbdd1). File name and most names: ours (see srv.h).
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <malloc.h>
 #include <new.h>
 #include <stdlib.h>
@@ -45,19 +46,19 @@ static inline unsigned short little_short(unsigned short v)
 	return v;
 }
 
-static char recv_buf[NET_BUF_SIZE];
-static char send_buf[NET_BUF_SIZE];
+static char rcv_buf[NET_BUF_SIZE];
+static char send_buffer[NET_BUF_SIZE];
 static unsigned int recv_size;
 static unsigned int send_size;
 static unsigned int recv_pos;
-static int next_sid;
+static int sid_counter;
 
 server_t::server_t()
 {
 	unk_d0 = 0;
 	priority = 10;
 	world = 0;
-	sid = next_sid++;
+	sid = sid_counter++;
 	flag_1 = 0;
 	announced = 1;
 	frame_time = 0.0f;
@@ -279,7 +280,7 @@ int server_t::net_receive(void *data, unsigned int size)
 	if (size < n)
 		n = size;
 	if (n) {
-		memcpy(data, recv_buf + recv_pos, n);
+		memcpy(data, rcv_buf + recv_pos, n);
 		recv_pos += n;
 		return n;
 	}
@@ -293,7 +294,7 @@ int server_t::net_send(const void *data, unsigned int size)
 	if (size < n)
 		n = size;
 	if (n) {
-		memcpy(send_buf + send_size, data, n);
+		memcpy(send_buffer + send_size, data, n);
 		send_size += n;
 		return n;
 	}
@@ -375,7 +376,7 @@ void server_t::read_client_socket(net_socket_t *s)
 		while ((n = s->pending(reliable)) > 0) {
 			unsigned char type;
 
-			s->receive(recv_buf, n, reliable);
+			s->receive(rcv_buf, n, reliable);
 			recv_pos = 0;
 			recv_size = n;
 			net_receive(&type, 1);
@@ -487,7 +488,7 @@ void server_t::read_server_socket(net_socket_t *s)
 			unsigned short port;
 			net_addr_t *from;
 
-			s->receive(recv_buf, n, &port, &from, reliable);
+			s->receive(rcv_buf, n, &port, &from, reliable);
 			recv_pos = 0;
 			recv_size = n;
 			net_receive(&type, 1);
@@ -714,7 +715,7 @@ void server_t::replicate(entity_t *root)
 					s[0].size = 1;
 					s[1].base = &uid;
 					s[1].size = 4;
-					s[2].base = send_buf;
+					s[2].base = send_buffer;
 					s[2].size = send_size;
 					demo->send(s, 3, true);
 				}
@@ -726,7 +727,7 @@ void server_t::replicate(entity_t *root)
 					s[0].size = 1;
 					s[1].base = &uid;
 					s[1].size = 4;
-					s[2].base = send_buf;
+					s[2].base = send_buffer;
 					s[2].size = send_size;
 					demo->send(s, 3, true);
 				}

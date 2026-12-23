@@ -21,11 +21,11 @@
 #include "r_ops.h"
 #include "citem.h"
 
-static cvar_t *r_acc_tmatrix;  // 0x8c18c
-static cvar_t *r_acc_envmap;   // 0x8c188
+static cvar_t *r_acc_envmap = 0;   // 0x8c188
+static cvar_t *r_acc_tmatrix = 0;  // 0x8c18c
 static struct {
 	hbmp_t bitmap;
-	unsigned char surface[0x40000];
+	unsigned char surface[0x40058];  // 256 x 256 x 4 and 88 bytes more: the block takes 0x40080 bytes up to the next variable
 } light_map;  // 0x4c108
 
 // Names of the inline functions are ours.

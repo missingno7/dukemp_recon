@@ -1,4 +1,5 @@
 // View frustum and projection stack (0x1fd10-0x20370). File name: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <math.h>
 #include "prism3d/prism3d.h"
 #include "prism3d/rend.h"
@@ -9,21 +10,21 @@ struct projection_t {
 	float fov;
 };
 
-static bool frustum_changed;
-static projection_t stack[8];
-static projection_t *projection = stack;
+static bool dirty;
+static projection_t proj_stack[8];
+static projection_t *projection = proj_stack;
 
-static vec4_t planes[6];
-static unsigned int plane_count;
+static vec4_t planes[7];  // 112 bytes in .bss; only six are used
+static unsigned int num_planes;
 
 // The six planes of the view volume, from the product of the matrices.
 void update_frustum()
 {
 	matrix_t m, p;
 
-	if (!frustum_changed)
+	if (!dirty)
 		return;
-	mult_matrix_matrix_no(&m, *matrix, *camera);
+	mult_matrix_matrix_no(&m, *matrix, *rend_camera);
 	rend_get_proj_matrix(&p);
 	mult_matrix_matrix_lo(&m, m, p);
 	planes[0][0] = m(0, 3) + m(0, 0);
@@ -61,18 +62,18 @@ void update_frustum()
 			(*v)[3] *= len;
 		}
 	}
-	plane_count = 6;
-	frustum_changed = false;
+	num_planes = 6;
+	dirty = false;
 }
 
 // box: the eight corners.
 
 uchar_or_bool rend_sphere_visible(const vec3_t &pos, float radius)
 {
-	if (frustum_changed)
+	if (dirty)
 		update_frustum();
 	vec4_t *p = planes;
-	for (int i = 0; i < plane_count; i++) {
+	for (int i = 0; i < num_planes; i++) {
 		const vec4_t &plane = *p;
 		if (plane[0] * pos[0] + plane[1] * pos[1] + plane[2] * pos[2] - plane[3] + radius <= 0.0f)
 			return false;
@@ -83,9 +84,9 @@ uchar_or_bool rend_sphere_visible(const vec3_t &pos, float radius)
 
 P3_EXPORT uchar_or_bool rend_box_visible(const vec3_t *box)
 {
-	if (frustum_changed)
+	if (dirty)
 		update_frustum();
-	for (unsigned int i = 0; i < plane_count; i++) {
+	for (unsigned int i = 0; i < num_planes; i++) {
 		int outside = 0;
 
 		for (int j = 0; j < 8; j++) {
@@ -100,7 +101,7 @@ P3_EXPORT uchar_or_bool rend_box_visible(const vec3_t *box)
 
 P3_EXPORT uchar_or_bool rend_sphere_visible_dist(const vec3_t &pos, float radius, float distance)
 {
-	if (frustum_changed)
+	if (dirty)
 		update_frustum();
 	if (planes[4][0] * pos[0] + planes[4][1] * pos[1] + planes[4][2] * pos[2] - planes[4][3] - distance > 0.0f)
 		return false;
@@ -109,7 +110,7 @@ P3_EXPORT uchar_or_bool rend_sphere_visible_dist(const vec3_t &pos, float radius
 
 void rend_frustum_changed()
 {
-	frustum_changed = true;
+	dirty = true;
 }
 
 void rend_get_proj_matrix(matrix_t *out)
@@ -183,7 +184,7 @@ void rend_projection_pop()
 
 void rend_projection_clear()
 {
-	projection = stack;
+	projection = proj_stack;
 	rend_projection_change(2.0f, 1000.0f, 90.0f);
 }
 

@@ -17,6 +17,6 @@ void process_set_game(const char *name);
 int process_frame();
 void process_run();
 
-extern char game_path[256];
+extern char game_dir[256];
 
 #endif

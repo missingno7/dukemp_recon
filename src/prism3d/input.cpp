@@ -1,4 +1,5 @@
 // Input front end: events of the devices become triggers, and triggers run bindings and drive impulses. Addresses 0x6ac0-0x8454.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <windows.h>
 #undef RGB
 #include "prism3d/cmd.h"
@@ -94,27 +95,28 @@ trigger_t triggers[TRIGGERS] = {
 	{ "js9", "Joystick9", 1 }, { "js10", "Joystick10", 1 },
 };
 
-static int force_read[JOYSTICKS];
-static float mouse_x, mouse_y;
-static float last_dx, last_dy;
-static inp_message_t messages[MAX_EVENTS];
-static int force_write[JOYSTICKS];
-static bool force_on[JOYSTICKS];
-static int joy_count;
-static inp_event_t delayed[2][MAX_DELAYED];
-static inp_event_t queue[MAX_EVENTS];
-static int joy2, joy1;
-static bool force_playing[JOYSTICKS];
-static unsigned int message_count;
-static int queue_count;
-static int num_delayed[2];
-static int page;
-bool inp_legacy;
-static int invert;
-static int filter;
-static int frame;
-static int mouse_state;
-static POINT saved_pos;
+static int force_tail[JOYSTICKS];
+static float mx, my;
+static float old_x, old_y;
+static inp_message_t message_list[MAX_EVENTS];
+static int force_head[JOYSTICKS];
+static bool force_enabled[JOYSTICKS];
+static int joy_cnt;
+static inp_event_t delayed_events[2][MAX_DELAYED];
+static inp_event_t event_list[MAX_EVENTS];
+static int inp_joy2, inp_joy1;
+static bool force_active[JOYSTICKS];
+static unsigned int message_count = 0;
+static int queue_count = 0;
+static int num_delayed[2] = { 0 };
+static int page = 0;
+bool inp_legacy = false;
+static int invert = 0;
+static int filter = 0;
+int inp_unk_8ac6c = 0;  // 4 bytes that nothing refers to
+static int frame = 0;
+static int mouse_state = 0;
+static POINT saved_pos = { 0 };
 
 static bool set_sensitivity(cvar_t *v, const char *s)
 {
@@ -146,8 +148,8 @@ void inp_init()
 	cvar_register_variable(&i_joystick1, false);
 	cvar_register_variable(&i_joystick2, false);
 	cvar_register_variable(&i_feedback, false);
-	last_dy = 0;
-	last_dx = 0;
+	old_y = 0;
+	old_x = 0;
 	for (i = 0, t = triggers; i < TRIGGERS; i++, t++) {
 		t->handled = false;
 		t->frame = -1;
@@ -157,8 +159,8 @@ void inp_init()
 	process_add(new inp_proc_t, -1, 0, 0);
 	for (i = 0, t = &triggers[TR_JOYSTICK]; i < JOYSTICKS; i++, t++)
 		memset(t->button, 0, sizeof(t->button));
-	joy1 = -1;
-	joy2 = -1;
+	inp_joy1 = -1;
+	inp_joy2 = -1;
 	a = v_atoi(i_joystick1.value);
 	b = v_atoi(i_joystick2.value);
 	if (a > 0)
@@ -170,10 +172,10 @@ void inp_init()
 	else
 		b = 0;
 	inp_joy_switch(a, b);
-	memset(force_playing, 0, sizeof(force_playing));
-	memset(force_on, 0, sizeof(force_on));
-	memset(force_read, 0, sizeof(force_read));
-	memset(force_write, 0, sizeof(force_write));
+	memset(force_active, 0, sizeof(force_active));
+	memset(force_enabled, 0, sizeof(force_enabled));
+	memset(force_tail, 0, sizeof(force_tail));
+	memset(force_head, 0, sizeof(force_head));
 	for (unsigned int j = 0; j < JOYSTICKS; j++) {
 		memset(triggers[TR_JOYSTICK + j].axis, 0, sizeof(triggers[j].axis));
 		triggers[TR_JOYSTICK + j].pov = -1;
@@ -202,8 +204,8 @@ void inp_open()
 			d->state = HS_running;
 			d->init();
 			found++;
-			joy_count = d->joy_get_count();
-			for (int j = 0; j < joy_count; j++) {
+			joy_cnt = d->joy_get_count();
+			for (int j = 0; j < joy_cnt; j++) {
 				if (d->joy_force_cap(j))
 					triggers[TR_JOYSTICK + j].has_force = true;
 				else
@@ -217,13 +219,13 @@ void inp_open()
 		inp_legacy = true;
 	}
 	rend_get_params(&width, &height, &depth);
-	mouse_x = (float)width * 0.5f;
-	mouse_y = (float)height * 0.5f;
+	mx = (float)width * 0.5f;
+	my = (float)height * 0.5f;
 	if (inp_legacy) {
 		grab_mouse();
 		release_mouse();
 	} else
-		inp_cursor_set(mouse_x, mouse_y);
+		inp_cursor_set(mx, my);
 }
 
 void inp_shutdown()
@@ -249,7 +251,7 @@ static void grab_mouse()
 	SetCapture(gwindow);
 	GetCursorPos(&pos);
 	ShowCursor(FALSE);
-	cursor_pos = saved_pos = pos;
+	old_cursor_pos = saved_pos = pos;
 	inp_cursor_info(&x, &y);
 	inp_cursor_reset();
 	inp_cursor_put(x, y);
@@ -297,26 +299,26 @@ P3_EXPORT float inp_get_mouse_sensitivity()
 
 P3_EXPORT void inp_cursor_reset()
 {
-	int x = ((int)client_rect.l + (int)client_rect.r) / 2;
-	int y = ((int)client_rect.t + (int)client_rect.b) / 2;
+	int x = ((int)win_rect.l + (int)win_rect.r) / 2;
+	int y = ((int)win_rect.t + (int)win_rect.b) / 2;
 
 	SetCursor(0);
 	SetCursorPos(x, y);
-	cursor_pos.x = x;
-	cursor_pos.y = y;
+	old_cursor_pos.x = x;
+	old_cursor_pos.y = y;
 	inp_cursor_set((float)x, (float)y);
 }
 
 // Moves the pointer back only when it has gone far.
 P3_EXPORT void inp_cursor_reset_lazy()
 {
-	int x = ((int)client_rect.l + (int)client_rect.r) / 2;
-	int y = ((int)client_rect.t + (int)client_rect.b) / 2;
+	int x = ((int)win_rect.l + (int)win_rect.r) / 2;
+	int y = ((int)win_rect.t + (int)win_rect.b) / 2;
 
-	if (abs(x - cursor_pos.x) >= 75 || abs(y - cursor_pos.y) >= 50) {
+	if (abs(x - old_cursor_pos.x) >= 75 || abs(y - old_cursor_pos.y) >= 50) {
 		SetCursorPos(x, y);
-		cursor_pos.x = x;
-		cursor_pos.y = y;
+		old_cursor_pos.x = x;
+		old_cursor_pos.y = y;
 	}
 }
 
@@ -430,7 +432,7 @@ void process_events(inp_event_t *events, int count, inp_event_t *later, int *num
 			t = &triggers[events->key.code];
 			if (!t->bind || (!inp_game_keys && !t->bind->always)) {
 				if (message_count < MAX_EVENTS) {
-					m = &messages[message_count++];
+					m = &message_list[message_count++];
 					m->type = IM_KEY;
 					m->key.code = events->key.code;
 					m->key.text = events->key.text[0];
@@ -449,7 +451,7 @@ void process_events(inp_event_t *events, int count, inp_event_t *later, int *num
 			}
 			if (!t->bind || (!inp_game_keys && !t->bind->always)) {
 				if (message_count < MAX_EVENTS) {
-					m = &messages[message_count++];
+					m = &message_list[message_count++];
 					m->type = IM_KEY;
 					m->key.code = events->key.code;
 					m->key.text = events->key.text[0];
@@ -482,7 +484,7 @@ void process_events(inp_event_t *events, int count, inp_event_t *later, int *num
 			t->frame = frame;
 			t->down = true;
 			if (message_count < MAX_EVENTS) {
-				m = &messages[message_count++];
+				m = &message_list[message_count++];
 				m->type = IM_MOUSE;
 				m->buttons = 1 << events->button.button;
 				m->down = true;
@@ -498,7 +500,7 @@ void process_events(inp_event_t *events, int count, inp_event_t *later, int *num
 			t->amount = 0;
 			t->handled = false;
 			if (message_count < MAX_EVENTS) {
-				m = &messages[message_count++];
+				m = &message_list[message_count++];
 				m->type = IM_MOUSE;
 				m->buttons = 1 << events->button.button;
 				m->down = false;
@@ -506,30 +508,30 @@ void process_events(inp_event_t *events, int count, inp_event_t *later, int *num
 			break;
 		case IE_MOUSE_POS:
 			inp_cursor_set(events->mouse.x, events->mouse.y);
-			mouse_x = events->mouse.x;
-			mouse_y = events->mouse.y;
+			mx = events->mouse.x;
+			my = events->mouse.y;
 			break;
 		case IE_MOUSE_MOVE:
-			mouse_x += events->mouse.x;
-			mouse_y += events->mouse.y;
+			mx += events->mouse.x;
+			my += events->mouse.y;
 			rend_get_params(&width, &height, &depth);
-			if (mouse_x > (float)width)
-				mouse_x = (float)width;
-			if (mouse_y > (float)height)
-				mouse_y = (float)height;
-			if (mouse_x < 0)
-				mouse_x = 0;
-			if (mouse_y < 0)
-				mouse_y = 0;
-			inp_cursor_set(mouse_x, mouse_y);
+			if (mx > (float)width)
+				mx = (float)width;
+			if (my > (float)height)
+				my = (float)height;
+			if (mx < 0)
+				mx = 0;
+			if (my < 0)
+				my = 0;
+			inp_cursor_set(mx, my);
 			if (filter) {
 				float dx = events->mouse.x;
 				float dy = events->mouse.y;
 
-				events->mouse.x = (last_dx + dx) / 2.0f;
-				events->mouse.y = (last_dy + dy) / 2.0f;
-				last_dx = dx;
-				last_dy = dy;
+				events->mouse.x = (old_x + dx) / 2.0f;
+				events->mouse.y = (old_y + dy) / 2.0f;
+				old_x = dx;
+				old_y = dy;
 			}
 			if (events->mouse.x > 0)
 				TRIGGER_MOVE(triggers[TR_MOUSE_RIGHT], sensitivity * events->mouse.x);
@@ -549,16 +551,16 @@ void process_events(inp_event_t *events, int count, inp_event_t *later, int *num
 			break;
 		case IE_JOY_BUTTON_DOWN:
 			triggers[TR_JOYSTICK + events->joy.device].button[events->joy.button] = 1;
-			if (events->joy.device != joy1 && events->joy.device != joy2)
+			if (events->joy.device != inp_joy1 && events->joy.device != inp_joy2)
 				break;
 			first = 0;
-			if (events->joy.device == joy2)
+			if (events->joy.device == inp_joy2)
 				first = TR_JOY2;
 			t = &triggers[TR_JOY_BUTTON + first + events->joy.button];
 			t->frame = frame;
 			t->down = true;
 			if (message_count < MAX_EVENTS) {
-				m = &messages[message_count++];
+				m = &message_list[message_count++];
 				m->type = IM_JOY;
 				m->joy.buttons = 1 << events->joy.button;
 				m->joy.left = false;
@@ -570,10 +572,10 @@ void process_events(inp_event_t *events, int count, inp_event_t *later, int *num
 			break;
 		case IE_JOY_BUTTON_UP:
 			triggers[TR_JOYSTICK + events->joy.device].button[events->joy.button] = 0;
-			if (events->joy.device != joy1 && events->joy.device != joy2)
+			if (events->joy.device != inp_joy1 && events->joy.device != inp_joy2)
 				break;
 			first = 0;
-			if (events->joy.device == joy2)
+			if (events->joy.device == inp_joy2)
 				first = TR_JOY2;
 			t = &triggers[TR_JOY_BUTTON + first + events->joy.button];
 			if (frame == t->frame) {
@@ -584,7 +586,7 @@ void process_events(inp_event_t *events, int count, inp_event_t *later, int *num
 			t->amount = 0;
 			t->handled = false;
 			if (message_count < MAX_EVENTS) {
-				m = &messages[message_count++];
+				m = &message_list[message_count++];
 				m->type = IM_JOY;
 				m->joy.buttons = 1 << events->joy.button;
 				m->joy.left = false;
@@ -604,10 +606,10 @@ void process_events(inp_event_t *events, int count, inp_event_t *later, int *num
 			triggers[TR_JOYSTICK + events->joy.device].axis[6] = events->joy.slider[0] / 65535.0f;
 			triggers[TR_JOYSTICK + events->joy.device].axis[7] = events->joy.slider[1] / 65535.0f;
 			triggers[TR_JOYSTICK + events->joy.device].pov = events->joy.pov;
-			if (events->joy.device != joy1 && events->joy.device != joy2)
+			if (events->joy.device != inp_joy1 && events->joy.device != inp_joy2)
 				break;
 			first = 0;
-			if (events->joy.device == joy2)
+			if (events->joy.device == inp_joy2)
 				first = TR_JOY2;
 			clear_trigger(&triggers[first + TR_JOY_RIGHT]);
 			clear_trigger(&triggers[first + TR_JOY_LEFT]);
@@ -654,7 +656,7 @@ void process_events(inp_event_t *events, int count, inp_event_t *later, int *num
 				}
 			}
 			if (message_count < MAX_EVENTS) {
-				m = &messages[message_count++];
+				m = &message_list[message_count++];
 				m->type = IM_JOY;
 				m->joy.buttons = 0;
 				m->joy.left = triggers[first + TR_JOY_LEFT].down;
@@ -700,20 +702,20 @@ P3_EXPORT void inp_process()
 			d->process_input();
 	}
 	if (page == 0) {
-		events = delayed[0];
-		later = delayed[1];
+		events = delayed_events[0];
+		later = delayed_events[1];
 		num_events = &num_delayed[0];
 		num_later = &num_delayed[1];
 	} else {
-		events = delayed[1];
-		later = delayed[0];
+		events = delayed_events[1];
+		later = delayed_events[0];
 		num_events = &num_delayed[1];
 		num_later = &num_delayed[0];
 	}
 	*num_later = 0;
 	process_events(events, *num_events, later, num_later);
 	*num_events = 0;
-	process_events(queue, queue_count, later, num_later);
+	process_events(event_list, queue_count, later, num_later);
 	queue_count = 0;
 	page = ~page;
 	for (i = 0, t = triggers; i < TRIGGERS; i++, t++) {
@@ -773,7 +775,7 @@ void inp_set_game_keys(bool on)
 inp_message_t *inp_get_messages(int *count)
 {
 	*count = message_count;
-	return messages;
+	return message_list;
 }
 
 P3_EXPORT void inp_cursor_info(float *x, float *y)
@@ -800,7 +802,7 @@ P3_EXPORT void inp_cursor_set(float x, float y)
 
 static inline inp_event_t *new_event()
 {
-	return &queue[queue_count++];
+	return &event_list[queue_count++];
 }
 
 P3_EXPORT void inp_event(inp_event_t *e)
@@ -847,8 +849,8 @@ P3_EXPORT void inp_add_constant_force(int code, int x, int y, float time)
 {
 	int joy = code - TR_JOYSTICK;
 
-	if (joy < joy_count && code >= TR_JOYSTICK && triggers[code].has_force && v_atoi(i_feedback.value)) {
-		int n = force_write[joy];
+	if (joy < joy_cnt && code >= TR_JOYSTICK && triggers[code].has_force && v_atoi(i_feedback.value)) {
+		int n = force_head[joy];
 
 		triggers[code].force[n].x = x;
 		triggers[code].force[n].y = y;
@@ -856,10 +858,10 @@ P3_EXPORT void inp_add_constant_force(int code, int x, int y, float time)
 			triggers[code].force[n].time = 3600.0f;
 		else
 			triggers[code].force[n].time = time;
-		force_write[joy]++;
-		if (force_write[joy] > JOY_FORCES - 1)
-			force_write[joy] = 0;
-		force_on[code - TR_JOYSTICK] = true;
+		force_head[joy]++;
+		if (force_head[joy] > JOY_FORCES - 1)
+			force_head[joy] = 0;
+		force_enabled[code - TR_JOYSTICK] = true;
 	}
 }
 
@@ -879,12 +881,12 @@ P3_EXPORT void inp_process_force_feedback(float delta)
 
 P3_EXPORT bool inp_joy_switch(int code, int code2)
 {
-	joy1 = -1;
-	joy2 = -1;
+	inp_joy1 = -1;
+	inp_joy2 = -1;
 	if (code)
-		joy1 = code - TR_JOYSTICK;
+		inp_joy1 = code - TR_JOYSTICK;
 	if (code2)
-		joy2 = code2 - TR_JOYSTICK;
+		inp_joy2 = code2 - TR_JOYSTICK;
 	trigger_t *t = triggers;
 
 	for (int i = 0; i < 2; i++, t += TR_JOY2) {
@@ -898,7 +900,7 @@ P3_EXPORT bool inp_joy_switch(int code, int code2)
 
 P3_EXPORT bool inp_joy_get_name(int code, char *name, int size)
 {
-	if (code >= TR_JOYSTICK && code - TR_JOYSTICK < joy_count) {
+	if (code >= TR_JOYSTICK && code - TR_JOYSTICK < joy_cnt) {
 		int count = hw_device_count();
 
 		for (int i = 0; i < count; i++) {
@@ -915,8 +917,8 @@ P3_EXPORT bool inp_force_feedback_playing(int code)
 {
 	int joy = code - TR_JOYSTICK;
 
-	if (joy < joy_count && code >= TR_JOYSTICK)
-		return force_on[code - TR_JOYSTICK];
+	if (joy < joy_cnt && code >= TR_JOYSTICK)
+		return force_enabled[code - TR_JOYSTICK];
 	return false;
 }
 
@@ -924,7 +926,7 @@ P3_EXPORT bool inp_force_feedback_stop(int code)
 {
 	int joy = code - TR_JOYSTICK;
 
-	if (joy < joy_count && code >= TR_JOYSTICK) {
+	if (joy < joy_cnt && code >= TR_JOYSTICK) {
 		int count = hw_device_count();
 
 		for (int i = 0; i < count; i++) {
@@ -933,9 +935,9 @@ P3_EXPORT bool inp_force_feedback_stop(int code)
 			if (d->type == HT_input && !d->stop_force(joy))
 				return false;
 		}
-		force_read[joy] = force_write[joy];
-		force_on[code - TR_JOYSTICK] = false;
-		force_playing[code - TR_JOYSTICK] = false;
+		force_tail[joy] = force_head[joy];
+		force_enabled[code - TR_JOYSTICK] = false;
+		force_active[code - TR_JOYSTICK] = false;
 		return true;
 	}
 	return false;
@@ -943,30 +945,30 @@ P3_EXPORT bool inp_force_feedback_stop(int code)
 
 P3_EXPORT int inp_joy_get_count()
 {
-	return joy_count;
+	return joy_cnt;
 }
 
 static void update_forces(inp_device_t *d, float delta)
 {
-	for (int i = 0; i < joy_count; i++) {
-		if (!force_on[i])
+	for (int i = 0; i < joy_cnt; i++) {
+		if (!force_enabled[i])
 			continue;
-		if (!force_playing[i]) {
-			d->change_force(i, triggers[TR_JOYSTICK + i].force[force_read[i]].x, triggers[TR_JOYSTICK + i].force[force_read[i]].y);
+		if (!force_active[i]) {
+			d->change_force(i, triggers[TR_JOYSTICK + i].force[force_tail[i]].x, triggers[TR_JOYSTICK + i].force[force_tail[i]].y);
 			d->start_force(i);
-			force_playing[i] = true;
+			force_active[i] = true;
 		} else {
-			triggers[TR_JOYSTICK + i].force[force_read[i]].time -= delta;
-			if (triggers[TR_JOYSTICK + i].force[force_read[i]].time < 0) {
-				force_read[i]++;
-				if (force_read[i] >= JOY_FORCES)
-					force_read[i] = 0;
-				if (force_read[i] == force_write[i]) {
-					force_on[i] = false;
+			triggers[TR_JOYSTICK + i].force[force_tail[i]].time -= delta;
+			if (triggers[TR_JOYSTICK + i].force[force_tail[i]].time < 0) {
+				force_tail[i]++;
+				if (force_tail[i] >= JOY_FORCES)
+					force_tail[i] = 0;
+				if (force_tail[i] == force_head[i]) {
+					force_enabled[i] = false;
 					d->stop_force(i);
-					force_playing[i] = false;
+					force_active[i] = false;
 				} else
-					d->change_force(i, triggers[TR_JOYSTICK + i].force[force_read[i]].x, triggers[TR_JOYSTICK + i].force[force_read[i]].y);
+					d->change_force(i, triggers[TR_JOYSTICK + i].force[force_tail[i]].x, triggers[TR_JOYSTICK + i].force[force_tail[i]].y);
 			}
 		}
 	}

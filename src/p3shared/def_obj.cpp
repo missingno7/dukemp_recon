@@ -1,4 +1,5 @@
 // Object of a definition pool: named string values and nested objects.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #define P3_API __declspec(dllexport)
 #include "p3/p3_defs.h"
 #include "p3/p3_entity.h"
@@ -14,9 +15,9 @@
 static vec3_t default_point(0.0f, 0.0f, 0.0f);
 static vec4_t default_color(0.0f, 0.0f, 0.0f, 0.0f);
 static rect_t default_rect(0.0f, 0.0f, 0.0f, 0.0f);
-static bool default_bool;
-static int default_int;
-static float default_real;
+static bool default_bool = false;
+static int default_int = 0;
+static float default_real = 0;
 
 // The entity value functions convert between text and values; this entity holds the value.
 class def_value_t : public entity_t {
@@ -29,7 +30,7 @@ public:
 	rect_t rect;   // 0x10c
 };
 
-static def_value_t scratch;
+static def_value_t temp;
 
 #define DEF_VALUE(var, next, name, orig, type, field, ops) \
 static evalue_def_t var = { next, name, 0, orig, type, 0, sizeof(((def_value_t *)0)->field), -1, offsetof(def_value_t, field), -1, -1, NULL, ops, NULL }
@@ -119,8 +120,8 @@ const char *def_obj_t::get_dvalue(const char *name, const char *def, int i)
 #define DEF_GET(evd, field, def) \
 	def_entry_t *e = find(name, i); \
 	if (e) { \
-		evd.set(&scratch, &evd, 0, e->value.get_text()); \
-		return scratch.field; \
+		evd.set(&temp, &evd, 0, e->value.get_text()); \
+		return temp.field; \
 	} \
 	return def
 
@@ -182,8 +183,8 @@ void def_obj_t::set_value(const char *name, const char *value, int i)
 	def_entry_t *e = find(name, i); \
 	if (!e) \
 		e = add(name, "", NULL, i); \
-	scratch.field = value; \
-	evd.get(&scratch, &evd, 0, buf, sizeof(buf)); \
+	temp.field = value; \
+	evd.get(&temp, &evd, 0, buf, sizeof(buf)); \
 	e->value.set(buf)
 
 void def_obj_t::set_anglepoint(const char *name, const vec3_t &value, int i)

@@ -1,4 +1,5 @@
 // Entity classes and scripts (0x1770-0x21c6). Function names: export table; type, member and other names: inferred.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <string.h>
 #include "prism3d/srv.h"
 #include "prism3d/cmd.h"
@@ -32,8 +33,8 @@ inline void *operator new(size_t size)
 
 
 // The lists of an entity get their node memory from these two.
-static bmem_manager *ptr_nodes;
-static bmem_manager *latch_nodes;
+static bmem_manager *ptr_node_mm;
+static bmem_manager *latch_node_mm;
 static text_parser_t parser;
 static ent_class_t *class_list;
 
@@ -41,10 +42,10 @@ P3_EXPORT void script_init()
 {
 	message("<cor> scriptman initialized");
 	class_list = 0;
-	ptr_nodes = new bmem_manager;
-	ptr_nodes->set_pars(12, 256);
-	latch_nodes = new bmem_manager;
-	latch_nodes->set_pars(76, 256);
+	ptr_node_mm = new bmem_manager;
+	ptr_node_mm->set_pars(12, 256);
+	latch_node_mm = new bmem_manager;
+	latch_node_mm->set_pars(76, 256);
 }
 
 P3_EXPORT void script_link_dlls(const char *dir, bool client)
@@ -123,8 +124,8 @@ P3_EXPORT void script_delete_db()
 		next = c->next;
 		mem_sys_free(c);
 	}
-	delete ptr_nodes;
-	delete latch_nodes;
+	delete ptr_node_mm;
+	delete latch_node_mm;
 }
 
 bool read_entity(entity_t *e, entity_t **last);
@@ -269,9 +270,9 @@ entity_t *ent_spawn(const char *name)
 				return 0;
 			}
 			e->replicable = c->replicable;
-			e->inventory.init_mm(ptr_nodes);
-			e->reliable_latch.init_mm(latch_nodes);
-			e->unreliable_latch.init_mm(latch_nodes);
+			e->inventory.init_mm(ptr_node_mm);
+			e->reliable_latch.init_mm(latch_node_mm);
+			e->unreliable_latch.init_mm(latch_node_mm);
 			e->kill_fn = c->kill;
 			break;
 		}

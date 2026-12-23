@@ -22,7 +22,7 @@ const char *classname_monst_pigoid1 = "monst_pigoid1";
 const char *classname_monst_pigoid2 = "monst_pigoid2";
 const char *classname_monst_pigoid3 = "monst_pigoid3";
 
-int class_129cd8::attack_counter;
+int class_129cd8::num_attacks;
 monst_anim_set_t class_129cd8::anims;
 
 static inline float difference(float a, float b)
@@ -190,7 +190,7 @@ void class_129cd8::vf_147()
 {
 	class_12b838::vf_147();
 	if (!flags.alert)
-		attacks.select(++attack_counter & 3);
+		attacks.select(++num_attacks & 3);
 	if (anim == 1 && (rand() & 0x1ffff) == 1)
 		state = 4;
 }

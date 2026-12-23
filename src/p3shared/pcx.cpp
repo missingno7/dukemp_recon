@@ -24,17 +24,17 @@ struct pcx_header_t {
 #define PCX_LINE 0x2000
 
 static FILE *pcx_file;               // 0x4c08c
-static unsigned char run_buffer[64]; // 0x4c090
-static unsigned int line_size;       // 0x4c0d0
-static unsigned char *source;        // 0x4c0d4
-static unsigned int run_size;        // 0x4c0d8
-static int first_byte;               // 0x4c0dc
-static pcx_header_t *header;         // 0x4c0e0
-static unsigned char last_byte;      // 0x4c0e4
-static unsigned int run_pos;         // 0x4c0e8
-static unsigned char run_count;      // 0x4c0ec
-static unsigned char *palette;       // 0x4c0f0
-static unsigned int pos;             // 0x4c0f4  in the line that is read or written
+static unsigned char run_buffer[63]; // 0x4c090  63: the longest run of the format; an array of 64 bytes would stand at a multiple of 8
+static unsigned int line_size = 0;       // 0x4c0d0
+static unsigned char *source = 0;        // 0x4c0d4
+static unsigned int run_size = 0;        // 0x4c0d8
+static int first_byte = 0;               // 0x4c0dc
+static pcx_header_t *header = 0;         // 0x4c0e0
+static unsigned char last_byte = 0;      // 0x4c0e4
+static unsigned int run_pos = 0;         // 0x4c0e8
+static unsigned char run_count = 0;      // 0x4c0ec
+static unsigned char *palette = 0;       // 0x4c0f0
+static unsigned int pos = 0;             // 0x4c0f4  in the line that is read or written
 
 void pcx_init_header(pcx_header_t *h, unsigned int width, unsigned int height, unsigned int bits)
 {

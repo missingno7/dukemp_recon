@@ -1,4 +1,5 @@
 // Sound elements (0x20f60-0x21d8f). The selection of the device is in snd_device.cpp. File name: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <string.h>
 #include "prism3d/snd.h"
 #include "prism3d/hw.h"
@@ -44,9 +45,9 @@ struct snd_listener_t {  // size 0x68
 };
 
 static bmem_manager sound_mm;
-static bmem_manager element_mm;
+static bmem_manager sound_element_mm;
 static snd_listener_t listener;
-static vdatalist_t play_list;
+static vdatalist_t active_list;
 static vdatalist_t free_list;
 
 static void *sound_load(c_item_t *item)
@@ -112,7 +113,7 @@ void snd_sys_init()
 	vdatalist_t::init_mm_only(sizeof(snd_element_t), 32, &sound_mm);
 	vdatalist_t::init_mm_only(sizeof(snd_element_t), 32, &sound_mm);
 	free_list.init_mm(&sound_mm);
-	play_list.init_mm(&sound_mm);
+	active_list.init_mm(&sound_mm);
 	sound_ops.hw_type = mm_register_hwtype("__sound", 4);
 }
 
@@ -135,7 +136,7 @@ void snd_sys_shutdown()
 
 P3_EXPORT vdatalist_t *snd_sys_get_play_list()
 {
-	return &play_list;
+	return &active_list;
 }
 
 P3_EXPORT void snd_sys_fill_sounds()
@@ -143,8 +144,8 @@ P3_EXPORT void snd_sys_fill_sounds()
 	snd_device->snd_listener(listener.position, listener.matrix, listener.velocity);
 	snd_device->snd_absorption(listener.absorption);
 	snd_device->snd_distance_factor(listener.distance_factor);
-	for (vdatalist_t::node_t *n = play_list.get_first(); n; n = play_list.get_next(n)) {
-		snd_element_t *e = (snd_element_t *)play_list.get_data(n);
+	for (vdatalist_t::node_t *n = active_list.get_first(); n; n = active_list.get_next(n)) {
+		snd_element_t *e = (snd_element_t *)active_list.get_data(n);
 		if (snd_enabled(e) && snd_device->snd_add_sound(e) >= 0)
 			e->flags |= SND_HW;
 	}
@@ -154,13 +155,13 @@ P3_EXPORT void snd_sys_remove_sounds()
 {
 	vdatalist_t::node_t *n, *next;
 
-	for (n = play_list.get_first(); n; n = next) {
-		next = play_list.get_next(n);
-		snd_element_t *e = (snd_element_t *)play_list.get_data(n);
+	for (n = active_list.get_first(); n; n = next) {
+		next = active_list.get_next(n);
+		snd_element_t *e = (snd_element_t *)active_list.get_data(n);
 		if (e->flags & SND_HW) {
 			if (snd_device->snd_playing(e) <= 0) {
 				e->flags &= ~SND_STARTED;
-				play_list.tremove_pos(e->node);
+				active_list.tremove_pos(e->node);
 				free_list.tinsert(e->node);
 			}
 			snd_device->snd_rem_sound(e);
@@ -183,9 +184,9 @@ void snd_sys_check_playlist()
 {
 	vdatalist_t::node_t *n, *next;
 
-	for (n = play_list.get_first(); n; n = next) {
-		snd_element_t *e = (snd_element_t *)play_list.get_data(n);
-		next = play_list.get_next(n);
+	for (n = active_list.get_first(); n; n = next) {
+		snd_element_t *e = (snd_element_t *)active_list.get_data(n);
+		next = active_list.get_next(n);
 		if (!(e->flags & SND_NOCHECK))
 			snd_playing(e);
 	}
@@ -193,8 +194,8 @@ void snd_sys_check_playlist()
 
 void snd_sys_apply()
 {
-	for (vdatalist_t::node_t *n = play_list.get_first(); n; n = play_list.get_next(n)) {
-		snd_element_t *e = (snd_element_t *)play_list.get_data(n);
+	for (vdatalist_t::node_t *n = active_list.get_first(); n; n = active_list.get_next(n)) {
+		snd_element_t *e = (snd_element_t *)active_list.get_data(n);
 		snd_volume(e, e->volume);
 	}
 }
@@ -319,7 +320,7 @@ P3_EXPORT void snd_play(snd_element_t *e)
 		e->flags |= SND_HW;
 	e->flags |= SND_STARTED;
 	free_list.tremove_pos(e->node);
-	play_list.tinsert(e->node);
+	active_list.tinsert(e->node);
 }
 
 void snd_stop(snd_element_t *e)
@@ -329,7 +330,7 @@ void snd_stop(snd_element_t *e)
 		e->flags &= ~SND_HW;
 	}
 	e->flags &= ~SND_STARTED;
-	play_list.tremove_pos(e->node);
+	active_list.tremove_pos(e->node);
 	free_list.tinsert(e->node);
 }
 
@@ -450,7 +451,7 @@ P3_EXPORT void snd_room_type(snd_element_t *e, room_type_t t)
 
 P3_EXPORT bmem_manager *snd_get_msnd_mgr()
 {
-	return &element_mm;
+	return &sound_element_mm;
 }
 
 P3_EXPORT void snd_set_current_tag(int tag)
@@ -474,8 +475,8 @@ P3_EXPORT void snd_enable_tag(int tag, bool exclusive)
 			}
 		}
 	}
-	for (n = play_list.get_first(); n; n = play_list.get_next(n)) {
-		snd_element_t *e = (snd_element_t *)play_list.get_data(n);
+	for (n = active_list.get_first(); n; n = active_list.get_next(n)) {
+		snd_element_t *e = (snd_element_t *)active_list.get_data(n);
 		if (e->tag >= 0) {
 			if (e->tag == tag) {
 				if (e->flags & SND_MUTED) {
@@ -507,8 +508,8 @@ P3_EXPORT void snd_disable_tag(int tag)
 		if (e->tag >= 0 && e->tag == tag && !(e->flags & SND_MUTED))
 			e->flags |= SND_MUTED;
 	}
-	for (n = play_list.get_first(); n; n = play_list.get_next(n)) {
-		snd_element_t *e = (snd_element_t *)play_list.get_data(n);
+	for (n = active_list.get_first(); n; n = active_list.get_next(n)) {
+		snd_element_t *e = (snd_element_t *)active_list.get_data(n);
 		if (e->tag >= 0 && e->tag == tag && !(e->flags & SND_MUTED)) {
 			e->flags |= SND_MUTED;
 			if (snd_device) {

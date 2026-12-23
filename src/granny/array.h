@@ -1,0 +1,51 @@
+// The library's own dynamic array: a count and a block from new[]. All names are ours.
+#ifndef GRANNY_ARRAY_H
+#define GRANNY_ARRAY_H
+#include "granny/granny_types.h"
+
+void MemoryCopy(void *To, void const *From, uint32 Size);        // 0x2fed0
+
+template <class T> inline T Minimum(T const &A, T const &B) { return A < B ? A : B; }
+
+template <class T> class array {                                 // 8 bytes
+public:
+	array(uint32 NewCount = 0) : Count(0), Data(0) { Allocate(NewCount); }
+	~array() { delete[] Data; }
+	uint32 GetCount() const { return Count; }
+	T &operator[](uint32 Index) { return Data[Index]; }
+	T const &operator[](uint32 Index) const { return Data[Index]; }
+	T *Begin() { return Data; }
+	T *End() { return Data + Count; }
+	void Allocate(uint32 NewCount)                               // drops the old elements
+	{
+		delete[] Data;
+		Data = 0;
+		Count = 0;
+		Resize(NewCount, true);
+	}
+	void Resize(uint32 NewCount, bool Construct);                // keeps as many old elements as fit, bit by bit
+
+private:
+	uint32 Count;                                                // 0x00
+	T *Data;                                                     // 0x04
+};
+
+template <class T> inline void array<T>::Resize(uint32 NewCount, bool Construct)
+{
+	T *NewData = 0;
+	if (NewCount > 0) {
+		if (Construct) {
+			NewData = new T[NewCount];
+		} else {
+			NewData = (T *)new uint8[NewCount * sizeof(T)];
+		}
+		if (Count > 0) {
+			MemoryCopy(NewData, Data, Minimum(Count, NewCount) * sizeof(T));
+		}
+	}
+	delete[] Data;
+	Data = NewData;
+	Count = NewCount;
+}
+
+#endif

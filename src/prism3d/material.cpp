@@ -1,4 +1,5 @@
 // Names and data of the surface materials. File name: ours. Function names with material_: export table.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <string.h>
 #include "prism3d/vfs.h"
 #include "prism3d/material.h"
@@ -19,7 +20,7 @@ struct material_entry_t {  // size 0x48; names ours
 static material_entry_t materials[MATERIAL_COUNT];
 static material_t default_material;
 static material_t *default_data;
-static int refs;
+static int references;
 
 int material_hash(const char *name)
 {
@@ -32,7 +33,7 @@ int material_hash(const char *name)
 
 P3_EXPORT int material_db_request()
 {
-	if (refs++ == 0) {
+	if (references++ == 0) {
 		default_data = &default_material;
 		for (int i = 0; i < MATERIAL_COUNT; i++) {
 			materials[i].data = 0;
@@ -83,7 +84,7 @@ P3_EXPORT int material_db_request()
 
 P3_EXPORT void material_db_release()
 {
-	refs--;
+	references--;
 }
 
 P3_EXPORT const char *material_idx2name(unsigned short idx)

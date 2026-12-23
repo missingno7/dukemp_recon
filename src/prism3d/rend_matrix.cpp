@@ -1,26 +1,27 @@
 // Modelview and camera matrix stacks. File name: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include "prism3d/rend.h"
 
 matrix_t *inverse;
 static matrix_t *camera_inverse;
-static matrix_t camera_inverse_stack[16];
-static vec3_t camera_position;
-static matrix_t camera_stack[16];
-matrix_t *camera;
-static matrix_t matrix_stack[16];
-static matrix_t inverse_stack[16];
-static int depth;
-matrix_t *matrix;
-static int camera_depth;
-static bool modelview_changed;
-static bool camera_changed;
-int stamp;
+static matrix_t camera_inv_stack[16];
+static vec3_t cam_pos;
+static matrix_t cam_matrix_stack[16];
+matrix_t *rend_camera;
+static matrix_t rend_stack[16];
+static matrix_t modelview_inverse_stack[16];
+static int depth = 0;
+matrix_t *matrix = 0;
+static int camera_depth = 0;
+static bool modelview_changed = false;
+static bool camera_changed = false;
+int stamp = 0;
 
 void rend_clear_stack()
 {
 	depth = 1;
-	matrix = matrix_stack;
-	inverse = inverse_stack;
+	matrix = rend_stack;
+	inverse = modelview_inverse_stack;
 	unit_matrix(matrix);
 	unit_matrix(inverse);
 	rend_modelview_changed();
@@ -30,9 +31,9 @@ void rend_clear_stack()
 void rend_reset_camera()
 {
 	camera_depth = 1;
-	camera = camera_stack;
-	camera_inverse = camera_inverse_stack;
-	unit_matrix(camera);
+	rend_camera = cam_matrix_stack;
+	camera_inverse = camera_inv_stack;
+	unit_matrix(rend_camera);
 	unit_matrix(camera_inverse);
 }
 
@@ -141,7 +142,7 @@ const matrix_t *rend_get_inverse()
 
 void rend_camera_push(const matrix_t *m, const matrix_t *i)
 {
-	*++camera = *m;
+	*++rend_camera = *m;
 	*++camera_inverse = *i;
 	camera_depth++;
 	rend_frustum_changed();
@@ -150,7 +151,7 @@ void rend_camera_push(const matrix_t *m, const matrix_t *i)
 
 void rend_camera_view(const matrix_t *m, const matrix_t *i)
 {
-	*camera = *m;
+	*rend_camera = *m;
 	*camera_inverse = *i;
 	rend_frustum_changed();
 	camera_changed = true;
@@ -158,7 +159,7 @@ void rend_camera_view(const matrix_t *m, const matrix_t *i)
 
 void rend_camera_pop()
 {
-	camera--;
+	rend_camera--;
 	camera_inverse--;
 	camera_depth--;
 	rend_frustum_changed();
@@ -169,12 +170,12 @@ void rend_camera_pop()
 void rend_get_camera(vec3_t *out)
 {
 	if (camera_changed) {
-		camera_position.set(0, 0, 0);
-		camera_inverse->mult_point(&camera_position);
-		inverse->mult_point(&camera_position);
+		cam_pos.set(0, 0, 0);
+		camera_inverse->mult_point(&cam_pos);
+		inverse->mult_point(&cam_pos);
 		camera_changed = false;
 	}
-	*out = camera_position;
+	*out = cam_pos;
 }
 
 void rend_modelview_changed()
@@ -186,7 +187,7 @@ void rend_modelview_changed()
 
 const matrix_t *rend_camera_matrix()
 {
-	return camera;
+	return rend_camera;
 }
 
 const matrix_t *rend_camera_inverse()

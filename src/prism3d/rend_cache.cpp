@@ -1,5 +1,6 @@
 // Immediate rendering: geometry of one frame in a linear buffer, bitmaps and sprites
 // (0x1cc10-0x1da6f). File name and all names but the exported functions: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <string.h>
 #include "prism3d/cmd.h"
 #include "prism3d/main.h"
@@ -84,45 +85,45 @@ static const pdesc_t sprite_desc = {
 	{ { 0, 0 }, { 1, sprite_point_desc }, { 0, 0 }, { 1, sprite_color_desc }, { 1, sprite_coord_desc } }
 };
 
-static char *cache_buf;
-static char *cache_ptr;
-static bool cache_overflow;
+static char *cache_buffer;
+static char *cache_next;
+static bool cache_exceeded;
 
 void rend_cache_init()
 {
 	cvar_register_variable(&r_cache_stats, false);
-	cache_buf = (char *)mem_sys_alloc(cache_size);
-	cache_ptr = cache_buf;
-	cache_overflow = false;
+	cache_buffer = (char *)mem_sys_alloc(cache_size);
+	cache_next = cache_buffer;
+	cache_exceeded = false;
 }
 
 void rend_cache_shutdown()
 {
-	mem_sys_free(cache_buf);
+	mem_sys_free(cache_buffer);
 }
 
 // Start of a frame. If the last one had not enough room, the buffer grows.
 void cache_reset()
 {
-	if (cache_overflow) {
-		cache_overflow = false;
+	if (cache_exceeded) {
+		cache_exceeded = false;
 		cache_size = cache_size * 3 / 2;
-		cache_buf = (char *)mem_sys_realloc(cache_buf, cache_size);
+		cache_buffer = (char *)mem_sys_realloc(cache_buffer, cache_size);
 		message("[r_cache] resizing immediate cache to %d bytes", cache_size);
 	}
-	cache_ptr = cache_buf;
+	cache_next = cache_buffer;
 }
 
 P3_EXPORT void *rend_cache_alloc(int size)
 {
-	char *p = cache_ptr;
+	char *p = cache_next;
 
-	if (p + size > cache_buf + cache_size) {
-		if (!cache_overflow)
-			cache_overflow = true;
+	if (p + size > cache_buffer + cache_size) {
+		if (!cache_exceeded)
+			cache_exceeded = true;
 		return 0;
 	}
-	cache_ptr = p + size;
+	cache_next = p + size;
 	return p;
 }
 
@@ -382,7 +383,7 @@ P3_EXPORT void rend_sprite(c_item_t *item, const vec3_t &pos, float radius, int 
 	shader_t *shader = (shader_t *)ci_get_mem_fix(item);
 	shader->layer_sizes(&width, &height);
 	ci_unfix(item);
-	mult_matrix_matrix_no(&m, *matrix, *camera);
+	mult_matrix_matrix_no(&m, *matrix, *rend_camera);
 	rend_push();
 	rend_identity();
 	int n = count > MAX_SPRITES ? MAX_SPRITES : count;

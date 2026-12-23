@@ -606,7 +606,7 @@ void game_base_proc_t::quit()
 const char *game_base_proc_t::sub_e1810()
 {
 	static char name[32];
-	static char file[32];
+	static char filename[32];
 	char path[64];
 	int n = 1;
 	for (;;) {
@@ -614,9 +614,9 @@ const char *game_base_proc_t::sub_e1810()
 			sprintf(name, "My Game", n++);
 		else
 			sprintf(name, "My Game %d", n++);
-		strcpy(file, name);
-		strlwr(file);
-		sprintf(path, "save/%s.sav", file);
+		strcpy(filename, name);
+		strlwr(filename);
+		sprintf(path, "save/%s.sav", filename);
 		void *f = vfs_open(path, 0, 0666);
 		if (!f)
 			return name;

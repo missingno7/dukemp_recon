@@ -1,4 +1,5 @@
 // Names: see the header.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include "game/particles_class.h"
 #include "game/gen/particles_e.h"
 #include "game/gen/game_module_t.h"
@@ -44,12 +45,12 @@ static const float def_weight = 0.05f;
 static const char *enum_alpha_type[] = { "Alpha (===A)", (const char *)0, "Color (RGB=)", (const char *)1, "Both  (RGBA)", (const char *)2, 0 };
 static const char *def_scale_delta_graph = "0";
 static const char *def_alpha_delta_graph = "0";
-static vec3_t def_dimensions(0.0f, 0.0f, 0.0f);
-static vec3_t def_acceleration_min(0.0f, 0.0f, 0.0f);
-static vec3_t def_acceleration_max(0.0f, 0.0f, 0.0f);
+static vec3_t def_dims(0.0f, 0.0f, 0.0f);
+static vec3_t def_acc_low(0.0f, 0.0f, 0.0f);
+static vec3_t def_acc_max(0.0f, 0.0f, 0.0f);
 static vec3_t def_velocity_dir(0.0f, 0.0f, 0.0f);
-static vec3_t def_color_min(255.0f, 255.0f, 255.0f);
-static vec3_t def_color_max(255.0f, 255.0f, 255.0f);
+static vec3_t def_color1(255.0f, 255.0f, 255.0f);
+static vec3_t def_color2(255.0f, 255.0f, 255.0f);
 static vec3_t def_bounds(0.0f, 0.0f, 0.0f);
 
 evalue_def_t particles_e::evd_start_active = { &particle_e::evd_max_particles, "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(particles_e, start_active), -1, -1, 0, ME_BOOL, 0 };
@@ -58,15 +59,15 @@ evalue_def_t particles_e::evd_y_scale = { &particles_e::evd_x_scale, "y_scale", 
 evalue_def_t particles_e::evd_face_velocity = { &particles_e::evd_y_scale, "face_velocity", 0, &def_face_velocity, ET_BOOL, 0x0, 1, -1, offsetof(particles_e, face_velocity), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t particles_e::evd_collide = { &particles_e::evd_face_velocity, "collide", 0, &def_collide, ET_BOOL, 0x0, 1, -1, offsetof(particles_e, collide), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t particles_e::evd_radius = { &particles_e::evd_collide, "radius", 0, &def_radius, ET_REAL, 0x10, 4, -1, offsetof(particles_e, radius), -1, -1, 0, ME_REAL, 0 };
-evalue_def_t particles_e::evd_dimensions = { &particles_e::evd_radius, "dimensions", 0, &def_dimensions, ET_POINT, 0x0, sizeof(vec3_t), -1, 0x2b8, -1, -1, 0, ME_POINT, 0 };
+evalue_def_t particles_e::evd_dimensions = { &particles_e::evd_radius, "dimensions", 0, &def_dims, ET_POINT, 0x0, sizeof(vec3_t), -1, 0x2b8, -1, -1, 0, ME_POINT, 0 };
 evalue_def_t particles_e::evd_rate_min = { &particles_e::evd_dimensions, "rate_min", 0, &def_rate_min, ET_REAL, 0x0, 4, -1, offsetof(particles_e, rate_min), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t particles_e::evd_rate_max = { &particles_e::evd_rate_min, "rate_max", 0, &def_rate_max, ET_REAL, 0x0, 4, -1, offsetof(particles_e, rate_max), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t particles_e::evd_spawn_min = { &particles_e::evd_rate_max, "spawn_min", 0, &def_spawn_min, ET_INT, 0x0, sizeof(int), -1, offsetof(particles_e, spawn_min), -1, -1, 0, ME_INT, 0 };
 evalue_def_t particles_e::evd_spawn_max = { &particles_e::evd_spawn_min, "spawn_max", 0, &def_spawn_max, ET_INT, 0x0, sizeof(int), -1, offsetof(particles_e, spawn_max), -1, -1, 0, ME_INT, 0 };
 evalue_def_t particles_e::evd_life_span_min = { &particles_e::evd_spawn_max, "life_span_min", 0, &def_life_span_min, ET_REAL, 0x0, 4, -1, offsetof(particles_e, life_span_min), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t particles_e::evd_life_span_max = { &particles_e::evd_life_span_min, "life_span_max", 0, &def_life_span_max, ET_REAL, 0x0, 4, -1, offsetof(particles_e, life_span_max), -1, -1, 0, ME_REAL, 0 };
-evalue_def_t particles_e::evd_acceleration_min = { &particles_e::evd_life_span_max, "acceleration_min", 0, &def_acceleration_min, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(particles_e, acceleration_min), -1, -1, 0, ME_POINT, 0 };
-evalue_def_t particles_e::evd_acceleration_max = { &particles_e::evd_acceleration_min, "acceleration_max", 0, &def_acceleration_max, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(particles_e, acceleration_max), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t particles_e::evd_acceleration_min = { &particles_e::evd_life_span_max, "acceleration_min", 0, &def_acc_low, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(particles_e, acceleration_min), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t particles_e::evd_acceleration_max = { &particles_e::evd_acceleration_min, "acceleration_max", 0, &def_acc_max, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(particles_e, acceleration_max), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t particles_e::evd_velocity_dir = { &particles_e::evd_acceleration_max, "velocity_dir", 0, &def_velocity_dir, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(particles_e, velocity_dir), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t particles_e::evd_velocity_cone = { &particles_e::evd_velocity_dir, "velocity_cone", 0, &def_velocity_cone, ET_REAL, 0x0, 4, -1, offsetof(particles_e, velocity_cone), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t particles_e::evd_velocity_min = { &particles_e::evd_velocity_cone, "velocity_min", 0, &def_velocity_min, ET_REAL, 0x0, 4, -1, offsetof(particles_e, velocity_min), -1, -1, 0, ME_REAL, 0 };
@@ -83,8 +84,8 @@ evalue_def_t particles_e::evd_alpha_min = { &particles_e::evd_scale_delta_graph,
 evalue_def_t particles_e::evd_alpha_max = { &particles_e::evd_alpha_min, "alpha_max", 0, &def_alpha_max, ET_INT, 0x0, sizeof(int), -1, offsetof(particles_e, alpha_max), -1, -1, 0, ME_INT, 0 };
 evalue_def_t particles_e::evd_alpha_delta_graph = { &particles_e::evd_alpha_max, "alpha_delta_graph", 0, def_alpha_delta_graph, ET_STRING, 0x0, 4, -1, offsetof(particles_e, alpha_delta_graph), -1, -1, 0, ME_DSTRING, 0 };
 evalue_def_t particles_e::evd_alpha_type = { &particles_e::evd_alpha_delta_graph, "alpha_type", 0, &def_alpha_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(particles_e, alpha_type), -1, -1, 0, ME_INT, (void *)enum_alpha_type };
-evalue_def_t particles_e::evd_color_min = { &particles_e::evd_alpha_type, "color_min", 0, &def_color_min, ET_COLOR, 0x0, 16, -1, offsetof(particles_e, color_min), -1, -1, 0, ME_POINT, 0 };
-evalue_def_t particles_e::evd_color_max = { &particles_e::evd_color_min, "color_max", 0, &def_color_max, ET_COLOR, 0x0, 16, -1, offsetof(particles_e, color_max), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t particles_e::evd_color_min = { &particles_e::evd_alpha_type, "color_min", 0, &def_color1, ET_COLOR, 0x0, 16, -1, offsetof(particles_e, color_min), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t particles_e::evd_color_max = { &particles_e::evd_color_min, "color_max", 0, &def_color2, ET_COLOR, 0x0, 16, -1, offsetof(particles_e, color_max), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t particles_e::evd_weight = { &particles_e::evd_color_max, "weight", 0, &def_weight, ET_REAL, 0x0, 4, -1, 0x2d8, -1, -1, 0, ME_REAL, 0 };
 evalue_def_t particles_e::evd_bounds = { &particles_e::evd_weight, "bounds", 0, &def_bounds, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(particles_e, bounds), -1, -1, 0, ME_POINT, 0 };
 
@@ -111,8 +112,8 @@ particles_e::particles_e()
 	spawn_max = def_spawn_max;
 	life_span_min = def_life_span_min;
 	life_span_max = def_life_span_max;
-	acceleration_min = def_acceleration_min;
-	acceleration_max = def_acceleration_max;
+	acceleration_min = def_acc_low;
+	acceleration_max = def_acc_max;
 	velocity_dir = def_velocity_dir;
 	velocity_cone = def_velocity_cone;
 	velocity_min = def_velocity_min;
@@ -129,8 +130,8 @@ particles_e::particles_e()
 	alpha_max = def_alpha_max;
 	alpha_delta_graph.set(def_alpha_delta_graph);
 	alpha_type = def_alpha_type;
-	color_min = def_color_min;
-	color_max = def_color_max;
+	color_min = def_color1;
+	color_max = def_color2;
 	mass.weight = def_weight;
 	bounds = def_bounds;
 	spawn_delay = 0.0f;
@@ -138,7 +139,7 @@ particles_e::particles_e()
 	scale_graph_count = 0;
 	alpha_graph = 0;
 	alpha_graph_count = 0;
-	mass.dimensions = def_dimensions;
+	mass.dimensions = def_dims;
 	mass.physics = 0;
 }
 

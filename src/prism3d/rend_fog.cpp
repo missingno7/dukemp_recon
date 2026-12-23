@@ -1,5 +1,6 @@
 // Fog and light lists of a frame (0x1da70-0x1ddaf). A source file of its own: its variables stand behind the strings of rend_cache.cpp and
 // its .bss (0x9c850-0xa0863) behind that of rend_cache.cpp (0x9c834-0x9c84f). File name and all names but the exported functions: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <string.h>
 #include "prism3d/cmd.h"
 #include "prism3d/main.h"
@@ -11,41 +12,41 @@
 extern cvar_t r_stats;  // rend_if.cpp
 void cache_reset();     // rend_cache.cpp
 
-static fog_mode_t fog_mode;
+static fog_mode_t fog_on;
 static float fog_value;
 static unsigned long fog_color = 0xffffffff;
 
 #define MAX_LIGHTS 1024
 
-static light_e *static_lights[MAX_LIGHTS];
+static light_e *static_light_table[MAX_LIGHTS];
 static light_e *lights[MAX_LIGHTS];
 static light_e *light_set[MAX_LIGHTS];
-static float luminance[MAX_LIGHTS];
-int static_light_count;
-int light_count;
+static float lum[MAX_LIGHTS];
+int static_lights_count;
+int num_dynamic_lights;
 int light_set_count;
 
 P3_EXPORT void rend_get_fog_area(fog_mode_t *mode, float *value, unsigned long *color)
 {
 	*color = fog_color;
-	*mode = fog_mode;
+	*mode = fog_on;
 	*value = fog_value;
 }
 
 P3_EXPORT void rend_register_fog_area(fog_mode_t mode, float value, unsigned long color)
 {
 	fog_color = color;
-	fog_mode = mode;
+	fog_on = mode;
 	fog_value = value;
 }
 
 P3_EXPORT void rend_register_light(light_e *light, uchar_or_bool is_static)
 {
 	if (!is_static)
-		lights[light_count++] = light;
+		lights[num_dynamic_lights++] = light;
 	else {
-		v_assert(static_light_count < MAX_LIGHTS);
-		static_lights[static_light_count++] = light;
+		v_assert(static_lights_count < MAX_LIGHTS);
+		static_light_table[static_lights_count++] = light;
 	}
 }
 
@@ -56,10 +57,10 @@ P3_EXPORT int rend_get_light_set(const vec3_t &pos, float radius, light_e ***set
 	int i, j, n;
 
 	if (is_static) {
-		n = static_light_count;
-		list = static_lights;
+		n = static_lights_count;
+		list = static_light_table;
 	} else {
-		n = light_count;
+		n = num_dynamic_lights;
 		list = lights;
 	}
 	if (!n)
@@ -71,29 +72,29 @@ P3_EXPORT int rend_get_light_set(const vec3_t &pos, float radius, light_e ***set
 		float dist = vec3_dist_squared(p, pos);
 		float r = light->mass.bound_radius + radius;
 		if ((double)dist < r * r)
-			luminance[i] = light->mass.get_luminance_sq(dist);
+			lum[i] = light->mass.get_luminance_sq(dist);
 		else
-			luminance[i] = 0.0f;
+			lum[i] = 0.0f;
 	}
 	for (i = 0; i < count; i++) {
 		for (j = 0; j < n; j++)
-			if (luminance[j] != 0.0f)
+			if (lum[j] != 0.0f)
 				break;
 		if (j >= n)
 			break;
-		float best = luminance[j];
+		float best = lum[j];
 		light_e *light = list[j];
 		int k = j;
 		for (j++; j < n; j++) {
-			if (luminance[j] > best) {
+			if (lum[j] > best) {
 				k = j;
-				best = luminance[j];
+				best = lum[j];
 				light = list[j];
 			}
 		}
 		n--;
 		list[k] = list[n];
-		luminance[k] = luminance[n];
+		lum[k] = lum[n];
 		light_set[light_set_count++] = light;
 	}
 	if (light_set_count) {
@@ -121,9 +122,9 @@ P3_EXPORT void rend_cache_flush()
 P3_EXPORT void rend_props_flush()
 {
 	fog_color = 0xffffffff;
-	fog_mode = FOG_NONE;
+	fog_on = FOG_NONE;
 	fog_value = 0.0f;
-	static_light_count = 0;
-	light_count = 0;
+	static_lights_count = 0;
+	num_dynamic_lights = 0;
 	light_set_count = 0;
 }

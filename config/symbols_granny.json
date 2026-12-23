@@ -544,9 +544,565 @@
    "rva": "0x2aa20",
    "evidence": "called in 0x2aa80"
   },
-  "?MemoryCopy@@YAXPAEPBEI@Z": {
+  "?MemoryCopy@@YAXPAXPBXI@Z": {
    "rva": "0x2fed0",
    "evidence": "called in 0xece0"
+  },
+  "?NewBlock@@YAPAUstring_block@@PBDI@Z": {
+   "rva": "0xece0",
+   "evidence": "called in 0xeed0"
+  },
+  "?AddReference@@YAPAUstring_block@@PAU1@@Z": {
+   "rva": "0xed70",
+   "evidence": "called in 0xedb0"
+  },
+  "?Release@@YAXPAUstring_block@@@Z": {
+   "rva": "0xed80",
+   "evidence": "called in 0xedb0"
+  },
+  "?Concatenate@@YAXAAPAUstring_block@@IPBDI1@Z": {
+   "rva": "0xedb0",
+   "evidence": "called in 0xee70"
+  },
+  "?Append@@YAXAAVstring@@IPBD@Z": {
+   "rva": "0xee70",
+   "evidence": "called in 0xef80"
+  },
+  "?GetText@string@@QBEPBDXZ": {
+   "rva": "0xeea0",
+   "evidence": "called in 0xefb0"
+  },
+  "??0string@@QAE@XZ": {
+   "rva": "0xeeb0",
+   "evidence": "called in 0x15af0"
+  },
+  "??0string@@QAE@PBD@Z": {
+   "rva": "0xeed0",
+   "evidence": "called in 0x28850"
+  },
+  "??0string@@QAE@ABV0@@Z": {
+   "rva": "0xef00",
+   "evidence": "called in 0x13f30"
+  },
+  "??4string@@QAEAAV0@PBD@Z": {
+   "rva": "0xef20",
+   "evidence": "called in 0x116f0"
+  },
+  "??4string@@QAEAAV0@ABV0@@Z": {
+   "rva": "0xef50",
+   "evidence": "called in 0x11a30"
+  },
+  "??Ystring@@QAEAAV0@PBD@Z": {
+   "rva": "0xef80",
+   "evidence": "called in 0x3ae10"
+  },
+  "?Compare@string@@QBEHPBD@Z": {
+   "rva": "0xefb0",
+   "evidence": "called in 0x154a0"
+  },
+  "?Compare@string@@QBEHABV1@@Z": {
+   "rva": "0xefd0",
+   "evidence": "called in 0x162c0"
+  },
+  "??1string@@QAE@XZ": {
+   "rva": "0xf000",
+   "evidence": "called in 0x15c50"
+  },
+  "?CompareText@@YAHPBD0AA_N1_N@Z": {
+   "rva": "0x2fb50",
+   "evidence": "called in 0x2fc60"
+  },
+  "?TextStartsEqual@@YA_NPBD0AA_N1_N@Z": {
+   "rva": "0x2fc60",
+   "evidence": "called in 0x2fce0"
+  },
+  "?CompareText@@YAHPBD0_N@Z": {
+   "rva": "0x2fc90",
+   "evidence": "called in 0xefb0"
+  },
+  "?TextIsEqual@@YA_NPBD0_N@Z": {
+   "rva": "0x2fce0",
+   "evidence": "called in 0x17c0"
+  },
+  "?TextStartsWith@@YA_NPBD0_N@Z": {
+   "rva": "0x2fd30",
+   "evidence": "called in 0x3ae10"
+  },
+  "?TextToInteger@@YAHPBD@Z": {
+   "rva": "0x2fd80",
+   "evidence": "called in 0x26970"
+  },
+  "?TextToReal@@YANPBD_N@Z": {
+   "rva": "0x2fdb0",
+   "evidence": "called in 0x2fd80"
+  },
+  "?TextLength@@YAIPBD@Z": {
+   "rva": "0x2ff00",
+   "evidence": "called in 0x17c0"
+  },
+  "?IsDigit@@YA_ND@Z": {
+   "rva": "0x2ff20",
+   "evidence": "called in 0x26970"
+  },
+  "?DigitValue@@YAED@Z": {
+   "rva": "0x2ff40",
+   "evidence": "called in 0x2fdb0"
+  },
+  "?ToLower@@YADD@Z": {
+   "rva": "0x2ff60",
+   "evidence": "called in 0x2fb50"
+  },
+  "?GetPosition@callback_read_stream@cas@@UAE_JXZ": {
+   "rva": "0x18050",
+   "evidence": "slot 0 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"
+  },
+  "?SetOrigin@callback_read_stream@cas@@UAEX_J@Z": {
+   "rva": "0x18070",
+   "evidence": "called in 0x33c00"
+  },
+  "?Seek@callback_read_stream@cas@@UAE_N_J@Z": {
+   "rva": "0x18090",
+   "evidence": "slot 2 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"
+  },
+  "?Read@callback_read_stream@cas@@UAE_N_JPAX@Z": {
+   "rva": "0x18120",
+   "evidence": "slot 3 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"
+  },
+  "?vf_4@callback_read_stream@cas@@UAE_N_JPAX@Z": {
+   "rva": "0x181b0",
+   "evidence": "slot 4 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"
+  },
+  "??0callback_read_stream@cas@@QAE@AAPAXPAXP6GI11@ZP6GI11I@ZP6GI11I1@Z@Z": {
+   "rva": "0x181d0",
+   "evidence": "called in 0x183c0"
+  },
+  "??_Gcallback_read_stream@cas@@UAEPAXI@Z": {
+   "rva": "0x18210",
+   "evidence": "slot 5 of vtable 0x5f408 (callback_read_stream@cas, RTTI)"
+  },
+  "??1callback_read_stream@cas@@UAE@XZ": {
+   "rva": "0x18230",
+   "evidence": "called in 0x18210"
+  },
+  "??1read_stream@cas@@UAE@XZ": {
+   "rva": "0x182a0",
+   "evidence": "called in 0x5c5a0"
+  },
+  "??_Gread_stream@cas@@UAEPAXI@Z": {
+   "rva": "0x182b0",
+   "evidence": "slot 5 of vtable 0x5f424 (read_stream@cas, RTTI)"
+  },
+  "?Open@callback_file_system@cas@@UAE?AV?$owned_pointer@Vread_stream@cas@@@@PBD@Z": {
+   "rva": "0x183c0",
+   "evidence": "slot 0 of vtable 0x5f464 (callback_file_system@cas, RTTI)"
+  },
+  "??0callback_file_system@cas@@QAE@AAPAXP6GIPAXPBDPAPAX@ZP6GI11@ZP6GI11I@ZP6GI11I1@Z@Z": {
+   "rva": "0x18500",
+   "evidence": "called in 0x38bc0"
+  },
+  "??_Gcallback_file_system@cas@@UAEPAXI@Z": {
+   "rva": "0x18540",
+   "evidence": "slot 1 of vtable 0x5f464 (callback_file_system@cas, RTTI)"
+  },
+  "??1callback_file_system@cas@@UAE@XZ": {
+   "rva": "0x18560",
+   "evidence": "called in 0x18540"
+  },
+  "?Exchange@?$owned_pointer@Vread_stream@cas@@@@QAE?AV1@PAVread_stream@cas@@_N@Z": {
+   "rva": "0x18570",
+   "evidence": "called in 0x183c0"
+  },
+  "??1?$owned_pointer@Vread_stream@cas@@@@QAE@XZ": {
+   "rva": "0x18600",
+   "evidence": "called in 0x31f00"
+  },
+  "??0file_system@cas@@QAE@XZ": {
+   "rva": "0x21e90",
+   "evidence": "called in 0x18500"
+  },
+  "??_Gfile_system@cas@@UAEPAXI@Z": {
+   "rva": "0x21ea0",
+   "evidence": "slot 1 of vtable 0x5fa28 (file_system@cas, RTTI)"
+  },
+  "??1file_system@cas@@UAE@XZ": {
+   "rva": "0x21ec0",
+   "evidence": "called in 0x18560"
+  },
+  "?Get@string_table@@QBEPBDI@Z": {
+   "rva": "0x21fc0",
+   "evidence": "called in 0x20b00"
+  },
+  "?Read@string_table@@QAEXABUstring_table_data@@@Z": {
+   "rva": "0x21fe0",
+   "evidence": "called in 0x12c10"
+  },
+  "??0string_table@@QAE@XZ": {
+   "rva": "0x220a0",
+   "evidence": "called in 0x113e0"
+  },
+  "??1string_table@@QAE@XZ": {
+   "rva": "0x22120",
+   "evidence": "called in 0x113e0"
+  },
+  "?Resize@?$array@D@@QAEXI_N@Z": {
+   "rva": "0x11170",
+   "evidence": "called in 0x20670"
+  },
+  "?Resize@?$array@PBD@@QAEXI_N@Z": {
+   "rva": "0x14340",
+   "evidence": "called in 0x11a30"
+  },
+  "?IsGood@section_file@@QBE_NXZ": {
+   "rva": "0x20480",
+   "evidence": "called in 0x113e0"
+  },
+  "?IsLoaded@section_file@@QBE_NXZ": {
+   "rva": "0x20490",
+   "evidence": "called in 0x113e0"
+  },
+  "?GetEntryCount@section_file@@QBEIXZ": {
+   "rva": "0x204a0",
+   "evidence": "called in 0x113e0"
+  },
+  "?GetEntry@section_file@@QBEPBUfile_entry@@I@Z": {
+   "rva": "0x20590",
+   "evidence": "called in 0x113e0"
+  },
+  "?GetTree@section_file@@QBEPBUsection_tree@@XZ": {
+   "rva": "0x205a0",
+   "evidence": "called in 0x205d0"
+  },
+  "?GetNode@section_file@@QBEPBUsection_node@@I@Z": {
+   "rva": "0x205b0",
+   "evidence": "called in 0x205e0"
+  },
+  "?GetNodeCount@section_file@@QBEIXZ": {
+   "rva": "0x205d0",
+   "evidence": "called in 0x20600"
+  },
+  "?GetData@section_file@@QBEPAEI@Z": {
+   "rva": "0x205e0",
+   "evidence": "called in 0x20a30"
+  },
+  "?GetSize@section_file@@QBEII@Z": {
+   "rva": "0x20600",
+   "evidence": "called in 0x20650"
+  },
+  "?GetSize@section_file@@QBEIII@Z": {
+   "rva": "0x20650",
+   "evidence": "called in 0x20ae0"
+  },
+  "??0section_file@@QAE@PAVread_stream@cas@@@Z": {
+   "rva": "0x20670",
+   "evidence": "called in 0x2c4e0"
+  },
+  "??1section_file@@QAE@XZ": {
+   "rva": "0x20860",
+   "evidence": "called in 0x2c4e0"
+  },
+  "?Resize@?$array@Ufile_entry@@@@QAEXI_N@Z": {
+   "rva": "0x208c0",
+   "evidence": "called in 0x20670"
+  },
+  "?GetNode@section@@QBEPBUsection_node@@XZ": {
+   "rva": "0x20a20",
+   "evidence": "called in 0x20a40"
+  },
+  "?GetData@section@@QBEPAEXZ": {
+   "rva": "0x20a30",
+   "evidence": "called in 0x13d0"
+  },
+  "?GetType@section@@QBEIXZ": {
+   "rva": "0x20a40",
+   "evidence": "called in 0x13d0"
+  },
+  "?GetChildCount@section@@QBEIXZ": {
+   "rva": "0x20a50",
+   "evidence": "called in 0xf330"
+  },
+  "?GetDescendantCount@section@@QBEIXZ": {
+   "rva": "0x20ac0",
+   "evidence": "called in 0x20b30"
+  },
+  "?GetData@section@@QBEPAEI@Z": {
+   "rva": "0x20ad0",
+   "evidence": "called in 0xf140"
+  },
+  "?GetSize@section@@QBEII@Z": {
+   "rva": "0x20ae0",
+   "evidence": "called in 0xf140"
+  },
+  "?GetString@section@@QBEPBDI@Z": {
+   "rva": "0x20b00",
+   "evidence": "called in 0x12c10"
+  },
+  "?GetStrings@section@@QBEPBVstring_table@@XZ": {
+   "rva": "0x20b10",
+   "evidence": "called in 0x102f0"
+  },
+  "?IsValid@section@@QBE_NXZ": {
+   "rva": "0x20b20",
+   "evidence": "called in 0x13d0"
+  },
+  "??Esection@@QAEAAV0@XZ": {
+   "rva": "0x20b30",
+   "evidence": "called in 0x13d0"
+  },
+  "?GetDescendants@section@@QBE?AV1@XZ": {
+   "rva": "0x20b50",
+   "evidence": "called in 0x12c10"
+  },
+  "?GetChildren@section@@QBE?AV1@XZ": {
+   "rva": "0x20b80",
+   "evidence": "called in 0x13d0"
+  },
+  "??0section@@QAE@PBVsection_file@@PBVstring_table@@_N@Z": {
+   "rva": "0x20bb0",
+   "evidence": "called in 0x113e0"
+  },
+  "??0section@@QAE@ABV0@_N1@Z": {
+   "rva": "0x20be0",
+   "evidence": "called in 0x20b50"
+  },
+  "?GetNumber@section_0c08@@QBEII@Z": {
+   "rva": "0xf110",
+   "evidence": "called in 0x116f0"
+  },
+  "?Read@section_0c08@@QAEXABVsection@@@Z": {
+   "rva": "0xf140",
+   "evidence": "called in 0xf5f0"
+  },
+  "??0section_0c08@@QAE@XZ": {
+   "rva": "0xf240",
+   "evidence": "its address is taken in 0xf5f0"
+  },
+  "?Clear@section_0c08@@QAEXXZ": {
+   "rva": "0xf250",
+   "evidence": "called in 0xf140"
+  },
+  "?Get4@section_0c0a@@QBEMXZ": {
+   "rva": "0xf270",
+   "evidence": "called in 0x11a30"
+  },
+  "?Get8@section_0c0a@@QBEABUvector3@@XZ": {
+   "rva": "0xf290",
+   "evidence": "called in 0x11a30"
+  },
+  "?Get14@section_0c0a@@QBEABUvector3@@XZ": {
+   "rva": "0xf2a0",
+   "evidence": "called in 0x11a30"
+  },
+  "?Read@section_0c0a@@QAEXABVsection@@@Z": {
+   "rva": "0xf2b0",
+   "evidence": "called in 0xf330"
+  },
+  "??0section_0c0a@@QAE@XZ": {
+   "rva": "0xf2e0",
+   "evidence": "its address is taken in 0xf330"
+  },
+  "?Clear@section_0c0a@@QAEXXZ": {
+   "rva": "0xf2f0",
+   "evidence": "called in 0xf2b0"
+  },
+  "?GetPart@section_0c03@@QAEPAVsection_0c0a@@I@Z": {
+   "rva": "0xf300",
+   "evidence": "called in 0x11a30"
+  },
+  "?Read@section_0c03@@QAEXABVsection@@@Z": {
+   "rva": "0xf330",
+   "evidence": "called in 0xf5f0"
+  },
+  "??0section_0c03@@QAE@XZ": {
+   "rva": "0xf510",
+   "evidence": "its address is taken in 0xfb80"
+  },
+  "??1section_0c03@@QAE@XZ": {
+   "rva": "0xf560",
+   "evidence": "its address is taken in 0xf5f0"
+  },
+  "?GetFirst@section_0c00@@QAEPAVsection_0c08@@I@Z": {
+   "rva": "0xf590",
+   "evidence": "called in 0x116f0"
+  },
+  "?GetSecond@section_0c00@@QAEPAVsection_0c03@@I@Z": {
+   "rva": "0xf5c0",
+   "evidence": "called in 0x11560"
+  },
+  "?Read@section_0c00@@QAEXABVsection@@@Z": {
+   "rva": "0xf5f0",
+   "evidence": "called in 0x23dd0"
+  },
+  "??0section_0c00@@QAE@XZ": {
+   "rva": "0xf860",
+   "evidence": "its address is taken in 0x23dd0"
+  },
+  "??1section_0c00@@QAE@XZ": {
+   "rva": "0xf8a0",
+   "evidence": "its address is taken in 0x22f90"
+  },
+  "?Clear@section_0c00@@QAEXXZ": {
+   "rva": "0xf930",
+   "evidence": "called in 0xf5f0"
+  },
+  "??1?$array@Vsection_0c0a@@@@QAE@XZ": {
+   "rva": "0xf9c0",
+   "evidence": "called in 0x5bba0"
+  },
+  "??1?$array@Vsection_0c08@@@@QAE@XZ": {
+   "rva": "0xf9f0",
+   "evidence": "called in 0x5bbf0"
+  },
+  "??_Esection_0c08@@QAEPAXI@Z": {
+   "rva": "0xfa20",
+   "evidence": "called in 0xf5f0"
+  },
+  "?Resize@?$array@Vsection_0c08@@@@QAEXI_N@Z": {
+   "rva": "0xfa80",
+   "evidence": "called in 0xf930"
+  },
+  "?Resize@?$array@Vsection_0c03@@@@QAEXI_N@Z": {
+   "rva": "0xfb80",
+   "evidence": "called in 0xf5f0"
+  },
+  "?Get4@pose@@QBE_NXZ": {
+   "rva": "0x2ecc0",
+   "evidence": "called in 0x2e880"
+  },
+  "?Find@pose@@QBE_NABVstring@@AAI@Z": {
+   "rva": "0x2ecd0",
+   "evidence": "called in 0x333d0"
+  },
+  "?GetName@pose@@QBEABVstring@@I@Z": {
+   "rva": "0x2ed20",
+   "evidence": "called in 0x3a070"
+  },
+  "?GetTransform@pose@@QAEAAUtransform@@I@Z": {
+   "rva": "0x2ed30",
+   "evidence": "called in 0x2e880"
+  },
+  "?Set4@pose@@QAEX_N@Z": {
+   "rva": "0x2ed40",
+   "evidence": "called in 0x33280"
+  },
+  "?SetName@pose@@QAEXIABVstring@@@Z": {
+   "rva": "0x2ed50",
+   "evidence": "called in 0x33300"
+  },
+  "?SetPosition@pose@@QAEXIABUvector3@@@Z": {
+   "rva": "0x2ed70",
+   "evidence": "called in 0x33660"
+  },
+  "?SetRotation@pose@@QAEXIABUquaternion@@@Z": {
+   "rva": "0x2eda0",
+   "evidence": "called in 0x33730"
+  },
+  "?SetScale@pose@@QAEXIABUmatrix3@@@Z": {
+   "rva": "0x2edd0",
+   "evidence": "called in 0x33ad0"
+  },
+  "?AddReference@pose@@QAEXXZ": {
+   "rva": "0x2edf0",
+   "evidence": "called in 0x2e990"
+  },
+  "?Release@pose@@QAEXXZ": {
+   "rva": "0x2ee00",
+   "evidence": "called in 0x2ea50"
+  },
+  "??0pose@@QAE@I@Z": {
+   "rva": "0x2ee20",
+   "evidence": "called in 0x33010"
+  },
+  "??1pose@@QAE@XZ": {
+   "rva": "0x2efe0",
+   "evidence": "called in 0x2ee00"
+  },
+  "??1?$array@Vstring@@@@QAE@XZ": {
+   "rva": "0x2f050",
+   "evidence": "called in 0x5da6b"
+  },
+  "??_Estring@@QAEPAXI@Z": {
+   "rva": "0x2f080",
+   "evidence": "called in 0x2ee20"
+  },
+  "??0matrix3@@QAE@ABUidentity_tag@@@Z": {
+   "rva": "0x164e0",
+   "evidence": "called in 0x15600"
+  },
+  "??0vector3@@QAE@ABUzero_tag@@@Z": {
+   "rva": "0x13ac0",
+   "evidence": "called in 0x11a30"
+  },
+  "??0quaternion@@QAE@ABM000@Z": {
+   "rva": "0x13a90",
+   "evidence": "called in 0x11a30"
+  },
+  "?GetColor@section_0d00@@QBE_NAAUvector4@@@Z": {
+   "rva": "0x1300",
+   "evidence": "called in 0x11a30"
+  },
+  "?GetNumbers@section_0d00@@QBE_NAAI00@Z": {
+   "rva": "0x1380",
+   "evidence": "called in 0x11a30"
+  },
+  "?Read@section_0d00@@QAEXABVsection@@@Z": {
+   "rva": "0x13d0",
+   "evidence": "called in 0x23f20"
+  },
+  "??0section_0d00@@QAE@XZ": {
+   "rva": "0x1490",
+   "evidence": "its address is taken in 0x22300"
+  },
+  "?Clear@section_0d00@@QAEXXZ": {
+   "rva": "0x14b0",
+   "evidence": "called in 0x13d0"
+  },
+  "?IntersectTriangle@@YA_NABUvector3@@0000AAM11@Z": {
+   "rva": "0x311a0",
+   "evidence": "called in 0x37780"
+  },
+  "??1section@@QAE@XZ": {
+   "rva": "0x14a0",
+   "evidence": "called for the iterator at the end of 0xf140 and 0x13d0; empty, folded"
+  },
+  "??1section_0d00@@QAE@XZ": {
+   "rva": "0x14a0",
+   "evidence": "its address is taken in 0x24d10, together with the constructor 0x1490; empty, folded"
+  },
+  "??1section_0c08@@QAE@XZ": {
+   "rva": "0x14a0",
+   "evidence": "given to the vector destructor helper in 0xf9f0; empty, folded"
+  },
+  "??1section_0c0a@@QAE@XZ": {
+   "rva": "0x14a0",
+   "evidence": "given to the vector destructor helper in 0xf9c0; empty, folded"
+  },
+  "?GetCount@section_0c03@@QBEIXZ": {
+   "rva": "0xf100",
+   "evidence": "called in 0xf300; folded"
+  },
+  "?Clear@section_0c03@@QAEXXZ": {
+   "rva": "0x10970",
+   "evidence": "called in 0xf330 and 0xf510; folded"
+  },
+  "?GetFirstCount@section_0c00@@QBEIXZ": {
+   "rva": "0x25b00",
+   "evidence": "called in 0xf590; folded"
+  },
+  "?GetSecondCount@section_0c00@@QBEIXZ": {
+   "rva": "0x109a0",
+   "evidence": "called in 0xf5c0; folded"
+  },
+  "?GetCount@pose@@QBEIXZ": {
+   "rva": "0x25b50",
+   "evidence": "called in 0x2ecd0; folded"
+  },
+  "?GetCount@section_0c08@@QBEIXZ": {
+   "rva": "0xf100",
+   "evidence": "called in 0xf110; folded"
+  },
+  "_DllMain@12": {
+   "rva": "0x3ae10",
+   "evidence": "no reference found"
   }
  }
 }

@@ -1,4 +1,5 @@
 // User interface component: properties and the functions that the program itself has. File name: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <stddef.h>
 #include "prism3d/ui.h"
 #include "prism3d/evalue_ops.h"
@@ -7,12 +8,12 @@ static const int def_id = -1;
 static const bool def_dynamic_csystem = false;
 static const int def_tab = -1;
 static rect_t def_coords(0.0f, 128.0f, 0.0f, 32.0f);
-static rect_t def_csystem(0.0f, 1024.0f, 0.0f, 768.0f);
-static rect_t def_area(-1.0f, -2.0f, -3.0f, -4.0f);
+static rect_t default_csystem(0.0f, 1024.0f, 0.0f, 768.0f);
+static rect_t default_area(-1.0f, -2.0f, -3.0f, -4.0f);
 
 evalue_def_t ui_view_e::evd_coords = { &entity_t::evd_run_visible, "coords", 0, &def_coords, ET_RECT, 0x0, 16, -1, 0xf4, 0x19a, -1, 0, ME_RECT, 0 };
-evalue_def_t ui_view_e::evd_area = { &ui_view_e::evd_coords, "area", 0, &def_area, ET_RECT, 0x0, 16, -1, 0x104, 0x19b, -1, 0, ME_RECT, 0 };
-evalue_def_t ui_view_e::evd_csystem = { &ui_view_e::evd_area, "csystem", 0, &def_csystem, ET_RECT, 0x0, 16, -1, 0xe4, 0x199, -1, 0, ME_RECT, 0 };
+evalue_def_t ui_view_e::evd_area = { &ui_view_e::evd_coords, "area", 0, &default_area, ET_RECT, 0x0, 16, -1, 0x104, 0x19b, -1, 0, ME_RECT, 0 };
+evalue_def_t ui_view_e::evd_csystem = { &ui_view_e::evd_area, "csystem", 0, &default_csystem, ET_RECT, 0x0, 16, -1, 0xe4, 0x199, -1, 0, ME_RECT, 0 };
 evalue_def_t ui_view_e::evd_tooltip = { &ui_view_e::evd_csystem, "tooltip", 0, "", ET_STRING, 0x0, 128, -1, offsetof(ui_view_e, tooltip), -1, -1, 0, ME_STRING, 0 };
 evalue_def_t ui_view_e::evd_id = { &ui_view_e::evd_tooltip, "id", 0, &def_id, ET_INT, 0x0, sizeof(int), -1, offsetof(ui_view_e, id), -1, -1, 0, ME_INT, 0 };
 evalue_def_t ui_view_e::evd_dynamic_csystem = { &ui_view_e::evd_id, "dynamic_csystem", 0, &def_dynamic_csystem, ET_BOOL, 0x0, 1, -1, offsetof(ui_view_e, dynamic_csystem), -1, -1, 0, ME_BOOL, 0 };

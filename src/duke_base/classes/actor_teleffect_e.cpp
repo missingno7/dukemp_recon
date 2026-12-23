@@ -1,4 +1,5 @@
 // Names: see the header.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
@@ -29,15 +30,15 @@ static const float normal_length = 15.0f;
 static const float ring_height = 80.0f;
 static const float sprite_speed = 50.0f;
 static const float sprite_step = 3.0f;
-static const float ring_start = effect_time * 0.0f;
-static const float ring_end = effect_time * 0.75f;
-static const float ring_time = ring_end - ring_start;
-static const float fade_start = effect_time * 0.3f;
-static const float fade_end = effect_time * 0.8f;
-static const float fade_time = fade_end - fade_start;
-static const float sprite_start = effect_time * 0.5f;
-static const float sprite_end = (float)(effect_time * 1.0);
-static const float sprite_time = sprite_end - sprite_start;
+static const float circle_in = effect_time * 0.0f;
+static const float circle_out = effect_time * 0.75f;
+static const float circle_period = circle_out - circle_in;
+static const float alpha_in = effect_time * 0.3f;
+static const float alpha_out = effect_time * 0.8f;
+static const float alpha_period = alpha_out - alpha_in;
+static const float part_in = effect_time * 0.5f;
+static const float part_out = (float)(effect_time * 1.0);
+static const float part_period = part_out - part_in;
 
 actor_teleffect_e::actor_teleffect_e()
 {
@@ -213,7 +214,7 @@ void actor_teleffect_e::draw(const vec3_t &camera)
 void actor_teleffect_e::sub_74bb0()
 {
 	double d = server->loc_time - start_time;
-	float t = (float)((d - ring_start) / ring_time);
+	float t = (float)((d - circle_in) / circle_period);
 	if (reverse)
 		t = 1.0f - t;
 	float step = t * 30.0f;
@@ -373,7 +374,7 @@ void actor_teleffect_e::sub_75660()
 				rising[i].color = 0xffffffff;
 				rising[i].rotation = (float)(rand() % 360);
 				if (reverse) {
-					rising[i].pos[1] += (0.2f + 0.8f * (rising[i].rotation / 360.0f)) * sprite_time * sprite_speed;
+					rising[i].pos[1] += (0.2f + 0.8f * (rising[i].rotation / 360.0f)) * part_period * sprite_speed;
 					rising[i].color = 0;
 				}
 				rising[i].size = (rand() % 100 + 1) * 0.01f;
@@ -394,7 +395,7 @@ void actor_teleffect_e::sub_75660()
 				falling[j].color = 0xffffffff;
 				falling[j].rotation = (float)(rand() % 360);
 				if (reverse) {
-					falling[j].pos[1] -= (0.2f + 0.8f * (falling[j].rotation / 360.0f)) * sprite_time * sprite_speed;
+					falling[j].pos[1] -= (0.2f + 0.8f * (falling[j].rotation / 360.0f)) * part_period * sprite_speed;
 					falling[j].color = 0;
 				}
 				falling[j].size = (rand() % 100 + 1) * 0.01f;
@@ -420,8 +421,8 @@ void actor_teleffect_e::sub_75b50()
 	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
 	double now = server->loc_time;
 	double t = now - start_time;
-	if (t >= fade_start && t <= fade_start + fade_time) {
-		unsigned char alpha = (unsigned char)((float)((t - fade_start) / fade_time) * 255.0f);
+	if (t >= alpha_in && t <= alpha_in + alpha_period) {
+		unsigned char alpha = (unsigned char)((float)((t - alpha_in) / alpha_period) * 255.0f);
 		if (alpha > 0) {
 			for (int i = 0; i < part_count; i++) {
 				vec3_t *vertices = part_mesh[i];
@@ -452,14 +453,14 @@ void actor_teleffect_e::sub_75e00()
 	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
 	double now = server->loc_time;
 	double t = now - start_time;
-	float part = (float)((t - fade_start) / fade_time);
+	float part = (float)((t - alpha_in) / alpha_period);
 	unsigned char alpha;
-	if (t < fade_start) {
+	if (t < alpha_in) {
 		if (reverse)
 			alpha = 0;
 		else
 			alpha = 255;
-	} else if (t > fade_end) {
+	} else if (t > alpha_out) {
 		if (reverse)
 			alpha = 255;
 		else
@@ -483,8 +484,8 @@ void actor_teleffect_e::sub_75f80()
 	unsigned char alpha;
 	double now = server->loc_time;
 	double t = now - start_time;
-	float f = 1.0f - (t_cos_r((float)((t - sprite_start) / sprite_time) * 6.28318530718f) + 1.0f) * 0.5f;
-	alpha = t <= sprite_start || t >= sprite_end ? 0 : (unsigned char)(f * 255.0f);
+	float f = 1.0f - (t_cos_r((float)((t - part_in) / part_period) * 6.28318530718f) + 1.0f) * 0.5f;
+	alpha = t <= part_in || t >= part_out ? 0 : (unsigned char)(f * 255.0f);
 	for (i = 0; i < rising_count; i++) {
 		float speed = (0.2f + 0.8f * (rising[i].rotation / 360.0f));
 		speed *= sprite_speed;

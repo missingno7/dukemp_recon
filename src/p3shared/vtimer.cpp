@@ -7,7 +7,7 @@
 
 
 static bmem_manager *timer_mm;
-static vdatalist_t *timers;
+static vdatalist_t *timers = 0;
 
 vtimer_t::vtimer_t()
 {

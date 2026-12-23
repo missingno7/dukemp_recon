@@ -1,3 +1,4 @@
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #define P3_API __declspec(dllexport)
 #define P3_PROVIDER
 #include "p3/p3_math.h"
@@ -36,18 +37,18 @@ bool vec3_t::get_trivial_system(vec3_t *a, vec3_t *b)
 
 void vec3_t::get_nearest_axis(vec3_t *a)
 {
-	static vec3_t axes[3] = { vec3_t(0.0f, 1.0f, 0.0f), vec3_t(1.0f, 0.0f, 0.0f), vec3_t(0.0f, 0.0f, 1.0f) };
+	static vec3_t axis_list[3] = { vec3_t(0.0f, 1.0f, 0.0f), vec3_t(1.0f, 0.0f, 0.0f), vec3_t(0.0f, 0.0f, 1.0f) };
 	float best = 0.0f;
 	float c = 0.0f;
 	bool found = false;
 	for (int i = 0; i < 3; i++) {
-		c = (float)fabs(vec3_cos(*this, axes[i]));
+		c = (float)fabs(vec3_cos(*this, axis_list[i]));
 		if (!found) {
-			*a = axes[i];
+			*a = axis_list[i];
 			found = true;
 			best = c;
 		} else if (c > best) {
-			*a = axes[i];
+			*a = axis_list[i];
 			best = c;
 		}
 	}
@@ -57,10 +58,10 @@ void vec3_t::get_nearest_axis(vec3_t *a)
 
 void vec3_t::get_system(vec3_t *a, vec3_t *b)
 {
-	static vec3_t up(0.0f, 1.0f, 0.0f);
+	static vec3_t up_vector(0.0f, 1.0f, 0.0f);
 	static vec3_t side(1.0f, 0.0f, 0.0f);
-	if (fabs(vec3_cos(up, *this)) < 0.01f) {
-		a->cross_product(up, *this);
+	if (fabs(vec3_cos(up_vector, *this)) < 0.01f) {
+		a->cross_product(up_vector, *this);
 		b->cross_product(*this, *a);
 	} else {
 		a->cross_product(side, *this);

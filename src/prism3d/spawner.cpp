@@ -1,4 +1,5 @@
 // Spawn process (0xbde0-0xd23c): servers, worlds, connections, search for entities. File name: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <string.h>
 #include "prism3d/spawn.h"
 #include "prism3d/cmd.h"
@@ -43,7 +44,7 @@ static cvar_t net_ping_interval = { "net_ping_interval", "1" };
 static cvar_t net_tick = { "net_tick", "0.03", 1, 0, true };
 
 static search_t searches[SEARCHES];
-static int search_depth;
+static int search_count;
 
 spawner_t::spawner_t()
 {
@@ -597,7 +598,7 @@ void spawner_t::game_world_free(server_t *world)
 // Letters: s server, u uid, t type, n name; y, Y, g, G type of the user with the modes 0-3 of match_type_user().
 void spawner_t::search(const char *pattern)
 {
-	search_t *s = &searches[++search_depth];
+	search_t *s = &searches[++search_count];
 	arg_t args;
 	int i;
 
@@ -656,12 +657,12 @@ void spawner_t::search(const char *pattern)
 
 void spawner_t::search_stop()
 {
-	search_depth--;
+	search_count--;
 }
 
 entity_t *spawner_t::search_get()
 {
-	search_t *s = &searches[search_depth];
+	search_t *s = &searches[search_count];
 
 	for (s->node = s->node ? s->node->next : s->list->get_first(); s->node; s->node = s->node->next) {
 		entity_t *e = (entity_t *)s->node->ptr;

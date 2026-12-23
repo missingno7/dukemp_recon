@@ -21,12 +21,37 @@
    "profile": "granny"
   },
   {
-   "src": "src/granny/copy_memory.cpp",
+   "src": "src/granny/callback_file_system.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/callback_read_stream.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/dll_main.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/file_system.cpp",
    "module": "granny",
    "profile": "granny"
   },
   {
    "src": "src/granny/granny.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/granny_string.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/intersection.cpp",
    "module": "granny",
    "profile": "granny"
   },
@@ -51,7 +76,42 @@
    "profile": "granny"
   },
   {
+   "src": "src/granny/pose.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
    "src": "src/granny/quaternion.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/section.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/section_0c00.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/section_0d00.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/section_file.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/string_table.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/text.cpp",
    "module": "granny",
    "profile": "granny"
   },

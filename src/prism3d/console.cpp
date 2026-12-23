@@ -17,7 +17,7 @@ static void ver_f();
 static void signal_f();
 static void eset_f();
 static void toggle_f();
-static void debug_f();
+void debug_f();
 
 static cmd_t ps_cmd = { "ps", ps_f };
 static cmd_t maps_cmd = { "maps", maps_f };
@@ -29,7 +29,7 @@ static cmd_t eset_cmd = { "eset", eset_f };
 static cmd_t toggle_cmd = { "toggle", toggle_f };
 static cmd_t debug_cmd = { "debug", debug_f };
 
-static void debug_f()
+void debug_f()
 {
 }
 

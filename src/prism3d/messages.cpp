@@ -1,5 +1,6 @@
 // Message channels and the message history of the console (0x1260-0x1765). The log file is in log.cpp.
 // Exported names: export table. All other names are inferred.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include "prism3d/prism3d.h"
 #include "p3/p3_system.h"
 #include <stdlib.h>
@@ -19,9 +20,9 @@ P3_EXPORT void rend_line()
 #define HISTORY_SIZE 100000
 #define HISTORY_LINES 1000
 
-static int history_head;
-static int history_tail;
-static char *history_lines[HISTORY_LINES];
+static int history_cur;
+static int history_first;
+static char *line_ptrs[HISTORY_LINES];
 static char *history_buf;
 static char *history_ptr;
 
@@ -44,11 +45,11 @@ void message_reset_hooks();
 
 void message_init()
 {
-	history_tail = 0;
-	history_head = 0;
+	history_first = 0;
+	history_cur = 0;
 	history_buf = (char *)malloc(HISTORY_SIZE);
 	history_ptr = history_buf;
-	memset(history_lines, 0, sizeof(history_lines));
+	memset(line_ptrs, 0, sizeof(line_ptrs));
 	message_reset_hooks();
 }
 
@@ -76,14 +77,14 @@ void strip_colors(char *d, const char *s)
 
 P3_EXPORT const char *message_history(int i)
 {
-	return history_lines[(history_head - i + HISTORY_LINES - 1) % HISTORY_LINES];
+	return line_ptrs[(history_cur - i + HISTORY_LINES - 1) % HISTORY_LINES];
 }
 
 P3_EXPORT int message_history_count()
 {
-	if (history_tail <= history_head)
-		return history_head - history_tail;
-	return history_head - history_tail + HISTORY_LINES;
+	if (history_first <= history_cur)
+		return history_cur - history_first;
+	return history_cur - history_first + HISTORY_LINES;
 }
 
 void history_add(const char *s)
@@ -94,21 +95,21 @@ void history_add(const char *s)
 		return;
 	len = strlen(s) + 1;
 	if (history_ptr + len > history_buf + HISTORY_SIZE) {
-		while (history_lines[history_tail] >= history_ptr) {
-			history_lines[history_tail] = 0;
-			history_tail = (history_tail + 1) % HISTORY_LINES;
+		while (line_ptrs[history_first] >= history_ptr) {
+			line_ptrs[history_first] = 0;
+			history_first = (history_first + 1) % HISTORY_LINES;
 		}
 		history_ptr = history_buf;
 	}
-	while (history_lines[history_tail] && history_lines[history_tail] >= history_ptr && history_lines[history_tail] < history_ptr + len) {
-		history_lines[history_tail] = 0;
-		history_tail++;
+	while (line_ptrs[history_first] && line_ptrs[history_first] >= history_ptr && line_ptrs[history_first] < history_ptr + len) {
+		line_ptrs[history_first] = 0;
+		history_first++;
 	}
 	strcpy(history_ptr, s);
-	history_lines[history_head] = history_ptr;
+	line_ptrs[history_cur] = history_ptr;
 	history_ptr += len;
-	history_head = (history_head + 1) % HISTORY_LINES;
-	history_lines[history_head] = 0;
+	history_cur = (history_cur + 1) % HISTORY_LINES;
+	line_ptrs[history_cur] = 0;
 }
 
 P3_EXPORT void verbose_proc(const char *s)

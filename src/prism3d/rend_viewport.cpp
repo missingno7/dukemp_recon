@@ -1,11 +1,12 @@
 // Viewport stack. File name: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include "prism3d/rend.h"
 
 static int depth;
 static rect_t workspace;
-static rect_t stack[16];
+static rect_t viewport_stack[16];
 static rect_t *view;
-static bool changed;
+static bool has_changed;
 
 void rend_viewport(rect_t *r)
 {
@@ -26,7 +27,7 @@ void rend_viewport_clear()
 {
 	rect_t r(-1.0f, 1.0f, 1.0f, -1.0f);
 
-	view = stack - 1;
+	view = viewport_stack - 1;
 	depth = 0;
 	rend_viewport(&r);
 }
@@ -41,8 +42,8 @@ bool rend_get_viewport(rect_t *r)
 	r->r = (r->r + 1.0f) * width * 0.5f + workspace.l;
 	r->t = (r->t + 1.0f) * height * 0.5f + workspace.b;
 	r->b = (r->b + 1.0f) * height * 0.5f + workspace.b;
-	if (changed) {
-		changed = false;
+	if (has_changed) {
+		has_changed = false;
 		return true;
 	}
 	return false;
@@ -62,5 +63,5 @@ void rend_get_workspace(rect_t *r)
 
 void rend_viewport_changed()
 {
-	changed = true;
+	has_changed = true;
 }

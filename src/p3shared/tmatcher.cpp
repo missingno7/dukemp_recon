@@ -1,4 +1,5 @@
 // Entity type filter: an ordered list of type rules and a list of single entities.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #define P3_API __declspec(dllexport)
 #include "p3/p3_entity.h"
 
@@ -17,17 +18,17 @@ struct ptr_rule_t {  // inferred
 };
 
 static bmem_manager type_mm;
-static bmem_manager ptr_mm;
+static bmem_manager tmatcher_ptr_mm;
 static bool mm_ready;
 
 #define INIT_MM() \
 	if (!mm_ready) { \
 		vdatalist_t::init_mm_only(sizeof(type_rule_t), 8, &type_mm); \
-		vdatalist_t::init_mm_only(sizeof(ptr_rule_t), 8, &ptr_mm); \
+		vdatalist_t::init_mm_only(sizeof(ptr_rule_t), 8, &tmatcher_ptr_mm); \
 		mm_ready = true; \
 	} \
 	list.init_mm(&type_mm); \
-	ptrs.init_mm(&ptr_mm)
+	ptrs.init_mm(&tmatcher_ptr_mm)
 
 tmatcher_t::tmatcher_t()
 {

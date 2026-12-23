@@ -281,7 +281,7 @@ static bmem_manager object_mm;
 
 static inline void init_node_mm()
 {
-	static bool ready;
+	static bool ready = false;
 	if (!ready) {
 		vptrlist_t::init_mm_only(16, &node_mm);
 		ready = true;
@@ -290,7 +290,7 @@ static inline void init_node_mm()
 
 static inline void init_object_mm()
 {
-	static bool ready;
+	static bool ready = false;
 	if (!ready) {
 		vdatalist_t::init_mm_only(sizeof(spatialhash_object_t), 16, &object_mm);
 		ready = true;

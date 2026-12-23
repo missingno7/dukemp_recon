@@ -1,4 +1,5 @@
 // Hardware device list. File name: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <winsock.h>
 #undef RGB
 #include "prism3d/cmd.h"
@@ -15,7 +16,7 @@ bool rend_open();
 void rend_get_system();
 
 static hw_context_t context;
-static hw_device_t *devices[32];
+static hw_device_t *device_table[32];
 static int device_count;
 
 // The alignment padding in hw_set_new_context shows a do-while(0) macro.
@@ -49,14 +50,14 @@ void hw_device_insert(hw_device_t *d)
 	d->detected = d->detect();
 	if (!d->detected)
 		warning("<cor> device %s not detected...", d->ref_name);
-	devices[device_count++] = d;
+	device_table[device_count++] = d;
 }
 
 void hw_device_remove(hw_device_t *d)
 {
 	for (int i = 0; i < device_count; i++)
-		if (devices[i] == d) {
-			devices[i] = devices[--device_count];
+		if (device_table[i] == d) {
+			device_table[i] = device_table[--device_count];
 			return;
 		}
 }
@@ -68,7 +69,7 @@ int hw_device_count()
 
 hw_device_t *hw_device_get(int i)
 {
-	return devices[i];
+	return device_table[i];
 }
 
 bool hw_init(hw_device_t *d)
@@ -96,8 +97,8 @@ void hw_revive(hw_device_t *d)
 void hw_frame()
 {
 	for (int i = 0; i < device_count; i++)
-		if (devices[i]->state == HS_running)
-			devices[i]->handler();
+		if (device_table[i]->state == HS_running)
+			device_table[i]->handler();
 }
 
 #define VERSION "1.0.1"
@@ -134,15 +135,15 @@ void hw_stop_input()
 void hw_suspend_all()
 {
 	for (int i = 0; i < device_count; i++)
-		if (devices[i]->state == HS_running)
-			hw_suspend(devices[i]);
+		if (device_table[i]->state == HS_running)
+			hw_suspend(device_table[i]);
 }
 
 void hw_revive_all()
 {
 	for (int i = 0; i < device_count; i++)
-		if (devices[i]->state == HS_suspended)
-			hw_revive(devices[i]);
+		if (device_table[i]->state == HS_suspended)
+			hw_revive(device_table[i]);
 }
 
 // Creates the window and starts all devices. False: no video.
@@ -153,7 +154,7 @@ bool hw_open()
 
 	core_create_main_window();
 	core_update_main_window();
-	c.main = main_window;
+	c.main = main_hwnd;
 	c.window = 0;
 	hw_set_context(&c);
 	rend_empty();
@@ -169,7 +170,7 @@ bool hw_open()
 void hw_close()
 {
 	for (int i = 0; i < device_count; i++)
-		if (devices[i]->state != HS_shutdown)
-			devices[i]->shutdown();
+		if (device_table[i]->state != HS_shutdown)
+			device_table[i]->shutdown();
 	WSACleanup();
 }

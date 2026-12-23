@@ -3,6 +3,7 @@
 // Group's library, release 6a, changed to use the plain arrays of this file; the reading of the headers, the decoding of the scan and the colour
 // conversion around them are not from that library (docs/sources.md).
 // This software is based in part on the work of the Independent JPEG Group.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 /*
   The authors make NO WARRANTY or representation, either express or implied,
   with respect to this software, its quality, accuracy, merchantability, or
@@ -118,18 +119,18 @@ static const unsigned char zigzag[DCTSIZE2] = {
 	53, 60, 61, 54, 47, 55, 62, 63
 };
 
-static jpeg_frame_t frame;
+static jpeg_frame_t jpeg_frame;
 static jpeg_scan_t scan;
-static int *Cb_b_tab;
-static jpeg_comp_t comp[4];
-static int pos;  // in the file, while the headers are read
-static INT32 *Cb_g_tab;
-static int mcu_count;
-static int mcus_per_row;
-static int *Cr_r_tab;
-static INT32 *Cr_g_tab;
-static JSAMPLE *sample_range_limit;
-static JSAMPLE *range_mem;
+static int *Cb_b_tab = 0;
+static jpeg_comp_t comp[4] = { 0 };
+static int pos = 0;  // in the file, while the headers are read
+static INT32 *Cb_g_tab = 0;
+static int mcu_count = 0;
+static int mcus_per_row = 0;
+static int *Cr_r_tab = 0;
+static INT32 *Cr_g_tab = 0;
+static JSAMPLE *sample_range_limit = 0;
+static JSAMPLE *range_mem = 0;
 
 #define SCALEBITS	16	/* speediest right-shift on some machines */
 #define ONE_HALF	((INT32) 1 << (SCALEBITS-1))
@@ -175,7 +176,7 @@ void jpeg_init() {
 	}
 
 	pos = 0;
-	memset(&frame, 0, sizeof(frame));
+	memset(&jpeg_frame, 0, sizeof(jpeg_frame));
 	memset(comp, 0, sizeof(comp));
 	memset(&scan, 0, sizeof(scan));
 }
@@ -238,7 +239,7 @@ bool read_quant(const unsigned char *data) {
 			} else {
 				q = next_byte(data, i);
 			}
-			frame.quant[id][zigzag[k]] = q;
+			jpeg_frame.quant[id][zigzag[k]] = q;
 		}
 	}
 	if (i != length)
@@ -260,19 +261,19 @@ bool read_huffman(const unsigned char *data) {
 			for (k = 0; k < 16; k++) {
 				int n = next_byte(data, i);
 				count += n;
-				frame.ac[id].bits[k] = n;
+				jpeg_frame.ac[id].bits[k] = n;
 			}
 			for (k = 0; k < count; k++)
-				frame.ac[id].values[k] = next_byte(data, i);
+				jpeg_frame.ac[id].values[k] = next_byte(data, i);
 		} else {
 			int count = 0;
 			for (k = 0; k < 16; k++) {
 				int n = next_byte(data, i);
 				count += n;
-				frame.dc[id].bits[k] = n;
+				jpeg_frame.dc[id].bits[k] = n;
 			}
 			for (k = 0; k < count; k++)
-				frame.dc[id].values[k] = next_byte(data, i);
+				jpeg_frame.dc[id].values[k] = next_byte(data, i);
 		}
 	}
 	if (i != length)
@@ -286,27 +287,27 @@ bool read_frame(const unsigned char *data) {
 	int i = 2;
 	int length = get_word(data);
 
-	frame.precision = next_byte(data, i);
-	frame.height = (data[i] << 8) + data[i + 1];
+	jpeg_frame.precision = next_byte(data, i);
+	jpeg_frame.height = (data[i] << 8) + data[i + 1];
 	i += 2;
-	frame.width = (data[i] << 8) + data[i + 1];
+	jpeg_frame.width = (data[i] << 8) + data[i + 1];
 	i += 2;
-	frame.components = data[i++];
-	if (frame.precision != 8)
+	jpeg_frame.components = data[i++];
+	if (jpeg_frame.precision != 8)
 		return false;
-	if (frame.components != 3)
+	if (jpeg_frame.components != 3)
 		return false;
-	for (int k = 0; k < frame.components; k++) {
-		frame.comp[k].id = next_byte(data, i);
+	for (int k = 0; k < jpeg_frame.components; k++) {
+		jpeg_frame.comp[k].id = next_byte(data, i);
 		int factors = next_byte(data, i);
-		frame.comp[k].h = (factors >> 4) & 0xf;
-		frame.comp[k].v = factors & 0xf;
-		int h = frame.comp[k].h;  // only h goes through a variable: the bytes compare v from memory
-		if (h > frame.h_max)
-			frame.h_max = h;
-		if (frame.comp[k].v > frame.v_max)
-			frame.v_max = frame.comp[k].v;
-		frame.comp[k].quant = next_byte(data, i);
+		jpeg_frame.comp[k].h = (factors >> 4) & 0xf;
+		jpeg_frame.comp[k].v = factors & 0xf;
+		int h = jpeg_frame.comp[k].h;  // only h goes through a variable: the bytes compare v from memory
+		if (h > jpeg_frame.h_max)
+			jpeg_frame.h_max = h;
+		if (jpeg_frame.comp[k].v > jpeg_frame.v_max)
+			jpeg_frame.v_max = jpeg_frame.comp[k].v;
+		jpeg_frame.comp[k].quant = next_byte(data, i);
 	}
 	if (i != length)
 		return false;
@@ -342,7 +343,7 @@ bool read_restart(const unsigned char *data) {
 	int i = 2;
 	int length = get_word(data);
 
-	frame.restart = next_word(data, i);
+	jpeg_frame.restart = next_word(data, i);
 	if (i != length)
 		return false;
 	pos += length;
@@ -398,15 +399,15 @@ bool detect_jpeg(const unsigned char *data) {
 }
 
 void get_jpeg_size(unsigned int *width, unsigned int *height) {
-	*width = frame.width;
-	*height = frame.height;
+	*width = jpeg_frame.width;
+	*height = jpeg_frame.height;
 }
 
 bool read_jpeg_header(const unsigned char *data, int size) {
 	int next;
 
 	pos = 0;
-	memset(&frame, 0, sizeof(frame));
+	memset(&jpeg_frame, 0, sizeof(jpeg_frame));
 	memset(comp, 0, sizeof(comp));
 	memset(&scan, 0, sizeof(scan));
 	while (pos < size) {
@@ -530,18 +531,18 @@ bool decode_scan(const unsigned char *data) {
 	int block_count = 0;
 	int i, j, k;
 
-	mcus_per_row = (int)ceil(frame.width / (frame.h_max * 8));
-	int mcu_rows = (int)ceil(frame.height / (frame.v_max * 8));
+	mcus_per_row = (int)ceil(jpeg_frame.width / (jpeg_frame.h_max * 8));
+	int mcu_rows = (int)ceil(jpeg_frame.height / (jpeg_frame.v_max * 8));
 	mcu_count = mcus_per_row * mcu_rows;
 
 	for (i = 0; i < scan.components; i++) {
 		jpeg_comp_t *c = &comp[i];
-		c->dc = build_table(frame.dc[scan.dc[i]].bits, frame.dc[scan.dc[i]].values);
-		c->ac = build_table(frame.ac[scan.ac[i]].bits, frame.ac[scan.ac[i]].values);
-		c->quant = frame.quant[frame.comp[i].quant];
-		c->h = frame.comp[i].h;
-		c->v = frame.comp[i].v;
-		for (j = 0; j < frame.comp[i].h * frame.comp[i].v; j++) {
+		c->dc = build_table(jpeg_frame.dc[scan.dc[i]].bits, jpeg_frame.dc[scan.dc[i]].values);
+		c->ac = build_table(jpeg_frame.ac[scan.ac[i]].bits, jpeg_frame.ac[scan.ac[i]].values);
+		c->quant = jpeg_frame.quant[jpeg_frame.comp[i].quant];
+		c->h = jpeg_frame.comp[i].h;
+		c->v = jpeg_frame.comp[i].v;
+		for (j = 0; j < jpeg_frame.comp[i].h * jpeg_frame.comp[i].v; j++) {
 			blocks[block_count].comp = i;
 			blocks[block_count].y = j / c->h;
 			blocks[block_count].x = j % c->h;
@@ -552,7 +553,7 @@ bool decode_scan(const unsigned char *data) {
 		c->pred = 0;
 	}
 
-	int restart = frame.restart;
+	int restart = jpeg_frame.restart;
 	for (i = 0; i < mcu_count; i++) {
 		int row = i / mcus_per_row;
 		int column = i % mcus_per_row;
@@ -563,10 +564,10 @@ bool decode_scan(const unsigned char *data) {
 			}
 			if (data[offset] == 0xff && data[offset + 1] >= 0xd0 && data[offset + 1] <= 0xd7) {
 				offset += 2;
-				for (j = 0; j < frame.components; j++)
+				for (j = 0; j < jpeg_frame.components; j++)
 					comp[j].pred = 0;
 			}
-			restart = frame.restart;
+			restart = jpeg_frame.restart;
 		}
 		for (j = 0; j < block_count; j++) {
 			jpeg_comp_t *c = &comp[blocks[j].comp];
@@ -914,9 +915,9 @@ bool convert_colors(unsigned char *out) {
 		}
 		int row = i / mcus_per_row;
 		int column = i % mcus_per_row;
-		int width = frame.width;
-		int x0 = column * frame.h_max * 8;
-		int y0 = row * frame.v_max * 8;
+		int width = jpeg_frame.width;
+		int x0 = column * jpeg_frame.h_max * 8;
+		int y0 = row * jpeg_frame.v_max * 8;
 		int x, y, l, b, r;
 
 		for (y = 0; y < 8; y++) {

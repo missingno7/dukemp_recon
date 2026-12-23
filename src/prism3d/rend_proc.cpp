@@ -15,11 +15,11 @@ void rend_proc_t::system()
 			renderer->mode_shutdown();
 		if (!refs) {
 			if (renderer) {
-				wm_lock--;
+				wnd_lock--;
 				renderer->shutdown();
 				renderer = 0;
 				rend_pump_messages();
-				wm_lock++;
+				wnd_lock++;
 			}
 			signal(GSIG_kill);
 		}

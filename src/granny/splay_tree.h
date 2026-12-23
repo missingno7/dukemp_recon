@@ -5,9 +5,13 @@
 template <class K> struct compare {
 	int operator()(K const &A, K const &B) const
 	{
-		if (A < B)
+		if (A < B) {
 			return -1;
-		return A > B;
+		} else if (A > B) {
+			return 1;
+		} else {
+			return 0;
+		}
 	}
 };
 
@@ -15,10 +19,55 @@ template <class K, class V> struct splay_node {
 	enum side { LeftSide, RightSide, NoSide };
 
 	splay_node(splay_node *NewParent, K const &NewKey, V const &NewValue) : Parent(NewParent), Left(0), Right(0), Key(NewKey), Value(NewValue) {}
+	splay_node *GetFirst()
+	{
+		splay_node *Result = this;
+		while (Result->Left) {
+			Result = Result->Left;
+		}
+		return Result;
+	}
 	int Find(K const &Wanted, splay_node *&Nearest, compare<K> const &Compare);
-	void RotateLeft(side Side);
-	void RotateRight(side Side);
-	int Splay(K const &Wanted, splay_node *&Root, compare<K> const &Compare);
+	int FindAndSplay(K const &Wanted, splay_node *&Nearest, compare<K> const &Compare);
+	int Splay(K const &Wanted, splay_node *&Root, compare<K> const &Compare)
+	{
+		splay_node *Nearest = Root;
+		int Result = FindAndSplay(Wanted, Nearest, Compare);
+		Root = Nearest;
+		return Result;
+	}
+	void TakePlaceOfParent(side Side)
+	{
+		splay_node *Grandparent = Parent->Parent;
+		Parent->Parent = this;
+		Parent = Grandparent;
+		switch (Side) {
+			case LeftSide:
+				Parent->Left = this;
+				break;
+			case RightSide:
+				Parent->Right = this;
+				break;
+		}
+	}
+	void RotateLeft(side Side)
+	{
+		Parent->Right = Left;
+		if (Left) {
+			Left->Parent = Parent;
+		}
+		Left = Parent;
+		TakePlaceOfParent(Side);
+	}
+	void RotateRight(side Side)
+	{
+		Parent->Left = Right;
+		if (Right) {
+			Right->Parent = Parent;
+		}
+		Right = Parent;
+		TakePlaceOfParent(Side);
+	}
 
 	splay_node *Parent;                                          // 0x00
 	splay_node *Left;                                            // 0x04
@@ -26,6 +75,74 @@ template <class K, class V> struct splay_node {
 	K Key;                                                       // 0x0c
 	V Value;                                                     // 0x10
 };
+
+// Finds the node with the key Wanted (0) or the last one on the way to its place (-1: the place is on the left, 1: on the right).
+template <class K, class V> inline int splay_node<K, V>::Find(K const &Wanted, splay_node *&Nearest, compare<K> const &Compare)
+{
+	Nearest = this;
+	while (true) {
+		switch (Compare(Wanted, Nearest->Key)) {
+			case -1:
+				if (Nearest->Left) {
+					Nearest = Nearest->Left;
+				} else {
+					return -1;
+				}
+				break;
+			case 0:
+				return 0;
+			case 1:
+				if (Nearest->Right) {
+					Nearest = Nearest->Right;
+				} else {
+					return 1;
+				}
+				break;
+		}
+	}
+}
+
+template <class K, class V> inline int splay_node<K, V>::FindAndSplay(K const &Wanted, splay_node *&Nearest, compare<K> const &Compare)
+{
+	if (!Nearest) {
+		Nearest = this;
+	}
+	int Result = Nearest->Find(Wanted, Nearest, Compare);
+	while (Nearest->Parent) {
+		splay_node *Parent = Nearest->Parent;
+		splay_node *Grandparent = Parent->Parent;
+		if (Grandparent) {
+			side Side = NoSide;
+			if (Grandparent->Parent) {
+				Side = Grandparent->Parent->Left == Grandparent ? LeftSide : RightSide;
+			}
+			if (Grandparent->Left == Parent) {
+				if (Parent->Left == Nearest) {
+					Nearest->RotateRight(LeftSide);
+					Nearest->RotateRight(Side);
+				} else {
+					Nearest->RotateLeft(LeftSide);
+					Nearest->RotateRight(Side);
+				}
+			} else {
+				if (Parent->Left == Nearest) {
+					Nearest->RotateRight(RightSide);
+					Nearest->RotateLeft(Side);
+				} else {
+					Nearest->RotateLeft(RightSide);
+					Nearest->RotateLeft(Side);
+				}
+			}
+		} else {
+			if (Parent->Left == Nearest) {
+				Nearest->RotateRight(NoSide);
+			} else {
+				Nearest->RotateLeft(NoSide);
+			}
+		}
+	}
+	return Result;
+}
 
 template <class K, class V> class splay_tree {
 public:

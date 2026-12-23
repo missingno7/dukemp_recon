@@ -117,7 +117,7 @@ P3_IF(void, rend_viewport_clear, ());
 P3_IF(void, rend_viewport_pop, ());
 
 extern r_device_t *renderer;  // names from here on: ours
-extern int wm_lock;           // positive: window messages must not change the display mode
+extern int wnd_lock;           // positive: window messages must not change the display mode
 bool rend_init_renderer();
 bool rend_init_mode(bool windowed, bool restart);
 void rend_shutdown_mode();
@@ -129,7 +129,7 @@ void rend_close_device();
 // The current matrices (rend_matrix.cpp); names ours.
 extern matrix_t *matrix;
 extern matrix_t *inverse;
-extern matrix_t *camera;
+extern matrix_t *rend_camera;
 extern int stamp;
 void rend_viewport_changed();
 void rend_frame_stats();

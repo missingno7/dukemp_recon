@@ -1,4 +1,5 @@
 // Main window: class, window procedure, render window (0x26320-0x26f54). One object: its variables stand mixed at 0xa2190-0xa21b0. File name and names: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <windows.h>
 #undef RGB
 #include <string.h>
@@ -12,13 +13,14 @@
 
 bool rend_set_active(bool active);
 
-HWND main_window;
+HWND main_hwnd;
 HWND gwindow;
-rect_t client_rect;
-tagPOINT cursor_pos;
-int wm_lock;
-static HICON icon;
-static inp_event_t *key_event;    // gets the characters of a key
+rect_t win_rect;
+tagPOINT old_cursor_pos;
+int wnd_lock;
+HCURSOR wm_cursor;  // 4 bytes at 0xa21b0 that nothing refers to. Type and name ours
+static HICON wnd_icon;
+static inp_event_t *char_key;    // gets the characters of a key
 static unsigned int text_length = 4;  // full: characters without a key are dropped
 
 static inline void get_shift_state(inp_event_t *e)
@@ -46,7 +48,7 @@ LRESULT WINAPI window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			SetActiveWindow(gwindow);
 			SetFocus(gwindow);
 			SetForegroundWindow(gwindow);
-			ShowWindow(main_window, SW_HIDE);
+			ShowWindow(main_hwnd, SW_HIDE);
 			return 0;
 		}
 		inp_set_active(false);
@@ -54,14 +56,14 @@ LRESULT WINAPI window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 		return 0;
 
 	case WM_ACTIVATEAPP:
-		if (wm_lock >= 0 && (window == gwindow || (rend_renderer_get_hw_state() && window == main_window))) {
+		if (wnd_lock >= 0 && (window == gwindow || (rend_renderer_get_hw_state() && window == main_hwnd))) {
 			if (LOWORD(wparam)) {
 				inp_set_active(true);
 				rend_set_active(false);
 				SetActiveWindow(gwindow);
 				SetFocus(gwindow);
 				SetForegroundWindow(gwindow);
-				ShowWindow(main_window, SW_HIDE);
+				ShowWindow(main_hwnd, SW_HIDE);
 				return 0;
 			}
 			inp_set_active(false);
@@ -74,10 +76,10 @@ LRESULT WINAPI window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 	case WM_WINDOWPOSCHANGED:
 		if (window == gwindow) {
 			WINDOWPOS *p = (WINDOWPOS *)lparam;
-			client_rect.l = (float)p->x;
-			client_rect.t = (float)p->y;
-			client_rect.r = (float)(p->x + p->cx - 1);
-			client_rect.b = (float)(p->y + p->cy - 1);
+			win_rect.l = (float)p->x;
+			win_rect.t = (float)p->y;
+			win_rect.r = (float)(p->x + p->cx - 1);
+			win_rect.b = (float)(p->y + p->cy - 1);
 		}
 		break;
 
@@ -98,7 +100,7 @@ LRESULT WINAPI window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			if (inp_translate) {
 				MSG m;
 
-				key_event = &e;
+				char_key = &e;
 				text_length = 0;
 				LRESULT result = DefWindowProc(window, message, wparam, lparam);
 				while (PeekMessage(&m, window, WM_CHAR, WM_CHAR, PM_REMOVE))
@@ -127,7 +129,7 @@ LRESULT WINAPI window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 	case WM_CHAR:
 		if (text_length < sizeof(e.key.text))
-			key_event->key.text[text_length++] = (char)wparam;
+			char_key->key.text[text_length++] = (char)wparam;
 		break;
 
 	case WM_SYSCOMMAND:
@@ -155,11 +157,11 @@ LRESULT WINAPI window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 			ClientToScreen(gwindow, &pos);
 			if (inp_legacy) {
 				e.type = IE_MOUSE_MOVE;
-				e.mouse.x = (float)(pos.x - cursor_pos.x);
-				e.mouse.y = (float)(pos.y - cursor_pos.y);
+				e.mouse.x = (float)(pos.x - old_cursor_pos.x);
+				e.mouse.y = (float)(pos.y - old_cursor_pos.y);
 				inp_event(&e);
 			}
-			cursor_pos = pos;
+			old_cursor_pos = pos;
 		}
 		break;
 
@@ -255,11 +257,11 @@ bool core_register_window_class()
 {
 	cvar_t *v = cvar_get("ICON");
 	if (v) {
-		icon = (HICON)LoadImage(0, v->get_string(), IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE);
-		if (!icon)
-			icon = LoadIcon(GetModuleHandle(0), "Prism3D");
+		wnd_icon = (HICON)LoadImage(0, v->get_string(), IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE);
+		if (!wnd_icon)
+			wnd_icon = LoadIcon(GetModuleHandle(0), "Prism3D");
 	} else
-		icon = LoadIcon(GetModuleHandle(0), MAKEINTRESOURCE(1));
+		wnd_icon = LoadIcon(GetModuleHandle(0), MAKEINTRESOURCE(1));
 
 	WNDCLASS wc;
 	memset(&wc, 0, sizeof(wc));
@@ -268,7 +270,7 @@ bool core_register_window_class()
 	wc.cbClsExtra = 0;
 	wc.cbWndExtra = 0;
 	wc.hInstance = GetModuleHandle(0);
-	wc.hIcon = icon;
+	wc.hIcon = wnd_icon;
 	wc.hCursor = LoadCursor(GetModuleHandle(0), MAKEINTRESOURCE(1));
 	wc.hbrBackground = 0;
 	wc.lpszMenuName = "Prism3D";
@@ -294,10 +296,10 @@ P3_EXPORT HWND core_create_context_window()
 		p.x = p.y = 0;
 		GetClientRect(window, &r);
 		ClientToScreen(window, &p);
-		client_rect.l = (float)(r.left + p.x);
-		client_rect.r = (float)(r.right + p.x);
-		client_rect.b = (float)(r.bottom + p.y);
-		client_rect.t = (float)(r.top + p.y);
+		win_rect.l = (float)(r.left + p.x);
+		win_rect.r = (float)(r.right + p.x);
+		win_rect.b = (float)(r.bottom + p.y);
+		win_rect.t = (float)(r.top + p.y);
 		return window;
 	}
 	return CreateWindow("Prism3D", title, WS_OVERLAPPED, 0, 0, 0, 0, 0, 0, GetModuleHandle(0), 0);
@@ -320,8 +322,8 @@ P3_EXPORT HWND core_create_context_gwindow()
 	ShowWindow(gwindow, SW_SHOWDEFAULT);
 	UpdateWindow(gwindow);
 	rend_pump_messages();
-	ShowWindow(main_window, SW_MINIMIZE);
-	ShowWindow(main_window, SW_HIDE);
+	ShowWindow(main_hwnd, SW_MINIMIZE);
+	ShowWindow(main_hwnd, SW_HIDE);
 	rend_pump_messages();
 	return gwindow;
 }
@@ -330,15 +332,15 @@ P3_EXPORT void core_destroy_context_gwindow(HWND window)
 {
 	rend_pump_messages();
 	DestroyWindow(window);
-	ShowWindow(main_window, SW_MINIMIZE);
+	ShowWindow(main_hwnd, SW_MINIMIZE);
 	gwindow = 0;
 	rend_pump_messages();
 }
 
 bool core_create_main_window()
 {
-	main_window = core_create_context_window();
-	if (!main_window) {
+	main_hwnd = core_create_context_window();
+	if (!main_hwnd) {
 		error("<sys> create_window: failed");
 		return false;
 	}
@@ -348,21 +350,21 @@ bool core_create_main_window()
 
 void core_update_main_window()
 {
-	UpdateWindow(main_window);
+	UpdateWindow(main_hwnd);
 }
 
 void wm_set_client_rect(int x, int y, int width, int height)
 {
-	client_rect.l = (float)x;
-	client_rect.r = (float)(x + width);
-	client_rect.b = (float)(y + height);
-	client_rect.t = (float)y;
+	win_rect.l = (float)x;
+	win_rect.r = (float)(x + width);
+	win_rect.b = (float)(y + height);
+	win_rect.t = (float)y;
 }
 
 void core_destroy_main_window()
 {
-	CloseWindow(main_window);
-	DestroyWindow(main_window);
+	CloseWindow(main_hwnd);
+	DestroyWindow(main_hwnd);
 }
 
 void core_window_shutdown()

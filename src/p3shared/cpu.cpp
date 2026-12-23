@@ -1,4 +1,5 @@
 // Binds the fastest routines for the processor. File name and all names of file scope are ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #define P3_API __declspec(dllexport)
 #include <string.h>
 #include "p3/p3_cpu.h"
@@ -15,20 +16,20 @@ P3_API unsigned int (*p3d_identify_cpu)();
 // Nothing refers to it. The bytes (0x46428) stand in front of the strings of this file; not static, as the compiler would have dropped it. Name ours.
 const char *cpu_unknown = "unknown";
 
-static char caps[512];
+static char cap_text[512];
 
 // Appends a word to the list.
 #define CAP(flag, text) \
 	if (flags & flag) { \
-		if (p != caps) \
+		if (p != cap_text) \
 			p = v_stpcat(p, " "); \
 		p = v_stpcat(p, text); \
 	}
 
 const char *get_cpuflag_caps(unsigned int flags)
 {
-	memset(caps, 0, sizeof(caps));
-	char *p = caps;
+	memset(cap_text, 0, sizeof(cap_text));
+	char *p = cap_text;
 	CAP(CPU_FPU, "fpu")
 	CAP(CPU_CMOV, "cmov")
 	CAP(CPU_MMX, "mmx")
@@ -38,7 +39,7 @@ const char *get_cpuflag_caps(unsigned int flags)
 	CAP(CPU_3DNOWEXT, "3dnowext")
 	CAP(CPU_SSE, "sse")
 	CAP(CPU_SSE2, "sse2")
-	return caps;
+	return cap_text;
 }
 
 void p3d_init_cpu_trampoline_pre()

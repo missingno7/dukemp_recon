@@ -1,4 +1,5 @@
 // Virtual file system. The interface and the console commands (0x2cd0-0x46db).
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include "prism3d/vfs.h"
 #include "prism3d/cmd.h"
 #include "p3/p3_system.h"
@@ -10,9 +11,9 @@
 
 // Mounted devices: [0] is the writable fallback device, [1] the directory on which everything else is mounted.
 static vfs_inode *vfs_root;
-static vfs_mount **vfs_devices;
-static int vfs_num_devices;
-static vfs_ops **vfs_types;
+static vfs_mount **vfs_device_list;
+static int num_vfs_devices;
+static vfs_ops **fs_types;
 
 static void mount_f();
 static void umount_f();
@@ -336,19 +337,19 @@ int vfs_register_type(vfs_ops *ops)
 {
 	int i = 0;
 
-	while (vfs_types[i])
+	while (fs_types[i])
 		i++;
-	vfs_types = (vfs_ops **)mem_sys_realloc(vfs_types, (i + 2) * sizeof(vfs_ops *));
-	vfs_types[i] = ops;
-	vfs_types[i + 1] = 0;
+	fs_types = (vfs_ops **)mem_sys_realloc(fs_types, (i + 2) * sizeof(vfs_ops *));
+	fs_types[i] = ops;
+	fs_types[i + 1] = 0;
 	return i;
 }
 
 vfs_mount *vfs_create_mount(const char *name)
 {
-	for (int i = 0; vfs_types[i]; i++)
-		if (!vfs_types[i]->probe(name))
-			return vfs_types[i]->create(name);
+	for (int i = 0; fs_types[i]; i++)
+		if (!fs_types[i]->probe(name))
+			return fs_types[i]->create(name);
 	return (vfs_mount *)-EINVAL;
 }
 
@@ -357,8 +358,8 @@ void vfs_init()
 	vfs_dirent *e;
 
 	_fmode = _O_BINARY;
-	vfs_num_devices = 2;
-	vfs_devices = (vfs_mount **)mem_sys_alloc(2 * sizeof(vfs_mount *));
+	num_vfs_devices = 2;
+	vfs_device_list = (vfs_mount **)mem_sys_alloc(2 * sizeof(vfs_mount *));
 	vfs_root = vfs_new_dir();
 	vfs_root->links = 1;
 	e = vfs_new_dirent("..", 2);
@@ -366,16 +367,16 @@ void vfs_init()
 	e->order = 0x7fff;
 	vfs_add_dirent(vfs_root, e);
 	vfs_root->refs++;
-	vfs_types = (vfs_ops **)mem_sys_realloc(vfs_types, sizeof(vfs_ops *));
-	vfs_types[0] = 0;
+	fs_types = (vfs_ops **)mem_sys_realloc(fs_types, sizeof(vfs_ops *));
+	fs_types[0] = 0;
 	vfs_register_type(&vfs_osfs_ops);
 	vfs_register_pak();
-	vfs_devices[1] = vfs_osfs_ops.create("");
-	vfs_devices[1]->dir = vfs_root;
-	vfs_devices[1]->order = 0;
-	vfs_devices[1]->access = VFS_MODE_RDWR;
-	vfs_mount_add(vfs_devices[1], vfs_root);
-	vfs_devices[0] = 0;
+	vfs_device_list[1] = vfs_osfs_ops.create("");
+	vfs_device_list[1]->dir = vfs_root;
+	vfs_device_list[1]->order = 0;
+	vfs_device_list[1]->access = VFS_MODE_RDWR;
+	vfs_mount_add(vfs_device_list[1], vfs_root);
+	vfs_device_list[0] = 0;
 	cmd_register_command(&mount_cmd);
 	cmd_register_command(&umount_cmd);
 	cmd_register_command(&vfs_drivers_cmd);
@@ -399,9 +400,9 @@ void vfs_shutdown()
 {
 	vfs_dirent **p;
 
-	if (vfs_devices[1])
+	if (vfs_device_list[1])
 		vfs_unmount(1);
-	if (vfs_devices[0])
+	if (vfs_device_list[0])
 		vfs_unmount(0);
 	p = vfs_root->hash[vfs_hash("..", 2) & vfs_root->hash_mask];
 	for (;; p++)
@@ -414,16 +415,16 @@ void vfs_shutdown()
 	vfs_prune(vfs_root, 0);
 	vfs_root->ops->release(vfs_root);
 	vfs_root = 0;
-	mem_sys_free(vfs_types);
-	vfs_types = 0;
-	mem_sys_free(vfs_devices);
-	vfs_devices = 0;
+	mem_sys_free(fs_types);
+	fs_types = 0;
+	mem_sys_free(vfs_device_list);
+	vfs_device_list = 0;
 }
 
 int vfs_unmount_all()
 {
-	for (int i = 0; i < vfs_num_devices; i++)
-		if (vfs_devices[i] && vfs_unmount(i) < 0)
+	for (int i = 0; i < num_vfs_devices; i++)
+		if (vfs_device_list[i] && vfs_unmount(i) < 0)
 			return -1;
 	return 0;
 }
@@ -457,13 +458,13 @@ int vfs_mount_device(const char *path, const char *name, int order, int access)
 		vfs_mount_add(m, n);
 		n = n->parent;
 	} while (n);
-	for (i = 2; i < vfs_num_devices && vfs_devices[i]; i++)
+	for (i = 2; i < num_vfs_devices && vfs_device_list[i]; i++)
 		;
-	if (i == vfs_num_devices) {
-		vfs_num_devices++;
-		vfs_devices = (vfs_mount **)mem_sys_realloc(vfs_devices, vfs_num_devices * sizeof(vfs_mount *));
+	if (i == num_vfs_devices) {
+		num_vfs_devices++;
+		vfs_device_list = (vfs_mount **)mem_sys_realloc(vfs_device_list, num_vfs_devices * sizeof(vfs_mount *));
 	}
-	vfs_devices[i] = m;
+	vfs_device_list[i] = m;
 	return i;
 }
 
@@ -503,7 +504,7 @@ void vfs_prune(vfs_inode *n, vfs_mount *m)
 
 int vfs_unmount(int i)
 {
-	vfs_mount *m = vfs_devices[i];
+	vfs_mount *m = vfs_device_list[i];
 
 	if (m->refs > 0) {
 		errno = EBUSY;
@@ -517,13 +518,13 @@ int vfs_unmount(int i)
 	}
 	vfs_prune(vfs_root, m);
 	m->ops->destroy(m);
-	vfs_devices[i] = 0;
+	vfs_device_list[i] = 0;
 	return 0;
 }
 
 int vfs_remount(int i)
 {
-	vfs_mount *m = vfs_devices[i];
+	vfs_mount *m = vfs_device_list[i];
 	vfs_inode *n;
 	int r;
 
@@ -553,21 +554,21 @@ int vfs_remount(int i)
 
 int vfs_mount_fallback(const char *name)
 {
-	if (vfs_devices[0]) {
+	if (vfs_device_list[0]) {
 		errno = EEXIST;
 		return -1;
 	}
-	vfs_devices[0] = vfs_osfs_ops.create(name);
-	vfs_devices[0]->order = VFS_FALLBACK_ORDER;
-	vfs_devices[0]->access = VFS_MODE_RDWR;
-	vfs_devices[0]->dir = vfs_root;
-	vfs_mount_add(vfs_devices[0], vfs_root);
+	vfs_device_list[0] = vfs_osfs_ops.create(name);
+	vfs_device_list[0]->order = VFS_FALLBACK_ORDER;
+	vfs_device_list[0]->access = VFS_MODE_RDWR;
+	vfs_device_list[0]->dir = vfs_root;
+	vfs_mount_add(vfs_device_list[0], vfs_root);
 	return 0;
 }
 
 P3_EXPORT const char *vfs_get_fallback_device()
 {
-	return vfs_devices[0]->name;
+	return vfs_device_list[0]->name;
 }
 
 int vfs_inode_fstat(vfs_file *f, struct _stat *st)
@@ -580,7 +581,7 @@ P3_EXPORT int vfs_mkdir(const char *path, unsigned short mode)
 	char buf[512];
 	char *p;
 
-	if (!vfs_devices[0]) {
+	if (!vfs_device_list[0]) {
 		errno = ENOENT;
 		return -1;
 	}
@@ -588,7 +589,7 @@ P3_EXPORT int vfs_mkdir(const char *path, unsigned short mode)
 		errno = EINVAL;
 		return -1;
 	}
-	if ((unsigned int)v_snprintf(buf, sizeof(buf), "%s%s", vfs_devices[0]->name, path) >= sizeof(buf)) {
+	if ((unsigned int)v_snprintf(buf, sizeof(buf), "%s%s", vfs_device_list[0]->name, path) >= sizeof(buf)) {
 		errno = EINVAL;
 		return -1;
 	}
@@ -603,7 +604,7 @@ P3_EXPORT int vfs_mkdir(const char *path, unsigned short mode)
 		*p = '/';
 		p[1] = 0;
 	}
-	vfs_create_path(vfs_root, vfs_devices[0], buf, VFS_FALLBACK_ORDER);
+	vfs_create_path(vfs_root, vfs_device_list[0], buf, VFS_FALLBACK_ORDER);
 	return 0;
 }
 
@@ -646,10 +647,10 @@ P3_EXPORT void *vfs_open(const char *path, int flags, unsigned short mode)
 		return 0;
 	if (!(flags & _O_CREAT))
 		return 0;
-	if (!vfs_devices[0])
+	if (!vfs_device_list[0])
 		return 0;
 	err = errno;
-	if ((unsigned int)v_snprintf(buf, sizeof(buf), "%s%s", vfs_devices[0]->name, path) >= sizeof(buf)) {
+	if ((unsigned int)v_snprintf(buf, sizeof(buf), "%s%s", vfs_device_list[0]->name, path) >= sizeof(buf)) {
 		errno = EINVAL;
 		return 0;
 	}
@@ -663,7 +664,7 @@ P3_EXPORT void *vfs_open(const char *path, int flags, unsigned short mode)
 		_close(fd);
 		return 0;
 	}
-	e = vfs_create_path(vfs_root, vfs_devices[0], path, VFS_FALLBACK_ORDER);
+	e = vfs_create_path(vfs_root, vfs_device_list[0], path, VFS_FALLBACK_ORDER);
 	if (VFS_IS_ERR(e)) {
 		errno = -(int)e;
 		_close(fd);
@@ -672,7 +673,7 @@ P3_EXPORT void *vfs_open(const char *path, int flags, unsigned short mode)
 	n = vfs_new_os_inode(path);
 	n->mode = st.st_mode;
 	e->inode = n;
-	vfs_mount_add(vfs_devices[0], n);
+	vfs_mount_add(vfs_device_list[0], n);
 	f = vfs_new_file(n);
 	f->fd = fd;
 	n->refs++;
@@ -872,23 +873,23 @@ static void mount_f()
 
 	if (!device[0]) {
 		message("%-2.2s %-60.60s %-6.6s %-4.4s", "id", "device", "access", "prio");
-		for (i = 0; i < vfs_num_devices; i++) {
-			vfs_mount *m = vfs_devices[i];
+		for (i = 0; i < num_vfs_devices; i++) {
+			vfs_mount *m = vfs_device_list[i];
 
 			if (m)
 				message("%2d %-60.60s %-6.6s %4d", i, m->name,
 					VFS_ACCESS(m->access) == _O_RDWR ? "rw" : VFS_ACCESS(m->access) == _O_RDONLY ? "ro" : "wr", m->order);
 		}
 	} else if (remount) {
-		for (i = 0; i < vfs_num_devices; i++)
-			if (!strcmp(device, vfs_devices[i]->name)) {
+		for (i = 0; i < num_vfs_devices; i++)
+			if (!strcmp(device, vfs_device_list[i]->name)) {
 				if (vfs_remount(i) < 0)
 					error("remount failed: %s", strerror(errno));
 				return;
 			}
 		error("device not found");
 	} else if (fallback) {
-		if (vfs_devices[0]) {
+		if (vfs_device_list[0]) {
 			error("fallback device already exists");
 			return;
 		}
@@ -919,8 +920,8 @@ static void mount_f()
 static void umount_f()
 {
 	if (cmd_argc() == 2 && strcmp(cmd_argv()[1], "-h")) {
-		for (int i = 0; i < vfs_num_devices; i++)
-			if (vfs_devices[i] && !strcmp(cmd_argv()[1], vfs_devices[i]->name)) {
+		for (int i = 0; i < num_vfs_devices; i++)
+			if (vfs_device_list[i] && !strcmp(cmd_argv()[1], vfs_device_list[i]->name)) {
 				if (vfs_unmount(i) < 0)
 					error("umount failed: %s", strerror(errno));
 				return;
@@ -934,6 +935,6 @@ static void umount_f()
 static void vfs_drivers_f()
 {
 	message("available vfs-filesystem drivers:");
-	for (vfs_ops **p = vfs_types; *p; p++)
+	for (vfs_ops **p = fs_types; *p; p++)
 		message(" %s", (*p)->name);
 }

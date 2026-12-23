@@ -1,4 +1,5 @@
 // Decals (0x1a980-0x1b10c). Every type has a list with the oldest decal first and a limit. File name: ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #include <string.h>
 #include "prism3d/decal.h"
 #include "prism3d/new.h"
@@ -11,10 +12,10 @@ P3_EXPORT colldesc_t *phys_ray_test(entity_proc_t *w, const vec3_t &from, const 
 #define DECAL_TYPES 255
 
 static vptrlist_t *decals[DECAL_TYPES + 1];
-static unsigned int limits[DECAL_TYPES + 1];
+static unsigned int max_counts[DECAL_TYPES + 1];
 static vptrhash_t *decal_hash;  // key: world|script
 static bmem_manager decal_mm;
-static tmatcher_t decal_matcher;
+static tmatcher_t decal_tm;
 static int users;
 
 P3_EXPORT void decal_api_request(int limit)
@@ -27,7 +28,7 @@ P3_EXPORT void decal_api_request(int limit)
 		decal_set_limit(i, limit > 0 ? limit : 0);
 		decals[i] = 0;
 	}
-	decal_matcher.reset_rules(false);
+	decal_tm.reset_rules(false);
 }
 
 P3_EXPORT void decal_api_release()
@@ -93,7 +94,7 @@ P3_EXPORT entity_t *decal_place_fast(entity_proc_t *w, const colldesc_t *cd, con
 	first = 0;
 	if (!decals[type])
 		decals[type] = new vptrlist_t(&decal_mm);
-	while (decals[type]->get_count() && decals[type]->get_count() >= limits[type]) {
+	while (decals[type]->get_count() && decals[type]->get_count() >= max_counts[type]) {
 		decal_e *d = (decal_e *)decals[type]->remove_first();
 		if (d == first)
 			break;
@@ -202,7 +203,7 @@ P3_EXPORT void decal_set_limit(unsigned char type, unsigned int limit)
 {
 	decal_e *first = 0;
 
-	while (decals[type] && decals[type]->get_count() && decals[type]->get_count() >= limits[type]) {
+	while (decals[type] && decals[type]->get_count() && decals[type]->get_count() >= max_counts[type]) {
 		decal_e *d = (decal_e *)decals[type]->remove_first();
 		if (d == first)
 			break;
@@ -211,12 +212,12 @@ P3_EXPORT void decal_set_limit(unsigned char type, unsigned int limit)
 		if (!d->remove(1))
 			decals[type]->append(d);
 	}
-	limits[type] = limit;
+	max_counts[type] = limit;
 }
 
 P3_EXPORT unsigned int decal_get_limit(unsigned char type)
 {
-	return limits[type];
+	return max_counts[type];
 }
 
 P3_EXPORT vptrlist_t *decal_get_list(unsigned char type)

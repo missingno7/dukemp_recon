@@ -1,4 +1,5 @@
 // Operations of a compiled shader that work on the vertex streams. File, function and constant names are ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #define P3_API __declspec(dllexport)
 #include <string.h>
 #include <stdlib.h>
@@ -21,10 +22,10 @@
 static bool uvmod_matrix(ireg_t *);  // 0x22a70, below
 static bool uv_environment(ireg_t *);  // 0x22ad0, below
 
-static r_stream_t streams[32];
-static r_op_t *ops[128];
-static unsigned int op_count;
-static unsigned int stream_count;
+static r_stream_t stream_list[32];
+static r_op_t *op_list[128];
+static unsigned int op_count = 0;
+static unsigned int stream_count = 0;
 
 inline unsigned int get_r(unsigned long c) { return c & 0xff; }
 inline unsigned int get_g(unsigned long c) { return (c & 0xff00) >> 8; }
@@ -672,7 +673,7 @@ static bool uvmod_transform(ireg_t *r)
 
 r_stream_t *r_stream_alloc()
 {
-	r_stream_t *s = &streams[stream_count++];
+	r_stream_t *s = &stream_list[stream_count++];
 	s->src = NULL;
 	s->dst = NULL;
 	s->sid = (unsigned int)-1;
@@ -688,7 +689,7 @@ void r_stream_free_all()
 
 void op_add(r_op_t *op)
 {
-	ops[op_count++] = op;
+	op_list[op_count++] = op;
 }
 
 static r_op_t op_cexp = {"cexp", NULL, OPS_DIFFUSE, 1, 0, 0, color_expand};
@@ -738,7 +739,7 @@ static r_op_t op_normal_select = {"normal", "select", OPS_NORMAL, 0, 0, 0, norma
 r_op_t *r_op_find(const char *name, const char *modifier, int variant)
 {
 	for (unsigned int i = 0; i < op_count; i++) {
-		r_op_t *op = ops[i];
+		r_op_t *op = op_list[i];
 		if (!stricmp(op->name, name) && (!modifier || !stricmp(op->modifier, modifier)) && op->variant == variant)
 			return op;
 	}

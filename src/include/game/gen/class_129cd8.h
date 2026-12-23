@@ -103,7 +103,7 @@ public:
 	vec3_t flash_position_high;	// 0x1338
 	vec3_t flash_position_low;	// 0x1344, kneeling
 	vec3_t flash_position;	// 0x1350
-	static int attack_counter;	// 0x17f684
+	static int num_attacks;	// 0x17f684
 	static monst_anim_set_t anims;	// 0x17f688
 	class_129cd8();
 	virtual ~class_129cd8();

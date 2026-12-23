@@ -1,4 +1,5 @@
 // Base of the entities that have a place in the world. File name ours.
+// Names of the static variables in .bss: ours, chosen so that they give the original order (docs/linking.md); not evidence for the original names.
 #define P3_API __declspec(dllexport)
 #include <math.h>
 #include <string.h>
@@ -22,11 +23,11 @@ extern bmem_manager *accel_mm;
 
 static const float def_volume = 1.0f;
 static const float def_weight = 75.0f;
-static vec3_t def_dimensions(2.0f, 2.0f, 2.0f);
-static vec3_t def_position(0.0f, 0.0f, 0.0f);
-static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
+static vec3_t def_extent(2.0f, 2.0f, 2.0f);
+static vec3_t def_pos(0.0f, 0.0f, 0.0f);
+static vec3_t def_rotate(0.0f, 0.0f, 0.0f);
 static bool def_useable;
-static bool def_use_vis;  // name ours
+static bool def_visibility;  // name ours
 
 evalue_def_t object_e::evd_volume = {
 	entity_t::last_evalue_def(), "volume", 0, &def_volume, ET_REAL, 1, sizeof(float), -1, offsetof(object_e, mass.volume), -1, -1, NULL,
@@ -39,17 +40,17 @@ evalue_def_t object_e::evd_weight = {
 };
 
 evalue_def_t object_e::evd_dimensions = {
-	&evd_weight, "dimensions", 0, &def_dimensions, ET_POINT, 1, sizeof(vec3_t), -1, offsetof(object_e, mass.dimensions), -1, -1, NULL,
+	&evd_weight, "dimensions", 0, &def_extent, ET_POINT, 1, sizeof(vec3_t), -1, offsetof(object_e, mass.dimensions), -1, -1, NULL,
 	ME_POINT, NULL
 };
 
 evalue_def_t object_e::evd_position = {
-	&evd_dimensions, "position", 0, &def_position, ET_POINT, 8, sizeof(vec3_t), -1, offsetof(object_e, mass.r_position), -1, -1, NULL,
+	&evd_dimensions, "position", 0, &def_pos, ET_POINT, 8, sizeof(vec3_t), -1, offsetof(object_e, mass.r_position), -1, -1, NULL,
 	ME_POINT, NULL
 };
 
 evalue_def_t object_e::evd_rotation = {
-	&evd_position, "rotation", 0, &def_rotation, ET_POINT, 1, sizeof(vec3_t), -1, offsetof(object_e, mass.q_rotation), -1, -1, NULL,
+	&evd_position, "rotation", 0, &def_rotate, ET_POINT, 1, sizeof(vec3_t), -1, offsetof(object_e, mass.q_rotation), -1, -1, NULL,
 	ME_POINT, NULL
 };
 
@@ -68,7 +69,7 @@ struct vis_point_t {
 object_e::object_e()
 {
 	useable = 0;
-	use_vis = def_use_vis;
+	use_vis = def_visibility;
 	inside_vis = 0;
 	vis_frame = 0xffffffff;
 	use_custom_lights = 0;

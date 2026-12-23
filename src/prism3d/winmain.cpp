@@ -20,13 +20,18 @@
 #include "prism3d/vfs.h"
 #include "p3/p3_image.h"
 
-core_t *core;
-subsys_t *subsys;
-spawner_t *spawn_mgr;
-ui_mgr_t *ui_mgr;
-class snd_device_t *snd_device;  // its place is in the block of these variables (0xa1e48-0xa1e5d)
-bool no_sound;
-bool edit_ui;
+// 256 bytes at 0xa1d40, between two pointers of client_if.cpp (end of this file); nothing refers to them. Size proven, type and name ours.
+char module_path[256];
+
+// These stand behind the pointers of client_if.cpp in .bss, in this order:
+// variables with an initial value of zero keep the order of their declaration, the others are sorted by name.
+ui_mgr_t *ui_mgr = 0;
+spawner_t *spawn_mgr = 0;
+subsys_t *subsys = 0;
+core_t *core = 0;
+class snd_device_t *snd_device = 0;
+bool no_sound = false;
+bool edit_ui = false;
 
 // Only the log name is used. The bytes from 0x704b8 on are proven; that all of them are members of one structure is a guess, as nothing refers to the others.
 static struct {
@@ -306,3 +311,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	WSACleanup();
 	return 0;
 }
+
+// The interface of client.dll is part of this file: its pointers share the .bss of this file (0xa1d30-0xa1e5d), client_if_init stands
+// behind WinMain. client.cpp does the same with its interface files.
+#undef P3_IF_UNPROVEN
+#define P3_IF_UNPROVEN(name) extern "C" void (__cdecl *name)(void)
+#include "vexgen/client_if.cpp"

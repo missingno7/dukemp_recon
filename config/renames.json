@@ -142,5 +142,6 @@
 {"at": "p3shared:0xa5d0", "old": "?crc4_hash@@YAIPBXI@Z", "new": "?crc4@@YAKPBXI@Z", "why": "the export table names it; crc4_hash was inferred"},
 {"at": "prism3d:0x246c0", "old": "src/prism3d/winmain.cpp|?parse_options@@YAXXZ", "new": "?parse_options@@YAXXZ", "why": "not static: the original places it in front of its first caller; a static function is compiled behind it"},
 {"at": "prism3d:0x24aa0", "old": "src/prism3d/winmain.cpp|?parse_late_options@@YAXXZ", "new": "?parse_late_options@@YAXXZ", "why": "not static: the original places it in front of its first caller; a static function is compiled behind it"},
-{"at": "prism3d:0x24bb0", "old": "src/prism3d/winmain.cpp|?read_ini@@YAPBDPAD@Z", "new": "?read_ini@@YAPBDPAD@Z", "why": "not static: the original places it in front of its first caller; a static function is compiled behind it"}
+{"at": "prism3d:0x24bb0", "old": "src/prism3d/winmain.cpp|?read_ini@@YAPBDPAD@Z", "new": "?read_ini@@YAPBDPAD@Z", "why": "not static: the original places it in front of its first caller; a static function is compiled behind it"},
+{"at": "granny:0x2fed0", "old": "?MemoryCopy@@YAXPAEPBEI@Z", "new": "?MemoryCopy@@YAXPAXPBXI@Z", "why": "called with pointers to many types; both names ours"}
 ]
