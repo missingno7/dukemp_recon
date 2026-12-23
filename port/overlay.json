@@ -138,8 +138,23 @@
    "edits": [
     [
      "near/duke_base_10ce10.cpp",
-     ", 255ul);",
-     ", (unsigned long)255);"
+     "(params->color_2 >> 24) * f), 255ul);",
+     "(params->color_2 >> 24) * f), (unsigned long)255);"
+    ],
+    [
+     "near/duke_base_10ce10.cpp",
+     "(unsigned long)red, 255ul);",
+     "(unsigned long)red, (unsigned long)255);"
+    ],
+    [
+     "near/duke_base_10ce10.cpp",
+     "(unsigned long)green, 255ul);",
+     "(unsigned long)green, (unsigned long)255);"
+    ],
+    [
+     "near/duke_base_10ce10.cpp",
+     "(unsigned long)blue, 255ul);",
+     "(unsigned long)blue, (unsigned long)255);"
     ]
    ]
   },
@@ -876,18 +891,18 @@
     ],
     [
      "near/duke_base_10ce10.cpp",
-     "unsigned long r = (unsigned long)red;",
-     "unsigned long r = (unsigned long)(__int64)red;"
+     "unsigned long r = v_min((unsigned long)red, (unsigned long)255);",
+     "unsigned long r = v_min((unsigned long)(__int64)red, (unsigned long)255);"
     ],
     [
      "near/duke_base_10ce10.cpp",
-     "unsigned long gr = (unsigned long)green;",
-     "unsigned long gr = (unsigned long)(__int64)green;"
+     "unsigned long gr = v_min((unsigned long)green, (unsigned long)255);",
+     "unsigned long gr = v_min((unsigned long)(__int64)green, (unsigned long)255);"
     ],
     [
      "near/duke_base_10ce10.cpp",
-     "unsigned long b = (unsigned long)blue;",
-     "unsigned long b = (unsigned long)(__int64)blue;"
+     "unsigned long b = v_min((unsigned long)blue, (unsigned long)255);",
+     "unsigned long b = v_min((unsigned long)(__int64)blue, (unsigned long)255);"
     ],
     [
      "src/duke_base/classes/dist_fog_e.cpp",

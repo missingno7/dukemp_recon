@@ -116,9 +116,13 @@ target_link_options(main PRIVATE -Wl,--whole-archive ${ARCHIVES} -Wl,--no-whole-
 target_link_libraries(main PRIVATE xiph SDL3::SDL3)
 if(ANDROID)  # what throw and catch in granny.dll need; the program has no other C++ library
     target_link_libraries(main PRIVATE -lc++abi)
-elseif(NOT WIN32)  # only for tests, tests/sanitize/toolchain-linux.cmake
+elseif(DUKEMP_SAN)  # only for tests, tests/sanitize/toolchain-linux.cmake
     target_sources(main PRIVATE tests/sanitize/linux.cpp)
     target_link_libraries(main PRIVATE -lsupc++ -lm)
+elseif(NOT WIN32)  # Linux, toolchain-linux.cmake; libSDL3.so.0 is looked for beside the program first
+    target_link_libraries(main PRIVATE -static-libstdc++ -static-libgcc -lm)
+    set_target_properties(main PROPERTIES BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH "$ORIGIN")
+    add_custom_command(TARGET main POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> "$<TARGET_FILE_DIR:main>/$<TARGET_SONAME_FILE_NAME:SDL3::SDL3>")
 else()
     target_link_libraries(main PRIVATE -static-libgcc -Wl,-Bstatic -lsupc++ -lstdc++ -lwinpthread -Wl,-Bdynamic)
 endif()

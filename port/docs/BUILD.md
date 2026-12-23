@@ -20,8 +20,21 @@ None of these third-party files belongs into this repository.
     cmake -S port -B build/run/pc -G Ninja -DCMAKE_TOOLCHAIN_FILE=<absolute path>/port/toolchain-pc.cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo
     ninja -C build/run/pc -j6
 
-The build puts `SDL3.dll` beside `dukemp.exe`. To play: a folder for what the game writes as current folder,
-`DUKEMP_DATA` = the folder of the game (only read), then start `dukemp.exe`.
+The build puts `SDL3.dll` beside `dukemp.exe`. To play: put the folder with both into the folder of the game and start `dukemp.exe`. It finds the game in its own folder or the one above and writes only
+into its own folder (into `dukemp-port` when it lies among the files of the game). For work on the port: `DUKEMP_DATA` = the folder of the game (only read), current folder = the place for what the game writes.
+
+## Linux (64-bit x86)
+
+    cmake -S port -B out -G Ninja -DCMAKE_TOOLCHAIN_FILE=<absolute path>/port/toolchain-linux.cmake -DDUKEMP_SDL=<installed SDL3> -DDUKEMP_XIPH=<folder> -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    ninja -C out main
+
+Needs Clang (21 was used), binutils and Python 3. `-DDUKEMP_SYSROOT=` takes headers and libraries of an older system: with those of Ubuntu 22.04 the program needs glibc 2.34 or newer. The build copies `libSDL3.so.0` beside
+`dukemp`, where it is looked for first. To play: as on Windows. The checks below run there too: `--exe out/dukemp --data <folder of the game>`.
+
+## A release
+
+Build all three from a clean copy of the committed source, strip the program for Linux, then `port/tools/release.py`. It packs the programs with their instructions and licences and stops when one of them names a folder of this computer.
+The APK is signed with the debug key of the computer: an update must come from the same one.
 
 ## Android (Android 10 and newer, arm64-v8a and x86_64)
 

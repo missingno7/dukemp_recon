@@ -1,4 +1,4 @@
-# The program for Linux with MemorySanitizer: finds every value that is used although nothing was ever stored in it. Only for tests (port/tests/sanitize/linux.py); the port has no version for Linux.
+# The program for Linux with MemorySanitizer: finds every value that is used although nothing was ever stored in it. Only for tests (port/tests/sanitize/linux.py); the program to play has port/toolchain-linux.cmake.
 # Needs Clang with its runtimes, SDL3 for developers and Mesa, as Ubuntu has them; also in the Linux of Windows (WSL).
 set(CMAKE_C_COMPILER clang)
 set(CMAKE_CXX_COMPILER clang++)
