@@ -1279,3 +1279,12 @@ Limits found (NEGATIVE unless marked):
 - STRONG (psm 0x4d10): whether the first load of a member through a fresh pointer is folded into its use follows from the register colouring behind it. Do not search for a source form of the start before the registers of the loop agree.
 - A lower byte difference can be wrong: in psm 0x4d10 `a = desc->next` in front of the unfix gives 578 instead of 742 bytes, but the original loads the member behind the call. Compare the order of loads and calls before a better score is taken over.
 - Open: psm 0x4d10 (742 bytes; chain of register choices that begins with track->bone_count in edi instead of eax, and a `lea` for z of `v[i] += w`). Draft in near/ of lane S1.
+
+## granny: inline budget seen in the controller, skeleton and call log units (lane GR7)
+
+- PROVEN (0x171a0, 0x17e70): a thin wrapper around a template member (`Search(p)` returning `Find(p)`) shows itself by one caller calling the inner member out of line and another expanding it.
+- PROVEN (0x17c70): an extra member layer between `delete` and its caller (`Erase` calling `Destroy`) makes the deleting destructors calls.
+- STRONG: a member template defined outside its class is still expanded unless it contains `new` or objects with destructors.
+- `this->owned_pointer<T>::~owned_pointer()` calls the destructor itself; `this->~owned_pointer()` calls the scalar deleting one.
+- PROVEN (0x17a50): a scope object's destructor that stores a counter plus one writes it through a local (`uint32 Next = FrameNumber + 1;`).
+- STRONG: template members of owning pointers come out by explicit instantiation (`template class owned_pointer<T>;`, 12 of 0x3b240 to 0x3bac0).

@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MAIN = next((p for p in (ROOT, *ROOT.parents) if (p / 'assets/gog/duke/base/db_cor.zipfs').exists()), ROOT)   # the tree of a lane has only the programs
 CHECKS = {}
+MENU = '2500 key 0x01\n'   # Esc: past the logos to the menu; a level loaded before that is replaced by the demo that starts behind them
 
 
 def picture(p):
@@ -55,24 +56,30 @@ def play(a, name, script, timeout=60): return Run(a, name, [], {'script.txt': sc
 
 @check
 def screen(a):
-    """The first screen of the game (1.0.1 asks for its CD): text and buttons in a frame on black, drawn by port/platform/render.cpp"""
-    r = play(a, 'screen', '2500 shot first.ppm\n3000 quit\n'); w, h, colours, lit, mean = r.pictures.get('first', (0,) * 5)
-    return [(r.code == 0, f'exit code {r.code}'), ((w, h) == (640, 480) and colours > 300 and 0.35 < lit < 0.6, f'{w}x{h}, {colours} colours, {lit:.0%} not black'), (bool(r.log) and 'shader:' not in r.log and 'program:' not in r.log, 'all shaders built')]
+    """The start as in the release of GOG, without the question for the CD: three logos, then the main menu, drawn by port/platform/render.cpp"""
+    r = play(a, 'screen', '2500 shot logos.ppm\n12000 shot menu.ppm\n12500 quit\n'); shown = []
+    for n in ('logos', 'menu'): w, h, colours, lit, mean = r.pictures.get(n, (0,) * 5); shown.append(((w, h) == (640, 480) and colours > 300 and 0.05 < lit < 0.6, f'{n}: {w}x{h}, {colours} colours, {lit:.0%} not black'))
+    asked = [l for l in r.log.splitlines() if 'msgbox' in l and 'ui s' in l]
+    return [(r.code == 0, f'exit code {r.code}'), *shown, ('ui_hdl_intro' in r.log and 'ui_hdl_mainmenu ui/' in r.log and not asked, 'logos and menu without a question before them'), (bool(r.log) and 'shader:' not in r.log and 'program:' not in r.log, 'all shaders built')]
 
 
 @check
 def input(a):
-    """Keyboard, mouse and a gamepad (one that SDL pretends; its left and right do not move the choice, game_callbacks.cpp) choose QUIT on that screen; the program ends by itself"""
-    k = play(a, 'keyboard', '2000 key 0xcb\n2500 key 0x1c\n', 15); m = play(a, 'mouse', '2000 pointer 165 320\n2500 button 0\n', 15)
-    p = Run(a, 'gamepad', [], {'script.txt': '2000 pad 0 -1 0\n2200 pad 0 0 0\n2500 pad 0 0 1\n2700 pad 0 0 0\n'}, {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_TEST_PAD': '1'}, 15)
-    return [(p.code == 0, f'gamepad: exit code {p.code} after {p.time:.1f} s'), (k.code == 0, f'keyboard: exit code {k.code} after {k.time:.1f} s'), (m.code == 0, f'mouse: exit code {m.code} after {m.time:.1f} s')]
+    """Keyboard, mouse and a gamepad (one that SDL pretends; its left and right do not move the choice, game_callbacks.cpp) choose QUIT in the menu; YES ends the program, NO does not"""
+    skip, yes = MENU, '7000 key 0xcb\n7600 key 0x1c\n'; down = lambda key: ''.join(f'{t} key {key}\n' for t in (4500, 4800, 5100)) + '5500 key 0x1c\n'
+    pad = ''.join(f'{t} pad 0 {y} 0\n' for i in range(3) for t, y in ((4500 + 400 * i, 1), (4700 + 400 * i, 0))) + '5800 pad 0 0 1\n6000 pad 0 0 0\n'
+    with ThreadPoolExecutor(4) as ex:
+        k = ex.submit(play, a, 'keyboard', skip + down('0xd0') + yes, 20); n = ex.submit(play, a, 'keyboard_no', skip + down('0xd0') + yes.replace('0xcb', '0xcd') + '9500 quit\n', 20)
+        m = ex.submit(play, a, 'mouse', skip + '4500 pointer 320 392\n5000 button 0\n6500 pointer 426 326\n7100 button 0\n', 20)
+        p = ex.submit(Run, a, 'gamepad', [], {'script.txt': skip + pad + yes}, {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_TEST_PAD': '1'}, 20); k, n, m, p = (x.result() for x in (k, n, m, p))
+    return [(n.code == 0 and re.search(r'ui_hdl_quit ui/.*ui_hdl_mainmenu ui/.*<port> \d+: quit', n.log, re.S) is not None, 'NO goes back to the menu'), (p.code == 0, f'gamepad: exit code {p.code} after {p.time:.1f} s'), (k.code == 0, f'keyboard: exit code {k.code} after {k.time:.1f} s'), (m.code == 0, f'mouse: exit code {m.code} after {m.time:.1f} s')]
 
 
 @check
 def sound(a):
     """What the mixer gives in the first level (written to a file, nothing is heard): music and sounds on both sides; silence when both are switched off"""
     def loudness(name, commands):
-        r = Run(a, name, [], {'script.txt': commands + '1500 map e01p01_a01\n6000 s_info\n6500 quit\n'}, {'DUKEMP_SCRIPT': 'script.txt', 'SDL_AUDIO_DRIVER': 'disk', 'SDL_AUDIO_DISK_OUTPUT_FILE': 'sound.raw'}, 60)
+        r = Run(a, name, [], {'script.txt': commands + MENU + '5000 map e01p01_a01\n9500 s_info\n10000 quit\n'}, {'DUKEMP_SCRIPT': 'script.txt', 'SDL_AUDIO_DRIVER': 'disk', 'SDL_AUDIO_DISK_OUTPUT_FILE': 'sound.raw'}, 60)
         raw = r.dir / 'sound.raw'; d = array.array('f', raw.read_bytes() if raw.exists() else bytes(16)); d = d[len(d) // 2 & ~1:]; raw.unlink(missing_ok=True)
         return r, [(sum(x * x for x in d[i::2]) / (len(d) / 2)) ** 0.5 for i in (0, 1)]
     r, (left, right) = loudness('sound', ''); q, silent = loudness('silence', '1000 uset s_music_enabled 0\n1000 uset s_sfx_enabled 0\n'); n = int((re.search(r'Sounds: (\d+)', r.log) or (0, 0))[1])
@@ -85,7 +92,7 @@ def level_names(a):
 
 
 def level(a, name):
-    r = play(a, 'level_' + name, f'1500 map {name}\n8000 shot level.ppm\n8500 quit\n', 90); w, h, colours, lit, mean = r.pictures.get('level', (0,) * 5)
+    r = play(a, 'level_' + name, MENU + f'5000 map {name}\n11500 shot level.ppm\n12000 quit\n', 90); w, h, colours, lit, mean = r.pictures.get('level', (0,) * 5)
     return (r.code == 0 and colours > 3000 and lit > 0.5, f'{name}: exit code {r.code}, {colours} colours, {lit:.0%} not black, brightness {mean:.0f}')
 
 
@@ -95,8 +102,8 @@ def first_level(a): return [level(a, 'e01p01_a01')]
 
 @check
 def levels(a):
-    """All levels, one after the other in three lines; about a minute; only by name"""
-    with ThreadPoolExecutor(3) as ex: return list(ex.map(lambda n: level(a, n), level_names(a)))
+    """All levels, six at a time; about two minutes; only by name"""
+    with ThreadPoolExecutor(6) as ex: return list(ex.map(lambda n: level(a, n), level_names(a)))
 
 
 @check

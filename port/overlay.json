@@ -123,6 +123,11 @@
     ],
     [
      "src/prism3d/memory.cpp",
+     "\tif (size < 8)\n\t\tsize = 8;\n",
+     "\tif (size < 2 * sizeof(mem_block *))\t// a free block keeps nexts and firstsame there\n\t\tsize = 2 * sizeof(mem_block *);\n"
+    ],
+    [
+     "src/prism3d/memory.cpp",
      "\tsize = (size + 3) & ~3;\n\tif (!f_freemem)",
      "\tsize = (size + sizeof(void *) - 1) & ~(sizeof(void *) - 1);\n\tif (!f_freemem)"
     ]
@@ -401,6 +406,22 @@
      "src/include/game/world_mesh.h",
      "struct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};",
      "#pragma pack(push, 4)\t// see mesh_table_t in game/map_resources.h\nstruct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};\n#pragma pack(pop)"
+    ]
+   ]
+  },
+  {
+   "why": "the two edits GOG made to the finished duke_base.dll (config/oracles.json, post_link_edits; asked for by the owner of the project): 0xe0f2f turns the CD check round, 0x969b drops one call at the start of the fight with the pig's helicopter. src/ stays the code before them",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/game_process.cpp",
+     "if (!game_module->sub_e9340(\"Duke Nukem - Manhattan Project.msi\"",
+     "if (game_module->sub_e9340(\"Duke Nukem - Manhattan Project.msi\""
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "\t\t\tvillain_taunted = true;\n\t\t\tgame_module->sub_e7d70();\n\t\t\tgame_module->sub_e7f10(",
+     "\t\t\tvillain_taunted = true;\n\t\t\tgame_module->sub_e7f10("
     ]
    ]
   }

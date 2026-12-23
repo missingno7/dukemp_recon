@@ -102,13 +102,15 @@ In dialogs of the game only up and down of a gamepad move the choice (`duke_base
 
 - `port/granny/granny.cpp`: all 52 functions skmod imports. **Every model is empty**: one still bone and a triangle without a surface; animations last a second and move nothing. Duke and all
   other skinned figures are invisible. It says so once on stderr. It goes when `src/granny` can be linked.
-- Drives and CD in `windows.h`: there are none, so the game asks for its CD (next section).
+- Drives and CD in `windows.h`: there are none, so the check finds no disc (next section).
 
-## Open decision: the CD check
+## The edits of GOG
 
-`src/` is the code before the edit that GOG made to the finished DLL, so the port shows PLEASE INSERT THE GAME CD at the start. The port does **not** go around this. The lead decides
-whether the port should behave like the GOG release (`config/oracles.json`, `post_link_edits`). The tests load levels with the ordinary console command `map`, with the dialog still on top.
+`src/` is the code before two edits that GOG made to the finished `duke_base.dll` (`config/oracles.json`, `post_link_edits`). The port makes the same two in its copies (`port/overlay.json`, the entry
+with that reason), as the owner of the project decided on 2026-12-23: the CD check is turned round (0xe0f2f), so the game starts without a disc, and one call at the start of the fight with the pig's
+helicopter is gone (0x969b). Nothing else is changed about the check.
 
+Open: the main menu stands on black. In the original a bomb falls through glass and the level of the demo shows behind it (`ui_hdl_nuke_e`); both are Granny figures. Look again when `src/granny` is linked.
 ## What stays out of src/
 
 The first survey found about 330 places that 64 bits read differently. On 2026-12-23 the 250 of them that also make the reconstruction better went into `src/`: real types of members instead of
