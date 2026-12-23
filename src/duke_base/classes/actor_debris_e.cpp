@@ -582,6 +582,60 @@ void actor_debris_e::spawn_sparks()
 	}
 }
 
+// The linker folded this copy with actor_debris_e::spawn_pieces (0x64960).
+void actor_debris_e::spawn_generic()
+{
+	vec3_t velocity = mass.position_velocity;
+	if (field_c25 == true) {
+		box_matrix.unify();
+		box_matrix.rotate(field_c74);
+	}
+	vec3_t pos(0.0f, 0.0f, 0.0f);
+	update_transforms();
+	mass.axial.matrix.mult_point(&pos);
+	for (int i = 0; i < 6; i++) {
+		if (!particles.meshes[i].used)
+			continue;
+		float amount = rand() % (particles.meshes[i].max_count - particles.meshes[i].min_count + 1) + particles.meshes[i].min_count;
+		int count = (int)(game_module->sub_e7f40() * amount);
+		if (!count)
+			count = 1;
+		c_item_t *model = (c_item_t *)particles.meshes[i].item;
+		float min_size = particles.meshes[i].min_size;
+		int range = (int)((particles.meshes[i].max_size - min_size) * 100.0f);
+		for (int j = 0; j < count; j++) {
+			psys_debris_t *d = particles.add_debris();
+			if (!d)
+				break;
+			d->mesh = &particles.meshes[i];
+			if (field_c25 == true) {
+				random_position(&d->position);
+				d->position += pos;
+			} else {
+				d->position = pos;
+			}
+			float angle = rand() % 101 * 0.01;
+			angle *= flare_degree;
+			vec3_t turn(0.0f, 0.0f, (float)(rand() % 360));
+			d->velocity.set(0.0f, 0.0f, 1.0f);
+			d->velocity.rotate_yaw(angle);
+			d->velocity.rotate(turn);
+			d->velocity.rotate(mass.c_rotation);
+			d->velocity *= (rand() % 100 + 100.0f);
+			d->velocity *= force_multiplier;
+			d->velocity += velocity;
+			d->spin.set(rand() % 1440 - 720.0f, rand() % 1440 - 720.0f, 0.0f);
+			d->life = 10.0f;
+			d->size = random_fraction(range, min_size);
+			d->shrink = 0.0f;
+			d->field_3d = false;
+			d->gravity = use_gravity;
+			d->model = model;
+			d->collision = 2;
+		}
+	}
+}
+
 void actor_debris_e::spawn_pieces()
 {
 	vec3_t velocity = mass.position_velocity;
@@ -941,6 +995,13 @@ void actor_debris_e::sub_65780(const char *name, float value)
 	}
 }
 
+// The linker folded this copy with actor_gibs_e::get_position (0x6b8e0).
+void actor_debris_e::get_position(vec3_t *position)
+{
+	set_transforms_dirty();
+	*position = get_world_pos();
+}
+
 void actor_debris_e::random_position(vec3_t *position)
 {
 	vec3_t corner;
@@ -1161,6 +1222,14 @@ void actor_debris_e::set_sound(const char *name)
 		snd_delete(sound);
 	}
 	sound = snd_new(name, 1, (entity_proc_t *)-1);
+}
+
+// The linker folded this copy with actor_gibs_e::random_fraction (0x6b2b0).
+float actor_debris_e::random_fraction(int range, float min)
+{
+	if (range <= 0)
+		return min;
+	return (rand() % range) * 0.01f + min;
 }
 
 void actor_debris_e::sub_662c0(float a1, float a2)

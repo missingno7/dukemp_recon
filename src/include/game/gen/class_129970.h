@@ -38,7 +38,7 @@ public:
 	static monst_anim_set_t anims;	// 0x17f664
 	class_129970();
 	virtual ~class_129970();
-	virtual const char *get_default_name();
+	virtual const char *get_default_name() = 0;
 	virtual void c_handler();
 	virtual void init();
 	virtual void destroy();

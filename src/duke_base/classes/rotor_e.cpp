@@ -2,6 +2,7 @@
 #include "game/gen/rotor_e.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+#include "plugins/p3_inl.h"
 
 static const float def_speed = 50.0f;
 static const bool def_clockwise = true;
@@ -152,6 +153,15 @@ void rotor_e::init()
 			break;
 		}
 	}
+}
+
+// The linker folded this copy with mover_e::draw (0xfbca0).
+void rotor_e::draw(const vec3_t &pos)
+{
+	update_transforms();
+	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+	map_e::vf_106(pos);
+	rend_pop();
 }
 
 void rotor_e::update_local_transforms()

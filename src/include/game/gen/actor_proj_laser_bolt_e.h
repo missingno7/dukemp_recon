@@ -11,6 +11,7 @@ struct laser_quad_t {	// size 0x94
 	float uv[6][2];	// 0x48, pairs like vec2_t: the constructor has no element constructor
 	unsigned long color[6];	// 0x78
 	c_item_t *shader;	// 0x90
+	void set_uv(int i, float u, float v) { uv[i][0] = u; uv[i][1] = v; }	// name ours
 };
 
 class actor_proj_laser_bolt_e : public class_12da78 {	// size 0xddc

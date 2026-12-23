@@ -3,15 +3,21 @@
   python -I tools/search.py MODULE RVA FILE.cpp [-f NAME] [--minutes 1] [--jobs 8] [-o OUT.cpp]
   python -I tools/search.py --all DIR|FILE... [--minutes 1] [--jobs 8] [--table OUT.txt] [--found DIR]     near misses one after another; address from the first comments or the file name
   python -I tools/search.py --plant 30 [--seed 1] [--parallel 4] [--jobs 2]                                test: damages accepted functions and searches the way back
+         [--kinds struct|KIND,..] [--at MODULE:RVA,..] [--edits N] [--keep DIR]                          first edit of these kinds; these functions; N edits each; only write the damaged files
   python -I tools/search.py --prove 300 [--seed 1]                                                         test: isolated function + precompiled header against the normal build
 
 FILE is a unit, a class file, or only the function (then the unit named in its comments, or the file of its class, gives the rest). Only the body of NAME changes and only in memory;
 the best text goes to build/x/search_<module>_<rva>.cpp (-o). Nothing in src/ is written. NAME: method, Class::method or decorated name.
 How: every edit of edits() is a spelling a programmer could have written and keeps the behaviour (reads, writes and calls are compared before anything moves; types come from the
 compiler's own error messages). Edits of the best texts are compiled in batches: own translation unit, precompiled header, many files per run of cl. Score 0 = equal code.
+Two sorts of edits: small ones (class Edits: order, temporaries, casts, parentheses, types) and edits of the structure (class Shape: early returns against nested ifs, flags and result
+variables; copied and shared runs of statements; ?: against branches; forms of loops, counting down, pointer against index; order and form of switch cases; v[3] against three vectors, C style
+declarations; inline functions of the headers against their body). "kind*" is one edit in all its places. A structural edit may make the score worse: small edits are tried on it for TRIAL variants
+before it is judged. Many copies of the function are compiled in one unit under other names; a constructor or destructor gets a copy of its class.
+SEARCH_DEBUG=1 shows errors of the edit generators, SEARCH_FILES=1 switches the copies off.
 Parser and climbing after ai_decomp matchkit/search (csyntax.py, auto.py, climb.py).
 """
-import collections, ctypes, difflib, functools, hashlib, itertools, json, math, os, pickle, random, re, shutil, struct, subprocess, sys, tempfile, time
+import bisect, collections, ctypes, difflib, functools, hashlib, itertools, json, math, os, pickle, random, re, shutil, struct, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -286,11 +292,45 @@ def split(data, rel, frame):
 split.md = None
 
 
+class Image:
+    """what judge() needs of an original file"""
+    def __init__(s, base, size, relocs, img, edits, names): s.base, s.size, s.relocs, s.img, s.edits, s.names = base, size, relocs, img, edits, names
+    def read(s, rva, n): return s.img[rva:rva + n]
+    def u32(s, rva): return struct.unpack_from('<I', s.img, rva)[0]
+    def relocs_in(s, a, b): return s.relocs[bisect.bisect_left(s.relocs, a):bisect.bisect_left(s.relocs, b)]
+    def compiled(s, rva, n):
+        """as pelib.compiled: bytes the linker wrote"""
+        b = bytearray(s.read(rva, n))
+        for r, old in s.edits:
+            for i, c in enumerate(old):
+                if rva <= r + i < rva + n: b[r + i - rva] = c
+        return bytes(b)
+
+
+@functools.lru_cache(None)
+def image(module):
+    """the original file and the names of its addresses; kept on disk (parsing takes seconds in every process) until an input changes"""
+    fs = [*sorted((ROOT / 'config').glob('*.json')), ROOT / 'db/library.json', ROOT / 'db/functions.json', ROOT / 'db/pmd_symbols.json', *(ROOT / d / pelib.PATHS[module] for d in pelib.BUILDS.values())]
+    stamp = hashlib.md5(repr([(str(f), f.stat().st_mtime_ns, f.stat().st_size) for f in fs if f.exists()]).encode()).hexdigest(); d = Path(tempfile.gettempdir()) / 'dukemp_images'; f = d / f'{module}_{stamp}.pkl'
+    try: return Image(*pickle.loads(f.read_bytes()))
+    except (OSError, EOFError, pickle.UnpicklingError, TypeError): pass
+    m = pelib.mod(module); names = {n: r for n, (r, _) in match.known(module).items()}
+    for k, v in json.loads(match.ROOT.joinpath('config/accepted.json').read_text()).items():
+        if k.startswith(module + ':'): names.setdefault(v['name'], int(k.split(':')[1], 16))
+    row = m.base, m.size, m.relocs, m.img, pelib.edits(module), names; d.mkdir(exist_ok=True)
+    for x in d.iterdir():
+        try: time.time() - x.stat().st_mtime > 86400 and x.unlink()
+        except OSError: pass
+    try: z = d / f'{os.getpid()}.tmp'; z.write_bytes(pickle.dumps(row)); os.replace(z, f)
+    except OSError: pass
+    return Image(*row)
+
+
 @functools.lru_cache(None)
 def original(module, rva):
     """(bytes with zeroed addresses, {offset: target rva}, instructions, framed)"""
     from odis import MD
-    split.md = split.md or capstone_(); m = pelib.mod(module); size = match.extents(module)[rva]; raw = pelib.compiled(module, rva, size)[0]; rel = {r - rva: m.u32(r) - m.base for r in m.relocs_in(rva, rva + size)}
+    split.md = split.md or capstone_(); m = image(module); size = match.extents(module)[rva]; raw = m.compiled(rva, size); rel = {r - rva: m.u32(r) - m.base for r in m.relocs_in(rva, rva + size)}
     for i in MD.disasm(raw, 0):
         if i.size == 5 and (i.mnemonic == 'call' or i.mnemonic == 'jmp' and not 0 <= i.operands[0].imm < size): rel[i.address + 1] = (i.operands[0].imm + rva) & 0xffffffff
         elif not m.relocs:                                          # the EXE has no .reloc
@@ -306,12 +346,7 @@ def original(module, rva):
     return bytes(a), rel, split(raw, rel, fr), fr
 
 
-@functools.lru_cache(None)
-def addresses(module):
-    d = {n: r for n, (r, _) in match.known(module).items()}
-    for k, v in json.loads(match.ROOT.joinpath('config/accepted.json').read_text()).items():
-        if k.startswith(module + ':'): d.setdefault(v['name'], int(k.split(':')[1], 16))
-    return d
+def addresses(module): return image(module).names
 
 
 def codes(obj):
@@ -328,18 +363,18 @@ def judge(obj, name, module, rva, table=None):
     """dict(key, score, diff, agree, equal, size) of function `name` against the original"""
     c = (table or codes(obj)).get(name)
     if not c: return None
-    s, lo, hi = c; d = bytearray(s.data[lo:hi]); raw, orel, A, fr = original(module, rva); m = pelib.mod(module); have = addresses(module); rel = {}; tag = []; wrong = 0
+    s, lo, hi = c; d = bytearray(s.data[lo:hi]); raw, orel, A, fr = original(module, rva); m = image(module); have = addresses(module); rel = {}; tag = []; wrong = 0
     n = len(d)
     while n > len(raw) and d[n - 1] in (0x90, 0xcc): n -= 1
     for q in s.relocs:
         o = q.off - lo
         if not 0 <= o < n: continue
-        y = obj.symbols[q.sym]; add, = struct.unpack_from('<I', d, o); t = None; yn = y.name
+        y = obj.symbols[q.sym]; add, = struct.unpack_from('<I', d, o); t = None; yn = UNZZ.sub('', y.name)
         if yn == '__except_list' or yn == '__fltused': continue
         if y.section == s.index and lo <= y.value < hi and y.type != 0x20: t = rva + y.value - lo
         elif yn in have: t = (have[yn] + add) & 0xffffffff
         elif y.section > 0 and re.match(r'__real@|\?\?_C@|\$SG', yn): z = obj.sections[y.section - 1]; e = z.data[y.value:].split(b'\0')[0] + b'\0' if yn[0] != '_' else z.data[y.value:y.value + (4 if '@4@' in yn else 8)]; t = e
-        rel[o] = t; tag.append((o, t if isinstance(t, bytes) else re.sub(r'zz\d+_', '', re.sub(r'\$[A-Z]*\d+', '$', yn)), add)); d[o:o + 4] = bytes(4)
+        rel[o] = t; tag.append((o, t if isinstance(t, bytes) else re.sub(r'\$[A-Z]*\d+', '$', yn), add)); d[o:o + 4] = bytes(4)
     d = bytes(d[:n]); key = hashlib.md5(d + repr(tag).encode()).hexdigest()
     if key in judge.memo: return judge.memo[key]
     def same(t, r): return t is None or r is None or (m.read(r, len(t)) == t if isinstance(t, bytes) else t == r)
@@ -357,6 +392,25 @@ def judge(obj, name, module, rva, table=None):
     r = dict(key=key, score=0 if equal else round(cost + 3 * wrong + min(diff, 900) / 1000 + .001, 3), diff=diff, agree=agree / max(len(A), len(B), 1), equal=equal, size=n)
     judge.memo[key] = r; return r
 judge.memo = {}
+
+
+def targets(obj, name, module, rva):
+    """["calls X at +0x9, the original calls Y"]: references of a function with the right bytes that lead to another place"""
+    s, lo, hi = codes(obj)[name]; m = image(module); have = m.names; raw, orel, A, _ = original(module, rva); back = {}; out = []; mine = {}
+    for n, r in have.items(): back.setdefault(r, n)
+    def label(r): f = next((f'{plain(back[x])}{f" + {r - x:#x}" if r - x else ""}' for x in range(r, max(r - 0x100, 0), -1) if x in back), ''); return f'{f} ({r:#x})' if f else f'{r:#x}'
+    for q in s.relocs:
+        o = q.off - lo; y = obj.symbols[q.sym]
+        if not 0 <= o < min(hi - lo, len(raw)) or y.name in ('__except_list', '__fltused') or y.section == s.index and lo <= y.value < hi and y.type != 0x20: continue
+        add, = struct.unpack_from('<I', s.data, q.off); mine[o] = y.name
+        if y.name in have: bad = o in orel and (have[y.name] + add) & 0xffffffff != orel[o]
+        elif y.section > 0 and re.match(r'__real@|\?\?_C@|\$SG', y.name): z = obj.sections[y.section - 1].data[y.value:]; z = z.split(b'\0')[0] + b'\0' if y.name[0] != '_' else z[:4 if '@4@' in y.name else 8]; bad = o in orel and m.read(orel[o], len(z)) != z
+        else: bad = False
+        if bad: w = 'calls' if o and s.data[q.off - 1] in (0xe8, 0xe9) else 'refers to'; out.append(f'{w} {plain(y.name)}{f" + {add:#x}" if add else ""} at +{o:#x}, the original {w} {label(orel[o])}')
+    for o in sorted(set(orel) ^ set(mine)):
+        if o in orel and not (rva <= orel[o] < rva + len(raw)): out.append(f'has a plain number at +{o:#x}, the original refers to {label(orel[o])}')
+        elif o in mine: out.append(f'refers to {plain(mine[o])} at +{o:#x}, the original has a plain number')
+    return out
 
 
 # ---- compiling: a context is one function in its unit
@@ -385,24 +439,39 @@ def compile_many(C, texts, extra=()):
     finally: shutil.rmtree(d, ignore_errors=True)
 
 
-COPIES = 64
+COPIES = 64; CLASSES = 32
+
+
+UNZZ = re.compile(r'zz\d+_')
+
+
+def renamed(k, i, body):
+    """constructor or destructor number i with a class of its own: the whole class under another name; its address passed on is still that of the class itself (no code)"""
+    f = lambda x: re.sub(rf'(?<![\w"]){k["cls"]}\b', f'zz{i}_{k["cls"]}', x); return f'\n#line 1 "zz{i}.c"\n{f(k["def"])}\n#line 1 "zz{i}.q"\n{f(k["pre"])}' + re.sub(r'\bthis\b(?!\s*->)', f'(({k["cls"]} *)this)', f(k['post'] + body)) + '\n'
 
 
 def compile_pack(C, bodies):
     """[(COFF object, its functions, messages) or None]: all bodies as renamed copies of the function in one translation unit. A copy with an error is left out and the rest compiled again"""
     k = C['pack']; d = Path(tempfile.mkdtemp(dir=C['dir'])); live = list(range(len(bodies))); out = [None] * len(bodies)
     try:
-        for _ in range(5):
-            t = C['head'] + C['before'] + k['proto'] + ''.join(f'\n#line 1 "zz{i}.q"\n{k["pre"]}zz{i}_{k["name"]}{k["post"]}{bodies[i]}\n' for i in live) + '#line 1 "rest.q"\n' + C['after']; (d / 'v.cpp').write_text(t, encoding='latin1')
+        for _ in range(30):
+            t = C['head'] + C['before'] + k['proto'] + ''.join(renamed(k, i, bodies[i]) if 'cls' in k else f'\n#line 1 "zz{i}.q"\n{k["pre"]}zz{i}_{k["name"]}{k["post"]}{bodies[i]}\n' for i in live) + '#line 1 "rest.q"\n' + C['after']; (d / 'v.cpp').write_text(t, encoding='latin1')
             _, log = cl(d, [*C['flags'], *(['-Yupre.h', f"-Fp{C['dir']}/pre.pch"] if C['pch'] else []), 'v.cpp'], C['include']); bad = {int(x) for x in re.findall(r'(?m)^zz(\d+)\.q\(\d+\) : (?:fatal )?error', log)}
+            for f in set(re.findall(r"error C2065: '(\w+)'", log)): bad |= {i for i in live if re.search(rf'(?<![\w.>]){f}\(', bodies[i])}      # reported only once
             if (d / 'v.obj').exists():
-                o = Obj((d / 'v.obj').read_bytes()); c = codes(o); by = {int(m[1]): n for n in c if (m := re.match(r'[?_@]*zz(\d+)_', n))}; w = collections.defaultdict(str)
+                o = Obj((d / 'v.obj').read_bytes()); c = codes(o); by = {int(m[1]): n for n in c if (m := re.match(r'[?_@]*zz(\d+)_' if 'cls' not in k else r'\?\?[01]zz(\d+)_', n)) and ('cls' not in k or UNZZ.sub('', n) == C['name'])}; w = collections.defaultdict(str)
                 for i, x in re.findall(r'(?m)^zz(\d+)\.q\(\d+\) : (warning [^\n]*)', log): w[int(i)] += x + '\n'
                 for i in live:
                     if i in by: out[i] = o, c, by[i], w[i]
                 return out
+            if not bad:                                             # an error without a place (internal error of the compiler): look for it in halves
+                if os.environ.get('SEARCH_DEBUG'): print(re.findall(r'(?m)^.*(?:error|INTERNAL).*$', log)[:3], len(live))
+                h = len(live) // 2
+                for part in (live[:h], live[h:]) if h else ():
+                    for i, g in zip(part, compile_pack(C, [bodies[i] for i in part])): out[i] = g
+                return out
             live = [i for i in live if i not in bad]
-            if not bad or not live: return out
+            if not live: return out
         return out
     finally: shutil.rmtree(d, ignore_errors=True)
 
@@ -417,7 +486,7 @@ def work(p, texts, pack=True):
     """in a worker process: results of judge() or None"""
     C = context(p); k = C.get('pack')
     try:
-        if k and pack: return [g and verdict(*g[:3], g[3], C) for i in range(0, len(texts), COPIES) for g in compile_pack(C, [t[k['brace']:] for t in texts[i:i + COPIES]])]
+        if k and pack: return [g and verdict(*g[:3], g[3], C) for i in range(0, len(texts), k['n']) for g in compile_pack(C, [t[k['brace']:] for t in texts[i:i + k['n']]])]
         return [verdict(z := Obj(o), codes(z), C['name'], log, C) if o else None for o, log in compile_many(C, texts)]
     except (OSError, subprocess.TimeoutExpired): return [None] * len(texts)
 
@@ -474,6 +543,7 @@ OPS = {'?4': 'operator=', '?8': 'operator==', '?9': 'operator!=', '?A': 'operato
 def plain(n):
     """source name of a decorated name"""
     n = n.split('|')[-1]; m = re.match(r'\?(\?_?\w)?((?:\w+@)*)@', n)
+    if not n: raise Fail('no binding for this function: add one first (config/symbols_*.json), or give its name with -f')
     if n[0] != '?' or not m: return n[1:].split('@')[0] if n[0] == '_' and n[1:2] != '_' else n
     q = [x for x in m[2].split('@') if x]; o = m[1]
     if o and o not in ('?0', '?1') + tuple(OPS): return n
@@ -512,7 +582,7 @@ class Target:
         if not defs: raise Fail('no function definition in the file')
         known = {r: n for n, r in addresses(s.module).items()}.get(s.rva, '')
         if s.sub: c = s.pick(defs, s.sub)
-        else: c = defs if len(defs) == 1 else s.pick(defs, known) or s.pick(defs, f'{s.rva:x}') or defs[-1:]
+        else: c = defs if len(defs) == 1 else known and s.pick(defs, known) or s.pick(defs, f'{s.rva:x}') or (defs[-1:] if known else s.pick(defs, ''))
         if not c: raise Fail(f"no function '{s.sub}'; the file has " + ', '.join(title(d[3]) for d in defs)[:600])
         s.title = title(c[0][3]); s.src = s.file; t = s.input; s.shift = 0
         rel = s.file.relative_to(s.tree).as_posix() if s.file.is_relative_to(s.tree) else ''
@@ -538,16 +608,18 @@ class Target:
             for q in sorted(mv, key=lambda q: -q[1]): t = t[:q[1]] + t[q[2]:]
             at = me[1] - front; t = t[:at] + x + t[at:]; s.moved = len(x) - front; c = [(1, me[1] + s.moved - s.shift, me[2] + s.moved - s.shift, me[3], 0)]
         s.text = t; s.rel = rel; s.cands = [(a + s.shift, b + s.shift) for _, a, b, _, _ in c]
-        u = units(s.tree).get((s.module, rel), {}); s.flags = match.PROFILES['exe' if s.module == 'prism3d' else u.get('profile', 'dll')] + (u['flags'] if 'flags' in u else [] if u or s.module == 'prism3d' else ['-GX'])
-        s.include = [str(s.src.parent), str(s.file.parent), str(s.tree / 'src'), str(s.tree / 'src/include')]
+        u = units(ROOT).get((s.module, rel)) or units(s.tree).get((s.module, rel), {}); own = collections.Counter(tuple(q.get('flags', ())) for (m, _), q in units(ROOT).items() if m == s.module)
+        s.flags = match.PROFILES['exe' if s.module == 'prism3d' else u.get('profile', 'dll')] + list(u.get('flags', ()) if u else own.most_common(1)[0][0] if own else [] if s.module == 'prism3d' else ['-GX'])      # a file of its own: the flags most units of the module have
+        own = [] if u else sorted({str(q.parent) for q in (s.tree / 'src' / s.module).rglob('*.h')})      # a file of its own: the headers next to the sources of the module
+        s.include = list(dict.fromkeys([str(s.src.parent), str(s.file.parent), *own, str(s.tree / 'src'), str(s.tree / 'src/include')]))
 
-    def full(s, text=None):
+    def full(s, text=None, flags=None):
         """the whole file compiled the ordinary way"""
-        try: return Obj(cc.build(s.text if text is None else text, s.flags, include=s.include, name=s.src.name))
+        try: return Obj(cc.build(s.text if text is None else text, flags or s.flags, include=s.include, name=s.src.name))
         except cc.CompileError as e: raise Fail('the file does not compile: ' + ' / '.join(l for l in str(e).splitlines() if 'error' in l)[:500])
 
     def isolate(s, pack=True):
-        pack = pack and not os.environ.get('SEARCH_FILES'); o = s.full(); s.note = ''; cs = list(codes(o)); short = s.title.split('::')[-1]; cls = s.title.split('::')[0] if '::' in s.title else ''
+        pack = pack and not os.environ.get('SEARCH_FILES'); old = s.flags; side = ThreadPoolExecutor(1); yx = '-YX' not in old and side.submit(s.full, None, [*old, '-YX']); side.shutdown(False); o = s.full(None, old); s.note = ''; cs = list(codes(o)); short = s.title.split('::')[-1]; cls = s.title.split('::')[0] if '::' in s.title else ''
         if short == cls: pre = f'??0{cls}@'
         elif short[0] == '~': pre = f'??1{cls}@'
         elif short.startswith('operator'): pre = '??'
@@ -557,9 +629,9 @@ class Target:
         if not n: raise Fail(f'{s.title}: no code in the object (only expanded inline?)')
         s.name = (right or sorted(n, key=lambda x: (judge(o, x, s.module, s.rva) or {'score': 1e9})['score']))[0]
         s.real = judge(o, s.name, s.module, s.rva)
-        if not s.real['equal'] and '-YX' not in s.flags:             # automatic precompiled headers (/YX, default of VC6 projects) change the code of a few functions
-            old = s.flags; s.flags = [*old, '-YX']
-            try: yx = judge(s.full(), s.name, s.module, s.rva)
+        if not s.real['equal'] and yx:             # automatic precompiled headers (/YX, default of VC6 projects) change the code of a few functions
+            s.flags = [*old, '-YX']
+            try: yx = judge(yx.result(), s.name, s.module, s.rva)
             except Fail: yx = None
             if yx and yx['score'] < s.real['score'] - .5: s.note = f"unit flag -YX (automatic precompiled headers) helps: score {s.real['score']} -> {yx['score']}"; s.real = yx
             else: s.flags = old
@@ -574,8 +646,11 @@ class Target:
             if got and got['key'] == s.real['key']:
                 s.ctx, s.how, s.step = str(C), how, 12
                 if pack:
-                    P = s.packed(context(str(C)))
-                    if P and all(g and g['key'] == s.real['key'] for g in work(str(P), [s.start] * COPIES)): s.ctx, s.step = str(P), COPIES; s.how += ', copies in one unit'
+                    P = s.packed(context(str(C))); K = context(str(P)) if P else None; n = K['pack']['n'] if P else 0; got = work(str(P), [s.start] * n) if P else []; good = next((i for i, g in enumerate(got) if not g or g['key'] != got[0]['key']), n) if got and got[0] and abs(got[0]['score'] - s.real['score']) < .01 else 0
+                    while n > good: n //= 2                          # large functions: only the first copies come out like the function alone
+                    if n > 3:
+                        if n < K['pack']['n']: K['pack']['n'] = n; Path(P).write_bytes(pickle.dumps(K)); context.cache_clear()
+                        s.ctx, s.step = str(P), max(n, 12); s.how += f', {n} copies in one unit'
                 return
         raise Fail('the function in the scratch unit does not give the code of the normal build')
 
@@ -612,11 +687,12 @@ class Target:
         C['include'] = [str(d), *s.include]; (d / 'ctx').write_bytes(pickle.dumps(C)); return d / 'ctx'
 
     def packed(s, C):
-        """context for renamed copies: COPIES more declarations in the class (in a private copy of its header) or free functions; None for constructors, destructors"""
+        """context for renamed copies: COPIES more declarations in the class (in a private copy of its header) or free functions; constructors and destructors: copies of the class"""
         z = items(s.start)[0]; br = z[4]; h = s.start[:br]; m = list(re.finditer(r'(?:\b(\w+)\s*::\s*)?(operator\s*(?:\(\s*\)|\[\s*\]|[^\s\w(]+)|\w+)\s*(?=\()', re.sub(r'__declspec\s*\([^()]*\)', lambda q: ' ' * len(q[0]), z[3])))
         m = next((q for q in m if re.sub(r'\s+', '', q[2]) == s.title.split('::')[-1]), None)
-        if not m or s.title.count('::') > 1 or m[1] == m[2] or '~' in s.title: return None
-        cls = m[1]; name = m[2] if m[2][:8] != 'operator' else 'op'; pre = re.sub(r'\b(static|inline|__inline|__forceinline)\b\s*', '', h[:m.start(2)]); post = h[m.end(2):]; d = Path(tempfile.mkdtemp(dir=s.top)); P = {**C, 'dir': str(d), 'pack': dict(pre=pre, post=post, name=name, brace=br, proto='')}
+        if s.title.count('::') == 1 and (s.title.split('::')[0] == s.title.split('::')[1].strip('~')): return s.classes(C, br)
+        if not m or s.title.count('::') > 1: return None
+        cls = m[1]; name = m[2] if m[2][:8] != 'operator' else 'op'; pre = re.sub(r'\b(static|inline|__inline|__forceinline)\b\s*', '', h[:m.start(2)]); post = h[m.end(2):]; d = Path(tempfile.mkdtemp(dir=s.top)); P = {**C, 'dir': str(d), 'pack': dict(pre=pre, post=post, name=name, brace=br, proto='', n=COPIES)}
         own = re.sub(rf'\b{cls}\s*::\s*$', '', pre) if cls else pre; plain_ = re.sub(r'//[^\n]*', '', post).strip(); decl = lambda i: f'{own}zz{i}_{name}{plain_};'
         if not cls: P['pack']['proto'] = s.start + '\n' if re.match(r'\s*(static|inline|__inline|__forceinline)\b', s.start) else s.start[:br].strip() + ';\n'; P['include'] = [str(d), *C['include'][1:]]
         def widen(t):
@@ -641,6 +717,22 @@ class Target:
         else:
             (d / 'pre.h').write_text(head, encoding='latin1'); (d / 'pre.cpp').write_text('#include "pre.h"\n')
             if cl(d, [*C['flags'], '-Ycpre.h', '-Fppre.pch', 'pre.cpp'], P['include'])[0]: return None
+        (d / 'ctx').write_bytes(pickle.dumps(P)); return d / 'ctx'
+
+    def classes(s, C, br):
+        """context for copies of a constructor or destructor, each with a renamed copy of its class"""
+        cls = s.title.split('::')[0]; d = Path(tempfile.mkdtemp(dir=s.top)); extra = ''; own = ''
+        for t in [C['before'], s.text[:C['cut']], *s.heads]:
+            x = mask(t); q = re.search(rf'\b(class|struct)\s+(?:\w+\s+)?{cls}\b([^;{{}}()]*)\{{', x)
+            if q and not own:
+                i, n = q.end(), 1
+                while n: n += (x[i] == '{') - (x[i] == '}'); i += 1
+                own = f'{q[1]} {cls}{q[2]}{{{t[q.end():i]};\n'
+            if re.search(rf'\b{cls}\s*::', x): extra += ''.join(t[a:b] + '\n' for f, a, b, h, _ in items(t) if f and title(h).split('::')[0] == cls and title(h) != s.title)      # its inline methods
+        if not own: return None
+        h = s.start[:br]; P = {**C, 'dir': str(d), 'include': [str(d), *C['include'][1:]], 'pack': dict(cls=cls, pre='', post=h, brace=br, proto='', n=CLASSES, name=cls)}; P['pack']['def'] = own + extra
+        if C['pch']:
+            for f in ('pre.h', 'pre.pch'): shutil.copyfile(Path(C['dir']) / f, d / f)
         (d / 'ctx').write_bytes(pickle.dumps(P)); return d / 'ctx'
 
     def file_text(s, func):
@@ -806,17 +898,496 @@ def clean(t):
     t = re.sub(r'\b(class|struct|enum|union|static|register|extern|volatile)\s+', '', norm(t)); t = re.sub(r'^const (?!.*\*)', '', t); return re.sub(r'\s*\bconst\b$', '', t).strip()
 
 
-class Edits(Body):
+class Shape(Body):
+    """edits of the structure. A list of statements is read into rows: ('s', text) or ('if', condition, its negation, rows, rows or None); rows are written again at any indentation"""
+    def lists(s):
+        """(block, statements that follow each other): blocks, and the cases of a switch without their labels"""
+        for b in s.blocks():
+            if b.up is None or b.up.k != 'switch':
+                if b.c: yield b, b.c
+                continue
+            seg = []
+            for q in b.c:
+                if q.k != 'label': seg.append(q)
+                elif seg: yield b, seg; seg = []
+            if seg: yield b, seg
+    def rows(s, ls): return [('if', s.T(q.c[0]), s.notof(q.c[0]), s.rows(s.stmts(q.c[1])), s.rows(s.stmts(q.c[2])) if len(q.c) > 2 else None) if q.k == 'if' else ('s', s.re(q, '', 0)) for q in ls if q.k != 'empty']
+    def write(s, o, i):
+        def block(r):
+            if len(r) == 1 and r[0][0] == 's' and '\n' not in r[0][1]: return f'\n{i}\t{r[0][1]}', False
+            return ' {\n' + ''.join(f'{i}\t{s.write([q], i + chr(9))}\n' for q in r) + i + '}', True
+        out = []
+        for q in o:
+            if q[0] == 's': out.append(q[1].replace('\n', '\n' + i)); continue
+            _, c, no, x, y = q
+            if not x and y: c, no, x, y = no, c, y, None
+            t, br = block(x); t = f'if ({c})' + t
+            if y: t += (' ' if br else '\n' + i) + 'else' + (' ' + s.write(y, i) if len(y) == 1 and y[0][0] == 'if' else block(y)[0])
+            out.append(t)
+        return ('\n' + i).join(out)
+    def quits(s, o): return bool(o) and (o[-1][0] == 's' and bool(re.match(r'(return|break|continue|goto)\b', o[-1][1])) or o[-1][0] == 'if' and bool(o[-1][4]) and s.quits(o[-1][3]) and s.quits(o[-1][4]))
+    def named(s, o):
+        """names declared in rows"""
+        r = set()
+        for q in o:
+            if q[0] == 'if': r |= s.named(q[3]) | s.named(q[4] or [])
+            else: r |= {v.name for v in s.vars if v.decl is not None and q[1].startswith(norm(v.decl.op)) and re.search(rf'\b{v.name}\b', q[1])}
+        return r
+    def words(s, o): return set(re.findall(r'\w+', s.write(o, '')))
+    def both(s, a, b):
+        """a && b as text"""
+        f = lambda x: f'({x})' if re.search(r'\|\||\?|[^=!<>]=[^=]', x) else x
+        return f'{f(a)} && {f(b)}'
+    def exits(s):
+        for b, ls in s.lists():
+            if not any(q.k == 'if' for q in ls): continue
+            i = s.ind(ls[0]); end = ls[-1].b; o = s.rows(ls)
+            if len(o) != len(ls): continue
+            last = ls[-1].k in ('return', 'break', 'continue', 'goto'); j = s.jumpend(b) if b.up is None or b.up.k != 'switch' else ''; J = o[-1] if last else ('s', j + ';') if j else None; body = o[:-1] if last else o; tail = [o[-1]] if last else []
+            if J and len(J[1]) > 80: J = None
+            say = s.words([J]) if J else set(); put_ = lambda k, r: [(ls[k].a, end, s.write(r, i))]
+            if J:
+                def nest(r, every, flat):
+                    for k, q in enumerate(r):
+                        if q[0] == 'if' and q[4] is None and q[3] and q[3][-1] == J and r[k + 1:] and not s.named(r[k + 1:]) & say:
+                            z = nest(r[k + 1:], every, flat) if every else r[k + 1:]; x = q[3][:-1]
+                            if x: return r[:k] + [('if', q[1], q[2], x, z)]
+                            if flat and len(z) == 1 and z[0][0] == 'if' and z[0][4] is None: return r[:k] + [('if', s.both(q[2], z[0][1]), f'!({s.both(q[2], z[0][1])})', z[0][3], None)]
+                            return r[:k] + [('if', q[2], q[1], z, None)]
+                    return r
+                def guard(r, every=True):
+                    if not r or r[-1][0] != 'if' or s.named(r[-1][3]) & say: return r
+                    _, c, no, x, y = r[-1]
+                    if y is None: return r[:-1] + [('if', no, c, [J], None)] + (guard(x) if every else x)
+                    return r[:-1] + [('if', c, no, x if s.quits(x) else x + [J], None)] + (guard(y) if every else y)
+                for flat, every in itertools.product((False, True), (True, False)):
+                    for k, q in enumerate(body):
+                        if q[0] == 'if' and q[4] is None and q[3] and q[3][-1] == J and (r := nest(body[k:], every, flat)) != body[k:]: yield 'nests', put_(k, r + tail)
+                k = len(body) - 1
+                for every in (True, False):
+                    if (r := guard(body, every)) != body: yield 'guards', put_(k, r[k:] + tail)
+                if body and body[-1][0] == 'if' and body[-1][4]: _, c, no, x, y = body[-1]; yield 'guards', put_(k, [('if', no, c, y if s.quits(y) else y + [J], None)] + x + tail)
+                yield from s.flags(ls, body, J, tail, put_, i)
+            for k, q in enumerate(o):                                  # what follows is written in the branch too, and back
+                if q[0] != 'if': continue
+                rest = o[k + 1:]
+                if J and len(rest) > last and len(rest) <= 4 and q[4] is None and q[3] and not s.quits(q[3]): yield 'copy', put_(k, [('if', q[1], q[2], q[3] + rest + ([] if last else [J]), None)] + rest)
+                if q[4] is None and rest and s.quits(q[3]):
+                    x = q[3]; y = rest if last or not J or x[-1] != J else rest + [J]; m = 0
+                    while m < min(len(x), len(y)) and x[-1 - m] == y[-1 - m]: m += 1
+                    for n in sorted({m, 1} if m else ()):
+                        z = y[len(y) - n:]; p, r = x[:len(x) - n], y[:len(y) - n]
+                        if not last and z[-1] == J: z = z[:-1]
+                        if s.named(p + r) & s.words(z) or not p and not r: continue
+                        yield 'merge', put_(k, [('if', q[1], q[2], p, r or None) if p else ('if', q[2], q[1], r, None)] + z)
+                leaves = s.leaves(q)
+                if not leaves: continue
+                m = 0
+                while m < min(map(len, leaves)) and len({repr(x[-1 - m]) for x in leaves}) == 1: m += 1
+                for n in sorted({m, 2, 1} & set(range(1, m + 1))):
+                    z = leaves[0][len(leaves[0]) - n:]
+                    if n == 1 and len(leaves) == 2 or s.named(z) or all(len(x) == n for x in leaves) or s.named([q]) & s.words(z): continue
+                    yield 'merge', put_(k, [s.graft(q, lambda x: x[:len(x) - n])] + z + rest)
+                if not any(map(s.quits, leaves)):
+                    for n in range(1, min(len(rest), 4) + 1):
+                        if n == 1 and len(leaves) == 2 or s.named(rest[:n]) & s.words(rest[n:]): continue
+                        yield 'copy', put_(k, [s.graft(q, lambda x: x + rest[:n])] + rest[n:])
+        yield from s.single()
+        yield from s.several()
+    def leaves(s, q):
+        """branches of an if / else if / else chain; None without a last else"""
+        if q[4] is None: return None
+        r = s.leaves(q[4][0]) if len(q[4]) == 1 and q[4][0][0] == 'if' else [q[4]]; return r and [q[3]] + r
+    def graft(s, q, f): return 'if', q[1], q[2], f(q[3]), [s.graft(q[4][0], f)] if len(q[4]) == 1 and q[4][0][0] == 'if' and q[4][0][4] else f(q[4])
+    def lastly(s, r, f):
+        """rows with f applied to the last statement of every way through them"""
+        if not r: return r
+        q = r[-1]; return r[:-1] + ([('if', q[1], q[2], s.lastly(q[3], f), q[4] and s.lastly(q[4], f))] if q[0] == 'if' else f(q))
+
+    def flags(s, ls, body, J, tail, put_, i):
+        """an exit inside a branch against a flag that skips the rest"""
+        for k, q in enumerate(body[:-1]):
+            if q[0] != 'if' or q[3] == [J]: continue
+            v = s.new('done'); n = []; z = s.lastly([q], lambda r: n.append(1) or [('s', f'{v} = true;')] if r == J else [r]); rest = body[k + 1:]
+            if n and not s.named(rest) & s.words([J]): yield 'flag', put_(k, [('s', f'bool {v} = false;')] + z + [('if', f'!{v}', v, rest, None)] + tail)
+        for k, n in enumerate(ls):                                     # if (!done) { rest }
+            if not k or n.k != 'if' or len(n.c) > 2 or k + 1 + len(tail) != len(ls): continue
+            c = n.c[0]; w = s.bind.get(id(c.c[0])) if c.k == 'un' and c.op == '!' else None
+            if w is None or w.item is None or w.arr or w.ptr or len(w.decl.c) > 1: continue
+            sets = [u.up for u in w.uses if u.up.k == 'assign' and u.up.c[0] is u]; off = [q for q in sets if s.S(q.c[1]) in ('false', '0')]; on = [q for q in sets if s.S(q.c[1]) in ('true', '1')]
+            if len(sets) + 1 != len(w.uses) or len(off) + len(on) != len(sets) or not on or bool(w.item.c) == bool(off) or w.item.c and s.S(w.item.c[0]) not in ('false', '0') or any(q.up.k != 'expr' for q in off): continue
+            hit = []; q = body[k - 1]; z = s.lastly([q], lambda r: hit.append(1) or [J] if r == ('s', f'{w.name} = {s.S(on[0].c[1])};') else [r]); gone = s.drop(w) + [(q.up.a, q.up.b, '') for q in off]
+            if len(hit) != len(on): continue
+            yield 'flag', [(ls[k - 1].a, ls[-1].b, s.write(z + body[k][3] + tail, i)), *gone]
+            if len(hit) == 1 and q[0] == 'if' and q[4] is None and q[3][-1][0] == 's' and len(q[3]) > 1: yield 'flag', [(ls[k - 1].a, ls[-1].b, s.write([('if', q[1], q[2], q[3][:-1], body[k][3])] + tail, i)), *gone]
+
+    def single(s):
+        """several returns against one with a result variable"""
+        ls = s.tree.c; r = [n for n in s.tree.walk() if n.k == 'return']
+        if s.ret in ('void', '') or '&' in s.ret or not 2 <= len(r) <= 8 or any(not n.c for n in r): return
+        i = s.ind(ls[0]); o = s.rows(ls); v = s.new('result'); ends = [s.S(n.c[0]) for n in r]; star = '' if s.ret[-1] == '*' else ' '
+        if len(o) != len(ls): return
+        has = lambda q: any(re.search(r'\breturn\b', x[1]) if x[0] == 's' else has(x[3]) or has(x[4] or []) for x in q)
+        def se(o, init):
+            for k, q in enumerate(o):
+                rest = o[k + 1:]
+                if not has([q]): continue
+                if q[0] == 's':
+                    m = re.fullmatch(r'return\b\s*(.*);', q[1], re.S)
+                    if not m or rest: raise ValueError
+                    return o[:k] + ([] if m[1] == init else [('s', f'{v} = {m[1]};')])
+                _, c, no, x, y = q
+                if not rest: return o[:k] + [('if', c, no, se(x, init), se(y, init) if y else None)]
+                if s.quits(x): return o[:k] + [('if', c, no, se(x, init), se((y or []) + rest, init))]
+                if y and s.quits(y): return o[:k] + [('if', c, no, se(x + rest, init), se(y, init))]
+                raise ValueError
+            return o
+        for init in [*(e for e in dict.fromkeys([ends[-1], ends[0]]) if re.fullmatch(r'-?[\d.]+f?|true|false|NULL|[A-Z][A-Z0-9_]+', e)), None]:
+            try: z = se(o, init)
+            except ValueError: return
+            if not any(q[0] == 'if' and not q[3] and not q[4] for q in z): yield 'single', [(ls[0].a, ls[-1].b, s.write([('s', f'{s.ret}{star}{v}' + (f' = {init};' if init else ';'))] + z + [('s', f'return {v};')], i))]
+    def several(s):
+        """return v; at the end: every last store of v becomes a return"""
+        ls = s.tree.c
+        if len(ls) < 2 or ls[-1].k != 'return' or not ls[-1].c or ls[-1].c[0].k != 'id': return
+        w = s.bind.get(id(ls[-1].c[0])); o = s.rows(ls); n = []
+        if w is None or w.item is None or w.arr or w.no in s.exposed or len(o) != len(ls): return
+        def f(r):
+            m = re.fullmatch(rf'{w.name} = (.*);', r[1], re.S)
+            if not m or re.search(rf'\b{w.name}\b', m[1]): return [r]
+            n.append(1); return [('s', f'return {m[1]};')]
+        z = s.lastly(o[:-1], f)
+        if not n: return
+        while z[-1][0] == 'if' and z[-1][4] and (s.quits(z[-1][3]) or s.quits(z[-1][4])):      # no else behind a return
+            _, c, no, x, y = z[-1]; z = z[:-1] + ([('if', c, no, x, None)] + y if s.quits(x) else [('if', no, c, y, None)] + x)
+        d = ('s', s.T(w.decl)); init = s.T(w.item.c[0]) if w.item.c else ''; end = w.name
+        if len(w.decl.c) == 1 and len(w.uses) == len(n) + 1 and d in z and re.fullmatch(r'[-\w.]*', init): z = [q for q in z if q != d]; end = init
+        if not s.quits(z):
+            if not end: return
+            z = z + [('s', f'return {end};')]
+        yield 'single', [(ls[0].a, ls[-1].b, s.write(z, s.ind(ls[0])))]
+
+    # leaving loops and switches
+    def leaving(s, n, kinds):
+        """jump statements in loop or switch n that belong to n (return: in no loop or switch inside n)"""
+        out = []
+        def go(q):
+            for c in q.c:
+                if c.k in kinds: out.append(c)
+                elif c.k in ('if', 'block') or c.k == 'switch' and 'continue' in kinds and n.k != 'switch': go(c)
+        go(n); return [q for q in out if q.k != 'break' or not s.inloop(q, n)]
+    def inloop(s, q, n):
+        """does another loop or switch lie between q and n?"""
+        q = q.up
+        while q is not n:
+            if q.k in ('for', 'while', 'do', 'switch'): return True
+            q = q.up
+        return False
+    def instead(s, q, lines):
+        """statements in place of statement q"""
+        i = s.ind(q)
+        if len(lines) == 1 or q.up.k == 'block': return q.a, q.b, ('\n' + i).join(l.replace('\n', '\n' + i) for l in lines)
+        i = s.ind(q.up); return len(s.t[:q.a].rstrip()), q.b, ' {\n' + ''.join(f'{i}\t' + l.replace('\n', f'\n{i}\t') + '\n' for l in lines) + i + '}'
+    def leave(s):
+        LOOP = ('for', 'while', 'do', 'switch'); JUMPS = ('return', 'break', 'continue', 'goto')
+        for b, ls in s.lists():
+            for k, n in enumerate(ls):
+                if n.k not in LOOP: continue
+                rest = ls[k + 1:]; i = s.ind(n); br = s.leaving(n, ('break',)); rt = s.leaving(n, ('return',)); j = s.jumpend(b) if b.up is None or b.up.k != 'switch' else ''; closed = bool(rest) and rest[-1].k in JUMPS
+                if (closed or j) and len(rest) <= 3 and not any(q.k in (*LOOP, 'decl') for q in rest):
+                    lines = [s.re(q, '', 0) for q in rest] + ([] if closed else [j + ';']); used = set(re.findall(r'\w+', ' '.join(lines))); hides = lambda a, b: any(v.decl is not None and n.a <= v.decl.a < n.b and not a <= v.decl.a < b and v.name in used for v in s.vars); far = lines[-1][:6] == 'return' or n.k == 'switch' and lines[-1][:8] == 'continue'
+                    if far:
+                        if not hides(0, 0):
+                            if len(br) > 1: yield 'leave', [s.instead(q, lines) for q in br]
+                            for q in br: yield 'leave', [s.instead(q, lines)]
+                        hit = []                                       # the same statements inside: break
+                        for q in s.leaving(n, (lines[-1].split(';')[0].split()[0],)):
+                            c = q.up.c if q.up.k == 'block' else [q]; c = c[:c.index(q) + 1]
+                            if len(c) >= len(lines) and [s.S(z) for z in c[-len(lines):]] == [norm(z) for z in lines] and not hides(c[-len(lines)].a, q.b): hit.append((c[-len(lines)].a, q.b, 'break;'))
+                        if len(hit) > 1: yield 'leave', hit
+                        for h in hit: yield 'leave', [h]
+                if n.k == 'switch' or not rest or rest[0].k != 'return' or not rest[0].c: continue
+                e = rest[0].c[0]; r = [q for q in rt if q.c and s.S(q.c[0]) != s.S(e)]
+                if r and s.ret not in ('void', '') and '&' not in s.ret and s.pure(e) and not s.eff(e)[0]: v = s.new('result' if s.ret in NUMERIC else 'found'); yield 'leave', [(n.a, n.a, f'{s.ret}{"" if s.ret[-1] == "*" else " "}{v} = {s.T(e)};\n{i}'), (e.a, e.b, v)] + [s.instead(q, [f'{v} = {s.T(q.c[0])};', 'break;']) for q in r]
+                w = s.bind.get(id(e)) if e.k == 'id' else None
+                if w is None or w.item is None: continue
+                got = []
+                for q in br:
+                    c = q.up.c if q.up.k == 'block' else [q]; z = c.index(q); p = c[z - 1] if z else None
+                    if p is not None and p.k == 'expr' and p.c[0].k == 'assign' and p.c[0].op == '=' and s.S(p.c[0].c[0]) == w.name: got.append((p.a, q.b, f'return {s.T(p.c[0].c[1])};'))
+                if got and len(got) + 1 == len(w.uses) and w.item.c and len(w.decl.c) == 1 and re.fullmatch(r'[-\w.]+', s.S(w.item.c[0])): yield 'leave', [*s.drop(w), *got, (e.a, e.b, s.T(w.item.c[0]))]
+                elif got: yield 'leave', got
+
+    # ---- one statement with ?: against a branch, runs that differ in one value
+    def differ(s, p, q):
+        """pairs of places where two trees differ"""
+        if s.S(p) == s.S(q): return []
+        if p.k == q.k and p.op == q.op and p.x == q.x and p.c and len(p.c) == len(q.c) and p.k in ('expr', 'assign', 'call', 'index', 'field', 'bin', 'un', 'cast', 'paren', 'return'):
+            r = [d for x, y in zip(p.c, q.c) for d in s.differ(x, y)]
+            if p.k not in ('bin', 'field') or len(r) < 2: return r
+        return [(p, q)]
+    def swapped(s, z, parts, i):
+        """statement z with replaced parts at indentation i"""
+        return put(s.T(z), [(a - z.a, b - z.a, n) for a, b, n in parts if z.a <= a < z.b]).replace('\n' + s.ind(z), '\n' + i)
+    def branch(s, c, x, y, i): return f'if ({c}) {{\n' + ''.join(f'{i}\t{q}\n' for q in x) + f'{i}}} else {{\n' + ''.join(f'{i}\t{q}\n' for q in y) + i + '}'
+    def picks(s):
+        ONE = ('num', 'str', 'id', 'un'); assigned = lambda u: u.up.k in ('assign', 'post') and u.up.c[0] is u or u.up.k == 'un' and u.up.op in ('&', '++', '--')
+        for b, ls in s.lists():
+            for k, n in enumerate(ls):
+                i = s.ind(n); j = i + '\t'
+                for q in n.walk() if n.k in ('expr', 'return', 'decl') else ():
+                    if q.k != 'cond' or not s.pure(q.c[0]) or '//' in s.T(q): continue
+                    c, x, y = q.c; ct = s.T(c.c[0] if c.k == 'paren' else c); z = s.outer(q); t = s.ty(q) or s.ty(x)
+                    if any(e.k == 'call' and s.eff(e)[2] and not (z.a <= e.a and e.b <= z.b) and not (e.a <= z.a and z.b <= e.b) for e in n.walk()): continue
+                    if n.k != 'decl': yield 'pick', [(n.a, n.b, f'if ({ct})\n{j}{s.swapped(n, [(z.a, z.b, s.W(x, 3))], j)}\n{i}else\n{j}{s.swapped(n, [(z.a, z.b, s.W(y, 3))], j)}')]
+                    if (n.k != 'decl' or z.up.k != 'item') and t and '[' not in t: v = s.new(s.called_(x) if x.k in ('id', 'field') else 'value'); yield 'pick', [(n.a, n.a, f'{t}{"" if t[-1] == "*" else " "}{v};\n{i}if ({ct})\n{j}{v} = {s.T(x)};\n{i}else\n{j}{v} = {s.T(y)};\n{i}'), (z.a, z.b, v)]
+                if n.k == 'decl' and len(n.c) == 1 and n.c[0].c and '&' not in n.c[0].x[0]:                              # T v = c ? x : y; run with v
+                    r = n.c[0].c[0]; r = r.c[0] if r.k == 'paren' else r; v = s.bind[id(n.c[0])]; far = max((u.a for u in v.uses), default=0); z = [q for q in ls[k + 1:] if q.a <= far]
+                    if r.k == 'cond' and z and far < ls[-1].b and len(z) <= 5 and all(q.k == 'expr' for q in z) and s.pure(r) and not any(map(assigned, v.uses)) and r.c[1].k in ONE and r.c[2].k in ONE:
+                        run = lambda e: [s.swapped(q, [(u.a, u.b, s.W(e, 13)) for u in v.uses], j) for q in z]; yield 'pick', [(n.a, z[-1].b, s.branch(s.T(r.c[0].c[0] if r.c[0].k == 'paren' else r.c[0]), run(r.c[1]), run(r.c[2]), i))]
+                if n.k != 'if': continue
+                c, x = n.c[0], n.c[1]; y = n.c[2] if len(n.c) > 2 else None; ct, no = s.T(c), s.notof(c); cx = s.stmts(x); calm_ = s.pure(c) and s.free(s.eff(c), (*s.eff(x)[:3], False))
+                if y is not None:
+                    cy = s.stmts(y)
+                    if len(cx) == len(cy) and all(p.k == q.k and p.k in ('expr', 'return') for p, q in zip(cx, cy)) and s.pure(c):
+                        df = [d for p, q in zip(cx, cy) for d in s.differ(p, q)]
+                        if len({(s.S(p), s.S(q)) for p, q in df}) == 1 and all(s.value(p) for p, _ in df) and s.pure(df[0][0]) and s.pure(df[0][1]):
+                            p, q = df[0]; t = 'const char *' if p.k == 'str' else s.ty(p) or s.ty(q); run = lambda new: ('\n' + i).join(s.swapped(z, [(d.a, d.b, new) for d, _ in df], i) for z in cx)
+                            if len(df) == 1 and len(cx) == 1: w = f'{s.paren(ct)} ? {s.W(p, 3)} : {s.W(q, 3)}'; yield 'pick', [(n.a, n.b, run(f'({w})' if p.up.k in ('bin', 'un', 'cast') else w))]
+                            if t and '[' not in t and all(z.k in ('num', 'str') or all(r[0] == 'L' for r in s.eff(z)[0]) for z in (p, q)):
+                                v = s.new(s.called_(p) if p.k in ('id', 'field') else 'name' if p.k == 'str' else 'value'); d = f'{t}{"" if t[-1] == "*" else " "}{v}'
+                                for head in (f'{d} = {s.paren(ct)} ? {s.W(p, 3)} : {s.W(q, 3)};', f'{d};\n{i}if ({ct})\n{j}{v} = {s.T(p)};\n{i}else\n{j}{v} = {s.T(q)};', f'{d} = {s.T(q)};\n{i}if ({ct})\n{j}{v} = {s.T(p)};'): yield 'pick', [(n.a, n.b, f'{head}\n{i}{run(v)}')]
+                    m = 0
+                    while m < min(len(cx), len(cy)) - 1 and s.S(cx[m]) == s.S(cy[m]) and cx[m].k == 'expr' and s.free(s.eff(cx[m]), s.eff(c)): m += 1
+                    if m > 1: yield 'merge', [(n.a, n.b, ('\n' + i).join(s.re(q, i, 0) for q in cx[:m]) + f'\n{i}' + s.branch(ct, [s.re(q, i) for q in cx[m:]], [s.re(q, i) for q in cy[m:]], i))]
+                    if len(cx) == 1 and cx[0].k == 'if' and len(cx[0].c) > 2 and s.S(cx[0].c[2]) == s.S(y): yield 'nest', [(n.a, n.b, f'if ({s.cond(c)} && {s.cond(cx[0].c[0])}) {s.wrap(cx[0].c[1], i)} else {s.wrap(y, i)}')]
+                    if c.k == 'bin' and c.op == '&&' and len(cy) <= 2: yield 'nest', [(n.a, n.b, f'if ({s.T(c.c[0])}) {{\n{j}if ({s.T(c.c[1])}) {s.wrap(x, j)} else {s.wrap(y, j)}\n{i}}} else {s.wrap(y, i)}')]
+                    if calm_ and not s.eff(x)[3]: yield 'pick', [(n.a, n.b, f'if ({ct}) {s.wrap(x, i)}\n{i}if ({no}) {s.wrap(y, i)}')]
+                if c.k == 'bin' and c.op == '||' and len(cx) <= 3 and not s.ends(x): yield 'nest', [(n.a, n.b, f'if ({s.T(c.c[0])}) {s.wrap(x, i)} else if ({s.T(c.c[1])}) {s.wrap(x, i)}' + (f' else {s.wrap(y, i)}' if y is not None else ''))]
+                q = ls[k + 1] if k + 1 < len(ls) else None
+                if y is None and q is not None and q.k == 'if' and len(q.c) == 2 and calm_ and s.S(q.c[0]) in (norm(no), norm(f'!({ct})')): yield 'pick', [(n.a, q.b, f'if ({ct}) {s.wrap(x, i)} else {s.wrap(q.c[1], i)}')]
+
+    # ---- loops
+    def steady(s, e, body):
+        """does expression e keep its value while body runs?"""
+        w = s.eff(body); r = s.eff(e)[0]; return s.pure(e) and not any(clash(p, q, s.exposed) for p in w[1] for q in r) and not (w[2] and any(q[0] == 'M' or q[1] in s.exposed for q in r))
+    def counter(s, n):
+        """(variable, first value, text in front of it, bound) of a loop that counts up by one"""
+        if n.k != 'for': return None
+        I, C, S, _ = n.c; v = s.bind.get(id(S.c[0])) if S.k in ('post', 'un') and S.op == '++' and C.k == 'bin' and C.op in ('<', '!=') and s.S(C.c[0]) == s.S(S.c[0]) else None
+        e = None if v is None else I.c[1] if I.k == 'assign' and I.op == '=' and s.S(I.c[0]) == v.name else I.c[0].c[0] if I.k == 'decl' and len(I.c) == 1 and I.c[0].op == v.name and I.c[0].c else None
+        return e and (v, e, s.t[I.a:e.a], C.c[1])
+    def loops2(s):
+        stored = lambda u: u.up.k in ('assign', 'post') and u.up.c[0] is u or u.up.k == 'un' and u.up.op in ('&', '++', '--')
+        for b, ls in s.lists():
+            for k, n in enumerate(ls):
+                i = s.ind(n); j = i + '\t'; prev = ls[k - 1] if k else None
+                yield from s.bump(b, ls, k)
+                if n.k == 'expr': yield from s.roll(ls, k)
+                if n.k not in ('for', 'while', 'do'): continue
+                body = n.c[3] if n.k == 'for' else n.c[1]; st = s.stmts(body); cont = bool(s.leaving(n, ('continue',))); C = n.c[1] if n.k == 'for' else n.c[0]; lines = ''.join(f'{j}{s.re(q, i)}\n' for q in st)
+                if n.k != 'do' and body.k == 'block':                  # a part of the condition as a break inside
+                    if C.k == 'bin' and C.op == '&&': yield 'inner', [(C.c[0].b, C.b, ''), (body.a + 1, body.a + 1, f'\n{j}if ({s.notof(C.c[1])})\n{j}\tbreak;')]
+                    if len(st) > 1 and st[0].k == 'if' and len(st[0].c) == 2 and s.S(st[0].c[1]).strip('{} ') == 'break;': no = s.notof(st[0].c[0]); yield 'inner', [(C.a, C.b, no if C.k == 'none' or s.S(C) in ('1', 'true') else s.both(s.T(C), no)), (st[0].a, st[1].a, '')]
+                if n.k == 'do' and not cont: yield 'inner', [(n.a, n.b, f'while (1) {{\n{lines}{j}if ({s.notof(C)})\n{j}\tbreak;\n{i}}}')]
+                c = s.counter(n)
+                if c and s.S(c[1]) == '0' and not [u for u in c[0].uses if u.a >= n.b]:
+                    v, e, d, N_ = c; inside = [u for u in v.uses if body.a <= u.a < body.b]; nt = s.T(N_); down = [(e.a, e.b, nt), (n.c[2].a, n.c[2].b, f'{v.name}--')]
+                    if not inside and s.steady(N_, body):
+                        yield 'count', [*down, (C.a, C.b, f'{v.name} > 0')]
+                        if v.ty[:8] != 'unsigned': yield 'count', [(n.a, n.b, f'{d}{nt};\n{i}while (--{v.name} >= 0) {s.wrap(body, i)}')]
+                        if not cont: yield 'count', [(n.a, n.b, f'{d}{nt};\n{i}while ({v.name} > 0) {s.wrap(body, i, v.name + "--;")}')]
+                        if N_.k == 'num' or s.ty(N_)[:8] == 'unsigned': yield 'count', [(n.a, n.b, f'{d}{nt};\n{i}while ({v.name}--) {s.wrap(body, i)}')]; yield 'count', [*down, (C.a, C.b, v.name)]
+                    if N_.k == 'num' and N_.op in ('2', '3', '4') and inside and len(st) <= 2 and all(q.k == 'expr' for q in st) and not any(map(stored, inside)): yield 'unroll', [(n.a, n.b, ('\n' + i).join(s.swapped(q, [(u.a, u.b, str(z)) for u in inside], i) for z in range(int(N_.op)) for q in st))]
+                if n.k == 'for' and n.c[2].k in ('post', 'un') and n.c[2].op == '--' and (C.k == 'bin' and C.op in ('>', '!=') and s.S(C.c[1]) == '0' or s.S(C) == s.S(n.c[2].c[0])) and n.c[0].k in ('assign', 'decl'):
+                    v = s.bind.get(id(n.c[2].c[0])); e = n.c[0].c[1] if n.c[0].k == 'assign' else n.c[0].c[0].c[0] if n.c[0].c[0].c else None
+                    if v is not None and e is not None and s.steady(e, body) and not [u for u in v.uses if u.a >= n.b or body.a <= u.a < body.b]: yield 'count', [(e.a, e.b, '0'), (C.a, C.b, f'{v.name} < {s.W(e, 11)}'), (n.c[2].a, n.c[2].b, f'{v.name}++')]
+                if n.k == 'while' and s.S(C) in (f'{(w := re.sub(r"[^A-Za-z0-9_]", "", s.S(C.c[0] if C.k == "bin" else C)))}--', f'--{w} >= 0') and prev is not None:      # n = N; while (n--)
+                    q = prev.c[0] if prev.k == 'expr' and prev.c[0].k == 'assign' and prev.c[0].op == '=' and s.S(prev.c[0].c[0]) == w else prev if prev.k == 'decl' and len(prev.c) == 1 and prev.c[0].op == w and prev.c[0].c else None; e = None if q is None else q.c[1] if q.k == 'assign' else q.c[0].c[0]; v = next((z for z in s.vars if z.name == w), None)
+                    if e is not None and s.steady(e, body) and not [u for u in v.uses if u.a >= n.b or body.a <= u.a < body.b]:
+                        for f in (f'0; {w} < {s.W(e, 11)}; {w}++', f'{s.T(e)}; {w} > 0; {w}--'): yield 'count', [(prev.a, n.b, f'for ({s.t[q.a:e.a]}{f}) {s.wrap(body, i)}')]
+                yield from s.again(n, body, C, st, cont, prev, i, lines)
+                if n.k == 'for': yield from s.index(n, body, C, prev)
+    def again(s, n, body, C, st, cont, prev, i, lines):
+        """v = next(); while (v) { ..; v = next(); }  and  while ((v = next()) != 0)  and  for"""
+        c = C.c[0] if C.k == 'bin' and C.op == '!=' and s.S(C.c[1]) in ('0', 'NULL') else C; c = c.c[0] if c.k == 'paren' else c
+        if n.k == 'while' and c.k == 'assign' and c.op == '=' and c.c[0].k == 'id':
+            v, e = s.T(c.c[0]), s.T(c.c[1]); yield 'again', [(n.a, n.b, f'for ({v} = {e}; {v}; {v} = {e}) {s.wrap(body, i)}')]; yield 'again', [(n.a, n.b, f'while (1) {{\n{i}\t{v} = {e};\n{i}\tif (!{v})\n{i}\t\tbreak;\n{lines}{i}}}')]
+            if not cont: yield 'again', [(n.a, n.b, f'{v} = {e};\n{i}while ({v}) {s.wrap(body, i, f"{v} = {e};")}')]
+        if c.k != 'id' or n.k not in ('for', 'while') or id(c) not in s.bind: return
+        v = c.op; step = n.c[2] if n.k == 'for' else st[-1].c[0] if len(st) > 1 and st[-1].k == 'expr' and not cont else None
+        if step is None or step.k != 'assign' or step.op != '=' or s.S(step.c[0]) != v: return
+        I = n.c[0] if n.k == 'for' and n.c[0].k != 'none' else prev; a = n.a if I is not prev else prev.a if prev is not None else 0; I = I.c[0] if I is not None and I.k == 'expr' else I; e = s.S(step.c[1])
+        if I is not None and I.k == 'assign' and s.S(I.c[0]) == v and s.S(I.c[1]) == e: pre = ''
+        elif I is not None and I.k == 'decl' and len(I.c) == 1 and I.c[0].op == v and I.c[0].c and s.S(I.c[0].c[0]) == e: pre = s.dtext(s.bind[id(I.c[0])]) + '\n' + i
+        else: return
+        yield 'again', [(a, n.b, f'{pre}while (({v} = {s.T(step.c[1])}) != 0) {s.wrap(body, i, drop=int(n.k == "while"))}')]
+    def commas(s, n): return s.commas(n.c[0]) + [n.c[1]] if n.k == 'bin' and n.op == ',' else [] if n.k == 'none' else [n]
+    def index(s, n, body, C, prev):
+        """a pointer that walks along with the counter (or alone) becomes an index"""
+        steps = s.commas(n.c[2]); I = n.c[0]; firsts = s.commas(I) if I.k != 'decl' else []
+        for q in steps:
+            v = s.bind.get(id(q.c[0])) if q.k in ('post', 'un') and q.op == '++' else None
+            if v is None or '*' not in v.ptr and v.ty[-1:] != '*' or v.item is None: continue
+            inside = [u for u in v.uses if body.a <= u.a < body.b]; mine = [z for z in firsts if z.k == 'assign' and s.S(z.c[0]) == v.name]; others = [z for z in steps if z is not q]; used = 1
+            if mine: init = mine[0].c[1]; gone = [(I.a, I.b, ', '.join(s.T(z) for z in firsts if z is not mine[0]))]
+            elif v.item.c and v.decl is not I: init = v.item.c[0]; gone = []; used = 0
+            elif I.k == 'decl' and v.decl is I and len(I.c) == 1: init = v.item.c[0] if v.item.c else None; gone = []; used = 0
+            elif prev is not None and prev.k == 'expr' and prev.c[0].k == 'assign' and s.S(prev.c[0].c[0]) == v.name: init = prev.c[0].c[1]; gone = [(prev.a, n.a, '')]
+            else: continue
+            if init is None or not s.steady(init, body): continue
+            base = s.T(init.c[0].c[0]) if init.k == 'un' and init.op == '&' and init.c[0].k == 'index' and s.S(init.c[0].c[1]) == '0' else s.W(init, 14)
+            def rep(u, x):
+                p = u.up
+                if p.k == 'un' and p.op == '*': return p.a, p.b, f'{base}[{x}]'
+                if p.k == 'field' and p.x == '->': return p.a, p.b, f'{base}[{x}].{p.op}'
+                return (u.a, u.b, f'&{base}[{x}]') if p.k in ('call', 'item') or p.k == 'assign' and p.c[1] is u else None
+            c = next((s.bind.get(id(z.c[0])) for z in others if z.k in ('post', 'un') and z.op == '++'), None); lost = s.drop(v) if len(v.decl.c) == 1 and v.decl is not I else []
+            zero = c is not None and any(z.k == 'assign' and s.S(z.c[0]) == c.name and s.S(z.c[1]) == '0' for z in firsts) or I.k == 'decl' and c is not None and c.decl is I and c.item.c and s.S(c.item.c[0]) == '0'
+            if zero:
+                r = [rep(u, c.name) for u in inside]
+                if r and all(r) and len(inside) + used + 1 == len(v.uses): yield 'index', [*gone, *lost, *r, (n.c[2].a, n.c[2].b, ', '.join(map(s.T, others)))]
+            elif not others and C.k == 'bin' and C.op == '<' and s.S(C.c[0]) == v.name and C.c[1].k == 'bin' and C.c[1].op == '+' and s.S(C.c[1].c[0]) in (s.S(init), base):
+                x = s.new('i'); r = [rep(u, x) for u in inside]
+                if r and all(r) and len(inside) + used + 2 == len(v.uses): yield 'index', [*[z for z in gone if z[0] != I.a], *lost, *r, (I.a, I.b, f'int {x} = 0'), (C.a, C.b, f'{x} < {s.T(C.c[1].c[1])}'), (n.c[2].a, n.c[2].b, f'{x}++')]
+    def bump(s, b, ls, k):
+        """x = a[i]; i++;  and  x = a[i++];  also with the step of the loop; a byte reader of the headers, next(a, i), for a[i++]"""
+        n = ls[k]; i = s.ind(n); up = b.up; nxt = ls[k + 1] if k + 1 < len(ls) else None
+        for q in n.walk() if n.k in ('expr', 'decl', 'if', 'return') else ():
+            if q.k == 'index' and q.c[1].k == 'post' and q.c[1].op == '++':
+                for g in s.know['next']: yield 'next', [(q.a, q.b, f'{g}({s.T(q.c[0])}, {s.T(q.c[1].c[0])})')]
+            if q.k == 'call' and q.c[0].op in s.know['next'] and len(q.c) == 3: yield 'next', [(q.a, q.b, f'{s.W(q.c[1], 14)}[{s.W(q.c[2], 14)}++]')]
+        if n.k not in ('expr', 'decl'): return
+        def once(st, v):
+            u = [q for q in v.uses if st.a <= q.a < st.b]; return u[0] if len(u) == 1 and s.value(u[0]) and any(z.a <= u[0].a < z.b and s.certain(u[0], z) for z in s.heads(st)) else None
+        def step(q): return s.bind.get(id(q.c[0].c[0])) if q is not None and q.k == 'expr' and q.c[0].k in ('post', 'un') and q.c[0].op in ('++', '--') and q.c[0].c[0].k == 'id' else None
+        v = step(nxt)
+        if v is not None and (u := once(n, v)): yield 'bump', [(u.a, u.b, u.op + nxt.c[0].op), (n.b, nxt.b, '')]
+        v = step(n)
+        if v is not None and nxt is not None and nxt.k in ('expr', 'decl', 'return') and (u := once(nxt, v)): yield 'bump', [(n.a, nxt.a, ''), (u.a, u.b, n.c[0].op + u.op)]
+        last = k == len(ls) - 1 and up is not None and not s.leaving(up, ('continue',)) if up is not None and up.k in ('for', 'while') and up.c[-1] is b else False
+        if last and up.k == 'for' and up.c[2].k in ('post', 'un') and up.c[2].op == '++' and (v := s.bind.get(id(up.c[2].c[0]))) is not None and (u := once(n, v)):
+            I = up.c[0]; yield 'bump', [(u.a, u.b, u.op + '++'), (up.c[2].a, up.c[2].b, '')]; yield 'bump', [(up.a, up.c[3].a, ('' if I.k == 'none' else s.T(I) + f';\n{s.ind(up)}') + f'while ({s.T(up.c[1]) or "1"}) '), (u.a, u.b, u.op + '++')]
+        for u in n.walk():
+            v = s.bind.get(id(u.c[0])) if u.k in ('post', 'un') and u.op in ('++', '--') and u.up is not n else None
+            if v is None or sum(n.a <= q.a < n.b for q in v.uses) != 1 or not any(z.a <= u.a < z.b and s.certain(u, z) for z in s.heads(n)): continue
+            yield 'bump', [(u.a, u.b, v.name), (n.b, n.b, f'\n{i}{v.name}{u.op};') if u.k == 'post' else (n.a, n.a, f'{v.name}{u.op};\n{i}')]
+            if last and up.k == 'while' and u.k == 'post': yield 'bump', [(up.a, b.a, f'for (; {s.T(up.c[0])}; {v.name}{u.op}) '), (u.a, u.b, v.name)]
+    def roll(s, ls, k):
+        """a[0] = x; a[1] = x;  as a loop"""
+        t = [s.S(q) for q in itertools.takewhile(lambda q: q.k == 'expr', ls[k:k + 9])]; m = 1
+        if '[0]' not in t[0]: return
+        while m < len(t) and t[m] == t[0].replace('[0]', f'[{m}]'): m += 1
+        if m > 1: v = s.new('i'); i = s.ind(ls[k]); yield 'roll', [(ls[k].a, ls[k + m - 1].b, f'for (int {v} = 0; {v} < {m}; {v}++)\n{i}\t' + t[0].replace('[0]', f'[{v}]'))]
+
+    # ---- the cases of a switch
+    def cases(s):
+        for b, ls in s.lists():
+            for k, n in enumerate(ls):
+                if n.k != 'switch' or n.c[1].k != 'block' or not n.c[1].c or n.c[1].c[0].k != 'label': continue
+                g = []                                                 # [labels, statements]
+                for q in n.c[1].c:
+                    if q.k != 'label': g[-1][1].append(q)
+                    elif not g or g[-1][1]: g.append(([q], []))
+                    else: g[-1][0].append(q)
+                quits = lambda st: s.quits(s.rows(st)) or bool(st) and st[-1].k == 'block' and s.ends(st[-1]); hi = lambda q: (q[1] or q[0])[-1].b
+                i = s.ind(g[0][0][0]); j = i + '\t'; own = [quits(st) for _, st in g]; fine = [(own[a] or a == len(g) - 1) and (not a or own[a - 1]) for a in range(len(g))]; text = [s.t[q[0][0].a:hi(q)] + ('' if own[a] else f'\n{j}break;') for a, q in enumerate(g)]
+                for a, z in itertools.permutations(range(len(g)), 2):
+                    lo, up = min(a, z), max(a, z)
+                    if z == a - 1 or len(g) > 8 and up - lo > 1 or not all(fine[lo:up + 1]): continue
+                    o = list(range(lo, up + 1)); o.remove(a); o.insert(z - lo, a); yield 'cases', [(g[lo][0][0].a, hi(g[up]), ('\n' + i).join(text[q] for q in o))]
+                if 2 < len(g) and all(fine): yield 'cases', [(g[0][0][0].a, hi(g[-1]), ('\n' + i).join(text[::-1]))]
+                for lab, st in g:
+                    if len(lab) == 2: yield 'cases', [(lab[0].a, lab[1].b, f'{s.T(lab[1])}{s.t[lab[0].b:lab[1].a]}{s.T(lab[0])}')]
+                for a, (lab, st) in enumerate(g[:-1]):                    # a case that runs into the next one, written out, and back
+                    nx = g[a + 1][1]
+                    if not own[a] and own[a + 1] and st and len(nx) <= 3: yield 'cases', [(st[-1].b, st[-1].b, ''.join(f'\n{j}{s.re(q, j, 0)}' for q in nx))]
+                    if own[a] and own[a + 1] and len(st) > len(nx) and [s.S(q) for q in st[-len(nx):]] == [s.S(q) for q in nx]: yield 'cases', [(st[-len(nx) - 1].b, st[-1].b, '')]
+                d = next((q for q in g if any(s.S(z)[:7] == 'default' for z in q[0])), None); rest = ls[k + 1:]; e = n.c[1].c[-1].b; free = not s.leaving(n, ('break',)); z = s.ind(n)
+                if d is None: yield 'cases', [(e, e, ('' if own[-1] else f'\n{j}break;') + f'\n{i}default:\n{j}break;')]
+                elif len(d[0]) == 1 and len(d[1]) == 1 and d[1][0].k == 'break' and len(g) > 1: a = g.index(d); yield 'cases', [(hi(g[a - 1]) if a else d[0][0].a, hi(d) if a else g[1][0][0].a, '')]
+                if d is None and rest and rest[-1].k == 'return' and len(rest) <= 3 and all(own) and free: yield 'cases', [(e, rest[-1].b, f'\n{i}default:\n' + ''.join(f'{j}{s.re(q, j, 0)}\n' for q in rest) + z + '}')]
+                if d is g[-1] and len(g) > 1 and not rest and len(d[0]) == 1 and all(own) and d[1] and d[1][-1].k == 'return' and free: yield 'cases', [(hi(g[-2]), n.b, f'\n{z}}}\n{z}' + ('\n' + z).join(s.re(q, z, 0) for q in d[1]))]
+
+    # ---- several variables at once
+    def apart(s, vs, extra=''):
+        """parts that take whole declarators out of their declarations; extra goes in place of the first"""
+        out = []; ds = list({id(v.decl): v.decl for v in vs}.values())
+        for x, d in enumerate(ds):
+            keep = [it for it in d.c if not any(it is v.item for v in vs)]; lines = [extra] * (not x and bool(extra)) + ([f'{d.op} ' + ', '.join(map(s.T, keep)) + ';'] if keep else [])
+            if lines or len(d.c) > 1: out.append((d.a, d.b, ('\n' + s.ind(d)).join(lines)))
+            else: out += s.drop(s.bind[id(d.c[0])])
+        return out
+    def arrays(s):
+        homes = collections.defaultdict(list); fixed = lambda v: re.search(r'\bstatic\b', v.decl.op) or re.search(r'\bconst\b', v.decl.op) and '*' not in v.ptr or '&' in v.ptr
+        for v in s.vars:
+            if v.item is not None and not v.ptr and not v.arr and v.uses and v.ty not in NUMERIC and v.decl.up is not None and v.decl.up.k == 'block' and not fixed(v) and (not v.item.c or v.ty in VEC and v.item.c[0].k != 'init' and len(v.decl.c) == 1): homes[id(v.home), v.ty].append(v)
+        for (_, ty), vs in homes.items():                              # three vectors as v[3]
+            for m in range(min(len(vs), 6), 1, -1):
+                for z in range(len(vs) - m + 1):
+                    g = vs[z:z + m]; base = os.path.commonprefix([v.name for v in g]).rstrip('_0123456789'); name = s.new(base if len(base) > 1 else 'v' if ty == 'vec3_t' else 'list'); first = f'{ty} {name}[{m}];'; parts = [(u.a, u.b, f'{name}[{q}]') for q, v in enumerate(g) for u in v.uses]
+                    for q, v in enumerate(g):                          # an initialised one gets its value where it was declared
+                        if v.item.c: parts.append((v.decl.a, v.decl.b, (first + '\n' + s.ind(v.decl) if not q else '') + f'{name}[{q}]' + (f' = {s.T(v.item.c[0])};' if len(v.item.c) == 1 else f'.set({", ".join(map(s.T, v.item.c))});')))
+                    plain_ = [v for v in g if not v.item.c]
+                    if not g[0].item.c or not plain_: yield 'array', parts + (s.apart(plain_, first) if plain_ else [])
+                    else: yield 'array', parts + s.apart(plain_)
+        for v in s.vars:                                               # and back
+            m = re.fullmatch(r'\[\s*(\d)\s*\]', v.arr or '')
+            if m and v.item is not None and not v.ptr and not v.item.c and 2 <= int(m[1]) <= 6 and v.uses and v.ty not in ('char', 'unsigned char') and all(u.up.k == 'index' and u.up.c[0] is u and u.up.c[1].k == 'num' for u in v.uses) and not (v.ty in NUMERIC and any(u.up.up.k == 'un' and u.up.up.op == '&' for u in v.uses)):
+                names = [s.new(f'{v.name}{q}') for q in range(int(m[1]))]; yield 'array', [*s.apart([v], f'{norm(v.decl.op)} {", ".join(names)};'), *[(u.up.a, u.up.b, names[int(u.up.c[1].op, 0)]) for u in v.uses]]
+        for only in (NUMERIC, VEC, None):                              # C style: every declaration at the top, values where they were
+            parts, d, seen = [], [], {}
+            for v in s.vars:
+                if v.item is None or v.decl.up is None or v.decl.up is s.tree and not v.item.c or fixed(v) or v.arr or not v.ptr and v.ty not in NUMERIC and v.ty not in VEC or only and (v.ty not in only or v.ptr): continue
+                if len(v.decl.c) > 1 or v.item.c and (v.item.c[0].k == 'init' or v.item.x[2] == '(') or v.decl.up.k not in ('block', 'for') or seen.get(v.name, (v.ty, v.ptr)) != (v.ty, v.ptr): parts = []; break
+                if v.name not in seen: d.append(s.dtext(v))
+                seen[v.name] = v.ty, v.ptr; parts += [(v.decl.a, v.decl.b, f'{v.name} = {s.T(v.item.c[0])}' + ';' * (v.decl.up.k == 'block'))] if v.item.c else s.drop(v)
+            if len(d) > 1: p, j = s.top(s.tree); yield 'cstyle', [(p, p, ''.join(f'\n{j}{x}' for x in d)), *parts]
+        for v in s.vars:                                               # vec3_t v(0, 0, 0)  and  v.reset()
+            if v.item is None or v.ty != 'vec3_t' or v.ptr or v.arr or len(v.decl.c) > 1 or v.decl.up is None or v.decl.up.k != 'block': continue
+            d = v.decl
+            if len(v.item.c) == 3 and all(re.fullmatch(r'0(\.0*f?)?', s.S(q)) for q in v.item.c): yield 'ctor', [(d.a, d.b, f'vec3_t {v.name};\n{s.ind(d)}{v.name}.reset();')]
+            if not v.item.c and v.uses:
+                f, bb = s.stmt(min(v.uses, key=lambda q: q.a))
+                if s.S(f) == f'{v.name}.reset();' and bb is not None and all(bb.a <= w.a < bb.b for w in v.uses): yield 'ctor', [*s.drop(v), (f.a, f.b, f'vec3_t {v.name}(0.0f, 0.0f, 0.0f);')]
+
+    # ---- inline functions of the headers with a body of one return
+    def formulas(s):
+        for g, args, rx, ids, ex in s.know['expr']:
+            for n in s.tree.walk() if g in s.names else ():              # the call written out
+                if n.k != 'call' or len(n.c) != len(args) + 1 or n.c[0].op != g or n.c[0].k not in ('field', 'id') or not all(map(s.pure, n.c[1:])) or n.c[0].k == 'field' and not s.pure(n.c[0].c[0]): continue
+                f = n.c[0]; base = s.t[f.a:f.b - len(g)] if f.k == 'field' else ''; w = dict(zip(args, [s.W(a, 13) for a in n.c[1:]])); x = re.sub(r'(?<![\w.>])[A-Za-z_]\w*', lambda m: w.get(m[0]) or (base + m[0] if m[0] in ids else m[0]), ex); yield 'formula', [(n.a, n.b, x if n.up.k in ('assign', 'return', 'item', 'if', 'expr') else f'({x})')]
+            if not ids or not all(q in s.names for q in ids): continue
+            for m in rx.finditer(s.t, s.brace):
+                a, b = m.span(); n = next((q for q in s.tree.walk() if q.a == a and q.b == b and q.k in ('bin', 'field', 'index', 'call', 'un', 'cond', 'paren', 'cast')), None)
+                if n is None or not s.pure(n) or not s.value(n): continue
+                z = s.outer(n) if n.up.k == 'paren' else n
+                if m['base'] or g not in s.know['no']: yield 'formula', [(z.a, z.b, f'{m["base"] or ""}{g}({", ".join(m[f"p{q}"] for q in range(len(args)))})')]
+
+
+class Edits(Shape):
     """every edit is (kind, ((start, end, new text), ...))"""
     def all(s):
         out = {}
-        for f in (s.moves, s.decls, s.temps, s.inlines, s.types_, s.exprs, s.branches, s.returns, s.loops, s.assigns, s.vectors, s.switches, s.locals2, s.orders, s.bytes):
+        for f in (s.moves, s.decls, s.temps, s.inlines, s.types_, s.exprs, s.branches, s.returns, s.loops, s.assigns, s.vectors, s.switches, s.locals2, s.orders, s.bytes, s.exits, s.leave, s.picks, s.loops2, s.cases, s.arrays, s.formulas):
             try:
                 for kind, parts in f():
                     parts = tuple(sorted(parts)); new = put(s.t, parts)
                     if new != s.t and new not in out and parts[0][0] > s.brace and all(p[1] <= q[0] for p, q in zip(parts, parts[1:])): out[new] = kind, parts
             except (IndexError, KeyError, AttributeError, TypeError) as e:
                 if os.environ.get('SEARCH_DEBUG'): raise
+        return {**s.everywhere(out), **out}
+    def everywhere(s, E):
+        """the same edit in all its places at once; all declarations joined with their first value, all split from it"""
+        G = collections.defaultdict(list); out = {}
+        for kind, parts in E.values():
+            if kind in EVERY and len(parts) == 1: a, b, n = parts[0]; G[kind, norm(s.t[a:b]), norm(n)].append(parts)
+            if kind in ALL: G[kind].append(parts)
+        for g, L in G.items():
+            z = []
+            for p in L:
+                if all(a >= d or b <= c for a, b, _ in p for c, d, _ in z) and not any(a == c for a, b, _ in p for c, d, _ in z): z += p
+            if len(z) > len(L[0]) and (new := put(s.t, z)) not in E and new != s.t: out[new] = (g if isinstance(g, str) else g[0]) + '*', tuple(sorted(z))
         return out
 
     # helpers for text
@@ -1264,10 +1835,10 @@ class Edits(Body):
         elif n.op in k['mem'] and not (up is not None and (up.k == 'call' and up.c[0] is n or up.k == 'assign' and up.c[0] is n and up.op != '=' or up.k in ('post', 'item') or up.k == 'un' and up.op in ('&', '++', '--'))) and id(n) not in s.bind:
             base = s.t[n.a:n.b - len(n.op)] if n.k == 'field' else ''
             if up is not None and up.k == 'assign' and up.c[0] is n:
-                for g in k['put'].get(n.op, ())[:3]:
+                for g in [g for g in k['put'].get(n.op, ()) if base or g not in k['no']][:3]:
                     if up.up.k == 'expr': yield 'accessor', [(up.a, up.b, f'{base}{g}({s.T(up.c[1])})')]
             else:
-                for g in k['mem'][n.op][:3]: yield 'accessor', [(n.a, n.b, f'{base}{g}()')]
+                for g in [g for g in k['mem'][n.op] if base or g not in k['no']][:3]: yield 'accessor', [(n.a, n.b, f'{base}{g}()')]
 
     # ---- branches
     def target(s, n):
@@ -1276,10 +1847,10 @@ class Edits(Body):
         """text of a condition as operand of && """
         return f'({s.T(n)})' if n.k in ('assign', 'cond') or n.k == 'bin' and n.op == '||' else s.T(n)
     def branches(s):
-        for b in s.blocks():
-            sw = b.up is not None and b.up.k == 'switch'
-            for k, n in enumerate(b.c):
-                i = s.ind(n); after = b.c[k + 1:]; prev = b.c[k - 1] if k else None
+        for b, ls in s.lists():
+            inner = b.up is None or b.up.k != 'switch'; end_ = ls[-1].k in ('return', 'break', 'continue', 'goto')
+            for k, n in enumerate(ls):
+                i = s.ind(n); after = ls[k + 1:]; prev = ls[k - 1] if k else None
                 if n.k == 'expr' and n.c[0].k == 'assign' and n.c[0].op == '=':
                     q = n.c[0]; r = q.c[1].c[0] if q.c[1].k == 'paren' else q.c[1]; l = s.T(q.c[0])
                     if r.k == 'cond' and s.pure(q.c[0]):
@@ -1314,7 +1885,7 @@ class Edits(Body):
                         elif len(cx) > 1: yield 'tail', [(n.a, n.b, f'if ({ct}) {s.wrap(x, i, drop=1)}\n{i}{w}')]
                         else: yield 'tail', [(n.a, n.b, f'if ({no}) {s.wrap(y, i, drop=1)}\n{i}{w}')]
                     if cx and cy and s.S(cx[0]) == s.S(cy[0]) and cx[0].k == 'expr' and s.free(s.eff(cx[0]), s.eff(c)) and len(cx) > 1 and len(cy) > 1: yield 'tail', [(n.a, n.b, f'{s.re(cx[0], i, 0)}\n{i}if ({ct}) {{\n' + ''.join(f'{i}\t{s.re(q, i)}\n' for q in cx[1:]) + f'{i}}} else {{\n' + ''.join(f'{i}\t{s.re(q, i)}\n' for q in cy[1:]) + f'{i}}}')]
-                    if after and after[0].k in ('expr', 'return') and not s.ends(x) and not s.ends(y) and not sw: w = s.T(after[0]); yield 'tail2', [(n.a, after[0].b, f'if ({ct}) {s.wrap(x, i, w)} else {s.wrap(y, i, w)}')]
+                    if after and after[0].k in ('expr', 'return') and not s.ends(x) and not s.ends(y): w = s.T(after[0]); yield 'tail2', [(n.a, after[0].b, f'if ({ct}) {s.wrap(x, i, w)} else {s.wrap(y, i, w)}')]
                     if s.ends(x) and not s.hasdecl(y): yield 'elseless', [(n.a, n.b, f'if ({ct}) {s.wrap(x, i)}\n{i}{s.flat(y, i)}')]
                     if s.ends(y) and not s.hasdecl(x): yield 'elseless', [(n.a, n.b, f'if ({no}) {s.wrap(y, i)}\n{i}{s.flat(x, i)}')]
                     if y.k == 'if' and s.S(y.c[1]) == s.S(x): yield 'andor', [(n.a, n.b, f'if ({ct} || {s.T(y.c[0])}) {s.wrap(x, i)}' + (f' else {s.wrap(y.c[2], i)}' if len(y.c) > 2 else ''))]
@@ -1329,17 +1900,17 @@ class Edits(Body):
                     if c.k == 'bin' and c.op == '||' and s.ends(x) and len(cx) == 1: yield 'nest', [(n.a, n.b, f'if ({s.T(c.c[0])})\n{i}\t{s.T(cx[0])}\n{i}if ({s.T(c.c[1])})\n{i}\t{s.T(cx[0])}')]
                     if len(cx) == 1 and cx[0].k == 'if' and len(cx[0].c) == 2: yield 'nest', [(n.a, n.b, f'if ({s.cond(c)} && {s.cond(cx[0].c[0])}) {s.wrap(cx[0].c[1], i)}')]
                     if after and after[0].k == 'if' and len(after[0].c) == 2 and s.ends(x) and s.S(after[0].c[1]) == s.S(x): yield 'andor', [(n.a, after[0].b, f'if ({s.T(c)} || {s.T(after[0].c[0])}) {s.wrap(x, i)}')]
-                    if s.ends(x) and after and not sw:
+                    if s.ends(x) and after:
                         end = after[-1]; inside = ''.join(f'{i}\t{s.re(q, i)}\n' for q in after)
                         yield 'elseless', [(n.a, end.b, f'if ({ct}) {s.wrap(x, i)} else {{\n{inside}{i}}}')]
-                        j = s.jumpend(b)
+                        j = s.jumpend(b) if inner else ''
                         if j and s.S(cx[-1]).rstrip(';') == j and not (j == 'return' and cx[-1].c):
                             if len(cx) == 1: yield 'early', [(n.a, end.b, f'if ({no}) {{\n{inside}{i}}}')]
-                        if s.ends(b): yield 'early', [(n.a, end.b, f'if ({no}) {{\n{inside}{i}}}\n{i}{s.flat(x, i)}')]
-                        if s.ends(b) and s.S(after[-1]) == s.S(cx[-1]) and len(cx) == 1 and len(after) > 1: yield 'early', [(n.a, end.b, f'if ({no}) {{\n' + ''.join(f'{i}\t{s.re(q, i)}\n' for q in after[:-1]) + f'{i}}}\n{i}{s.T(after[-1])}')]
-                    if s.jumpend(b) and n is b.c[-1] and not sw: yield 'early', [(n.a, n.b, f'if ({no})\n{i}\t{s.jumpend(b)};\n{i}{s.flat(x, i)}')]
-                    if len(after) == 1 and after[0].k == 'return' and not s.ends(x) and not sw: yield 'early', [(n.a, n.b, f'if ({no})\n{i}\t{s.T(after[0])}\n{i}{s.flat(x, i)}')]
-                    if s.ends(x) and len(after) == 1 and s.ends(b) and s.stmts(x) and after[0].k == 'return' and len(cx) == 1: yield 'else', [(n.a, after[0].b, f'if ({no})\n{i}\t{s.T(after[0])}\n{i}{s.T(cx[0])}')]
+                        if end_: yield 'early', [(n.a, end.b, f'if ({no}) {{\n{inside}{i}}}\n{i}{s.flat(x, i)}')]
+                        if end_ and s.S(after[-1]) == s.S(cx[-1]) and len(cx) == 1 and len(after) > 1: yield 'early', [(n.a, end.b, f'if ({no}) {{\n' + ''.join(f'{i}\t{s.re(q, i)}\n' for q in after[:-1]) + f'{i}}}\n{i}{s.T(after[-1])}')]
+                    if inner and s.jumpend(b) and n is ls[-1]: yield 'early', [(n.a, n.b, f'if ({no})\n{i}\t{s.jumpend(b)};\n{i}{s.flat(x, i)}')]
+                    if len(after) == 1 and after[0].k == 'return' and not s.ends(x): yield 'early', [(n.a, n.b, f'if ({no})\n{i}\t{s.T(after[0])}\n{i}{s.flat(x, i)}')]
+                    if s.ends(x) and len(after) == 1 and end_ and s.stmts(x) and after[0].k == 'return' and len(cx) == 1: yield 'else', [(n.a, after[0].b, f'if ({no})\n{i}\t{s.T(after[0])}\n{i}{s.T(cx[0])}')]
                     p = s.target(x)
                     if p:
                         l, r = p.c; L = s.loc(l); q = prev.c[0] if prev is not None and prev.k == 'expr' and prev.c[0].k == 'assign' and prev.c[0].op == '=' else None
@@ -1575,7 +2146,7 @@ class Edits(Body):
                         gone = [(w.decl.a, w.decl.b, f'{v.name} = {s.T(w.item.c[0])}' + ';' * (w.decl.up.k == 'block'))]
                     elif s.fresh(w, s.stmt(min(w.uses, key=lambda q: q.a))[0]) or w.ty in VEC: gone = s.drop(w)
                     else: continue
-                    yield 'share', gone + [(u.a, u.b, v.name) for u in w.uses]
+                    first = [s.stmt(min(z.uses, key=lambda q: q.a))[0] for z in (v, w)]; yield 'counter' if all(z.k == 'for' for z in first) else 'share', gone + [(u.a, u.b, v.name) for u in w.uses]
         for v, a, b in L:                                                # a later complete store starts a variable of its own
             for u in v.uses[1:]:
                 p = u.up
@@ -1588,7 +2159,15 @@ class Edits(Body):
                 if any(any(n.a <= z.a < u.a for z in v.uses) for n in lp): continue
                 n = s.new(v.name); rep = [(z.a, z.b, n) for z in later if z is not u]; d = f'{norm(re.sub("const", "", v.decl.op) if not v.ptr else v.decl.op)} {v.ptr}{n}'
                 yield 'own', [(st.a, st.a, f'{d};\n{s.ind(st)}'), (u.a, u.b, n), *rep]
-                if st.k == 'expr': yield 'own', [(u.a, u.b, d), *rep]
+                yield 'own', [(u.a, u.b, d), *rep]
+        for v in s.vars:                                                 # one counter for several loops: each loop declares its own
+            if v.item is None or v.item.c or v.ptr or v.arr or v.no in s.exposed or not v.uses: continue
+            fs = [n for n in loops if n.k == 'for' and n.c[0].k == 'assign' and n.c[0].op == '=' and s.bind.get(id(n.c[0].c[0])) is v]; fs = [n for n in fs if not any(m is not n and m.a <= n.a < m.b for m in fs)]
+            if len(fs) < 2 or not all(any(n.a <= u.a < n.b for n in fs) for u in v.uses): continue
+            parts = s.drop(v); names = {v.name}
+            for x, n in enumerate(fs):
+                w = v.name if not x else next(q for q in (*'ijkmn', *(f'{v.name}{y}' for y in range(2, 99))) if q not in names and q not in s.names); names.add(w); parts += [(u.a, u.b, (f'{norm(v.decl.op)} ' if u is n.c[0].c[0] else '') + w) for u in v.uses if n.a <= u.a < n.b]
+            yield 'counter', parts
     def ups(s, n):
         while n is not None: yield n; n = n.up
 
@@ -1609,9 +2188,46 @@ def put(t, parts):
     return t
 
 
+def formula(g, params, x, K):
+    """(name, parameters, pattern of the written out form, members it reads, body) of an inline function"""
+    ps = [p.split()[-1].strip('*&') for p in params.split(',') if p.strip() and p.strip() != 'void']; T = [q[0] for q in TOK.finditer(x) if q.lastgroup]
+    if len(ps) > 2 or len(T) < 2 or re.search(r'\+\+|--|(?<![=!<>])=(?!=)|"|\bnew\b|\bthis\b|\?', x) or re.fullmatch(r'\w+->\w+|[\w.]+', x): return None
+    if T[0] == '(' and T[-1] == ')' and x.count('(') == 1: T = T[1:-1]
+    ids, rx, seen = [], [], set()
+    for i, w in enumerate(T):
+        if not re.match(r'[A-Za-z_]', w) or i and T[i - 1] in ('.', '->') or w in BASIC or w in K['types'] or w.isupper() or w in ('true', 'false', 'sizeof'): rx.append(re.escape(w)); continue
+        if i + 1 < len(T) and T[i + 1] == '(':
+            if w not in PURE: return None
+            rx.append(re.escape(w)); continue
+        if w in ps: p = f'p{ps.index(w)}'; rx.append(f'(?P={p})' if p in seen else rf'(?P<{p}>[\w.\[\]]+(?:->[\w.\[\]]+)*)'); seen.add(p); continue
+        rx.append(('(?P=base)' if ids else r'(?P<base>(?:[A-Za-z_]\w*(?:\[\w+\])?(?:->|\.))*)') + re.escape(w)); ids.append(w)
+    if len(seen) < len(ps): return None
+    try: r = re.compile(r'(?<![\w.>])' + r'\s*'.join(rx) + ('' if ids else '(?P<base>)') + r'(?![\w(])')
+    except re.error: return None
+    return g, ps, r, set(ids), x
+
+
+def tidy(t, know):
+    """the indentation of the statements put right (shrink() takes lines back one by one)"""
+    for _ in range(400):
+        B = Body(t, {}, know); own = lambda n: not t[t.rfind('\n', 0, n.a) + 1:n.a].strip(); move = None
+        for n in B.tree.walk():
+            if n.k not in ('block', 'if', 'for', 'while', 'do', 'switch'): continue
+            i = B.ind(n); kids = [(q, i if q.k == 'label' else i + '\t') for q in n.c] if n.k == 'block' else [(q, i + '\t') for q in (n.c[1:] if n.k == 'if' else n.c[-1:]) if q.k != 'block' and not (n.k == 'if' and q.k == 'if')]
+            for q, w in kids:
+                if own(q) and B.ind(q) != w: a = t.rfind('\n', 0, q.a); move = a, q.b, t[a:q.b].replace('\n' + B.ind(q), '\n' + w); break
+            if n.k == 'block' and not move:
+                a = t.rfind('\n', 0, n.b - 1)
+                if a > n.a and not t[a:n.b - 1].strip() and t[a + 1:n.b - 1] != i: move = a, n.b, f'\n{i}}}'
+            if move: break
+        if not move: return t
+        t = put(t, [move])
+    return t
+
+
 def knowledge(heads):
     """from the headers: names of types, functions with a body of one return (getter), of one store (setter)"""
-    K = dict(types=set(), get={}, set={}, mem=collections.defaultdict(list), put=collections.defaultdict(list), one={}, call=set(), far=collections.defaultdict(list), little=set())
+    K = dict(types=set(), get={}, set={}, mem=collections.defaultdict(list), put=collections.defaultdict(list), one={}, call=set(), far=collections.defaultdict(list), little=set(), expr=[], next=[], no=set())
     for h in heads:
         h = re.sub(r'/\*.*?\*/|//[^\n]*', '', h, flags=re.S)
         K['types'].update(re.findall(r'\b(?:class|struct|union|enum)\s+(?:\w+_API\s+)?(\w+)', h)); K['types'].update(re.findall(r'\btypedef\b[^;{}]*?\b(\w+)\s*;', h)); K['types'].update(re.findall(r'\}\s*(\w+)\s*;', h)); K['types'].update(re.findall(r'\btypedef\b[^;]*?\(\s*\w*\s*\*\s*(\w+)\s*\)', h))
@@ -1624,23 +2240,33 @@ def knowledge(heads):
             if g not in K['mem'][m]: K['mem'][m].append(g)
         for g, a, m, z in re.findall(r'\b(\w+)\s*\([^(),]*?\b(\w+)\s*\)\s*\{\s*([A-Za-z_][\w.]*)\s*=\s*(\w+)\s*;\s*\}', h):
             if a == z and g != 'operator': K['set'][g] = m; K['put'][m].append(g)
+        K['next'] += re.findall(r'\b(\w+)\s*\([^(),]*\*\s*(?:const\s*)?(\w+)\s*,[^(),]*&\s*(\w+)\s*\)\s*\{\s*return\s+\2\s*\[\s*\3\s*\+\+\s*\]\s*;\s*\}', h)
+        for vi, g, a, x in re.findall(r'(\bvirtual\b[^;{}()]*?)?\b(\w+)\s*\(([^(){};]*)\)\s*(?:const\s*)?\{\s*return\s+([^;{}]{4,120});\s*\}', h):
+            if not vi and g not in ('get_evalue_root', 'last_evalue_def', 'operator'): K['expr'].append((g, a, norm(x)))
+    K['next'] = sorted({q[0] for q in K['next']}); K['expr'] = [f for q in dict.fromkeys(K['expr']) if (f := formula(*q, K))]
     K['types'] |= {'DWORD', 'WORD', 'BYTE', 'HANDLE', 'HWND', 'BOOL', 'UINT', 'LONG', 'HRESULT', 'LPSTR', 'LPCSTR', 'FILE', 'size_t', 'time_t', 'WPARAM', 'LPARAM', 'HINSTANCE', 'WIN32_FIND_DATA', 'RECT', 'POINT', 'MSG'}; return K
 
 
 # ---- the search
 
-PRIOR = dict(move=3, move2=1, split=2, join=2, sink=1, hoist=.7, temp=1.5, temp1=.6, ref=1, inline=2, inline1=2, swap=2, mirror=1.5, order=1.5, group=1, compound=2, steps=1.5, ternary=2, nest=1, early=2, elseless=.7, loop=2, guard=1, type=2, vector=2, test=.5, literal=1, paren=1.5, cast=1, accessor=1, both=1, tail=1.5, tail2=.6)
-PRIOR['share'] = .3; PRIOR['getter'] = 6; PRIOR['clock'] = .15; PRIOR['bytes'] = 1.5; PRIOR['orders'] = .3; PRIOR['return'] = 2; PRIOR['else'] = 2
+PRIOR = dict(move=3, move2=1, split=2, join=2, sink=1.5, hoist=1.5, temp=1.5, temp1=1, ref=1, inline=2, inline1=2, swap=2, mirror=1.5, order=1.5, group=1, compound=2, steps=1.5, ternary=2, nest=1, early=2, elseless=.7, loop=2, guard=1, type=2, vector=2, test=.5, literal=1, paren=1.5, cast=1, accessor=1, both=1, tail=1.5, tail2=.6)
+PRIOR['share'] = .3; PRIOR['getter'] = 6; PRIOR['clock'] = .15; PRIOR['bytes'] = 1.5; PRIOR['orders'] = .3; PRIOR['return'] = 2; PRIOR['else'] = 2; PRIOR.update(counter=2, own=1.5, next=4, formula=2, single=3, flag=2, nests=2, guards=2, merge=2, copy=1, leave=2, pick=1.5, inner=.7, count=1.5, again=2, index=2, bump=1.5, roll=1, unroll=1, cases=1, array=2, cstyle=2)
 
 
-FLOW = {'move', 'move2', 'orders', 'temp', 'temp1', 'ref', 'inline', 'inline1', 'share', 'own', 'sink', 'hoist', 'join', 'split', 'result', 'walk'}
+STRUCT = {'next', 'formula', 'single', 'flag', 'nests', 'guards', 'merge', 'copy', 'leave', 'pick', 'inner', 'count', 'again', 'index', 'bump', 'roll', 'unroll', 'cases', 'array', 'cstyle', 'early', 'elseless', 'else', 'tail', 'tail2', 'result', 'loop', 'walk', 'switch', 'nest', 'andor', 'return', 'ternary', 'guard'}
+SHORTER = {'inline', 'inline1', 'inline1*', 'join', 'both', 'steps', 'tail', 'merge', 'elseif', 'nest', 'compound', 'return', 'ternary', 'share'}
+EVERY = {'accessor', 'getter', 'formula', 'vector', 'compound', 'cast', 'test', 'not', 'swap', 'mirror', 'literal', 'math', 'minmax', 'next', 'address', 'nest', 'early', 'return', 'bump'}; ALL = {'join', 'split', 'sink', 'hoist', 'inline1', 'literal'}
+FLOW = STRUCT | {'move', 'move2', 'orders', 'temp', 'temp1', 'ref', 'inline', 'inline1', 'share', 'counter', 'own', 'sink', 'hoist', 'join', 'split', 'result', 'walk'}
+
+
+TRIAL = 128
 
 
 class Search:
     def __init__(s, T, ex, jobs, seconds, seed=1):
         s.T, s.ex, s.jobs, s.end, s.t0, s.rng = T, ex, max(1, jobs), time.time() + seconds, time.time(), random.Random(seed); s.know = knowledge([*T.heads, T.text]); s.types = {}; s.seen = {}; s.keys = {}; s.nodes = []; s.n = 0; s.bad = 0
         s.know['far'] = {e: g for e, g in s.know['far'].items() if e in T.start}
-        s.gain, s.dull = {}, collections.Counter(); s.tried, s.good = collections.Counter(), collections.Counter()
+        s.broken = set(); s.gain, s.dull = {}, collections.Counter(); s.tried, s.good = collections.Counter(), collections.Counter()
     def probe(s, text):
         """types of all expressions, read from the messages of the compiler: struct q_t cannot be initialised with any of them"""
         try: B = Edits(text, s.types, s.know)
@@ -1666,17 +2292,24 @@ class Search:
         out = []
         for new, (kind, parts) in E.items():
             if new in s.seen: continue
-            sig = kind, tuple((norm(text[a:b]), norm(n)) for a, b, n in parts); w = PRIOR.get(kind, 1) * (s.good[kind] + 2) / (s.tried[kind] + 40) * 20
+            sig = kind, tuple((norm(text[a:b]), norm(n)) for a, b, n in parts)
+            if sig in s.broken: continue
+            w = PRIOR.get(kind.rstrip('*'), 1) * (s.good[kind] + 2) / (s.tried[kind] + 40) * 20
             if s.dull[sig]: w *= .12 ** min(s.dull[sig], 6)
             out.append((s.rng.expovariate(1) / w - (1e6 + s.gain[sig] if sig in s.gain else 0), kind, new, sig))
         out.sort(key=lambda q: -q[0]); return out                     # taken from the end
     def add(s, text, r, parent, kind):
-        n = dict(text=text, r=r, up=parent, kind=kind, todo=None, w=r['score'], cold=0); s.nodes.append(n); return n
+        """a structural edit often makes the code worse until small edits follow: its text and what comes from it count as good as the text before it for TRIAL variants, longer while they improve"""
+        t = parent and parent['trial']; t = t if t and t['left'] > 0 else None; n = dict(text=text, r=r, up=parent, kind=kind, todo=None, w=r['score'], cold=0, trial=t)
+        if parent and (kind.rstrip('*') in STRUCT or kind[-1:] == '*') and r['score'] >= parent['r']['score']: left = TRIAL if not t else t['left'] // 2; n['trial'] = dict(left=left, d=r['score'] - s.rank(parent) - .5, best=r['score']) if left >= s.T.step else t
+        elif t and r['score'] < t['best'] - .5: t['best'] = r['score']; t['left'] = max(t['left'], TRIAL // 2)
+        s.nodes.append(n); return n
+    def rank(s, n): t = n['trial']; return n['w'] - (max(0, t['d']) if t and t['left'] > 0 else 0)
     def pick(s):
         """a text whose edits are tried next"""
         live = [n for n in s.nodes if n['todo'] is None or n['todo']]
         if not live: return None
-        live.sort(key=lambda n: n['w'] + n['cold'] * .004); return live[0] if s.rng.random() < .7 else live[min(int(s.rng.expovariate(.12)), len(live) - 1)]
+        live.sort(key=lambda n: s.rank(n) + n['cold'] * .004); return live[0] if s.rng.random() < .7 else live[min(int(s.rng.expovariate(.12)), len(live) - 1)]
     def batch(s, size):
         n = s.pick()
         if n is None: return None, []
@@ -1685,7 +2318,9 @@ class Search:
         while n['todo'] and len(out) < size:
             q = n['todo'].pop()
             if q[2] not in s.seen: s.seen[q[2]] = None; out.append(q)
-        n['cold'] += len(out); return n, out
+        n['cold'] += len(out)
+        if n['trial']: n['trial']['left'] -= len(out)
+        return n, out
     def climb(s, limit=None):
         """improves until equal, out of time or out of edits"""
         from concurrent.futures import wait, FIRST_COMPLETED
@@ -1700,7 +2335,7 @@ class Search:
                 n, b = fly.pop(f)
                 for (_, kind, text, sig), r in zip(b, f.result()):
                     s.n += 1; s.seen[text] = r; s.tried[kind] += 1
-                    if r is None or r['warn'] > s.start['warn']: s.bad += r is None; s.dull[sig] += 2; continue
+                    if r is None or r['warn'] > s.start['warn']: s.bad += r is None; s.dull[sig] += 2; r is None and s.broken.add(sig); continue
                     if r['key'] == n['r']['key']:
                         s.dull[sig] += 1
                         if s.rng.random() < .06: s.add(text, r, n, kind)['w'] += 2
@@ -1773,7 +2408,7 @@ class Search:
                         s.keys.setdefault(r['key'], x); have = pop.get(r['key'])
                         if have is None or len(c) < len(have[1]): pop[r['key']] = r['score'], c
                         if r['score'] < best: best = r['score']; idle = 0
-                        if r['score'] < s.best['r']['score']: s.best = dict(text=x, r=r, up=base, kind=' '.join(E[i][0] for i in c), todo=None, w=r['score'], cold=0); s.nodes.append(s.best)
+                        if r['score'] < s.best['r']['score']: s.best = dict(text=x, r=r, up=base, kind=' '.join(E[i][0] for i in c), todo=None, w=r['score'], cold=0, trial=None); s.nodes.append(s.best)
                 if s.best['r']['equal'] or time.time() > s.end + 1:
                     for f in fly: f.cancel()
                     wait(fly); return s.best
@@ -1781,7 +2416,7 @@ class Search:
             else:                                                      # stuck: go on from another good text
                 k = [q for q in sorted(pop.values(), key=lambda q: q[0])[:12] if q[1]]
                 if not k: return s.best
-                q = rng.choice(k); x = put(base['text'], [z for i in q[1] for z in E[i][1]]) if rng.random() < .8 else s.T.start; base = dict(text=x, r=s.seen.get(x) or s.keys_of(x), up=base if x != s.T.start else None, kind=' '.join(E[i][0] for i in q[1]), todo=None, w=0, cold=0)
+                q = rng.choice(k); x = put(base['text'], [z for i in q[1] for z in E[i][1]]) if rng.random() < .8 else s.T.start; base = dict(text=x, r=s.seen.get(x) or s.keys_of(x), up=base if x != s.T.start else None, kind=' '.join(E[i][0] for i in q[1]), todo=None, w=0, cold=0, trial=None)
         return s.best
 
     def getters(s):
@@ -1791,8 +2426,12 @@ class Search:
             for (e, g, _), (_, log) in zip(todo, compile_many(context(s.T.ctx), [x for _, _, x in todo], ['-Zs'])):
                 if 'error' not in log: k['far'].setdefault(e, []).append(g)
 
+    def bare(s):
+        """names of inline functions that cannot be called without an object in this function"""
+        k = s.know; names = sorted({g for m in k['mem'] if m in s.T.start for g in k['mem'][m]} | {g for m in k['put'] if m in s.T.start for g in k['put'][m]} | {f[0] for f in k['expr']}); at = items(s.T.start)[0][4] + 1
+        if names: log = compile_many(context(s.T.ctx), [put(s.T.start, [(at, at, ''.join(f'\n#line {i + 1} "q"\n{{ (void){g}; }}' for i, g in enumerate(names)) + '\n')])], ['-Zs'])[0][1]; k['no'] = {names[int(i) - 1] for i in re.findall(r'(?m)^q\((\d+)\) : error C2065', log) if int(i) <= len(names)}
     def begin(s):
-        s.probe(s.T.start); s.getters(); r = s.T.real; s.start = {**r, 'warn': work(s.T.ctx, [s.T.start])[0]['warn']}; s.best = s.add(s.T.start, s.start, None, ''); s.seen[s.T.start] = s.start; s.keys[r['key']] = s.T.start
+        s.probe(s.T.start); s.getters(); s.bare(); r = s.T.real; w = work(s.T.ctx, [s.T.start])[0]; r = {**r, 'key': w['key']}; s.start = {**r, 'warn': w['warn']}; s.best = s.add(s.T.start, s.start, None, ''); s.seen[s.T.start] = s.start; s.keys[r['key']] = s.T.start
     def solve(s, mode):
         s.begin(); end = s.end
         if s.best['r']['equal'] or mode == 'climb': return s.climb() if not s.best['r']['equal'] else s.best
@@ -1825,6 +2464,17 @@ class Search:
                 if size(new) >= size(text): break
                 text = new
         return text
+    def polish(s, text, seconds=12):
+        """drops what the search left behind although the code does not need it: variables, copies of statements, blocks"""
+        end = time.time() + seconds; size = lambda x: len(TOK.findall(re.sub(r'\s+|//[^\n]*', ' ', x)))
+        while time.time() < end and size(text) > size(s.T.start):
+            want = s.keys_of(text)
+            try: E = Edits(text, s.types, s.know).all()
+            except (ValueError, IndexError): break
+            short = {x for x, (k, _) in E.items() if k in SHORTER and size(x) < size(text)}; got = s.many(list(short)); ok = [x for x in short if got[x] and got[x]['score'] <= want['score'] and got[x]['warn'] <= s.start['warn']]
+            if not ok: break
+            text = min(ok, key=size)
+        return text
     def prefer(s, text):
         """an inline getter in place of a new variable for the value it returns, if the code stays the same"""
         want = s.keys_of(text)['key']
@@ -1844,13 +2494,17 @@ class Search:
 
 def run(module, rva, file, name, ex, jobs, minutes, top, seed=1, out=None, mode='climb', before=()):
     """dict of the outcome; the best text is written to a file"""
-    t = time.time(); T = Target(module, rva, file, name, top, before=before); S = Search(T, ex, jobs, minutes * 60 - (time.time() - t), seed); b = S.solve(mode); took = time.time() - t; text = b['text']; kinds = []
+    t = time.time(); T = Target(module, rva, file, name, top, before=before); S = Search(T, ex, jobs, max(minutes * 40, minutes * 60 - (time.time() - t)), seed); b = S.solve(mode); took = time.time() - t; text = b['text']; kinds = []
     while b['up']: kinds.append(b['kind']); b = b['up']
-    if text != T.start: text = S.prefer(S.shrink(text))
+    if text != T.start:
+        text = S.prefer(S.polish(S.shrink(text)))
+        try: text = tidy(text, S.know) if tidy(T.start, S.know) == T.start else text
+        except (ValueError, IndexError): pass
     r = T.confirm(text) if text != T.start else T.real
     if r is None or r['score'] > T.real['score']: text, r = T.start, T.real
     out = Path(out) if out else ROOT / f'build/x/search_{module}_{rva:x}.cpp'; out.parent.mkdir(parents=True, exist_ok=True); out.write_text(T.file_text(text), encoding='latin1')
-    return dict(module=module, rva=f'{rva:#x}', name=T.title, size=match.extents(module)[rva], start=T.real, best=r, kinds=kinds[::-1], n=S.n, bad=S.bad, outputs=len(S.keys), seconds=round(took, 1), how=T.how, out=str(out), diff=diff(T.start, text), note=T.note)
+    wrong = targets(T.full(T.text[:T.a] + text + T.text[T.b:]), T.name, module, rva) if not r['diff'] and not r['equal'] else []
+    return dict(wrong=wrong, module=module, rva=f'{rva:#x}', name=T.title, size=match.extents(module)[rva], start=T.real, best=r, kinds=kinds[::-1], n=S.n, bad=S.bad, outputs=len(S.keys), seconds=round(took, 1), how=T.how, out=str(out), diff=diff(T.start, text), note=T.note)
 
 
 def diff(a, b):
@@ -1863,6 +2517,7 @@ def line(r): return f"{r['size']} bytes, {r['diff']} differ, instructions agree 
 def show(R):
     d = R['diff']; print(f"{R['module']} {R['rva']} {R['name']}: original {R['size']} bytes; {R['n']} variants, {R['outputs']} different results, {R['seconds']} s ({R['n'] / max(R['seconds'], .1):.0f}/s), unit: {R['how']}")
     print('start', line(R['start'])); print('best ', line(R['best']) + ('  EQUAL (candidate: tools/lane.py check decides)' if R['best']['equal'] else '' if R['best']['score'] < R['start']['score'] else '  no improvement'))
+    if R['wrong']: print('TARGET: all bytes are equal, but it ' + '\n        and it '.join(R['wrong']))
     if R['note']: print(R['note'])
     if d: print('edits: ' + ' '.join(R['kinds'])); print('\n'.join(x[:200] for x in d[:9])); len(d) > 9 and print(f'... {len(d) - 9} more lines')
     print('text: ' + R['out'])
@@ -1912,10 +2567,11 @@ def many_files(a, ex, top):
             if r in {int(k.split(':')[1], 16) for k in json.loads((ROOT / 'config/accepted.json').read_text()) if k.startswith(m + ':')}: say(f'{m:10} {r:<#8x} {"":5} {"":8} {"":8}  {"":16}  accepted by now     {p.parent.parent.name}/{p.name}'); continue
             try: R = run(m, r, p, n, ex, a.jobs, a.minutes, top, a.seed, None, a.mode)
             except Exception as e: say(f'{m:10} {r:<#8x} {"":5} {"":8} {"":8}  {"":16}  skipped             {p.parent.parent.name}/{p.name}: {type(e).__name__} {str(e)[:160]}'); continue
-            s, b = R['start'], R['best']; v = 'EQUAL' if b['equal'] else 'better' if b['score'] < s['score'] - .5 else 'same'; rows.append(v)
+            s, b = R['start'], R['best']; v = 'EQUAL' if b['equal'] else 'target' if R['wrong'] else 'better' if b['score'] < s['score'] - .5 else 'same'; rows.append(v)
             say(f"{m:10} {r:<#8x} {R['size']:5} {s['score']:8} {b['score']:8}  {s['diff']:6} -> {b['diff']:6}  {v:8} {R['n']:9}  {p.parent.parent.name}/{p.name}: {R['name']} {' '.join(R['kinds']) if v != 'same' else ''}")
-            if b['equal'] and a.found and not s['equal']: Path(a.found).mkdir(parents=True, exist_ok=True); shutil.copyfile(R['out'], Path(a.found) / f'{m}_{r:x}.cpp')
-    say(f"{len(rows)} functions searched: {rows.count('EQUAL')} EQUAL, {rows.count('better')} better, {rows.count('same')} same")
+            for x in R['wrong']: say(f'{"":20} {x}')
+            if a.found and (b['equal'] and not s['equal'] or R['wrong']): Path(a.found).mkdir(parents=True, exist_ok=True); shutil.copyfile(R['out'], Path(a.found) / f'{m}_{r:x}{"_target" if R["wrong"] else ""}.cpp')
+    say(f"{len(rows)} functions searched: {rows.count('EQUAL')} EQUAL, {rows.count('target')} target (bytes equal, wrong reference), {rows.count('better')} better, {rows.count('same')} same")
 
 
 def sample(n, seed, lo=100, hi=800):
@@ -1925,25 +2581,30 @@ def sample(n, seed, lo=100, hi=800):
 
 def plant(a, ex, top):
     """damages accepted functions with 1 to 5 edits and searches the way back"""
-    rng = random.Random(a.seed); L = sample(0, a.seed); jobs = []
+    rng = random.Random(a.seed); L = sample(0, a.seed); jobs = []; pick = STRUCT if a.kinds == 'struct' else set(a.kinds.split(',')) if a.kinds else None
+    if a.at: at = [x.split(':') for x in a.at.split(',')]; L = [q for m, r in at for q in sample(0, 1, 1, 9999) if q[:2] == (m, int(r, 16))]
     for m, r, v in L:
         if len(jobs) >= a.plant: break
         try: T = Target(m, r, ROOT / v['unit'], v['name'], top)
         except Fail: continue
         if not T.real['equal']: continue
-        S = Search(T, ex, 1, 1); S.probe(T.start); want = a.edits or len(jobs) % 5 + 1; got = None
+        S = Search(T, ex, 1, 1); S.probe(T.start); want = a.edits or (len(jobs) % 3 if pick else len(jobs) % 5) + 1; got = None
         for _ in range(60):
             t, ks = T.start, []
-            for _ in range(want):
+            for turn in range(want):
                 try: E = Edits(t, S.types, S.know).all()
                 except (ValueError, IndexError): break
                 by = collections.defaultdict(list)
-                for x, (k, _) in E.items(): by[k].append(x)
+                for x, (k, _) in E.items():
+                    if turn or not pick or k in pick: by[k].append(x)
                 if not by: break
                 k = rng.choice(sorted(by)); t = rng.choice(by[k]); ks.append(k)
             q = work(T.ctx, [t])[0] if len(ks) == want else None
             if q and not q['equal'] and q['key'] != T.real['key'] and not q['warn']: got = t, ks, q; break
-        if got: f = top / f'plant_{m}_{r:x}.cpp'; f.write_text(f"// {v['unit']} {r:#x}\n" + got[0] + '\n', encoding='latin1'); jobs.append((m, r, T.title, f, *got, diff(T.start, got[0])))
+        if got: f = (Path(a.keep) if a.keep else top) / f'plant_{m}_{r:x}.cpp'; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(f"// {v['unit']} {r:#x}\n" + got[0] + '\n', encoding='latin1'); jobs.append((m, r, T.title, f, *got, diff(T.start, got[0])))
+    if a.keep:
+        for j in jobs: print(j[0], f'{j[1]:#x}', match.extents(j[0])[j[1]], j[3].resolve().as_posix(), '#', j[2], j[6]['score'], *j[5])
+        return
     def one(j):
         m, r, n, f = j[:4]; p = subprocess.run([sys.executable, '-I', __file__, m, f'{r:#x}', str(f), '-f', n, '--minutes', str(a.minutes), '--jobs', str(a.jobs), '--mode', a.mode, '-o', str(f.with_suffix('.out'))], capture_output=True, text=True); return p.stdout + p.stderr[-400:]
     t = time.time(); won = 0; by = collections.Counter(); kinds = collections.defaultdict(lambda: [0, 0]); rate = []
@@ -1968,7 +2629,7 @@ def main():
     import argparse
     from concurrent.futures import ProcessPoolExecutor
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('args', nargs='*'); p.add_argument('-f', default=''); p.add_argument('-o'); p.add_argument('--minutes', type=float, default=1); p.add_argument('--jobs', type=int, default=8); p.add_argument('--seed', type=int, default=1)
-    p.add_argument('--mode', choices=('climb', 'evolve', 'mix'), default='climb', help='mix: 40 %% of the time climbing, then evolution'); p.add_argument('--before', nargs='*', default=(), help='functions of the unit, or near miss .cpp files, that must stand in front of the target'); p.add_argument('--edits', type=int, default=0, help='with --plant: this number of edits in every function'); p.add_argument('--all', nargs='+'); p.add_argument('--table'); p.add_argument('--found'); p.add_argument('--plant', type=int); p.add_argument('--parallel', type=int, default=4); p.add_argument('--prove', type=int); a = p.parse_args(); calm(); top = scratch()
+    p.add_argument('--mode', choices=('climb', 'evolve', 'mix'), default='climb', help='mix: 40 %% of the time climbing, then evolution'); p.add_argument('--before', nargs='*', default=(), help='functions of the unit, or near miss .cpp files, that must stand in front of the target'); p.add_argument('--edits', type=int, default=0, help='with --plant: this number of edits in every function'); p.add_argument('--all', nargs='+'); p.add_argument('--table'); p.add_argument('--found'); p.add_argument('--plant', type=int); p.add_argument('--kinds', default='', help='with --plant: kinds of the first edit (struct: all edits of the structure)'); p.add_argument('--at', default='', help='with --plant: MODULE:RVA,.. instead of a random choice'); p.add_argument('--keep', help='with --plant: only write the damaged functions to this directory and list them'); p.add_argument('--parallel', type=int, default=4); p.add_argument('--prove', type=int); a = p.parse_args(); calm(); top = scratch()
     try:
         with ProcessPoolExecutor(max(1, a.jobs), initializer=calm) as ex:
             if a.all: many_files(a, ex, top)

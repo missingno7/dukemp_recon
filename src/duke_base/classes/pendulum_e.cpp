@@ -3,6 +3,7 @@
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 #include <math.h>
+#include "plugins/p3_inl.h"
 
 static const int def_direction = 0;
 static const float def_speed = 50.0f;
@@ -64,6 +65,15 @@ void pendulum_e::init()
 	if (start_running != 0.0f)
 		active.receive(sid, uid, start_running);
 	mass.physics = collision;
+}
+
+// The linker folded this copy with mover_e::draw (0xfbca0).
+void pendulum_e::draw(const vec3_t &pos)
+{
+	update_transforms();
+	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+	map_e::vf_106(pos);
+	rend_pop();
 }
 
 void pendulum_e::handler()

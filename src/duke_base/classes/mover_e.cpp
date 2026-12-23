@@ -229,6 +229,15 @@ void mover_e::pre_destroy()
 	lengths = 0;
 }
 
+// The linker folded this copy with mover_lin_e::draw (0xfbca0).
+void mover_e::draw(const vec3_t &pos)
+{
+	update_transforms();
+	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+	map_e::vf_106(pos);
+	rend_pop();
+}
+
 void mover_e::handler()
 {
 	map_e::handler();

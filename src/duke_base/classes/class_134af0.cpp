@@ -1,3 +1,5 @@
+
+
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
@@ -32,11 +34,6 @@ evalue_def_t class_134af0::evd_contents = { actor_model_e::last_evalue_def(), "c
 evalue_def_t class_134af0::evd_rotation = { &class_134af0::evd_contents, "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, 0x1a8, -1, -1, 0, ME_POINT, 0 };
 evalue_def_t class_134af0::evd_scheme_type = { &class_134af0::evd_rotation, "scheme_type", 0, &def_scheme_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(class_134af0, scheme_type), -1, -1, 0, ME_INT, (void *)enum_scheme_type };
 evalue_def_t class_134af0::evd_ambient = { &class_134af0::evd_scheme_type, "ambient", 0, &def_ambient, ET_BOOL, 0x0, 1, -1, offsetof(class_134af0, ambient), -1, -1, 0, ME_BOOL, 0 };
-
-void class_134af0::vf_143(int a1)
-{
-	sub_683d0((const char *)a1, 0);
-}
 
 class_134af0::class_134af0()
 {

@@ -151,7 +151,6 @@ public:
 	void sub_e52a0(const char *text, float time, bool pause);	// show a help message
 	void sub_e35c0();	// frees field_568
 	void sub_e5190();	// plays the title music
-	void sub_e52a0(const char *text, float time, int a3);	// 0xe52a0, shows a subtitle
 };
 
 #endif

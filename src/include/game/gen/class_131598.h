@@ -20,8 +20,6 @@ public:
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
 	virtual void vf_145();	// slot 145
-	void sub_51500(const char *a1);
-	void sub_56160();
 };
 
 #endif

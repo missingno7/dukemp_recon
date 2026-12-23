@@ -234,6 +234,13 @@ void actor_proj_bullet_e::vf_131(const char *key, float value)
 	}
 }
 
+// The linker folded this copy with actor_proj_fm_bolt_e::remove (0x3c820).
+void actor_proj_bullet_e::vf_136()
+{
+	if (!pending_signal && !replicated)
+		srv_kill(server, this);
+}
+
 void actor_proj_bullet_e::place_decals(const vec3_t &from, const vec3_t &to, colldesc_t *desc)
 {
 	tmatcher_t matcher, matcher2;

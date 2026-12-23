@@ -12,7 +12,7 @@ public:
 	snd_element_t *spit_sound;	// 0xee8
 	class_12aab0();
 	virtual ~class_12aab0();
-	virtual const char *get_default_name();
+	virtual const char *get_default_name() = 0;
 	virtual void init();
 	virtual void destroy();
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }

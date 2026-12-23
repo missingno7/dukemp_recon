@@ -259,9 +259,9 @@ game_base_proc_t::game_base_proc_t()
 	hide_panel();
 }
 
-inline vdatalist_t::node_t *get_first(vdatalist_t *list) { return list ? list->get_first() : 0; }
-
 inline vptrlist_t::node_t *get_first(vptrlist_t *list) { return list ? list->get_first() : 0; }
+
+inline vdatalist_t::node_t *get_first(vdatalist_t *list) { return list ? list->get_first() : 0; }
 
 game_base_proc_t::~game_base_proc_t()
 {
@@ -1818,6 +1818,17 @@ void game_base_proc_t::show_map_info()
 			for (unsigned int i = 0; i < settings->map_info_count; i++)
 				((ui_hdl_hud_e *)view->handler_entity)->sub_a12e0(settings->map_info[i].get_text(), i + 1);
 		}
+	}
+}
+
+// The linker folded this copy with game_base_proc_t::play_theme (0xe5190).
+void game_base_proc_t::sub_e5190()
+{
+	if (mode != 12) {
+		if (!theme)
+			theme = snd_new("music/e01/duke_theme.ogg", 14, (entity_proc_t *)-1);
+		if (theme && !snd_playing(theme))
+			snd_play(theme);
 	}
 }
 

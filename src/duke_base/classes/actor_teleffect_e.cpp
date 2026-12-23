@@ -396,18 +396,6 @@ void actor_teleffect_e::sub_75e00()
 		ci_unfix(model);
 }
 
-void actor_teleffect_e::sub_76130(c_item_t *a1)
-{
-	if (model) {
-		ci_unlock(model);
-		model = 0;
-	}
-	if (a1) {
-		model = a1;
-		ci_lock(a1);
-	}
-}
-
 // Rising and falling sprites of the effect: colour from the time, movement by their speed.
 void actor_teleffect_e::sub_75f80()
 {
@@ -437,5 +425,17 @@ void actor_teleffect_e::sub_75f80()
 			else
 				falling[i].pos[1] -= (float)(speed * get_tdelta());
 		}
+	}
+}
+
+void actor_teleffect_e::sub_76130(c_item_t *a1)
+{
+	if (model) {
+		ci_unlock(model);
+		model = 0;
+	}
+	if (a1) {
+		model = a1;
+		ci_lock(a1);
 	}
 }

@@ -3,6 +3,7 @@
 #include "game/gen/game_module_t.h"
 #include "p3/p3_asm.h"
 #include <stddef.h>
+#include "plugins/p3_inl.h"
 
 static const float def_way_factor = 1.0f;
 static const float def_speed = 1.4e-43f;
@@ -94,6 +95,15 @@ void mover_curve_e::destroy()
 	map_e::destroy();
 	if (field_cd4)
 		mem_sys_free(field_cd4);
+}
+
+// The linker folded this copy with mover_e::draw (0xfbca0).
+void mover_curve_e::draw(const vec3_t &pos)
+{
+	update_transforms();
+	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+	map_e::vf_106(pos);
+	rend_pop();
 }
 
 void mover_curve_e::sub_fd0f0()

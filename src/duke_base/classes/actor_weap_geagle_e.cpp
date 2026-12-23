@@ -236,6 +236,26 @@ void actor_weap_geagle_e::c_handler()
 	}
 }
 
+// Every weapon has its own copy; the linker folded them to one (0x587f0).
+void actor_weap_geagle_e::sub_587f0()
+{
+	int old = state;
+	if (!old) {
+		if (WPF_DRAWN & command) {
+			if (vf_135(WPS_UNHOLSTERING)) {
+				draw_enabled = true;
+				state = WPS_UNHOLSTERING;
+				status |= WPF_DRAWN;
+			}
+		}
+	} else {
+		if (old == WPS_UNHOLSTERING && anim_done == true) {
+			vf_135(WPS_IDLE);
+			state = WPS_IDLE;
+		}
+	}
+}
+
 void actor_weap_geagle_e::pre_draw()
 {
 	entity_t::pre_draw();
@@ -275,6 +295,23 @@ void actor_weap_geagle_e::sub_54fc0()
 	} else if (idle_kind >= 0) {
 		idle_kind = -1;
 		vf_139(0.1f, true);
+	}
+}
+
+// Every weapon has its own copy; the linker folded them to one (0x550a0).
+void actor_weap_geagle_e::sub_550a0()
+{
+	if (state != WPS_IDLE && state != WPS_ATTACKING) {
+		if (state == WPS_HOLSTERING && anim_done == true) {
+			state = WPS_NONE;
+			status &= ~WPF_DRAWN;
+		}
+	} else {
+		if (!(command & WPF_DRAWN)) {
+			if (vf_135(WPS_HOLSTERING)) {
+				state = WPS_HOLSTERING;
+			}
+		}
 	}
 }
 
@@ -462,6 +499,21 @@ void actor_weap_geagle_e::vf_131(int a1)
 		return;
 	default:
 		return;
+	}
+}
+
+// The linker folded this copy with actor_weap_base_e::vf_133 (0x53e70).
+void actor_weap_geagle_e::vf_133(vec3_t *out, const vec3_t &offset)
+{
+	if (model_inst) {
+		int bone = skmod_get_bone_index(model_inst, "weapon");
+		if (bone != -1) {
+			matrix_t m;
+			*out = offset;
+			skmod_get_bone_transform(model_inst, bone, &m);
+			m.mult_point(out);
+			mass.axial.matrix.mult_point(out);
+		}
 	}
 }
 

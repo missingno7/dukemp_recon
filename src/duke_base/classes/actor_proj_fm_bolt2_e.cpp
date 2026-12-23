@@ -54,6 +54,58 @@ actor_proj_fm_bolt2_e::~actor_proj_fm_bolt2_e()
 {
 }
 
+void actor_proj_fm_bolt2_e::init()
+{
+	class_12da78::init();
+	float now = (float)get_time();
+	expire_time = now + 5.0f;
+	mass.coll_matcher.deny_superset(2, 0x1000, false);
+	mass.stop_matcher.deny_superset(2, 0x1000, false);
+	mass.coll_matcher.deny_superset(2, 0x800, false);
+	mass.stop_matcher.deny_superset(2, 0x800, false);
+	mass.coll_matcher.deny_superset(2, 0x400, false);
+	mass.stop_matcher.deny_superset(2, 0x400, false);
+	mass.coll_matcher.deny_superset(2, 0x20000000, false);
+	mass.stop_matcher.deny_superset(2, 0x20000000, false);
+	electric_finger_t *finger = &bolt;
+	finger->fixed_end = true;
+	finger->width = 6.0f;
+	finger->init(20);
+	finger->ignore(this, 0.2f, true, true);
+	finger->active = true;
+	finger->waves.reset();
+	finger->waves.add(10.0f, 1.0f, 80.0f, 0.0f);
+	finger->waves.add(2.0f, 10.0f, 15.0f, 0.0f);
+	sparks.coll_matcher.reset_rules(false);
+	sparks.stop_matcher.reset_rules(false);
+	sparks.stop_matcher.deny_superset(0x100, 0x10000, false);
+	sparks.stop_matcher.deny_superset(0x100, 0x20000, false);
+	sparks.stop_matcher.accept_superset(0x100, 0, true);
+	sparks.set_shader("shaders/particles/spark.shd");
+	sparks.alloc(40, 0);
+	sparks.gravity.set(0.0f, -300.0f, 0.0f);
+	flash = false;
+	flash_shader = mm_precache("shaders/particles/electric_finger_flash.shd");
+	flash_vertices[0].set(-20.0f, 20.0f, 0.0f);
+	flash_vertices[1].set(20.0f, 20.0f, 0.0f);
+	flash_vertices[2].set(-20.0f, -20.0f, 0.0f);
+	flash_vertices[3].set(20.0f, 20.0f, 0.0f);
+	flash_vertices[4].set(20.0f, -20.0f, 0.0f);
+	flash_vertices[5].set(-20.0f, -20.0f, 0.0f);
+	flash_uv[0].set(0.0f, 0.0f);
+	flash_uv[1].set(1.0f, 0.0f);
+	flash_uv[2].set(0.0f, 1.0f);
+	flash_uv[3].set(1.0f, 0.0f);
+	flash_uv[4].set(1.0f, 1.0f);
+	flash_uv[5].set(0.0f, 1.0f);
+	flash_colors[0] = 0xffffffff;
+	flash_colors[1] = 0xffffffff;
+	flash_colors[2] = 0xffffffff;
+	flash_colors[3] = 0xffffffff;
+	flash_colors[4] = 0xffffffff;
+	flash_colors[5] = 0xffffffff;
+}
+
 void actor_proj_fm_bolt2_e::c_handler()
 {
 	class_12da78::c_handler();

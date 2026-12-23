@@ -81,3 +81,25 @@ void player_state_7_t::think(actor_player_e *p)
 		p->move_along_ground(step);
 	}
 }
+
+// The linker folded this copy with player_state_3_t::physics (0x835d0).
+void player_state_7_t::physics(actor_player_e *p)
+{
+	if (p->sub_775b0(22) <= 0.0f)
+		p->apply_gravity();
+}
+
+// The linker folded this copy with player_state_4_t::touch (0x83da0).
+void player_state_7_t::touch(actor_player_e *p, colldesc_t *desc)
+{
+	if (desc->field_34 && (desc->entity->type & 2) && (desc->entity->type_user & 0x20) && p->mass.stop_matcher.validate(desc->entity))
+		((class_137000 *)desc->entity)->vf_102(0, 100000.0f, p->vf_100(), p, p);
+}
+
+// The linker folded this copy with player_state_5_t::vf_16 (0x87fa0).
+void player_state_7_t::vf_16(actor_player_e *p)
+{
+	if (p->field_df0)
+		p->field_df0->command &= ~WPF_FIRE;
+	p->sub_77620(1);
+}

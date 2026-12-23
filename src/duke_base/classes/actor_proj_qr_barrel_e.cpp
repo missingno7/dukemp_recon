@@ -27,6 +27,16 @@ actor_proj_qr_barrel_e::~actor_proj_qr_barrel_e()
 {
 }
 
+// The linker folded this copy with actor_proj_pbomb_e::destroy (0x4fe60).
+void actor_proj_qr_barrel_e::destroy()
+{
+	class_12da78::destroy();
+	if (field_c38) {
+		snd_delete(field_c38);
+	}
+	field_c38 = 0;
+}
+
 void actor_proj_qr_barrel_e::c_handler()
 {
 	class_12da78::c_handler();

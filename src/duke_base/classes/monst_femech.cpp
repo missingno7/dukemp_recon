@@ -661,6 +661,18 @@ void monst_femech3_e::init()
 	}
 }
 
+// The linker folded this copy with monst_femech3_e::vf_199 (0x1ac50).
+void monst_femech2_e::vf_199(int a1)
+{
+	if (a1 == 27 || a1 == 33) {
+		for (int i = 0; i < 3; i++)
+			bolts[i].active = true;
+		sub_33d50(0.6f, 6, 0);
+		sub_33d50(0.3f, 5, 0);
+	}
+	class_127ab0::vf_199(a1);
+}
+
 void monst_femech3_e::vf_199(int a1)
 {
 	if (a1 == 27 || a1 == 33) {

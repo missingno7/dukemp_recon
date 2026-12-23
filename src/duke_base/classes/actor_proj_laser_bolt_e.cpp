@@ -73,6 +73,96 @@ void actor_proj_laser_bolt_e::physics()
 	sub_38fc0(&mass.stop_matcher);
 }
 
+void actor_proj_laser_bolt_e::init()
+{
+	class_12da78::init();
+	double time = server->loc_time;
+	spawn_time = (float)time;
+	expire_time = spawn_time + 10.0f;
+	mass.coll_matcher.reset_rules(true);
+	mass.stop_matcher.reset_rules(true);
+	mass.coll_matcher.deny_superset(2, 0x1000, false);
+	mass.coll_matcher.deny_superset(2, 0x400, false);
+	mass.coll_matcher.deny_superset(2, 0x800, false);
+	mass.stop_matcher.deny_superset(2, 0x1000, false);
+	mass.stop_matcher.deny_superset(2, 0x400, false);
+	mass.stop_matcher.deny_superset(2, 0x800, false);
+	mass.coll_matcher.deny_superset(0x100, 0x10000, false);
+	mass.stop_matcher.deny_superset(0x100, 0x10000, false);
+	mass.coll_matcher.deny_superset(0x100, 0x20000, false);
+	mass.stop_matcher.deny_superset(0x100, 0x20000, false);
+	mass.coll_matcher.deny_superset(2, 0x20000000, false);
+	mass.stop_matcher.deny_superset(2, 0x20000000, false);
+	laser_quad_t *quad = &beam;
+	quad->shader = mm_precache("shaders/particles/proj_laserbolt.shd");
+	quad->pos[0][0] = 0.0f;
+	quad->pos[0][1] = 3.5f;
+	quad->pos[0][2] = 0.0f;
+	quad->set_uv(0, 0.0f, 0.0f);
+	quad->color[0] = 0xffffffff;
+	quad->pos[1][0] = 0.0f;
+	quad->pos[1][1] = 3.5f;
+	quad->pos[1][2] = -length;
+	quad->set_uv(1, 1.0f, 0.0f);
+	quad->color[1] = 0xffffffff;
+	quad->pos[2][0] = 0.0f;
+	quad->pos[2][1] = -3.5f;
+	quad->pos[2][2] = 0.0f;
+	quad->set_uv(2, 0.0f, 1.0f);
+	quad->color[2] = 0xffffffff;
+	quad->pos[3][0] = 0.0f;
+	quad->pos[3][1] = 3.5f;
+	quad->pos[3][2] = -length;
+	quad->set_uv(3, 1.0f, 0.0f);
+	quad->color[3] = 0xffffffff;
+	quad->pos[4][0] = 0.0f;
+	quad->pos[4][1] = -3.5f;
+	quad->pos[4][2] = -length;
+	quad->set_uv(4, 1.0f, 1.0f);
+	quad->color[4] = 0xffffffff;
+	quad->pos[5][0] = 0.0f;
+	quad->pos[5][1] = -3.5f;
+	quad->pos[5][2] = 0.0f;
+	quad->set_uv(5, 0.0f, 1.0f);
+	quad->color[5] = 0xffffffff;
+	quad = &heat;
+	quad->shader = mm_precache("shaders/particles/proj_plasma_quad->shd");
+	heat_size = 20.0f;
+	heat_fade = 1.0f;
+	field_d8c.set(0.0f, 0.0f, 0.0f);
+	heat_shape[0][0] = -1.0f;
+	heat_shape[0][1] = 1.0f;
+	heat_shape[0][2] = 0.0f;
+	quad->set_uv(0, 0.0f, 0.0f);
+	quad->color[0] = 0xffffffff;
+	heat_shape[1][0] = 1.0f;
+	heat_shape[1][1] = 1.0f;
+	heat_shape[1][2] = 0.0f;
+	quad->set_uv(1, 1.0f, 0.0f);
+	quad->color[1] = 0xffffffff;
+	heat_shape[2][0] = -1.0f;
+	heat_shape[2][1] = -1.0f;
+	heat_shape[2][2] = 0.0f;
+	quad->set_uv(2, 0.0f, 1.0f);
+	quad->color[2] = 0xffffffff;
+	heat_shape[3][0] = 1.0f;
+	heat_shape[3][1] = 1.0f;
+	heat_shape[3][2] = 0.0f;
+	quad->set_uv(3, 1.0f, 0.0f);
+	quad->color[3] = 0xffffffff;
+	heat_shape[4][0] = 1.0f;
+	heat_shape[4][1] = -1.0f;
+	heat_shape[4][2] = 0.0f;
+	quad->set_uv(4, 1.0f, 1.0f);
+	quad->color[4] = 0xffffffff;
+	heat_shape[5][0] = -1.0f;
+	heat_shape[5][1] = -1.0f;
+	heat_shape[5][2] = 0.0f;
+	quad->set_uv(5, 0.0f, 1.0f);
+	quad->color[5] = 0xffffffff;
+	hit_sound = snd_new("sounds/e01/weap/laser_hit.ogg", 1, server);
+}
+
 void actor_proj_laser_bolt_e::c_handler()
 {
 	class_12da78::c_handler();

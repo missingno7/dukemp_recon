@@ -182,6 +182,13 @@ void class_129970::destroy()
 	class_12b838::destroy();
 }
 
+// The linker folded this copy with class_12b4d8::draw (0x2b420).
+void class_129970::draw(const vec3_t &a1)
+{
+	class_12b838::draw(a1);
+	sub_34e70(a1);
+}
+
 void class_129970::vf_147()
 {
 	class_12b838::vf_147();

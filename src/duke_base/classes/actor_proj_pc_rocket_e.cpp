@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game/gen/game_module_t.h"
+#include "pmd/engine_inline.h"
 
 const char *classname_actor_proj_pc_rocket = "actor_proj_pc_rocket";
 
@@ -26,22 +27,6 @@ actor_proj_pc_rocket_e::actor_proj_pc_rocket_e()
 
 actor_proj_pc_rocket_e::~actor_proj_pc_rocket_e()
 {
-}
-
-void actor_proj_pc_rocket_e::destroy()
-{
-	class_12da78::destroy();
-	if (field_bd4) {
-		snd_delete(field_bd4);
-		field_bd4 = 0;
-	}
-}
-
-void actor_proj_pc_rocket_e::physics()
-{
-	actor_mover_e::physics();
-	sub_38fc0(&mass.coll_matcher);
-	sub_38fc0(&mass.stop_matcher);
 }
 
 void actor_proj_pc_rocket_e::init()
@@ -60,6 +45,58 @@ void actor_proj_pc_rocket_e::init()
 			exhaust = (jet_exhaust_e *)child;
 			break;
 		}
+	}
+}
+
+void actor_proj_pc_rocket_e::destroy()
+{
+	class_12da78::destroy();
+	if (field_bd4) {
+		snd_delete(field_bd4);
+		field_bd4 = 0;
+	}
+}
+
+// The linker folded this copy with actor_proj_homing_grenade_e::draw (0x4f980).
+void actor_proj_pc_rocket_e::draw(const vec3_t &a1)
+{
+	class_12da78::draw(a1);
+	if (game_module->sub_e6eb0()) {
+		matrix_t m;
+		vec3_t rotation;
+		vec3_t last;
+		vec3_t point;
+		int i, j;
+
+		m.unify();
+		m.translate(mass.r_position);
+		rend_push_mult(&m, &m);
+		rend_set_projection_type((projection_mode_t)1);
+		for (i = 0; i <= 360; i += 30) {
+			last.set(0.0f, 0.0f, damage_radius);
+			rotation.set(0.0f, i, 0.0f);
+			last.rotate(rotation);
+			for (j = 30; j <= 360; j += 30) {
+				point.set(0.0f, 0.0f, damage_radius);
+				rotation.set(j, i, 0.0f);
+				point.rotate(rotation);
+				rend_line_plain(0xff00ff, point, last);
+				last = point;
+			}
+		}
+		for (i = 0; i <= 360; i += 30) {
+			last.set(0.0f, 0.0f, damage_radius);
+			rotation.set(i, 0.0f, 0.0f);
+			last.rotate(rotation);
+			for (j = 30; j <= 360; j += 30) {
+				point.set(0.0f, 0.0f, damage_radius);
+				rotation.set(i, j, 0.0f);
+				point.rotate(rotation);
+				rend_line_plain(0xff00ff, point, last);
+				last = point;
+			}
+		}
+		rend_pop();
 	}
 }
 
@@ -137,6 +174,13 @@ void actor_proj_pc_rocket_e::touch(colldesc_t *c)
 	class_12da78::touch(c);
 	if (c->field_34)
 		hit = true;
+}
+
+void actor_proj_pc_rocket_e::physics()
+{
+	actor_mover_e::physics();
+	sub_38fc0(&mass.coll_matcher);
+	sub_38fc0(&mass.stop_matcher);
 }
 
 void actor_proj_pc_rocket_e::vf_136()

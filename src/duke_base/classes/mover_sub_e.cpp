@@ -149,76 +149,6 @@ void mover_sub_e::vf_108()
 		active.receive(sid, uid, path->active.value);
 }
 
-void mover_sub_e::vf_118(int a1)
-{
-	mover_e::vf_118(a1);
-	if (play_way_sounds) {
-		if (((mover_adv_e *)path)->way_sound_count > (unsigned int)a1 && ((mover_adv_e *)path)->way_sound[a1][0])
-			snd_play(way_elements[a1]);
-	}
-}
-
-void mover_sub_e::vf_121(object_e *a1)
-{
-	float distance = path->vf_113(cur_point, next_point, way_position.dist(mass.r_position));
-	if (path != this) {
-		path->move_time = max(0.0f, path->move_time - distance);
-		distance = vf_112(path->cur_point, path->next_point, path->move_time);
-		path->vf_111(path->cur_point, path->next_point, distance);
-		spawn_search("s=%d?t=%d?Y=%d", sid, 0x1000000, 0x10);
-		mover_sub_e *mover;
-		while ((mover = (mover_sub_e *)spawn_search_get()) != 0) {
-			if (mover->path == path)
-				mover->vf_110();
-		}
-		spawn_search_stop();
-	}
-}
-
-bool mover_sub_e::edit_evalue_valid(evalue_def_t *def)
-{
-	const char *name = def->name;
-	bool valid = false;
-	if (!strcmp(name, "min_dist") || !strcmp(name, "max_dist")) {
-		if (run_sound[0])
-			valid = true;
-		if (stop_sound[0])
-			valid = true;
-		if (start_sound[0])
-			valid = true;
-		return valid || play_way_sounds;
-	}
-	return mover_adv_e::edit_evalue_valid(def);
-}
-
-void mover_sub_e::draw(const vec3_t &a1)
-{
-	if (!field_fa6) {
-		mover_adv_e::draw(a1);
-	}
-}
-
-void mover_sub_e::store_user_state(void *a1)
-{
-	int v1 = 1;
-	mover_e::store_user_state(a1);
-	vfs_write(a1, &v1, 4);
-	vfs_write(a1, &field_fa0, 4);
-	vfs_write(a1, &field_fa4, 1);
-	vfs_write(a1, &field_fa5, 1);
-	vfs_write(a1, &field_fa6, 1);
-}
-
-void mover_sub_e::restore_user_state(void *a1)
-{
-	mover_e::restore_user_state(a1);
-	int v1;
-	vfs_read(a1, &v1, 4);
-	vfs_read(a1, &field_fa0, 4);
-	vfs_read(a1, &field_fa4, 1);
-	vfs_read(a1, &field_fa5, 1);
-	vfs_read(a1, &field_fa6, 1);
-}
 bool mover_sub_e::vf_110()
 {
 	int old_point = cur_point;
@@ -301,4 +231,73 @@ bool mover_sub_e::vf_110()
 	return false;
 }
 
+void mover_sub_e::vf_118(int a1)
+{
+	mover_e::vf_118(a1);
+	if (play_way_sounds) {
+		if (((mover_adv_e *)path)->way_sound_count > (unsigned int)a1 && ((mover_adv_e *)path)->way_sound[a1][0])
+			snd_play(way_elements[a1]);
+	}
+}
 
+void mover_sub_e::vf_121(object_e *a1)
+{
+	float distance = path->vf_113(cur_point, next_point, way_position.dist(mass.r_position));
+	if (path != this) {
+		path->move_time = max(0.0f, path->move_time - distance);
+		distance = vf_112(path->cur_point, path->next_point, path->move_time);
+		path->vf_111(path->cur_point, path->next_point, distance);
+		spawn_search("s=%d?t=%d?Y=%d", sid, 0x1000000, 0x10);
+		mover_sub_e *mover;
+		while ((mover = (mover_sub_e *)spawn_search_get()) != 0) {
+			if (mover->path == path)
+				mover->vf_110();
+		}
+		spawn_search_stop();
+	}
+}
+
+bool mover_sub_e::edit_evalue_valid(evalue_def_t *def)
+{
+	const char *name = def->name;
+	bool valid = false;
+	if (!strcmp(name, "min_dist") || !strcmp(name, "max_dist")) {
+		if (run_sound[0])
+			valid = true;
+		if (stop_sound[0])
+			valid = true;
+		if (start_sound[0])
+			valid = true;
+		return valid || play_way_sounds;
+	}
+	return mover_adv_e::edit_evalue_valid(def);
+}
+
+void mover_sub_e::draw(const vec3_t &a1)
+{
+	if (!field_fa6) {
+		mover_adv_e::draw(a1);
+	}
+}
+
+void mover_sub_e::store_user_state(void *a1)
+{
+	int v1 = 1;
+	mover_e::store_user_state(a1);
+	vfs_write(a1, &v1, 4);
+	vfs_write(a1, &field_fa0, 4);
+	vfs_write(a1, &field_fa4, 1);
+	vfs_write(a1, &field_fa5, 1);
+	vfs_write(a1, &field_fa6, 1);
+}
+
+void mover_sub_e::restore_user_state(void *a1)
+{
+	mover_e::restore_user_state(a1);
+	int v1;
+	vfs_read(a1, &v1, 4);
+	vfs_read(a1, &field_fa0, 4);
+	vfs_read(a1, &field_fa4, 1);
+	vfs_read(a1, &field_fa5, 1);
+	vfs_read(a1, &field_fa6, 1);
+}

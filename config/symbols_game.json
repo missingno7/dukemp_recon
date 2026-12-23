@@ -2544,13 +2544,6 @@
 "?get_default_name@breakable_obstacle_e@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x13e9d0; class and member names: see tools/classgen.py", "rva": "0xbbba0"},
 "?get_default_name@camera_effect_explosion_e@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x140428; class and member names: see tools/classgen.py", "rva": "0xcebe0"},
 "?get_default_name@camera_quake_e@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x140548; class and member names: see tools/classgen.py", "rva": "0xcefd0"},
-"?get_default_name@class_127ab0@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x127b00; class and member names: see tools/classgen.py", "rva": "0x11db26"},
-"?get_default_name@class_1284e8@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x128538; class and member names: see tools/classgen.py", "rva": "0x11db26"},
-"?get_default_name@class_129970@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x1299c0; class and member names: see tools/classgen.py", "rva": "0x11db26"},
-"?get_default_name@class_129cd8@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x129d28; class and member names: see tools/classgen.py", "rva": "0x11db26"},
-"?get_default_name@class_12a088@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x12a0d8; class and member names: see tools/classgen.py", "rva": "0x11db26"},
-"?get_default_name@class_12aab0@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x12ab00; class and member names: see tools/classgen.py", "rva": "0x11db26"},
-"?get_default_name@class_12b4d8@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x12b528; class and member names: see tools/classgen.py", "rva": "0x11db26"},
 "?get_default_name@cmp_e@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x1486a0; class and member names: see tools/classgen.py", "rva": "0x104120"},
 "?get_default_name@cmp_set_e@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x13c5c8; class and member names: see tools/classgen.py", "rva": "0xabfb0"},
 "?get_default_name@command_e@@UAEPBDXZ": {"evidence": "vtable slot 20 at 0x13c6c8; class and member names: see tools/classgen.py", "rva": "0xac220"},
@@ -5628,6 +5621,7 @@
 "src/duke_base/classes/wave_effector_e.cpp|_map_vertex": {"evidence": "STRONG: the word at 0x16f414 holds the address of the stream table that starts 40 bytes before it; no code refers to it; name ours", "rva": "0x16f414"},
 "src/duke_base/game_module.cpp|?vec3_dot@@YAMABVvec3_t@@0@Z": {"evidence": "STRONG: called at 0x4114 in 0x3e20; name ours", "rva": "0x59b50"},
 "src/duke_base/game_module.cpp|?vec3_normalize@@YAXPAVvec3_t@@@Z": {"evidence": "STRONG: called at 0x3818 in 0x3610; name ours", "rva": "0x42e70"},
+"src/duke_base/module_process.cpp|_main_menu_command": {"evidence": "STRONG: the word at 0x178270 points to the menu command string at 0x159e80, as the other copies of this header pointer do (e.g. 0x174694); no code refers to it; name ours", "rva": "0x178270"},
 "src/duke_base/particle_system.cpp|?compare_depth@@YAHPBX0@Z": {"evidence": "STRONG: address taken in 0xc64e0; name ours", "rva": "0xc6670"}
 }
 }

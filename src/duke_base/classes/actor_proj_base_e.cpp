@@ -223,3 +223,10 @@ void actor_proj_base_e::vf_131(const char *key, float value)
 	if (strcmp("proj_damage", key) == 0)
 		damage = value;
 }
+
+// The linker folded this copy with actor_proj_fm_bolt_e::remove (0x3c820).
+void actor_proj_base_e::vf_136()
+{
+	if (!pending_signal && !replicated)
+		srv_kill(server, this);
+}

@@ -141,6 +141,23 @@ void actor_weap_pbomb_e::c_handler()
 		check_ammo();
 }
 
+// Every weapon has its own copy; the linker folded them to one (0x550a0).
+void actor_weap_pbomb_e::sub_550a0()
+{
+	if (state != WPS_IDLE && state != WPS_ATTACKING) {
+		if (state == WPS_HOLSTERING && anim_done == true) {
+			state = WPS_NONE;
+			status &= ~WPF_DRAWN;
+		}
+	} else {
+		if (!(command & WPF_DRAWN)) {
+			if (vf_135(WPS_HOLSTERING)) {
+				state = WPS_HOLSTERING;
+			}
+		}
+	}
+}
+
 void actor_weap_pbomb_e::pre_draw()
 {
 	entity_t::pre_draw();

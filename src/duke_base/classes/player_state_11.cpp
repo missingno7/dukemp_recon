@@ -11,6 +11,7 @@
 #include "game/gen/actor_player_e.h"
 #include "game/gen/area_switch_e.h"
 #include "game/gen/class_138490.h"
+#include "game/gen/actor_weap_base_e.h"
 
 void player_state_11_t::enter(actor_player_e *p, int previous)
 {
@@ -32,6 +33,11 @@ void player_state_11_t::enter(actor_player_e *p, int previous)
 		}
 		p->sub_77620(1);
 	}
+}
+
+// The linker folded this copy with player_state_0_t::leave (0xee2f0).
+void player_state_11_t::leave(actor_player_e *p, int next)
+{
 }
 
 void player_state_11_t::store(actor_player_e *p, void *file)
@@ -143,12 +149,25 @@ void player_state_11_t::think(actor_player_e *p)
 	}
 }
 
+// The linker folded this copy with player_state_0_t::physics (0x7fa10).
+void player_state_11_t::physics(actor_player_e *p)
+{
+	p->apply_gravity();
+}
+
 void player_state_11_t::touch(actor_player_e *p, colldesc_t *desc)
 {
 	if (!field_4 && p->field_c1c != 6 && p->field_c1c != 7 && p->field_c1c != 8 && p->field_c1c != 9) {
 		if (desc->field_34 && (desc->entity->type & 2) && (desc->entity->type_user & 0x20) && p->mass.stop_matcher.validate(desc->entity))
 			((class_137000 *)desc->entity)->vf_102(0, 100000.0f, p->vf_100(), p, p);
 	}
+}
+
+// The linker folded this copy with player_state_0_t::vf_16 (0x87b50).
+void player_state_11_t::vf_16(actor_player_e *p)
+{
+	if (p->field_df0)
+		p->field_df0->command &= ~WPF_FIRE;
 }
 
 bool player_state_11_t::sub_87b70(actor_player_e *p)

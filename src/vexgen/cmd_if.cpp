@@ -29,7 +29,7 @@ void cmd_if_init(void *handle)
 	cmd_register_command = (void (*)(cmd_t *))GetProcAddress((HMODULE)handle, "cmd_register_command");
 	cmd_unregister_command = (void (*)())GetProcAddress((HMODULE)handle, "cmd_unregister_command");
 	cmd_add = (void (*)())GetProcAddress((HMODULE)handle, "cmd_add");
-	cvar_register_variable = (void (*)())GetProcAddress((HMODULE)handle, "cvar_register_variable");
+	cvar_register_variable = (void (*)(cvar_t *, bool))GetProcAddress((HMODULE)handle, "cvar_register_variable");
 	cvar_link = (void (*)())GetProcAddress((HMODULE)handle, "cvar_link");
 	cvar_get = (cvar_t *(*)(const char *))GetProcAddress((HMODULE)handle, "cvar_get");
 	cvar_get_list = (cvar_t * (*)())GetProcAddress((HMODULE)handle, "cvar_get_list");

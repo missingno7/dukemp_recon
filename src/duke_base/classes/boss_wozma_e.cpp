@@ -164,25 +164,6 @@ void boss_wozma_e::c_handler()
 	}
 }
 
-void boss_wozma_e::touch(colldesc_t *a1)
-{
-	if (a1->entity == player)
-		player->vf_102(2, 20000.0f, field_b20, this, this);
-	actor_mover_e::touch(a1);
-}
-
-void boss_wozma_e::pre_draw()
-{
-	update_transforms();
-	entity_t::pre_draw();
-}
-
-void boss_wozma_e::draw(const vec3_t &a1)
-{
-	actor_model_e::draw(a1);
-	if (game_module->sub_e6eb0())
-		rend_set_projection_type(PM_FRUSTUM);
-}
 void boss_wozma_e::sub_17910()
 {
 	if (player) {
@@ -244,3 +225,22 @@ void boss_wozma_e::sub_17910()
 	}
 }
 
+void boss_wozma_e::touch(colldesc_t *a1)
+{
+	if (a1->entity == player)
+		player->vf_102(2, 20000.0f, field_b20, this, this);
+	actor_mover_e::touch(a1);
+}
+
+void boss_wozma_e::pre_draw()
+{
+	update_transforms();
+	entity_t::pre_draw();
+}
+
+void boss_wozma_e::draw(const vec3_t &a1)
+{
+	actor_model_e::draw(a1);
+	if (game_module->sub_e6eb0())
+		rend_set_projection_type(PM_FRUSTUM);
+}

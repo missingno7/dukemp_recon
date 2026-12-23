@@ -114,8 +114,7 @@ public:
 	void sub_51520();	// state of the player that owns the weapon
 	void sub_516b0(vec3_t *velocity);
 	void sub_51730();
-	void sub_550a0();
-	void sub_587f0();
+	void sub_51500(const char *a1);
 };
 
 #endif

@@ -2373,6 +2373,40 @@ void actor_player_e::update_local_transforms()
 	mass.axial.rotate(field_e90);
 }
 
+void actor_player_e::draw(const vec3_t &a1)
+{
+	vptrlist_t::node_t *n = field_eb4->get_first();
+	if (field_b7c == 17)
+		return;
+	class_137378::draw(a1);
+	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+	while (n) {
+		((damage_effect_t *)n->ptr)->sub_cca40(a1, server->loc_tdelta);
+		n = n->next;
+	}
+	rend_pop();
+	if (game_module->sub_e6eb0()) {
+		camera_shot_t shot;
+		matrix_t matrix;
+		vec3_t line[3];
+		rend_set_projection_type((projection_mode_t)1);
+		if (field_b20)
+			field_b20->vf_119(this, &shot);
+		rend_line_plain(0xffff00, shot.rotation + vec3_t(0.0f, -10.0f, 0.0f), shot.rotation + vec3_t(0.0f, 10.0f, 0.0f));
+		rend_line_plain(0xffff00, shot.rotation + vec3_t(-10.0f, 0.0f, 0.0f), shot.rotation + vec3_t(10.0f, 0.0f, 0.0f));
+		rend_line_plain(0xffff00, shot.rotation + vec3_t(0.0f, 0.0f, -10.0f), shot.rotation + vec3_t(0.0f, 0.0f, 10.0f));
+		matrix.unify();
+		matrix.translate(mass.r_position);
+		matrix.rotate(mass.c_rotation);
+		line[0] = vec3_t(0.0f, mass.dimensions[1], -mass.dimensions[2]);
+		matrix.mult_point(&line[0]);
+		line[1] = line[0] + mass.position_velocity;
+		rend_line_plain(0xa0, line[0], line[1]);
+		line[1] = line[0] + field_e40;
+		rend_line_plain(0xa000, line[0], line[1]);
+	}
+}
+
 void actor_player_e::vf_146()
 {
 	if (field_dfc)
@@ -3004,38 +3038,3 @@ void actor_player_e::sub_7f2f0(area_teleport_e *a1)
 void actor_player_e::s_handler()
 {
 }
-void actor_player_e::draw(const vec3_t &a1)
-{
-	vptrlist_t::node_t *n = field_eb4->get_first();
-	if (field_b7c == 17)
-		return;
-	class_137378::draw(a1);
-	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
-	while (n) {
-		((damage_effect_t *)n->ptr)->sub_cca40(a1, server->loc_tdelta);
-		n = n->next;
-	}
-	rend_pop();
-	if (game_module->sub_e6eb0()) {
-		camera_shot_t shot;
-		matrix_t matrix;
-		vec3_t line[3];
-		rend_set_projection_type((projection_mode_t)1);
-		if (field_b20)
-			field_b20->vf_119(this, &shot);
-		rend_line_plain(0xffff00, shot.rotation + vec3_t(0.0f, -10.0f, 0.0f), shot.rotation + vec3_t(0.0f, 10.0f, 0.0f));
-		rend_line_plain(0xffff00, shot.rotation + vec3_t(-10.0f, 0.0f, 0.0f), shot.rotation + vec3_t(10.0f, 0.0f, 0.0f));
-		rend_line_plain(0xffff00, shot.rotation + vec3_t(0.0f, 0.0f, -10.0f), shot.rotation + vec3_t(0.0f, 0.0f, 10.0f));
-		matrix.unify();
-		matrix.translate(mass.r_position);
-		matrix.rotate(mass.c_rotation);
-		line[0] = vec3_t(0.0f, mass.dimensions[1], -mass.dimensions[2]);
-		matrix.mult_point(&line[0]);
-		line[1] = line[0] + mass.position_velocity;
-		rend_line_plain(0xa0, line[0], line[1]);
-		line[1] = line[0] + field_e40;
-		rend_line_plain(0xa000, line[0], line[1]);
-	}
-}
-
-

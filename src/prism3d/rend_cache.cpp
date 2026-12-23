@@ -373,6 +373,93 @@ public:
 
 #define MAX_SPRITES 416  // in one packet
 
+// Squares that face the camera. next: the sprites are a list, not an array.
+P3_EXPORT void rend_sprite(c_item_t *item, const vec3_t &pos, float radius, int count, sprite_t *sprite, float scale_x, float scale_y,
+	uchar_or_bool next, float time)
+{
+	int width, height;
+	matrix_t m;
+
+	if (!item)
+		return;
+	shader_t *shader = (shader_t *)ci_get_mem_fix(item);
+	shader->layer_sizes(&width, &height);
+	ci_unfix(item);
+	mult_matrix_matrix_no(&m, *matrix, *camera);
+	rend_push();
+	rend_identity();
+	int n = count > MAX_SPRITES ? MAX_SPRITES : count;
+	while (count) {
+		cache_geometry_t *g = alloc_geometry(0x45, n * 6, 0);
+		if (!g)
+			break;
+		rpacket_t *packet = rend_alloc_packet();
+		packet->desc = &sprite_desc;
+		packet->flags = 1;
+		packet->driver = &cache_driver;
+		packet->user[0] = g;
+		r_proto_t *proto = rend_alloc_proto(1);
+		proto->type = G_TRIANGLE_LIST;
+		proto->set_packet(packet);
+		proto->set_shader(item);
+		proto->flags = 1;
+		g->vertex_count = n * 6;
+		if (time > 0.0f) {
+			proto->flags |= 2;
+			proto->time = time;
+		}
+		vec3_t *v = g->point[0];
+		vec2_t *t = g->coord[0];
+		unsigned long *c = g->diffuse[0];
+		g->radius = radius;
+		mult_point_matrixf(&g->center, &pos, matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		float w = (float)width * scale_x;
+		float h = (float)height * scale_y;
+		count -= n;
+		vec3_t p, axis[2];
+		for (int i = 0; i < n; i++) {
+			mult_point_matrixf(&p, &sprite->pos, &m, 1, sizeof(vec3_t), sizeof(vec3_t));
+			t[0].set(sprite->u0, sprite->v0);
+			t[1].set(sprite->u1, sprite->v0);
+			t[2].set(sprite->u1, sprite->v1);
+			t[3] = t[0];
+			t[4] = t[2];
+			t[5].set(sprite->u0, sprite->v1);
+			c[0] = c[1] = c[2] = c[3] = c[4] = c[5] = sprite->color;
+			v[0] = v[1] = v[2] = v[5] = p;
+			if (sprite->rotation != 0.0f) {
+				double sine_d, cosine_d;
+				float angle = DEG2RAD(sprite->rotation);
+				sincos(angle, &sine_d, &cosine_d);
+				float sine = (float)sine_d;
+				float cosine = (float)cosine_d;
+				float minus_sine = -sine;
+				axis[0].set(cosine, sine, 0.0f);
+				axis[1].set(minus_sine, cosine, 0.0f);
+				axis[0] *= w * sprite->size;
+				axis[1] *= h * sprite->size;
+			} else {
+				axis[0].set(w * sprite->size, 0.0f, 0.0f);
+				axis[1].set(0.0f, h * sprite->size, 0.0f);
+			}
+			(v[0] -= axis[0]) += axis[1];
+			(v[1] += axis[0]) += axis[1];
+			(v[2] += axis[0]) -= axis[1];
+			v[3] = v[0];
+			v[4] = v[2];
+			(v[5] -= axis[0]) -= axis[1];
+			v += 6;
+			t += 6;
+			c += 6;
+			sprite = next ? sprite->next : sprite + 1;
+		}
+		rend_queue_proto(proto);
+		packet->dec_refs();
+		n = count > MAX_SPRITES ? MAX_SPRITES : count;
+	}
+	rend_pop();
+}
+
 static fog_mode_t fog_mode;
 static float fog_value;
 static unsigned long fog_color = 0xffffffff;

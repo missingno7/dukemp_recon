@@ -132,6 +132,23 @@ void actor_weap_gray_e::c_handler()
 	}
 }
 
+// Every weapon has its own copy; the linker folded them to one (0x550a0).
+void actor_weap_gray_e::sub_550a0()
+{
+	if (state != WPS_IDLE && state != WPS_ATTACKING) {
+		if (state == WPS_HOLSTERING && anim_done == true) {
+			state = WPS_NONE;
+			status &= ~WPF_DRAWN;
+		}
+	} else {
+		if (!(command & WPF_DRAWN)) {
+			if (vf_135(WPS_HOLSTERING)) {
+				state = WPS_HOLSTERING;
+			}
+		}
+	}
+}
+
 void actor_weap_gray_e::pre_draw()
 {
 	entity_t::pre_draw();
@@ -189,6 +206,25 @@ void actor_weap_gray_e::sub_56080()
 				snd_pause(attack_sound);
 		} else {
 			beam->sub_39980(sub_510f0());
+		}
+	}
+}
+
+// Every weapon has its own copy; the linker folded them to one (0x56160).
+void actor_weap_gray_e::sub_56160()
+{
+	int old = state;
+	if (!old) {
+		if (WPF_DRAWN & command) {
+			if (vf_135(WPS_UNHOLSTERING)) {
+				draw_enabled = true;
+				state = WPS_UNHOLSTERING;
+				status |= WPF_DRAWN;
+			}
+		}
+	} else {
+		if (old == WPS_UNHOLSTERING && anim_done == true) {
+			state = WPS_IDLE;
 		}
 	}
 }

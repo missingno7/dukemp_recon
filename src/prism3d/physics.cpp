@@ -758,3 +758,64 @@ bool physics_t::trace_bound(const vec3_t &from, const vec3_t &to, const vec3_t &
 	trace_cycles[current == 0] += tmr_get_cycles() - start;
 	return rc;
 }
+
+bool physics_t::trace_ray(const vec3_t &from, const vec3_t &to, vec3_t *end)
+{
+	void *mat = 0;
+	colldesc_t nearest, desc;
+	vec3_t hit;
+	vec4_t plane;
+	int material_idx;
+	float best = vec3_dist_squared(from, to) + 5.0f;
+	bool rc = false;
+	unsigned __int64 start = tmr_get_cycles();
+
+	history->clear();
+	vec3_t delta = to - from;
+	vec3_t dir = delta;
+	if (!delta.length_squared())
+		return false;
+	vec3_normalize_fast(&dir, dir);
+	for (vdatalist_t::node_t *n = links->get_first(); n; n = links->get_next(n)) {
+		phys_link_t *l = (phys_link_t *)vdatalist_t::get_data(n);
+		object_e *object = l->object;
+		if (object->ray_collide(from, to, &hit, &plane, &mat, &material_idx)) {
+			if (l->stop) {
+				float d = vec3_dist_squared(hit, from);
+				l->hit = true;
+				if (d < best) {
+					*end = hit;
+					nearest.local_pos = hit;
+					nearest.plane = plane;
+					nearest.field_20 = dir;
+					nearest.field_30 = mat;
+					nearest.entity = object;
+					nearest.material_idx = material_idx;
+					nearest.field_38 = from;
+					nearest.field_44 = to;
+					rc = true;
+					best = d;
+				}
+			} else {
+				desc.local_pos = hit;
+				desc.plane = plane;
+				desc.field_20 = dir;
+				desc.field_20.normalize();
+				desc.entity = object;
+				desc.field_30 = mat;
+				desc.time = vec3_dist(hit, from);
+				desc.material_idx = material_idx;
+				desc.field_38 = from;
+				desc.field_44 = to;
+				history->add(&desc, false);
+			}
+		}
+	}
+	if (rc) {
+		nearest.time = sqrt_rgh(best);
+		vec3_normalize(&nearest.field_20);
+		history->add(&nearest, true);
+	}
+	ray_cycles += tmr_get_cycles() - start;
+	return rc;
+}

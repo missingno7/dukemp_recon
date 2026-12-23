@@ -8,6 +8,7 @@
 #include "p3/if_rend.h"
 #include "game/api.h"
 #include "game/gen/game_module_t.h"
+#include "game/gen/ui_window_e.h"
 
 ui_hdl_shortcuts_e::ui_hdl_shortcuts_e()
 {
@@ -40,4 +41,11 @@ bool ui_hdl_shortcuts_e::vf_64(int id, int message, void *a3, void *a4)
 		return true;
 	}
 	return false;
+}
+
+// The linker folded this copy with hdl_console_e::vf_68 (0x9ed80).
+void ui_hdl_shortcuts_e::vf_68()
+{
+	ui_handler_default_e::vf_68();
+	window->set_id(999);
 }

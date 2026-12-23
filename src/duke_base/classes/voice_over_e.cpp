@@ -74,6 +74,6 @@ void voice_over_e::handler()
 		else if (element)
 			snd_play(element);
 		if (subtitle.get_length() > 0)
-			game_module->game->sub_e52a0(subtitle.get_text(), subtitle_time, 0);
+			game_module->game->sub_e52a0(subtitle.get_text(), subtitle_time, false);
 	}
 }

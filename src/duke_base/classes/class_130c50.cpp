@@ -378,6 +378,13 @@ void class_130c50::vf_141(weapon_flash_t *flash)
 	}
 }
 
+void class_130c50::sub_51500(const char *a1)
+{
+	if (a1) {
+		ci_dec_refs(mm_precache(a1));
+	}
+}
+
 void class_130c50::sub_51520()
 {
 	actor_player_e *player = game_module->sub_e7060(server);
@@ -488,41 +495,6 @@ void class_130c50::vf_129()
 {
 	if (owner && owner->type & 2 && owner->type_user & 0x100) {
 		((actor_player_e *)owner)->sub_7bdc0(this);
-	}
-}
-
-void class_130c50::sub_550a0()
-{
-	if (state != WPS_IDLE && state != WPS_ATTACKING) {
-		if (state == WPS_HOLSTERING && anim_done == true) {
-			state = WPS_NONE;
-			status &= ~WPF_DRAWN;
-		}
-	} else {
-		if (!(command & WPF_DRAWN)) {
-			if (vf_135(WPS_HOLSTERING)) {
-				state = WPS_HOLSTERING;
-			}
-		}
-	}
-}
-
-void class_130c50::sub_587f0()
-{
-	int old = state;
-	if (!old) {
-		if (WPF_DRAWN & command) {
-			if (vf_135(WPS_UNHOLSTERING)) {
-				draw_enabled = true;
-				state = WPS_UNHOLSTERING;
-				status |= WPF_DRAWN;
-			}
-		}
-	} else {
-		if (old == WPS_UNHOLSTERING && anim_done == true) {
-			vf_135(WPS_IDLE);
-			state = WPS_IDLE;
-		}
 	}
 }
 

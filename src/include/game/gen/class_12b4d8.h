@@ -35,7 +35,7 @@ public:
 	int advance_state;	// 0xf5c, 1: waits, 2: advances
 	class_12b4d8();
 	virtual ~class_12b4d8();
-	virtual const char *get_default_name();
+	virtual const char *get_default_name() = 0;
 	virtual void c_handler();
 	virtual void init();
 	virtual void destroy();

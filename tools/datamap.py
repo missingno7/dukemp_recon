@@ -23,7 +23,7 @@ def comdat(q): return bool(q.chars & 0x1000)
 
 
 class Unit:
-    def __init__(s, u, o): s.name, s.src, s.obj, s.votes, s.base, s.bad, s.text, s.by = Path(u['src']).stem, u['src'], o, defaultdict(Counter), {}, {}, [], {}
+    def __init__(s, u, o): s.name, s.src, s.obj, s.votes, s.base, s.bad, s.text, s.by, s.at = Path(u['src']).stem, u['src'], o, defaultdict(Counter), {}, {}, [], {}, None
     def sec(s, i): return s.obj.sections[i - 1]
     def own(s, n): return next((q for q in s.obj.sections if kind(q) == n and not comdat(q) and q.data), None)
 
@@ -58,7 +58,13 @@ def load(key):
     import lane
     m = mod(key); us = [u for p in sorted((ROOT / 'config').glob('units*.json')) for u in json.loads(p.read_text())['units'] if u['module'] == key]
     units = [Unit(u, o) for u, o in zip(us, lane.cached_build(us))]; by = {u.src: u for u in units}
-    for f in settle([f for u in units for f in functions(u.obj, key, u.src)]):
+    fns = settle([f for u in units for f in functions(u.obj, key, u.src)]); alone = defaultdict(set); own = defaultdict(list)
+    for f in fns:
+        if f.state == 'STRICT': alone[f.rva].add(f.name.split('|')[-1])
+    for f in fns:                                                                      # functions only this unit can have: neither inline nor folded
+        if f.state == 'STRICT' and (by[f.unit].sec(f.sec).comdat or (0,))[0] == 1 and (len(alone[f.rva]) == 1 or '_$E' in f.name): own[f.unit].append(f.rva)
+    for u in units: t = sorted(own[u.src]); u.at = t[len(t) // 2] if t else None
+    for f in fns:
         if f.state != 'STRICT': continue
         u = by[f.unit]; u.text.append(f.rva)
         for off, y, t in f.relocs:
@@ -72,7 +78,7 @@ def load(key):
             if q and q.index not in u.base and z and z.index in u.base:
                 for a in range(u.base[z.index] - len(q.data), u.base[z.index] - len(q.data) - 8, -1):
                     if a % 4 == 0 and any(q.data) and not differences(u, q, a, m): u.votes[q.index][a] += 1; put(u, q.index, m); break
-    return m, units
+    m.fns = fns; return m, units
 
 
 def holes(m, n, units):
@@ -86,7 +92,7 @@ def holes(m, n, units):
 
 def by_order(m, n, units):
     """units without an anchor: the largest number of them that fits, in the order of their code, into the free places with their contents between two placed neighbours"""
-    seq = [x[2] for x in sorted((sorted(u.text)[len(u.text) // 2], i, u) for i, u in enumerate(units) if u.text and u.own(n))]; free, _ = holes(m, n, units); lo, k = 0, 0
+    seq = [x[2] for x in sorted((u.at, i, u) for i, u in enumerate(units) if u.at and u.own(n))]; free, _ = holes(m, n, units); lo, k = 0, 0
     while k < len(seq):
         if (b := seq[k].base.get(seq[k].own(n).index)) is not None: lo = max(lo, b); k += 1; continue
         j = next((j for j in range(k, len(seq)) if seq[j].base.get(seq[j].own(n).index, 0) > lo), len(seq)); hi = seq[j].base[seq[j].own(n).index] if j < len(seq) else 1 << 32
@@ -123,8 +129,8 @@ def main(a):
             while lead in rel: lead += 4
             st = 'EQUAL' if not bad else 'PART' if bad[-1][0] < lead and (bad[0][0] == 0 or len(bad) > 1) else 'differs'; c[st] += 1; c['whole'] += st == 'EQUAL' and not gap; c['order'] += i in u.by
             if one != u.name if one else '-v' not in a and st == 'EQUAL' and not gap: continue
-            t = sorted(u.text); what = ' whole' if st == 'EQUAL' and not gap else f' {len(bad)}: +{bad[0][0]:#x} {bad[0][1]} | {bad[0][2]}' if st == 'differs' else ''; votes = f'; other anchors {", ".join(f"{x:#x} ({y})" for x, y in u.votes[i].most_common(3)[1:])}' if len(u.votes[i]) > 1 else ''
-            lines.append(f"  {u.by.get(i, ' ')}{b:#x}-{b + len(q.data):#x} {u.name:<28} {f'text {t[len(t) // 2]:#x}' if t else '':<14} {st}{what}{f'; {gap} bytes unexplained up to {nx:#x}' if gap else ''}{votes}")
+            what = ' whole' if st == 'EQUAL' and not gap else f' {len(bad)}: +{bad[0][0]:#x} {bad[0][1]} | {bad[0][2]}' if st == 'differs' else ''; votes = f'; other anchors {", ".join(f"{x:#x} ({y})" for x, y in u.votes[i].most_common(3)[1:])}' if len(u.votes[i]) > 1 else ''
+            lines.append(f"  {u.by.get(i, ' ')}{b:#x}-{b + len(q.data):#x} {u.name:<28} {f'text {u.at:#x}' if u.at else '':<14} {st}{what}{f'; {gap} bytes unexplained up to {nx:#x}' if gap else ''}{votes}")
         va = m.sections[n][0]; print(f"{key} {n} {va:#x}-{end:#x}: {len(own)} units have own data, {len(heads)} placed ({c['order']} only by order), {c['EQUAL']} equal, {c['PART']} part of the object before, {c['whole']} whole; {sum(d - x for x, d in hs)} of {end - va} bytes unexplained in {len(hs)} ranges")
         print('\n'.join(lines)); print('  unplaced:', ' '.join(u.name for u in own if u.own(n).index not in u.base) or 'none')
         if '-g' in a:

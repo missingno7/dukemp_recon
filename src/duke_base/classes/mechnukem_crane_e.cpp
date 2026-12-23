@@ -37,6 +37,17 @@ mechnukem_crane_e::~mechnukem_crane_e()
 {
 }
 
+// The linker folded this copy with boss_mechnukem_head_e::edit_draw_3d (0x5b70).
+void mechnukem_crane_e::edit_draw_3d(edit_draw_state_t, const vec3_t &pos, const vec3_t &)
+{
+	if (!model_inst)
+		load_model();
+	mass.r_position = pos;
+	set_transforms_dirty();
+	update_transforms();
+	draw(get_world_pos());
+}
+
 void mechnukem_crane_e::init()
 {
 	actor_model_e::init();

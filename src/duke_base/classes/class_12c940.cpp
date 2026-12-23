@@ -1,3 +1,5 @@
+
+
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
@@ -14,16 +16,6 @@
 static int def_morph_target_level = 1;
 
 evalue_def_t class_12c940::evd_morph_target_level = { class_12b838::last_evalue_def(), "morph_target_level", 0, &def_morph_target_level, ET_INT, 0x0, sizeof(int), -1, offsetof(class_12c940, morph_target_level), -1, -1, 0, ME_INT, 0 };
-
-void class_12c940::touch(colldesc_t *a1)
-{
-	class_137378::touch(a1);
-}
-
-evalue_def_t *class_12c940::get_evalue_root()
-{
-	return &evd_morph_target_level;
-}
 
 class_12c940::class_12c940()
 {

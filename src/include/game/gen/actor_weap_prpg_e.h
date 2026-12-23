@@ -61,6 +61,8 @@ public:
 	virtual const char *get_classname() { return classname_actor_weap_prpg; }
 	virtual const char *get_default_name() { return classname_actor_weap_prpg; }
 	virtual void c_handler();
+	void sub_587f0();	// a copy in every weapon
+	void sub_550a0();	// a copy in every weapon
 	virtual void init();
 	virtual void destroy();
 	virtual void pre_draw();

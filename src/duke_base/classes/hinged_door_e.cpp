@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <string.h>
 #include "p3/p3_asm.h"
+#include "plugins/p3_inl.h"
 
 static const float def_open_speed = 20.0f;
 static const float def_close_speed = 20.0f;
@@ -281,6 +282,15 @@ void hinged_door_e::init()
 			snd_distances(close_sound, min_sound_dist, max_sound_dist);
 		}
 	}
+}
+
+// The linker folded this copy with mover_e::draw (0xfbca0).
+void hinged_door_e::draw(const vec3_t &pos)
+{
+	update_transforms();
+	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+	map_e::vf_106(pos);
+	rend_pop();
 }
 
 void hinged_door_e::system()

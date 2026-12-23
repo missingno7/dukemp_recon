@@ -518,6 +518,12 @@ void actor_gibs_e::place_puddle()
 	decal_place(server, get_world_pos(), game_module->sub_e7870(server, get_world_pos(), vec3_t(0.0f, 0.0f, 0.0f), 50.0f, 0, &match), &match, script, &params, 0, -1.0f);
 }
 
+// The linker folded this copy with actor_mover_e::sub_3e3e0 (0x3e3e0).
+skmod_model_t *actor_gibs_e::load_model(const char *shader, const char *path)
+{
+	return skmod_alloc(path, &shader, 1);
+}
+
 void actor_gibs_e::get_position(vec3_t *position)
 {
 	set_transforms_dirty();

@@ -13,6 +13,7 @@ public:
 	virtual const char *get_classname() { return classname_actor_proj_qr_barrel; }
 	virtual void c_handler();
 	virtual void init();
+	virtual void destroy();
 	virtual void draw(const vec3_t &);
 	virtual void physics();
 	virtual void touch(colldesc_t *);

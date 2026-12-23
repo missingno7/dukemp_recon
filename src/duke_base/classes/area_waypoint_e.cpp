@@ -27,6 +27,27 @@ area_waypoint_e::~area_waypoint_e()
 {
 }
 
+// The linker folded this copy with actor_debris_e::edit_draw (0x653e0).
+int area_waypoint_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t, const vec3_t &)
+{
+	int command_count = 0;
+	int point_count = 0;
+	points[point_count] = mass.c_rotation;
+	ypr_2_cartes(&points[point_count], points[point_count]);
+	points[point_count] *= mass.dimensions[2] * 2.0f;
+	const vec3_t &position = mass.r_position;
+	points[point_count] += position;
+	points[point_count + 1] = mass.r_position;
+	commands[command_count].type = DTE_LINE;
+	commands[command_count].offset = point_count;
+	commands[command_count].count = 2;
+	commands[command_count].color = 0xff80ff80;
+	point_count += 2;
+	command_count++;
+	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff80ff80);
+	return command_count;
+}
+
 void area_waypoint_e::vf_111(actor_player_e *a1)
 {
 	if (!tripped.value && area_active.value && vf_110(a1)) {

@@ -858,6 +858,47 @@ void class_129cd8::sub_25ff0(boss_porkchopper_e *a1)
 	sub_26120();
 }
 
+void class_129cd8::sub_26120()
+{
+	field_b1c = false;
+	if (chopper) {
+		bool first = true;
+		float best = 999999.0f;
+		matrix_t seat;
+		vec3_t v;
+		vec3_t pos = get_world_pos();
+		chopper->mass.axial.inverse.mult_point(&pos);
+		for (int i = 0; i < chopper->seat_count; i++) {
+			matrix_t m;
+			chopper->get_seat(i, &v, &m);
+			if (first == true || pos.dist_squared(v) < best) {
+				seat = m;
+				first = false;
+				best = pos.dist_squared(v);
+			}
+		}
+		if (first == true)
+			return;
+		if (anim != 54) {
+			v.set(6.0f, -34.0f, 41.0f);
+			seat.mult_point(&v);
+			chopper->mass.axial.matrix.mult_point(&v);
+			mass.r_position = v;
+			mass.c_rotation.set(0.0f, chopper->mass.c_rotation[1] - 90.0f, 0.0f);
+		} else {
+			v.set(6.0f, 28.0f, 0.0f);
+			seat.mult_point(&v);
+			chopper->mass.axial.matrix.mult_point(&v);
+			vec3_t to = get_world_pos();
+			to[0] = v[0];
+			to[2] = v[2];
+			mass.r_position = to;
+			mass.c_rotation.set(0.0f, chopper->mass.c_rotation[1] - 90.0f, 0.0f);
+		}
+		set_transforms_dirty();
+	}
+}
+
 void class_129cd8::vf_192(bool a1, bool a2, int a3, int a4)
 {
 	if (chopper && !flags.dead) {
@@ -1052,44 +1093,3 @@ void monst_pigoid3_e::vf_186()
 	else
 		state = 3;
 }
-void class_129cd8::sub_26120()
-{
-	field_b1c = false;
-	if (chopper) {
-		bool first = true;
-		float best = 999999.0f;
-		matrix_t seat;
-		vec3_t v;
-		vec3_t pos = get_world_pos();
-		chopper->mass.axial.inverse.mult_point(&pos);
-		for (int i = 0; i < chopper->seat_count; i++) {
-			matrix_t m;
-			chopper->get_seat(i, &v, &m);
-			if (first == true || pos.dist_squared(v) < best) {
-				seat = m;
-				first = false;
-				best = pos.dist_squared(v);
-			}
-		}
-		if (first == true)
-			return;
-		if (anim != 54) {
-			v.set(6.0f, -34.0f, 41.0f);
-			seat.mult_point(&v);
-			chopper->mass.axial.matrix.mult_point(&v);
-			mass.r_position = v;
-			mass.c_rotation.set(0.0f, chopper->mass.c_rotation[1] - 90.0f, 0.0f);
-		} else {
-			v.set(6.0f, 28.0f, 0.0f);
-			seat.mult_point(&v);
-			chopper->mass.axial.matrix.mult_point(&v);
-			vec3_t to = get_world_pos();
-			to[0] = v[0];
-			to[2] = v[2];
-			mass.r_position = to;
-			mass.c_rotation.set(0.0f, chopper->mass.c_rotation[1] - 90.0f, 0.0f);
-		}
-		set_transforms_dirty();
-	}
-}
-

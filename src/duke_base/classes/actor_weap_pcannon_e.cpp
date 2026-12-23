@@ -168,6 +168,23 @@ void actor_weap_pcannon_e::c_handler()
 	}
 }
 
+// Every weapon has its own copy; the linker folded them to one (0x550a0).
+void actor_weap_pcannon_e::sub_550a0()
+{
+	if (state != WPS_IDLE && state != WPS_ATTACKING) {
+		if (state == WPS_HOLSTERING && anim_done == true) {
+			state = WPS_NONE;
+			status &= ~WPF_DRAWN;
+		}
+	} else {
+		if (!(command & WPF_DRAWN)) {
+			if (vf_135(WPS_HOLSTERING)) {
+				state = WPS_HOLSTERING;
+			}
+		}
+	}
+}
+
 void actor_weap_pcannon_e::pre_draw()
 {
 	class_131598::pre_draw();
@@ -203,6 +220,26 @@ void actor_weap_pcannon_e::run_ladder()
 	} else if (idle_kind >= 0) {
 		idle_kind = -1;
 		vf_139(0.1f, true);
+	}
+}
+
+// Every weapon has its own copy; the linker folded them to one (0x587f0).
+void actor_weap_pcannon_e::sub_587f0()
+{
+	int old = state;
+	if (!old) {
+		if (WPF_DRAWN & command) {
+			if (vf_135(WPS_UNHOLSTERING)) {
+				draw_enabled = true;
+				state = WPS_UNHOLSTERING;
+				status |= WPF_DRAWN;
+			}
+		}
+	} else {
+		if (old == WPS_UNHOLSTERING && anim_done == true) {
+			vf_135(WPS_IDLE);
+			state = WPS_IDLE;
+		}
 	}
 }
 

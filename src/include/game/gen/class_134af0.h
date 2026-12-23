@@ -36,7 +36,7 @@ public:
 	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);
 	virtual const char *vf_103(float *);
 	virtual void vf_106(unsigned char a1);
-	virtual void vf_143(int a1);	// slot 143
+	virtual void vf_143(int a1) { sub_683d0((const char *)a1, 0); }	// slot 143
 	virtual void vf_144();	// slot 144
 	virtual void vf_145(int a1);	// slot 145
 	void sub_683d0(const char *a1, int a2);
