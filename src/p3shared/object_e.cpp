@@ -361,6 +361,56 @@ bool object_e::ray_test(const vec3_t &from, const vec3_t &to)
 	return ray_collide(from, to, &hit, NULL, NULL, NULL);
 }
 
+// Helper of our own naming; it differs from vec3_dist_squared of the header in the subtraction, which is written in place.
+static inline float dist_squared(const vec3_t &a, const vec3_t &b)
+{
+	vec3_t d;
+	V3_SUB(d, a, b);
+	return vec3_dot(d, d);
+}
+
+bool object_e::ray_collide(const vec3_t &from, const vec3_t &to, vec3_t *hit, vec4_t *plane, void **, int *material)
+{
+	bool result = false;
+	vec3_t pos;
+	pos = get_world_pos();
+	vec3_t a, b;
+	a.subm(from, pos);
+	b.subm(to, pos);
+	float yred = mass.dimensions_yred;
+	a[1] += yred;
+	b[1] += yred;
+	vec3_t dim;
+	dim = mass.dimensions;
+	dim[1] -= (float)fabs(mass.dimensions_yred);
+	vec3_t center;
+	center = pos;
+	center[1] -= yred;
+	matrix_t matrix, inverse;
+	if (plane)
+		create_translation_matrix(&matrix, &inverse, center);
+
+	cdata_t *cdata = link_clist(a, b, dim);
+	vec4_t normal;
+	vec3_t point;
+	float best = dist_squared(a, b) + 10.0f;
+	for (; cdata; cdata = cdata->next) {
+		if (cdata_clip_vector(cdata, a, b, dim, &point, &normal)) {
+			float dist = dist_squared(point, a);
+			if (dist < best) {
+				best = dist;
+				V3_ADD(*hit, point, center);
+				if (plane)
+					transform_plane(plane, normal, inverse);
+				result = true;
+			}
+		}
+	}
+	if (material)
+		*material = -1;
+	return result;
+}
+
 bool object_e::clip_vector(object_e *e, cdata_t *cdata, const vec3_t &from, const vec3_t &to, const vec3_t &dim, vec3_t *out, vec4_t *plane, void **)
 {
 	vec3_t size;

@@ -314,13 +314,35 @@ void explo_effect1_e::add_spark()
 	}
 }
 
+// Rotation around the vertical axis as vec3_t::rotate_yaw, but the new z has a name; helper and its form are ours (0xd0270 needs the extra conversion).
+static inline void turn_yaw(vec3_t *v, float yaw)
+{
+	float s = t_sin_r(DEG2RAD(yaw));
+	float c = t_cos_r(DEG2RAD(yaw));
+	float x = (*v)[0];
+	(*v)[0] = x * c - s * (*v)[2];
+	float z = (*v)[2] * c + x * s;
+	(*v)[2] = z;
+}
+
+void explo_effect1_e::place_on_sphere(vec3_t *position, vec3_t *direction, float radius)
+{
+	float r = (rand() % 101) * 0.01f;
+	float yaw = r * 360.0f;
+	vec3_t rotation(0.0f, 0.0f, (float)(rand() % 360));
+	direction->set(0.0f, 0.0f, 1.0f);
+	turn_yaw(direction, yaw);
+	direction->rotate(rotation);
+	*position = *direction * radius;
+}
+
 void explo_effect1_e::place_on_hemisphere(vec3_t *position, vec3_t *direction, float radius)
 {
 	float r = (rand() % 101) * 0.01f;
 	float yaw = r * 100.0f;
 	vec3_t rotation(0.0f, 0.0f, (float)(rand() % 360));
 	direction->set(0.0f, 0.0f, 1.0f);
-	direction->rotate_yaw(yaw);
+	turn_yaw(direction, yaw);
 	direction->rotate(rotation);
 	rotation.set(90.0f, 0.0f, 0.0f);
 	direction->rotate(rotation);

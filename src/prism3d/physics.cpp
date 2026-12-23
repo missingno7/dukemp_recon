@@ -155,8 +155,6 @@ struct phys_corner_t {  // two planes; size 0x40
 	phys_slide_t slide;  // 0x18
 };
 
-#define SLIDE_MIN 0.0001f
-
 void find_slides(int count, phys_plane_t *none, phys_plane_t *planes, phys_corner_t *corners, vptrlist_t *slides, vdatalist_t *contacts,
 	const vec3_t &dir, const vec3_t &delta, const vec3_t &velocity, const vec3_t &down, const char *indent, object_e *object);
 

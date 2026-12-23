@@ -1136,6 +1136,29 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 - PROVEN (0x117300): `x += a; while (x >= rate) { x -= rate; flag ^= 1; }` on the members themselves; local copies of time and rate, or `flag = !flag`, do not give the loop.
 - PROVEN (0x74bb0, 0x74ff0): maximum of four absolute values: `__max((float)fabs(d), (float)__max(fabs(c), (float)__max(fabs(a), (float)fabs(b))))`: the new value is the first operand, the inner maximum is cast to float; the casts decide which copies are float and which double.
 
+## Lane EXE (prism3d.exe pml_render 0x16fe0, simulate 0x10290; what find_slides 0xda40 still needs)
+
+- PROVEN (0x10290): equal stack slots in a wrong order can come from ONE local of ours that was two in the original. `move` was used for the whole movement and, after an impact, for the place where the object
+  stopped. As two variables (they still share one slot, the sum of uses is the same) their ranks are different, and all three groups of ties elsewhere in the frame became right at once. Look at the variable with the
+  most uses first: does it change its meaning?
+- PROVEN (0x10290): `if (rough && stop.validate(o)) hit |= f(); else if (rough && coll.validate(o)) hit |= f();` against `if (rough && (stop.. || coll..))`: the two copies are merged, but the arguments are counted twice (`to` 30 uses).
+- PROVEN (0x10290): the order of the three squares of a local vector follows from the value numbers n of its members (key `96*n mod 65536`, turns every 682.67 numbers). Six sums were wrong at once and all became right
+  through spellings that shift numbers: `x = vec3_t(0, 0, 0)` / `x.set(0, 0, 0)` / `x.reset()`, `a = b - c` / `a.subm(b, c)` / `vec3_sub(&a, b, c)`, a value given a name (`float limit = ..; V_MIN(limit, ..)`,
+  `object_e *other = (object_e *)d->entity;`). The choices of 0x10290 are one solution that gives the bytes, not proof of each single spelling.
+- PROVEN (0x10290): `flat.set(rest[0], 0.0f, rest[2]);` against `flat = rest; flat[1] = 0.0f;`: order of the next sum of squares.
+- PROVEN (0x10290): a member that is read again after each call must stay written out. `((object_e *)d->entity)->..` through the whole branch gives 6879 bytes, a local `other` used everywhere 6864.
+- PROVEN (0x16fe0): the end condition of the tag loop as `break` at its end, not `goto`; every failure with its own message and `goto done` (the compiler merges them), not one common label; one `dy` split into the three values it stands for;
+  `char *start` declared after the flags.
+- NEGATIVE: the place of a block in the source (gotos to the end of the function against nested ifs) does not change the counting of slots; the walk over the blocks is the same.
+- Method: a pack of many copies in one unit differs from the real unit for all copies but the first when the function calls something defined in front of it (0xda40: 26 bytes). Compare with the second copy as well as with the
+  original before you call a change harmful, and confirm with `attempt.py`.
+- Method: a search that reports nothing at all is broken until it finds a known solution. Print the nearest results, not only the hits.
+- STRONG (0xda40, 41 -> 14 bytes, not matched yet): a statement whose terms stand in a wrong order can be wrong because of numbers given long before. The numbers of `dir[1]`, `dir[2]` come from a `message` 1000 bytes earlier;
+  `float length = ..; none->slide.length = length; if (length >= MIN)` there (one value fewer) turned the products of a later loop. Under `/Op` such a local is stored; use it only where the original has the store.
+- STRONG (0xda40): one pointer `p` used by all loops against a second one `e` of the last loop, and `if (!planes[i].steep) continue; p = &planes[i];` against `p = ..; if (!p->steep)`: same instructions, but the numbers of the
+  members reached through it move, and with them the order of three sums. Filling an array by index (`p = &planes[i]; .. i++;`) against `p++` does the same.
+- STRONG (0xda40): a list insertion written as macro reads the length again from the member (`fcomp [esi+0x34]`), as an inline function with a pointer or reference through the argument (`fcomp [edx+0x1c]`).
+- Method (0xda40): measure for every spelling that keeps the code how far it shifts each number of the wrong sums, write the condition as residues, and compile only the combinations that meet it. 70000 blind variants stayed at 41 bytes.
 ## Lane R6 (duke_base, last near misses; each PROVEN by a strict function unless marked)
 
 | Shape in the original | Source form | Evidence |
@@ -1145,10 +1168,12 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 | the wrong one of two long-lived pointers has edi; import address and pointer exchanged | the result of a call that is tested, replaced and tested again is a named pointer: `T *c = f(..); if (!c) c = g(..); if (c)` against `if (f(..) || g(..))`: one more live range in that block raises the other variables there | 0x41940, found by comparing priorities |
 | two equal steps of a loop, one kept apart, the scratch registers go one place differently in between | three branches with the step written in each: `if (a) { step; continue; } if (b) { step; continue; } ..; step;` against `if (a) {step} else { if (!b) {..} step }` | 0x41940; 2600 local variants of the two-branch form had not helped |
 | z, y, x order of `v.length()`, ours x, z, y; everything else equal | two front-end temporaries more: small inline helpers for list steps (`node = next_contact(list, node)`) add them, nothing else changes. Key of `m*m` turns when the number of the symbol passes 683 (`3 * 32 * n >= 65536`). Parentheses, casts and named floats added nothing | 0x41940; `tools/ties.py` named the tie and the size of the shift |
+| `mov ebx, [slot of part]` as the last case of a switch, although part is still in a register | no `default:`; the variable that the cases set has no value then and is read from its own slot, which it shares with `part`. Written as `default: key = part;` it costs one live range, and through that the registers of 600 bytes in front | STRONG: 0xa13c0, all 5236 bytes equal, near/a13c0.cpp |
+| the slots of pointers and colours of late blocks lie elsewhere | one `const char *shader` for the function, not one per block (more uses, earlier in the list); a `float` and an `int` of early blocks are variables of their own | STRONG: 0xa13c0, 256 combinations tried |
 
 ### Which variable gets which register (C2.DLL, PROVEN: read at 0x10707a0b, 0x10708a6e, 0x10709937 and traced; it predicted 0xcadf0)
 
-`near/regs.py` of this lane (`python -I near/regs.py duke_base RVA DRAFT.cpp NAME [-l] [-b ID] [-u ID]`, run in the lane tree) prints the decisions: every live range with its priority, the register it gets and the scores of the registers.
+`python -I tools/regs.py MODULE RVA DRAFT.cpp` prints the decisions (the lane's own trace went into it; exact costs and numbers: "Lane REGS").
 
 - Every variable, temporary, address of an imported function and constant is a live range. They are given registers one after the other, **highest priority first**; equal priority: the later one (key at +0x44) first.
 - **priority = sum over the blocks where it lives of `2^loop depth * P * s`**. P = number of live ranges that take part in the block (pressure). s = savings of the block: 2 for a use or definition of a variable that would
@@ -1158,3 +1183,41 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
   (w = its savings without the pressure). A byte constant that lives across calls has only ebx left and so pushes the first variables from ebx to ebp.
 - When no register is left the range is split at its blocks and the parts come again with new priorities: that is where a value is read again from its slot.
 - Uses are counted before equal tails are merged, so code written in both branches counts twice.
+- `tools/regs.py .. --force LABEL=PRIORITY` compiles the draft with one priority changed (a diagnosis, never a match). In 0xa13c0 one point more for one loop pointer moved the agreement from 0.971 to 0.993 without stack offsets;
+  the cause then was a live range too many 60 lines later. Look for ties first: equal priorities, decided by the key, are where a small error of the text turns a whole region.
+- `tools/slots.py MODULE RVA DRAFT.cpp` maps the slots of the original to ours once only offsets differ; the variables that share a slot in the original can be read off it.
+- Reloads at the end of a loop (0x9fd20, open): the piece with the higher number stands first; the pieces are numbered when the ranges are split, in descending order of the first numbers, not by priority.
+
+## Lane REGS (why C2 gives a register to one value and not to another; tools/regs.py)
+
+`python -I tools/regs.py MODULE RVA DRAFT.cpp` lists the values in the order in which they get a register, with priority, savings and the register of the original, names the first decision that differs and the weight that is missing, and
+changes single decisions inside the compiler to see which one is the cause. `--force LABEL=PRIORITY|REG` tries one by hand, `--sweep LABEL` shows which small edit of the text moves a priority. All of it is diagnosis: only the unforced compile counts.
+
+### The rule (PROVEN: read in C2.DLL 13.00.9044 and tested as a prediction)
+
+Priority colouring with splitting of live ranges (Chow and Hennessy). Reference for the names: github.com/NoahBPeterson/c2scope, commit d1bc4c8, docs/c2/regalloc*.md (MIT, only read); every point below was checked in our DLL.
+
+- Priority of a value = sum over the blocks where it is used of `2 * uses * P * 2^loop depth`, minus `P * 2^loop depth` for every block it only lives through. A definition is a use. P = number of values that are used in that block.
+- A definition costs nothing if the instruction could work on memory (`op [mem], y`); it costs 2 if it is an `imul`, if the second source is in memory, or if source and target are different variables. Loads at the entry of a range count for the savings (`gain`), not for the priority.
+- Order: highest priority first. Equal priority: larger definition number first, and that is the **earlier definition inside a block**, the later block between blocks.
+- Register: the allowed one with the lowest weight, then eax ecx edx esi edi ebx ebp. Weight: -1 for every copy from or to that register, +1 for every waiting neighbour that wants it for a copy, +100 * gain if a waiting neighbour has only this register left. A value that lives across a call has only esi edi ebx ebp.
+- No register left: the range is cut into pieces of blocks and these wait again with their own priority. A piece needs gain above 0.
+- A constant: every store of it is worth 1, a compare with 0 is worth 0, every load costs 1. Gain 0 is not enough. `x = 0.0f` to a float **on the stack** is always an immediate store and does not count (79 of 79 in accepted units); an int, a pointer, or a float member behind a pointer counts.
+- Scratch registers: the register of a copy if it is free, else the next one of eax, ecx, edx in rotation. The place in the rotation is kept through the whole function: if all scratch registers behind some point are shifted by one, the original has one scratch value more or less in front of it.
+
+Tested with `tools/regs.py --verify` on every accepted function with at least one decision (12 modules, 6,786 functions; allowed registers, conflicts and blocks are read from the compiler, the decision is computed):
+**6,758 functions (99.6 %) with every decision right**; priority 33,519 of 33,539, order 43,696 of 43,696, register 34,353 of 34,353, scratch 43,104 of 43,134. Misses: 20 priorities (off by 4 or more, a cost we do not know) and 30 scratch registers picked when none was free.
+Control, wrong rules on the same functions: without P 4.9 % of the priorities, without loop weight 64.4 %; ties the other way 77.5 % of the order, order by gain 61.7 %; first free register without wishes 87.7 %, ebx before esi 80.4 %; first free scratch register 51.9 %.
+
+### What to change in the text (each PROVEN by a strict function unless marked)
+
+| What the tool says | Source form | Evidence |
+|---|---|---|
+| a long-lived value (`this`) comes before a short one with nearly the same priority | one more block that it only lives through: **each `case` with its own statement** (`case A: x = v; break; case B: x = v; break;`) instead of `case A: case B:`. The equal arms are merged behind the allocator, so the code is the same, but the blocks counted | gl 0x3320: `this` 68 against 64; 1683 to 4 bytes |
+| only the slots or the order of two equal stores differ then | one variable for both branches of the function (`hbmp_t *bmp;` at the top) instead of one in each | gl 0x3320: 4 to 0 bytes |
+| a value must come before another, equal priority would do | define it earlier in the block; a named reference or a local pointer (`const vec3_t &pos = mass.r_position; vec3_t *point = points;`) puts the `lea` or the copy at the place of its declaration | duke_base 0xb6b70 |
+| weight is missing | one use is worth `2 * P * w` (the tool prints it per block); one more value in a block raises all values that are used there | 0xb6b70; lane R6: 0xcadf0, 0x41940 |
+| "nothing brings the code nearer" | the draft has a value too many or too few: look for a name that is missing (0xcadf0) and not for an order | lane R6 |
+| one value too far in front, all simulations that push it back give the same result | that value should not be there: `key` in 0xa13c0. The tool named it (2980 to 92 bytes with `key` later), lane R6 had found it by hand (`default: key = part;`) | 0xa13c0 |
+
+Open, with the cause: duke_base 0x3a9c0 (60 bytes: an integer zero goes into the slot of a float, no source form found), duke_base 0x9fd20 (4 bytes: number of a piece), psm 0x4d10 (742 bytes: two ties). Drafts with the negatives are in near/ of the lane.

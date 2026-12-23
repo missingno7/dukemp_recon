@@ -80,5 +80,6 @@
 {"module": "p3shared", "src": "src/p3shared/jpeg.cpp", "profile": "dll", "flags": ["-GX", "-YX"]},
 {"module": "p3shared", "src": "src/p3shared/object_e.cpp", "profile": "dll", "flags": ["-GX", "-YX"]},
 {"module": "p3shared", "src": "src/p3shared/png.cpp", "profile": "dll", "flags": ["-GX", "-YX"]},
-{"module": "p3shared", "src": "src/p3shared/spatialhash.cpp", "profile": "dll", "flags": ["-GX", "-YX"]}
+{"module": "p3shared", "src": "src/p3shared/spatialhash.cpp", "profile": "dll", "flags": ["-GX", "-YX"]},
+{"module": "p3shared", "src": "src/p3shared/smooth.cpp", "profile": "dll", "flags": ["-GX", "-YX"]}
 ]}

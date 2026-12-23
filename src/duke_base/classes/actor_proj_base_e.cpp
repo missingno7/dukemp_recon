@@ -165,6 +165,72 @@ void actor_proj_base_e::draw(const vec3_t &camera)
 	}
 }
 
+void actor_proj_base_e::draw_bolt()
+{
+	float dt = server->loc_tdelta;
+	if (!bolt.shader)
+		return;
+	float time = bolt.time;
+	bolt.time += dt;
+	float rate = 1.0f / lifetime;
+	rate *= dt;
+	bolt.alpha -= rate * bolt.fade_speed;
+	float alpha = bolt.alpha;
+	if (alpha < 0.0f)
+		alpha = 0.0f;
+	int c = (int)(alpha * 255.0f);
+	unsigned long color = (((255 << 8 | c) << 8 | c) << 8) | c;
+	bolt.colors[0] = color;
+	bolt.colors[1] = color;
+	bolt.colors[2] = color;
+	bolt.colors[3] = color;
+	bolt.colors[4] = color;
+	bolt.colors[5] = color;
+	// Growth per second; written with a factor in both branches (the original holds a conversion of this product in both).
+	if (bolt.size <= 20.0f)
+		bolt.size += (dt * 1.0f);
+	else
+		bolt.size += (dt * 50.0f);
+	float size = bolt.size;
+	bolt.vertices[0][0] = -size;
+	bolt.vertices[0][1] = size;
+	bolt.vertices[0][2] = 0.0f;
+	bolt.vertices[1][0] = size;
+	bolt.vertices[1][1] = size;
+	bolt.vertices[1][2] = 0.0f;
+	bolt.vertices[2][0] = -size;
+	bolt.vertices[2][1] = -size;
+	bolt.vertices[2][2] = 0.0f;
+	bolt.vertices[3][0] = size;
+	bolt.vertices[3][1] = size;
+	bolt.vertices[3][2] = 0.0f;
+	bolt.vertices[4][0] = size;
+	bolt.vertices[4][1] = -size;
+	bolt.vertices[4][2] = 0.0f;
+	bolt.vertices[5][0] = -size;
+	bolt.vertices[5][1] = -size;
+	bolt.vertices[5][2] = 0.0f;
+	matrix_t m;
+	m.unify();
+	m.translate(get_world_pos());
+	object_e *player = (object_e *)(wm_get_object ? wm_get_object(0) : 0);
+	matrix_t view;
+	view.unify();
+	if (player && (player->type & 2) && (player->type_user & 0x200)) {
+		vec3_t direction;
+		direction = get_world_pos() - player->get_world_pos();
+		cartes_2_ypr(&direction, direction);
+		view.rotate(direction);
+		m.rotate(direction);
+	}
+	rend_push_mult(&m, &m);
+	vec3_t *vertices = bolt.vertices;
+	vec2_t *texcoords = bolt.texcoords;
+	unsigned long *colors = bolt.colors;
+	rend_cache_render(0x45, 0, 2, time, G_TRIANGLE_LIST, bolt.shader, 6, 0, &vertices, &colors, &texcoords, 0, 0, 0, 0, 0.0f, 0);
+	rend_pop();
+}
+
 void actor_proj_base_e::draw_explosion()
 {
 	float dt = server->loc_tdelta;

@@ -1,5 +1,5 @@
 // PNG reader and writer for images of 8 bits per channel. The static functions, structures and members are named by us.
-// No library code: only inflate (inflate.cpp) comes from zlib. Still missing here: png_init_conv_struct, 0x1c340 (near miss).
+// No library code: only inflate (inflate.cpp) comes from zlib.
 #define P3_API __declspec(dllexport)
 #include <string.h>
 #include <stdlib.h>
@@ -38,6 +38,91 @@ static inline unsigned long big_long(unsigned long x)
 }
 
 static int unfilter(unsigned char *dest, const unsigned char *src, unsigned int width, unsigned int height, unsigned int bytes);
+
+// Reads the header. The code shows that the length of the first chunk is tested twice and then read again; the test for a negative length
+// is ours: the compiler drops the second test, and only the register of the first one tells that it was there.
+int png_init_conv_struct(png_conv_struct_t *cs, void *data, unsigned int size)
+{
+	const void *start = data;
+	if (size < 8 + 8 + 13)
+		return -1;
+	if (memcmp(data, png_signature, 8))
+		return -1;
+	data = (unsigned char *)data + 8;
+	int length = get_long((unsigned char *)data);
+	if (length != 13 || length < 0)
+		return -1;
+	length = get_long((unsigned char *)data);
+	size -= length + 12;
+	data = (unsigned char *)data + 4;
+	if (memcmp(data, "IHDR", 4))
+		return -1;
+	data = (unsigned char *)data + 4;
+	const unsigned char *header = (const unsigned char *)data;
+	data = (unsigned char *)data + 13 + 4;
+	cs->width = get_long(header);
+	cs->height = get_long(header + 4);
+	cs->bit_depth = header[8];
+	cs->color_type = header[9];
+	if (cs->bit_depth != 8 && cs->color_type != PNG_COLOR_PALETTE) {
+		error("<png> supports only bit_depth 8");
+		return -1;
+	}
+	if (cs->color_type != PNG_COLOR_RGB && cs->color_type != PNG_COLOR_RGBA && cs->color_type != PNG_COLOR_PALETTE) {
+		error("<png> supports only RGB (2), Paletted (3) and RGBA (6)");
+		return -1;
+	}
+	if (cs->color_type == PNG_COLOR_RGB) {
+		if (cs->bit_depth != 8)
+			return -1;
+		cs->in_bytes = 3;
+		cs->out_bytes = 3;
+		cs->type = RGB;
+	} else if (cs->color_type == PNG_COLOR_RGBA) {
+		if (cs->bit_depth != 8)
+			return -1;
+		cs->out_bytes = 4;
+		cs->in_bytes = 4;
+		cs->type = RGBA;
+	} else if (cs->color_type == PNG_COLOR_PALETTE) {
+		bool transparent = false;
+		unsigned int left = size;
+		const unsigned char *chunk = (const unsigned char *)data;
+		while (left >= 4) {
+			unsigned int length = get_long(chunk);
+			left -= length + 12;
+			if (!memcmp(chunk + 4, "tRNS", 4)) {
+				transparent = true;
+				break;
+			}
+			if (!memcmp(chunk + 4, "IEND", 4))
+				break;
+			chunk += length + 12;
+		}
+		if (transparent) {
+			cs->out_bytes = 4;
+			cs->in_bytes = 1;
+			cs->type = RGBA;
+		} else {
+			cs->in_bytes = 1;
+			cs->out_bytes = 3;
+			cs->type = RGB;
+		}
+	} else {
+		return -1;
+	}
+	cs->row_size = cs->width * cs->out_bytes;
+	cs->image_size = cs->height * cs->row_size;
+	cs->temp_size = (cs->width * cs->in_bytes + 1) * cs->height;
+	if (header[10] != 0)
+		return -1;
+	if (header[11] != 0)
+		return -1;
+	if (header[12] != 0)
+		return -1;
+	cs->header_size = (unsigned char *)data - (unsigned char *)start;
+	return 0;
+}
 
 int png_decompress(png_conv_struct_t *cs, void *dest, void *temp, void *data, long size)
 {
