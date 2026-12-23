@@ -7,8 +7,9 @@ As far as we know, neither the game nor this version of the engine was ever rele
 function. A function counts as done only when the original compiler produces the same bytes as the original program, and every address in it
 points to the right place.
 
-**The game cannot be built or played from this source yet.** Most functions are done; the rest, and linking them into whole programs, are
-still in progress.
+**The game builds and runs from this source.** `python -I tools/build.py` makes all programs of the game except `granny.dll`, an animation library
+that is still being reconstructed ([docs/build.md](docs/build.md)). A few functions are not exact yet; the build uses the closest version of each. You need the
+data of the original game. A short test beside the original found no difference in behaviour ([docs/runtime.md](docs/runtime.md)).
 
 ## Status
 
@@ -43,7 +44,7 @@ Third-party code is left out of the totals: the Microsoft C runtime, Granny, Ogg
 **Sound libraries: done.** `ogg.dll`, `vorbis.dll` and `vorbisfile.dll` did not need to be reconstructed. Compiled from the public Xiph.Org source of
 December 2001, all three files are identical to the originals except for the build time stamps ([details](docs/sources.md)).
 
-**What it does not show yet.** The comparison is made function by function. Whole programs are not linked and compared at this stage.
+**What it does not show.** The numbers compare function by function. The linked programs are compared too, but are not identical files yet ([docs/linking.md](docs/linking.md)).
 
 ## How it works
 

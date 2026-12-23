@@ -163,7 +163,7 @@ class Game:
 
 def run(which, scenario):
     import runtest_scenarios as R
-    f = R.S[scenario]; g = Game(which, scenario, getattr(f, 'args', ()), getattr(f, 'limit', 240)); err = ''
+    f = R.S[scenario]; getattr(f, 'before', lambda *_: None)(RUN, which); g = Game(which, scenario, getattr(f, 'args', ()), getattr(f, 'limit', 240)); err = ''
     try: f(g)
     except Exception as e: err = f'{type(e).__name__}: {e}'
     ok = g.finish(err); print('RUN OK' if ok else 'RUN FAILED', which, scenario, err); return 0 if ok else 1
