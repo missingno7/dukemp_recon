@@ -1,4 +1,5 @@
 // granny.dll 0x14c0-0xebc0: the exported functions. The file name is ours; names of functions and argument types are original (exports, error log).
+#include "granny/lock_counter.h"
 #include "granny/geometry_constants.h"
 #include "granny/session.h"
 #include "granny/text.h"
@@ -7,28 +8,10 @@ class entrance_counter {
 public:
 	entrance_counter() : Count(0) {}
 	~entrance_counter() {}
-	void Increment();
-	void Decrement();
+	void Increment() { lock_increment(&Count); }
+	void Decrement() { lock_decrement(&Count); }
 	long volatile Count;
 };
-
-inline void entrance_counter::Increment()
-{
-	long volatile *Address = &Count;
-	__asm {
-		mov eax, Address
-		lock inc [eax]
-	}
-}
-
-inline void entrance_counter::Decrement()
-{
-	long volatile *Address = &Count;
-	__asm {
-		mov eax, Address
-		lock dec [eax]
-	}
-}
 
 class entrance {
 public:

@@ -1,9 +1,9 @@
 /* granny.dll 0x3c6f0-0x3e7f0: the player of the Bink decoder linked into granny.dll (error texts "Not a Bink file." 0x603ac): open, decode and copy a frame, sound, close.
-   All names are ours. The functions that need the assembler of the original (lock inc, lock dec, mul with div) are not here yet:
-   near/bink/bink_decode_with_assembly.c is this unit with them (config/assembly.json has no entry for them). */
+   All names are ours. Still open, best versions in near/bink/bink_decode_with_assembly.c: bink_open 0x3c7f0, bink_decode_frame 0x3def0, bink_set_sound_on 0x3e620. */
 #include <windows.h>
 #include <string.h>
 #include "granny/bink/bink_internal.h"
+#include "granny/bink/bink_assembly.h"
 
 struct thread_block {                                            /* 0x14 bytes */
 	void (__stdcall *function)(struct bink *bink, unsigned int parameter);
@@ -148,6 +148,77 @@ void seek_frame(struct bink *bink, unsigned int frame)
 	bink->frame_number = frame + 1;
 }
 
+void __stdcall feed_sound(struct bink *bink)
+{
+	unsigned int tail;
+	unsigned char *from;
+	unsigned int now;
+
+	if (bink->sound.ready) {
+		lock_increment(&bink->sound_lock);
+		if (bink->sound_lock == 1 && bink->sound.ready(&bink->sound)) {
+			do {
+				unsigned int length;
+				unsigned char *to;
+				if (bink->sound_buffered <= bink->sound.minimum_size && ((int)bink->frame_number <= bink->sound_tail_frame || !bink->sound_buffered)) {
+					break;
+				}
+				if (bink->sound.restart_requested) {
+					bink->sound.restart_requested = 0;
+					if (bink->frame_number > 1 && (int)bink->frame_number <= bink->sound_tail_frame) {
+						now = milliseconds();
+						if (now > bink->next_gap_time) {
+							bink->sound_gaps++;
+							insert_silence(bink);
+							bink->sync_time = 0;
+							bink->next_gap_time = now + 750;
+						}
+					}
+				}
+				if (bink->sound.get_buffer(&bink->sound, &to, &length)) {
+					if (bink->sound_8_bit) {
+						length *= 2;
+					}
+					if (length > bink->sound_buffered) {
+						length = bink->sound_buffered;
+					}
+					from = bink->sound_read;
+					bink->sound_buffered -= length;
+					tail = bink->sound_end - from;
+					if (tail < length) {
+						if (tail) {
+							if (bink->sound_8_bit) {
+								to = convert_16_to_8(to, (short const *)from, tail);
+							} else {
+								memcpy(to, from, tail);
+								to += tail;
+							}
+						}
+						if (bink->sound_8_bit) {
+							convert_16_to_8(to, (short const *)bink->sound_buffer, length - tail);
+						} else {
+							memcpy(to, bink->sound_buffer, length - tail);
+						}
+						bink->sound_read = bink->sound_buffer + length - tail;
+					} else {
+						if (bink->sound_8_bit) {
+							convert_16_to_8(to, (short const *)from, length);
+						} else {
+							memcpy(to, from, length);
+						}
+						bink->sound_read += length;
+					}
+					if (bink->sound_8_bit) {
+						length >>= 1;
+					}
+					bink->sound.buffer_filled(&bink->sound, length);
+				}
+			} while (bink->sound.ready(&bink->sound));
+		}
+		lock_decrement(&bink->sound_lock);
+	}
+}
+
 unsigned int insert_silence(struct bink *bink)
 {
 	unsigned int size, time, below;
@@ -168,6 +239,33 @@ unsigned int insert_silence(struct bink *bink)
 		return time;
 	}
 	return 0;
+}
+
+unsigned int largest_run_bytes(unsigned int frames, unsigned int *offsets, unsigned int count, unsigned int *start, int *all_keys)
+{
+	unsigned int most = 0, at = 0, bytes;
+	int keys = 1;
+	int i;
+
+	for (i = 0; i < (int)(frames - count); i++) {
+		bytes = offsets[i + count] - offsets[i];
+		if (bytes > most) {
+			most = bytes;
+			at = i;
+		}
+	}
+	if (!most) {
+		most = multiply_divide(offsets[frames] - offsets[0], count, frames);
+	}
+	for (i = 0; i < (int)frames; i++) {
+		if (!(offsets[i] & 1)) {
+			keys = 0;
+			break;
+		}
+	}
+	*all_keys = keys;
+	*start = at;
+	return most;
 }
 
 static __inline unsigned int buffer_percent(struct bink *bink)
@@ -209,6 +307,119 @@ void start_timing(struct bink *bink)
 		bink->sync_time = milliseconds();
 		bink->sync_frame = bink->frames_played - 1;
 	}
+}
+
+int __stdcall bink_copy_frame(struct bink *bink, void *to, int pitch, unsigned int height, unsigned int x, unsigned int y, unsigned int flags)
+{
+	int skipped = 0;
+	unsigned int type, now, elapsed, wanted;
+
+	if (!bink) {
+		return 0;
+	}
+	if (!to) {
+		return 0;
+	}
+	bink->io.busy = 1;
+	flags |= bink->open_flags & 0x70030000;
+	type = flags & 0xf;
+	blit_46c30(type);
+	if (pitch < 0) {
+		to = (unsigned char *)to - (height - y - 1) * pitch;
+		y = 0;
+	}
+	if (bink->sound_track != -1) {
+		feed_sound(bink);
+		if (bink->sound_track != -1 && bink->frame_rate && !bink->paused) {
+			start_timing(bink);
+			now = milliseconds();
+			{
+				unsigned int played = bink->frames_played * 1000 - bink->sync_frame * 1000, divisor = bink->frame_rate_divisor;
+				wanted = multiply_divide(played, divisor, bink->frame_rate);
+			}
+			wanted = multiply_divide(wanted, bink->sound.time_scale, 0x10000);
+			elapsed = now - bink->sync_time;
+			if (elapsed >= wanted && elapsed - wanted > bink->two_frames_ms) {
+				if (!(flags & 0x80000) && !(bink->open_flags & 0x80000)) {
+					bink->skipped_this_frame = 1;
+					bink->skipped_frames++;
+					if (!bink->preloaded && buffer_percent(bink) < 10 && !bink->paused) {
+						bink->io.busy = 0;
+						if (buffer_percent(bink) < 40) {
+							do {
+								if (bink->sound_track != -1) {
+									feed_sound(bink);
+								}
+							} while (bink->io.read_ahead(&bink->io) && buffer_percent(bink) < 40);
+						}
+						if (bink->sound.restart_requested) {
+							bink->sound.restart_requested = 0;
+							if (bink->frame_number > 1 && (int)bink->frame_number <= bink->sound_tail_frame) {
+								bink_set_sound_on(bink, 0);
+								lock_increment(&bink->sound_lock);
+								while (buffer_percent(bink) < 90) {
+									if (!bink->io.read_ahead(&bink->io)) {
+										break;
+									}
+								}
+								wait_for_lock(&bink->sound_lock);
+								bink->sound_gaps++;
+								insert_silence(bink);
+								bink->sync_time = 0;
+								lock_decrement(&bink->sound_lock);
+								bink_set_sound_on(bink, 1);
+							}
+						}
+						bink->io.busy = 1;
+					}
+					bink->io.busy = 0;
+					return 1;
+				}
+				skipped = 1;
+			} else {
+				bink->skipped_this_frame = 0;
+			}
+		}
+	}
+	if (!(bink->open_flags & 0x8000000) && !bink->preloaded && !bink->io.reading && buffer_percent(bink) < 75) {
+		Sleep(1);
+	}
+	bink->copy_flags = flags;
+	switch (type) {
+		case 5:
+			if (bink->extra_planes[0]) {
+				blit_48610(to, x, y, pitch, bink->planes[bink->current_planes], 0, 0, bink->picture_width, bink->picture_height,
+					bink->full_width, bink->full_height, bink->extra_planes[bink->current_planes], flags);
+				break;
+			}
+		case 3:
+			blit_47830(to, x, y, pitch, bink->planes[bink->current_planes], 0, 0, bink->picture_width, bink->picture_height,
+				bink->full_width, bink->full_height, flags);
+			break;
+		case 6:
+			if (bink->extra_planes[0]) {
+				blit_48670(to, x, y, pitch, bink->planes[bink->current_planes], 0, 0, bink->picture_width, bink->picture_height,
+					bink->full_width, bink->full_height, bink->extra_planes[bink->current_planes], flags);
+				break;
+			}
+		case 4:
+			blit_48000(to, x, y, pitch, bink->planes[bink->current_planes], 0, 0, bink->picture_width, bink->picture_height,
+				bink->full_width, bink->full_height, flags);
+			break;
+		case 1:
+			blit_48bf0(to, x, y, pitch, bink->planes[bink->current_planes], 0, 0, bink->picture_width, bink->picture_height,
+				bink->full_width, bink->full_height, flags);
+			break;
+		case 2:
+			blit_48c40(to, x, y, pitch, bink->planes[bink->current_planes], 0, 0, bink->picture_width, bink->picture_height,
+				bink->full_width, bink->full_height, flags);
+			break;
+	}
+	if (bink->sound_track != -1) {
+		feed_sound(bink);
+	}
+	bink->io.busy = 0;
+	return skipped;
 }
 
 void end_outside_time(struct bink *bink, unsigned int time)
