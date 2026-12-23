@@ -599,6 +599,40 @@ void game_track_e::vf_120(class_137378 *a1, const vec3_t &a2)
 	}
 }
 
+void game_track_e::vf_116(class_137378 *a1)
+{
+	vec3_t line[2];
+	vec3_t *nearest = &line[0];
+	if (route_point_count > 1) {
+		vec3_t pos;
+		int step;
+		pos = a1->mass.r_position;
+		pos[1] = 0.0f;
+		int segment = find_segment(a1, &step);
+		if (segment != -3) {
+			vec4_t plane;
+			int new_segment, new_step;
+			get_line(segment, step, &line[0], &line[1]);
+			get_line_point_squaredist(line[1], line[0], pos, &pos);
+			if (line[1].dist_squared(pos) < line[0].dist_squared(pos))
+				nearest = &line[1];
+			pos = pos - *nearest;
+			a1->mass.r_position[0] = (*nearest)[0];
+			a1->mass.r_position[2] = (*nearest)[2];
+			adjust_offset(a1, &pos, segment, step, &new_segment, &new_step);
+			pos = pos + *nearest;
+			a1->mass.r_position[0] = pos[0];
+			a1->mass.r_position[2] = pos[2];
+			get_line(new_segment, new_step, &line[0], &line[1]);
+			get_plane(line[0], line[1], &plane);
+			turn_along(plane, a1);
+			a1->field_b58 = new_segment;
+			a1->field_b5c = new_step;
+			a1->set_transforms_dirty();
+		}
+	}
+}
+
 // Turns the object so that it looks along the plane: its place and a point in front of it are both put on the plane.
 void game_track_e::turn_along(const vec4_t &plane, class_137378 *object)
 {

@@ -3703,6 +3703,7 @@
 "duke_base:0x958a0": {"name": "?vf_113@game_track_e@@UAEXPAVclass_137378@@PAVvec3_t@@@Z", "size": 96, "unit": "src/duke_base/classes/game_track_e.cpp"},
 "duke_base:0x95900": {"name": "?adjust_offset@game_track_e@@QAEXPAVclass_137378@@PAVvec3_t@@HHPAH2@Z", "size": 1904, "unit": "src/duke_base/classes/game_track_e.cpp", "self": 1, "asm": "vec3_lerp"},
 "duke_base:0x95d0": {"name": "?c_handler@boss_porkchopper_e@@UAEXXZ", "size": 1200, "unit": "src/duke_base/classes/boss_porkchopper_e.cpp"},
+"duke_base:0x96070": {"name": "?vf_116@game_track_e@@UAEXPAVclass_137378@@@Z", "size": 496, "unit": "src/duke_base/classes/game_track_e.cpp"},
 "duke_base:0x96260": {"name": "?vf_123@game_track_e@@UAEXPAVvec3_t@@@Z", "size": 288, "unit": "src/duke_base/classes/game_track_e.cpp", "cleanup": {"0x11f980": 11, "0x11f98b": 10}},
 "duke_base:0x96380": {"name": "?vf_120@game_track_e@@UAEXPAVclass_137378@@ABVvec3_t@@@Z", "size": 144, "unit": "src/duke_base/classes/game_track_e.cpp"},
 "duke_base:0x96410": {"name": "?turn_along@game_track_e@@QAEXABVvec4_t@@PAVclass_137378@@@Z", "size": 288, "unit": "src/duke_base/classes/game_track_e.cpp"},
