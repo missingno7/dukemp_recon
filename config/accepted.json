@@ -7313,6 +7313,7 @@
 "granny:0x20480": {"name": "?IsGood@section_file@@QBE_NXZ", "size": 16, "unit": "src/granny/section_file.cpp"},
 "granny:0x20490": {"name": "?IsLoaded@section_file@@QBE_NXZ", "size": 16, "unit": "src/granny/section_file.cpp"},
 "granny:0x204a0": {"name": "?GetEntryCount@section_file@@QBEIXZ", "size": 16, "unit": "src/granny/section_file.cpp"},
+"granny:0x204b0": {"name": "?Load@section_file@@QAEXI@Z", "size": 224, "unit": "src/granny/section_file.cpp"},
 "granny:0x20590": {"name": "?GetEntry@section_file@@QBEPBUfile_entry@@I@Z", "size": 16, "unit": "src/granny/section_file.cpp"},
 "granny:0x205a0": {"name": "?GetTree@section_file@@QBEPBUsection_tree@@XZ", "size": 16, "unit": "src/granny/section_file.cpp"},
 "granny:0x205b0": {"name": "?GetNode@section_file@@QBEPBUsection_node@@I@Z", "size": 32, "unit": "src/granny/section_file.cpp"},

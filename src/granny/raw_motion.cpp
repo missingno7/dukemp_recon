@@ -1,6 +1,7 @@
 // granny.dll 0x2dee0-0x2e660, classes cas::raw_motion_handler and cas::raw_motion. The file name is inferred from the classes (RTTI).
 #include "granny/motion.h"
 #include "granny/change_basis.h"
+#include "granny/vector_types.h"
 
 namespace cas {
 

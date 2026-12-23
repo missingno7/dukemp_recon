@@ -73,6 +73,62 @@ strings, RTTI and callers (HYPOTHESIS where no class name is given).
 - The initialisers of a unit are placed only after its first function is strict. A function in the initialiser block whose body is one `ret` (0x30150) is a file-static object with an empty constructor.
 - Open question: 0x1e770 copies 3x3 arguments row by row; every spelling tried became `rep movs`.
 
+## Inlining and writing rules (from G1 and G3)
+Inline budget of a caller, STRONG (about 40 functions; `python -I tools/inl.py FILE -f NAME -O2 -Ob1 -Ow -G6 -GX -GR -ML` prints it):
+- S is the size of a function in the compiler's units. The budget of a function is max(1000, 2 * S). The call sites of inline functions are taken in the order of evaluation (arguments from right to left).
+- A callee is expanded if S <= what is left of the budget, or if S <= 40; expansions with S > 40 cost S. The sites inside an expanded callee share (what is left) / (number of sites left, this one included).
+- So a call that the original does not expand tells how many small inline functions (`[]`, getters) follow it. An out-of-line call of a small function means it sits in a wrapper: `BW * AV` calls the wrapper
+  `operator*(real32, vector3)`, which calls `operator*(vector3, real32)`; `BV * AW` expands it.
+- Members of small classes are read through getters (`GetRest()`, `GetRotation()`, `GetName()`): 0x1df40 and 0x1ce90 need these sites. Braces around one statement count 2, parentheses 1.
+Text:
+- Braces around every loop and `if` body; `uint32` as index; functions in the order of their addresses, inline members and templates come behind them in the order of first use.
+- Constructors of the vector classes write `(*this)[0] = X`, not `E[0] = X`: it changes the order of the instructions in their callers (0x1e470, 0x1e570).
+- Parentheses around a product can change the order of the code behind it (0x16b40: only around the squares).
+- `for (uint32 Row = H; Row; --Row)` gives `test, je ... dec, jne`; `Row > 0` gives `jbe`. Two counters in one loop: `++Index, ++Bone` in the head, not in the body (0x1ce90).
+- Local copies in the order of their use decide the registers (0x1d130). `bool Known = a || b; return Known ? this : 0;` gives `neg, sbb, and`. The order of the cases decides the layout and the budget.
+- Empty constructors and destructors are written out; they are folded onto 0x14a0 (`ret`). Getters return directly; a getter with a check has a named `Result` and one `return`.
+
+## Rules from the vector, mesh and skeleton units (G2, G5; STRONG unless marked)
+- Budget: a nested expansion gets (left - S(callee)) / (sites left, this one included). A call that stays or vanishes against that sum shows a helper that is not written yet. Data of file sections is read through getters, each a site.
+- A function given to the vector constructor iterator that does not return `this` is the default constructor closure `??_F`: the constructor has a default argument (`mesh_point`, 0x13da0).
+- A "constructor" that leaves junk in eax is a member that an inline constructor calls (`owned_pointer::Set`, 0x16b10).
+- `p->~T()` compiles to a call of the scalar deleting destructor with 0. Placement `new (To) T(From)` in a cdecl helper has an EH frame (`ConstructAt`). The numbers of the EH states follow the source order of the cases;
+  an inner block ends the life of a temporary.
+- Matrix times vector: `(({M0} * X) + M1 * Y) + M2 * Z`, the matrix reference inside the loop. `++From; ++Weights; ++To;` are separate statements. `To->E[i]` and `(*To)[i]` store in different order.
+- `if (Count) { while (Count--) ... }` has its own shape; so has `Next = Index = PointCount++;`. `To = Begin()->E; To += Component;` are two statements.
+- `bool Ready = A() && B(); if (!Ready) { return false; }` gives one merged return block (0x113e0).
+- `B > A ? B : A` and `A < B ? B : A` compare the other way round.
+- The compiler puts the operands of products in expanded code into its own order; it depends on the number of temporaries before it, not on our text of the product (0x11a30, open).
+- Symbol numbers carry over between the functions of a file: the text of ReadShape changes the registers of ReadComponent. That is why 0x11a30 stands in `shape_reader.cpp` (our split, not the original's) until it is equal.
+- HYPOTHESIS, known only from the budget: `ChangeBasis`, the `Restart` wrapper, `DestroyAt`, `CountTriangles`, `WriteCopies`, the getters of names and of file data.
+
+## Types known so far (all names ours unless RTTI; layouts from use, STRONG)
+| Class | Bytes | Header | Note |
+|---|---:|---|---|
+| `array<T>`, `splay_tree<K, V>` | 8, 12 | `array.h`, `splay_tree.h` | Splay (0x3bdd0, 0x3bf20, 0x3c090) is a near miss |
+| `vector3`, `quaternion`, `matrix3` | 12, 16, 36 | `vector_types.h` | operators are free functions, `*=` a member |
+| `transform` | 0x40 | `transform.h` | Position, Rotation, Scale |
+| `matrix_transform` | 0x40 | `transform.h` | Rotation, Position, Matrix (rotation times scale) |
+| `bone` | 0x12c | `skeleton.h` | Rest 0x28, RestMatrix 0x68, Parent 0xa8, Current 0xac, CurrentMatrix 0xec |
+| `skeleton` | 0xac | `skeleton.h` | bones 0x10-0x18, Placement 0x1c, meshes 0x60-0x68 (0x30 bytes each) |
+| `mesh`, `mesh_bone` | 0x70, 0x7c | `mesh.h` | |
+| `mesh_binding` | 0x1c | `mesh_binding.h` | bone of the skeleton for each bone of the mesh and for each point |
+| `bone_binding` | 0x10 | `bone_binding.h` | offset and bone for each transform of a pose |
+| `pose` | 0x18 | `pose.h` | counted references |
+| `cas::animation_affector`, `cas::null_affector`, `cas::pose_affector` | 0x60, 0x68, 0x88 | `animation_affector.h`, `pose_affector.h` | RTTI; vtables 0x5f684, 0x5f6c8, 0x5ffdc |
+| `cas::raw_texture_handler`, `cas::s3_texture_handler` | | `handlers.h` | RTTI; vtables 0x5ff0c, 0x5fe18; methods return the handler that did the work |
+| `cas::arbitrary_texture_converter` | | `handlers.h` | RTTI; vtable 0x5f610 |
+| `texture_data`, `image_layout` | 0x1c, 0x38 | `image_layout.h` | |
+| `counted`, `reference<T>`, `lock<T>`, `collection<T>` | | `counted.h` and its users | counted objects; a `lock` gives access through `GetObject()` |
+| `growing_array<T>` | 0x0c | `growing_array.h` | Reserve, SetCapacity, Append (`Reserve(GetCount() + 1)`), Last; copies with ConstructAt, destroys with DestroyAt |
+| `owned_pointer<T>` | | `owned_pointer.h` | Set(Owned, Array, Pointer) 0x16b10 |
+| `skeleton_mesh` | 0x30 | `skeleton.h` | mesh reference 0x04, textures 0x08 |
+| `mesh_point` | 12 | `mesh.h` | a vector3 with a default argument `Zero` |
+| `mesh_store`, `texture_store`, `texture_map` | | `skeleton_reader.h` | only what the reader uses; texture_map belongs to 0x29790 (G6) |
+| `granny_file` | 0xbc | `granny_file.h` | a file of the new kind; members unknown, methods 0x228c0-0x22f90 (G7) |
+| `shape`, `point_lists`, `triangle_groups`, `triangle_group` | 0x24, 0x18, 0x0c, 0x18 | `shape.h` | parts of `granny_file`, 0x25150-0x26010; declarations only |
+| `section_0505`, `section_0506` | 8, 8 | `section_0505.h` | bones of a file: parent, position, rotation, scale |
+
 ## Avoid
 - Names from later Granny versions (2.x) or from memory of the SDK. Only what this file or `skmod` proves counts as original.
 - `-Ob2` habits of the game's code: a helper that is called in the original is not `inline` here.

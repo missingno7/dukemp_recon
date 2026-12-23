@@ -1,6 +1,7 @@
 // granny.dll 0x1b4d0-0x1cc80, classes cas::bspline_motion_handler and cas::bspline_motion. The file name is inferred from the classes (RTTI).
 #include "granny/motion.h"
 #include "granny/change_basis.h"
+#include "granny/vector_types.h"
 
 namespace cas {
 

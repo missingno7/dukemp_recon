@@ -1,0 +1,1 @@
+// 0x14c60 copy constructor of skeleton_mesh (implicit), 421 bytes: ours 416, 146 bytes differ from the second array of the binding on (esi and edi exchanged); about 30 variants. Expanded in 0x14150 the same code is equal. Source: src/granny/skeleton.h

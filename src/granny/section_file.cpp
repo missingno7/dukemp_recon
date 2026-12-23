@@ -15,6 +15,38 @@ bool section_file::IsLoaded() const { return Loaded; }
 
 uint32 section_file::GetEntryCount() const { return Head.EntryCount ? Head.EntryCount - 1 : 0; }
 
+// The two halves are stored high part first.
+inline int64 GetPosition(file_entry const *Entry)
+{
+	union {
+		struct {
+			uint32 Low;
+			uint32 High;
+		} Part;
+		int64 Whole;
+	} Result;
+	Result.Part.Low = Entry->PositionLow;
+	Result.Part.High = Entry->PositionHigh;
+	return Result.Whole;
+}
+
+void section_file::Load(uint32 Index)
+{
+	Loaded = false;
+	Tried = false;
+	if (Index < GetEntryCount()) {
+		file_entry const *Entry = GetEntry(Index);
+		file_entry const *Next = GetEntry(Index + 1);
+		int64 Position = GetPosition(Entry);
+		int64 End = GetPosition(Next);
+		Block.Allocate((uint32)(End - Position));
+		if (Stream->Seek(Position) && Stream->vf_4(Block.GetCount(), Block.Begin())) {
+			Loaded = true;
+		}
+	}
+	Tried = true;
+}
+
 file_entry const *section_file::GetEntry(uint32 Index) const { return &Entries[Index]; }
 
 section_tree const *section_file::GetTree() const { return (section_tree const *)&Block[0]; }
