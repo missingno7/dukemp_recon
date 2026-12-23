@@ -143,8 +143,8 @@ INC = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*["<]([^">]+)[">]', re.M)
 
 
 def scratch(ch):
-    """new C++ files that no unit compiles and no source includes"""
-    new = [r for r in ch if re.fullmatch(r'src/.*\.(cpp|c)', r) and (ROOT / r).exists() and not (MAIN / r).exists()]
+    """new C++ files and headers that no unit compiles and no source includes"""
+    new = [r for r in ch if re.fullmatch(r'src/.*\.(cpp|c|h)', r) and (ROOT / r).exists() and not (MAIN / r).exists()]
     if not new: return []
     used = {u['src'] for p in (ROOT / 'config').glob('units*.json') for u in json.loads(p.read_text())['units']}
     inc = {m for p in (ROOT / 'src').rglob('*') if p.suffix in ('.h', '.c', '.cpp') for m in re.findall(r'#\s*include\s*[<"][^>"\n]*?([\w.]+)[>"]', p.read_text(encoding='latin1'))}
