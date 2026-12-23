@@ -13,7 +13,8 @@ public:
 	virtual void system();
 };
 
-void snd_sys_shutdown();  // name ours
+void snd_sys_init();
+void snd_sys_shutdown();  // names ours
 P3_EXPORT void snd_sys_check_playlist();
 P3_EXPORT c_item_ops *snd_sys_get_sound_ops();
 

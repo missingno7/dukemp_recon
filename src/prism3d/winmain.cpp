@@ -27,14 +27,17 @@ ui_mgr_t *ui_mgr;
 bool no_sound;
 bool edit_ui;
 
-// Only the log name is used.
+// Only the log name is used. The bytes from 0x704b8 on are proven; that all of them are members of one structure is a guess, as nothing refers to the others.
 static struct {
+	char data_path[256];
+	char sound_device[256];
+	char config_name[16];
 	char log_name[128];
 	char mode[128];
 	char fullscreen_mode[128];
 	char device[128];
 	char renderer[128];
-} defaults = { "prism3d.log", "640x480x16", "640x480x16", "default", "gl" };
+} defaults = { "data", "ds8", "prism3d.cfg", "prism3d.log", "640x480x16", "640x480x16", "default", "gl" };
 
 static cvar_t game_var = { "GAME", "", 2, 0, false, true };
 static cvar_t cd_var = { "CD", "", 2, 0, false, true };

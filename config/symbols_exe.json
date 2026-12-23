@@ -610,7 +610,7 @@
 "src/prism3d/process.cpp|?wakeup_f@@YAXXZ": {"rva": "0x5d80", "evidence": "name inferred; function of the console command 'wakeup'; address in the table at 0x3cd64"},
 "src/prism3d/rend_cache.cpp|?alloc_geometry@@YAPAUcache_geometry_t@@IHH@Z": {"rva": "0x1cfd0", "evidence": "name inferred; called at 0x1cda4 in 0x1cd80; called at 0x1d2ad in 0x1d2a0"},
 "src/prism3d/rend_cache.cpp|?bound@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@PAM@Z": {"rva": "0x1cd40", "evidence": "name inferred; address in the table at 0x6dba0"},
-"src/prism3d/rend_cache.cpp|?cache_reset@@YAXXZ": {"rva": "0x1cc50", "evidence": "name inferred; tail call at 0x1dd75 in 0x1dd70"},
+"?cache_reset@@YAXXZ": {"rva": "0x1cc50", "evidence": "name inferred; tail call at 0x1dd75 in 0x1dd70"},
 "src/prism3d/rend_cache.cpp|?d_stream@@YAPBKPBVrpacket_t@@PBVr_proto_t@@I@Z": {"rva": "0x1cd10", "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db88 refers to it; address in the table at 0x6db88"},
 "src/prism3d/rend_cache.cpp|?i_stream@@YAPBGPBVrpacket_t@@PBVr_proto_t@@@Z": {"rva": "0x1cd20", "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db7c refers to it; address in the table at 0x6db7c"},
 "src/prism3d/rend_cache.cpp|?index_count@@YA?BIPBVrpacket_t@@@Z": {"rva": "0x1cd70", "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6dbbc refers to it; address in the table at 0x6dbbc"},

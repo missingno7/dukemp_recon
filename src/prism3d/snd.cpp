@@ -1,4 +1,4 @@
-// Sound elements and sound device selection (0x210a0-0x22095). File name: ours.
+// Sound elements (0x20f60-0x21d8f). The selection of the device is in snd_device.cpp. File name: ours.
 #include <string.h>
 #include "prism3d/snd.h"
 #include "prism3d/hw.h"
@@ -10,8 +10,6 @@
 #include "p3/if_mm.h"
 #include "p3/if_ci.h"
 
-P3_EXPORT void snd_restart();
-P3_EXPORT void snd_device_info();
 static void *sound_load(c_item_t *item);
 static void sound_free(c_item_t *item);
 static void sound_move(c_item_t *item, void *old);
@@ -31,10 +29,8 @@ static cvar_t s_3d_emulated = { "s_3d_emulated", "0", 0, 0, true };
 static cvar_t s_mix_rate = { "s_mix_rate", "44100", 0, 0, true };
 static cvar_t s_mix_depth = { "s_mix_depth", "16", 0, 0, true };
 static cvar_t s_mix_channels = { "s_mix_channels", "2", 0, 0, true };
+static int current_tag = -1;
 c_item_ops sound_ops = { sound_load, sound_free, sound_move, sound_hw_load, sound_hw_free, sound_destroy, -1, -1 };
-cvar_t s_device = { "s_device", "ds8", 2, 0, true };
-static cmd_t restart_cmd = { "s_restart", snd_restart };
-static cmd_t info_cmd = { "s_info", snd_device_info };
 
 // One object: its members stand behind each other (0xa1be0-0xa1c47) and there is one initializer (0x20fe0). All names: ours.
 struct snd_listener_t {  // size 0x68
@@ -52,7 +48,6 @@ static bmem_manager element_mm;
 static snd_listener_t listener;
 static vdatalist_t play_list;
 static vdatalist_t free_list;
-static int current_tag = -1;
 
 static void *sound_load(c_item_t *item)
 {
@@ -566,116 +561,4 @@ P3_EXPORT float snd_get_stream_length_sec(snd_element_t *e)
 	if ((e->flags & SND_HW) && (e->flags & SND_STREAM))
 		return snd_device->snd_get_stream_length_sec(e);
 	return 0;
-}
-
-void snd_init()
-{
-	snd_sys_init();
-	cvar_register_variable(&s_device, 0);
-	cmd_register_command(&restart_cmd);
-	cmd_register_command(&info_cmd);
-	process_add(new snd_proc_t, -1, 0, 0);
-}
-
-bool snd_device_select(snd_device_t *d)
-{
-	if (snd_device) {
-		snd_device->shutdown();
-		snd_device->state = HS_shutdown;
-		snd_device = 0;
-	}
-	if (d) {
-		message("<snd_man> select device (%s)", d->ref_name);
-		snd_device = d;
-		if (d->init())
-			return true;
-		snd_device = 0;
-	}
-	message("<snd_man> select device = NULL");
-	return false;
-}
-
-P3_EXPORT snd_device_t *snd_device_get(int n)
-{
-	int count = hw_device_count();
-	int k = 0;
-
-	for (int i = 0; i < count; i++) {
-		hw_device_t *d = hw_device_get(i);
-		if (d->type == HT_sound && n == k++)
-			return (snd_device_t *)d;
-	}
-	message("<snd_man> get device = NULL");
-	return 0;
-}
-
-void snd_device_shutdown()
-{
-	if (snd_device) {
-		snd_device->shutdown();
-		snd_device = 0;
-	}
-}
-
-P3_EXPORT int snd_device_count()
-{
-	int count = hw_device_count();
-	int k = 0;
-
-	for (int i = 0; i < count; i++) {
-		hw_device_t *d = hw_device_get(i);
-		if (d->type == HT_sound)
-			k++;
-	}
-	message("<snd_man> device count : %d", k);
-	return k;
-}
-
-snd_device_t *snd_eval_devicestring(const char *s)
-{
-	int count = hw_device_count();
-
-	message("<snd_man> hw_device_count = %d, searching = %s", count, s);
-	for (int i = 0; i < count; i++) {
-		hw_device_t *d = hw_device_get(i);
-		message("<snd_man> eval device %d, %s", i, d->ref_name);
-		if (d->detected && d->type == HT_sound) {
-			message("<snd_man> eval device (detected & HT_sound)");
-			if (!_stricmp(d->ref_name, s))
-				return (snd_device_t *)d;
-			message("<snd_man> eval device (compare failed)");
-		}
-	}
-	message("<snd_man> eval device = NULL");
-	return 0;
-}
-
-bool snd_device_init()
-{
-	snd_device_select(snd_eval_devicestring(s_device.get_string()));
-	return true;
-}
-
-P3_EXPORT void snd_restart()
-{
-	if (snd_device) {
-		if (!_stricmp(snd_device->ref_name, s_device.get_string())) {
-			if (!snd_device->restart())
-				snd_device = 0;
-			return;
-		}
-		snd_device_shutdown();
-	}
-	snd_device_init();
-}
-
-P3_EXPORT void snd_apply()
-{
-	snd_sys_apply();
-}
-
-P3_EXPORT void snd_device_info()
-{
-	if (snd_device)
-		snd_device->snd_dev_info();
 }

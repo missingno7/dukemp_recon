@@ -363,7 +363,7 @@ def judge(obj, name, module, rva, table=None):
     """dict(key, score, diff, agree, equal, size) of function `name` against the original"""
     c = (table or codes(obj)).get(name)
     if not c: return None
-    s, lo, hi = c; d = bytearray(s.data[lo:hi]); raw, orel, A, fr = original(module, rva); m = image(module); have = addresses(module); rel = {}; tag = []; wrong = 0
+    s, lo, hi = c; d = bytearray(s.data[lo:hi]); raw, orel, A, fr = original(module, rva); m = image(module); have = addresses(module); rel = {}; tag = []; wrong = 0; own = '?' + UNZZ.sub('', name) + '@'      # scope in the names of its static variables; a renamed copy of a virtual function is not virtual there
     n = len(d)
     while n > len(raw) and d[n - 1] in (0x90, 0xcc): n -= 1
     for q in s.relocs:
@@ -374,7 +374,7 @@ def judge(obj, name, module, rva, table=None):
         if y.section == s.index and lo <= y.value < hi and y.type != 0x20: t = rva + y.value - lo
         elif yn in have: t = (have[yn] + add) & 0xffffffff
         elif y.section > 0 and re.match(r'__real@|\?\?_C@|\$SG', yn): z = obj.sections[y.section - 1]; e = z.data[y.value:].split(b'\0')[0] + b'\0' if yn[0] != '_' else z.data[y.value:y.value + (4 if '@4@' in yn else 8)]; t = e
-        rel[o] = t; tag.append((o, t if isinstance(t, bytes) else re.sub(r'\$[A-Z]*\d+', '$', yn), add)); d[o:o + 4] = bytes(4)
+        rel[o] = t; tag.append((o, t if isinstance(t, bytes) else re.sub(r'\$[A-Z]*\d+', '$', yn.replace(own, '?own@')), add)); d[o:o + 4] = bytes(4)
     d = bytes(d[:n]); key = hashlib.md5(d + repr(tag).encode()).hexdigest()
     if key in judge.memo: return judge.memo[key]
     def same(t, r): return t is None or r is None or (m.read(r, len(t)) == t if isinstance(t, bytes) else t == r)
