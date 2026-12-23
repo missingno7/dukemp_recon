@@ -31,8 +31,8 @@ static const char *result_names[] = {
 	"killcount", (const char *)RESULT_KILLS,
 	0
 };
-int weapon_ammo[8];
-int weapon_shot_ammo[8];	// stands among the variables of this file
+int weapon_ammo[10];
+int weapon_shot_ammo[10];	// stands among the variables of this file
 
 player_stats_t::player_stats_t()
 {
@@ -622,72 +622,4 @@ bool game_state_t::is_skill_open(int skill)
 	if (skill == difficulty || is_finished(0) || is_finished(1) || is_finished(2))
 		return true;
 	return false;
-}
-
-delay_list_t::delay_list_t()
-{
-	initialized = false;
-}
-
-delay_list_t::~delay_list_t()
-{
-	for (vptrlist_t::node_t *node = list.get_first(); node; node = list.get_next(node))
-		mem_sys_free(vptrlist_t::get_ptr(node));
-	list.remove_all();
-}
-
-void delay_list_t::init(float delay)
-{
-	if (!initialized) {
-		this->delay = delay;
-		list.init_mm(8, &game_module->mm);
-		initialized = true;
-	}
-}
-
-void delay_list_t::add(const char *name, float time)
-{
-	unsigned char check = game_module->sub_e7720(name);
-
-	if (initialized) {
-		entry_t *entry = (entry_t *)mem_sys_alloc(sizeof(entry_t));
-		entry->time = time;
-		entry->check = check;
-		list.append(entry);
-	}
-}
-
-void delay_list_t::remove(const char *name)
-{
-	unsigned char check = game_module->sub_e7720(name);
-
-	if (initialized) {
-		for (vptrlist_t::node_t *node = list.get_first(); node; node = list.get_next(node)) {
-			entry_t *entry = (entry_t *)vptrlist_t::get_ptr(node);
-			if (entry->check == check) {
-				mem_sys_free(entry);
-				list.remove_pos(node);
-				return;
-			}
-		}
-	}
-}
-
-bool delay_list_t::expired(const char *name, float time)
-{
-	unsigned char check = game_module->sub_e7720(name);
-	float passed = 99999.0f;
-
-	if (!initialized)
-		return false;
-	for (vptrlist_t::node_t *node = list.get_first(); node; node = list.get_next(node)) {
-		entry_t *entry = (entry_t *)vptrlist_t::get_ptr(node);
-		if (entry->check == check) {
-			float t = time - entry->time;
-			passed = V_MIN(passed, t);
-		}
-	}
-	if (passed <= delay)
-		return false;
-	return true;
 }

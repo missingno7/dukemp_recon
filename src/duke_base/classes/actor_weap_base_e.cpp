@@ -105,9 +105,9 @@ void actor_weap_base_e::init()
 
 void actor_weap_base_e::c_handler()
 {
-	static float last_time;
-	static int frames;
-	static int frames_per_second;
+	static float last_time = 0.0f;
+	static int frames = 0;
+	static int frames_per_second = 0;
 
 	class_131598::c_handler();
 	if (owner) {

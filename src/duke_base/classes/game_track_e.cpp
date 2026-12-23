@@ -818,7 +818,7 @@ void game_track_e::vf_119(class_137378 *object, camera_shot_t *shot)
 			colldesc_t *hit = phys_bound_test(server, start, look, vec3_t(16.0f, 16.0f, 16.0f), &match, &match);
 			if (hit) {
 				if (v_atoi(cvar_get("g_debug")->value) > 0) {
-					static int count;
+					static int count = 0;
 					message("CAMERA COLLIDING with '%s'! [%d]", hit->entity ? hit->entity->name : "UNKNOWN", count++);
 				}
 				pos -= look - hit->local_pos;

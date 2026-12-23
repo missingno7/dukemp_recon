@@ -7,6 +7,8 @@
 #include "pmd/engine_inline.h"
 #include "p3/p3_collide.h"
 
+static const char *debri_system_name = "debri_system";	// 0x16f948, read by no code; name ours
+
 // Ours: the shape of the original macro is only known from its code.
 #define MAKE_RGBA(r, g, b, a) \
 	((((((unsigned char)(a) << 8) | (unsigned char)(r)) << 8 | (unsigned char)(g)) << 8) | (unsigned char)(b))

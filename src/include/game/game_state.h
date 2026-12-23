@@ -4,6 +4,7 @@
 #define GAME_GAME_STATE_H
 #include "game/game.h"
 #include "game/player_stats.h"
+#include "game/delay_list.h"
 
 enum {
 	SKILL_COUNT = 4,
@@ -73,26 +74,8 @@ public:
 	bool is_skill_open(int skill);	// 0xeb840
 };
 
-// Names with a time stamp: tells whether something named happened less than `delay' seconds ago.
-class delay_list_t {	// size 0x20, vtable 0x145c08
-public:
-	struct entry_t {	// size 0x8
-		unsigned char check;	// 0x0: check value of the name
-		float time;	// 0x4
-	};
-	float delay;	// 0x4
-	bool initialized;	// 0x8
-	vptrlist_t list;	// 0xc: entry_t
-	delay_list_t();
-	virtual ~delay_list_t();
-	void init(float delay);	// 0xeb930
-	void add(const char *name, float time);	// 0xeb960
-	void remove(const char *name);	// 0xeb9a0
-	bool expired(const char *name, float time);	// 0xeb9f0
-};
-
-extern int weapon_ammo[8];	// 0x186a34: kind of ammunition of every weapon
-extern int weapon_shot_ammo[8];	// 0x186a5c: ammunition used by one shot of every weapon
+extern int weapon_ammo[10];	// 0x186a34: kind of ammunition of every weapon
+extern int weapon_shot_ammo[10];	// 0x186a5c: ammunition used by one shot of every weapon
 extern const int state_version;	// 0x145b5c: written into saved games
 
 #endif

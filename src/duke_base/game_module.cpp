@@ -856,8 +856,8 @@ float game_module_t::sub_e8540(const vec3_t &pos, const vec3_t &dir, float dista
 void game_module_t::sub_e89a0(float x, float y, float duration)
 {
 	static cvar_t *joystick = cvar_get("i_joystick1");
-	static double last_time;
-	static int value;
+	static int value = 0;
+	static double last_time = 0.0;
 	double now = sys_get_time();
 
 	if (joystick && (last_time == 0 || now - last_time > 1.0)) {
@@ -1018,7 +1018,7 @@ entity_t *game_module_t::sub_e90e0(entity_proc_t *server, const char *script, co
 
 entity_t *game_module_t::sub_e9120(vprocess_t *server, const char *class_name, const char *name)
 {
-	static int number;
+	static int number = 0;
 	entity_t *e = srv_spawn_entity((entity_proc_t *)server, class_name, name);
 
 	if (e)

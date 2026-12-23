@@ -156,9 +156,10 @@ public:
 		return -1;
 	}
 };
+// Named like the blocks of player.def; these names give the order 0x181ea8, 0x181ee8, 0x181ec8 of the original (STRONG).
 static player_anim_set_t player_anims;
-static player_additive_set_t player_additive_anims;
-static player_pain_set_t player_pain_anims;
+static player_additive_set_t player_anims_add;
+static player_pain_set_t player_anims_pain;
 
 static const float fade_time = 0.2f;	// seconds that the picture takes to fade in and out
 static const float push_force = 15.0f;
@@ -388,10 +389,10 @@ void actor_player_e::init()
 		field_ef0[10][i] = snd_new("sounds/e01/powerups/power_up.ogg", 0, (entity_proc_t *)-1);
 	player_anims.add_ref();
 	player_anims.load("scripts/player.def", "player_anims", 23);
-	player_additive_anims.add_ref();
-	player_additive_anims.load("scripts/player.def", "player_anims_add", 19);
-	player_pain_anims.add_ref();
-	player_pain_anims.load("scripts/player.def", "player_anims_pain", 2);
+	player_anims_add.add_ref();
+	player_anims_add.load("scripts/player.def", "player_anims_add", 19);
+	player_anims_pain.add_ref();
+	player_anims_pain.load("scripts/player.def", "player_anims_pain", 2);
 	field_ee8 = snd_new("sounds/e01/player/change_weap.ogg", 0, (entity_proc_t *)-1);
 	field_eec = snd_new("sounds/e01/other/double_damage.ogg", 4, server);
 	field_df8 = (actor_jetpack_e *)game_module->sub_e9120(server, classname_actor_jetpack, "player_jetpack");
@@ -477,8 +478,8 @@ void actor_player_e::destroy()
 	field_eb4 = 0;
 	class_137378::destroy();
 	player_anims.release();
-	player_additive_anims.release();
-	player_pain_anims.release();
+	player_anims_add.release();
+	player_anims_pain.release();
 }
 
 void actor_player_e::sub_77420()
@@ -2065,10 +2066,10 @@ void actor_player_e::sub_7bea0()
 				skmod_remove_anim(model_inst, field_c60[i++]);
 		}
 		memset(field_c60, 0, sizeof(field_c60));
-		count = player_additive_anims.anim_count(field_c18);
+		count = player_anims_add.anim_count(field_c18);
 		n = 0;
 		for (i = 0; i < __min(count, 12); i++) {
-			anim_desc_t *anim = player_additive_anims.get_anim(field_c18, i);
+			anim_desc_t *anim = player_anims_add.get_anim(field_c18, i);
 			if (states[field_b7c]->start_additive(this, anim, n))
 				n++;
 		}
@@ -2081,9 +2082,9 @@ void actor_player_e::sub_7bea0()
 			skmod_remove_anim(model_inst, field_d90[i++]);
 		memset(field_d90, 0, sizeof(field_d90));
 		n = 0;
-		count = player_pain_anims.anim_count(field_c24);
+		count = player_anims_pain.anim_count(field_c24);
 		for (i = 0; i < __min(count, 12); i++) {
-			anim_desc_t *anim = player_pain_anims.get_anim(field_c24, i);
+			anim_desc_t *anim = player_anims_pain.get_anim(field_c24, i);
 			if (states[field_b7c]->start_pain(this, anim, n))
 				n++;
 		}

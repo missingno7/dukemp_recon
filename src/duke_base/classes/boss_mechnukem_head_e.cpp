@@ -579,7 +579,7 @@ void boss_mechnukem_head_e::run_rigging()
 // The crane breaks, the head falls to the ground and loses its jaw, its nose and its shades.
 void boss_mechnukem_head_e::run_break()
 {
-	static float last_now;
+	static float last_now = 0.0f;
 	float times[5] = { 0.5f, 0.75f, 1.5f, 2.5f, 2.75f };
 	int radius = (int)(mass.dimensions[2] * 0.75f);
 	double now = server->loc_time;
@@ -784,7 +784,7 @@ void boss_mechnukem_head_e::run_final()
 
 void boss_mechnukem_head_e::run_death()
 {
-	static float last_now;
+	static float last_now = 0.0f;
 	int i;
 	float times[10] = { 0.5f, 0.75f, 1.5f, 2.5f, 2.75f, 4.5f, 6.0f, 7.5f, 7.75f, 8.3f };
 	int radius = (int)(mass.dimensions[2] * 0.75f);
@@ -990,7 +990,7 @@ void boss_mechnukem_head_e::start_rocket()
 
 void boss_mechnukem_head_e::launch_rocket()
 {
-	static int number;
+	static int number = 0;
 	char name[256];
 	vec3_t pos;
 	vec3_t direction;
@@ -1016,7 +1016,7 @@ void boss_mechnukem_head_e::launch_rocket()
 
 void boss_mechnukem_head_e::launch_torpedo()
 {
-	static int number;
+	static int number = 0;
 	char name[256];
 	vec3_t pos;
 	vec3_t direction;

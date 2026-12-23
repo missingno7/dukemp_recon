@@ -170,7 +170,8 @@ static cmd_t use_command = { "use", command_use };
 static cmd_t credits_command = { "credits", command_credits };
 static cmd_t nuke_crash_command = { "nuke_crash", command_nuke_crash };
 static cmd_t skip_command = { "skip", command_skip };
-static const char *checkpoint_prefix = "~~quick_save_point";	// name ours
+static const char *checkpoint_prefix = "~~quick_save_point";	// names ours; the second one is read by no code (0x1734bc)
+static const char *checkpoint_name = "~~quick_save_point";
 
 game_base_proc_t::game_base_proc_t()
 {

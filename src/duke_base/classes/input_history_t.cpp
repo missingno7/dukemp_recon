@@ -38,7 +38,7 @@ static offset_var_t offset_vars[OFF_VARS] = {
 
 // Seconds between two entries of side[] and up[]; the original loads it from memory (0x136e30).
 static const float key_interval = 0.1f;
-static int last_second;	// 0x181f10
+static int last_second = 0;	// 0x181f10
 
 input_history_t::input_history_t()
 {

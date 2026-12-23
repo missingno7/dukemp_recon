@@ -279,6 +279,7 @@
 {"module": "duke_base", "src": "src/duke_base/game_module.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/game_material.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/game_state.cpp", "flags": ["-GX", "-YX"]},
+{"module": "duke_base", "src": "src/duke_base/delay_list.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/electric_finger.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/electric_effect.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/fire_effect.cpp", "flags": ["-GX", "-YX"]},
