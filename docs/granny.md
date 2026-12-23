@@ -161,6 +161,30 @@ Names ours unless RTTI; from strict functions unless marked.
 - Two lookups in one function use two variables `entry`. A `vector3` made from the `real32 const *` of an export is a named local.
 - Open: `splay_tree::Find` seems to measure about 250-270 inline units and `splay_node::Splay` about 250-450 (trial with dead statements, not kept: nine lookup functions became equal). The source with these sizes is not known.
 
+## The shared inline functions (containers, vector types)
+
+Sizes are inline units of cl 12 (diagnostic: each empty statement `0;` adds 2). Caller budget 1000; a callee up to 40 is free, a larger one is charged when expanded.
+
+### PROVEN texts (each by accepted users)
+- `owned_pointer::Free`: `T *Old = (T *)(Bits &= ~(OwnedBit | ArrayBit)); delete Old;`. `splay_tree::Search` with `if (Root != 0)`, at most 86 units. `Splay`/`Locate`: `int Result = 0; Result = ...;` (57; window 57-65).
+- `owner_list` holds an `owner_ring<T>` (node, count, own destructor); `Add` returns the iterator of the new node; `Remove` = copy the value, `Erase`.
+- `splay_node` holds a `splay_pair<K, V> Pair`.
+- `Inverse(matrix3)` keeps the factor in two variables (found by GR17): 0x26fc0, 0x2c0c0, 0x2a580. The caller 0x2e2c0 then declares its matrix first and assigns it.
+- `growing_array`: `T &Append` returns `Data[Count++]` (0x16520); `Restart` destroys through `DestroyAt`; copy constructor `operator=(Other)`; loops of `Restart` and `operator=` without braces and `Capacity != 0 ? ...` in `Reserve` (0x15d20 and 0x14150 together: in 0x14150 the copy of the textures must charge 401-446 units, in 0x15d20 the pool of the second Append must reach 72).
+  `SetCapacity` names the size in bytes: 237 units or more are needed for SetCount<bone> 0x168b0 (710 - 2S < S); it is equal in a diagnostic trial, but emitted only when 0x15af0 calls it.
+- granny.cpp: the table of sessions (0x73280) has a constructor (0x17a0, first function of the file) and destructor that are not inline: STRONG. Derived from splay_tree: HYPOTHESIS.
+- The 30 header initialisers of granny.cpp and of quaternion.cpp are bound by position in config/symbols_granny_GR10.json.
+
+### Open, cause measured (all bodies in src are complete)
+- Budget of the transform product, 0x2ce60, 0x3a070, 0x3a3d0, 0x3a670 (2,993 bytes): all four are equal with T = Transpose(matrix3) + 44 and Q = Multiply(quaternion, quaternion) + 12, and nothing else changed.
+  Limits: 0x3a070 T >= +16; 0x3a3d0 Q +10..+59 (no upper test together with T); 0x3a670 T + Q >= about +36; 0x2ce60 T + Q + growth of ToMatrix >= about +56. With T = 0, Q = +58 (292) gives 0x2ce60, 0x3a3d0, 0x3a670.
+  Now Transpose 121, product 234. No natural text found, no padding is in src.
+  NEGATIVE: 90 texts of the product (223-255; those with a named quaternion break 0x3a3d0); 29 texts of Transpose (those that keep 0x16c20 equal: 111-131); matrix3::operator[] returning vector3 & (loses 23); operator()(Row, Column) (115-119); a helper for the scale in another basis; helpers above 40 units inside the product (pool about 55 in 0x2ce60).
+- 0x31f00, 0x33c00: AddHandle with the step in its body needs +12 units for 0x31f00 and +36 for all eight users (126 now). NEGATIVE: 35 texts, 121-136 units.
+- 0x15af0: needs two more inline calls after `Bones` in the constructor (then SetCount and the quaternion constructor are called as in the original); then one store is left ([esi+0x60] before [esi+0x5c]). NEGATIVE for the store: position of the calls, forms of the array constructor, small classes for pairs of members.
+- collection::Release 0x18a60, 0x19580, 0x19e40 and ~lock/~read_lock 0x19060, 0x19220, 0x19b50, 0x1a180, 0x1a310: call structure explained by an inline `Unload` of counted (49 units), a named iterator for the first Search, and one more free inline call between the third Search and the end of the removed temporary (unknown). After that only the registers of `this` and the second list are exchanged. The diagnostic is not in src.
+- 0x29790, 0x29810, 0x31860: Search is called or expanded differently. 0x15600: constructors of transform(). 0x26020: Resize 0x263d0. 0x2caf0, 0x2c9d0, 0x2ba00, 0x2b7a0: see the comments in rst_controller.cpp.
+
 ## The session class (0x31c60-0x3c280)
 
 All names are ours (inferred) unless said otherwise.
