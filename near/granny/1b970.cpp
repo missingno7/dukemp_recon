@@ -1,4 +1,5 @@
 // granny 0x1b970, bspline_motion.cpp: 712 bytes, 15 differ, agree 0.986; about 110 attempts and 2 automatic searches: with the weights of case 3 from an inline helper only one load of Result comes two instructions late
+// About 900 generated spellings of case 3 (output form, split into helpers, order) stay at 15 bytes: the loads of Value and Result come two instructions too late.
 inline void GetWeights(real32 Time, real32 K0, real32 K1, real32 K2, real32 K3, real32 K4, real32 K5, real32 &B0, real32 &B1, real32 &B2, real32 &B3)
 {
 	real32 FromK2 = Time - K2;

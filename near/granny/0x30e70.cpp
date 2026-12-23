@@ -1,4 +1,5 @@
 // MakeTables, in src/granny/s3_decoder.cpp as the decoders call it: 53 bytes. The loop over -255..-1 gets a second counter for -Index (282 against 278 bytes).
+// Also tried: abs, an inline Negate by value and by reference, one loop from -255 to 255 with if or ?: (278 bytes with if/else, but 48 differ: other code).
 // Tried: 25 spellings of the loop and of the counter; tools/search.py gives 278 equal bytes only with the counter as an element of an array int32 [2], which no programmer writes: the
 // original counter is one the compiler does not strength-reduce.
 static void MakeTables()                                         // 0x30e70

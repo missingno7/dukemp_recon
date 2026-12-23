@@ -1,4 +1,5 @@
 // granny 0x1bc40, bspline_motion.cpp: 792 bytes, 15 differ, agree 0.988; the same function as 0x1b970 with four values, GetWeights() there, the same cause
+// About 900 generated spellings of case 3 (output form, split into helpers, order) stay at 15 bytes: the loads of Value and Result come two instructions too late.
 // Four numbers per value.
 static void EvaluateRotation(uint32 Degree, real32 Time, real32 const *Knot, real32 const *Value, real32 *Result)
 {
