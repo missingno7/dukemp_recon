@@ -251,7 +251,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	process_add(spawn_mgr, 1, 0, 0);
 	script_link_dlls("sys", true);
 	ui_mgr = new ui_mgr_t;
-	process_add((vprocess_t *)ui_mgr, (unsigned int)-3, 0, 0);
+	process_add(ui_mgr, (unsigned int)-3, 0, 0);
 	v_snprintf(path, sizeof(path), "%s/sys", game_var.def_text);
 	script_link_dlls(path, !edit_ui);
 	if (edit_ui) {

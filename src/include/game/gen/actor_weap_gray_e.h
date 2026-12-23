@@ -7,7 +7,7 @@ extern const char *classname_actor_weap_gray;
 
 class actor_weap_gray_e : public class_131598 {	// size 0xcc0
 public:
-	char unk_bd8[32];
+	char unk_be4[20];
 	int field_bf8;	// 0xbf8
 	int field_bfc;	// 0xbfc
 	int field_c00;	// 0xc00
@@ -39,8 +39,8 @@ public:
 	virtual void destroy();
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
-	virtual void vf_133(int a1, int a2);
-	virtual void vf_140(const char *a1, int a2);
+	virtual void vf_133(vec3_t *out, const vec3_t &offset);
+	virtual void vf_140(const char *key, def_obj_t *def);
 	void sub_55fb0();
 	void sub_56080();
 	void sub_561e0();

@@ -124,6 +124,14 @@ PROVEN in C2.DLL for the order, STRONG for the use counts. `python -I tools/slot
 | `const colldesc_t *d` in every block instead of one local for the function | stores to a vector whose address escapes only later disappear | STRONG, 0xc9760 |
 
 The compiler is not deterministic: the same source and flags gave two results for `area_force_e::push_object` (0x93840), the wrong one in 11 of 60 runs.
+| `float x = a * 0.01f; x *= 360.0f;` | keeps two `fmul`; in one expression the constants are folded | PROVEN, effects.cpp |
+| `(float)server->loc_time + x` | loads the time (`fld qword`) first; without the cast the float is loaded first and the time is the memory operand | PROVEN, 0xbb7e0, 0xbb9d0 |
+| `double_value - float_member < 1.0` against `(float)double_value - ...` | same rule in comparisons | PROVEN, 0xbe7e0 |
+| `a = b + vec3_t(0.0f, k, 0.0f)` | the addition of zero disappears, a dead store of z remains | STRONG, 0xba240 |
+| `point = next = x;` | stores next first, then point | PROVEN, 0xbfe20 |
+| `*link++ = p;` beside a counter | keeps a pointer variable in the frame; `chain[i]` is addressed with the index | PROVEN, 0xbfa90 |
+| `vec3_t points[3];` passed as `&points[0], &points[1], &points[2]` | frame slots ascend; three separate vectors get descending slots | PROVEN, 0xbe180 |
+| declaration of a function in the class, body in another file | keeps a trivial setter a call (0x4a80) | PROVEN, 0xbefc0 |
 
 ## Lane E1 (prism3d.exe, -O2 -G6 -Op; PROVEN by an exact match unless marked)
 
@@ -168,3 +176,10 @@ The compiler is not deterministic: the same source and flags gave two results fo
 | `vec3_t(x, y, z)` called out of line | last constructor beyond the inline budget; folded with `vec3_t::set` at 0x15490 |
 | `sub eax, 2; jne` for one value | `switch` with one case; `if` gives `cmp` |
 | `lea` of a member before or after the computation | pointer local first gives the early `lea`; the member written directly the late one (r_ops.cpp) |
+| a list head goes through a temporary before the loop | make the list variable `static` (rend_pools) (0x1f480, PROVEN) |
+| address of a memory manager is not shared in a register | `vptrlist_t::init_mm_only(n, &mm)` / `vdatalist_t::init_mm_only(size, n, &mm)`, inline, instead of `set_pars` (0x1e4b0, 0x1b110, PROVEN) |
+| one `lea` for a member list used several times | local pointer `vptrlist_t *queue = &pool->bucket_queue;`; its place decides when it is computed (0x1e0e0, 0x1e230, PROVEN) |
+| `x.member` compared with a register that holds 1 | `flag != true` instead of `!flag` (0x23930, PROVEN) |
+| `while` loop with the test only at the top and a `jmp` back | assignment in the condition: `while ((node = list.get_first()) != 0)` (0x22cf0, PROVEN) |
+| imported constructor, then the pointer passed through one register without a spill | `new` of a derived class without members (uid_sys_t), not of the imported class itself (0x1b110, PROVEN) |
+| bit mask kept as `1 << i` in a register | write `(1 << i)` in each place, no local `bit` (0x1b320, 0x1b3a0, PROVEN) |

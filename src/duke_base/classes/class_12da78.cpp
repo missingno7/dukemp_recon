@@ -1,15 +1,9 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/class_12da78.h"
+#include "game/gen/class_12a088.h"
+#include "game/game_material.h"
 #include "game/gen/game_module_t.h"
-
-class_12da78 *class_12da78::sub_398a0()
-{
-	if (!field_b30) {
-		return this;
-	} else {
-		return (class_12da78 *)field_b30;
-	}
-}
+#include "p3/p3_collide.h"
 
 class_12da78::class_12da78()
 {
@@ -23,4 +17,61 @@ void class_12da78::init()
 {
 	field_bd0 = 0;
 	class_12d858::init();
+}
+
+void class_12da78::sub_39ba0(class_12a088 *a1)
+{
+	if (field_bd0)
+		sub_39bd0(field_bd0);
+	a1->refs++;
+	refs++;
+	field_bd0 = a1;
+	a1->field_ee0 = this;
+}
+
+void class_12da78::sub_39bd0(class_12a088 *a1)
+{
+	if (a1 == field_bd0) {
+		field_bd0->refs--;
+		refs--;
+		field_bd0->field_ee4 = false;
+		field_bd0->field_ee0 = 0;
+		field_bd0 = 0;
+	}
+}
+
+void class_12da78::destroy()
+{
+	if (field_bd0)
+		sub_39bd0(field_bd0);
+	class_12d858::destroy();
+}
+
+void class_12da78::c_handler()
+{
+	class_12d858::c_handler();
+	if (field_bd0 && !field_bd0->field_ee4 && !field_bd0->field_ee5) {
+		if (vf_100().length_squared() < 25.0f)
+			field_bd0->field_ee4 = true;
+	}
+}
+
+void class_12da78::touch(colldesc_t *a1)
+{
+	class_12d858::touch(a1);
+	if (vf_100().length_squared() > 0.001f) {
+		if (a1->entity && (a1->entity->type & 0x200000) && (a1->entity->type_user & 0x400)) {
+			material_t *data = material_get_data(a1->material_idx);
+			if (data) {
+				game_material_t *material = (game_material_t *)data;
+				if (material) {
+					object_e *dust = (object_e *)game_module->sub_e90e0(server, material->dust_script.get_text(), 0);
+					if (dust) {
+						dust->mass.r_position = get_world_pos();
+						dust->mass.c_rotation = vec3_t(90.0f, 0.0f, 0.0f);
+					}
+				}
+			}
+		}
+	}
 }

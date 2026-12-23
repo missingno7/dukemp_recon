@@ -4,6 +4,8 @@
 #include "game/game.h"
 
 struct camera_shot_t;
+struct damage_source_t;
+class class_12d858;
 class monst_hovermech3_e;
 
 // Text that floats above an object for a while; name ours.
@@ -56,12 +58,15 @@ public:
 	virtual void vf_98(const vec3_t &a1);	// slot 98
 	virtual void vf_99(camera_shot_t *a1);	// slot 99
 	virtual vec3_t vf_100();	// slot 100
-	virtual void vf_101(int a1, int a2, int a3);	// slot 101
+	virtual void vf_101(int type, float damage, const damage_source_t *source);	// slot 101
 	virtual void vf_102(int a1, float a2, const vec3_t &a3, object_e *a4, entity_t *a5);	// slot 102; a3 is a const vec3_t &
 	virtual const char *vf_103(float *a1);	// slot 103
 	virtual void vf_104(int a1);	// slot 104
 	virtual void vf_105(vec3_t *a1, vec3_t a2);	// slot 105
 	virtual void vf_106(unsigned char a1);	// slot 106
+	void sub_8ba80(class_12d858 *projectile);
+	void sub_8bab0(class_12d858 *projectile);
+	float sub_8bc30(vec3_t pos, object_e *object, float radius);
 	popup_text_t *sub_8bfc0();
 	void sub_8c030(popup_text_t *a1);
 	void sub_8b520(monst_hovermech3_e *a1);

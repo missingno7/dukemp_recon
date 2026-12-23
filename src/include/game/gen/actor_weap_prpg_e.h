@@ -7,7 +7,7 @@ extern const char *classname_actor_weap_prpg;
 
 class actor_weap_prpg_e : public class_131108 {	// size 0x4944
 public:
-	char unk_b90[80];
+	char unk_bcc[20];
 	int field_be0;	// 0xbe0
 	char unk_be4[4];
 	int field_be8;	// 0xbe8
@@ -28,8 +28,8 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void vf_128();
 	virtual void vf_131(int a1);
-	virtual void vf_133(int a1, int a2);
-	virtual void vf_140(const char *a1, int a2);
+	virtual void vf_133(vec3_t *out, const vec3_t &offset);
+	virtual void vf_140(const char *key, def_obj_t *def);
 	void sub_5a110();
 	void sub_5a1e0();
 	void sub_5a4f0();

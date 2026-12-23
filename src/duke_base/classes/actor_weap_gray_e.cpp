@@ -18,11 +18,11 @@ void actor_weap_gray_e::c_handler()
 	sub_56080();
 	sub_55fb0();
 	sub_56cd0();
-	if (!(field_b04 & 2)) {
+	if (!(command & 2)) {
 		field_cb8 = true;
 	}
 	field_cb9 = true;
-	if (field_b10 == 6) {
+	if (state == 6) {
 		draw_enabled = true;
 	}
 }

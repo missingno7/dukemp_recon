@@ -14,13 +14,13 @@ evalue_def_t key_e::evd_key_type = { actor_model_e::last_evalue_def(), "key_type
 key_e::key_e()
 {
 	key_type = def_key_type;
-	field_cb4 |= 2;
+	fade_glow = 1;
 	gravity_disabled = true;
 }
 
-int key_e::vf_146()
+unsigned long key_e::get_edit_color()
 {
-	return -5609882;
+	return 0xffaa6666;
 }
 
 key_e::~key_e()

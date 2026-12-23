@@ -2,19 +2,44 @@
 #include "game/weapon_states.h"
 #include "game/gen/ui_text_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/ui_draw.h"
 
 
 evalue_def_t ui_text_e::evd_text = { ui_view_e::last_evalue_def(), "text", 0, "", ET_STRING, 0x0, 4, -1, 0x1e4, 0x1e8, -1, 0, ME_DSTRING, 0 };
+
+void ui_text_e::handler()
+{
+	ui_view_e::handler();
+	if (text_flags & 4) {
+		text_flags &= ~4;
+		vf_83(0x10);
+	}
+}
 
 void ui_text_e::init()
 {
 	ui_view_e::init();
 }
 
+void ui_text_e::vf_70()
+{
+	ui_view_e::vf_70();
+	if (is_visible()) {
+		if (dynamic_csystem || !cached) {
+			ui_set_pml_ref(this);
+			pml_set_bounds(&field_1b0);
+			pml_render(text.get_text());
+			pml_buffer_get(&buffer[0]);
+			cached = true;
+		}
+		pml_buffer_flush(&buffer[0], 0, 0);
+	}
+}
+
 void ui_text_e::vf_83(char flags)
 {
 	if (flags & 17) {
-		field_1e9 = false;
+		cached = false;
 	}
 	ui_view_e::vf_83(flags);
 }

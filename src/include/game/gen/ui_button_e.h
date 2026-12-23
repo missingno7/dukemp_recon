@@ -2,6 +2,7 @@
 #ifndef GAME_UI_BUTTON_E_H
 #define GAME_UI_BUTTON_E_H
 #include "game/gen/ui_view_e.h"
+#include "p3/p3_pml.h"
 
 class ui_view_e;
 class ui_button_e : public ui_view_e {	// size 0x308
@@ -11,8 +12,7 @@ public:
 	dstring_t s2_pml;	// 0x1ec
 	dstring_t d_pml;	// 0x1f0
 	dstring_t p_pml;	// 0x1f4
-	dstring_t commands;	// 0x1f8
-	char unk_1fc[60];
+	dstring_t commands[16];	// 0x1f8
 	char type[16];	// 0x238
 	unsigned char n_pml_flags;	// 0x248
 	unsigned char s_pml_flags;	// 0x249
@@ -21,10 +21,9 @@ public:
 	unsigned char p_pml_flags;	// 0x24c
 	int commands_count;	// 0x250
 	bool field_254;	// 0x254
-	int field_258;	// 0x258
-	int field_25c;	// 0x25c
-	bool field_260;	// 0x260
-	char unk_261[163];
+	int field_258;	// 0x258: 0 push, 1 check, 2 radio
+	bool cached[5];	// 0x25c
+	pml_buffer_t buffers[5];	// 0x264
 	bool field_304;	// 0x304
 	ui_button_e();
 	virtual ~ui_button_e();
@@ -38,9 +37,9 @@ public:
 	virtual bool vf_80(ui_view_e *view, int message, void *a3, void *a4);
 	virtual void vf_83(char flags);
 	virtual bool vf_84();	// slot 84
-	virtual void vf_85(int a1);	// slot 85
+	virtual bool vf_85(bool on);	// slot 85
 	virtual void vf_86();	// slot 86
-	virtual void vf_87(int a1, int a2);	// slot 87
+	virtual void vf_87(int index, const char *command);	// slot 87
 	static evalue_def_t evd_n_pml, evd_s_pml, evd_s2_pml, evd_d_pml, evd_p_pml, evd_commands, evd_type;
 	static evalue_def_t *last_evalue_def() { return &evd_type; }
 };

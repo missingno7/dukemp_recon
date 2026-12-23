@@ -129,8 +129,11 @@ P3_IF(ui_window_e *, ui_wget, (const char *, const char *, int));
 P3_IF(void, ui_wshow, (void *, int));
 P3_IF(void, ui_whide, (void *));
 P3_IF(void *, ui_pget, (int));
+typedef int (*ui_ctrlcallback_t)(void *event);	// name ours
+P3_IF(ui_ctrlcallback_t, ui_get_ctrlcallback, ());
 P3_IF(void, pml_set_bounds, (const rect_t *));
 P3_IF(void, pml_set_ref, (float, float));
+P3_IF(void, pml_get_bounds, (const char *, rect_t *));
 P3_IF(void, pml_render, (const char *));
 P3_IF(void, pml_buffer_get, (pml_buffer_t *));
 P3_IF(void, pml_buffer_flush, (pml_buffer_t *, int, int));

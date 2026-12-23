@@ -1134,9 +1134,9 @@ void actor_player_e::vf_144(int weapon)
 		return;
 	if (weapon < 0 || weapon >= 8 || !field_111c->have_weapon[weapon])
 		return;
-	if (field_df0 && field_df0->field_b00 == weapon)
+	if (field_df0 && field_df0->weapon == weapon)
 		return;
-	if (field_df4 && field_df4->field_b00 == weapon)
+	if (field_df4 && field_df4->weapon == weapon)
 		return;
 	((player_state_3_t *)states[3])->field_4 = 0;
 	if (server->state == 0) {
@@ -1162,13 +1162,13 @@ void actor_player_e::vf_144(int weapon)
 		}
 		field_df4 = weap;
 		attach_actor(bone_parent, bone_child, field_df4);
-		field_df4->field_b00 = weapon;
+		field_df4->weapon = weapon;
 		if (!field_a14 && field_df4->get_classname() != classname_actor_weap_x3000 && !game_module->state->field_2a6f0[weapon])
 			sub_77fb0(field_df4->name, 1.0f, false, false);
 		game_module->state->field_2a6f0[weapon] = 1;
 	}
 	if (field_df0)
-		field_df0->field_b04 &= ~1;
+		field_df0->command &= ~1;
 }
 
 const char *actor_player_e::vf_139()
@@ -1179,7 +1179,7 @@ const char *actor_player_e::vf_139()
 void actor_player_e::sub_7a840()
 {
 	if ((!field_df0 && field_df4) || (!field_a14 && field_111c->health > 0 && field_df4 && field_b7c != 9)) {
-		if (!field_df0 || !(field_df0->field_b08 & 1)) {
+		if (!field_df0 || !(field_df0->status & 1)) {
 			if (field_df0) {
 				if (field_ee8)
 					snd_play(field_ee8);
@@ -1190,8 +1190,8 @@ void actor_player_e::sub_7a840()
 			field_df0 = field_df4;
 			field_df4 = 0;
 			if (field_111c)
-				field_111c->weapon = field_df0->field_b00;
-			field_df0->field_b04 |= 1;
+				field_111c->weapon = field_df0->weapon;
+			field_df0->command |= 1;
 			field_d8c = true;
 		}
 	}
@@ -1327,11 +1327,11 @@ void actor_player_e::c_handler()
 		if (field_1110 <= 0.0f)
 			vf_144(field_110c);
 	}
-	if ((field_e00 & 0x80) && !(field_e04 & 0x80) && field_df0 && field_df0->field_b00 != 1 && (field_c10 == 4 || !sub_7f090())) {
+	if ((field_e00 & 0x80) && !(field_e04 & 0x80) && field_df0 && field_df0->weapon != 1 && (field_c10 == 4 || !sub_7f090())) {
 		if (field_111c->ammo[1] > 0) {
 			vf_144(1);
 			if (field_df0 && field_df4 && field_df4->get_classname() == classname_actor_weap_pbomb)
-				field_df4->field_c48 = field_df0->field_b00;
+				field_df4->field_c48 = field_df0->weapon;
 		} else if (!field_a14) {
 			sub_77fb0("no_pipebomb", 0.5f, false, false);
 		}
@@ -1538,7 +1538,7 @@ int actor_player_e::sub_7bbe0(entity_t *monst, int kind)
 
 void actor_player_e::sub_7bdc0(class_130c50 *a1)
 {
-	int weapon = a1->field_b00;
+	int weapon = a1->weapon;
 	int best = -1;
 	int step = -1;
 	if (field_110c != -1 || sub_775b0(26) <= 0.0f)
@@ -1571,7 +1571,7 @@ void actor_player_e::sub_7c7f0()
 {
 	float dt = server->loc_tdelta;
 	float bend = 0.0f;
-	if (field_c10 == 3 && field_df0 && (field_df0->field_b08 & 2)) {
+	if (field_c10 == 3 && field_df0 && (field_df0->status & 2)) {
 		if (field_111c->weapon != 6)
 			bend = 22.0f;
 		else
@@ -2041,7 +2041,7 @@ void actor_player_e::store_user_state(void *a1)
 	int track = -1;
 	class_137378::store_user_state(a1);
 	if (field_df0)
-		weapon = field_df0->field_b00;
+		weapon = field_df0->weapon;
 	if (field_b20)
 		track = field_b20->uid;
 	vfs_write(a1, &version, sizeof(version));

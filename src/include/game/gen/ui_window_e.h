@@ -41,6 +41,7 @@ public:
 	virtual void vf_90(int a1);	// slot 90
 	virtual void vf_91(int a1);	// slot 91
 	virtual void vf_92();	// slot 92
+	void set_handler(const char *cls);	// name ours
 	void sub_115c10(ui_window_e *a1);
 	void sub_1160b0(int a1);
 	void sub_1161e0(int a1);

@@ -16,7 +16,7 @@ void actor_weap_pcannon_e::c_handler()
 		sub_550a0();
 		sub_58720();
 		class_131598::c_handler();
-		if (field_b10 == 6) {
+		if (state == 6) {
 			draw_enabled = true;
 		}
 	}

@@ -1,8 +1,38 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/force_field_e.h"
+#include "game/gen/class_137000.h"
+#include "pmd/engine_inline.h"
+#include "game/game_types.h"
+#include "p3/p3_collide.h"
+#include "game/api.h"
+#include "p3/if_mm.h"
+#include "p3/if_rend.h"
+#include "game/map_mesh.h"
 #include "p3/if_ci.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
+
+static vec3_t generator_offset(-10.0f, 15.0f, 5.0f);	// of the generator model
+
+// Order for qsort: along x, then y, then z
+static int compare_vertices(const void *a, const void *b)
+{
+	const vec3_t &v = *(const vec3_t *)a;
+	const vec3_t &w = *(const vec3_t *)b;
+	if (v[0] < w[0])
+		return -1;
+	if (v[0] == w[0]) {
+		if (v[1] < w[1])
+			return -1;
+		if (v[1] == w[1]) {
+			if (v[2] < w[2])
+				return -1;
+			if (v[2] == w[2])
+				return 0;
+		}
+	}
+	return 1;
+}
 
 const char *classname_force_field = "force_field";
 
@@ -21,8 +51,61 @@ evalue_def_t force_field_e::evd_visible = { &force_field_e::evd_start_active, "v
 evalue_def_t force_field_e::evd_projection = { &force_field_e::evd_visible, "projection", 0, &def_projection, ET_BOOL, 0x0, 1, -1, offsetof(force_field_e, projection), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t force_field_e::evd_generator = { &force_field_e::evd_projection, "generator", 0, &def_generator, ET_BOOL, 0x0, 1, -1, offsetof(force_field_e, generator), -1, -1, 0, ME_BOOL, 0 };
 
+force_field_e::force_field_e()
+{
+	type |= 0x200000;
+	type_user |= 0x200;
+	field_b08.assign(PA_input);
+	field_b08.set_type(PT_logical);
+	regp(&field_b08, "active");
+	key_type = def_key_type;
+	visible_ = def_visible;
+	start_active = def_start_active;
+	projection = def_projection;
+	generator = def_generator;
+	memset(vertices, 0, sizeof(vertices));
+	memset(texcoords, 0, sizeof(texcoords));
+	memset(colors, 0, sizeof(colors));
+	field_c94 = 0;
+	field_c98 = 0;
+	field_c9c = 0;
+	emitter_part = 0;
+	field_cbc = 0;
+	mass.dimensions.set(17.0f, 23.5f, 17.0f);
+}
+
 force_field_e::~force_field_e()
 {
+}
+
+void force_field_e::sub_bd0c0()
+{
+	sub_bd290();
+	if (generator) {
+		field_c9c = skmod_alloc("models/e01/misc/shield_gen.grn", 0, 0);
+		if (field_c9c) {
+			for (int i = 0; i < skmod_get_part_count(field_c9c); i++)
+				skmod_set_shader_by_name(field_c9c, "models/e01/misc/shield_gen.shd", i);
+			skmod_set_shader_by_name(field_c9c, "models/e01/misc/shield_gen_glopp_fx.shd", skmod_get_part_index(field_c9c, "shield_gen_glopp_fx"));
+			skmod_set_shader_by_name(field_c9c, "models/e01/misc/shield_gen_glass.shd", skmod_get_part_index(field_c9c, "shield_gen_glass"));
+			field_cbc = skmod_get_part_index(field_c9c, "shield_gen_keycard");
+			if (key_type == 0)
+				skmod_set_shader_by_name(field_c9c, "models/e01/powerups/key_blue.shd", field_cbc);
+			else if (key_type == 1)
+				skmod_set_shader_by_name(field_c9c, "models/e01/powerups/key_yellow.shd", field_cbc);
+			else if (key_type == 2)
+				skmod_set_shader_by_name(field_c9c, "models/e01/powerups/key_red.shd", field_cbc);
+			skmod_set_part_visible(field_c9c, field_cbc, false);
+			emitter_part = skmod_get_part_index(field_c9c, "shield_gen_emitter");
+			skmod_set_shader_by_name(field_c9c, "models/e01/misc/shield_gen_emitter.shd", emitter_part);
+			if (key_type == 0)
+				skmod_set_color(field_c9c, emitter_part, 0xffff0000);
+			else if (key_type == 1)
+				skmod_set_color(field_c9c, emitter_part, 0xff00ffff);
+			else if (key_type == 2)
+				skmod_set_color(field_c9c, emitter_part, 0xff0000ff);
+		}
+	}
 }
 
 void force_field_e::destroy()
@@ -98,4 +181,49 @@ void force_field_e::restore_user_state(void *a1)
 
 void force_field_e::damage(object_e *a1, float a2)
 {
+}
+
+void force_field_e::touch(colldesc_t *desc)
+{
+	if (desc->entity->type & 2 && desc->entity->type_user & 0x100) {
+		vec3_t push(desc->plane[0], desc->plane[1], desc->plane[2]);
+		push.normalize();
+		push *= 1000.0f;
+		((class_137000 *)desc->entity)->vf_102(7, 10.0f, push, this, this);
+	}
+}
+
+void force_field_e::edit_draw_3d(edit_draw_state_t state, const vec3_t &position, const vec3_t &camera)
+{
+	if (generator && !field_c9c)
+		sub_bd0c0();
+	mass.r_position = position;
+	set_transforms_dirty();
+	update_transforms();
+	draw(get_world_pos());
+}
+
+int force_field_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t state, const vec3_t &camera)
+{
+	int command_count = 0;
+	int point_count = 0;
+	if (generator) {
+		matrix_t matrix;
+		matrix.unify();
+		matrix.translate(mass.r_position);
+		matrix.rotate(mass.c_rotation);
+		matrix.translate(generator_offset);
+		points[point_count].set(0.0f, 0.0f, 0.0f);
+		points[point_count + 1].set(0.0f, 0.0f, mass.dimensions[2] * -2.0f);
+		mult_point_matrix(&points[point_count], &points[point_count], &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		mult_point_matrix(&points[point_count + 1], &points[point_count + 1], &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		commands[command_count].type = DTE_LINE;
+		commands[command_count].offset = point_count;
+		commands[command_count].count = 2;
+		commands[command_count].color = 0xff00a000;
+		point_count += 2;
+		command_count++;
+		game_module->sub_e71f0(this, generator_offset, commands, &command_count, points, &point_count, 0xff00a000);
+	}
+	return command_count;
 }

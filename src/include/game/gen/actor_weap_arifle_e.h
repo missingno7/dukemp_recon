@@ -7,7 +7,7 @@ extern const char *classname_actor_weap_arifle;
 
 class actor_weap_arifle_e : public class_131598 {	// size 0xd78
 public:
-	char unk_bd8[28];
+	char unk_be4[16];
 	float field_bf4;	// 0xbf4
 	char unk_bf8[8];
 	snd_element_t *field_c00;	// 0xc00
@@ -45,8 +45,8 @@ public:
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
 	virtual void vf_128();
-	virtual void vf_133(int a1, int a2);
-	virtual void vf_140(const char *a1, int a2);
+	virtual void vf_133(vec3_t *out, const vec3_t &offset);
+	virtual void vf_140(const char *key, def_obj_t *def);
 	virtual void vf_146(int a1, int a2);	// slot 146
 	void sub_52370();
 	void sub_52440();

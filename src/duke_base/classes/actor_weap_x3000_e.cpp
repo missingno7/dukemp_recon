@@ -8,9 +8,9 @@ actor_weap_x3000_e::~actor_weap_x3000_e()
 {
 }
 
-void actor_weap_x3000_e::vf_140(const char *a1, int a2)
+void actor_weap_x3000_e::vf_140(const char *key, def_obj_t *def)
 {
-	class_130c50::vf_140(a1, a2);
+	class_130c50::vf_140(key, def);
 }
 
 void actor_weap_x3000_e::pre_draw()

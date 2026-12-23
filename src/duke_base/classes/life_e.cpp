@@ -5,9 +5,9 @@
 
 const char *classname_life = "life";
 
-int life_e::vf_146()
+unsigned long life_e::get_edit_color()
 {
-	return -10079437;
+	return 0xff663333;
 }
 
 life_e::~life_e()

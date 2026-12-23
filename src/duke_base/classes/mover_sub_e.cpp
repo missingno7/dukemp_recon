@@ -1,5 +1,9 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/mover_sub_e.h"
+#include "game/game_types.h"
+#include "p3/if_ci.h"
+#include "p3/p3_collide.h"
+#include "game/api.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 
@@ -52,6 +56,116 @@ mover_sub_e::mover_sub_e()
 
 mover_sub_e::~mover_sub_e()
 {
+}
+
+void mover_sub_e::pre_init()
+{
+	mover_e *chain[256];
+	memset(chain, 0, sizeof(chain));
+	spawn_search("s=%d?n=%s", sid, parent.get_text());
+	entity_t *entity = spawn_search_get();
+	if (entity && entity->type & 0x200000 && entity->type_user & 8)
+		path = (mover_e *)entity;
+	spawn_search_stop();
+	mover_e *mover = path;
+	int count = -1;
+	mover_e **link = chain;
+	while (count + 1 < 256 && mover && mover->type_user & 0x10) {
+		count++;
+		*link++ = mover;
+		spawn_search("s=%d?n=%s", sid, ((mover_sub_e *)mover)->parent.get_text());
+		mover_e *next = (mover_e *)spawn_search_get();
+		if (next) {
+			if (next->type & 0x200000 && next->type_user & 8) {
+				for (int j = 0; j < count && j < 256; j++) {
+					if (chain[j] == next)
+						next = 0;
+				}
+				mover = next;
+				mass.coll_matcher.deny_ptr(next);
+				mass.stop_matcher.deny_ptr(next);
+				next->mass.coll_matcher.deny_ptr(this);
+				next->mass.stop_matcher.deny_ptr(this);
+			}
+		} else {
+			mover = 0;
+		}
+		spawn_search_stop();
+	}
+	if (mover) {
+		path = mover;
+		speed = mover->speed;
+		path_type = mover->path_type;
+		if (type == 1)
+			orientation = mover->orientation;
+		movement = mover->movement;
+		start_direction = mover->start_direction;
+		mass.coll_matcher.deny_ptr(mover);
+		mass.stop_matcher.deny_ptr(mover);
+		mover->mass.coll_matcher.deny_ptr(this);
+		mover->mass.stop_matcher.deny_ptr(this);
+		field_fa0 = vf_122();
+	}
+	mover_adv_e::pre_init();
+}
+
+void mover_sub_e::init()
+{
+	object_e::init();
+	if (type == 1) {
+		path->ramp = 1.0f;
+		vf_110();
+		path->ramp = 0.0f;
+	}
+}
+
+void mover_sub_e::vf_108()
+{
+	mover_e::vf_108();
+	if (type == 1)
+		active.receive(sid, uid, path->active.value);
+}
+
+void mover_sub_e::vf_118(int a1)
+{
+	mover_e::vf_118(a1);
+	if (play_way_sounds) {
+		if (((mover_adv_e *)path)->way_sound_count > (unsigned int)a1 && ((mover_adv_e *)path)->way_sound[a1][0])
+			snd_play(way_elements[a1]);
+	}
+}
+
+void mover_sub_e::vf_121(int a1)
+{
+	float distance = path->vf_113(cur_point, next_point, way_position.dist(mass.r_position));
+	if (path != this) {
+		path->move_time = max(0.0f, path->move_time - distance);
+		distance = vf_112(path->cur_point, path->next_point, path->move_time);
+		path->vf_111(path->cur_point, path->next_point, distance);
+		spawn_search("s=%d?t=%d?Y=%d", sid, 0x1000000, 0x10);
+		mover_sub_e *mover;
+		while ((mover = (mover_sub_e *)spawn_search_get()) != 0) {
+			if (mover->path == path)
+				mover->vf_110();
+		}
+		spawn_search_stop();
+	}
+}
+
+bool mover_sub_e::edit_evalue_valid(evalue_def_t *def)
+{
+	const char *name = def->name;
+	bool valid = false;
+	if (!strcmp(name, "min_dist") || !strcmp(name, "max_dist")) {
+		if (run_sound[0])
+			valid = true;
+		if (stop_sound[0])
+			valid = true;
+		if (start_sound[0])
+			valid = true;
+		return valid || play_way_sounds;
+	}
+	return mover_adv_e::edit_evalue_valid(def);
 }
 
 void mover_sub_e::draw(const vec3_t &a1)

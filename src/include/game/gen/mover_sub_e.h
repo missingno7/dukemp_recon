@@ -11,7 +11,7 @@ public:
 	int type;	// 0xf98
 	bool play_way_sounds;	// 0xf9c
 	bool precede;	// 0xf9d
-	int field_fa0;	// 0xfa0
+	float field_fa0;	// 0xfa0
 	bool field_fa4;	// 0xfa4
 	bool field_fa5;	// 0xfa5
 	bool field_fa6;	// 0xfa6

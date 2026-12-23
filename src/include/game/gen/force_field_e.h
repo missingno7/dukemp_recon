@@ -12,11 +12,15 @@ public:
 	bool visible_;	// 0xb71
 	bool projection;	// 0xb72
 	bool generator;	// 0xb73
-	char unk_b74[288];
+	vec3_t vertices[12];	// 0xb74, one triangle for every edge
+	vec2_t texcoords[12];	// 0xc04
+	unsigned long colors[12];	// 0xc64
 	c_item_t *field_c94;	// 0xc94
 	c_item_t *field_c98;	// 0xc98
 	skmod_model_t *field_c9c;	// 0xc9c
-	char unk_ca0[28];
+	vec3_t direction;	// 0xca0
+	vec3_t center;	// 0xcac
+	int emitter_part;	// 0xcb8
 	int field_cbc;	// 0xcbc
 	int key_type;	// 0xcc0
 	force_field_e();

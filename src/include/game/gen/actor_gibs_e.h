@@ -55,7 +55,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	virtual void vf_101(int a1, int a2, int a3);
+	virtual void vf_101(int type, float damage, const damage_source_t *source);
 	void sub_6a680();
 	void sub_6a6e0();
 	void sub_6a990();

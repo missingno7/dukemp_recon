@@ -121,3 +121,8 @@ void boss_mechnukem_head_e::vf_102(int a1, float a2, const vec3_t &a3, object_e 
 		}
 	}
 }
+
+void boss_mechnukem_head_e::sub_4a80(mover_elect_e *platform)
+{
+	field_f58 = platform;
+}

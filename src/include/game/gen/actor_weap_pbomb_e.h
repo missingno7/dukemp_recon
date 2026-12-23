@@ -8,7 +8,6 @@ extern const char *classname_explo_effect1;
 
 class actor_weap_pbomb_e : public class_131108 {	// size 0xc4c
 public:
-	char unk_b90[60];
 	int field_bcc;	// 0xbcc
 	bool field_bd0;	// 0xbd0
 	int field_bd4;	// 0xbd4
@@ -51,8 +50,8 @@ public:
 	virtual void pre_draw();
 	virtual void vf_128();
 	virtual void vf_131(int a1);
-	virtual void vf_133(int a1, int a2);
-	virtual void vf_140(const char *a1, int a2);
+	virtual void vf_133(vec3_t *out, const vec3_t &offset);
+	virtual void vf_140(const char *key, def_obj_t *def);
 };
 
 #endif

@@ -1,7 +1,70 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
+#include <string.h>
 #include "game/gen/class_12d858.h"
+#include "game/gen/class_130c50.h"
 #include "game/gen/game_module_t.h"
+#include "p3/p3_collide.h"
 #include "pmd/engine_inline.h"
+
+class_12d858::class_12d858()
+{
+	type_user |= 0x400;
+	storeable_state = true;
+	mass.physics = true;
+	mass.coll_exact = true;
+	mass.steady = false;
+	gravity_disabled = true;
+	spawn_time = 0.0f;
+	now = 0.0f;
+	frame_time = 0.0f;
+	weapon = 0;
+	shooter = 0;
+	damage = 10.0f;
+	damage_radius = 100.0f;
+	field_bc8 = 1.0f;
+	field_bcc = 1.0f;
+	for (int i = 0; i < 5; i++) {
+		ignored[i].used = false;
+		ignored[i].field_d = false;
+	}
+}
+
+class_12d858::~class_12d858()
+{
+	if (weapon)
+		weapon->sub_51040(this);
+	if (shooter)
+		shooter->sub_8bab0(this);
+}
+
+void class_12d858::init()
+{
+	actor_mover_e::init();
+	spawn_time = get_time();
+	expire_time = spawn_time + 20.0f;
+	mass.coll_matcher.reset_rules(true);
+	mass.stop_matcher.reset_rules(true);
+	mass.coll_matcher.deny_superset(2, 0x1000, false);
+	mass.coll_matcher.deny_superset(2, 0x400, false);
+	mass.coll_matcher.deny_superset(2, 0x800, false);
+	mass.coll_matcher.accept_superset(2, 0x400000, true);
+	mass.stop_matcher.deny_superset(2, 0x20, false);
+	mass.stop_matcher.deny_superset(2, 0x2000, false);
+	mass.stop_matcher.deny_superset(2, 0x100, false);
+	mass.stop_matcher.deny_superset(2, 0x1000, false);
+	mass.stop_matcher.deny_superset(2, 0x400, false);
+	mass.stop_matcher.deny_superset(2, 0x800, false);
+	mass.stop_matcher.accept_superset(2, 0x400000, true);
+	mass.coll_matcher.deny_superset(0x100, 0x10000, false);
+	mass.stop_matcher.deny_superset(0x100, 0x10000, false);
+	mass.coll_matcher.deny_superset(0x100, 0x20000, false);
+	mass.stop_matcher.deny_superset(0x100, 0x20000, false);
+	int count = model_inst ? skmod_get_part_count(model_inst) : 0;
+	for (int i = 0; i < count; i++) {
+		if (_stricmp(skmod_get_part_name(model_inst, i), "hide") == 0)
+			skmod_set_part_visible(model_inst, i, false);
+	}
+}
 
 void class_12d858::destroy()
 {
@@ -14,25 +77,123 @@ void class_12d858::vf_132()
 
 void class_12d858::c_handler()
 {
-	field_b24 = server->loc_time;
+	now = server->loc_time;
 	actor_mover_e::c_handler();
 	sub_38f70();
 }
 
-void class_12d858::vf_134(const vec3_t &a1)
+// Counts down the times of the ignored entities.
+void class_12d858::sub_38f70()
 {
-	apply_acceleration(a1);
-	cartes_2_ypr(&mass.c_rotation, a1);
+	float dt = server->loc_tdelta;
+	for (int i = 0; i < 5; i++) {
+		if (ignored[i].used && !ignored[i].field_d) {
+			ignored[i].time -= dt;
+			if (ignored[i].time <= 0.0f && !ignored[i].field_c)
+				ignored[i].used = false;
+			ignored[i].field_c = false;
+		}
+	}
 }
 
-void class_12d858::apply_acceleration(const vec3_t &a1)
+void class_12d858::sub_38fc0(tmatcher_t *a1)
 {
-	actor_mover_e::apply_acceleration(a1);
-	cartes_2_ypr(&mass.c_rotation, a1);
+	a1->reset_ptrs();
+	for (int i = 0; i < 5; i++) {
+		if (ignored[i].used)
+			a1->deny_ptr(ignored[i].entity);
+	}
 }
 
-void class_12d858::vf_131(int a1, int a2)
+void class_12d858::sub_39000(entity_t *entity, float time, bool a3, bool a4)
 {
+	if (entity) {
+		for (int i = 0; i < 5; i++) {
+			if (ignored[i].used == true) {
+				if (entity == ignored[i].entity) {
+					ignored[i].time = time;
+					return;
+				}
+			} else {
+				ignored[i].used = true;
+				ignored[i].time = time;
+				ignored[i].entity = entity;
+				ignored[i].field_c = a3;
+				ignored[i].field_d = a4;
+				return;
+			}
+		}
+	}
+}
+
+void class_12d858::vf_135(float radius, float amount, entity_t *skip)
+{
+	vec3_t pos = get_world_pos();
+	tmatcher_t matcher, matcher2;
+	matcher.reset_rules(false);
+	matcher.accept_superset(0x100, 0, true);
+	matcher.deny_superset(0x100, 0x10000, false);
+	matcher.deny_superset(0x100, 0x20000, false);
+	matcher.deny_superset(0x200000, 0x400, false);
+	damage_source_t source;
+	source.velocity.set(0.0f, 0.0f, 0.0f);
+	source.inflictor = this;
+	source.attacker = sub_398a0();
+	source.pos = pos;
+	source.blast = true;
+	source.radius = radius;
+	spawn_search("s=%d?t=%d", sid, 2);
+	entity_t *e;
+	float dist;
+	while ((e = spawn_search_get()) != 0) {
+		if ((e->type & 2) && (e->type_user & 1) && e != this) {
+			dist = sub_8bc30(pos, (object_e *)e, radius);
+			if (dist < radius) {
+				matcher.deny_ptr(e);
+				if (sub_39430(pos, ((object_e *)e)->get_world_pos(), radius * 0.2f, &matcher)) {
+					float hurt = (radius - dist) / radius * amount;
+					if (e != skip)
+						((class_137000 *)e)->vf_101(9, hurt, &source);
+				}
+				matcher.reset_ptr(e);
+			}
+		}
+	}
+	spawn_search_stop();
+	spawn_search("s=%d?t=%d", sid, 0x100);
+	while ((e = spawn_search_get()) != 0) {
+		if ((e->type & 0x100) && (e->type & 4)) {
+			vec3_t center;
+			sub_39670((world_e *)e, pos, radius, &dist, &center);
+			if (dist < radius) {
+				matcher.deny_ptr(e);
+				if (sub_39430(pos, center, radius * 0.2f, &matcher)) {
+					float hurt = (radius - dist) / radius * amount;
+					((object_e *)e)->damage(this, hurt);
+				}
+				matcher.reset_ptr(e);
+			}
+		}
+	}
+	spawn_search_stop();
+}
+
+// True if one of the points around the target can be seen.
+bool class_12d858::sub_39430(vec3_t from, vec3_t to, float offset, tmatcher_t *matcher)
+{
+	if (!phys_ray_test(server, from, to, matcher, matcher))
+		return true;
+	if (!phys_ray_test(server, from, to + vec3_t(0.0f, offset, 0.0f), matcher, matcher))
+		return true;
+	if (!phys_ray_test(server, from, to + vec3_t(offset, 0.0f, 0.0f), matcher, matcher))
+		return true;
+	if (!phys_ray_test(server, from, to + vec3_t(0.0f, 0.0f, offset), matcher, matcher))
+		return true;
+	if (!phys_ray_test(server, from, to + vec3_t(0.0f, -offset, 0.0f), matcher, matcher))
+		return true;
+	if (!phys_ray_test(server, from, to + vec3_t(-offset, 0.0f, 0.0f), matcher, matcher))
+		return true;
+	return phys_ray_test(server, from, to + vec3_t(0.0f, 0.0f, -offset), matcher, matcher) ? false : true;
 }
 
 // Geometry of a world item as this function reads it; names ours.
@@ -76,4 +237,102 @@ bool class_12d858::sub_39670(world_e *a1, vec3_t a2, float a3, float *a4, vec3_t
 		}
 	}
 	return true;
+}
+
+bool class_12d858::sub_39860(entity_t *entity)
+{
+	if (entity) {
+		for (int i = 0; i < 5; i++) {
+			if (ignored[i].used && entity == ignored[i].entity)
+				return true;
+		}
+	}
+	return false;
+}
+
+class_137000 *class_12d858::sub_398a0()
+{
+	if (!shooter) {
+		return this;
+	} else {
+		return shooter;
+	}
+}
+
+void class_12d858::sub_398b0(colldesc_t *a1, vec3_t *normal)
+{
+	if (a1) {
+		normal->set(a1->plane[0], a1->plane[1], a1->plane[2]);
+		normal->normalize();
+	}
+}
+
+// The player among the children of the shooter.
+entity_base_t *class_12d858::sub_39920()
+{
+	if (shooter) {
+		for (entity_base_t *e = shooter->child_list; e; e = e->next_in_context) {
+			if ((e->type & 2) && (e->type_user & 0x8000))
+				return e;
+		}
+	}
+	return 0;
+}
+
+void class_12d858::vf_133(class_130c50 *a1)
+{
+	if (weapon)
+		weapon->sub_51040(this);
+	weapon = a1;
+}
+
+void class_12d858::sub_39980(class_137000 *a1)
+{
+	if (shooter)
+		shooter->sub_8bab0(this);
+	shooter = a1;
+	if (shooter)
+		shooter->sub_8ba80(this);
+}
+
+void class_12d858::vf_134(const vec3_t &a1)
+{
+	apply_acceleration(a1);
+	cartes_2_ypr(&mass.c_rotation, a1);
+}
+
+void class_12d858::apply_acceleration(const vec3_t &a1)
+{
+	actor_mover_e::apply_acceleration(a1);
+	cartes_2_ypr(&mass.c_rotation, a1);
+}
+
+void class_12d858::vf_131(const char *key, float value)
+{
+}
+
+void class_12d858::store_user_state(void *a1)
+{
+	int version = 1;
+	actor_mover_e::store_user_state(a1);
+	vfs_write(a1, &version, 4);
+	vfs_write(a1, &mass.r_position, sizeof(vec3_t));
+	vfs_write(a1, &mass.c_rotation, sizeof(vec3_t));
+	vfs_write(a1, &mass.position_velocity, sizeof(vec3_t));
+	vfs_write(a1, &damage, 4);
+	vfs_write(a1, &damage_radius, 4);
+	vfs_write(a1, &field_bc8, 4);
+}
+
+void class_12d858::restore_user_state(void *a1)
+{
+	int version;
+	actor_mover_e::restore_user_state(a1);
+	vfs_read(a1, &version, 4);
+	vfs_read(a1, &mass.r_position, sizeof(vec3_t));
+	vfs_read(a1, &mass.c_rotation, sizeof(vec3_t));
+	vfs_read(a1, &mass.position_velocity, sizeof(vec3_t));
+	vfs_read(a1, &damage, 4);
+	vfs_read(a1, &damage_radius, 4);
+	vfs_read(a1, &field_bc8, 4);
 }

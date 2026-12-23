@@ -35,6 +35,16 @@ void ui_view_e::vf_69(int a1)
 	vf_64(a1);
 }
 
+bool ui_view_e::is_enabled() const
+{
+	return field_1e1;
+}
+
+bool ui_view_e::is_visible() const
+{
+	return field_1e2;
+}
+
 bool ui_view_e::sub_114eb0()
 {
 	return field_1e0;

@@ -14,10 +14,10 @@ public:
 	virtual void c_handler();
 	virtual void init();
 	virtual void destroy();
-	virtual int vf_145();
-	virtual int vf_146();
-	virtual void vf_147(int a1);
-	virtual void vf_150(int a1);
+	virtual const char *get_model_name();
+	virtual unsigned long get_edit_color();
+	virtual int pick_up(actor_player_e *player);
+	virtual void set_alpha(unsigned char alpha);
 };
 
 #endif

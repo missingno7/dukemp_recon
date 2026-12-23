@@ -5,6 +5,7 @@
 #include "game/electric_finger.h"
 
 class area_damage_e;
+class mover_elect_e;
 
 extern const char *classname_boss_mechnukem_head;
 
@@ -25,7 +26,9 @@ public:
 	electric_finger_t *field_f34;	// 0xf34
 	char unk_f38[20];
 	int field_f4c;	// 0xf4c
-	char unk_f50[272];
+	char unk_f50[8];
+	mover_elect_e *field_f58;	// 0xf58, platform that it stands on
+	char unk_f5c[260];
 	float field_1060;	// 0x1060
 	vptrlist_t field_1064;	// 0x1064
 	snd_element_t *field_1078[4];	// 0x1078
@@ -82,6 +85,7 @@ public:
 	void sub_6460();
 	void sub_64f0(int a1, int a2, bool a3);
 	void sub_64c0(area_damage_e *a1, bool a2);
+	void sub_4a80(mover_elect_e *platform);	// 0x4a80
 	static evalue_def_t evd_rotation;
 	static evalue_def_t *last_evalue_def() { return &evd_rotation; }
 };

@@ -377,6 +377,18 @@ unsigned __int64 tmr_read()
 	return (unsigned __int64)timeGetTime() * 1000;
 }
 
+unsigned __int64 tmr_get_cycles()
+{
+	unsigned int lo, hi;
+
+	__asm {
+		rdtsc
+		mov hi, edx
+		mov lo, eax
+	}
+	return ((unsigned __int64)hi << 32) | lo;
+}
+
 unsigned int tmr_cycles_to_usec(unsigned __int64 cycles)
 {
 	return (unsigned int)(cycles / p3d_get_cpu_speed());

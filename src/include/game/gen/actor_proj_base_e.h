@@ -7,13 +7,12 @@ extern const char *classname_actor_proj_base;
 
 class actor_proj_base_e : public class_12da78 {	// size 0xdfc
 public:
-	int field_bd4;	// 0xbd4
-	char unk_bd8[232];
-	c_item_t *field_cc0;	// 0xcc0
-	char unk_cc4[260];
-	c_item_t *field_dc8;	// 0xdc8
-	char unk_dcc[44];
-	float field_df8;	// 0xdf8
+	int state;	// 0xbd4, 0 flying, 1 exploding, 2 done
+	vec3_t rotation;	// 0xbd8
+	char unk_be4[4];
+	proj_sprite_t explosion;	// 0xbe8
+	proj_sprite_t bolt;	// 0xcf0
+	float lifetime;	// 0xdf8
 	actor_proj_base_e();
 	virtual ~actor_proj_base_e();
 	virtual const char *get_classname() { return classname_actor_proj_base; }
@@ -22,11 +21,10 @@ public:
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
 	virtual void touch(colldesc_t *);
-	virtual void vf_131(int a1, int a2);
+	virtual void vf_131(const char *key, float value);
 	virtual void vf_136();	// slot 136
-	bool sub_39860(int a1);
-	void sub_3a2f0();
-	void sub_3a580();
+	void draw_bolt();
+	void draw_explosion();
 };
 
 #endif

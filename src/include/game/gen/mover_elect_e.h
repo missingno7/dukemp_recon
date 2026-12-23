@@ -5,14 +5,17 @@
 
 extern const char *classname_mover_elect;
 
+class boss_mechnukem_head_e;
+class electric_effect_t;
+
 class mover_elect_e : public mover_adv_e {	// size 0x1010
 public:
 	int damage_per_diff;	// 0xf94
 	bool mechnukem;	// 0xf98
 	pin_t electrified;	// 0xf9c
-	int field_1004;	// 0x1004
-	char unk_1008[4];
-	int field_100c;	// 0x100c
+	boss_mechnukem_head_e *field_1004;	// 0x1004
+	electric_effect_t *effect;	// 0x1008
+	snd_element_t *sound;	// 0x100c
 	mover_elect_e();
 	virtual ~mover_elect_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_damage_per_diff; }

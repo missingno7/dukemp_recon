@@ -8,7 +8,9 @@ class class_12da78;
 class class_12a088 : public class_12bbc0 {	// size 0xee8
 public:
 	class_12da78 *field_ee0;	// 0xee0
-	char unk_ee4[3];
+	bool field_ee4;	// 0xee4
+	bool field_ee5;	// 0xee5
+	char unk_ee6;
 	bool field_ee7;	// 0xee7
 	class_12a088();
 	virtual ~class_12a088();

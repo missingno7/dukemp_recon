@@ -16,19 +16,19 @@ played from this source yet.
 
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| Game code (duke_base.dll) | `█████████░░░░░░░░░░░░░░░░░░░░░` 33.0% | 4,127 / 8,697 | 377,021 / 1,141,844 |
+| Game code (duke_base.dll) | `██████████░░░░░░░░░░░░░░░░░░░░` 36.0% | 4,379 / 8,697 | 411,283 / 1,141,844 |
 | Shared engine library (p3shared.dll) | `█████████████████████░░░░░░░░░` 70.7% | 1,232 / 1,605 | 137,584 / 194,346 |
-| Engine and main program (prism3d.exe) | `████████████░░░░░░░░░░░░░░░░░░` 42.3% | 741 / 1,279 | 61,696 / 145,774 |
+| Engine and main program (prism3d.exe) | `█████████████░░░░░░░░░░░░░░░░░` 45.9% | 785 / 1,279 | 66,938 / 145,774 |
 | OpenGL renderer (gl.dll) | `█████████████████████████░░░░░` 85.8% | 63 / 67 | 20,418 / 23,785 |
 | Direct3D 8 renderer (dx8.dll) | `█████████████████████████░░░░░` 83.8% | 101 / 135 | 19,196 / 22,888 |
 | Model code (pmd.dll, psm.dll, skmod.dll) | `██████████████████░░░░░░░░░░░░` 62.2% | 248 / 314 | 39,821 / 64,006 |
 | Image, sound and other loaders (loaders.dll) | `███████████████████░░░░░░░░░░░` 64.0% | 67 / 74 | 15,445 / 24,131 |
 | Sound, input and client (ds8.dll, input.dll, client.dll) | `███████████████████████░░░░░░░` 79.9% | 141 / 166 | 21,904 / 27,412 |
-| **Total** | `████████████░░░░░░░░░░░░░░░░░░` 42.1% | 6,720 / 12,337 | 693,085 / 1,644,186 |
+| **Total** | `█████████████░░░░░░░░░░░░░░░░░` 44.5% | 7,016 / 12,337 | 732,589 / 1,644,186 |
 
-Of this, 4,210 functions (408,686 bytes) come from source that our tools generate: the game classes and the functions that connect the modules. In the generated game classes many members and functions still have placeholder names such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.
+Of this, 4,462 functions (442,948 bytes) come from source that our tools generate: the game classes and the functions that connect the modules. In the generated game classes many members and functions still have placeholder names such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers.
 
-2,384 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
+2,501 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
 
 18 of the matched functions (7,664 bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). A further 88 functions (12,628 bytes) come from separate assembler files, which the original had for the fast versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.
 

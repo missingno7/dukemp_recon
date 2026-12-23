@@ -1,11 +1,12 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/gen/actor_proj_explo_e.h"
 #include "game/gen/game_module_t.h"
+#include <string.h>
 
 actor_proj_explo_e::actor_proj_explo_e()
 {
-	field_bc4 = 150.0f;
-	field_bc0 = 40.0f;
+	damage_radius = 150.0f;
+	damage = 40.0f;
 }
 
 actor_proj_explo_e::~actor_proj_explo_e()
@@ -28,4 +29,20 @@ void actor_proj_explo_e::init()
 void actor_proj_explo_e::destroy()
 {
 	class_12d858::destroy();
+}
+
+void actor_proj_explo_e::c_handler()
+{
+	class_12d858::c_handler();
+	vf_135(damage_radius, damage, 0);
+	if (!pending_signal && !replicated)
+		srv_kill(server, this);
+}
+
+void actor_proj_explo_e::vf_131(const char *key, float value)
+{
+	if (strcmp(key, "radius") == 0)
+		damage_radius = value;
+	else if (strcmp(key, "amount") == 0)
+		damage = value;
 }

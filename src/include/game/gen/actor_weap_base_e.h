@@ -2,41 +2,34 @@
 #ifndef GAME_ACTOR_WEAP_BASE_E_H
 #define GAME_ACTOR_WEAP_BASE_E_H
 #include "game/gen/class_131598.h"
+#include "game/weapon_sounds.h"
+
+class actor_debris_e;
 
 extern const char *classname_actor_weap_base;
 
 class actor_weap_base_e : public class_131598 {	// size 0xc68
 public:
-	char unk_bd8[28];
-	int field_bf4;	// 0xbf4
-	int field_bf8;	// 0xbf8
-	int field_bfc;	// 0xbfc
-	int field_c00;	// 0xc00
-	int field_c04;	// 0xc04
-	int field_c08;	// 0xc08
-	int field_c0c;	// 0xc0c
-	int field_c10;	// 0xc10
-	bool field_c14;	// 0xc14
-	int field_c18;	// 0xc18
-	float field_c1c;	// 0xc1c
-	float field_c20;	// 0xc20
-	int field_c24;	// 0xc24
-	int field_c28;	// 0xc28
-	int field_c2c;	// 0xc2c
-	int field_c30;	// 0xc30
-	int field_c34;	// 0xc34
-	int field_c38;	// 0xc38
-	int field_c3c;	// 0xc3c
-	int field_c40;	// 0xc40
-	int field_c44;	// 0xc44
-	int field_c48;	// 0xc48
-	int field_c4c;	// 0xc4c
-	int field_c50;	// 0xc50
-	int field_c54;	// 0xc54
-	int field_c58;	// 0xc58
-	int field_c5c;	// 0xc5c
-	int field_c60;	// 0xc60
-	int field_c64;	// 0xc64
+	char unk_be4[16];
+	weapon_sounds_t sounds;	// 0xbf4
+	snd_element_t *dryfire;	// 0xc10
+	bool fire;	// 0xc14
+	actor_debris_e *smoke;	// 0xc18: child "smokedebris"
+	float proj_damage;	// 0xc1c
+	float fire_delay;	// 0xc20
+	vec3_t smoke_offset;	// 0xc24
+	float smoke_dir_offset;	// 0xc30
+	vec3_t launch_offset;	// 0xc34
+	float launch_dir_offset;	// 0xc40
+	int attack_anim;	// 0xc44: variants of the animations
+	int field_c48;	// 0xc48: attack, field_b84
+	int field_c4c;	// 0xc4c: attack, field_b87 and field_b88
+	int field_c50;	// 0xc50: idle, field_b87 and field_b88
+	int field_c54;	// 0xc54: attack, field_b87
+	int field_c58;	// 0xc58: idle, field_b87
+	int field_c5c;	// 0xc5c: attack, field_b87 and field_b89
+	int field_c60;	// 0xc60: idle, field_b87 and field_b89
+	int idle_kind;	// 0xc64: 0, 1, 2 or -1
 	actor_weap_base_e();
 	virtual ~actor_weap_base_e();
 	virtual const char *get_classname() { return classname_actor_weap_base; }
@@ -47,8 +40,8 @@ public:
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
 	virtual void vf_128();
-	virtual void vf_133(int a1, int a2);
-	virtual void vf_140(const char *a1, int a2);
+	virtual void vf_133(vec3_t *out, const vec3_t &offset);
+	virtual void vf_140(const char *key, def_obj_t *def);
 	void sub_53c30();
 	void sub_53d00();
 	void sub_53f00();

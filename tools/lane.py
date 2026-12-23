@@ -7,7 +7,7 @@
                      python -I tools/lane.py submit "NOTE"     sync, check, then copy the changes to the main tree. Refused if an accepted function is lost
 
 check uses objects cached by content (source, every included file, flags, toolchain lock). It is not the final proof: tools/publish.py compiles everything fresh.
-Merging is three-way: text files with git merge-file, config/*.json by entry. In a conflict text gets markers and a JSON entry keeps the value of the main tree.
+Merging is three-way: text files with git merge-file, config/*.json by entry. In a conflict text gets markers (docs/idioms.md keeps the rows of both sides) and a JSON entry keeps the value of the main tree.
 """
 import datetime, hashlib, json, msvcrt, os, re, shutil, subprocess, sys, time, uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -105,7 +105,7 @@ def merge_json(r, base, mine, main, bad):
 def merge_text(r, base, mine, main, bad):
     d = ROOT / 'build/tmp'; d.mkdir(parents=True, exist_ok=True); fs = [d / f'merge_{os.getpid()}_{i}' for i in range(3)]
     for f, b in zip(fs, (mine, base or b'', main)): f.write_bytes(b)
-    p = subprocess.run(['git', 'merge-file', '-p', '-L', 'yours', '-L', 'base', '-L', 'main tree', *map(str, fs)], capture_output=True)
+    p = subprocess.run(['git', 'merge-file', '-p', *(['--union'] if r == 'docs/idioms.md' else []), '-L', 'yours', '-L', 'base', '-L', 'main tree', *map(str, fs)], capture_output=True)
     for f in fs: f.unlink()
     if p.returncode: bad.append(f'{r}: conflict markers left in your file')
     return p.stdout
@@ -151,7 +151,8 @@ def closure(top, read, direct):
     return seen
 
 
-def cached_build(units):
+def cached_build(units, fresh=()):
+    """fresh: sources to compile again although the cache has them"""
     import cc, match; from coff import Obj; C, D, H = {}, {}, {}; top = str(ROOT.resolve()); store = LANES / '_cache'; store.mkdir(parents=True, exist_ok=True); pin = text(ROOT / 'config/toolchain.json') + text(ROOT / 'tools/cc.py')
     def read(p):
         if p not in C: b = Path(p).read_bytes(); H[p] = os.path.relpath(p, top).encode() + b'\0' + hashlib.sha256(b).digest(); C[p] = b   # C last: other threads test it
@@ -160,7 +161,7 @@ def cached_build(units):
         s = (ROOT / u['src']).resolve(); fl = match.PROFILES[u.get('profile', 'dll')] + u.get('flags', []); h = hashlib.sha256(pin + repr(fl).encode() + u['src'].encode())
         for p in sorted(closure(str(s), read, D)): read(p); h.update(H[p])
         f = store / h.hexdigest()
-        if f.exists():
+        if f.exists() and u['src'] not in fresh:
             try: os.utime(f)
             except OSError: pass
             return Obj(f.read_bytes())
@@ -177,6 +178,9 @@ def check(accept=False):
     """same judgement as tools/verify.py without its self tests; (passed, new functions, bytes)"""
     import verify; from match import extents
     old = json.loads(verify.ACC.read_text()); ch = set(changed()); units, asm, fns = verify.run(cached_build)
+    def strict(): return {f'{f.module}:{f.rva:#x}' for f in fns if f.state == 'STRICT'}
+    if lost := {old[k]['unit'] for k in set(old) - strict()} & {u['src'] for u in units}:        # the compiler now and then gives another result for the same source (docs/idioms.md)
+        print('compiled again:', *sorted(lost)); units, asm, fns = verify.run(lambda us: cached_build(us, lost))
     ok, have = verify.judge(units, asm, fns, ['--accept'] if accept else []); new = sorted(k for k in have if k not in old)
     size = lambda k: extents(k.split(':')[0], True).get(int(k.split(':')[1], 16), len(have[k].data))
     touched = {u['src'] for u in units if u['src'] in ch}; print(f'new {len(new)} functions, {sum(map(size, new))} bytes')

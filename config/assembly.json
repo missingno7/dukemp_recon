@@ -44,6 +44,16 @@
    ],
    "level": "STRONG",
    "evidence": "rol and bswap. The compiler has no way to express bswap; it occurs only in the six vertex colour loops of dx8.dll."
+  },
+  {
+   "file": "src/prism3d/sys.cpp",
+   "function": "tmr_get_cycles",
+   "size": 10,
+   "sites": [
+    "prism3d:0x2c84"
+   ],
+   "level": "PROVEN",
+   "evidence": "rdtsc, then both halves stored to locals. Visual C++ 6.0 has no intrinsic for rdtsc. The unoptimized p3builder.exe has the same function with rdtsc at 0x341cd."
   }
  ]
 }

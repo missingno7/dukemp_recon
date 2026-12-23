@@ -3,7 +3,7 @@
 #define GAME_CLASS_131108_H
 #include "game/gen/class_130c50.h"
 
-class class_131108 : public class_130c50 {	// size 0xb90
+class class_131108 : public class_130c50 {	// size 0xbcc
 public:
 	class_131108();
 	virtual ~class_131108();

@@ -11,6 +11,7 @@
 typedef bool uchar_or_bool;
 #endif
 
+void rend_set_time(float time);
 P3_IF(rpacket_t *, rend_alloc_packet, ());
 P3_IF(r_proto_t *, rend_alloc_proto, (unsigned int));
 P3_IF(void, rend_begin_frame, ());

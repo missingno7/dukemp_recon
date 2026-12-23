@@ -15,9 +15,9 @@ public:
 	virtual void edit_init();
 	virtual const char *get_default_name() { return classname_ego; }
 	virtual void init();
-	virtual int vf_145();
-	virtual int vf_146();
-	virtual void vf_147(int a1);
+	virtual const char *get_model_name();
+	virtual unsigned long get_edit_color();
+	virtual int pick_up(actor_player_e *player);
 	static evalue_def_t evd_health_type;
 	static evalue_def_t *last_evalue_def() { return &evd_health_type; }
 };

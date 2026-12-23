@@ -3,6 +3,14 @@
 #define GAME_DECAL_WRAP_E_H
 #include "game/game.h"
 
+template <class T> struct wrap_list_t {	// 16 bytes; our name, element type unknown
+	int field_0;
+	int field_4;
+	T *items;
+	int field_c;
+	~wrap_list_t() {}
+};
+
 class decal_wrap_e : public decal_e {	// size 0xaf0
 public:
 	char shader[64];	// 0xa5c
@@ -14,10 +22,7 @@ public:
 	unsigned long max_points;	// 0xabc
 	int field_ac0;	// 0xac0
 	unsigned long wrap_type;	// 0xac4
-	int field_ac8;	// 0xac8
-	int field_acc;	// 0xacc
-	char unk_ad0[4];
-	int field_ad4;	// 0xad4
+	wrap_list_t<int> list;	// 0xac8, destroyed by the unwind funclets of the destructor
 	bmem_manager field_ad8;	// 0xad8
 	c_item_t *field_aec;	// 0xaec
 	decal_wrap_e();

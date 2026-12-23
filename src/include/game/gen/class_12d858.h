@@ -1,13 +1,27 @@
 // unregistered class: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// Base of everything that is shot or explodes; all names are ours.
 #ifndef GAME_CLASS_12D858_H
 #define GAME_CLASS_12D858_H
-#include "game/gen/actor_mover_e.h"
 
-class class_12d858 : public actor_mover_e {	// size 0xb28
+#include "game/gen/actor_mover_e.h"
+#include "game/game_types.h"
+
+class class_130c50;
+
+class class_12d858 : public actor_mover_e {	// size 0xbd0
 public:
-	float field_b1c;	// 0xb1c
-	float field_b20;	// 0xb20
-	float field_b24;	// 0xb24
+	float spawn_time;	// 0xb1c
+	float expire_time;	// 0xb20
+	float now;	// 0xb24, server time of this frame
+	float frame_time;	// 0xb28
+	class_130c50 *weapon;	// 0xb2c, keeps a list of its projectiles
+	class_137000 *shooter;	// 0xb30, keeps a list of its projectiles
+	touch_ignore_t ignored[5];	// 0xb34
+	char unk_b84[60];
+	float damage;	// 0xbc0
+	float damage_radius;	// 0xbc4
+	float field_bc8;	// 0xbc8
+	float field_bcc;	// 0xbcc
 	class_12d858();
 	virtual ~class_12d858();
 	virtual void c_handler();
@@ -16,13 +30,22 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void apply_acceleration(const vec3_t &a1);
-	virtual void vf_131(int a1, int a2);	// slot 131
+	virtual void vf_131(const char *key, float value);	// slot 131, sets a property by its name
 	virtual void vf_132();	// slot 132
-	virtual void vf_133(int a1);	// slot 133
+	virtual void vf_133(class_130c50 *a1);	// slot 133
 	virtual void vf_134(const vec3_t &a1);	// slot 134
-	virtual void vf_135(int a1, int a2, int a3);	// slot 135
-	bool sub_39670(world_e *a1, vec3_t a2, float a3, float *a4, vec3_t *a5);
+	virtual void vf_135(float radius, float amount, entity_t *skip);	// slot 135, damages everything around
+	double get_time() const { return server->loc_time; }	// existence and name inferred: 0x38dd0
 	void sub_38f70();
+	void sub_38fc0(tmatcher_t *a1);
+	void sub_39000(entity_t *entity, float time, bool a3, bool a4);
+	bool sub_39430(vec3_t from, vec3_t to, float offset, tmatcher_t *matcher);
+	bool sub_39670(world_e *a1, vec3_t a2, float a3, float *a4, vec3_t *a5);
+	bool sub_39860(entity_t *entity);
+	class_137000 *sub_398a0();
+	void sub_398b0(colldesc_t *a1, vec3_t *normal);
+	entity_base_t *sub_39920();
+	void sub_39980(class_137000 *a1);
 };
 
 #endif

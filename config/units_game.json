@@ -314,4 +314,5 @@
 {"module": "duke_base", "src": "src/duke_base/damage_effect.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/model_effect.cpp", "flags": ["-GX"]},
 {"module": "duke_base", "src": "src/duke_base/map_resources.cpp", "flags": ["-GX"]}
+,{"module": "duke_base", "src": "src/duke_base/register_assets.cpp", "flags": ["-GX"]}
 ]}

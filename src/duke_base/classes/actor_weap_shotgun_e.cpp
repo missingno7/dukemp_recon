@@ -17,7 +17,7 @@ void actor_weap_shotgun_e::c_handler()
 		sub_587f0();
 		sub_550a0();
 		sub_5b830();
-		if (field_b10 == 6) {
+		if (state == 6) {
 			draw_enabled = true;
 		}
 	}

@@ -2,76 +2,76 @@
 // the exported function that calls them.
 #include "prism3d/ui.h"
 
-static void (*ctrl_callback)();
+static ui_ctrl_func_t ctrl_callback;
 
 P3_EXPORT void ui_command()
 {
 	ui_mgr->command();
 }
 
-P3_EXPORT ui_window_t *ui_winsert_ptr(void *ptr, int panel, const char *name, int x, int y)
+P3_EXPORT ui_window_e *ui_winsert_ptr(const char *wclass, const char *name, int flags, const char *handler, ui_window_e *w)
 {
-	return ui_mgr->winsert_ptr(ptr, panel, name, x, y);
+	return ui_mgr->winsert_ptr(wclass, name, flags, handler, w);
 }
 
-P3_EXPORT ui_window_t *ui_winsert_src(const char *src, int panel, const char *name, int x, int y)
+P3_EXPORT ui_window_e *ui_winsert_src(const char *wclass, const char *name, int flags, const char *handler, const char *script)
 {
-	return ui_mgr->winsert_src(src, panel, name, x, y);
+	return ui_mgr->winsert_src(wclass, name, flags, handler, script);
 }
 
-P3_EXPORT ui_window_t *ui_winsert_str(const char *str, int panel, const char *name, int x, int y)
+P3_EXPORT ui_window_e *ui_winsert_str(const char *wclass, const char *name, int flags, const char *handler, const char *text)
 {
-	return ui_mgr->winsert_str(str, panel, name, x, y);
+	return ui_mgr->winsert_str(wclass, name, flags, handler, text);
 }
 
-P3_EXPORT void ui_wremove(ui_window_t *w)
+P3_EXPORT void ui_wremove(ui_window_e *w)
 {
 	if (w)
 		ui_mgr->wremove(w);
 }
 
-P3_EXPORT void ui_whide(ui_window_t *w)
+P3_EXPORT void ui_whide(ui_window_e *w)
 {
 	if (w)
 		ui_mgr->whide(w);
 }
 
-P3_EXPORT void ui_wshow(ui_window_t *w, int on)
+P3_EXPORT void ui_wshow(ui_window_e *w, bool bottom)
 {
 	if (w)
-		ui_mgr->wshow(w, on);
+		ui_mgr->wshow(w, bottom);
 }
 
-P3_EXPORT void ui_worder(ui_window_t *w, int order)
+P3_EXPORT void ui_worder(ui_window_e *w, bool bottom)
 {
 	if (w)
-		ui_mgr->worder(w, order);
+		ui_mgr->worder(w, bottom);
 }
 
-P3_EXPORT void ui_wfocus(ui_window_t *w)
+P3_EXPORT void ui_wfocus(ui_window_e *w)
 {
 	if (w)
 		ui_mgr->wfocus(w);
 }
 
-P3_EXPORT ui_window_t *ui_wfocused()
+P3_EXPORT ui_window_e *ui_wfocused()
 {
 	return ui_mgr->focused;
 }
 
-P3_EXPORT ui_window_t *ui_wget(int panel, const char *name, int n)
+P3_EXPORT ui_window_e *ui_wget(const char *wclass, const char *name, bool shown_only)
 {
-	return ui_mgr->wget(panel, name, n);
+	return ui_mgr->wget(wclass, name, shown_only);
 }
 
-P3_EXPORT ui_window_t *ui_wsearch(int panel, const char *name, int n)
+P3_EXPORT ui_window_e *ui_wsearch(const char *query, ui_window_e **found, int count)
 {
-	return ui_mgr->wsearch(panel, name, n);
+	return ui_mgr->wsearch(query, found, count);
 }
 
-P3_EXPORT void ui_pinsert(int panel, void *p)
+P3_EXPORT void ui_pinsert(int panel, ui_window_e *w)
 {
-	ui_mgr->pinsert(panel, p);
+	ui_mgr->pinsert(panel, w);
 }
 
 P3_EXPORT void ui_premove(int panel)
@@ -89,7 +89,7 @@ P3_EXPORT void ui_phide(int panel)
 	ui_mgr->phide(panel);
 }
 
-P3_EXPORT ui_window_t *ui_pget(int panel)
+P3_EXPORT ui_window_e *ui_pget(int panel)
 {
 	return ui_mgr->panel[panel];
 }
@@ -99,21 +99,21 @@ P3_EXPORT int ui_phigh()
 	return ui_mgr->phigh;
 }
 
-P3_EXPORT void ui_set_splash(const char *name)
+P3_EXPORT void ui_set_splash(ui_window_e *w)
 {
-	ui_mgr->set_splash(name);
+	ui_mgr->set_splash(w);
 }
 
-P3_EXPORT ui_window_t *ui_winsert3d_src(entity_proc_t *world, void *parent, const char *script)
+P3_EXPORT ui_window_e *ui_winsert3d_src(entity_proc_t *world, const char *handler, const char *script)
 {
-	ui_window_t *w = (ui_window_t *)srv_spawn_child_script(world, script, 0, 0);
+	ui_window_e *w = (ui_window_e *)srv_spawn_child_script(world, script, 0, 0);
 
-	w->set_parent(parent);
-	w->show(1);
+	w->set_handler(handler);
+	w->vf_77(1);
 	return w;
 }
 
-P3_EXPORT void ui_wremove3d(entity_proc_t *world, ui_window_t *w)
+P3_EXPORT void ui_wremove3d(entity_proc_t *world, ui_window_e *w)
 {
 	srv_make_root(world, w);
 	srv_kill(world, w);
@@ -122,19 +122,19 @@ P3_EXPORT void ui_wremove3d(entity_proc_t *world, ui_window_t *w)
 void ui_begin_3d(vec3_t origin, vec3_t right, vec3_t up, float scale);
 void ui_end_3d();
 
-P3_EXPORT void ui_wdraw3d(ui_window_t *w, vec3_t origin, vec3_t right, vec3_t up, float scale)
+P3_EXPORT void ui_wdraw3d(ui_window_e *w, vec3_t origin, vec3_t right, vec3_t up, float scale)
 {
 	ui_begin_3d(origin, right, up, scale);
-	w->draw3d();
+	w->vf_70();
 	ui_end_3d();
 }
 
-P3_EXPORT void ui_set_ctrlcallback(void (*func)())
+P3_EXPORT void ui_set_ctrlcallback(ui_ctrl_func_t func)
 {
 	ctrl_callback = func;
 }
 
-P3_EXPORT void (*ui_get_ctrlcallback())()
+P3_EXPORT ui_ctrl_func_t ui_get_ctrlcallback()
 {
 	return ctrl_callback;
 }

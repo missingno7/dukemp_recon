@@ -3,12 +3,14 @@
 #define GAME_CLASS_131598_H
 #include "game/gen/class_130c50.h"
 
-class class_131598 : public class_130c50 {	// size 0xbd8
+class free_light_e;
+
+class class_131598 : public class_130c50 {	// size 0xbe4
 public:
-	char unk_b90[60];
-	int field_bcc;	// 0xbcc
-	int field_bd0;	// 0xbd0
-	int field_bd4;	// 0xbd4
+	free_light_e *light;	// 0xbcc: child "weaponlightflash"
+	float light_time;	// 0xbd0
+	int light_state;	// 0xbd4: 1 switch on, 2 switch off
+	vec3_t light_position;	// 0xbd8
 	class_131598();
 	virtual ~class_131598();
 	virtual void c_handler();

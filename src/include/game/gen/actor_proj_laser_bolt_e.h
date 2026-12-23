@@ -134,7 +134,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void touch(colldesc_t *);
-	virtual void vf_131(int a1, int a2);
+	virtual void vf_131(const char *key, float value);
 	virtual void vf_136();	// slot 136
 	void sub_48850(void *a1, void *a2);
 	void sub_48a40();

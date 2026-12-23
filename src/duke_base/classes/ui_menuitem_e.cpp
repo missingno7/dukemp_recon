@@ -2,6 +2,9 @@
 #include "game/weapon_states.h"
 #include "game/gen/ui_menuitem_e.h"
 #include "game/gen/game_module_t.h"
+#include <string.h>
+#include "game/api.h"
+#include "game/gen/ui_window_e.h"
 
 
 evalue_def_t ui_menuitem_e::evd_n_pml = { ui_view_e::last_evalue_def(), "n_pml", 0, "", ET_STRING, 0x0, 4, -1, 0x1e8, 0x235, -1, 0, ME_DSTRING, 0 };
@@ -9,3 +12,78 @@ evalue_def_t ui_menuitem_e::evd_s_pml = { &ui_menuitem_e::evd_n_pml, "s_pml", 0,
 evalue_def_t ui_menuitem_e::evd_d_pml = { &ui_menuitem_e::evd_s_pml, "d_pml", 0, "", ET_STRING, 0x0, 4, -1, 0x1f0, 0x237, -1, 0, ME_DSTRING, 0 };
 evalue_def_t ui_menuitem_e::evd_text = { &ui_menuitem_e::evd_d_pml, "text", 0, "", ET_STRING, 0x0, 4, -1, 0x1e4, 0x234, -1, 0, ME_DSTRING, 0 };
 evalue_def_t ui_menuitem_e::evd_commands = { &ui_menuitem_e::evd_text, "commands", 0, "", ET_STRING, 0x0, 4, 16, 0x1f4, -1, 0x238, 0, ME_DSTRING, 0 };
+
+ui_menuitem_e::ui_menuitem_e()
+{
+	n_pml_flags = 0;
+	s_pml_flags = 0;
+	d_pml_flags = 0;
+	text_flags = 0;
+	commands_count = 0;
+	field_23c = false;
+	for (int i = 0; i < 3; i++) {
+		cached[i] = false;
+	}
+	type_user |= 4;
+	field_1a8 |= 4;
+}
+
+ui_menuitem_e::~ui_menuitem_e()
+{
+}
+
+void ui_menuitem_e::handler()
+{
+	ui_view_e::handler();
+	if ((text_flags & 4) || (n_pml_flags & 4) || (s_pml_flags & 4) || (d_pml_flags & 4)) {
+		text_flags &= ~4;
+		n_pml_flags &= ~4;
+		s_pml_flags &= ~4;
+		d_pml_flags &= ~4;
+		vf_83(0x10);
+	}
+}
+
+void ui_menuitem_e::vf_78(int a1)
+{
+	ui_view_e::vf_78(a1);
+	if (window && window->field_20c) {
+		return;
+	}
+	if (sub_114eb0() && (ui_get_ctrlcallback()((void *)a1) & 1)) {
+		vf_85();
+		*(int *)a1 = 0;
+	}
+}
+
+void ui_menuitem_e::vf_84(int index, const char *command)
+{
+	if (index < 0) {
+		for (int i = 0; i < 16; i++) {
+			commands[i].set("");
+		}
+	} else {
+		evd_commands.set(this, &evd_commands, index % 16, command);
+	}
+}
+
+void ui_menuitem_e::vf_85()
+{
+	vf_80(this, 5, 0, 0);
+	for (int i = 0; !window->field_20c && i < 16 && commands[i].get_text()[0]; i++) {
+		vf_72(commands[i].get_text());
+	}
+}
+
+void ui_menuitem_e::vf_83(char flags)
+{
+	if (flags & 0x1d) {
+		field_23c = false;
+	}
+	if (flags & 0x11) {
+		for (int i = 0; i < 3; i++) {
+			cached[i] = false;
+		}
+	}
+	ui_view_e::vf_83(flags);
+}

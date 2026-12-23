@@ -7,7 +7,7 @@ extern const char *classname_actor_weap_x3000;
 
 class actor_weap_x3000_e : public class_131598 {	// size 0xc48
 public:
-	char unk_bd8[40];
+	char unk_be4[28];
 	int field_c00;	// 0xc00
 	int field_c04;	// 0xc04
 	int field_c08;	// 0xc08
@@ -36,7 +36,7 @@ public:
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
 	virtual void vf_128();
-	virtual void vf_140(const char *a1, int a2);
+	virtual void vf_140(const char *key, def_obj_t *def);
 	void sub_5c820();
 	void sub_5c8f0();
 	void sub_5ca30();

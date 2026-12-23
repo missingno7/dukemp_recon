@@ -69,7 +69,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	virtual void vf_101(int a1, int a2, int a3);
+	virtual void vf_101(int type, float damage, const damage_source_t *source);
 	void sub_655b0(const char *a1);
 	void sub_65780(const char *a1, float a2);
 	void get_position(vec3_t *position);

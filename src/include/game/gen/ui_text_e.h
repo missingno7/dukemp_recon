@@ -2,13 +2,14 @@
 #ifndef GAME_UI_TEXT_E_H
 #define GAME_UI_TEXT_E_H
 #include "game/gen/ui_view_e.h"
+#include "p3/p3_pml.h"
 
 class ui_text_e : public ui_view_e {	// size 0x20c
 public:
 	dstring_t text;	// 0x1e4
 	unsigned char text_flags;	// 0x1e8
-	bool field_1e9;	// 0x1e9
-	char unk_1ea[34];
+	bool cached;	// 0x1e9: buffer holds the rendered text
+	pml_buffer_t buffer[1];	// 0x1ec
 	ui_text_e();
 	virtual ~ui_text_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_text; }

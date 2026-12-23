@@ -31,7 +31,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void touch(colldesc_t *);
-	virtual void vf_131(int a1, int a2);
+	virtual void vf_131(const char *key, float value);
 	virtual void vf_136();	// slot 136
 	void sub_4de20();
 	void sub_4e6b0();

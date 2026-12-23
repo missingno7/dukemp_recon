@@ -17,7 +17,7 @@ public:
 
 // How decal_place puts a decal on a surface
 struct decal_params_t {	// size 0x30
-	int field_0;	// 0x0
+	float rotation;	// 0x0, degrees
 	float width;	// 0x4
 	float height;	// 0x8
 	unsigned long color_1;	// 0xc
@@ -29,7 +29,7 @@ struct decal_params_t {	// size 0x30
 	int *no_decal_materials;	// 0x2c, see game_module_t::sub_e7850
 	decal_params_t()
 	{
-		field_0 = 0;
+		rotation = 0.0f;
 		width = height = 1.0f;
 		color_1 = color_2 = 0xffffffff;
 		field_14 = 180.0f;
@@ -49,8 +49,9 @@ struct touch_ignore_t {	// size 0x10
 };
 
 // Description of a pickup: the record that the virtual function 143 of class_132820 returns.
-struct pickup_desc_t {
-	char unk_0[33];
+struct pickup_desc_t {	// size 0xe1
+	unsigned char check;	// 0x0, of the name
+	char name[32];	// 0x1
 	char model[64];	// 0x21
 	char skin[64];	// 0x61
 	char animation[64];	// 0xa1
@@ -81,6 +82,33 @@ public:
 	char unk_1c[20];
 	particle_t *next;	// 0x30
 	particle_t *prev;	// 0x34
+};
+
+// What hurts an entity: argument of the virtual function 101 of class_137000.
+class class_137000;
+struct damage_source_t {	// size 0x28
+	vec3_t velocity;	// 0x0
+	vec3_t pos;	// 0xc
+	object_e *inflictor;	// 0x18
+	class_137000 *attacker;	// 0x1c
+	bool blast;	// 0x20
+	float radius;	// 0x24
+};
+
+// Square of two triangles that a projectile draws at its position.
+struct proj_sprite_t {	// size 0x108
+	vec3_t corners[6];	// 0x0
+	vec3_t vertices[6];	// 0x48
+	vec2_t texcoords[6];	// 0x90
+	unsigned long colors[6];	// 0xc0
+	c_item_t *shader;	// 0xd8
+	vec3_t pos;	// 0xdc
+	float size;	// 0xe8
+	char unk_ec[8];
+	float alpha;	// 0xf4
+	char unk_f8[8];
+	float fade_speed;	// 0x100
+	float time;	// 0x104
 };
 
 #endif

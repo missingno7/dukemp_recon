@@ -7,13 +7,15 @@ const char *classname_nuke = "nuke";
 
 nuke_e::nuke_e()
 {
-	field_cb4 |= 7;
+	fade_stretch = 1;
+	fade_glow = 1;
+	fade_alpha = 1;
 	gravity_disabled = true;
 }
 
-int nuke_e::vf_146()
+unsigned long nuke_e::get_edit_color()
 {
-	return -16711681;
+	return 0xff00ffff;
 }
 
 nuke_e::~nuke_e()

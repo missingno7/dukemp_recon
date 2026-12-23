@@ -127,9 +127,16 @@ ABS = {'__except_list': 0, '__fltused': 0x9875}
 
 @functools.lru_cache(None)
 def referers(key):
-    """target rva -> relocation sites (DLLs keep .reloc, so this lists every absolute reference of the original)."""
+    """target rva -> relocation sites (DLLs keep .reloc, so this lists every absolute reference of the original).
+    The EXE has no .reloc: the aligned words of its data sections that hold the start of a function (358 of 65,930; only 36 others point into .text)."""
     m = mod(key); d = defaultdict(list)
     for r in m.relocs: d[m.u32(r) - m.base].append(r)
+    if not m.relocs:
+        e = extents(key)
+        for n, (va, vs, rs) in m.sections.items():
+            if n in ('.rdata', '.data'):
+                for a in range(va, va + min(vs, rs) - 3, 4):
+                    if m.u32(a) - m.base in e: d[m.u32(a) - m.base].append(a)
     return d
 
 

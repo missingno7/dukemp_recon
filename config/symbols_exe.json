@@ -532,9 +532,37 @@
    "rva": "0x193a0",
    "evidence": "name inferred; called at 0x19aa0 in 0x19a50"
   },
-  "?set_parent@ui_window_t@@QAEXPAX@Z": {
+  "?set_window@ui_handler_e@@QAEXPAVui_window_e@@@Z": {
+   "rva": "0x19bd0",
+   "evidence": "name inferred; called at 0x1a3b4 in 0x1a390; called at 0x1a41e in 0x1a390"
+  },
+  "?is_active@ui_view_e@@QAE_NXZ": {
+   "rva": "0x1a120",
+   "evidence": "name inferred; called at 0x23868 in 0x23830; called at 0x23d35 in 0x23c60"
+  },
+  "?is_visible@ui_view_e@@QBE_NXZ": {
+   "rva": "0x1a130",
+   "evidence": "name inferred; called at 0x22c3c in 0x22740; called at 0x22fa3 in 0x22d70"
+  },
+  "?set_active@ui_view_e@@QAE_N_N@Z": {
+   "rva": "0x1a140",
+   "evidence": "name inferred; called at 0x2329b in 0x23240; called at 0x236c5 in 0x23600"
+  },
+  "?set_input@ui_view_e@@QAE_N_N@Z": {
+   "rva": "0x1a170",
+   "evidence": "name inferred; called at 0x1a157 in 0x1a140"
+  },
+  "?from_x@ui_view_e@@QAEMM@Z": {
+   "rva": "0x1a220",
+   "evidence": "name inferred; called at 0x22b1d in 0x22740"
+  },
+  "?from_y@ui_view_e@@QAEMM@Z": {
+   "rva": "0x1a240",
+   "evidence": "name inferred; called at 0x22b0d in 0x22740"
+  },
+  "?set_handler@ui_window_e@@QAEXPBD@Z": {
    "rva": "0x1a390",
-   "evidence": "name inferred; string '__ui_proc'; called by ui_winsert3d_src, 0x23240"
+   "evidence": "name inferred; called at 0x19a10 in 0x199f0; called at 0x23288 in 0x23240"
   },
   "?cdl_init@@YAXHPAPAD@Z": {
    "rva": "0x1a440",
@@ -912,65 +940,121 @@
    "rva": "0x22130",
    "evidence": "name inferred; address in the table at 0x348a0"
   },
+  "?ui_control@@YAHPAUui_event_t@@@Z": {
+   "rva": "0x22420",
+   "evidence": "name inferred; address taken at 0x22696 in 0x22550"
+  },
   "??0ui_mgr_t@@QAE@XZ": {
    "rva": "0x22550",
    "evidence": "name inferred; called at 0x24fa5 in 0x24c90"
   },
+  "??_Gui_mgr_t@@UAEPAXI@Z": {
+   "rva": "0x226b0",
+   "evidence": "name inferred; address in the table at 0x348b0"
+  },
+  "??1ui_mgr_t@@UAE@XZ": {
+   "rva": "0x226d0",
+   "evidence": "name inferred; called at 0x226b3 in 0x226b0"
+  },
   "?command@ui_mgr_t@@QAEXXZ": {
    "rva": "0x22740",
-   "evidence": "name inferred; string '<ui> bad command arg 0'; called by ui_command"
+   "evidence": "name inferred; tail call at 0x19796 in 0x19790"
   },
-  "?premove@ui_mgr_t@@QAEXH@Z": {
+  "?system@ui_mgr_t@@UAEXXZ": {
+   "rva": "0x22cf0",
+   "evidence": "name inferred; address in the table at 0x348b8"
+  },
+  "?handler@ui_mgr_t@@UAEXXZ": {
+   "rva": "0x22d70",
+   "evidence": "name inferred; address in the table at 0x348b4"
+  },
+  "?premove@ui_mgr_t@@QAE_NH@Z": {
    "rva": "0x23160",
-   "evidence": "name inferred; called by ui_premove, 0x22cf0, 0x231d0"
+   "evidence": "name inferred; called at 0x1994b in 0x19940; called at 0x22d43 in 0x22cf0"
   },
-  "?pinsert@ui_mgr_t@@QAEXHPAX@Z": {
+  "?pinsert@ui_mgr_t@@QAEXHPAVui_window_e@@@Z": {
    "rva": "0x231d0",
    "evidence": "name inferred; called at 0x19930 in 0x19920"
   },
-  "?winsert_ptr@ui_mgr_t@@QAEPAVui_window_t@@PAXHPBDHH@Z": {
+  "?winsert_ptr@ui_mgr_t@@QAEPAVui_window_e@@PBD0H0PAV2@@Z": {
    "rva": "0x23240",
-   "evidence": "name inferred; called by ui_winsert_ptr, 0x232b0, 0x23320"
+   "evidence": "name inferred; called at 0x197bf in 0x197a0; called at 0x2330f in 0x232b0"
   },
-  "?winsert_src@ui_mgr_t@@QAEPAVui_window_t@@PBDH0HH@Z": {
+  "?winsert_src@ui_mgr_t@@QAEPAVui_window_e@@PBD0H00@Z": {
    "rva": "0x232b0",
-   "evidence": "name inferred; string \"invalid script '%s'\"; called by ui_winsert_src, 0x22740"
+   "evidence": "name inferred; called at 0x197ef in 0x197d0; called at 0x229e3 in 0x22740"
   },
-  "?winsert_str@ui_mgr_t@@QAEPAVui_window_t@@PBDH0HH@Z": {
+  "?winsert_str@ui_mgr_t@@QAEPAVui_window_e@@PBD0H00@Z": {
    "rva": "0x23320",
-   "evidence": "name inferred; string 'invalid window string'; called by ui_winsert_str"
+   "evidence": "name inferred; called at 0x1981f in 0x19800"
   },
-  "?wremove@ui_mgr_t@@QAEXPAVui_window_t@@@Z": {
+  "?wknown@ui_mgr_t@@QAE_NPAVui_window_e@@@Z": {
+   "rva": "0x23390",
+   "evidence": "name inferred; called at 0x233d9 in 0x233d0"
+  },
+  "?wremove@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {
    "rva": "0x233d0",
-   "evidence": "name inferred; called by ui_wremove, 0x22740, 0x22cf0"
+   "evidence": "name inferred; called at 0x1983f in 0x19830; called at 0x22a36 in 0x22740"
   },
-  "?whide@ui_mgr_t@@QAEXPAVui_window_t@@@Z": {
+  "?whide@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {
    "rva": "0x23430",
-   "evidence": "name inferred; called by ui_whide, 0x22740, 0x22d70, 0x233d0, 0x23600"
+   "evidence": "name inferred; called at 0x1985f in 0x19850; called at 0x22b9d in 0x22740"
   },
-  "?wfocus@ui_mgr_t@@QAEXPAVui_window_t@@@Z": {
+  "?link_shown@ui_mgr_t@@QAEXPAVui_window_e@@_N@Z": {
+   "rva": "0x234e0",
+   "evidence": "name inferred; called at 0x23684 in 0x23600; called at 0x23729 in 0x236f0"
+  },
+  "?wfocus@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {
    "rva": "0x235a0",
-   "evidence": "name inferred; called by ui_wfocus, 0x23430, 0x234e0"
+   "evidence": "name inferred; called at 0x198bf in 0x198b0; called at 0x234c1 in 0x23430"
   },
-  "?wshow@ui_mgr_t@@QAEXPAVui_window_t@@H@Z": {
+  "?wshow@ui_mgr_t@@QAEXPAVui_window_e@@_N@Z": {
    "rva": "0x23600",
-   "evidence": "name inferred; called by ui_wshow, 0x22740, 0x22d70"
+   "evidence": "name inferred; called at 0x19884 in 0x19870; called at 0x22b33 in 0x22740"
   },
-  "?worder@ui_mgr_t@@QAEXPAVui_window_t@@H@Z": {
+  "?worder@ui_mgr_t@@QAEXPAVui_window_e@@_N@Z": {
    "rva": "0x236f0",
    "evidence": "name inferred; called at 0x198a4 in 0x19890"
   },
-  "?wget@ui_mgr_t@@QAEPAVui_window_t@@HPBDH@Z": {
+  "?wget@ui_mgr_t@@QAEPAVui_window_e@@PBD0_N@Z": {
    "rva": "0x23770",
-   "evidence": "name inferred; called by ui_wget, 0x22740, 0x23600"
+   "evidence": "name inferred; called at 0x198f5 in 0x198e0; called at 0x229af in 0x22740"
   },
-  "?wsearch@ui_mgr_t@@QAEPAVui_window_t@@HPBDH@Z": {
+  "?search_list@ui_mgr_t@@QAEPAVui_window_e@@PAVvptrlist_t@@PAUui_search_t@@PAPAV2@H@Z": {
+   "rva": "0x23830",
+   "evidence": "name inferred; called at 0x23ac9 in 0x23930; called at 0x23af0 in 0x23930"
+  },
+  "?wsearch@ui_mgr_t@@QAEPAVui_window_e@@PBDPAPAV2@H@Z": {
    "rva": "0x23930",
    "evidence": "name inferred; called at 0x19915 in 0x19900"
   },
-  "?set_splash@ui_mgr_t@@QAEXPBD@Z": {
+  "?lock_keys@ui_mgr_t@@QAEXXZ": {
+   "rva": "0x23b60",
+   "evidence": "name inferred; called at 0x23695 in 0x23600"
+  },
+  "?unlock_keys@ui_mgr_t@@QAEXXZ": {
+   "rva": "0x23b80",
+   "evidence": "name inferred; called at 0x23475 in 0x23430"
+  },
+  "?put_event@ui_mgr_t@@QAEPAUui_event_t@@XZ": {
+   "rva": "0x23ba0",
+   "evidence": "name inferred; called at 0x22df3 in 0x22d70; called at 0x22e51 in 0x22d70"
+  },
+  "?get_event@ui_mgr_t@@QAEPAUui_event_t@@XZ": {
+   "rva": "0x23bd0",
+   "evidence": "name inferred; called at 0x22f6c in 0x22d70; called at 0x23096 in 0x22d70"
+  },
+  "?set_splash@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {
    "rva": "0x23c00",
    "evidence": "name inferred; called at 0x199db in 0x199d0"
+  },
+  "?special@ui_mgr_t@@QAEXPBD0@Z": {
+   "rva": "0x23c10",
+   "evidence": "name inferred; called at 0x228d2 in 0x22740; called at 0x228eb in 0x22740"
+  },
+  "?print_list@ui_mgr_t@@QAEXPAVvptrlist_t@@@Z": {
+   "rva": "0x23c60",
+   "evidence": "name inferred; called at 0x23c41 in 0x23c10; called at 0x23c4f in 0x23c10"
   },
   "?clear@window_t@@QAEXXZ": {
    "rva": "0x23dc0",
@@ -1368,6 +1452,10 @@
    "rva": "0x6fad0",
    "evidence": "string literal 's_restart'; the pointer at 0x6faa8 refers to it"
   },
+  "??_C@_02FAFB@ui?$AA@": {
+   "rva": "0x6fc34",
+   "evidence": "string literal 'ui'; the pointer at 0x6fc24 refers to it"
+  },
   "src/prism3d/wm.cpp|_wm_cmd": {
    "rva": "0x700f4",
    "evidence": "name inferred; address taken at 0x24020 in 0x24020"
@@ -1451,6 +1539,10 @@
   "?game_path@@3PADA": {
    "rva": "0x76478",
    "evidence": "name inferred; address taken at 0x5dfa in 0x5df0"
+  },
+  "?evd_wclass@ui_window_e@@2Uevalue_def_t@@A": {
+   "rva": "0x982e0",
+   "evidence": "name inferred; address taken at 0x1a333 in 0x1a2b0; address taken at 0x23272 in 0x23240"
   },
   "?static_light_count@@3HA": {
    "rva": "0xa0858",

@@ -7,7 +7,6 @@ extern const char *classname_actor_weap_geagle;
 
 class actor_weap_geagle_e : public class_131598 {	// size 0xd58
 public:
-	char unk_bd8[12];
 	int field_be4;	// 0xbe4
 	int field_be8;	// 0xbe8
 	int field_bec;	// 0xbec
@@ -93,8 +92,8 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void vf_128();
 	virtual void vf_131(int a1);
-	virtual void vf_133(int a1, int a2);
-	virtual void vf_140(const char *a1, int a2);
+	virtual void vf_133(vec3_t *out, const vec3_t &offset);
+	virtual void vf_140(const char *key, def_obj_t *def);
 	void sub_54fc0();
 	void sub_55120();
 	void sub_553e0(int a1);

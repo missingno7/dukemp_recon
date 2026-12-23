@@ -23,9 +23,9 @@ void actor_proj_fm_bolt2_e::physics()
 {
 	sub_38fc0(&mass.coll_matcher);
 	sub_38fc0(&mass.stop_matcher);
-	int v1 = sub_39920();
+	entity_base_t *v1 = sub_39920();
 	if (v1) {
-		mass.stop_matcher.deny_ptr((entity_base_t *)v1);
-		mass.coll_matcher.deny_ptr((entity_base_t *)v1);
+		mass.stop_matcher.deny_ptr(v1);
+		mass.coll_matcher.deny_ptr(v1);
 	}
 }

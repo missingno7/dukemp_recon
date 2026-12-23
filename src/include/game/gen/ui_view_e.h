@@ -61,7 +61,13 @@ public:
 	virtual int vf_81(int a1);	// slot 81
 	virtual int vf_82(int a1);	// slot 82
 	virtual void vf_83(char flags);	// slot 83
+	bool is_enabled() const;	// 0x114e90, name ours
 	bool is_visible() const;	// 0x114ea0: field_1e2, name ours
+	bool is_active();	// field_1e1; name ours, after the letter in the window list of the program
+	bool set_active(bool on);	// name ours
+	bool set_input(bool on);	// field_1e0; name ours
+	float from_x(float x);	// pixels to the coordinate system; names ours
+	float from_y(float y);
 	bool sub_114eb0();
 	int sub_115170();
 	int set_id(int new_id);	// 0x115180, returns the old one, name ours

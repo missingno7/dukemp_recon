@@ -8,8 +8,8 @@ extern const char *classname_ammo;
 class ammo_e : public class_132820 {	// size 0xd20
 public:
 	int ammo_type;	// 0xd14
-	snd_element_t *field_d18;	// 0xd18
-	bool field_d1c;	// 0xd1c
+	snd_element_t *full_sound;	// 0xd18
+	bool full_told;	// 0xd1c
 	ammo_e();
 	virtual ~ammo_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_ammo_type; }
@@ -18,9 +18,10 @@ public:
 	virtual void c_handler();
 	virtual void init();
 	virtual void destroy();
-	virtual int vf_145();
-	virtual int vf_146();
-	virtual void vf_147(int a1);
+	virtual const char *get_model_name();
+	virtual unsigned long get_edit_color();
+	virtual int pick_up(actor_player_e *player);
+	void precache();
 	static evalue_def_t evd_ammo_type;
 	static evalue_def_t *last_evalue_def() { return &evd_ammo_type; }
 };
