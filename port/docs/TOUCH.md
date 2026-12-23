@@ -84,7 +84,7 @@ To ask without a change: `player_state_3_t::sub_86970`, the question of the game
 - "Skip" exists for one film only: `script_entity_e::skipable` is set in the level `e01_intro` alone. Death continues by itself (`field_e0c`), loading too.
 - Some views do wait for a key while the bindings are on, so that a finger is no pointer there: the story in `e01_intro` ("press any key", `ui_hdl_security_cam_e`) and cameras with `manual_release` that take the control away
   (`security_camera_e::c_handler`). They get the button "continue"; when nothing else is offered a tap anywhere does the same.
-- Jump with the jetpack throws it away. The button keeps its place but has its own picture.
+- Jump with the jetpack throws it away. The button keeps its place but has its own picture. Decided by the owner on 2026-12-23: an action that has the same key in the game has the same place here.
 
 ## Settings
 
