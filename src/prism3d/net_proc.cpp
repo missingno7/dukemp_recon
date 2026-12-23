@@ -27,11 +27,6 @@ net_proc_t::~net_proc_t()
 	mem_sys_free(types);
 }
 
-void net_proc_t::system()
-{
-	dlguard_proc_t::system();
-}
-
 net_buf_t *net_proc_t::buf_alloc()
 {
 	vdatalist_t::node_t *node = bufs.append();
@@ -56,6 +51,11 @@ void net_proc_t::buf_free(net_buf_t *b)
 		unlock();
 		b = next;
 	}
+}
+
+void net_proc_t::system()
+{
+	dlguard_proc_t::system();
 }
 
 net_socket_t *net_proc_t::socket_alloc()

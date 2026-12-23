@@ -3,6 +3,7 @@
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 #include <string.h>
+#include "p3/p3_asm.h"
 #include "plugins/p3_inl.h"
 
 static const float def_open_speed = 20.0f;
@@ -169,6 +170,161 @@ void slide_door_e::touch(colldesc_t *desc)
 		} else if (closed.value) {
 			open.send(sid, uid, 1);
 		}
+	}
+}
+
+// Moves the door to a part of the way between the closed and the open position. The helper is ours.
+static inline void slide(slide_door_e *door, vec3_t &pos, float part)
+{
+	vec3_t delta;
+	pos.lerp(door->closed_pos, door->open_pos, part);
+	delta.subm(pos, door->mass.r_position);
+	mult_vector_matrix(&delta, &delta, &door->mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+	door->set_delta(delta);
+	door->set_transforms_dirty();
+}
+// Sounds of the door. The macros and their names are ours; that both were statements in a loop which runs once is shown by the
+// register of the constant -1 in handler: only then every "if (sound)" has a block of its own in front of the code behind it.
+#define PLAY_SOUND(sound) \
+	do { \
+		if (sound) { \
+			snd_play(sound); \
+			snd_position(sound, sound_pos); \
+		} \
+	} while (0)
+#define STOP_SOUND(sound) \
+	do { \
+		if (sound) \
+			snd_stop(sound); \
+	} while (0)
+
+void slide_door_e::handler()
+{
+	vec3_t pos;
+	float time = server->loc_tdelta;
+	float part;
+	class_145ea0::handler();
+	if (locked.value)
+		return;
+	if (powered_mode) {
+		if (open_scale.value) {
+			if (last_scale != open_scale.value) {
+				last_scale = open_scale.value;
+				if (!running.value) {
+					running.send(sid, uid, 1);
+					closed.send(sid, uid, 0);
+					opened.send(sid, uid, 0);
+					PLAY_SOUND(running_sound);
+				}
+			} else if (running.value == 1) {
+				move = -1;
+				running.send(sid, uid, 0);
+				opened.send(sid, uid, 1);
+				closed.send(sid, uid, 0);
+				move_time = 0;
+				STOP_SOUND(running_sound);
+				PLAY_SOUND(open_sound);
+				return;
+			}
+			part = (float)open_scale.value;
+			slide(this, pos, part);
+		} else if (running.value == 1) {
+			move = -1;
+			running.send(sid, uid, 0);
+			opened.send(sid, uid, 0);
+			closed.send(sid, uid, 1);
+			move_time = 0;
+			STOP_SOUND(running_sound);
+			PLAY_SOUND(close_sound);
+		}
+		return;
+	}
+	if (open.changed) {
+		if (open.value && closed.value) {
+			move = 1;
+			move_time = 0;
+		}
+		open.reset();
+	}
+	if (close.changed) {
+		if (close.value && opened.value) {
+			move = 0;
+			move_time = 0;
+		}
+		close.reset();
+	}
+	if (move == -1 && auto_close_delay != 0.0f && opened.value) {
+		move_time += time;
+		if (move_time >= auto_close_delay) {
+			move = 0;
+			move_time = 0;
+		}
+	}
+	if (move == 0) {
+		if (!running.value) {
+			running.send(sid, uid, 1);
+			closed.send(sid, uid, 0);
+			opened.send(sid, uid, 0);
+			PLAY_SOUND(running_sound);
+		}
+		move_time += time;
+		if (open_distance < 0.0) {
+			part = (-open_distance - move_time * close_speed) / open_distance;
+			if (part > 0.0) {
+				move = -1;
+				running.send(sid, uid, 0);
+				opened.send(sid, uid, 0);
+				closed.send(sid, uid, 1);
+				move_time = 0;
+				STOP_SOUND(running_sound);
+				PLAY_SOUND(close_sound);
+				return;
+			}
+		} else {
+			part = (open_distance - move_time * close_speed) / open_distance;
+			if (part < 0.0) {
+				move = -1;
+				running.send(sid, uid, 0);
+				opened.send(sid, uid, 0);
+				closed.send(sid, uid, 1);
+				move_time = 0;
+				STOP_SOUND(running_sound);
+				PLAY_SOUND(close_sound);
+				return;
+			}
+		}
+		slide(this, pos, part);
+	}
+	if (move == 1) {
+		if (!running.value) {
+			running.send(sid, uid, 1);
+			closed.send(sid, uid, 0);
+			opened.send(sid, uid, 0);
+			PLAY_SOUND(running_sound);
+		}
+		move_time += time;
+		float opened_part = (move_time * open_speed) / open_distance;
+		if (opened_part > 1.0) {
+			move = -1;
+			running.send(sid, uid, 0);
+			opened.send(sid, uid, 1);
+			closed.send(sid, uid, 0);
+			move_time = 0;
+			STOP_SOUND(running_sound);
+			PLAY_SOUND(open_sound);
+			return;
+		}
+		if (opened_part < -1.0) {
+			move = -1;
+			running.send(sid, uid, 0);
+			opened.send(sid, uid, 1);
+			closed.send(sid, uid, 0);
+			move_time = 0;
+			STOP_SOUND(running_sound);
+			PLAY_SOUND(open_sound);
+			return;
+		}
+		slide(this, pos, opened_part);
 	}
 }
 

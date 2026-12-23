@@ -609,7 +609,7 @@ bool points_in_line(const vec3_t &a, const vec3_t &b, const vec3_t &c)
 	return false;
 }
 
-static int compare_planes(const vec4_t &a, const vec4_t &b)
+int compare_planes(const vec4_t &a, const vec4_t &b)
 {
 	if (a[0] < b[0])
 		return -1;
@@ -784,14 +784,6 @@ bool solve_formulas(const vec3_t &a, const vec3_t &b, const vec3_t &c, const vec
 	return true;
 }
 
-int bit_count(unsigned int n)
-{
-	int count;
-	for (count = 0; n; count++, n &= n - 1)
-		;
-	return count;
-}
-
 int bit_size(unsigned int n)
 {
 	int bits;
@@ -800,6 +792,14 @@ int bit_size(unsigned int n)
 	else
 		bits = highest_bit(n - 1) + 1;
 	return bits;
+}
+
+int bit_count(unsigned int n)
+{
+	int count;
+	for (count = 0; n; count++, n &= n - 1)
+		;
+	return count;
 }
 
 void plane_point(vec3_t *p, const vec4_t &plane)

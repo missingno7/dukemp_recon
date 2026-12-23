@@ -121,12 +121,7 @@ void snd_sys_init()
 	sound_ops.hw_type = mm_register_hwtype("__sound", 4);
 }
 
-void snd_sys_shutdown()
-{
-	mm_unregister_hwtype(sound_ops.hw_type);
-}
-
-static bool snd_enabled(snd_element_t *e)
+bool snd_enabled(snd_element_t *e)
 {
 	if (e->flags & SND_MUSIC) {
 		if (*s_music_enabled.get_string() == '0')
@@ -136,6 +131,11 @@ static bool snd_enabled(snd_element_t *e)
 			return false;
 	}
 	return true;
+}
+
+void snd_sys_shutdown()
+{
+	mm_unregister_hwtype(sound_ops.hw_type);
 }
 
 P3_EXPORT vdatalist_t *snd_sys_get_play_list()
@@ -568,6 +568,15 @@ P3_EXPORT float snd_get_stream_length_sec(snd_element_t *e)
 	return 0;
 }
 
+void snd_init()
+{
+	snd_sys_init();
+	cvar_register_variable(&s_device, 0);
+	cmd_register_command(&restart_cmd);
+	cmd_register_command(&info_cmd);
+	process_add(new snd_proc_t, -1, 0, 0);
+}
+
 bool snd_device_select(snd_device_t *d)
 {
 	if (snd_device) {
@@ -669,13 +678,4 @@ P3_EXPORT void snd_device_info()
 {
 	if (snd_device)
 		snd_device->snd_dev_info();
-}
-
-void snd_init()
-{
-	snd_sys_init();
-	cvar_register_variable(&s_device, 0);
-	cmd_register_command(&restart_cmd);
-	cmd_register_command(&info_cmd);
-	process_add(new snd_proc_t, -1, 0, 0);
 }

@@ -518,6 +518,11 @@ static inline bool is_topmost(const vptrlist_t::node_t *n)
 	return n && (((ui_window_e *)n->ptr)->field_208 & UIW_TOPMOST);
 }
 
+void ui_mgr_t::link_hidden(ui_window_e *w)
+{
+	hidden.insert(w);
+}
+
 void ui_mgr_t::link_shown(ui_window_e *w, bool bottom)
 {
 	vptrlist_t::node_t *node;
@@ -544,11 +549,6 @@ void ui_mgr_t::link_shown(ui_window_e *w, bool bottom)
 		}
 		shown.insert(w);
 	}
-}
-
-void ui_mgr_t::link_hidden(ui_window_e *w)
-{
-	hidden.insert(w);
 }
 
 void ui_mgr_t::wfocus(ui_window_e *w)

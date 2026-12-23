@@ -174,23 +174,19 @@ static int decode_raw_map(void *dest, const void *data, int count, const void *c
 	return 0;
 }
 
-unsigned int tga_x_size(void *data)
-{
-	tga_header_t *h = (tga_header_t *)data;
-	return TGA_WORD(h->width);
-}
-
-unsigned int tga_y_size(void *data)
-{
-	tga_header_t *h = (tga_header_t *)data;
-	return TGA_WORD(h->height);
-}
-
 // An inline function, not a pair of assignments: only so width and height are read and stored in the original order. Name ours.
 inline void put_word(unsigned char *p, int value)
 {
 	p[0] = value;
 	p[1] = HIBYTE(value);
+}
+
+// Exchanges red and blue in the image of the caller.
+inline void swap(unsigned char &a, unsigned char &b)
+{
+	unsigned char c = a;
+	a = b;
+	b = c;
 }
 
 int tga_compress(void *dest, void *image, int width, int height, hbmp_type type)
@@ -239,12 +235,16 @@ int tga_compress(void *dest, void *image, int width, int height, hbmp_type type)
 	return 0;
 }
 
-// Exchanges red and blue in the image of the caller.
-inline void swap(unsigned char &a, unsigned char &b)
+unsigned int tga_x_size(void *data)
 {
-	unsigned char c = a;
-	a = b;
-	b = c;
+	tga_header_t *h = (tga_header_t *)data;
+	return TGA_WORD(h->width);
+}
+
+unsigned int tga_y_size(void *data)
+{
+	tga_header_t *h = (tga_header_t *)data;
+	return TGA_WORD(h->height);
 }
 
 int tga_write(void *file, void *image, int width, int height, hbmp_type type)

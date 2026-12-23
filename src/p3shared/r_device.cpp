@@ -380,6 +380,33 @@ void r_device_t::free_packet(rpacket_t *const)
 {
 }
 
+void r_device_t::set_projection(projection_mode_t mode)
+{
+	if (mode == projection_mode && !projection_changed)
+		return;
+	projection_mode = mode;
+	switch (mode) {
+	case PM_FRUSTUM: {
+		rect_t rect;
+		float near_plane, far_plane, fov;
+		rend_projection_get(&near_plane, &far_plane, &fov);
+		rend_get_workspace(&rect);
+		frustum(&rect, near_plane, far_plane, fov);
+		break;
+	}
+	case PM_ORTHO: {
+		rect_t rect;
+		rect.l = -1.0f;
+		rect.r = 1.0f;
+		rect.t = 1.0f;
+		rect.b = -1.0f;
+		ortho(&rect, -1.0f, 1.0f, 0.0f);
+		break;
+	}
+	}
+	projection_changed = false;
+}
+
 // Runs the compiled instructions of a stream; true: the data has changed.
 bool r_device_t::gprocess(cspass_t::s_t *s)
 {
@@ -762,36 +789,23 @@ unsigned char r_device_t::verify_transform()
 	return same;
 }
 
-void r_device_t::set_projection(projection_mode_t mode)
-{
-	if (mode == projection_mode && !projection_changed)
-		return;
-	projection_mode = mode;
-	switch (mode) {
-	case PM_FRUSTUM: {
-		rect_t rect;
-		float near_plane, far_plane, fov;
-		rend_projection_get(&near_plane, &far_plane, &fov);
-		rend_get_workspace(&rect);
-		frustum(&rect, near_plane, far_plane, fov);
-		break;
-	}
-	case PM_ORTHO: {
-		rect_t rect;
-		rect.l = -1.0f;
-		rect.r = 1.0f;
-		rect.t = 1.0f;
-		rect.b = -1.0f;
-		ortho(&rect, -1.0f, 1.0f, 0.0f);
-		break;
-	}
-	}
-	projection_changed = false;
-}
-
 void r_device_t::set_projection_changed()
 {
 	projection_changed = true;
+}
+
+// Repeats a small bitmap over the larger one.
+void r_device_t::build_surface(void *dest, hbmp_t *to, hbmp_t *from)
+{
+	if (from->type == RGBA || from->type == BGRA) {
+		memset(dest, 0, to->y_size * to->x_size * 4);
+		map_mov_patch((unsigned char *)dest, (unsigned char *)from->surface, to->x_size, to->y_size, from->x_size, from->y_size,
+			0, 0, 4, to->x_size / from->x_size, to->y_size / from->y_size);
+	} else {
+		memset(dest, 0, to->y_size * to->x_size * 3);
+		map_mov_patch((unsigned char *)dest, (unsigned char *)from->surface, to->x_size, to->y_size, from->x_size, from->y_size,
+			0, 0, 3, to->x_size / from->x_size, to->y_size / from->y_size);
+	}
 }
 
 // The text of a colour has its components in arg[4] to arg[6].
@@ -1016,20 +1030,6 @@ void r_device_t::compile_rs(sinst_t *inst, int opcode, pass_t *pass, inst_t *src
 	}
 }
 
-// Repeats a small bitmap over the larger one.
-void r_device_t::build_surface(void *dest, hbmp_t *to, hbmp_t *from)
-{
-	if (from->type == RGBA || from->type == BGRA) {
-		memset(dest, 0, to->y_size * to->x_size * 4);
-		map_mov_patch((unsigned char *)dest, (unsigned char *)from->surface, to->x_size, to->y_size, from->x_size, from->y_size,
-			0, 0, 4, to->x_size / from->x_size, to->y_size / from->y_size);
-	} else {
-		memset(dest, 0, to->y_size * to->x_size * 3);
-		map_mov_patch((unsigned char *)dest, (unsigned char *)from->surface, to->x_size, to->y_size, from->x_size, from->y_size,
-			0, 0, 3, to->x_size / from->x_size, to->y_size / from->y_size);
-	}
-}
-
 unsigned int r_device_t::mip_set_ptr(hbmp_t *bitmap, void *surface)
 {
 	unsigned int count = hbmp_mip_count(bitmap->x_size, bitmap->y_size);
@@ -1040,6 +1040,12 @@ unsigned int r_device_t::mip_set_ptr(hbmp_t *bitmap, void *surface)
 	mip_pixel_size = hbmp_pixel_size(bitmap->type);
 	mip_pitch = bitmap->x_size * mip_pixel_size;
 	return count;
+}
+
+void r_device_t::mip_destroy()
+{
+	if (mip_temp)
+		mm_free_mem(mip_temp);
 }
 
 // Halves the image; the result replaces the surface.
@@ -1118,12 +1124,6 @@ void r_device_t::mip_gen_next()
 	mip_width = width;
 	mip_height = height;
 	mip_pitch = pitch;
-}
-
-void r_device_t::mip_destroy()
-{
-	if (mip_temp)
-		mm_free_mem(mip_temp);
 }
 
 void r_device_t::mip_skip_next()

@@ -243,10 +243,88 @@ static bool alpha_iwave(ireg_t *r)
 	return true;
 }
 
-static bool light_points(ireg_t *r, unsigned long *dst, const vec3_t *points, const vec3_t *normals, int count, light_qual_t quality);
+bool light_points(ireg_t *r, unsigned long *dst, const vec3_t *points, const vec3_t *normals, int count, light_qual_t quality);
+
+static bool color_center(ireg_t *r)
+{
+	r_stream_t *s = r->d_stream;
+	r->dyn_only = r->inst->arg[0].i != 0;
+	int opcode = r->inst->opcode & 0xffff;
+	float radius;
+	const vec3_t *center;
+	unsigned long *src, *dst;
+	unsigned int count, i;
+	switch (opcode) {
+	case OP_COLORGEN_MCENTER:
+		center = r->vpacket->driver->bound(r->vpacket, r->proto, &radius);
+		if (!light_points(r, &s->color, center, NULL, 1, LQ_MESH_CENTER))
+			s->color = 0xff000000;
+		s->src = &s->color;
+		s->count = 1;
+		return true;
+	case OP_COLORGEN_MCENTERI:
+		center = r->vpacket->driver->bound(r->vpacket, r->proto, &radius);
+		if (!light_points(r, &s->color, center, NULL, 1, LQ_MESH_CENTER))
+			s->color = 0xff000000;
+		else {
+			i = get_r(s->color);
+			i = __max(i, get_g(s->color));
+			i = __max(i, get_b(s->color));
+			s->color = pack_rgb(i, i, i);
+		}
+		s->src = &s->color;
+		s->count = 1;
+		return true;
+	case OP_COLORMOD_MCENTER:
+	case OP_COLORADD_MCENTER: {
+		unsigned long color;
+		center = r->vpacket->driver->bound(r->vpacket, r->proto, &radius);
+		if (!light_points(r, &color, center, NULL, 1, LQ_MESH_CENTER))
+			color = 0xff000000;
+		src = (unsigned long *)s->src;
+		dst = (unsigned long *)s->dst;
+		count = s->count;
+		if (opcode == OP_COLORMOD_MCENTER)
+			rgb_stream_scale_const(dst, src, color, count);
+		else {
+			color &= 0xffffff;
+			while (count--)
+				*dst++ = rgb_add(*src++, color);
+		}
+		return true;
+	}
+	case OP_COLORMOD_MCENTERI:
+	case OP_COLORADD_MCENTERI: {
+		unsigned long color;
+		center = r->vpacket->driver->bound(r->vpacket, r->proto, &radius);
+		if (!light_points(r, &color, center, NULL, 1, LQ_MESH_CENTER))
+			color = 0xff000000;
+		else {
+			i = get_r(color);
+			unsigned int c = get_g(color);
+			i = __max(i, c);
+			c = get_b(color);
+			i = __max(i, c);
+			color = pack_rgb(i, i, i);
+		}
+		src = (unsigned long *)s->src;
+		dst = (unsigned long *)s->dst;
+		count = s->count;
+		if (opcode == OP_COLORMOD_MCENTER)
+			rgb_stream_scale_const(dst, src, color, count);
+		else {
+			color &= 0xffffff;
+			while (count--)
+				*dst++ = rgb_add(*src++, color);
+		}
+		return true;
+	}
+	}
+	return true;
+}
 
 // Adds up the lights that reach the packet; false: there is none and the colours are not set.
-static bool light_points(ireg_t *r, unsigned long *dst, const vec3_t *points, const vec3_t *normals, int count, light_qual_t quality)
+bool light_points(ireg_t *r, unsigned long *dst, const vec3_t *points, const vec3_t *normals, int count, light_qual_t quality)
 {
 	int limit = r->proto->ls_limit;
 	if (!limit)
@@ -320,84 +398,6 @@ static bool color_vertex(ireg_t *r)
 				rgb_stream_add_noalpha(dst, src, light, count);
 			else
 				mm_memcpy(dst, src, count * sizeof(unsigned long));
-		}
-		return true;
-	}
-	}
-	return true;
-}
-
-static bool color_center(ireg_t *r)
-{
-	r_stream_t *s = r->d_stream;
-	r->dyn_only = r->inst->arg[0].i != 0;
-	int opcode = r->inst->opcode & 0xffff;
-	float radius;
-	const vec3_t *center;
-	unsigned long *src, *dst;
-	unsigned int count, i;
-	switch (opcode) {
-	case OP_COLORGEN_MCENTER:
-		center = r->vpacket->driver->bound(r->vpacket, r->proto, &radius);
-		if (!light_points(r, &s->color, center, NULL, 1, LQ_MESH_CENTER))
-			s->color = 0xff000000;
-		s->src = &s->color;
-		s->count = 1;
-		return true;
-	case OP_COLORGEN_MCENTERI:
-		center = r->vpacket->driver->bound(r->vpacket, r->proto, &radius);
-		if (!light_points(r, &s->color, center, NULL, 1, LQ_MESH_CENTER))
-			s->color = 0xff000000;
-		else {
-			i = get_r(s->color);
-			i = __max(i, get_g(s->color));
-			i = __max(i, get_b(s->color));
-			s->color = pack_rgb(i, i, i);
-		}
-		s->src = &s->color;
-		s->count = 1;
-		return true;
-	case OP_COLORMOD_MCENTER:
-	case OP_COLORADD_MCENTER: {
-		unsigned long color;
-		center = r->vpacket->driver->bound(r->vpacket, r->proto, &radius);
-		if (!light_points(r, &color, center, NULL, 1, LQ_MESH_CENTER))
-			color = 0xff000000;
-		src = (unsigned long *)s->src;
-		dst = (unsigned long *)s->dst;
-		count = s->count;
-		if (opcode == OP_COLORMOD_MCENTER)
-			rgb_stream_scale_const(dst, src, color, count);
-		else {
-			color &= 0xffffff;
-			while (count--)
-				*dst++ = rgb_add(*src++, color);
-		}
-		return true;
-	}
-	case OP_COLORMOD_MCENTERI:
-	case OP_COLORADD_MCENTERI: {
-		unsigned long color;
-		center = r->vpacket->driver->bound(r->vpacket, r->proto, &radius);
-		if (!light_points(r, &color, center, NULL, 1, LQ_MESH_CENTER))
-			color = 0xff000000;
-		else {
-			i = get_r(color);
-			unsigned int c = get_g(color);
-			i = __max(i, c);
-			c = get_b(color);
-			i = __max(i, c);
-			color = pack_rgb(i, i, i);
-		}
-		src = (unsigned long *)s->src;
-		dst = (unsigned long *)s->dst;
-		count = s->count;
-		if (opcode == OP_COLORMOD_MCENTER)
-			rgb_stream_scale_const(dst, src, color, count);
-		else {
-			color &= 0xffffff;
-			while (count--)
-				*dst++ = rgb_add(*src++, color);
 		}
 		return true;
 	}
@@ -686,7 +686,7 @@ void r_stream_free_all()
 	stream_count = 0;
 }
 
-static void op_add(r_op_t *op)
+void op_add(r_op_t *op)
 {
 	ops[op_count++] = op;
 }

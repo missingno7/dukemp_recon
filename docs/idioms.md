@@ -1100,7 +1100,7 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 | STRONG (0xc9760, near): the calls of inline functions begin too late in a row of equal blocks | `if (test) flag = true; else flag = false;` costs more than `flag = test;`, a named pointer for a cast and `vec3_t d(a - b)` against `vec3_t d = a - b` also count. Test these before assuming assertions | six equal blocks, all calls right |
 | STRONG (0x41940, near): order of the zeros of a vector argument and of the load of another argument | `vec3_t zero(0.0f, 0.0f, 0.0f);` as a named vector in front of the other local, not a temporary in the call | component |
 | sums of several squares in another order (3 or 6 products) | `static inline float square(float x) { return x * x; }`: its parameter gives every component one symbol number; the same numbers come from named components `float x = d[0], y = d[1], ..` | PROVEN, 0x25af0 (p3shared) |
-| `a + b` against `b + a` in a repeated inline member, only at some of its calls | one local `float t` used for all three axes (`t = ..; cell[0] = round_int(t); t = ..;`) instead of the expression as argument: other step of the symbol numbers from call to call | PROVEN, 0x24eb0 (p3shared) |
+| `a + b` against `b + a` in a repeated inline member, only at some of its calls | the step of the symbol numbers from call to call: see "Lane T4". The earlier answer, one local `float t` for all three axes, matched 0x24eb0 but not the other caller 0x25270 | corrected by lane T4 (p3shared) |
 | one of several equal blocks has its squares in another order | a slab boundary (numbers jump from 671 to 928, products wrap at 683): one more symbol in EVERY block, here `void *data = get_data(node); desc = (const colldesc_t *)data;`, moves the later blocks past it | PROVEN, 0xc9760 |
 | `vec3_t d = a - b;` and `vec3_t d(a - b);` | not the same for the inline budget: with the second one a later `set()` was expanded (691 bytes) | PROVEN, 0xc9760 |
 | y and z products exchanged in all sums with one vector | which component is numbered first (z before y); `d.mulm(v, f)` in front instead of a helper with V3_SCALE changes that without any bracket | STRONG, 0x46a70 (near, 6 bytes) |
@@ -1231,3 +1231,22 @@ Open, with the cause: duke_base 0x3a9c0 (60 bytes: an integer zero goes into the
   PROVEN for the place; the condition itself is not visible (`renderer->use_gdi && !index`, `!renderer->use_gdi && index == 0` and `if (!renderer->use_gdi) break; } while (0)` give the same bytes, `!index` in front does not).
 - How it was found: compile variants and print only the order of the strings in the code, not the byte difference (it went 748, 739, 1, 0). For a wrong order of blocks that signature shows the right direction long before the score does.
 - PROVEN (gl 0x2610): `if (a) { x = f(); if (x) {..} else y = 1; } else { x = 0; y = 1; }` lets the inner `else` jump behind the store `x = 0`; `if (a && (x = f())) .. else { x = 0; y = 1; }` jumps in front of it (1 byte).
+
+## Lane T4 (last near misses of p3shared; each PROVEN by a strict function unless marked)
+
+| Shape in the original | Source form | Evidence |
+|---|---|---|
+| a value that is only compared with a constant sits in a register of its own, not in a scratch register | the source tests it a second time and VC6 drops that test (`if (length != 13 \|\| length < 0)`): the live range crosses a block. The other order gives other bytes. That the second test is this one is ours | 0x1c340 |
+| `lea [size + x - 12]` against `lea [x + size - 12]` | `size -= length + 12;` against `left = size - (length + 12)`; `unsigned int left = size;` directly before the loop takes the home of the dead parameter | 0x1c340 |
+| only z of a dot product or the slots of two vectors are wrong | an inline helper with its own `vec3_t d`, called twice, instead of one vector used again. A vector whose address goes to a call is declared in front of the first helper call, otherwise it shares a slot with the helper's (`slots.py --deep` names both) | 0x18630 |
+| only z of a sum is in the other order | `out.set(x, y, z)`: arguments are evaluated last first, so z is numbered first | 0x23a60 |
+| two keys that are compared have exchanged registers (priority 384 against 368) | `node = next(node);` written in **every** branch instead of once at the end of the loop. The copies are merged behind the allocator, but the blocks counted. 29 to 0 bytes; `continue` or one common statement does not do it | 0x25270 |
+| `a + b` against `b + a` at some calls of an inline member | count the symbols per call: an address node sorts by `n mod 8`. Write down what every call needs, solve for step and start, then look for the spelling. Here step 6 (`const float *o` for the member, `v[i]` directly, sum as argument) and a start of 192: the axis loop counts with `x`, which the later loops use as well. Equal keys keep the written order: `v[i] + o[i]` | 0x24eb0 and 0x25270 with one `get_cell` |
+| the store of an address-taken variable stands behind other loads at a join | the variable is declared inside each `case` block, not once for the function: every one is a variable of its own. Both share one slot, so the slots do not show it. 13 to 0 bytes | 0x21f20 |
+
+Limits found (NEGATIVE unless marked):
+- 0x14c70 (4 bytes, `v ^ dir`): key of a product = `32 * n1 + 64 * n2 + 0x29` mod 65536, n1 the operand with the higher key (STRONG, fits 6 products). With `dir ^ v` all operands are right and only the sum has z, y, x instead of z, x, y; it would need dir.y = 1023 and dir.z = 1568 instead of 1569 and 1568. 47460 variants of eleven places do not give that.
+- 0x206a0 (9 bytes): everything after the scratch register for `n * sizeof(cspass_t)` is one step too far in the rotation; the original has two scratch values more (or one less) between that and the `lea` of `cshader->pass`. 11300 variants of the sum, size, allocation, pass pointer and copy loop: no.
+- skmod 0x2f80 (4 bytes): the order of the two reloads does not react to priorities (`regs.py --force`), declarations, extra locals, helpers or block structure (3300 variants).
+- 0xc270 (1 byte): 15700 variants with fail helpers, result variables and `break`, equal and mixed at the three error exits: the `je` stays at the last `return false`.
+- `ties.burns` repeats with a period of 8 on 0x14c70: "no burn helps" is no evidence there.

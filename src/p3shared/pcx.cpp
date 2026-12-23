@@ -71,7 +71,7 @@ void pcx_resolve_name(char *name)
 	} while (f);
 }
 
-static void encode_byte(unsigned char *buffer, unsigned char c)
+void encode_byte(unsigned char *buffer, unsigned char c)
 {
 	if (first_byte) {
 		first_byte = 0;

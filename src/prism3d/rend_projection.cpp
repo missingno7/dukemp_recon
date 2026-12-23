@@ -17,7 +17,7 @@ static vec4_t planes[6];
 static unsigned int plane_count;
 
 // The six planes of the view volume, from the product of the matrices.
-static void update_frustum()
+void update_frustum()
 {
 	matrix_t m, p;
 

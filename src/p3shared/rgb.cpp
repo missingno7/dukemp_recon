@@ -26,6 +26,47 @@ void rgb_init()
 
 // rgb_add, rgb_sub and rgb_scale stood here: inline MMX assembly.
 
+unsigned long rgb_add(unsigned long a, unsigned long b)
+{
+	if (!b)
+		return a;
+	__asm {
+		movd mm0, a
+		paddusb mm0, b
+		movd eax, mm0
+		emms
+	}
+}
+
+unsigned long rgb_sub(unsigned long a, unsigned long b)
+{
+	if (!b)
+		return a;
+	__asm {
+		movd mm0, a
+		psubusb mm0, b
+		movd eax, mm0
+		emms
+	}
+}
+
+unsigned long rgb_scale(unsigned long a, unsigned long b)
+{
+	if (!b || !a)
+		return 0;
+	__asm {
+		punpcklbw mm0, a
+		punpcklbw mm1, b
+		psrlw mm0, 8
+		psrlw mm1, 8
+		pmullw mm0, mm1
+		psrlw mm0, 8
+		packuswb mm0, mm0
+		movd eax, mm0
+		emms
+	}
+}
+
 unsigned long rgb_linear(unsigned long a, unsigned long b, unsigned int t)
 {
 	unsigned int s0 = (255 - t) << 8;
@@ -66,47 +107,6 @@ unsigned long rgb_scaled_add(unsigned long a, unsigned long b, unsigned int scal
 unsigned long rgb_scaled_sub(unsigned long a, unsigned long b, unsigned int scale)
 {
 	return rgb_sub(a, rgb_scale(b, scale));
-}
-
-unsigned long rgb_add(unsigned long a, unsigned long b)
-{
-	if (!b)
-		return a;
-	__asm {
-		movd mm0, a
-		paddusb mm0, b
-		movd eax, mm0
-		emms
-	}
-}
-
-unsigned long rgb_sub(unsigned long a, unsigned long b)
-{
-	if (!b)
-		return a;
-	__asm {
-		movd mm0, a
-		psubusb mm0, b
-		movd eax, mm0
-		emms
-	}
-}
-
-unsigned long rgb_scale(unsigned long a, unsigned long b)
-{
-	if (!b || !a)
-		return 0;
-	__asm {
-		punpcklbw mm0, a
-		punpcklbw mm1, b
-		psrlw mm0, 8
-		psrlw mm1, 8
-		pmullw mm0, mm1
-		psrlw mm0, 8
-		packuswb mm0, mm0
-		movd eax, mm0
-		emms
-	}
 }
 
 unsigned long rgb_scale1(unsigned long c, unsigned int scale)

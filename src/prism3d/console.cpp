@@ -95,7 +95,7 @@ static void ps_f()
 	spawn_search_stop();
 }
 
-static int compare_names(const void *a, const void *b)
+int compare_names(const void *a, const void *b)
 {
 	return strcmp((const char *)vdatalist_t::get_data(*(vdatalist_t::node_t **)a),
 		(const char *)vdatalist_t::get_data(*(vdatalist_t::node_t **)b));

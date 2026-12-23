@@ -18,6 +18,11 @@ collision_history_t::~collision_history_t()
 	clear();
 }
 
+void collision_history_t::clear()
+{
+	list.remove_all();
+}
+
 // With replace set, collisions later than the new one are dropped.
 void collision_history_t::add(colldesc_t *desc, bool replace)
 {
@@ -38,11 +43,6 @@ void collision_history_t::add(colldesc_t *desc, bool replace)
 	colldesc_t *data = (colldesc_t *)list.get_data(node);
 	mm_memcpy(data, desc, sizeof(colldesc_t));
 	data->field_54 = false;
-}
-
-void collision_history_t::clear()
-{
-	list.remove_all();
 }
 
 colldesc_t::colldesc_t()

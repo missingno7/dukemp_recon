@@ -86,7 +86,7 @@ vdatalist_t resources;
 static unsigned long color = 0xffffffff;
 static unsigned long img_color = 0xffffffff;
 
-static void pop(int what)
+void pop(int what)
 {
 	if (stack_depth[what]) {
 		int depth = stack_depth[what] - 1;
@@ -105,7 +105,7 @@ static void pop(int what)
 	}
 }
 
-static void push(int what)
+void push(int what)
 {
 	if (stack_depth[what] < PML_DEPTH) {
 		switch (what) {
@@ -153,7 +153,7 @@ void pml_shutdown()
 
 static unsigned short hash_name(const char *name);
 
-static c_item_t *get_resource(const char *name, unsigned short hash)
+c_item_t *get_resource(const char *name, unsigned short hash)
 {
 	vdatalist_t::node_t *n;
 	pml_res_t *r;
@@ -208,7 +208,7 @@ static unsigned short hash_name(const char *name)
 }
 
 // Moves the items of the finished line to the middle or to the right.
-static void align_line()
+void align_line()
 {
 	float shift;
 	int i;
@@ -238,7 +238,7 @@ static void align_line()
 }
 
 // Moves everything since <align> down.
-static void align_block()
+void align_block()
 {
 	if (!align.start || lowest <= -1.0f)
 		return;

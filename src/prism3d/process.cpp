@@ -132,7 +132,7 @@ P3_EXPORT void process_remove(vprocess_t *p)
 }
 
 // Empties the configuration file; the variables and the bindings are then appended to it.
-static void process_store_cfg()
+void process_store_cfg()
 {
 	char name[] = "config.cfg";
 	void *f = vfs_open(name, _O_WRONLY | _O_CREAT | _O_TRUNC, 0666);

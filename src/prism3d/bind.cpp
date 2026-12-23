@@ -8,7 +8,7 @@
 
 static bind_t binds[MAX_BINDS];
 
-static bind_t *bind_alloc()
+bind_t *bind_alloc()
 {
 	for (int i = 0; i < MAX_BINDS; i++) {
 		bind_t *b = &binds[i];

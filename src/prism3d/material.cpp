@@ -21,7 +21,7 @@ static material_t default_material;
 static material_t *default_data;
 static int refs;
 
-static int material_hash(const char *name)
+int material_hash(const char *name)
 {
 	int h = 0;
 

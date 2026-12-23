@@ -152,7 +152,7 @@ void message_shutdown()
 }
 
 // Colour codes are a backslash and a letter.
-static void strip_colors(char *d, const char *s)
+void strip_colors(char *d, const char *s)
 {
 	while (*s) {
 		if (*s == '\\' && s[1] != '\\')
@@ -175,7 +175,7 @@ P3_EXPORT int message_history_count()
 	return history_head - history_tail + HISTORY_LINES;
 }
 
-static void history_add(const char *s)
+void history_add(const char *s)
 {
 	int len;
 

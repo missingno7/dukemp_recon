@@ -102,7 +102,7 @@ void rend_cache_shutdown()
 }
 
 // Start of a frame. If the last one had not enough room, the buffer grows.
-static void cache_reset()
+void cache_reset()
 {
 	if (cache_overflow) {
 		cache_overflow = false;

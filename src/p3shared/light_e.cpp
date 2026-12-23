@@ -11,7 +11,7 @@
 #include "p3/if_mm.h"
 #include "p3/if_phys.h"
 #include "p3/if_rend.h"
-#include "p3/p3_asm.h"
+#include "p3/p3_color.h"
 #include "heap.h"
 #include "me_ops.h"
 #include <stddef.h>
@@ -136,26 +136,6 @@ evalue_def_t light_e::evd_separate_map = {
 	ME_BOOL, NULL
 };
 
-// Names of the helpers of this file are ours. luminate (0x14c70, not here yet) calls pack_color_clamped and, once, a copy of pack_color (0x15880).
-inline unsigned long pack_color(float r, float g, float b)
-{
-	int ir = round_int(r);
-	int ig = round_int(g);
-	int ib = round_int(b);
-	return (((ib << 8) | ig) << 8) | ir;
-}
-
-unsigned long pack_color_clamped(float r, float g, float b)
-{
-	unsigned int ir = round_int(r);
-	unsigned int ig = round_int(g);
-	unsigned int ib = round_int(b);
-	ir = __min(ir, 255);
-	ig = __min(ig, 255);
-	ib = __min(ib, 255);
-	return (((ib << 8) | ig) << 8) | ir;
-}
-
 light_e::light_e()
 {
 	flare_use = 0;
@@ -258,7 +238,7 @@ void light_e::draw(const vec3_t &)
 	if (flare_ramp > 0.0f) {
 		float bright = flare_power * flare_ramp;
 		sprite_t sprite;
-		sprite.color = pack_color(mass.color[0] * bright, mass.color[1] * bright, mass.color[2] * bright) | 0xff000000;
+		sprite.color = rgb_pack(mass.color[0] * bright, mass.color[1] * bright, mass.color[2] * bright) | 0xff000000;
 		sprite.pos = pos;
 		sprite.uv0.set(0.0f, 0.0f);
 		sprite.uv1.set(1.0f, 1.0f);
@@ -312,6 +292,142 @@ static float falloff_distance(float luminance, float level, float distance, int 
 	if (at > 5000.0f)
 		at = 5000.0f;
 	return at;
+}
+
+inline float minimum(const float &a, const float &b)
+{
+	return a < b ? a : b;
+}
+
+// First step of the approximation of 1 / x.
+inline float fast_recip(float x)
+{
+	int i = 0x7f000000 - *(int *)&x;
+	float y = *(float *)&i;
+	return (2.0f - y * x) * y;
+}
+
+// Does not match yet (0x14c70, 4 bytes: docs/idioms.md, "Lane T4"). It stands here because the copies of rgb_pack and rgb_clamp (0x15880, 0x158c0) come from it.
+void light_e::luminate(unsigned long *dst, const unsigned long *add, const vec3_t *points, const vec3_t *normals, int count, const matrix_t &world,
+	const vec3_t &center, light_qual_t quality)
+{
+	unsigned long *buffer = NULL;
+	vec3_t axis[3];
+	axis[0].set(1.0f, 0.0f, 0.0f);
+	axis[1].set(0.0f, 1.0f, 0.0f);
+	axis[2].set(0.0f, 0.0f, 1.0f);
+	vec3_t d, c;
+	float len_x, len_y, len_z;
+	mult_vector_matrix(axis, axis, &world, 3, sizeof(vec3_t), sizeof(vec3_t));
+	vec3_mag_rgh(&len_x, axis[0]);
+	vec3_mag_rgh(&len_y, axis[1]);
+	vec3_mag_rgh(&len_z, axis[2]);
+	vec3_t scale(recip_rgh(len_x), recip_rgh(len_y), recip_rgh(len_z));
+	unsigned long *out;
+	if (!add)
+		out = dst;
+	else
+		out = buffer = (unsigned long *)alloca(count * sizeof(unsigned long));
+	vec3_t pos;
+	pos = get_world_pos();
+	mult_point_matrixf(&pos, &pos, &world, 1, sizeof(vec3_t), sizeof(vec3_t));
+	vec3_t color = mass.color * (mass.scale * (1.0f / 65535.0f));
+	if (!normals)
+		quality = LQ_MESH_CENTER;
+	float bright = 1.0f;
+	if (mass.light_envelope == 1) {
+		vec3_t dir = -mass.direction;
+		vec3_t v;
+		v.subm(pos, center);
+		v *= scale;
+		v.normalize();
+		bright = v ^ dir;
+		if (bright < cos(DEG2RAD(mass.fov * 0.5f)) * 0.92f)
+			bright = 0.0f;
+		bright = bright * bright * bright * bright * bright * bright;
+	}
+	vec3_t rgb;
+	rgb.mulm(color, 1.0f / 255.0f);
+	rgb.mul(bright);
+	float limit = minimum(255.0f / rgb[2], minimum(255.0f / rgb[0], 255.0f / rgb[1]));
+	int i;
+	float r, l, dot;
+	switch (quality) {
+	case LQ_VERTEX_EXACT:
+		if (compare_vpoint(scale, vec3_t(1.0f, 1.0f, 1.0f), 0.01f)) {
+			for (i = count; i; i--, out++, normals++) {
+				d.subm(pos, *points++);
+				dot = vec3_dot(d, *normals);
+				if (dot > 0.0f) {
+					r = recip_rgh(d.length_squared());
+					l = r;
+					l *= mass.intensity;
+					l *= sqrt_rgh(r) * dot;
+					c.mulm(rgb, l);
+					if (l < limit)
+						*out = rgb_pack(c[0], c[1], c[2]) | 0xff000000;
+					else
+						*out = rgba_clamp(c[0], c[1], c[2]);
+				} else
+					*out = 0xff000000;
+			}
+		} else {
+			for (i = count; i; i--, out++, normals++) {
+				d.subm(pos, *points++);
+				d *= scale;
+				dot = vec3_dot(d, *normals);
+				if (dot > 0.0f) {
+					r = recip_rgh(d.length_squared());
+					l = r;
+					l *= mass.intensity;
+					l *= sqrt_rgh(r) * dot;
+					c.mulm(rgb, l);
+					if (l < limit)
+						*out = rgb_pack(c[0], c[1], c[2]) | 0xff000000;
+					else
+						*out = rgba_clamp(c[0], c[1], c[2]);
+				} else
+					*out = 0xff000000;
+			}
+		}
+		break;
+	case LQ_VERTEX_APPROX: {
+		d.subm(pos, center);
+		d *= scale;
+		r = recip_acc(d.length_squared());
+		l = r;
+		l *= mass.intensity;
+		l *= sqrt_rgh(r);
+		rgb.mul(l);
+		limit = limit / l;
+		for (i = count; i; i--, out++, normals++) {
+			dot = vec3_dot(d, *normals);
+			if (dot > 0.0f) {
+				c.mulm(rgb, dot);
+				if (dot < limit)
+					*out = rgb_pack(c[0], c[1], c[2]) | 0xff000000;
+				else
+					*out = rgba_clamp(c[0], c[1], c[2]);
+			} else
+				*out = 0xff000000;
+		}
+		break;
+	}
+	case LQ_MESH_CENTER:
+		for (i = count; i; i--, out++) {
+			d.subm(pos, *points++);
+			d *= scale;
+			l = fast_recip(d.length_squared()) * mass.intensity;
+			c.mulm(rgb, l);
+			if (l < limit)
+				*out = rgb_pack(c[0], c[1], c[2]) | 0xff000000;
+			else
+				*out = rgba_clamp(c[0], c[1], c[2]);
+		}
+		break;
+	}
+	if (add)
+		rgb_stream_add(dst, buffer, add, count);
 }
 
 int light_e::edit_draw(edit_draw_command_t *command, vec3_t *points, edit_draw_state_t state, const vec3_t &)

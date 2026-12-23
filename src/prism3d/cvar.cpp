@@ -30,7 +30,7 @@ P3_EXPORT cvar_t *cvar_get_list()
 	return cvar_list;
 }
 
-static void cvar_add(cvar_t *v)
+void cvar_add(cvar_t *v)
 {
 	if (cvar_list) {
 		cvar_list->prev = v;
@@ -40,7 +40,7 @@ static void cvar_add(cvar_t *v)
 	v->hash = name_hash(v->name);
 }
 
-static void cvar_remove(cvar_t *v)
+void cvar_remove(cvar_t *v)
 {
 	if (v->prev)
 		v->prev->next = v->next;
