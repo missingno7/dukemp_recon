@@ -1221,3 +1221,13 @@ Control, wrong rules on the same functions: without P 4.9 % of the priorities, w
 | one value too far in front, all simulations that push it back give the same result | that value should not be there: `key` in 0xa13c0. The tool named it (2980 to 92 bytes with `key` later), lane R6 had found it by hand (`default: key = part;`) | 0xa13c0 |
 
 Open, with the cause: duke_base 0x3a9c0 (60 bytes: an integer zero goes into the slot of a float, no source form found), duke_base 0x9fd20 (4 bytes: number of a piece), psm 0x4d10 (742 bytes: two ties). Drafts with the negatives are in near/ of the lane.
+
+## Lane S1 (functions whose structure was still wrong)
+
+- PROVEN (gl 0x2610, strict): **blocks that leave a loop are moved behind the loop, to the next place where the code does not fall through.** `error(..); goto done;` inside `do { .. } while (..)` leaves the body; behind the loop
+  the blocks wait in source order for the first unconditional `jmp`. So several failure blocks in one bunch, in the middle of a function, behind the first failure block that is *not* in the loop, mean: a loop began before the first and ended behind the last of
+  them, even if no jump goes back. `for (;;) { .. break; }` and `while (1)` do not do it (no end that jumps back, the loop is dissolved early), labels, helpers, flags and nested success do not either (23,000 forms).
+- The same loop: a branch that ends directly at the end of the loop is moved out as well (the `else` part of the last `if`). If it stays inside, the loop has something behind it: here a condition that reads the member tested next.
+  PROVEN for the place; the condition itself is not visible (`renderer->use_gdi && !index`, `!renderer->use_gdi && index == 0` and `if (!renderer->use_gdi) break; } while (0)` give the same bytes, `!index` in front does not).
+- How it was found: compile variants and print only the order of the strings in the code, not the byte difference (it went 748, 739, 1, 0). For a wrong order of blocks that signature shows the right direction long before the score does.
+- PROVEN (gl 0x2610): `if (a) { x = f(); if (x) {..} else y = 1; } else { x = 0; y = 1; }` lets the inner `else` jump behind the store `x = 0`; `if (a && (x = f())) .. else { x = 0; y = 1; }` jumps in front of it (1 byte).

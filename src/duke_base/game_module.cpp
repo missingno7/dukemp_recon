@@ -542,6 +542,34 @@ vec3_t game_module_t::sub_e7870(entity_proc_t *server, const vec3_t &pos, const 
 	return sum;
 }
 
+// The episode has a key file with the two texts at their places (names ours; what else the file holds is not known).
+bool game_module_t::sub_e7c10(int episode)
+{
+	char path[64];
+	char data[5096];
+	unsigned int size = 0;
+
+	sprintf(path, "keys/e%03d.key", episode);
+	void *file = vfs_open(path, 0, 0666);
+	if (file) {
+		size = vfs_read(file, data, sizeof(data));
+		vfs_close(file);
+	}
+	for (char *p = data + size - 1; size && p >= data; p--) {
+		*p ^= scramble_key[(p - data + episode) % 12];
+	}
+	if (size >= 308) {
+		data[50] = 0;
+		if (!strcmp(data + 41, "Purchased")) {
+			data[307] = 0;
+			if (!strcmp(data + 303, "Game")) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void game_module_t::sub_e7d00()
 {
 	ui_window_e *window = ui_wget("system_03", "letterbox", 0);

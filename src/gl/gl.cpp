@@ -238,6 +238,149 @@ static inline void cvar_force(cvar_t *cvar, char value)
 	((char *)cvar->def_value)[0] = value;
 }
 
+// Opens the display mode chosen by mode_set. keep_window: the window of the last mode is still there.
+// The choice of the pixel format stands in a loop that never repeats, because a failed choice leaves by goto: without the loop the three
+// error blocks do not stand behind the one of SetPixelFormat, and the end of the loop reads use_gdi. Its condition is ours.
+bool gl_device_t::mode_init(bool windowed, bool keep_window)
+{
+	bool ok = false;
+	DEVMODE dm;
+	r_device_t::mode_init(windowed, keep_window);
+	r_renderer_t *renderer = current_renderer;
+	r_mode_t *mode = renderer->current_mode;
+	renderer->is_windowed = windowed;
+	HWND window;
+	PIXELFORMATDESCRIPTOR pfd;
+	int index;
+	if (!keep_window) {
+		state = HS_stopped;
+		hw_context_t new_context = *hw_get_context();
+		window = core_create_context_gwindow();
+		new_context.window = window;
+		hw_set_new_context(&new_context);
+		state = HS_running;
+	} else
+		window = hw_get_context()->window;
+	renderer->use_gdi = true;
+	do {
+		if (!windowed) {
+			memset(&dm, 0, sizeof(dm));
+			dm.dmSize = sizeof(dm);
+			dm.dmPelsWidth = mode->x_res;
+			dm.dmPelsHeight = mode->y_res;
+			dm.dmBitsPerPel = mode->color_bits;
+			dm.dmDisplayFrequency = v_max(v_atoi(gl_displayrefresh.get_value()), 0);
+			dm.dmFields = DM_BITSPERPEL | DM_PELSWIDTH | DM_PELSHEIGHT | DM_DISPLAYFREQUENCY;
+			RECT rect = { 0, 0, mode->x_res, mode->y_res };
+			if (ChangeDisplaySettings(&dm, CDS_FULLSCREEN) != DISP_CHANGE_SUCCESSFUL) {
+				error("<gl> CDS: failure");
+				goto done;
+			}
+			message("<gl> CDS: ok");
+			ShowCursor(FALSE);
+			SetWindowPos(window, HWND_NOTOPMOST, rect.left, rect.top, rect.right, rect.bottom, SWP_SHOWWINDOW);
+			rend_set_window_pos(0, 0, mode->x_res, mode->y_res);
+		}
+
+		memset(&pfd, 0, sizeof(pfd));
+		pfd.nSize = sizeof(pfd);
+		pfd.nVersion = 1;
+		pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
+		pfd.dwLayerMask = PFD_MAIN_PLANE;
+		pfd.iPixelType = PFD_TYPE_RGBA;
+		pfd.cColorBits = mode->color_bits;
+		pfd.cDepthBits = mode->depth_bits;
+		pfd.cAccumBits = mode->alpha_bits;
+		pfd.cStencilBits = mode->stencil_bits;
+		dc = GetDC(window);
+		message("<gl> ChoosePixelFormat (cbits: %d, dbits: %d, abits: %d)", mode->color_bits, mode->depth_bits, mode->alpha_bits);
+		if (renderer->use_gdi) {
+			index = ChoosePixelFormat(dc, &pfd);
+			if (!index) {
+				error("<gl> ChoosePixelFormat: failed");
+				goto done;
+			}
+			message("<gl> ChoosePixelFormat: ok");
+		} else {
+			index = gl.wglChoosePixelFormat(dc, &pfd);
+			if (!index) {
+				error("<gl> wglChoosePixelFormat: failed");
+				goto done;
+			}
+			message("<gl> wglChoosePixelFormat: ok");
+		}
+		if (renderer->use_gdi)
+			DescribePixelFormat(dc, index, sizeof(pfd), &pfd);
+		else
+			gl.wglDescribePixelFormat(dc, index, sizeof(pfd), &pfd);
+	} while (renderer->use_gdi && !index);
+	if (renderer->use_gdi) {
+		if (!SetPixelFormat(dc, index, &pfd)) {
+			error("<gl> SetPixelFormat: failed (0x%x)", GetLastError());
+			goto done;
+		}
+		message("<gl> SetPixelFormat: ok");
+	} else {
+		if (!gl.wglSetPixelFormat(dc, index, &pfd)) {
+			error("<gl> wglSetPixelFormat: failed");
+			goto done;
+		}
+		message("<gl> wglSetPixelFormat: ok");
+	}
+	context = gl.wglCreateContext(dc);
+	if (!context)
+		goto done;
+	if (!gl.wglMakeCurrent(dc, context))
+		goto done;
+
+	gl.glDrawBuffer(GL_BACK);
+	gl.glAlphaFunc(GL_GEQUAL, 0.0f);
+	gl.glDepthFunc(GL_LEQUAL);
+	gl.glShadeModel(GL_SMOOTH);
+	gl.glEnable(GL_DEPTH_TEST);
+	gl.glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+	gl.glEnable(GL_TEXTURE_2D);
+	gl.glEnable(GL_DITHER);
+	gl.glHint(GL_FOG_HINT, GL_NICEST);
+	gl.glFrontFace(GL_CW);
+	gl.glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	gl.glMatrixMode(GL_MODELVIEW);
+	gl.glLoadIdentity();
+	gl.glDisable(GL_CULL_FACE);
+	memset(&reg.current, 0, sizeof(reg.current));
+	reset_state(&reg.current);
+	gl.glGetIntegerv(GL_MAX_TEXTURE_SIZE, (GLint *)&renderer->max_texture_size);
+	message("<gl> GL_max_texture_size: %d", renderer->max_texture_size);
+	gl_hw.ptr((const char *)gl.glGetString(GL_RENDERER));
+	gl_vendor.ptr((const char *)gl.glGetString(GL_VENDOR));
+	gl_version.ptr((const char *)gl.glGetString(GL_VERSION));
+	extensions_init();
+	gl_sync.user = this;
+	gl_sync.set(gl_sync.get_value());
+	if (!current_renderer->is_windowed) {
+		renderer->gamma_altered = GetDeviceGammaRamp(dc, renderer->old_gamma_table) != 0;
+		if (renderer->gamma_altered) {
+			message("<gl> using hardware gamma correction");
+			gl_gamma.user = this;
+			gl_gamma.set(gl_gamma.get_value());
+			gl_gamma.read_only = false;
+		} else
+			gl_gamma.read_only = true;
+	} else {
+		renderer->gamma_altered = false;
+		gl_gamma.read_only = true;
+	}
+	gl_wireframe.user = this;
+	ok = true;
+done:
+	device_valid = true;
+	message("<gl> swap & clear");
+	gl.glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	swap_buffers();
+	message("<gl> mode init finished ...");
+	return ok;
+}
+
 void gl_device_t::extensions_init()
 {
 	arg_t version;

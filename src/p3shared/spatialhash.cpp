@@ -52,14 +52,9 @@ public:
 	void get_cell(int *cell, const vec3_t &v)
 	{
 		const float *o = origin.dp();
-		const float *p = v.dp();
-		float t;
-		t = (o[0] + p[0]) * o[3];
-		cell[0] = round_int(t);
-		t = (o[1] + p[1]) * o[3];
-		cell[1] = round_int(t);
-		t = (o[2] + p[2]) * o[3];
-		cell[2] = round_int(t);
+		cell[0] = round_int((v[0] + o[0]) * o[3]);
+		cell[1] = round_int((v[1] + o[1]) * o[3]);
+		cell[2] = round_int((v[2] + o[2]) * o[3]);
 	}
 
 	void insert_cell(unsigned int h, spatialhash_object_t *obj)
@@ -190,17 +185,17 @@ static inline bool outside(int x, int y, int z, const int *lo, const int *hi)
 
 void spatialhash_level_t::update(const vec3_t *min, const vec3_t *max, const vec3_t *old_min, const vec3_t *old_max, spatialhash_object_t *obj)
 {
-	bool changed = false;
+	int x, y, z;
 	int cell0[3], cell1[3], old0[3], old1[3];
+	bool changed = false;
 	get_cell(cell0, *min);
 	get_cell(cell1, *max);
 	get_cell(old0, *old_min);
 	get_cell(old1, *old_max);
-	for (int i = 0; i < 3 && !changed; i++)
-		changed = (cell1[i] != old1[i]) | (cell0[i] != old0[i]);
+	for (x = 0; x < 3 && !changed; x++)
+		changed = (cell1[x] != old1[x]) | (cell0[x] != old0[x]);
 	if (!changed)
 		return;
-	int x, y, z;
 	for (x = cell0[0]; x <= cell1[0]; x++) {
 		for (y = cell0[1]; y <= cell1[1]; y++) {
 			for (z = cell0[2]; z <= cell1[2]; z++) {
@@ -215,12 +210,12 @@ void spatialhash_level_t::update(const vec3_t *min, const vec3_t *max, const vec
 		}
 	}
 	for (x = cell0[0]; x <= cell1[0]; x++) {
-		for (int y2 = cell0[1]; y2 <= cell1[1]; y2++) {
+		for (y = cell0[1]; y <= cell1[1]; y++) {
 			for (z = cell0[2]; z <= cell1[2]; z++) {
-				if (outside(x, y2, z, cell0, cell1)) {
+				if (outside(x, y, z, cell0, cell1)) {
 					int cell[3];
 					cell[0] = x;
-					cell[1] = y2;
+					cell[1] = y;
 					cell[2] = z;
 					remove_cell(hash(cell, sizeof(cell)), obj);
 				}
@@ -229,7 +224,6 @@ void spatialhash_level_t::update(const vec3_t *min, const vec3_t *max, const vec
 	}
 }
 
-// Does not match yet (0x25270, 51 bytes).
 void spatialhash_level_t::query(const vec3_t *min, const vec3_t *max, vptrlist_t *result, bool check_level)
 {
 	int cell0[3], cell1[3];
@@ -255,14 +249,17 @@ void spatialhash_level_t::query(const vec3_t *min, const vec3_t *max, vptrlist_t
 								obj_min = obj->min;
 								obj_max = obj->max;
 								if (!(obj_min[0] > (*max)[0] || obj_min[2] > (*max)[2] || obj_max[0] < (*min)[0]
-										|| obj_max[2] < (*min)[2] || obj_min[1] > (*max)[1] || obj_max[1] < (*min)[1]))
+										|| obj_max[2] < (*min)[2] || obj_min[1] > (*max)[1] || obj_max[1] < (*min)[1])) {
 									result->insert(pos, obj->key);
-							} else if (obj->key > vptrlist_t::get_ptr(pos)) {
+									node = list.get_next(node);
+								} else
+									node = list.get_next(node);
+							} else if (obj->key > vptrlist_t::get_ptr(pos))
 								pos = result->get_next(pos);
-								continue;
-							}
-						}
-						node = list.get_next(node);
+							else
+								node = list.get_next(node);
+						} else
+							node = list.get_next(node);
 					} while (pos && vptrlist_t::get_ptr(node));
 					while (vptrlist_t::get_ptr(node)) {
 						result->append(((spatialhash_object_t *)vptrlist_t::get_ptr(node))->key);
