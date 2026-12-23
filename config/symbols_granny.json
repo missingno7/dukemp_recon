@@ -1,0 +1,552 @@
+{
+ "granny": {
+  "??_7animation_affector@cas@@6B@": {
+   "rva": "0x5f684",
+   "evidence": "vtable of animation_affector@cas (RTTI), referred to at 0x1d8f2"
+  },
+  "??_7null_affector@cas@@6B@": {
+   "rva": "0x5f6c8",
+   "evidence": "vtable of null_affector@cas (RTTI), referred to at 0x1dc93"
+  },
+  "?IsActive@animation_affector@cas@@QAE_NN@Z": {
+   "rva": "0x1d570",
+   "evidence": "called in 0x17910"
+  },
+  "?SetActive@animation_affector@cas@@QAEX_N@Z": {
+   "rva": "0x1d5a0",
+   "evidence": "called in 0x1ffc0"
+  },
+  "?GetUncontrolled@animation_affector@cas@@QAE_NXZ": {
+   "rva": "0x1d5b0",
+   "evidence": "called in 0x17910"
+  },
+  "?SetUncontrolled@animation_affector@cas@@QAEX_N@Z": {
+   "rva": "0x1d5c0",
+   "evidence": "called in 0x1dc60"
+  },
+  "?GetPriority@animation_affector@cas@@QAEMXZ": {
+   "rva": "0x1d5d0",
+   "evidence": "called in 0x172f0"
+  },
+  "?SetPriority@animation_affector@cas@@QAEXM@Z": {
+   "rva": "0x1d5e0",
+   "evidence": "called in 0x172f0"
+  },
+  "?GetStartTime@animation_affector@cas@@QAENXZ": {
+   "rva": "0x1d5f0",
+   "evidence": "called in 0x1d650"
+  },
+  "?GetSpeed@animation_affector@cas@@QAENXZ": {
+   "rva": "0x1d600",
+   "evidence": "called in 0x1d620"
+  },
+  "?GetLoopCount@animation_affector@cas@@QAENXZ": {
+   "rva": "0x1d610",
+   "evidence": "called in 0x1d620"
+  },
+  "?GetTotalDuration@animation_affector@cas@@QAENXZ": {
+   "rva": "0x1d620",
+   "evidence": "called in 0x1d650"
+  },
+  "?GetEndTime@animation_affector@cas@@QAENXZ": {
+   "rva": "0x1d650",
+   "evidence": "called in 0x1d570"
+  },
+  "?SetSpeed@animation_affector@cas@@QAEXN@Z": {
+   "rva": "0x1d670",
+   "evidence": "called in 0x35200"
+  },
+  "?SetLoopCount@animation_affector@cas@@QAEXN@Z": {
+   "rva": "0x1d690",
+   "evidence": "called in 0x35200"
+  },
+  "?SetEndTime@animation_affector@cas@@QAEXN@Z": {
+   "rva": "0x1d6b0",
+   "evidence": "called in 0x35200"
+  },
+  "?GetLastTime@animation_affector@cas@@QAENXZ": {
+   "rva": "0x1d6e0",
+   "evidence": "called in 0x35200"
+  },
+  "?GetStartWeight@animation_affector@cas@@QAEMXZ": {
+   "rva": "0x1d710",
+   "evidence": "called in 0x35060"
+  },
+  "?GetWeight@animation_affector@cas@@QAEMXZ": {
+   "rva": "0x1d720",
+   "evidence": "called in 0x35060"
+  },
+  "?GetEndWeight@animation_affector@cas@@QAEMXZ": {
+   "rva": "0x1d730",
+   "evidence": "called in 0x35060"
+  },
+  "?SetStartWeight@animation_affector@cas@@QAEXM@Z": {
+   "rva": "0x1d740",
+   "evidence": "called in 0x35200"
+  },
+  "?SetWeight@animation_affector@cas@@QAEXM@Z": {
+   "rva": "0x1d750",
+   "evidence": "called in 0x35200"
+  },
+  "?SetEndWeight@animation_affector@cas@@QAEXM@Z": {
+   "rva": "0x1d760",
+   "evidence": "called in 0x35200"
+  },
+  "?GetEaseIn@animation_affector@cas@@QAENXZ": {
+   "rva": "0x1d770",
+   "evidence": "called in 0x35060"
+  },
+  "?GetEaseOut@animation_affector@cas@@QAENXZ": {
+   "rva": "0x1d780",
+   "evidence": "called in 0x35060"
+  },
+  "?SetEaseIn@animation_affector@cas@@QAEXN@Z": {
+   "rva": "0x1d790",
+   "evidence": "called in 0x35200"
+  },
+  "?SetEaseOut@animation_affector@cas@@QAEXN@Z": {
+   "rva": "0x1d7b0",
+   "evidence": "called in 0x35200"
+  },
+  "?Advance@animation_affector@cas@@QAEXNN@Z": {
+   "rva": "0x1d7d0",
+   "evidence": "called in 0x17910"
+  },
+  "?HandleNotify@animation_affector@cas@@QAEXPAXH@Z": {
+   "rva": "0x1d8d0",
+   "evidence": "called in 0x17a70"
+  },
+  "??1animation_affector@cas@@UAE@XZ": {
+   "rva": "0x1d8f0",
+   "evidence": "called in 0x1d900"
+  },
+  "??_Ganimation_affector@cas@@UAEPAXI@Z": {
+   "rva": "0x1d900",
+   "evidence": "slot 0 of vtable 0x5f684 (animation_affector@cas, RTTI)"
+  },
+  "??0animation_affector@cas@@QAE@XZ": {
+   "rva": "0x1d920",
+   "evidence": "called in 0x1dc60"
+  },
+  "?ToLocalTime@animation_affector@cas@@IAEXNAAN@Z": {
+   "rva": "0x1d980",
+   "evidence": "called in 0x1d9a0"
+  },
+  "?ToLoopedTime@animation_affector@cas@@IAEXNAAN@Z": {
+   "rva": "0x1d9a0",
+   "evidence": "called in 0x1d7d0"
+  },
+  "?ToLoopedInterval@animation_affector@cas@@IAEXNAAN0@Z": {
+   "rva": "0x1d9f0",
+   "evidence": "called in 0x1d7d0"
+  },
+  "?Interpolate@animation_affector@cas@@IAENNNNNN@Z": {
+   "rva": "0x1da30",
+   "evidence": "called in 0x1da60"
+  },
+  "?WeightAt@animation_affector@cas@@IAEMN@Z": {
+   "rva": "0x1da60",
+   "evidence": "called in 0x1d7d0"
+  },
+  "??0null_affector@cas@@QAE@XZ": {
+   "rva": "0x1dc60",
+   "evidence": "called in 0x174b0"
+  },
+  "??_Gnull_affector@cas@@UAEPAXI@Z": {
+   "rva": "0x1dcb0",
+   "evidence": "slot 0 of vtable 0x5f6c8 (null_affector@cas, RTTI)"
+  },
+  "??1null_affector@cas@@UAE@XZ": {
+   "rva": "0x1dcd0",
+   "evidence": "called in 0x1dcb0"
+  },
+  "?GetDuration@null_affector@cas@@UAENXZ": {
+   "rva": "0x1dce0",
+   "evidence": "slot 1 of vtable 0x5f6c8 (null_affector@cas, RTTI)"
+  },
+  "?Affect@null_affector@cas@@UAEXNNNM@Z": {
+   "rva": "0x1dcf0",
+   "evidence": "slot 2 of vtable 0x5f6c8 (null_affector@cas, RTTI)"
+  },
+  "?Notify@null_affector@cas@@UAEXPAXH@Z": {
+   "rva": "0x1dd00",
+   "evidence": "slot 3 of vtable 0x5f6c8 (null_affector@cas, RTTI)"
+  },
+  "??_7callback_read_stream@cas@@6B@": {
+   "rva": "0x5f408",
+   "evidence": "vtable of callback_read_stream@cas (RTTI), referred to at 0x18205"
+  },
+  "??_7read_stream@cas@@6B@": {
+   "rva": "0x5f424",
+   "evidence": "vtable of read_stream@cas (RTTI), referred to at 0x18285"
+  },
+  "??_7callback_file_system@cas@@6B@": {
+   "rva": "0x5f464",
+   "evidence": "vtable of callback_file_system@cas (RTTI), referred to at 0x1852d"
+  },
+  "??_7bspline_motion_handler@cas@@6B@": {
+   "rva": "0x5f54c",
+   "evidence": "vtable of bspline_motion_handler@cas (RTTI), referred to at 0x1b794"
+  },
+  "??_7motion_handler@cas@@6B@": {
+   "rva": "0x5f55c",
+   "evidence": "vtable of motion_handler@cas (RTTI), referred to at 0x1b7aa"
+  },
+  "??_7bspline_motion@cas@@6B@": {
+   "rva": "0x5f574",
+   "evidence": "vtable of bspline_motion@cas (RTTI), referred to at 0x1c77e"
+  },
+  "??_7motion@cas@@6B@": {
+   "rva": "0x5f58c",
+   "evidence": "vtable of motion@cas (RTTI), referred to at 0x1c6e4"
+  },
+  "??_7arbitrary_texture_converter@cas@@6B@": {
+   "rva": "0x5f610",
+   "evidence": "vtable of arbitrary_texture_converter@cas (RTTI), referred to at 0x1d304"
+  },
+  "??_7texture_converter@cas@@6B@": {
+   "rva": "0x5f620",
+   "evidence": "vtable of texture_converter@cas (RTTI), referred to at 0x1d332"
+  },
+  "??_7motion_handler_proxy@cas@@6B@": {
+   "rva": "0x5f790",
+   "evidence": "vtable of motion_handler_proxy@cas (RTTI), referred to at 0x1f1b3"
+  },
+  "??_7ik_affector@cas@@6B@": {
+   "rva": "0x5f83c",
+   "evidence": "vtable of ik_affector@cas (RTTI), referred to at 0x2003b"
+  },
+  "??_7file_system@cas@@6B@": {
+   "rva": "0x5fa28",
+   "evidence": "vtable of file_system@cas (RTTI), referred to at 0x21e94"
+  },
+  "??_7texture_handler_proxy@cas@@6B@": {
+   "rva": "0x5fcdc",
+   "evidence": "vtable of texture_handler_proxy@cas (RTTI), referred to at 0x29203"
+  },
+  "??_7texture_handler@cas@@6B@": {
+   "rva": "0x5fcf4",
+   "evidence": "vtable of texture_handler@cas (RTTI), referred to at 0x292a2"
+  },
+  "??_7texture_converter_proxy@cas@@6B@": {
+   "rva": "0x5fd54",
+   "evidence": "vtable of texture_converter_proxy@cas (RTTI), referred to at 0x29583"
+  },
+  "??_7s3_texture_handler@cas@@6B@": {
+   "rva": "0x5fe18",
+   "evidence": "vtable of s3_texture_handler@cas (RTTI), referred to at 0x2b414"
+  },
+  "??_7rst_controller@cas@@6B@": {
+   "rva": "0x5fe84",
+   "evidence": "vtable of rst_controller@cas (RTTI), referred to at 0x2c381"
+  },
+  "??_7rst_affector@cas@@6B@": {
+   "rva": "0x5fed4",
+   "evidence": "vtable of rst_affector@cas (RTTI), referred to at 0x2dc16"
+  },
+  "??_7raw_texture_handler@cas@@6B@": {
+   "rva": "0x5ff0c",
+   "evidence": "vtable of raw_texture_handler@cas (RTTI), referred to at 0x2ded4"
+  },
+  "??_7raw_motion_handler@cas@@6B@": {
+   "rva": "0x5ff6c",
+   "evidence": "vtable of raw_motion_handler@cas (RTTI), referred to at 0x2e1a4"
+  },
+  "??_7raw_motion@cas@@6B@": {
+   "rva": "0x5ff7c",
+   "evidence": "vtable of raw_motion@cas (RTTI), referred to at 0x2e4d2"
+  },
+  "??_7pose_affector@cas@@6B@": {
+   "rva": "0x5ffdc",
+   "evidence": "vtable of pose_affector@cas (RTTI), referred to at 0x2e9ec"
+  },
+  "??_7win32_system_clock@@6B@": {
+   "rva": "0x60084",
+   "evidence": "vtable of win32_system_clock (RTTI), referred to at 0x2f3cd"
+  },
+  "??_7system_clock@@6B@": {
+   "rva": "0x60098",
+   "evidence": "vtable of system_clock (RTTI), referred to at 0x2f432"
+  },
+  "??_7type_info@@6B@": {
+   "rva": "0x64ff8",
+   "evidence": "vtable of type_info (RTTI), referred to at 0x505f3"
+  },
+  "?OpenAs@texture_handler@cas@@UAEPAVtexture@2@PAX000@Z": {
+   "rva": "0x293e0",
+   "evidence": "slot 2 of vtable 0x5fcf4 (texture_handler@cas, RTTI)"
+  },
+  "?ConvertSystemTime@@YAXABU_SYSTEMTIME@@AAUdate_and_time@@@Z": {
+   "rva": "0x2f1d0",
+   "evidence": "called in 0x2f370"
+  },
+  "?GetSeconds@win32_system_clock@@UAENXZ": {
+   "rva": "0x2f320",
+   "evidence": "slot 0 of vtable 0x60084 (win32_system_clock, RTTI)"
+  },
+  "?GetDateAndTime@win32_system_clock@@UAEXAAUdate_and_time@@_N@Z": {
+   "rva": "0x2f370",
+   "evidence": "slot 1 of vtable 0x60084 (win32_system_clock, RTTI)"
+  },
+  "?GetSecondsPerTick@win32_system_clock@@UAENXZ": {
+   "rva": "0x2f3b0",
+   "evidence": "slot 2 of vtable 0x60084 (win32_system_clock, RTTI)"
+  },
+  "??0win32_system_clock@@QAE@XZ": {
+   "rva": "0x2f3c0",
+   "evidence": "called in 0x38540"
+  },
+  "??_Gwin32_system_clock@@UAEPAXI@Z": {
+   "rva": "0x2f410",
+   "evidence": "slot 3 of vtable 0x60084 (win32_system_clock, RTTI)"
+  },
+  "??_Gsystem_clock@@UAEPAXI@Z": {
+   "rva": "0x2f440",
+   "evidence": "slot 3 of vtable 0x60098 (system_clock, RTTI)"
+  },
+  "?Create@motion_handler_proxy@cas@@UAEPAVmotion@2@PAX@Z": {
+   "rva": "0x1f100",
+   "evidence": "slot 0 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"
+  },
+  "?Open@motion_handler_proxy@cas@@UAEPAVmotion@2@PAX00@Z": {
+   "rva": "0x1f130",
+   "evidence": "slot 1 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"
+  },
+  "?Register@motion_handler_proxy@cas@@QAE_NPAVmotion_handler@2@@Z": {
+   "rva": "0x1f170",
+   "evidence": "called in 0x38500"
+  },
+  "??0motion_handler_proxy@cas@@QAE@XZ": {
+   "rva": "0x1f1a0",
+   "evidence": "called in 0x38540"
+  },
+  "??_Gmotion_handler_proxy@cas@@UAEPAXI@Z": {
+   "rva": "0x1f1c0",
+   "evidence": "slot 2 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"
+  },
+  "??1motion_handler_proxy@cas@@UAE@XZ": {
+   "rva": "0x1f1e0",
+   "evidence": "called in 0x1f1c0"
+  },
+  "?Create@texture_handler_proxy@cas@@UAEPAVtexture@2@PAX@Z": {
+   "rva": "0x1f100",
+   "evidence": "slot 0 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"
+  },
+  "?Open@texture_handler_proxy@cas@@UAEPAVtexture@2@PAX00@Z": {
+   "rva": "0x1f130",
+   "evidence": "slot 1 of vtable 0x5f790 (motion_handler_proxy@cas, RTTI)"
+  },
+  "?OpenAs@texture_handler_proxy@cas@@UAEPAVtexture@2@PAX000@Z": {
+   "rva": "0x29170",
+   "evidence": "slot 2 of vtable 0x5fcdc (texture_handler_proxy@cas, RTTI)"
+  },
+  "?Convert@texture_handler_proxy@cas@@UAEPAVtexture@2@PAX000@Z": {
+   "rva": "0x291b0",
+   "evidence": "slot 3 of vtable 0x5fcdc (texture_handler_proxy@cas, RTTI)"
+  },
+  "?Register@texture_handler_proxy@cas@@QAE_NPAVtexture_handler@2@@Z": {
+   "rva": "0x1f170",
+   "evidence": "called in 0x38500"
+  },
+  "??0texture_handler_proxy@cas@@QAE@XZ": {
+   "rva": "0x291f0",
+   "evidence": "called in 0x38540"
+  },
+  "??_Gtexture_handler_proxy@cas@@UAEPAXI@Z": {
+   "rva": "0x29210",
+   "evidence": "slot 4 of vtable 0x5fcdc (texture_handler_proxy@cas, RTTI)"
+  },
+  "??1texture_handler_proxy@cas@@UAE@XZ": {
+   "rva": "0x29230",
+   "evidence": "called in 0x29210"
+  },
+  "?Find@texture_converter_proxy@cas@@UAEPAVtexture_image@2@PAX0@Z": {
+   "rva": "0x294f0",
+   "evidence": "slot 0 of vtable 0x5fd54 (texture_converter_proxy@cas, RTTI)"
+  },
+  "?Convert@texture_converter_proxy@cas@@UAEPAVtexture_image@2@PAX000@Z": {
+   "rva": "0x29530",
+   "evidence": "slot 1 of vtable 0x5fd54 (texture_converter_proxy@cas, RTTI)"
+  },
+  "?Register@texture_converter_proxy@cas@@QAE_NPAVtexture_converter@2@@Z": {
+   "rva": "0x1f170",
+   "evidence": "called in 0x38500"
+  },
+  "??0texture_converter_proxy@cas@@QAE@XZ": {
+   "rva": "0x29570",
+   "evidence": "called in 0x38540"
+  },
+  "??_Gtexture_converter_proxy@cas@@UAEPAXI@Z": {
+   "rva": "0x29590",
+   "evidence": "slot 2 of vtable 0x5fd54 (texture_converter_proxy@cas, RTTI)"
+  },
+  "??1texture_converter_proxy@cas@@UAE@XZ": {
+   "rva": "0x295b0",
+   "evidence": "called in 0x29590"
+  },
+  "??1motion_handler@cas@@UAE@XZ": {
+   "rva": "0x1f270",
+   "evidence": "called in 0x5cb00"
+  },
+  "??1texture_handler@cas@@UAE@XZ": {
+   "rva": "0x292c0",
+   "evidence": "called in 0x5d550"
+  },
+  "??1texture_converter@cas@@UAE@XZ": {
+   "rva": "0x29640",
+   "evidence": "called in 0x5d570"
+  },
+  "??_Gmotion_handler@cas@@UAEPAXI@Z": {
+   "rva": "0x1b7a0",
+   "evidence": "slot 2 of vtable 0x5f55c (motion_handler@cas, RTTI)"
+  },
+  "??_Gtexture_handler@cas@@UAEPAXI@Z": {
+   "rva": "0x292d0",
+   "evidence": "slot 4 of vtable 0x5fcf4 (texture_handler@cas, RTTI)"
+  },
+  "??_Gtexture_converter@cas@@UAEPAXI@Z": {
+   "rva": "0x1d340",
+   "evidence": "slot 2 of vtable 0x5f620 (texture_converter@cas, RTTI)"
+  },
+  "??1system_clock@@UAE@XZ": {
+   "rva": "0x2f430",
+   "evidence": "called in 0x2f410"
+  },
+  "??1win32_system_clock@@UAE@XZ": {
+   "rva": "0x2f430",
+   "evidence": "called in 0x2f410"
+  },
+  "__purecall": {
+   "rva": "0x50622",
+   "evidence": "slot 0 of vtable 0x5f424 (read_stream@cas, RTTI)"
+  },
+  "?Insert@?$list@PAVmotion_handler@cas@@@@QAE?AV?$list_iterator@PAVmotion_handler@cas@@@@ABQAVmotion_handler@cas@@@Z": {
+   "rva": "0x29650",
+   "evidence": "called in 0x1f170"
+  },
+  "?Insert@?$list@PAVtexture_handler@cas@@@@QAE?AV?$list_iterator@PAVtexture_handler@cas@@@@ABQAVtexture_handler@cas@@@Z": {
+   "rva": "0x29650",
+   "evidence": "called in 0x1f170"
+  },
+  "?Insert@?$list@PAVtexture_converter@cas@@@@QAE?AV?$list_iterator@PAVtexture_converter@cas@@@@ABQAVtexture_converter@cas@@@Z": {
+   "rva": "0x29650",
+   "evidence": "called in 0x1f170"
+  },
+  "_rad_allocate@4": {
+   "rva": "0x3c370",
+   "evidence": "called in 0x3c750"
+  },
+  "_rad_release@4": {
+   "rva": "0x3c3f0",
+   "evidence": "called in 0x3c7f0"
+  },
+  "_push_allocation@8": {
+   "rva": "0x3c6f0",
+   "evidence": "called in 0x3c7f0"
+  },
+  "_allocate_pushed@4": {
+   "rva": "0x3c750",
+   "evidence": "called in 0x3d3c0"
+  },
+  "_set_error@4": {
+   "rva": "0x3c7b0",
+   "evidence": "called in 0x3c7f0"
+  },
+  "_allocate_for": {
+   "rva": "0x3d3c0",
+   "evidence": "called in 0x3c7f0"
+  },
+  "_convert_16_to_8": {
+   "rva": "0x3d6e0",
+   "evidence": "called in 0x3d4b0"
+  },
+  "_end_decode": {
+   "rva": "0x3e3f0",
+   "evidence": "called in 0x3e570"
+  },
+  "_end_blit": {
+   "rva": "0x3e500",
+   "evidence": "called in 0x3e570"
+  },
+  "_open_sound@4": {
+   "rva": "0x3e7d0",
+   "evidence": "referred to at 0x3e798"
+  },
+  "_close_file@4": {
+   "rva": "0x3e7f0",
+   "evidence": "called in 0x3e420"
+  },
+  "?Stop@call_log@@QAEXXZ": {
+   "rva": "0x314f0",
+   "evidence": "called in 0x31640"
+  },
+  "??0call_log@@QAE@IIPBQBD@Z": {
+   "rva": "0x31600",
+   "evidence": "called in 0x16e0"
+  },
+  "??1call_log@@QAE@XZ": {
+   "rva": "0x31640",
+   "evidence": "called in 0x1710"
+  },
+  "?WriteTime@call_log@@QAEX_N@Z": {
+   "rva": "0x317f0",
+   "evidence": "called in 0x314f0"
+  },
+  "?WriteMemory@call_log@@QAEIIPBX@Z": {
+   "rva": "0x31860",
+   "evidence": "called in 0x31900"
+  },
+  "?Argument@call_log_entry@@QAEXPBDIPBX_N@Z": {
+   "rva": "0x31900",
+   "evidence": "called in 0x17c0"
+  },
+  "?End@call_log_entry@@QAEII@Z": {
+   "rva": "0x31950",
+   "evidence": "called in 0x17c0"
+  },
+  "??0call_log_entry@@QAE@AAVcall_log@@PBD@Z": {
+   "rva": "0x31a70",
+   "evidence": "called in 0x17c0"
+  },
+  "??1call_log_entry@@QAE@XZ": {
+   "rva": "0x14a0",
+   "evidence": "called in 0x13d0"
+  },
+  "?IsPointer@@YA_NPBX@Z": {
+   "rva": "0x1da0",
+   "evidence": "called in 0x17c0"
+  },
+  "?OpenInvisibleSequence@session@@QAEIPAUgranny_sequence@@AAVcall_log_entry@@@Z": {
+   "rva": "0x328f0",
+   "evidence": "called in 0x2990"
+  },
+  "?GetCurrentTime@session@@QAEIPANAAVcall_log_entry@@@Z": {
+   "rva": "0x35520",
+   "evidence": "called in 0x83f0"
+  },
+  "?Find@?$splay_tree@IPAVsession@@@@QAEHABI@Z": {
+   "rva": "0x3bf20",
+   "evidence": "called in 0x1db0"
+  },
+  "?ResultTexts@@3QBQBDB": {
+   "rva": "0x5f1c8",
+   "evidence": "referred to at 0x16e1"
+  },
+  "?Multiply@@YA?AUmatrix3@@ABU1@0@Z": {
+   "rva": "0x16c70",
+   "evidence": "called in 0x15600"
+  },
+  "?Dot4@@YAMPBM0@Z": {
+   "rva": "0x1efe0",
+   "evidence": "called in 0x1ea80"
+  },
+  "?Normalize@@YAXPAUvector3@@I@Z": {
+   "rva": "0x2aa20",
+   "evidence": "called in 0x2aa80"
+  },
+  "?MemoryCopy@@YAXPAEPBEI@Z": {
+   "rva": "0x2fed0",
+   "evidence": "called in 0xece0"
+  }
+ }
+}

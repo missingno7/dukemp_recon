@@ -238,6 +238,36 @@
      ]
     }
    ]
+  },
+  {
+   "file": "src/granny/granny.cpp",
+   "function": "entrance_counter::Increment",
+   "size": 3,
+   "sites": [
+    "granny:0x17f2",
+    "granny:0x1de2",
+    "granny:0x1fe2",
+    "granny:0x2252",
+    "granny:0x23d2",
+    "granny:0x2642"
+   ],
+   "level": "STRONG",
+   "evidence": "lock inc byte ptr [eax] at 114 places of granny.dll, always behind mov eax from a stack slot that holds the address of a 4-byte counter. The counter is a 4-byte variable (it is compared as one right behind), but the instruction has a byte operand: that is what its inline assembler takes for [eax] without a size."
+  },
+  {
+   "file": "src/granny/granny.cpp",
+   "function": "entrance_counter::Decrement",
+   "size": 3,
+   "sites": [
+    "granny:0x1934",
+    "granny:0x1981",
+    "granny:0x19ce",
+    "granny:0x1a1b",
+    "granny:0x1ace",
+    "granny:0x1b45"
+   ],
+   "level": "STRONG",
+   "evidence": "lock dec byte ptr [eax] at 444 places of granny.dll, always behind mov eax from a stack slot that holds the address of a 4-byte counter. The counter is a 4-byte variable (it is compared as one right behind), but the instruction has a byte operand: that is what its inline assembler takes for [eax] without a size."
   }
  ]
 }

@@ -1,0 +1,84 @@
+{
+ "units": [
+  {
+   "src": "src/granny/bink/bink_decode.c",
+   "module": "granny",
+   "profile": "bink"
+  },
+  {
+   "src": "src/granny/bink/rad_memory.c",
+   "module": "granny",
+   "profile": "bink"
+  },
+  {
+   "src": "src/granny/animation_affector.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/call_log.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/copy_memory.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/granny.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/matrix_multiply.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/motion_handler_proxy.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/normals.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/null_affector.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/quaternion.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/texture_converter_proxy.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/texture_handler.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/texture_handler_proxy.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/win32_date_and_time.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/win32_system_clock.cpp",
+   "module": "granny",
+   "profile": "granny"
+  }
+ ]
+}

@@ -379,6 +379,40 @@ def n8():
     return [('REJECTED' if bad else 'STRICT', f'{sum(f.state == "STRICT" for f in fs)} functions still strict', str(bad)[:160])]
 
 
+# --- granny.dll: rules that only this module needs (RTTI word in front of a vtable, place of the initialisers from a header, compiler by profile, lock prefix) ----------------------------
+GR, NA = M.PROFILES['granny'], 'src/granny/null_affector.cpp'
+def gtext(x): return (ROOT / 'src/granny' / x).read_text(encoding='utf-8')
+def affector(*change, flags=GR, bind=None):
+    """cas::null_affector with its headers written out, so that a change can reach them"""
+    t = gtext('granny_types.h') + gtext('animation_affector.h') + gtext('null_affector.cpp')
+    for a, b in change: assert a in t, a; t = t.replace(a, b)
+    return settle('granny', (t, flags, NA), bind=bind)
+def inits(fs): return [st(f) for f in fs if '|_$E' in f.name]
+def clean(r): return [('STRICT (control)' if s in ('STRICT', 'FLAGGED') else 'ERROR', n, w) for s, n, w in r]
+@attack('granny unit (positive control)', 'constructor with its vtable and RTTI records, and the 12 initialisers of the header')
+def g0(): fs = affector(); r = inits(fs); return clean(res(fs, '??0null_affector') + r) + ([] if len(r) == 12 else [('ERROR', '', f'{len(r)} initialisers')])
+@attack('granny RTTI of another class', 'the class has another name, everything else is equal and bound to the right addresses: only the RTTI records tell')
+def g1(): return res(affector(('null_affector', 'nill_affector'), bind={'??0nill_affector@cas@@QAE@XZ': (0x1dc60, 'test'), '??_7nill_affector@cas@@6B@': (0x5f6c8, 'test')}), '??0nill_affector')
+@attack('granny without RTTI', 'the word in front of the vtable is missing; the original has one')
+def g2(): return res(affector(flags=[f for f in GR if f != '-GR']), '??0null_affector')
+@attack('granny initialiser constant', 'one of the bit patterns that the initialisers copy is wrong')
+def g3(): return inits(affector(('0x7F800000', '0x7F800001')))
+@attack('granny initialiser order', 'two constants of the header change places')
+def g4(): return inits(affector(('Infinity32Bits = 0x7F800000', 'Infinity32Bits = 0xFFC00000'), ('Indefinite32Bits = 0xFFC00000', 'Indefinite32Bits = 0x7F800000')))
+@attack('granny one initialiser too many', 'the unit has a constant that the original does not have')
+def g5(): return inits(affector(('// 73 files', 'static real32 const Extra = *(real32 const *)&"abcd";\n// 73 files')))
+@attack('granny with the compiler of the game', 'the profile names another build of Visual C++: the names of the trees must not be ignored')
+def g6(): a, b = [cc.compiler(f) for f in (GR, M.PROFILES['bink'])]; ok = a[0] != b[0] != cc.TREE != a[0] and not any(x[:1] == '@' for x in a[1] + b[1]) and cc.compiler(DLL) == (cc.TREE, DLL); return [('MISMATCH' if ok else 'STRICT', str(a[0]), str(b[0]))]
+LK = 'inline void Increment(long volatile *A)\n{\n\t__asm {\n\t\tmov eax, A\n\t\tlock inc [eax]\n\t}\n}\n'
+def LE(): return [{'file': 'x.cpp', 'function': 'Increment', 'size': 3, 'sites': ['granny:0x17f2', 'granny:0x1de2']}]
+@attack('lock prefix (positive control)', 'the listed lock inc of the exports')
+def g7(): r = asmlist.scan({'x.cpp': LK}, LE()); return [('ERROR' if r else 'STRICT (control)', 'x.cpp', str(r))]
+@attack('lock with another instruction', 'lock dec where the original has lock inc')
+def g8(): return sc(LK.replace('lock inc', 'lock dec'), LE())
+@attack('inc without the lock', 'the prefix is missing: an ordinary inc is something the compiler makes')
+def g9(): return sc(LK.replace('lock inc', 'inc'), LE())
+
+
 def one(x):
     name, why, fn = x
     try: return name, why, globals()[fn]()
