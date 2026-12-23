@@ -550,6 +550,15 @@ def plain(n):
     return '::'.join(q[1:][::-1] + q[:1]) if not o else '::'.join(q[::-1] + [q[0] if o == '?0' else '~' + q[0] if o == '?1' else OPS[o]])
 
 
+def place(u, module, rva):
+    """where a function that is not in the unit yet belongs: in front of the next one of the original, behind the types and variables that stand there. Ties of registers, operands and stack slots depend
+    on what stands in front; at the end of the file a search proves nothing (tools/consistent.py). The only rule for this: search.py, attempt.py, evo.py, ties.py and slots.py use it"""
+    pos = {}
+    for n, r in addresses(module).items(): pos.setdefault(plain(n), r)
+    d = [(pos[t], a, b) for f, a, b, h, _ in items(u) if f and (t := title(h)) in pos and pos[t] != rva]; high = [q for q in d if q[0] > rva]
+    return min(high)[1] if high else max(d)[2] if d else len(u)
+
+
 class Target:
     """the function in its unit: whole text, its definition, an isolated translation unit that gives the same code"""
     def __init__(s, module, rva, file, name='', top=None, text=None, before=()):
@@ -596,9 +605,7 @@ class Target:
             u = q.read_text(encoding='latin1').replace('\r\n', '\n'); u = s.with_little(u) if s.little else u; mine = {(title(d[3]), re.sub(r'\s+', '', d[3])) for d in defs}; at = len(u)
             for f, a, b, h, _ in reversed(items(u)):                                                  # definitions the file brings along replace those of the unit
                 if f and ((title(h), re.sub(r'\s+', '', h)) in mine or title(h) == s.title and sum(title(d[3]) == s.title for d in items(u) if d[0]) == 1): u = u[:a] + u[b:]; at = a
-            if at == len(u):                                              # not in the unit yet: behind its neighbour in the original, because ties and stack slots depend on what stands in front
-                pos = {plain(n): r for n, r in addresses(s.module).items()}; low = [(pos[title(h)], b) for f, a, b, h, _ in items(u) if f and pos.get(title(h), s.rva) < s.rva]; high = [(pos[title(h)], a) for f, a, b, h, _ in items(u) if f and pos.get(title(h), 0) > s.rva]
-                at = max(low)[1] if low else min(high)[1] if high else at
+            if at == len(u): at = place(u, s.module, s.rva)                       # not in the unit yet
             s.src = q; s.shift = at + 1; t = u[:at] + '\n' + s.input + '\n' + u[at:]; rel = q.relative_to(s.tree).as_posix()
         if s.before:                                                  # functions that must stand in front of the target
             d = [q for q in items(t) if q[0]]; me = next(q for q in d if q[1] == c[0][1] + s.shift); mv = []; x = ''

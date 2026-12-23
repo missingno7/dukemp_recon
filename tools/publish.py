@@ -3,8 +3,8 @@
   python -I tools/publish.py [--dry-run]
   python -I tools/publish.py --accept      record the new STRICT functions of the clean export of HEAD, regenerate README.md and commit both; then publish
 
-Exports HEAD into a fresh directory under build/, copies the original modules next to it, runs tools/verify.py and tools/readme.py --check there, and pushes
-exactly that commit if both pass and nothing accepted on origin/main was dropped. Uncommitted work is never tested or pushed. No force push.
+Exports HEAD into a fresh directory under build/, copies the original modules next to it, runs tools/verify.py, tools/readme.py --check and tools/consistent.py (search and gate
+see the same code) there, and pushes exactly that commit if all pass and nothing accepted on origin/main was dropped. Uncommitted work is never tested or pushed. No force push.
 """
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -51,7 +51,7 @@ def main(a):
     if gone: raise SystemExit(f'{len(gone)} accepted functions of origin/main were dropped, not pushing: {gone[:5]}')
     d = export(head)
     try:
-        ps = [subprocess.Popen([sys.executable, '-I', *c], cwd=d, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for c in (['tools/verify.py'], ['tools/readme.py', '--check'])]
+        ps = [subprocess.Popen([sys.executable, '-I', *c], cwd=d, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for c in (['tools/verify.py'], ['tools/readme.py', '--check'], ['tools/consistent.py'])]
         out = [p.communicate()[0] for p in ps]
     finally: shutil.rmtree(d, ignore_errors=True)
     print(*[o[-1500:] for o in out], sep='')

@@ -106,13 +106,11 @@ def unit(module, rva, spec, tree, default, a):
         for q in S.items(t):
             if q[0]: mine.add((S.title(q[3]), params(q[3])))
     at = None; where = {}
-    for n, r in S.addresses(module).items(): where.setdefault(S.plain(n) if n[:1] in '?_' else n, r)
+    for n, r in S.addresses(module).items(): n = n.split('|')[-1]; where.setdefault(S.plain(n) if n[:1] in '?_' else n, r)
     d = [q for q in S.items(u) if q[0]]; gone = [q for q in d if (S.title(q[3]), params(q[3])) in mine]; own = [q for q in gone if where.get(S.title(q[3])) == rva]
-    if own: at = own[0][1]
-    else:
-        before = [(where[S.title(q[3])], q[2]) for q in d if q not in gone and where.get(S.title(q[3]), rva) < rva]; at = max(before)[1] if before else 0   # behind its neighbour in the original
-        if not before: later = [q for q in d if q not in gone and where.get(S.title(q[3]), 0) > rva]; at = later[0][1] if later else len(u)
-    for q in reversed(gone): u = u[:q[1]] + u[q[2]:]; at -= q[2] - q[1] if q[1] < at else 0
+    at = own[0][1] - sum(q[2] - q[1] for q in gone if q[1] < own[0][1]) if own else None
+    for q in reversed(gone): u = u[:q[1]] + u[q[2]:]
+    if at is None: at = S.place(u, module, rva)
     return base / m[0], u[:at] + '\n' + default + '\n' + u[at:]
 
 

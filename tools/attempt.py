@@ -68,10 +68,8 @@ def placed(module, rva, p, sub):
     """a file with only the function: the whole text of its unit with the function at the place its address asks for (ties depend on what stands in front), and that unit"""
     import search as S
     T = S.Target.__new__(S.Target); t = p.read_text(encoding='latin1').replace('\r\n', '\n'); tree = next((q for q in p.parents if (q / 'config').is_dir() and (q / 'src').is_dir() and (q / 'tools').is_dir()), cc.ROOT)
-    T.module, T.rva, T.file, T.top, T.sub, T.before, T.little, T.input, T.tree = module, rva, p, None, sub, (), '', t, tree; T.host(); x = T.text; a, b = T.cands[0]
-    pos = {S.plain(n): r for n, r in S.addresses(module).items()}; nxt = sorted((pos[S.title(d[3])], d[1]) for d in S.items(x) if d[0] and not a <= d[1] < b and pos.get(S.title(d[3]), 0) > rva)
-    if nxt: q = nxt[0][1]; me = x[a:b]; x = x[:a] + x[b:]; q -= b - a if q >= b else 0; x = x[:q] + me + '\n\n' + x[q:]
-    return x, T
+    T.module, T.rva, T.file, T.top, T.sub, T.before, T.little, T.input, T.tree = module, rva, p, None, sub, (), '', t, tree; T.host()
+    return T.text, T
 
 
 def main(a):
