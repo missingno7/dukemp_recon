@@ -129,6 +129,19 @@ Text:
 | `shape`, `point_lists`, `triangle_groups`, `triangle_group` | 0x24, 0x18, 0x0c, 0x18 | `shape.h` | parts of `granny_file`, 0x25150-0x26010; declarations only |
 | `section_0505`, `section_0506` | 8, 8 | `section_0505.h` | bones of a file: parent, position, rotation, scale |
 
+## Facts from G4 (motions, bones, transforms, file sections)
+Names ours; layouts and offsets PROVEN by strict functions unless marked.
+- `motion_handler`: slot 0 `Find(Kind)`, slot 1 `Open(Kind, Size, Data)`. Kind 0 is `raw_motion_handler` (0x2e0f0), kind 1 `bspline_motion_handler` (0x1b6e0).
+- `bone::Start` 0x26ec0, `transform::Clear(Keep)` 0x27cb0: one bit per axis that stays (1 position, 8 rotation, 0x40 scale). `matrix_transform` holds rotation, position and matrix, `transform` position, rotation, scale.
+- `texture` has 0x6c bytes: three texts, `image_layout` at 0x0c, `texture_data` (starts with the three texts) at 0x44, the owned pixels at 0x60. `texture_store`: textures, handler, converter. `texture_store::Load` 0x28640 takes the pixels as they are or converts them.
+- `section_file::Load` 0x204b0: a file position is stored high half first (0x04 high, 0x08 low); size of a block = position of the next entry minus its own.
+- Section numbers (STRONG, from the readers): 0304 list of parts with 0f04 numbers, 0305 list of 0303; 0507 list of 0505, 0508 list of 0506 (position, rotation, scale at 0x04, 0x10, 0x20); 0a01 list of parts nobody reads;
+  0b01 list of parts with 0f04; 0102 entry of a file with its `file_origin` (1000 four texts, 1001 three texts, 1002 origin and axes, 0200 texts); 0103 entry with the contents (0x22d20).
+- Shared helpers: 0x29000 `owned_pointer<uint8>::Exchange`, 0x142c0 `array::Allocate` and 0x14340 `Resize` for 4-byte elements, 0x1cbc0 default constructor closure of `array<real32>`.
+- `operator+` and `operator*` of `quaternion` (0x27fc0, 0x28010) are `inline`: `transform::Clear` inlines the second one. They are written only when `transform::Blend` calls them.
+- Order of a sum of products (x87): brackets round the whole sum, or a copy of one factor in a named variable, change the order. Without brackets every written order gives the same code.
+- Weights of a cubic B-spline (0x1b970, 0x1bc40, 0x1bf60): best with an inline helper that takes the six knots and four references.
+
 ## Avoid
 - Names from later Granny versions (2.x) or from memory of the SDK. Only what this file or `skmod` proves counts as original.
 - `-Ob2` habits of the game's code: a helper that is called in the original is not `inline` here.
