@@ -1,20 +1,22 @@
 """The modules of the original (one exe, DLLs) as groups of objects in one program.
 
-  python -I port/tools/modules.py units                        lines "module;unit" for CMake: config/link.json without the units of port/replaced.txt, with their replacements
+  python -I port/tools/modules.py units                        lines "module;unit" for CMake: config/link.json without the units of port/replaced.txt, with their replacements;
+                                                                then granny.dll: config/units_granny.json in the order of the addresses, and the drafts of port/drafts.json that are units
   python -I port/tools/modules.py isolate MODULE OUT.a TOOLS [LIB.a ...] < list of objects      see below
   python -I port/tools/modules.py table OUT.cpp MODULE.a...    the table of names for port/engine/modules.cpp
 
 isolate: every name that the objects of MODULE define gets the ending .MODULE, so that modules cannot see each other's functions, inline functions and operator new: in the
-original each DLL has its own. Names that remain open come from p3shared, which keeps its names, from SDL and the C library, or from a module in LIB (pmd for duke_base).
-The addresses of static constructors move from .init_array/.ctors to a section ctor_MODULE; port_open_module runs them when the original would load the DLL.
+original each DLL has its own. Names that remain open come from p3shared, which keeps its names, from SDL and the C library, or from a module in LIB (NEEDS: pmd for duke_base, granny for skmod).
+The addresses of static constructors move from .init_array/.ctors to a section ctor_MODULE; port_open_module runs them when the original would load the DLL, and before that those of the module it NEEDS.
 TOOLS: folder with llvm-nm, llvm-ar and llvm-objcopy (Android), or with nm, ar and objcopy of MinGW.
 """
 import json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
-FILE = {'loaders': 'sys/loaders', 'gl': 'sys/gl', 'ds8': 'sys/ds8', 'input': 'sys/input', 'psm': 'sys/psm', 'pmd': 'sys/pmd', 'skmod': 'sys/skmod', 'client': 'sys/client', 'duke_base': 'duke/sys/duke_base', 'prism3d': '', 'p3shared': 'p3shared'}
-EXTRA = {'prism3d': ['port/engine/window.cpp', 'port/engine/touch.cpp', 'port/engine/check.cpp']}
+FILE = {'loaders': 'sys/loaders', 'gl': 'sys/gl', 'ds8': 'sys/ds8', 'input': 'sys/input', 'psm': 'sys/psm', 'pmd': 'sys/pmd', 'skmod': 'sys/skmod', 'client': 'sys/client', 'duke_base': 'duke/sys/duke_base', 'prism3d': '', 'p3shared': 'p3shared', 'granny': 'granny'}
+NEEDS = {'duke_base': 'pmd', 'skmod': 'granny'}  # linked with the import library of the other; the same in port/CMakeLists.txt
+EXTRA = {'prism3d': ['port/engine/window.cpp', 'port/engine/touch.cpp', 'port/engine/check.cpp'], 'granny': ['port/granny/bink_data.c', 'port/granny/win32.cpp']}
 
 HEAD = """#ifdef _WIN32
 #define CTOR_SECTION(x) __attribute__((section(x), used)) static
@@ -38,6 +40,10 @@ def units():
             u = new.get(u, u)
             if u != '-' and u not in l and (ROOT / u).exists(): l.append(u)
         for u in l + [x for x in EXTRA.get(m, []) if x not in l]: print(f'{m};{u}')
+    address = lambda u: int(re.search(r'0x([0-9a-f]+)', (ROOT / u).read_text(encoding='latin1'))[1], 16)  # the first line of a unit has it; the order of the static constructors
+    l = sorted((u['src'] for u in json.loads((ROOT / 'config/units_granny.json').read_text())['units'] if u['src'] not in new), key=address)
+    l += [d['whole'] for d in json.loads((ROOT / 'port/drafts.json').read_text()) if 'whole' in d]
+    for u in l + EXTRA['granny']: print(f'granny;{u}')
 
 
 def tool(d, n):
@@ -57,7 +63,7 @@ def names(nm, files):
 
 def isolate(m, out, tools, libs):
     objs = sys.stdin.read().split(); out = Path(out); d, u = names(tool(tools, 'nm'), objs); work = out.with_suffix('.dir'); work.mkdir(parents=True, exist_ok=True)
-    ren = {} if m == 'p3shared' else {x: f'{x}.{m}' for x in d}
+    ren = {} if m == 'p3shared' else {x: f'{x}.{m}' for x in d if x != 'main'}  # main: port/tests/granny_dump.cpp
     for l in libs:
         k = Path(l).stem
         have = names(tool(tools, 'nm'), [l])[0]; ren.update({x: f'{x}.{k}' for x in u if f'{x}.{k}' in have})
@@ -84,8 +90,8 @@ def table(out, tools, libs):
         s += [f'static const port_symbol_t t_{m}[] = {{', *(f'\t{{ "{n}", &s_{m}_{n} }},' for n in l), '\t{ 0, 0 }', '};']
         # the ends of the section with the constructors; the linker sorts what follows the $
         s += [f'CTOR_SECTION("ctor_{m}$a") port_constructor_t a_{m} = 0;', f'CTOR_SECTION("ctor_{m}$z") port_constructor_t z_{m} = 0;', '#ifndef _WIN32', f'CTOR_ENTRY({m})', f'extern "C" port_constructor_t __start_ctor_{m}[], __stop_ctor_{m}[];', '#endif']
-        e.append(f'\t{{ "{FILE[m]}", t_{m}, FIRST({m}), LAST({m}), false }},')
-    s += ['port_module_t port_modules[] = {', *e, '\t{ 0, 0, 0, 0, false }', '};', '']
+        e.append(f'\t{{ "{FILE[m]}", t_{m}, FIRST({m}), LAST({m}), {json.dumps(FILE[NEEDS[m]]) if m in NEEDS else 0}, false }},')
+    s += ['port_module_t port_modules[] = {', *e, '\t{ 0, 0, 0, 0, 0, false }', '};', '']
     Path(out).write_text('\n'.join(s), newline='\n')
 
 

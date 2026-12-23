@@ -101,6 +101,8 @@ SCENES = {
     'hang': ('e04p01_a01', '15000 put -2500 -1598 -1856\n18000 quit\n', [('hangs on an edge', 17900, 8, 'pad jump look menu')]),
     'all': ('e01p01_a01', '16000 uset touch_all 1\n18000 uset touch_all 0\n22000 uset touch_all 1\n23000 kill\n24800 quit\n', [
         ('"always show everything"', 17900, 3, WALK + ' use bomb weapon look'), ('switched off again', 21900, 3, WALK + ' look'), ('dead with it', 24700, 0, '')]),
+    'camera': ('e02p03_a01', f'''16000 put 168 352 424\n18000 keydown 0xc8\n18300 keyup 0xc8\n22000 touch 0 {finger('go')}\n22100 lift 0 0 0\n24000 quit\n''', [
+        ('switch of a camera', 17900, 3, WALK + ' use look'), ('camera that waits for a key', 21900, 0, 'go'), ('back from the camera', 23900, 3, WALK + ' use look')]),
     'film': ('e01_intro', f'''9000 touch 0 600 300\n9100 lift 0 600 300\n14000 touch 0 {finger('go')}\n14100 lift 0 {finger('go')}\n30000 quit\n''', [
         ('"press any key"', 8900, 0, 'go'), ('film that can be skipped', 13900, 0, 'go'), ('skipped to the first level', 29900, 3, WALK + ' look')]),
 }
@@ -122,12 +124,12 @@ def touch(a):
 6100 lift 0 0 0\n6500 touch 0 {round(640 + .255 * 720)} {round(.32 * 720)}\n6600 lift 0 0 0\n7000 quit\n'''
     with ThreadPoolExecutor(6) as ex:
         m = ex.submit(play, a, 'finger', MENU + '4500 touch 0 320 392\n4600 lift 0 320 392\n6500 touch 0 426 326\n6600 lift 0 426 326\n', 20, {'DUKEMP_TOUCH': '1'})
-        lost = ex.submit(play, a, 'lost', MENU + '5000 shot before.ppm\n5500 lost\n7500 shot after.ppm\n8000 quit\n')
+        still = {'DUKEMP_STEP': '16667'}; lost, kept_on = (ex.submit(play, a, n, MENU + f'{s}7500 shot after.ppm\n8000 quit\n', 60, still) for n, s in (('lost', '5500 lost\n'), ('lost_not', '')))
         scenes = {n: level(n, l, s) for n, (l, s, _) in SCENES.items()}; hold = level('fingers', 'e01p01_a01', FINGERS); edge = level('edge', 'e01p01_a01', FLICKER)
-        page = ex.submit(play, a, 'touch_page', MENU + page, 20, env); m, lost, hold, edge, page = (x.result() for x in (m, lost, hold, edge, page)); scenes = {n: x.result() for n, x in scenes.items()}
-    d = difference(lost.dir / 'before.ppm', lost.dir / 'after.ppm', 280)     # below the chosen entry, which pulses like the logo
+        page = ex.submit(play, a, 'touch_page', MENU + page, 20, env); m, lost, kept_on, hold, edge, page = (x.result() for x in (m, lost, kept_on, hold, edge, page)); scenes = {n: x.result() for n, x in scenes.items()}
+    d = difference(lost.dir / 'after.ppm', kept_on.dir / 'after.ppm')     # the menu moves: the same moment of a run without the loss
     out = [(got == want, f'{max(len(got) - 1, 0)} touches: ' + ('each its own impulse, hidden with a gamepad' if got == want else str(got))), (m.code == 0, f'finger on QUIT and YES: exit code {m.code} after {m.time:.1f} s'),
-           (lost.code == 0 and d < 0.5 and lost.pictures['after'][2] > 300, f'GL context lost: the menu before and after differs by {d:.2f} of 255')]
+           (lost.code == 0 and d < 0.5 and lost.pictures['after'][2] > 300, f'GL context lost: the menu after it differs by {d:.2f} of 255 from one without the loss')]
     at = lambda lines, t: next((x for x in reversed(lines) if x[0] <= t), (0, None, 0, None, None, None, None)); bad, count = [], 0
     for n, (_, _, rows) in SCENES.items():
         lines = offers(scenes[n])
@@ -226,6 +228,15 @@ def first_level(a): return [level(a, 'e01p01_a01')]
 def levels(a):
     """All levels, six at a time; about two minutes; only by name"""
     with ThreadPoolExecutor(6) as ex: return list(ex.map(lambda n: level(a, n), level_names(a)))
+
+
+@check
+def granny(a):
+    """All models and animations of the game against the reader of tests/granny.py; needs the program granny_dump beside --exe (ninja granny_dump)"""
+    exe = a.exe.resolve().parent / 'granny_dump.exe'
+    if not exe.exists(): return [(False, f'no {exe.name}: ninja -C {exe.parent} granny_dump')]
+    r = subprocess.run([sys.executable, '-I', str(ROOT / 'port/tests/granny.py'), str(exe), str(a.data), str(ROOT / 'build/run/tests/granny')], capture_output=True, text=True); l = r.stdout.splitlines()
+    return [(r.returncode == 0, f'{l[0] if l else r.stderr[-600:]}'), *[(False, x) for x in l[2:12] if r.returncode]]
 
 
 @check

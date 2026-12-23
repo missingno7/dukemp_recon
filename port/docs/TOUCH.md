@@ -84,7 +84,7 @@ To ask without a change: `player_state_3_t::sub_86970`, the question of the game
 - "Skip" exists for one film only: `script_entity_e::skipable` is set in the level `e01_intro` alone. Death continues by itself (`field_e0c`), loading too.
 - Some views do wait for a key while the bindings are on, so that a finger is no pointer there: the story in `e01_intro` ("press any key", `ui_hdl_security_cam_e`) and cameras with `manual_release` that take the control away
   (`security_camera_e::c_handler`). They get the button "continue"; when nothing else is offered a tap anywhere does the same.
-- Jump with the jetpack throws it away. The button keeps its place but has its own picture. Decided by the owner on 2026-12-23: an action that has the same key in the game has the same place here.
+- Jump with the jetpack throws it away. The button keeps its place but has its own picture.
 
 ## Settings
 
@@ -96,7 +96,6 @@ show everything, everything as it was, done. The settings are variables of the e
 `tests/run.py touch`: each control gives its impulse and no other; a level or place for each row of the table but those named below, with exactly the expected controls; a held button survives a change of the situation;
 no flicker at the edge of an area; slide from jump to kick; choice of weapons; the page for the places. The script words `offers`, `look` and `put` of `engine/check.cpp` are for this.
 
-Without a scene: the ropes of the porkchopper, a switch that is held, a camera that waits for a key (its switch needs the end of an animation, and there are none before `src/granny` is linked), bombs that lie
-around with none left, states 1 and 2, a ladder below.
+Without a scene: the ropes of the porkchopper, a switch that is held (no level has one: `switch_type` 0 stands in no `world.scr`), bombs that lie around with none left, states 1 and 2, a ladder below.
 
 Only a phone can show: reach and size for thumbs, whether the pad follows well, whether a slide from jump to kick is easy, delay, edges for gestures, legibility in the sun.

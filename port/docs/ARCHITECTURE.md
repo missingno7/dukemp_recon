@@ -4,10 +4,11 @@
 Only what talks to the system is new, written directly on SDL3 as devices of the engine's own interfaces. Windows, DirectSound, DirectInput and Direct3D
 are not imitated.
 
-    src/  ──(tools/overlay.py: changed copies in the build folder)──►  8 modules ─┐
-    port/platform/render.cpp, sound.cpp, input.cpp ──────────────────► 3 devices ─┤ objcopy: names private to each module
-    port/granny/granny.cpp (STAND-IN) ────────────────────────────────────────────┼─► one program (dukemp.exe, libmain.so)
-    port/platform/sdl_*.cpp (the only files that see SDL) ────────────────────────┘
+    src/, near/ ──(tools/overlay.py: changed copies in the build folder)──► 9 modules ─┐
+    port/platform/render.cpp, sound.cpp, input.cpp ───────────────────────► 3 devices ─┼─► one program (dukemp.exe, libmain.so)
+    port/platform/sdl_*.cpp (the only files that see SDL) ─────────────────────────────┘
+
+`tools/modules.py` makes the names of each module and device private (objcopy).
 
 | Folder | Contents |
 |---|---|
@@ -15,7 +16,7 @@ are not imitated.
 | `engine/` | replacements of whole units: modules, window and events, CPUID; `check.cpp`: hooks for the tests |
 | `functions/` | single functions put in the place of one in `src/` (assembler, calls of Windows) |
 | `include/` | the tiny `windows.h`, names of Microsoft's C library, `prelude.h` (in front of every unit) |
-| `granny/` | stand-in for granny.dll |
+| `granny/` | what `src/granny` still lacks, see "Granny" |
 | `tools/`, `tests/`, `docs/` | see BUILD.md |
 
 ## One program out of modules that load each other
@@ -56,6 +57,7 @@ The copies exist only in the build folder; the compiler sees them at the path of
 | `mem_sys.cpp`: `mem_info`, `mem_sys_size`; `vfs_os.cpp`: `os_scan`; `rend_if.cpp`: `rend_update_window`; `winmain.cpp`: `WinMain` | Windows |
 | `map_resources.cpp`: `texture_table_load` | reads a file straight into a structure with 4-byte pointers |
 | `accel.cpp`: `flush` | exported `inline` function that other units call |
+| `granny.cpp`: lock counters, `multiply_divide`, `TextToInteger`, `choose_lead`, `measure_lead`, `fill_words` | inline assembler |
 
 ## The tiny windows.h
 
@@ -147,10 +149,23 @@ Size, strength, places and the rest of the settings are kept in `config.cfg`. No
 `sincos` of its own, which the compiler calls for a pair of `sin` and `cos`; the engine's is renamed. SDL takes relative names from another folder than the C library, so `sdl_files.cpp` makes them absolute.
 New memory is often zero on Android and hardly ever on Windows: that brought out a wrong class in `actor_player_e::sub_7d1e0` (corrected in `src/`), with which no trigger of a level worked.
 
+## Granny
+
+`granny.dll` is built from `src/granny` like the other modules; the order of its units and their addresses come from `config/units_granny.json`. It alone is compiled with C++ exceptions, as the original.
+Functions that do not match yet are taken from `near/` by the build, listed in `port/drafts.json`; a draft gives way as soon as `src/` has the function, and `overlay.py` then says so. Nothing is copied into `port/`.
+
+| File | Contents |
+|---|---|
+| `granny/bink_data.c` | Bink: tables, the processor test, and the routines that write the rows of a picture (MMX and generated code in the original). Written from the machine code |
+| `granny/win32.cpp` | clock, files and memory of the library on those of the port |
+
+- A handle is a number of 32 bits, as in the original; it is counted up by steps that depend on the address of the object, so handles differ from run to run. That has no meaning.
+- The game asks only for textures of format 0; the one Bink picture of the game (`models/e02/world/club_table.grn`, 8 x 8, black) is decoded.
+- Visual C++ 6 also catches access violations with `catch (...)`. No newer compiler does, so a damaged .grn file, which the original refuses, could end the program. All 760 files of the game are read without that.
+- `tests/granny.py` compares models, bones, poses, skinned vertices, normals, rays and attachments with a reader of its own for the sections of the files.
+
 ## Stand-ins
 
-- `port/granny/granny.cpp`: all 52 functions skmod imports. **Every model is empty**: one still bone and a triangle without a surface; animations last a second and move nothing. Duke and all
-  other skinned figures are invisible. It says so once on stderr. It goes when `src/granny` can be linked.
 - Drives and CD in `windows.h`: there are none, so the check finds no disc (next section).
 
 ## The edits of GOG
@@ -159,7 +174,6 @@ New memory is often zero on Android and hardly ever on Windows: that brought out
 with that reason), as the owner of the project decided on 2026-12-23: the CD check is turned round (0xe0f2f), so the game starts without a disc, and one call at the start of the fight with the pig's
 helicopter is gone (0x969b). Nothing else is changed about the check.
 
-Open: the main menu stands on black. In the original a bomb falls through glass and the level of the demo shows behind it (`ui_hdl_nuke_e`); both are Granny figures. Look again when `src/granny` is linked.
 ## What stays out of src/
 
 The first survey found about 330 places that 64 bits read differently. On 2026-12-23 the 250 of them that also make the reconstruction better went into `src/`: real types of members instead of

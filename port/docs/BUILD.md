@@ -52,6 +52,7 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py shapes` | a wide window shows the 4:3 picture in its middle; shots reach its sides; size and render scale change while the game runs |
 | `... run.py input` | milestone d: keyboard, mouse, a gamepad pretended by SDL choose QUIT in the menu |
 | `... run.py sound` | milestone d: loudness of the mixed sound in a level, silence when switched off |
+| `... run.py granny` | all 760 models and 572 animations of the game against a reader of its own for the files: bones, poses, vertices, normals, rays, attachments; every block of memory above 4 GB and at the edge of a forbidden page. First `ninja -C build/run/pc granny_dump` |
 | `... run.py format` | formats of printf with `long` |
 | `python -I port/tests/android.py` | the seven below, on a device or emulator; about four minutes |
 | `... android.py setup` | first start: the picker of the system, a missing file is named, the copy has no difference |
@@ -72,4 +73,4 @@ A crash prints addresses on stderr; `python -I port/tools/trace.py dukemp.exe < 
 
 - `overlay.py` stops with "0 times in FILE": the line of an entry has changed; correct the entry, or drop it when `src/` has the new line.
 - New offsets as numbers: run `tools/offsets.py` again. A new unit: `config/link.json` brings it in.
-- `src/granny`: see `port/granny/granny.cpp`; the stand-in goes when the real module is in `config/link.json`.
+- `overlay.py` says "drop its draft": `src/granny` has a function of `port/drafts.json` now; delete that line of the list.

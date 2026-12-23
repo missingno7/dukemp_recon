@@ -35,19 +35,22 @@ endif()
 # Changed copies of some files of src/ (tools/overlay.py); the compiler sees them in the place of the originals.
 execute_process(COMMAND ${PY} "${ROOT}/port/tools/overlay.py" "${OVERLAY}" COMMAND_ERROR_IS_FATAL ANY)
 file(GLOB FUNCTIONS CONFIGURE_DEPENDS functions/*.cpp)  # a new one can change a file that had no copy before
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/port/overlay.json" ${FUNCTIONS})
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/port/overlay.json" "${ROOT}/port/drafts.json" ${FUNCTIONS})
 add_custom_target(overlay COMMAND ${PY} "${ROOT}/port/tools/overlay.py" "${OVERLAY}" BYPRODUCTS "${OVERLAY}/overlay.yaml" "${OVERLAY}/headers.stamp" VERBATIM)
 
 add_library(engine-flags INTERFACE)
 target_compile_options(engine-flags INTERFACE
-    -std=gnu++98 -fms-extensions -nostdinc++ -ivfsoverlay "${OVERLAY}/overlay.yaml" -include "${ROOT}/port/include/prelude.h"
-    -fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit
+    -fms-extensions -ivfsoverlay "${OVERLAY}/overlay.yaml"
+    "$<$<COMPILE_LANGUAGE:C>:-std=gnu89>"  # only the Bink decoder in granny.dll
+    "$<$<COMPILE_LANGUAGE:CXX>:-std=gnu++98;-nostdinc++;SHELL:-include '${ROOT}/port/include/prelude.h';-fno-rtti;-fno-threadsafe-statics;-fno-use-cxa-atexit>"
+    # Only granny.dll was compiled with exceptions, and only its operator new may give 0
+    "$<$<COMPILE_LANGUAGE:CXX>:$<IF:$<BOOL:$<TARGET_PROPERTY:EXCEPTIONS>>,-fexceptions;-fcheck-new,-fno-exceptions>>"
     # What Visual C++ 6 promised and a compiler of today does not:
     -fsigned-char -fwrapv -fno-strict-aliasing -fno-delete-null-pointer-checks -fno-strict-return -ffp-contract=off -fno-strict-enums
     -Wno-everything -Werror=return-type-c-linkage)
 target_include_directories(engine-flags INTERFACE "${ROOT}/port/include" "${ROOT}/port/platform" $<$<PLATFORM_ID:Android>:${ROOT}/port/include/posix> "${ROOT}/src" "${ROOT}/src/include")
 
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/config/link.json" "${ROOT}/port/replaced.txt" "${ROOT}/port/tools/modules.py")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/config/link.json" "${ROOT}/config/units_granny.json" "${ROOT}/port/replaced.txt" "${ROOT}/port/tools/modules.py")
 execute_process(COMMAND ${PY} "${ROOT}/port/tools/modules.py" units OUTPUT_VARIABLE UNITS COMMAND_ERROR_IS_FATAL ANY)
 string(REGEX MATCHALL "[^\r\n]+" UNITS "${UNITS}")
 set(DUKEMP_MODULES "" CACHE STRING "Only these modules (empty: all)")
@@ -70,14 +73,17 @@ foreach(line ${UNITS})
 endforeach()
 list(REMOVE_DUPLICATES MODULES)
 
+# Linked with the import library of another module (config/link.json, and the imports of skmod.dll)
+set(NEEDS_duke_base pmd)
+set(NEEDS_skmod granny)
 set(ARCHIVES "")
 foreach(m ${MODULES})
     add_library(${m}-objects OBJECT ${SOURCES_${m}})
     target_link_libraries(${m}-objects PRIVATE engine-flags)
     add_dependencies(${m}-objects overlay)
     set(libs "")
-    if(m STREQUAL "duke_base")  # config/link.json: linked with the import library of pmd
-        set(libs "${CMAKE_BINARY_DIR}/modules/pmd.a")
+    if(NEEDS_${m})
+        set(libs "${CMAKE_BINARY_DIR}/modules/${NEEDS_${m}}.a")
     endif()
     file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/modules/${m}.txt" CONTENT "$<JOIN:$<TARGET_OBJECTS:${m}-objects>,\n>\n")
     add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/modules/${m}.a"
@@ -88,12 +94,13 @@ endforeach()
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/modules_table.cpp"
     COMMAND ${PY} "${ROOT}/port/tools/modules.py" table "${CMAKE_BINARY_DIR}/modules_table.cpp" "${DUKEMP_BINUTILS}" ${ARCHIVES} DEPENDS ${ARCHIVES} "${ROOT}/port/tools/modules.py")
 
-# Libraries that a module of the original imports by name
-add_library(granny OBJECT granny/granny.cpp)
-target_link_libraries(granny PRIVATE engine-flags)
-add_dependencies(granny overlay)
+if(TARGET granny-objects)
+    set_target_properties(granny-objects PROPERTIES EXCEPTIONS ON)
+    # tools/survey.py knows only the modules of config/link.json, so here the build itself stops at a pointer that loses bits
+    target_compile_options(granny-objects PRIVATE -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=void-pointer-to-int-cast)
+endif()
 
-set(PROGRAM $<TARGET_OBJECTS:granny> engine/modules.cpp platform/sdl_files.cpp platform/sdl_system.cpp platform/sdl_window.cpp platform/sdl_sound.cpp platform/sdl_gamepad.cpp platform/sdl_main.cpp platform/pc_crash.cpp platform/android.cpp "${CMAKE_BINARY_DIR}/modules_table.cpp")
+set(PROGRAM engine/modules.cpp platform/sdl_files.cpp platform/sdl_system.cpp platform/sdl_window.cpp platform/sdl_sound.cpp platform/sdl_gamepad.cpp platform/sdl_main.cpp platform/pc_crash.cpp platform/android.cpp "${CMAKE_BINARY_DIR}/modules_table.cpp")
 if(ANDROID)
     add_library(main SHARED ${PROGRAM})
 else()
@@ -104,6 +111,32 @@ target_include_directories(main PRIVATE platform engine)  # not include/: that i
 target_compile_options(main PRIVATE -std=gnu++17 -nostdinc++ -fno-exceptions -fno-rtti -fno-threadsafe-statics -Wall)
 target_link_options(main PRIVATE -Wl,--whole-archive ${ARCHIVES} -Wl,--no-whole-archive)
 target_link_libraries(main PRIVATE xiph SDL3::SDL3)
+if(ANDROID)  # what throw and catch in granny.dll need; the program has no other C++ library
+    target_link_libraries(main PRIVATE -lc++abi)
+else()
+    target_link_libraries(main PRIVATE -static-libgcc -Wl,-Bstatic -lsupc++ -lstdc++ -lwinpthread -Wl,-Bdynamic)
+endif()
 if(NOT ANDROID)
     add_custom_command(TARGET main POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:main>)
+endif()
+
+# The module granny alone, for port/tests/run.py granny
+if(NOT ANDROID AND TARGET granny-objects)
+    add_library(granny_guard OBJECT EXCLUDE_FROM_ALL tests/granny_guard.cpp)  # without the flags of the engine: it includes the windows.h of the system
+    target_compile_options(granny_guard PRIVATE -nostdinc++)
+    add_library(granny_dump-objects OBJECT EXCLUDE_FROM_ALL tests/granny_dump.cpp)
+    target_link_libraries(granny_dump-objects PRIVATE engine-flags)
+    set(a "${CMAKE_BINARY_DIR}/modules/granny")
+    add_custom_command(OUTPUT "${a}_dump.a"
+        COMMAND ${PY} "${ROOT}/port/tools/modules.py" isolate granny_dump "${a}_dump.a" "${DUKEMP_BINUTILS}" "${a}.a" < "${a}_dump.txt"
+        DEPENDS $<TARGET_OBJECTS:granny_dump-objects> "${a}.a" "${ROOT}/port/tools/modules.py")
+    file(GENERATE OUTPUT "${a}_dump.txt" CONTENT "$<JOIN:$<TARGET_OBJECTS:granny_dump-objects>,\n>\n")
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/granny_table.cpp"
+        COMMAND ${PY} "${ROOT}/port/tools/modules.py" table "${CMAKE_BINARY_DIR}/granny_table.cpp" "${DUKEMP_BINUTILS}" "${a}.a" DEPENDS "${a}.a" "${ROOT}/port/tools/modules.py")
+    add_executable(granny_dump EXCLUDE_FROM_ALL $<TARGET_OBJECTS:granny_guard> engine/modules.cpp platform/pc_crash.cpp "${CMAKE_BINARY_DIR}/granny_table.cpp" "${a}_dump.a")
+    set_source_files_properties("${a}_dump.a" PROPERTIES EXTERNAL_OBJECT ON GENERATED ON)
+    target_include_directories(granny_dump PRIVATE platform engine)
+    target_compile_options(granny_dump PRIVATE -std=gnu++17 -nostdinc++ -fno-exceptions -fno-rtti -fno-threadsafe-statics)
+    target_link_options(granny_dump PRIVATE -static-libgcc -Wl,--wrap=malloc,--wrap=free -Wl,--whole-archive "${a}.a" -Wl,--no-whole-archive)
+    target_link_libraries(granny_dump PRIVATE -Wl,-Bstatic -lsupc++ -lstdc++ -lwinpthread -Wl,-Bdynamic)
 endif()

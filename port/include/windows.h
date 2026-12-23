@@ -3,6 +3,7 @@
 #ifndef PORT_WINDOWS_H
 #define PORT_WINDOWS_H
 #include <malloc.h>
+#include <stdint.h>
 
 #define WINAPI
 #define APIENTRY
@@ -19,6 +20,7 @@ typedef struct HINSTANCE__ *HINSTANCE;
 typedef HINSTANCE HMODULE;
 typedef struct HWND__ *HWND;
 
+#ifdef __cplusplus  // the units of the Bink decoder are C; what they use is at the end
 // Modules (vexgen/*.cpp): the table of names of a module that is linked into the program. port/engine/modules.cpp
 void *GetProcAddress(HMODULE module, const char *name);
 
@@ -88,4 +90,29 @@ typedef int INT32;  // p3shared/jpeg.cpp
 #endif
 
 #define RGB(r, g, b) 0  // the units take it away again with #undef
+#endif
+
+// Granny (src/granny, port/granny/win32.cpp): files that are only read, clocks. Its game never starts the thread that reads ahead in a movie.
+#ifdef __cplusplus
+extern "C" {
+#endif
+typedef union { int64_t QuadPart; } LARGE_INTEGER;
+BOOL QueryPerformanceFrequency(LARGE_INTEGER *per_second);
+BOOL QueryPerformanceCounter(LARGE_INTEGER *now);
+unsigned int timeGetTime(void);
+void Sleep(unsigned int ms);
+#define INVALID_HANDLE_VALUE ((HANDLE)(size_t)-1)
+enum { GENERIC_READ = 1, FILE_SHARE_READ = 1, FILE_SHARE_WRITE = 2, OPEN_EXISTING = 3, FILE_ATTRIBUTE_NORMAL = 0x80, FILE_FLAG_SEQUENTIAL_SCAN = 0x8000000, FILE_BEGIN = 0, FILE_CURRENT = 1 };
+HANDLE CreateFileA(const char *name, unsigned int access, unsigned int share, void *security, unsigned int how, unsigned int flags, HANDLE like);
+BOOL ReadFile(HANDLE file, void *to, unsigned int size, DWORD *read, void *);
+DWORD SetFilePointer(HANDLE file, int position, int *high, unsigned int from);
+BOOL CloseHandle(HANDLE file);
+typedef unsigned int (*LPTHREAD_START_ROUTINE)(void *);
+static inline HANDLE CreateThread(void *security, unsigned int stack, LPTHREAD_START_ROUTINE start, void *user, unsigned int flags, DWORD *id) { return 0; }
+typedef struct { unsigned short wYear, wMonth, wDayOfWeek, wDay, wHour, wMinute, wSecond, wMilliseconds; } SYSTEMTIME;
+void GetLocalTime(SYSTEMTIME *);
+void GetSystemTime(SYSTEMTIME *);
+#ifdef __cplusplus
+}
+#endif
 #endif

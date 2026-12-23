@@ -13,3 +13,5 @@ src/prism3d/wndproc.cpp    port/engine/window.cpp         window class and windo
 src/prism3d/msjexhnd.cpp   -                              crash log of Windows
 src/prism3d/net_udp.cpp    -                              sockets of Windows; nothing in the game registers this interface
 src/p3shared/cpuid.cpp     port/engine/cpuid.cpp          CPUID instruction
+src/granny/dll_main.cpp    -                              entry point of granny.dll: refuses to work from a folder of Windows, nothing else
+src/granny/format_text.cpp -                              used by the entry point alone

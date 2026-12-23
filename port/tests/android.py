@@ -113,7 +113,8 @@ def setup(t):
 @check
 def screen(t):
     """The main menu, next to that of the PC program; taps on QUIT and YES end the app"""
-    script = MENU + '5000 shot menu.ppm\n'; pc = run.play(t.a, 'android_pc_menu', script + '5500 quit\n', env=t.size); t.start(script); there = t.wait('<port> shot'); time.sleep(0.5)
+    script = MENU + '5000 shot menu.ppm\n'; step = {'DUKEMP_STEP': '33333'}     # the menu moves: equal steps give the same moment
+    pc = run.play(t.a, 'android_pc_menu', script + '5500 quit\n', env={**t.size, **step}); t.start(script, step); there = t.wait('<port> shot'); time.sleep(0.5)
     d = difference(t.picture('menu'), pc.dir / 'menu.ppm', 160); t.tap(320, 392); time.sleep(1.5); t.tap(426, 326); ended = t.end(25)
     return [(there and d < 1, f'menu differs from the PC by {d:.2f} of 255'), (ended, f'taps on QUIT and YES: ended after {t.took:.1f} s'), ('shader:' not in t.log and 'program:' not in t.log, 'all shaders built')]
 
@@ -130,10 +131,11 @@ def level(t):
 @check
 def touch(t):
     """Real touches in the level: the cross walks to the right, the menu button opens the menu and a tap closes it"""
-    t.start(LEVEL + '19000 shot stand.ppm\n24000 shot walked.ppm\n26000 shot still.ppm\n30000 shot menu.ppm\n30500 quit\n'); t.wait('shot stand.ppm'); time.sleep(0.5); t.screen('controls')
+    t.start(LEVEL + '18900 where where.txt\n19000 shot stand.ppm\n26000 shot still.ppm\n26100 where\n30000 shot menu.ppm\n30500 quit\n'); t.wait('shot stand.ppm'); time.sleep(0.5); t.screen('controls')
     h = t.height; x, y = t.control(0.22, 0.26); t.shell(f'input swipe {x} {y} {x + round(0.15 * h)} {y} 2500'); t.wait('shot still.ppm'); time.sleep(0.5); t.shell('input tap {} {}'.format(*t.control(0.10, -0.10))); ok = t.end(45)
-    p = {n: t.picture(n) for n in ('stand', 'walked', 'still', 'menu')}; walked, still, menu = difference(p['stand'], p['walked']), difference(p['walked'], p['still']), difference(p['still'], p['menu'])
-    return [(ok, 'ended by itself'), (walked > 4 and walked > 2 * still, f'finger on the cross: the picture changes by {walked:.1f}, after lifting by {still:.1f} of 255'), (menu > 4 and 'menu' in t.log.split('shot still.ppm')[-1], f'menu button: {menu:.1f}')]
+    p = {n: t.picture(n) for n in ('stand', 'still', 'menu')}; menu = difference(p['still'], p['menu'])
+    at = [tuple(map(float, l.split())) for l in t.shell(f'cat {HOME}/where.txt').splitlines()]; walked, still = (at[-1][1] - at[0][1], abs(at[-1][1] - at[-20][1])) if len(at) > 60 else (0, 999)     # the camera and the pig cop move on, Duke must not
+    return [(ok, 'ended by itself'), (walked > 100 and still < 1, f'finger on the cross: Duke walks {walked:.0f} to the right, and {still:.1f} in the last 20 frames after lifting'), (menu > 4 and 'menu' in t.log.split('shot still.ppm')[-1], f'menu button: {menu:.1f}')]
 
 
 @check

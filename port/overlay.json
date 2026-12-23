@@ -513,6 +513,259 @@
      "#include \"p3/if_decal.h\"\n#include \"touch_situation.h\"\n"
     ]
    ]
+  },
+  {
+   "why": "Granny: a pointer with two flags in its low bits",
+   "edits": [
+    [
+     "src/granny/owned_pointer.h",
+     "\tuint32 Bits; ",
+     "\tmutable size_t Bits; "
+    ],
+    [
+     "src/granny/owned_pointer.h",
+     "Bits = (uint32)Pointer;",
+     "Bits = (size_t)Pointer;"
+    ],
+    [
+     "src/granny/owned_pointer.h",
+     "Bits = (uint32)NewPointer | OwnedBit;",
+     "Bits = (size_t)NewPointer | OwnedBit;"
+    ],
+    [
+     "src/granny/owned_pointer.h",
+     "(T *)(Bits &= ~(OwnedBit | ArrayBit))",
+     "(T *)(Bits &= ~(size_t)(OwnedBit | ArrayBit))",
+     2
+    ],
+    [
+     "src/granny/owned_pointer.h",
+     "(T *)(Bits & ~(OwnedBit | ArrayBit))",
+     "(T *)(Bits & ~(size_t)(OwnedBit | ArrayBit))"
+    ],
+    [
+     "src/granny/owned_pointer.h",
+     "\t\tBits &= ~(OwnedBit | ArrayBit);",
+     "\t\tBits &= ~(size_t)(OwnedBit | ArrayBit);"
+    ],
+    [
+     "src/granny/owned_pointer.h",
+     "\t\t\tBits &= ~OwnedBit;",
+     "\t\t\tBits &= ~(size_t)OwnedBit;"
+    ],
+    [
+     "src/granny/owned_pointer.h",
+     "\t\t\tOther.Bits &= ~OwnedBit;",
+     "\t\t\tOther.Bits &= ~(size_t)OwnedBit;"
+    ]
+   ]
+  },
+  {
+   "why": "Granny: Visual C++ 6 binds a temporary to a reference that is not const; the ownership still moves",
+   "port_only": true,
+   "edits": [
+    [
+     "src/granny/owned_pointer.h",
+     "owned_pointer(owned_pointer &Other) : Bits(Other.Bits) { Other.SetOwned(false); }",
+     "owned_pointer(owned_pointer const &Other) : Bits(Other.Bits) { Other.Bits &= ~(size_t)OwnedBit; }"
+    ],
+    [
+     "src/granny/owned_pointer.h",
+     "owned_pointer &operator=(owned_pointer &Other) ",
+     "owned_pointer &operator=(owned_pointer const &Other) "
+    ]
+   ]
+  },
+  {
+   "why": "Granny: numbers made of a pointer: a handle depends on where the object lies, a callback gets the handle, an animation remembers its controller and does not use it",
+   "edits": [
+    [
+     "src/granny/session.h",
+     "uint32 Address = (uint32)Object;",
+     "uint32 Address = (uint32)(size_t)Object;"
+    ],
+    [
+     "src/granny/granny.cpp",
+     "(void *)*Granny",
+     "(void *)(size_t)*Granny"
+    ],
+    [
+     "src/granny/session.cpp",
+     "(uint32)Controller.GetPointer()",
+     "(uint32)(size_t)Controller.GetPointer()"
+    ],
+    [
+     "src/granny/bink/bink_texture_handler.cpp",
+     "((unsigned int)memory & 31)",
+     "((unsigned int)(size_t)memory & 31)"
+    ]
+   ]
+  },
+  {
+   "why": "Granny: a function is not an object pointer in C++ of today",
+   "edits": [
+    [
+     "src/granny/granny.cpp",
+     "IsPointer(Open)",
+     "IsPointer((void const *)Open)"
+    ],
+    [
+     "src/granny/granny.cpp",
+     "IsPointer(Close)",
+     "IsPointer((void const *)Close)"
+    ],
+    [
+     "src/granny/granny.cpp",
+     "IsPointer(Seek)",
+     "IsPointer((void const *)Seek)"
+    ],
+    [
+     "src/granny/granny.cpp",
+     "IsPointer(Read)",
+     "IsPointer((void const *)Read)"
+    ]
+   ]
+  },
+  {
+   "why": "Granny seen by skmod: the handle is a number of 32 bits (`typedef uint32 granny` in granny/session.h), the unknown parts of the structures hold pointers (rendering_state, granny_new_texture, intersection_info, granny_transform_state there)",
+   "edits": [
+    [
+     "src/include/plugins/granny.h",
+     "typedef void *granny_context_t;",
+     "typedef unsigned int granny_context_t;"
+    ],
+    [
+     "src/include/plugins/granny.h",
+     "\tchar unk_1c[0x1c];\n",
+     "\tchar unk_1c[4];\n\tconst void *unk_20;\n\tchar unk_24[0x14];\n"
+    ],
+    [
+     "src/include/plugins/granny.h",
+     "\tchar unk_48[0x40];\n",
+     "\tchar unk_48[0x10];\n\tconst void *unk_58;\n\tchar unk_5c[0x14];\n\tconst void *unk_70;\n\tchar unk_74[0x14];\n"
+    ],
+    [
+     "src/include/plugins/granny.h",
+     "\tchar unk_8[0x24];\n",
+     "\tconst void *unk_8[2];\n\tchar unk_10[0x18];\n\tconst void *unk_28;\n"
+    ],
+    [
+     "src/include/plugins/granny.h",
+     "\tchar unk_18[0x10];\n",
+     "\tchar unk_18[4];\n\tconst void *unk_1c;\n\tchar unk_20[4];\n\tconst void *unk_24;\n"
+    ],
+    [
+     "src/include/plugins/granny.h",
+     "\tchar unk_14[0xc];\n",
+     "\tconst void *unk_14[2];\n\tchar unk_1c[4];\n"
+    ]
+   ]
+  },
+  {
+   "why": "Granny, Bink decoder: the nine sizes become pointers in the same place",
+   "edits": [
+    [
+     "src/granny/bink/bink_internal.h",
+     "\tunsigned int work_buffers[9];",
+     "\tsize_t work_buffers[9];"
+    ],
+    [
+     "src/granny/bink/bink_internal.h",
+     "#include \"granny/bink/bink.h\"\n",
+     "#include \"granny/bink/bink.h\"\n#include <stddef.h>\n"
+    ],
+    [
+     "src/granny/bink/bink_decode.c",
+     "\tunsigned int *state, unsigned int open_flags",
+     "\tsize_t *state, unsigned int open_flags"
+    ],
+    [
+     "src/granny/bink/bink_decode.c",
+     "work_buffer_sizes(unsigned int *sizes",
+     "work_buffer_sizes(size_t *sizes"
+    ],
+    [
+     "src/granny/bink/expand.c",
+     "#include \"granny/bink/bink_expand.h\"\n",
+     "#include \"granny/bink/bink_expand.h\"\n#include <stddef.h>\n#include <string.h>\n"
+    ],
+    [
+     "src/granny/bink/expand.c",
+     "expand_memory(unsigned int *sizes",
+     "expand_memory(size_t *sizes"
+    ],
+    [
+     "src/granny/bink/expand.c",
+     "unsigned int plane, unsigned int *state",
+     "unsigned int plane, size_t *state"
+    ]
+   ]
+  },
+  {
+   "why": "Granny, Bink decoder: one function has two names in src/: 0x435b0 and 0x436b0 are defined in expand.c and called in bink_decode.c",
+   "edits": [
+    [
+     "src/granny/bink/expand.c",
+     "__stdcall expand_memory(",
+     "__stdcall work_buffer_sizes("
+    ],
+    [
+     "near/bink/expand_with_near.c",
+     "__stdcall expand_frame(",
+     "__stdcall decode_picture("
+    ]
+   ]
+  },
+  {
+   "why": "Granny, Bink decoder: the same in the functions that wait in near/",
+   "edits": [
+    [
+     "near/bink/expand_with_near.c",
+     "\tunsigned int *state, unsigned int open_flags, unsigned int video_flags",
+     "\tsize_t *state, unsigned int open_flags, unsigned int video_flags"
+    ],
+    [
+     "near/bink/expand_plane.c",
+     "unsigned int plane, unsigned int *state",
+     "unsigned int plane, size_t *state"
+    ],
+    [
+     "near/bink/expand_plane.c",
+     "#include <string.h>\n",
+     "#include <string.h>\n#include <stddef.h>\n"
+    ],
+    [
+     "near/bink/draw_picture.c",
+     "(unsigned int)to ",
+     "(size_t)to ",
+     5
+    ],
+    [
+     "near/bink/draw_picture.c",
+     "(size_t)to & ~3)",
+     "(size_t)to & ~(size_t)3)"
+    ]
+   ]
+  },
+  {
+   "why": "Granny: a template of today does not look for a member of its base class by the bare name",
+   "edits": [
+    [
+     "src/granny/owner_list.h",
+     "while (Next != this)\n\t\t\tRemove(Next);",
+     "while (this->Next != this)\n\t\t\tRemove(this->Next);"
+    ]
+   ]
+  },
+  {
+   "why": "Granny: quaternion *= number stands twice in src/, as a member (vector_types.h) and beside it, with the same loop; C++ of today cannot choose",
+   "edits": [
+    [
+     "src/granny/session.cpp",
+     "inline quaternion &operator*=(quaternion &Q, real32 Scale)\n{\n\tfor (uint32 Index = 0; Index < 4; ++Index) {\n\t\tQ[Index] *= Scale;\n\t}\n\treturn Q;\n}\n\n",
+     ""
+    ]
+   ]
   }
  ]
 }
