@@ -164,6 +164,15 @@ Functions that do not match yet are taken from `near/` by the build, listed in `
 - Visual C++ 6 also catches access violations with `catch (...)`. No newer compiler does, so a damaged .grn file, which the original refuses, could end the program. All 760 files of the game are read without that.
 - `tests/granny.py` compares models, bones, poses, skinned vertices, normals, rays and attachments with a reader of its own for the sections of the files.
 
+## Oddities of the original
+
+Found by playing (`port/tests/play.py`); all lie in functions that equal the original, or in its data, and stay.
+
+- `e01_intro`: `script_entity_e::run_script` removes one animation twice, so the log has one "GrannyInvalidHandle".
+- Links back ("start") to missing maps or places: e02p03_a01, e03p03_a02, e05p03_a02, e08p03_a01. `area_switch3` in e03p01_a02 has no volume.
+- `barrel8` in e04p02_a02 begins below the floor and falls for ever.
+- A jump key that was bound anew keeps the old key too after a restart. After F1 in a level the main menu lies behind the help. More than 400 health fills all ammunition, once.
+
 ## Stand-ins
 
 - Drives and CD in `windows.h`: there are none, so the check finds no disc (next section).

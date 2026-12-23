@@ -81,7 +81,7 @@ A few rules keep the result honest:
 ## Port (started)
 
 [`port/`](port) turns the same source into a 64-bit program, with Android as the goal. Window, picture, sound and input are written on SDL3 instead of DirectX. It is a separate layer: it never changes
-`src/`, which stays the reconstruction ([design](port/docs/ARCHITECTURE.md), [building](port/docs/BUILD.md)). On a 64-bit PC all 63 levels load, draw and save. The Android app starts in the emulator and is played by touch; it has not run on a phone yet. Characters move with the reconstructed Granny. Nobody has played it through yet.
+`src/`, which stays the reconstruction ([design](port/docs/ARCHITECTURE.md), [building](port/docs/BUILD.md)). On a 64-bit PC a script plays the whole game, from the first level to the closing credits, on all three difficulties ([`play.py`](port/tests/play.py)); it puts the player at each place, so no person has walked all the ways yet. The Android app starts in the emulator and is played by touch; it has not run on a phone yet. Characters move with the reconstructed Granny.
 
 ## What you need
 
