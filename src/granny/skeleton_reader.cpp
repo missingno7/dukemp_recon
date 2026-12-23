@@ -527,8 +527,6 @@ void ReadComponent(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, component
 	}
 }
 
-// Near: 756 of 756 bytes, 0.95 of the instructions agree. The original keeps the mesh in two registers (esi only for the array of the first case, edi for all else);
-// then no register is left for the constant 0, and Data.Count is loaded after the call of Find.
 void ReadTriangles(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, texture_map &Textures, triangle_data const &Data)
 {
 	lock<mesh> Lock(Skeleton.Meshes[MeshIndex].Mesh);
@@ -538,27 +536,23 @@ void ReadTriangles(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, texture_m
 	switch (Data.Kind & 0xff000000) {
 		case 0x00000000: {
 			Mesh->field_38.Allocate(Data.Count);
-			uint16 *To = Mesh->field_38.Begin();
 			for (uint32 Index = 0; Index < Data.Count; ++Index) {
-				To[Index] = (uint16)Value[Index];
+				Mesh->field_38[Index] = (uint16)Value[Index];
 			}
 			break;
 		}
 		case 0x01000000: {
-			uint32 Count = Data.Count;
 			reference<texture> *Texture = Textures.Find(Number);
-			if (Count > 0 && Texture) {
+			if (Data.Count > 0 && Texture) {
 				Mesh->Triangles.SetCount(Mesh->Triangles.GetCount() + 1);
-				mesh &Target = *Lock.GetObject();
-				Target.field_68.Allocate(Mesh->Triangles.GetCount() + 1);
-				Target.field_68.Fill(0);
+				Mesh->field_68.Allocate(Mesh->Triangles.GetCount() + 1);
+				Mesh->field_68.Fill(0);
 				Mesh->Triangles.Last().Allocate(Data.Count * 3);
-				uint32 const *V = Data.GetValues();
-				for (uint32 Index = 0; Index < Data.Count; ++Index, ++V) {
-					uint32 Triangle = V[0];
-					Mesh->Triangles.Last()[Index * 3 + 0] = Mesh->field_38[Triangle * 3 + 0];
-					Mesh->Triangles.Last()[Index * 3 + 1] = Mesh->field_38[Triangle * 3 + 1];
-					Mesh->Triangles.Last()[Index * 3 + 2] = Mesh->field_38[Triangle * 3 + 2];
+				uint32 const *Triangle = Data.GetValues();
+				for (uint32 Index = 0; Index < Data.Count; ++Index, ++Triangle) {
+					Mesh->Triangles.Last()[Index * 3 + 0] = Mesh->field_38[*Triangle * 3 + 0];
+					Mesh->Triangles.Last()[Index * 3 + 1] = Mesh->field_38[*Triangle * 3 + 1];
+					Mesh->Triangles.Last()[Index * 3 + 2] = Mesh->field_38[*Triangle * 3 + 2];
 				}
 				++Skeleton.field_5c;
 				Skeleton.Meshes[MeshIndex].Textures.Append(*Texture);

@@ -1220,7 +1220,7 @@ Control, wrong rules on the same functions: without P 4.9 % of the priorities, w
 | "nothing brings the code nearer" | the draft has a value too many or too few: look for a name that is missing (0xcadf0) and not for an order | lane R6 |
 | one value too far in front, all simulations that push it back give the same result | that value should not be there: `key` in 0xa13c0. The tool named it (2980 to 92 bytes with `key` later), lane R6 had found it by hand (`default: key = part;`) | 0xa13c0 |
 
-Open, with the cause: duke_base 0x9fd20 (4 bytes: number of a piece), psm 0x4d10 (742 bytes: two ties). Drafts with the negatives are in near/ of the lane.
+Open, with the cause: duke_base 0x9fd20 (4 bytes: number of a piece). Draft with the negatives is in near/ of the lane.
 
 ## Lane S1 (functions whose structure was still wrong)
 
@@ -1252,7 +1252,7 @@ Open, with the cause: duke_base 0x9fd20 (4 bytes: number of a piece), psm 0x4d10
 Limits found (NEGATIVE unless marked):
 - 0x14c70 (4 bytes, `v ^ dir`): key of a product = `32 * n1 + 64 * n2 + 0x29` mod 65536, n1 the operand with the higher key (STRONG, fits 6 products). With `dir ^ v` all operands are right and only the sum has z, y, x instead of z, x, y; it would need dir.y = 1023 and dir.z = 1568 instead of 1569 and 1568. 47460 variants of eleven places do not give that.
 - 0x206a0 (9 bytes): everything after the scratch register for `n * sizeof(cspass_t)` is one step too far in the rotation; the original has two scratch values more (or one less) between that and the `lea` of `cshader->pass`. 11300 variants of the sum, size, allocation, pass pointer and copy loop: no.
-- skmod 0x2f80 (4 bytes): the order of the two reloads does not react to priorities (`regs.py --force`), declarations, extra locals, helpers or block structure (3300 variants).
+- skmod 0x2f80, solved: the result `bytes` is declared at the top with 0 and returned on both ways (PROVEN). The order of the two reloads did not react to priorities (`regs.py --force`), helpers or block structure (3300 variants).
 - 0xc270 (1 byte): 15700 variants with fail helpers, result variables and `break`, equal and mixed at the three error exits: the `je` stays at the last `return false`.
 - `ties.burns` repeats with a period of 8 on 0x14c70: "no burn helps" is no evidence there.
 
@@ -1275,10 +1275,12 @@ Limits found (NEGATIVE unless marked):
 - `evo.py` shows the best score per alternative, not that the alternatives work together. Set the choices back one by one, then compile all uniform combinations; take one where a repeated block has one form.
 - NEGATIVE: an empty `do { } while (0);` at every statement boundary changes nothing useful in 0x3f7d0, 0xfd4e0, 0x49650, 0x94c50, 0xd3710.
 - NEGATIVE: declarations moved to the top, own variables for each block and named heights do not move the tie of 0x89a40 (needs 12 or 13 variables with members).
-- Causes of the drafts that are left: 0x3f7d0 one scratch register too few before the first color; 0x94c50 the pointer route_dir needs a number in front of `segment * 12`; 0xfd4e0 number of an index temporary; 0x49650 one value number and about 30 temporaries. See near/.
+- Causes of the drafts that are left: 0x3f7d0 one scratch register too few before the first color; 0x94c50 the pointer route_dir needs a number in front of `segment * 12`; 0xfd4e0 number of an index temporary. See near/.
 - STRONG (psm 0x4d10): whether the first load of a member through a fresh pointer is folded into its use follows from the register colouring behind it. Do not search for a source form of the start before the registers of the loop agree.
 - A lower byte difference can be wrong: in psm 0x4d10 `a = desc->next` in front of the unfix gives 578 instead of 742 bytes, but the original loads the member behind the call. Compare the order of loads and calls before a better score is taken over.
-- Open: psm 0x4d10 (742 bytes; chain of register choices that begins with track->bone_count in edi instead of eax, and a `lea` for z of `v[i] += w`). Draft in near/ of lane S1.
+- PROVEN (psm 0x4d10, solved): the order of two reloads at the end of an inner loop follows from the enclosing loop and the type of the counter. `for (int a = first; a >= 0; a = inst->adescs[a].next)` with `for (int b = 0; ...)` gives it; `while (a >= 0) { ... a = desc->next; }` or an unsigned `b` changes the two reloads.
+- PROVEN (psm 0x4d10): the author uses the counter of the outer loops again inside (`i = track->bones[b];`). Sign: `tools/slots.py` shows one slot of the original for both variables.
+- PROVEN (duke_base 0x49650): one function can reach the same data in two ways: `mesh->points = ...` in the setup, `meshes[m].points[v]` in the loop. Searches that change all places alike do not find it.
 
 ## granny: inline budget seen in the controller, skeleton and call log units (lane GR7)
 

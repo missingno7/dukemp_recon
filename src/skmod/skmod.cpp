@@ -622,12 +622,13 @@ SKMOD_API void skmod_set_model_position(c_item_t *item, const vec3_t *position)
 	}
 }
 
-// Copies vertices, normals and indices of one part; returns the size of the data. Does not match yet (0x2f80, 4 bytes).
+// Copies vertices, normals and indices of one part; returns the size of the data.
 SKMOD_API unsigned int skmod_copy_mesh(c_item_t *item, int part, void *buffer, unsigned int size)
 {
+	unsigned int bytes = 0;
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	if (part >= 0 && part <= inst->part_count - 1) {
-		unsigned int bytes = inst->v_counts[part] * 2 * sizeof(vec3_t) + inst->i_counts[part] * sizeof(unsigned short);
+		bytes = inst->v_counts[part] * 2 * sizeof(vec3_t) + inst->i_counts[part] * sizeof(unsigned short);
 		if (buffer && size >= bytes) {
 			int err = GrannyLockSequenceForRendering(inst->sequence, 0x39, &inst->rendering);
 			if (err) {
@@ -655,7 +656,7 @@ SKMOD_API unsigned int skmod_copy_mesh(c_item_t *item, int part, void *buffer, u
 		return bytes;
 	}
 	ci_unfix(item);
-	return 0;
+	return bytes;
 }
 
 inline void ray_error(int err)

@@ -6,9 +6,11 @@
 #include "plugins/psm.h"
 #include "p3/if_message.h"
 #include "p3/if_mm.h"
+#include "p3/p3_asm.h"
 #include "p3/p3_defs.h"
 #include "p3/p3_system.h"
 #include "plugins/p3_inl.h"
+#include "game/vec3_mult.h"
 #include "psm_anim.h"
 
 static void psm_bone_set_ext(c_item_t *item, const vec3_t *position, const quat_t *rotation, const vec3_t *scale, int bone, int skeleton);
@@ -722,6 +724,86 @@ PSM_API int psm_adesc_reset_anim(c_item_t *item, int adesc, int stop_frame)
 	desc->frame_time = 0;
 	ci_unfix(item);
 	return frame;
+}
+
+PSM_API void psm_update_skeleton(c_item_t *item, int skeleton)
+{
+	unsigned int i;
+
+	ci_fix(item);
+	psm_inst_t *inst = (psm_inst_t *)item->mem_data;
+	psm_info_t *info = inst->info;
+	psm_data_t *data = (psm_data_t *)ci_get_mem_fix(info->model);
+	psm_skeleton_t *skel = &data->skeletons[skeleton];
+	matrix_t *matrices = inst->matrices[skeleton];
+	quat_t *scale_rotations = (quat_t *)_alloca(skel->bone_count * sizeof(quat_t));
+	vec3_t *scales = (vec3_t *)_alloca(skel->bone_count * sizeof(vec3_t));
+	quat_t *rotations = (quat_t *)_alloca(skel->bone_count * sizeof(quat_t));
+	vec3_t *positions = (vec3_t *)_alloca(skel->bone_count * sizeof(vec3_t));
+
+	if (inst->skeleton_flags[skeleton] & PSMIS_DIRTY) {
+		for (i = 0; i < skel->bone_count; i++) {
+			scale_rotations[i] = skel->ext[i].scale_rotation * skel->base[i].scale_rotation;
+			scales[i] = skel->base[i].scale * skel->ext[i].scale;
+			rotations[i] = skel->ext[i].rotation * skel->base[i].rotation;
+			positions[i] = skel->base[i].position + skel->ext[i].position;
+		}
+
+		for (int a = inst->first_adesc; a >= 0; a = inst->adescs[a].next) {
+			psm_adesc_t *desc = &inst->adescs[a];
+			c_item_t *anim_item;
+			psm_animation_t *anim = psm_get_anim_fix(info, desc->anim, &anim_item);
+			float t = desc->frame_time / anim->frame_times[desc->frame];
+			psm_track_t *track = &anim->tracks[skeleton];
+			for (int b = 0; b < track->bone_count; b++) {
+				i = track->bones[b];
+				psm_xform_t *base = &skel->base[i];
+				unsigned int next = desc->frame + 1;
+				if (next >= anim->num_frames)
+					next = 0;
+				psm_xform_t *from = &track->frames[desc->frame * track->bone_count + b];
+				psm_xform_t *to = &track->frames[next * track->bone_count + b];
+				quat_t scale_rotation, rotation, q;
+				vec3_t scale, position;
+
+				scale_rotation.slerp(from->scale_rotation, to->scale_rotation, t);
+				q.slerp(base->scale_rotation, scale_rotation, desc->cur_weight);
+				scale_rotation.rdiv(q, base->scale_rotation);
+				rotation.slerp(from->rotation, to->rotation, t);
+				q.slerp(base->rotation, rotation, desc->cur_weight);
+				rotation.rdiv(q, base->rotation);
+				scale.lerp(from->scale, to->scale, t);
+				scale *= desc->cur_weight;
+				position.lerp(from->position, to->position, t);
+				position *= desc->cur_weight;
+
+				scale_rotations[i].rmul(scale_rotation, scale_rotations[i]);
+				rotations[i].rmul(rotation, rotations[i]);
+				scales[i].addm(scale, scales[i]);
+				positions[i].addm(position, positions[i]);
+			}
+			ci_unfix(anim_item);
+		}
+
+		for (i = 0; i < skel->bone_count; i++) {
+			matrix_t m;
+			scale_rotations[i].get_imatrix(&matrices[i]);
+			matrices[i].rscale(scales[i]);
+			scale_rotations[i].get_matrix(&m);
+			matrices[i] *= m;
+			rotations[i].get_matrix(&m);
+			matrices[i] *= m;
+			matrices[i].rscale(vec3_t(skel->scales[i], skel->scales[i], skel->scales[i]));
+			matrices[i].rtranslate(positions[i]);
+			if (skel->parents[i] != 0xff)
+				mult_matrix_matrix_lo(&matrices[i], matrices[i], matrices[skel->parents[i]]);
+		}
+		for (i = 0; i < skel->bone_count; i++)
+			matrices[i].mult_left(skel->inv_matrices[i]);
+		inst->skeleton_flags[skeleton] &= ~PSMIS_DIRTY;
+	}
+	ci_unfix(info->model);
+	ci_unfix(item);
 }
 
 PSM_API void psm_update_gdata(c_item_t *item, unsigned int index)
