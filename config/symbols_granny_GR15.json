@@ -1,0 +1,172 @@
+{
+ "granny": {
+  "src/granny/unit_11070.cpp|_$E2": {
+   "rva": "0x11070",
+   "evidence": "initialiser 0 of the unit that starts at 0x11070 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_11070.cpp|_$E1": {
+   "rva": "0x11080",
+   "evidence": "body of the initialiser at 0x11070, jumped to from 0x11070"
+  },
+  "src/granny/unit_11070.cpp|_$E5": {
+   "rva": "0x11090",
+   "evidence": "initialiser 1 of the unit that starts at 0x11070 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_11070.cpp|_$E4": {
+   "rva": "0x110a0",
+   "evidence": "body of the initialiser at 0x11090, jumped to from 0x11090"
+  },
+  "src/granny/unit_11070.cpp|_$E8": {
+   "rva": "0x110b0",
+   "evidence": "initialiser 2 of the unit that starts at 0x11070 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_11070.cpp|_$E7": {
+   "rva": "0x110c0",
+   "evidence": "body of the initialiser at 0x110b0, jumped to from 0x110b0"
+  },
+  "src/granny/unit_11070.cpp|_$E11": {
+   "rva": "0x110d0",
+   "evidence": "initialiser 3 of the unit that starts at 0x11070 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_11070.cpp|_$E10": {
+   "rva": "0x110e0",
+   "evidence": "body of the initialiser at 0x110d0, jumped to from 0x110d0"
+  },
+  "src/granny/unit_11070.cpp|_$E14": {
+   "rva": "0x11100",
+   "evidence": "initialiser 4 of the unit that starts at 0x11070 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_11070.cpp|_$E13": {
+   "rva": "0x11110",
+   "evidence": "body of the initialiser at 0x11100, jumped to from 0x11100"
+  },
+  "src/granny/unit_11070.cpp|_$E17": {
+   "rva": "0x11130",
+   "evidence": "initialiser 5 of the unit that starts at 0x11070 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_11070.cpp|_$E16": {
+   "rva": "0x11140",
+   "evidence": "body of the initialiser at 0x11130, jumped to from 0x11130"
+  },
+  "src/granny/unit_1f280.cpp|_$E2": {
+   "rva": "0x1f280",
+   "evidence": "initialiser 0 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E1": {
+   "rva": "0x1f290",
+   "evidence": "body of the initialiser at 0x1f280, jumped to from 0x1f280"
+  },
+  "src/granny/unit_1f280.cpp|_$E5": {
+   "rva": "0x1f2a0",
+   "evidence": "initialiser 1 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E4": {
+   "rva": "0x1f2b0",
+   "evidence": "body of the initialiser at 0x1f2a0, jumped to from 0x1f2a0"
+  },
+  "src/granny/unit_1f280.cpp|_$E8": {
+   "rva": "0x1f2c0",
+   "evidence": "initialiser 2 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E7": {
+   "rva": "0x1f2d0",
+   "evidence": "body of the initialiser at 0x1f2c0, jumped to from 0x1f2c0"
+  },
+  "src/granny/unit_1f280.cpp|_$E11": {
+   "rva": "0x1f2e0",
+   "evidence": "initialiser 3 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E10": {
+   "rva": "0x1f2f0",
+   "evidence": "body of the initialiser at 0x1f2e0, jumped to from 0x1f2e0"
+  },
+  "src/granny/unit_1f280.cpp|_$E14": {
+   "rva": "0x1f310",
+   "evidence": "initialiser 4 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E13": {
+   "rva": "0x1f320",
+   "evidence": "body of the initialiser at 0x1f310, jumped to from 0x1f310"
+  },
+  "src/granny/unit_1f280.cpp|_$E17": {
+   "rva": "0x1f340",
+   "evidence": "initialiser 5 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E16": {
+   "rva": "0x1f350",
+   "evidence": "body of the initialiser at 0x1f340, jumped to from 0x1f340"
+  },
+  "src/granny/unit_1f280.cpp|_$E20": {
+   "rva": "0x1f370",
+   "evidence": "initialiser 6 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E19": {
+   "rva": "0x1f380",
+   "evidence": "body of the initialiser at 0x1f370, jumped to from 0x1f370"
+  },
+  "src/granny/unit_1f280.cpp|_$E23": {
+   "rva": "0x1f390",
+   "evidence": "initialiser 7 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E22": {
+   "rva": "0x1f3a0",
+   "evidence": "body of the initialiser at 0x1f390, jumped to from 0x1f390"
+  },
+  "src/granny/unit_1f280.cpp|_$E26": {
+   "rva": "0x1f3b0",
+   "evidence": "initialiser 8 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E25": {
+   "rva": "0x1f3c0",
+   "evidence": "body of the initialiser at 0x1f3b0, jumped to from 0x1f3b0"
+  },
+  "src/granny/unit_1f280.cpp|_$E29": {
+   "rva": "0x1f3d0",
+   "evidence": "initialiser 9 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E28": {
+   "rva": "0x1f3e0",
+   "evidence": "body of the initialiser at 0x1f3d0, jumped to from 0x1f3d0"
+  },
+  "src/granny/unit_1f280.cpp|_$E32": {
+   "rva": "0x1f3f0",
+   "evidence": "initialiser 10 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E31": {
+   "rva": "0x1f400",
+   "evidence": "body of the initialiser at 0x1f3f0, jumped to from 0x1f3f0"
+  },
+  "src/granny/unit_1f280.cpp|_$E35": {
+   "rva": "0x1f410",
+   "evidence": "initialiser 11 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E34": {
+   "rva": "0x1f420",
+   "evidence": "body of the initialiser at 0x1f410, jumped to from 0x1f410"
+  },
+  "src/granny/unit_1f280.cpp|_$E38": {
+   "rva": "0x1f430",
+   "evidence": "initialiser 12 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E37": {
+   "rva": "0x1f440",
+   "evidence": "body of the initialiser at 0x1f430, jumped to from 0x1f430"
+  },
+  "src/granny/unit_1f280.cpp|_$E41": {
+   "rva": "0x1f450",
+   "evidence": "initialiser 13 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E40": {
+   "rva": "0x1f460",
+   "evidence": "body of the initialiser at 0x1f450, jumped to from 0x1f450"
+  },
+  "src/granny/unit_1f280.cpp|_$E44": {
+   "rva": "0x1f470",
+   "evidence": "initialiser 14 of the unit that starts at 0x1f280 (6 pairs of the common header, in order)"
+  },
+  "src/granny/unit_1f280.cpp|_$E43": {
+   "rva": "0x1f480",
+   "evidence": "body of the initialiser at 0x1f470, jumped to from 0x1f470"
+  }
+ }
+}

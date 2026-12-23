@@ -10,9 +10,9 @@ struct bink;
 
 struct bink *__stdcall bink_open(void const *source, unsigned int flags);                                    /* 0x3c7f0 */
 void __stdcall bink_set_sound_track(int track);                                                               /* 0x3c7e0 */
-int __stdcall bink_copy_to_buffer(struct bink *bink, void *to, int stride, unsigned int height, unsigned int x, unsigned int y,
+int __stdcall bink_copy_frame(struct bink *bink, void *to, int stride, unsigned int height, unsigned int x, unsigned int y,
 	unsigned int flags);                                                                                  /* 0x3d940 */
-int __stdcall bink_do_frame(struct bink *bink);                                                               /* 0x3def0 */
+int __stdcall bink_decode_frame(struct bink *bink);                                                               /* 0x3def0 */
 void __stdcall bink_close(struct bink *bink);                                                                 /* 0x3e420 */
 
 #ifdef __cplusplus

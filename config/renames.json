@@ -163,5 +163,12 @@
 {"at": "granny:0x3ba60", "old": "??1?$owned_pointer@V?$read_lock@Vrst_controller@cas@@@@@@QAE@XZ", "new": "??1?$owned_pointer@V?$read_lock@Vtexture@@@@@@QAE@XZ", "why": "the lock destructor 0x19b50 calls texture::Unload 0x29b90 and 0x391c0 fills it from a texture reference"},
 {"at": "granny:0x35680", "old": "?UnlockNewTexture@session@@QAEIIPAXAAVcall_log_entry@@@Z", "new": "?UnlockNewTexture@session@@QAEIPBUgranny_new_texture@@IAAVcall_log_entry@@@Z", "why": "the export GrannyUnlockNewTexture logs a granny_new_texture and a number; 0x394e0 stores the number in the texture"},
 {"at": "granny:0x3e7d0", "old": "_open_sound@4", "new": "_thread_entry@4", "why": "it is the start routine that 0x3e770 gives to CreateThread: it calls the function of its block; nothing opens sound"},
-{"at": "granny:0x3e7f0", "old": "_close_file@4", "new": "_close_thread@4", "why": "its only argument is the block that 0x3e770 returns: it closes the thread handle and frees the block"}
+{"at": "granny:0x3e7f0", "old": "_close_file@4", "new": "_close_thread@4", "why": "its only argument is the block that 0x3e770 returns: it closes the thread handle and frees the block"},
+{"at": "granny:0x3d3f0", "old": "_go_to_frame", "new": "_seek_frame", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"},
+{"at": "granny:0x3d710", "old": "_fill_sound", "new": "_insert_silence", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"},
+{"at": "granny:0x3d890", "old": "_io_thread@8", "new": "_reading_thread@8", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"},
+{"at": "granny:0x3dec0", "old": "_start_sync", "new": "_start_timing", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"},
+{"at": "granny:0x3e3f0", "old": "_end_decode", "new": "_end_outside_time", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"},
+{"at": "granny:0x3e500", "old": "_end_blit", "new": "_end_frame_timer", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"},
+{"at": "granny:0x3e600", "old": "_bink_check_sound@4", "new": "_bink_feed_sound@4", "why": "names of the Bink unit reviewed: our earlier name resembled a library API or said more than the code shows"}
 ]

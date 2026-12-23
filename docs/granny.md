@@ -194,6 +194,37 @@ Proven patterns:
 - EH handler stubs and funclets are never listed in config/accepted.json (0 of 322): they are checked with their owner. 204 of the 255 "open" thunks behind 0x50000 belong to strict functions.
 - CharacterTypes (0x6f2c4): 4 bytes at 0x6f3c4 (a pointer to 0x75fb0, nobody refers to it) belong to no unit; because of them IsDigit 0x2ff20 cannot be proven.
 
+## The Bink decoder linked into granny.dll (packages B1, B2)
+
+**Units** (all names are ours):
+- `src/granny/bink/bink_texture_handler.cpp` 0x3c280-0x3c6d0, profile `granny`, `-GR-` (PROVEN: strict; the original class has no RTTI). The memory functions
+  0x3c370/0x3c3f0 stand between the initialisers of the file and the class, so they are in the same object (STRONG); `rad_memory.c` is gone.
+- `src/granny/bink/bink_decode.c` 0x3c6f0-0x3e7f0, profile `bink` (sp4 `-O2 -G6`, PROVEN by strict functions).
+- `src/granny/bink/fft.c` 0x3e810-0x3f070 and `fft_butterflies.c` 0x3f380-0x42010, profile `bink` (PROVEN). The boundary between the two is STRONG only.
+  The transform has the shape of a well-known free package (HYPOTHESIS, from memory; nothing was copied, all code was written from the disassembly).
+
+**Proven patterns:** a tail call of a function to itself becomes a loop (transform_recursive is written recursively); float copies `a[i] = a[j]` in the
+reorder functions need every source in a local first (x0r = a[..]), then the stores; a butterfly function matches when written as load sums into x0r..x3i,
+store, rotate through x0r/x0i; declaring locals inside the innermost block changes register allocation (bink_decode_frame, feed_sound).
+
+**Near misses** (in `near/`): transform_16_2 0x42010 (1792 bytes, two stack slots swapped, 552 differ), make_twiddles 0x3e950 (10 bytes), reorder 0x3eda0
+and reorder_conjugate 0x3f070 (far), GetLayout 0x3c460 (5), GetLayoutAs 0x3c510 (3), bink_open 0x3c7f0 (403), bink_decode_frame 0x3def0 (922; 8 with
+`volatile` on reader.read_error and the three reader times, which is not proven), bink_set_sound_on 0x3e620 (2). search.py refuses functions of fft.c and
+bink_decode.c ("the function in the scratch unit does not give the code of the normal build").
+
+**Inline assembly of the original:** `multiply_divide` (mul with div of the 64-bit product) in `bink_assembly.h`; `lock_increment` and `lock_decrement` in `src/granny/lock_counter.h`,
+used by Granny's own code too (evidence and sites: `config/assembly.json`). The file reader uses them at 0x468d0 (mul/div) and 0x46570, 0x46960, 0x469c0, 0x46a40, 0x46aa0 (lock).
+A constant or a value that is written to the stack and read back at once, in a function that has a frame pointer without need, is their sign.
+
+**For B3 and B4:** names and offsets of the file reader (`struct bink_io`) are in `bink_internal.h` with their evidence: the reader is 0x464b0-0x46c30
+(open 0x464b0, header 0x46570, frame 0x46620, round 0x46960, set buffer 0x469c0, close 0x46a40, read ahead 0x46aa0, throttle 0x468d0: it sleeps so that
+reads do not exceed bytes_per_second). The reader has no `volatile` proof for read_error and the time sums yet: check there. The rest of the transform
+(0x42710 transform_8, 0x42940, 0x42bb0, 0x42c60, 0x42d10, 0x42d40, 0x42e00) is bound by name in config/symbols_granny.json and follows
+transform_16 in style; `real_transform` 0x3e810 is used from 0x43830.
+
+**Limit of the checker:** `??1bink_texture_handler` and `??_Gtexture_handler` compare as MISMATCH because with `-GR-` our unit emits a base vtable without
+RTTI; both are duplicates of functions placed elsewhere.
+
 ## Avoid
 - Names from later Granny versions (2.x) or from memory of the SDK. Only what this file or `skmod` proves counts as original.
 - `-Ob2` habits of the game's code: a helper that is called in the original is not `inline` here.

@@ -82,14 +82,14 @@ texture_handler *bink_texture_handler::Convert(texture_data const &Source, void 
 	bink_set_sound_track(-1);
 	struct bink *Movie = bink_open(Data, (Alpha ? 0x100000 : 0) | 0x7c084000);
 	if (Movie) {
-		bink_do_frame(Movie);
+		bink_decode_frame(Movie);
 		unsigned int Format;
 		if (Reversed) {
 			Format = Alpha ? 6 : 2;
 		} else {
 			Format = Alpha ? 5 : 1;
 		}
-		bink_copy_to_buffer(Movie, To, Wanted.Stride, Wanted.Height, 0, 0, Format | 0x80000000);
+		bink_copy_frame(Movie, To, Wanted.Stride, Wanted.Height, 0, 0, Format | 0x80000000);
 		bink_close(Movie);
 		return this;
 	}

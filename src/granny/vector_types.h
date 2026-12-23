@@ -245,7 +245,7 @@ inline quaternion Multiply(quaternion const &A, quaternion const &B)
 	real32 AW = A[3];
 	vector3 BV(B[0], B[1], B[2]);
 	real32 BW = B[3];
-	vector3 V = Cross(AV, BV) + BV * AW + BW * AV;
+	vector3 V = Cross(AV, BV) + AW * BV + BW * AV;
 	return quaternion(V[0], V[1], V[2], AW * BW - Dot(AV, BV));
 }
 

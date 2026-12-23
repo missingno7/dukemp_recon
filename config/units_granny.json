@@ -1,5 +1,7 @@
 {"units": [
 {"src": "src/granny/bink/bink_decode.c", "module": "granny", "profile": "bink"},
+{"src": "src/granny/unit_11070.cpp", "module": "granny", "profile": "granny"},
+{"src": "src/granny/unit_1f280.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/animation_affector.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/bone.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/bone_binding.cpp", "module": "granny", "profile": "granny"},

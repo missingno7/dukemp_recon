@@ -240,36 +240,6 @@
    ]
   },
   {
-   "file": "src/granny/granny.cpp",
-   "function": "entrance_counter::Increment",
-   "size": 3,
-   "sites": [
-    "granny:0x17f2",
-    "granny:0x1de2",
-    "granny:0x1fe2",
-    "granny:0x2252",
-    "granny:0x23d2",
-    "granny:0x2642"
-   ],
-   "level": "STRONG",
-   "evidence": "lock inc byte ptr [eax] at 114 places of granny.dll, always behind mov eax from a stack slot that holds the address of a 4-byte counter. The counter is a 4-byte variable (it is compared as one right behind), but the instruction has a byte operand: that is what its inline assembler takes for [eax] without a size."
-  },
-  {
-   "file": "src/granny/granny.cpp",
-   "function": "entrance_counter::Decrement",
-   "size": 3,
-   "sites": [
-    "granny:0x1934",
-    "granny:0x1981",
-    "granny:0x19ce",
-    "granny:0x1a1b",
-    "granny:0x1ace",
-    "granny:0x1b45"
-   ],
-   "level": "STRONG",
-   "evidence": "lock dec byte ptr [eax] at 444 places of granny.dll, always behind mov eax from a stack slot that holds the address of a 4-byte counter. The counter is a 4-byte variable (it is compared as one right behind), but the instruction has a byte operand: that is what its inline assembler takes for [eax] without a size."
-  },
-  {
    "file": "src/granny/text.cpp",
    "function": "TextToInteger",
    "size": 6,
@@ -278,6 +248,57 @@
    ],
    "level": "STRONG",
    "evidence": "fld qword ptr [ebp-8]; fistp dword ptr [ebp+8] at 0x2fd97, the only fistp of Granny's own code (below 0x3c280). The other conversions call __ftol (0x5082c), which truncates; this one rounds. The function has a frame pointer although the module is compiled without them: C2 makes one for a function with inline assembler. The value is stored and loaded again from the same slot without need."
+  },
+  {
+   "file": "src/granny/bink/bink_assembly.h",
+   "function": "multiply_divide",
+   "size": 7,
+   "sites": [
+    "granny:0x3d092",
+    "granny:0x3d84d",
+    "granny:0x3da3f",
+    "granny:0x3da5f",
+    "granny:0x3e05b",
+    "granny:0x468f0"
+   ],
+   "level": "STRONG",
+   "evidence": "mul ecx; mov ecx from a stack slot; div ecx: the 64-bit product is divided directly, at 8 places of the Bink part (0x3d1d5 and 0x3d2cd have another slot). For a 64-bit quotient VC6 calls __aulldiv, and for a 32-bit product it clears edx before div; neither happens here. The operands are stored to the stack and read back at once, at 0x468e3 even the constant 1000."
+  },
+  {
+   "file": "src/granny/lock_counter.h",
+   "function": "lock_increment",
+   "size": 3,
+   "sites": [
+    "granny:0x17f2",
+    "granny:0x1de2",
+    "granny:0x1fe2",
+    "granny:0x2252",
+    "granny:0x23d2",
+    "granny:0x2642",
+    "granny:0x3d4df",
+    "granny:0x3e118",
+    "granny:0x46583"
+   ],
+   "level": "STRONG",
+   "evidence": "lock inc byte ptr [eax] at 114 places of granny.dll, always behind mov eax from a stack slot that holds the address of a 4-byte counter. The counter is a 4-byte variable (it is compared as one right behind), but the instruction has a byte operand: that is what its inline assembler takes for [eax] without a size. The Bink part has the same shape (last three sites)."
+  },
+  {
+   "file": "src/granny/lock_counter.h",
+   "function": "lock_decrement",
+   "size": 3,
+   "sites": [
+    "granny:0x1934",
+    "granny:0x1981",
+    "granny:0x19ce",
+    "granny:0x1a1b",
+    "granny:0x1ace",
+    "granny:0x1b45",
+    "granny:0x3d6d2",
+    "granny:0x3e224",
+    "granny:0x468c1"
+   ],
+   "level": "STRONG",
+   "evidence": "lock dec byte ptr [eax] at 444 places of granny.dll, always behind mov eax from a stack slot that holds the address of a 4-byte counter. The counter is a 4-byte variable (it is compared as one right behind), but the instruction has a byte operand: that is what its inline assembler takes for [eax] without a size. The Bink part has the same shape (last three sites)."
   }
  ]
 }
