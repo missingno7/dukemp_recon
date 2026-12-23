@@ -170,7 +170,7 @@ struct phys_corner_t {  // two planes; size 0x40
 	(slides)->insert(n, &(slide)); \
 }
 
-// Does not match yet (0xda40, 14 bytes: docs/idioms.md, "Lane EXE"). It stands here because trace_bound (0xeb00) behind it is exact only with this function in front.
+// trace_bound (0xeb00) behind it is exact only with this function in front.
 void find_slides(int count, phys_plane_t *none, phys_plane_t *planes, phys_corner_t *corners, vptrlist_t *slides, vdatalist_t *contacts,
 	const vec3_t &dir, const vec3_t &delta, const vec3_t &velocity, const vec3_t &down, const char *indent, object_e *object)
 {
@@ -212,25 +212,26 @@ void find_slides(int count, phys_plane_t *none, phys_plane_t *planes, phys_corne
 		if (PHYS_WATCH(object))
 			message("%s  \\gsngl: norm <%.02f %.02f %.02f> cutt %s nwlk %s", indent, planes[i].normal[0], planes[i].normal[1], planes[i].normal[2],
 				planes[i].edge ? "Y" : "N", planes[i].steep ? "Y" : "N");
-		if (planes[i].edge)
+		p = &planes[i];
+		if (p->edge)
 			continue;
-		project_vector(planes[i].normal, delta, &planes[i].slide.delta);
-		if (planes[i].slide.delta.length_squared() < SLIDE_MIN)
+		project_vector(p->normal, delta, &p->slide.delta);
+		if (p->slide.delta.length_squared() < SLIDE_MIN)
 			continue;
-		planes[i].slide.delta.scaled_add(planes[i].normal, 0.1f);
-		if (planes[i].steep && planes[i].slide.delta[1] > 0.0f)
+		p->slide.delta.scaled_add(p->normal, 0.1f);
+		if (p->steep && p->slide.delta[1] > 0.0f)
 			continue;
-		planes[i].slide.length = planes[i].slide.delta.length_squared();
-		planes[i].slide.plane = &planes[i];
-		planes[i].slide.other = 0;
-		if (planes[i].slide.length >= SLIDE_MIN) {
+		p->slide.length = p->slide.delta.length_squared();
+		p->slide.plane = p;
+		p->slide.other = 0;
+		if (p->slide.length >= SLIDE_MIN) {
 			vec3_t v;
 			bool free = true;
 			v = planes[i].slide.delta;
 			v.normalize();
 			for (j = i + 1; free && j < count; j++) {
 				if (!planes[j].edge && planes[i].object != planes[j].object) {
-					if (vec3_dot(v, planes[j].normal) > -0.707f)
+					if ((v ^ planes[j].normal) > -0.707f)
 						free = true;
 					else
 						free = false;
@@ -276,9 +277,9 @@ void find_slides(int count, phys_plane_t *none, phys_plane_t *planes, phys_corne
 		}
 	}
 	for (i = 0; i < count; i++) {
-		if (!planes[i].steep)
-			continue;
 		p = &planes[i];
+		if (!p->steep)
+			continue;
 		phys_corner_t *c = &corners[i * count + i];
 		c->normal.addm(down, p->normal);
 		c->normal.normalize();

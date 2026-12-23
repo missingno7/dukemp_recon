@@ -1,15 +1,18 @@
-// not matched: 4 of 1230 bytes. Behaviour: same instructions as the original, only two register loads change places
+// not accepted: all 1230 bytes are equal, but only with `proc = NULL` and `group = NULL`, which nothing reads. Two accepted functions of the module have such values (0x7e3e0, 0xe2640); for this one it is a HYPOTHESIS.
+// Without them 4 bytes differ (two reloads change places). Cause and rule: docs/idioms.md, "Order of two reloads".
 // unit: src/duke_base/classes/ui_hdl_episode_e.cpp
 // before: void ui_hdl_episode_e::sub_a01f0(int id)
 void ui_hdl_episode_e::sub_9fd20()
 {
 	char str[256];
+	entity_proc_t *proc = NULL;
+	ui_group_e *group = NULL;
 	int episode = 0;
 	int x = 0;
 	int count = 0;
 	int last = 9;
-	entity_proc_t *proc = (entity_proc_t *)process_get("__ui_proc");
-	ui_group_e *group = (ui_group_e *)window->vf_74(4);
+	proc = (entity_proc_t *)process_get("__ui_proc");
+	group = (ui_group_e *)window->vf_74(4);
 
 	if (group) {
 		def_pool_t *pool = game_module->sub_e6d10(DEF_EPISODES);

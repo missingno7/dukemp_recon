@@ -7,8 +7,8 @@ As far as we know, neither the game nor this version of the engine was ever rele
 function. A function counts as done only when the original compiler produces the same bytes as the original program, and every address in it
 points to the right place.
 
-**The game builds and runs from this source.** `python -I tools/build.py` makes all programs of the game except `granny.dll`, an animation library
-that is still being reconstructed ([docs/build.md](docs/build.md)). A few functions are not exact yet; the build uses the closest version of each. You need the
+**The game builds and runs from this source.** `python -I tools/build.py` makes all programs of the game except `granny.dll`, the animation library
+of a third party ([docs/build.md](docs/build.md)). The port in `port/` uses our reconstruction of that library too, for the part the game needs. A few functions are not exact yet; the build uses the closest version of each. You need the
 data of the original game. A short test beside the original found no difference in behaviour ([docs/runtime.md](docs/runtime.md)).
 
 ## Status
@@ -19,17 +19,17 @@ data of the original game. A short test beside the original found no difference 
 |---|---|---:|---:|
 | Game code (duke_base.dll) | `█████████████████████████████░` 99.2% | 8,688 / 8,697 | 1,133,102 / 1,141,844 |
 | Shared engine library (p3shared.dll) | `████████████████████████████░░` 96.4% | 1,602 / 1,605 | 187,399 / 194,346 |
-| Engine and main program (prism3d.exe) | `█████████████████████████████░` 98.1% | 1,278 / 1,279 | 143,078 / 145,774 |
+| Engine and main program (prism3d.exe) | `██████████████████████████████` 100.0% | 1,279 / 1,279 | 145,774 / 145,774 |
 | OpenGL renderer (gl.dll) | `██████████████████████████████` 100.0% | 67 / 67 | 23,785 / 23,785 |
 | Direct3D 8 renderer (dx8.dll) | `██████████████████████████████` 100.0% | 135 / 135 | 22,888 / 22,888 |
 | Model code (pmd.dll, psm.dll, skmod.dll) | `██████████████████████████████` 100.0% | 314 / 314 | 64,006 / 64,006 |
 | Image, sound and other loaders (loaders.dll) | `██████████████████████████████` 100.0% | 74 / 74 | 24,131 / 24,131 |
 | Sound, input and client (ds8.dll, input.dll, client.dll) | `██████████████████████████████` 100.0% | 166 / 166 | 27,412 / 27,412 |
-| **Total** | `█████████████████████████████░` 98.8% | 12,324 / 12,337 | 1,625,801 / 1,644,186 |
+| **Total** | `█████████████████████████████░` 99.0% | 12,325 / 12,337 | 1,628,497 / 1,644,186 |
 
 Of this, 105 functions (38,807 bytes) come from source that our tools generate: the functions that connect the modules. The game classes were first drafted by a tool and are now written and maintained by hand. 1,124 matched functions still have a placeholder name such as `sub_e1930` or `vf_94`, and many members one such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers. 2,391 of the matched ones are clean-up code for exceptions; the checker compares it together with the function it belongs to.
 
-3,360 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
+3,361 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
 
 67 of the matched functions (40,735 bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). A further 91 functions (12,777 bytes) come from separate assembler files, which the original had for the fast versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.
 
@@ -37,7 +37,7 @@ Not part of the game and not counted above: `granny.dll`, a library of a third p
 
 | Library | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| granny.dll, part the game uses | `████████████████████████████░░` 95.2% | 2,233 / 2,503 | 217,743 / 228,694 |
+| granny.dll, part the game uses | `████████████████████████████░░` 95.4% | 2,234 / 2,503 | 218,381 / 228,694 |
 
 <!-- progress:end -->
 

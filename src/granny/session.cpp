@@ -1155,7 +1155,6 @@ granny_result session::GetBoneIndexFromName(uint32 *Index, char const *Name, gra
 	return Call.End(GrannyOK);
 }
 
-// Not equal yet, but complete: the original loads the session before the arguments of WriteBone, ours after them; the rest are registers.
 granny_result session::GetBoneState(granny_transform_state *State, granny_sequence const &Sequence, uint32 Bone, uint32 Present, call_log_entry &Call)
 {
 	sequence_entry *Entry;
@@ -1177,7 +1176,8 @@ granny_result session::GetBoneState(granny_transform_state *State, granny_sequen
 		State->ParentIndex = 0;
 	}
 	State->Present = Present;
-	WriteBone(*State, Source->Current, Source->CurrentMatrix);
+	matrix_transform const &World = Source->CurrentMatrix;
+	WriteBone(*State, Source->Current, World);
 	if (State->Present & RadiusPresent) {
 		vector3 Radius;
 		Radius = Multiply(Source->CurrentMatrix.Matrix, vector3(Source->field_c, Source->field_c, Source->field_c));
@@ -1186,7 +1186,7 @@ granny_result session::GetBoneState(granny_transform_state *State, granny_sequen
 	if (State->Present & BoxPresent) {
 		vector3 BoxMinimum = LargestVector;
 		vector3 BoxMaximum = SmallestVector;
-		AddBoxCorners(BoxMinimum, BoxMaximum, Source->CurrentMatrix.Position, Source->CurrentMatrix.Matrix, Source->field_10);
+		AddBoxCorners(BoxMinimum, BoxMaximum, World.Position, Source->CurrentMatrix.Matrix, Source->field_10);
 		MemoryCopy(State->BoxMinimum, &BoxMinimum, sizeof(BoxMinimum));
 		MemoryCopy(State->BoxMaximum, &BoxMaximum, sizeof(BoxMaximum));
 	}

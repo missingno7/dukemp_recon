@@ -1186,7 +1186,6 @@ Parentheses and stores in the scheduler (all PROVEN by a STRICT match of the fun
 - `tools/regs.py .. --force LABEL=PRIORITY` compiles the draft with one priority changed (a diagnosis, never a match). In 0xa13c0 one point more for one loop pointer moved the agreement from 0.971 to 0.993 without stack offsets;
   the cause then was a live range too many 60 lines later. Look for ties first: equal priorities, decided by the key, are where a small error of the text turns a whole region.
 - `tools/slots.py MODULE RVA DRAFT.cpp` maps the slots of the original to ours once only offsets differ; the variables that share a slot in the original can be read off it.
-- Reloads at the end of a loop (0x9fd20, open): the piece with the higher number stands first; the pieces are numbered when the ranges are split, in descending order of the first numbers, not by priority.
 
 ## Lane REGS (why C2 gives a register to one value and not to another; tools/regs.py)
 
@@ -1281,6 +1280,8 @@ Limits found (NEGATIVE unless marked):
 - PROVEN (psm 0x4d10, solved): the order of two reloads at the end of an inner loop follows from the enclosing loop and the type of the counter. `for (int a = first; a >= 0; a = inst->adescs[a].next)` with `for (int b = 0; ...)` gives it; `while (a >= 0) { ... a = desc->next; }` or an unsigned `b` changes the two reloads.
 - PROVEN (psm 0x4d10): the author uses the counter of the outer loops again inside (`i = track->bones[b];`). Sign: `tools/slots.py` shows one slot of the original for both variables.
 - PROVEN (duke_base 0x49650): one function can reach the same data in two ways: `mesh->points = ...` in the setup, `meshes[m].points[v]` in the loop. Searches that change all places alike do not find it.
+- NEGATIVE (2026-12-23): 0x94c50 does not react to inline accessors for the points and tangents (by reference, const reference, pointer, through the object), to `v + i` or `(&v[0])[i]`, nor to the form of `next`. A wrapper round get_line_point_squaredist makes it worse.
+- NEGATIVE (2026-12-23): 0x206a0 does not react to other counters, signedness or new counters in its last three loops, nor to the type of `bytes`. `sinst_t *out` or `cshader->pass_count` as the limit make it worse.
 
 ## granny: inline budget seen in the controller, skeleton and call log units (lane GR7)
 
@@ -1290,3 +1291,15 @@ Limits found (NEGATIVE unless marked):
 - `this->owned_pointer<T>::~owned_pointer()` calls the destructor itself; `this->~owned_pointer()` calls the scalar deleting one.
 - PROVEN (0x17a50): a scope object's destructor that stores a counter plus one writes it through a local (`uint32 Next = FrameNumber + 1;`).
 - STRONG: template members of owning pointers come out by explicit instantiation (`template class owned_pointer<T>;`, 12 of 0x3b240 to 0x3bac0).
+
+## Order of two reloads behind a loop = numbers of the live ranges (2026-12-23)
+PROVEN in C2.DLL 13.00.9044 by tracing GrgNewGlobreg 0x1070637f, ColRemoveGlobregFromHashTable 0x107068f2, GrgAirlockEnterloads 0x10706528 (tools/live_numbers.py), and by two predictions that came true (0x2f80, 0x9fd20). The rule is also in research/c2scope_regs/regalloc.md 3.6.9. The compiler of granny.dll (SP5) works the same way: 0x10723758, 0x10724a85, 0x10724967 (tools/live_numbers_sp5.py), STRONG.
+1. First every distinct constant of the function gets a number, in the order of the code. Constants with too few uses give theirs back at once, in the order of `value & 63` (an address: number of its symbol & 63, which depends on the declarations in front), equal: newest first.
+2. Then the names get numbers in the order in which the front end FIRST MENTIONS them: `this` and the parameters (last one first), then locals. `T x = 0;` mentions x, `T x;` alone does not. Returned numbers are used first, the last returned one first; then new ones.
+3. When ranges are split the pieces are numbered parent by parent in ascending number of the parent, again from the returned numbers (last returned first). So usually the parent with the LOWER number gets the HIGHER piece.
+4. Reloads on an edge stand in ascending number of the piece. If they are moved from both successors in front of the branch (0x9fd20) the order turns round (STRONG, one function).
+Levers: a local that is mentioned earlier (set where it is declared), one more or one fewer constant with a single use. No lever: priorities, a declaration without a value, signed/unsigned, while/for, unless they change the first mention.
+- skmod 0x2f80: `bytes` was mentioned behind `inst`. `unsigned int bytes = 0;` at the top and `return bytes;` at the end: STRICT.
+- Original habit, PROVEN by accepted functions: values set at the declaration and set again before use (`int count = 0;` 0x7e3e0, `int new_episode = -1; int new_part = -1;` 0xe2640); without them both functions are lost.
+- granny 0x37780: the registers are edi = Mesh, ebx = its second counter (Mesh + const, 48 a step), ebp = this. Ours: this 33, counter 38, Mesh 58; the original needs Mesh < counter < this. `this` gets the number of the x87 value that is given up last
+  (now Distance 33), the counter that of the one before (Cosine 38), Mesh that of the group in front of the four (58). So the original has a fifth x87 value there, or Distance is given up earlier and one more split name is mentioned before Mesh. HYPOTHESIS which.

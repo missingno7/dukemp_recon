@@ -5,13 +5,13 @@
 #include <float.h>
 #include "p3/p3_math.h"
 #include "plugins/plugin.h"
-#include "plugins/p3_inl.h"
 #include "plugins/granny.h"
 #include "plugins/skmod.h"
 #include "p3/if_message.h"
 #include "p3/if_vfs.h"
 #include "p3/if_rend.h"
 #include "p3/p3_system.h"
+#include "plugins/p3_inl.h"
 
 #define SKMOD_API extern "C" __declspec(dllexport)
 
