@@ -1,24 +1,17 @@
 // actor_weap_pcannon: layout and slots recovered by tools/classgen.py; all names of members are ours.
 #ifndef GAME_ACTOR_WEAP_PCANNON_E_H
 #define GAME_ACTOR_WEAP_PCANNON_E_H
+#include "game/weapon_sounds.h"
 #include "game/gen/class_131598.h"
 
 extern const char *classname_actor_weap_pcannon;
 
 class actor_proj_plasma_e;
 
-// Ring of values; nothing in the program reads it
-struct pcannon_samples_t {	// size 0x1c, names ours
-	float values[5];	// 0x0
-	int pos;	// 0x14
-	int size;	// 0x18
-	pcannon_samples_t() { memset(values, 0, sizeof(values)); pos = 0; size = 5; }
-};
-
 class actor_weap_pcannon_e : public class_131598 {	// size 0xccc
 public:
 	float charge_time;	// 0xbf4: how long the owner charges
-	pcannon_samples_t samples;	// 0xbf8
+	weapon_sounds_t sounds;	// 0xbf8
 	snd_element_t *dryfire;	// 0xc14
 	snd_element_t *charge_sound;	// 0xc18
 	snd_element_t *attack_sound;	// 0xc1c

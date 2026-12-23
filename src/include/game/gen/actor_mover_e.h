@@ -14,6 +14,7 @@ public:
 	float friction;	// 0xb04
 	float friction_scale;	// 0xb08
 	vec4_t ground_plane;	// 0xb0c
+	skmod_model_t *sub_3e3e0(const char *shader, const char *path);	// loads a mesh of particles
 	actor_mover_e();
 	virtual ~actor_mover_e();
 	virtual const char *get_classname() { return classname_actor_mover; }

@@ -823,6 +823,53 @@ int game_module_t::sub_e9270(const char *map, int *part, int *section)
 	return e;
 }
 
+int sub_e9660(const char *path);
+unsigned long sub_e96c0(unsigned long size, char *drives);
+int sub_e96e0(const char *path, struct _stat *st);
+int sub_e9700(const char *root, char *name, unsigned long size);
+
+// Looks for the drive that holds the file, first the given one. The label of the disc must be "volume" if that is given.
+bool game_module_t::sub_e9340(const char *file, const char *volume, const char *drive)
+{
+	char path[256];
+	struct _stat st;
+	bool found = false;
+
+	if (drive && *drive && sub_e9660(drive)) {
+		sprintf(path, "%s%s", drive, file);
+		if (!sub_e96e0(path, &st) && st.st_size)
+			found = true;
+	}
+	if (!found) {
+		unsigned long size = sub_e96c0(0, 0);
+		char *drives = (char *)mem_sys_alloc(size);
+		sub_e96c0(size, drives);
+		char *p = drives;
+		while (!found && p && strlen(p)) {
+			if (sub_e9660(p)) {
+				sprintf(path, "%s%s", p, file);
+				if (!sub_e96e0(path, &st) && st.st_size) {
+					cvar_get("g_cd_drive")->set(p);
+					found = true;
+				}
+			}
+			p += strlen(p) + 1;
+		}
+		mem_sys_free(drives);
+	}
+	if (found) {
+		if (strlen(path) >= 3) {
+			char label[256] = { 0 };
+			if (strstr(path, ":"))
+				strstr(path, ":")[1] = 0;
+			sub_e9700(path, label, 255);
+			if (volume && strcmp(label, volume))
+				found = false;
+		}
+	}
+	return found;
+}
+
 bool game_module_t::sub_e9560(char *name, int name_size, char *path, int path_size)
 {
 	for (int i = 0; i < 100000; i++) {

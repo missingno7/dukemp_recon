@@ -48,6 +48,17 @@ void player_state_8_t::restore(actor_player_e *p, void *file)
 	spawn_search_stop();
 }
 
+void player_state_8_t::think(actor_player_e *p)
+{
+	vf_16(p);
+	vf_17(p);
+	p->set_height_scale(1.0f);
+	double now = p->server->loc_time;
+	p->field_ea8 = now;
+	if (p->field_bd4 && !p->field_bd4->mass.physics)
+		p->sub_775d0(3);
+}
+
 void player_state_8_t::physics(actor_player_e *p)
 {
 }

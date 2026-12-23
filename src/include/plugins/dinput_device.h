@@ -14,7 +14,7 @@
 #include "p3/if_inp.h"
 
 struct hw_context_t {  // size 8 or more
-	HINSTANCE instance;      // 0x0
+	HWND main;                // 0x0  the window that exists always
 	HWND window;             // 0x4
 };
 

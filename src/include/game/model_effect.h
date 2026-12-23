@@ -7,6 +7,15 @@ class electric_effect_t;
 class fire_effect_t;
 class glow_effect_t;
 
+// Data of a skeletal model, as far as it is used here
+struct effect_skin_t {
+	char unk_0[0x100];
+	int part_count;	// 0x100
+	char unk_104[0x10];
+	int *vertex_counts;	// 0x114
+	unsigned int *index_counts;	// 0x118
+};
+
 // Skinned copy of one part of the model with the effect that runs on it.
 template <class T> struct model_effect_part_t {	// size 0x14
 	int index;	// 0x0

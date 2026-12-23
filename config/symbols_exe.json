@@ -1,2148 +1,556 @@
 {
- "prism3d": {
-  "?log_open@@YA_NPBD_N@Z": {
-   "rva": "0x1000",
-   "evidence": "name inferred; string '******** : prism3d.log created on : %s'; called by 0x24c90"
-  },
-  "?log_close@@YAXXZ": {
-   "rva": "0x1080",
-   "evidence": "name inferred; called by 0x24c90"
-  },
-  "?log_enable@@YAX_N@Z": {
-   "rva": "0x11e0",
-   "evidence": "name inferred; called by 0x24640"
-  },
-  "?disconnect@spawner_t@@QAEXXZ": {
-   "rva": "0x1260",
-   "evidence": "name inferred; folded with other empty functions; called at 0x1c1be in 0x1c190; called at 0x1e5c1 in 0x1e4b0; tail call at 0x22286 in 0x22280"
-  },
-  "?rend_empty@@YAXXZ": {
-   "rva": "0x1260",
-   "evidence": "name inferred; folded with other empty functions; called at 0x1c1be in 0x1c190; called at 0x1e5c1 in 0x1e4b0; tail call at 0x22286 in 0x22280"
-  },
-  "src/prism3d/console.cpp|?debug_f@@YAXXZ": {
-   "rva": "0x1260",
-   "evidence": "name inferred; called at 0x1c1be in 0x1c190; called at 0x1e5c1 in 0x1e4b0; tail call at 0x22286 in 0x22280"
-  },
-  "?message_init@@YAXXZ": {
-   "rva": "0x1270",
-   "evidence": "name inferred; called by 0x24c90"
-  },
-  "?message_reset_hooks@@YAXXZ": {
-   "rva": "0x12b0",
-   "evidence": "name inferred; fall-through tail call of 0x1270; stores the empty function into the four hook variables; called by 0x1270"
-  },
-  "?message_shutdown@@YAXXZ": {
-   "rva": "0x12d0",
-   "evidence": "name inferred; called by 0x24c90"
-  },
-  "?progress_show@@YAXM@Z": {
-   "rva": "0x16e0",
-   "evidence": "name inferred; prints '> %.3f%%\\r' with one float argument"
-  },
-  "?progress_spin@@YAXXZ": {
-   "rva": "0x1710",
-   "evidence": "name inferred; prints '> %c\\r' from the characters '-\\\\|/'"
-  },
-  "?os_name@@YAPBDH@Z": {
-   "rva": "0x23f0",
-   "evidence": "name inferred; returns the names of operating systems, 'Win95'; called at 0x2372 in 0x2250"
-  },
-  "?tmr_init@@YAXXZ": {
-   "rva": "0x2c50",
-   "evidence": "name inferred; calls timeBeginPeriod; called at 0x2261 in 0x2250"
-  },
-  "?tmr_shutdown@@YAXXZ": {
-   "rva": "0x2c60",
-   "evidence": "name inferred; calls timeEndPeriod; tail call at 0x24dd in 0x2480"
-  },
-  "?vfs_new_mount@@YAPAUvfs_mount@@PBDPAUvfs_inode@@PBUvfs_ops@@@Z": {
-   "rva": "0x2cd0",
-   "evidence": "name inferred; called by 0x49e0, 0x50e0, 0x5860"
-  },
-  "?vfs_new_inode@@YAPAUvfs_inode@@XZ": {
-   "rva": "0x2d20",
-   "evidence": "name inferred; called by 0x2df0, 0x4a00, 0x4d70, 0x5bf0"
-  },
-  "?vfs_new_file@@YAPAUvfs_file@@PAUvfs_inode@@@Z": {
-   "rva": "0x2d50",
-   "evidence": "name inferred; called by vfs_open, 0x4720, 0x4a00, 0x4a60, 0x5130"
-  },
-  "?vfs_make_dir@@YAXPAUvfs_inode@@@Z": {
-   "rva": "0x2d80",
-   "evidence": "name inferred; string 'Directory_fs_operations'; called by 0x2df0"
-  },
-  "?vfs_new_dir@@YAPAUvfs_inode@@XZ": {
-   "rva": "0x2df0",
-   "evidence": "name inferred; called by 0x32a0, 0x3450, 0x4e10"
-  },
-  "?vfs_new_dirent@@YAPAUvfs_dirent@@PBDH@Z": {
-   "rva": "0x2e10",
-   "evidence": "name inferred; called by 0x2d80, 0x32a0, 0x3450, 0x4e10"
-  },
-  "?vfs_hash@@YAHPBDH@Z": {
-   "rva": "0x2e70",
-   "evidence": "name inferred; called by 0x2e10, 0x30c0, 0x3150, 0x3560"
-  },
-  "?vfs_free_dirent@@YAXPAUvfs_dirent@@@Z": {
-   "rva": "0x2e90",
-   "evidence": "name inferred; folded with vfs_free_inode and vfs_free_file; called at 0x35d9 in 0x3560; called at 0x3836 in 0x37a0"
-  },
-  "?vfs_free_file@@YAXPAUvfs_file@@@Z": {
-   "rva": "0x2e90",
-   "evidence": "name inferred; frees a file; the linker folded it with vfs_free_dirent; called at 0x4897 in 0x4880; called at 0x35d9 in 0x3560; called at 0x3836 in 0x37a0"
-  },
-  "?vfs_free_inode@@YAXPAUvfs_inode@@@Z": {
-   "rva": "0x2e90",
-   "evidence": "name inferred; frees an inode; the linker folded it with vfs_free_dirent; called at 0x4709 in 0x46e0; called at 0x35d9 in 0x3560; called at 0x3836 in 0x37a0"
-  },
-  "?vfs_free_mount@@YAXPAUvfs_mount@@@Z": {
-   "rva": "0x2ea0",
-   "evidence": "name inferred; called by 0x5100"
-  },
-  "?vfs_put_inode@@YAHPAUvfs_inode@@H@Z": {
-   "rva": "0x2ed0",
-   "evidence": "name inferred; called by 0x37a0, 0x3880, 0x3900, 0x4880, 0x4b10, 0x4c90"
-  },
-  "?vfs_add_dirent@@YAXPAUvfs_inode@@PAUvfs_dirent@@@Z": {
-   "rva": "0x2f00",
-   "evidence": "name inferred; called by 0x2d80, 0x32a0, 0x3450, 0x4e10"
-  },
-  "?vfs_mount_add@@YAXPAUvfs_mount@@PAUvfs_inode@@@Z": {
-   "rva": "0x3000",
-   "evidence": "name inferred; called by 0x3450, 0x36a0, 0x3900, 0x39c0, vfs_open, 0x4e10"
-  },
-  "?vfs_mount_add_unique@@YAXPAUvfs_mount@@PAUvfs_inode@@@Z": {
-   "rva": "0x3050",
-   "evidence": "name inferred; called by 0x32a0"
-  },
-  "?vfs_create_path@@YAPAUvfs_dirent@@PAUvfs_inode@@PAUvfs_mount@@PBDH@Z": {
-   "rva": "0x32a0",
-   "evidence": "name inferred; called by vfs_mkdir, vfs_open, 0x58c0"
-  },
-  "?vfs_register_type@@YAHPAUvfs_ops@@@Z": {
-   "rva": "0x33b0",
-   "evidence": "name inferred; called by 0x3450, 0x5ca0"
-  },
-  "?vfs_create_mount@@YAPAUvfs_mount@@PBD@Z": {
-   "rva": "0x3400",
-   "evidence": "name inferred; called by 0x36a0"
-  },
-  "?vfs_init@@YAXXZ": {
-   "rva": "0x3450",
-   "evidence": "name inferred; string 'osfs_wrapper'; called by 0x24c90"
-  },
-  "?vfs_shutdown@@YAXXZ": {
-   "rva": "0x3560",
-   "evidence": "name inferred; called by 0x24c90"
-  },
-  "?vfs_unmount_all@@YAHXZ": {
-   "rva": "0x3660",
-   "evidence": "name inferred; called by 0x24c90"
-  },
-  "?vfs_mount_device@@YAHPBD0HH@Z": {
-   "rva": "0x36a0",
-   "evidence": "name inferred; called by 0x40b0"
-  },
-  "?vfs_prune@@YAXPAUvfs_inode@@PAUvfs_mount@@@Z": {
-   "rva": "0x37a0",
-   "evidence": "name inferred; called by 0x3560, 0x3880, 0x3900"
-  },
-  "?vfs_unmount@@YAHH@Z": {
-   "rva": "0x3880",
-   "evidence": "name inferred; argument is an index into the device table; called by 0x3560 for 1 and 0 and by 0x3660 for every index; called by 0x3560, 0x3660, 0x45c0"
-  },
-  "?vfs_remount@@YAHH@Z": {
-   "rva": "0x3900",
-   "evidence": "name inferred; called by 0x40b0"
-  },
-  "?vfs_mount_fallback@@YAHPBD@Z": {
-   "rva": "0x39c0",
-   "evidence": "name inferred; called by 0x40b0"
-  },
-  "?vfs_inode_fstat@@YAHPAUvfs_file@@PAU_stat@@@Z": {
-   "rva": "0x3a50",
-   "evidence": "name inferred; address in the table at 0x3ca2c; address in the table at 0x3caa4"
-  },
-  "src/prism3d/vfs.cpp|?mount_f@@YAXXZ": {
-   "rva": "0x40b0",
-   "evidence": "name inferred; function of the console command 'mount'; address in the table at 0x3c5f4"
-  },
-  "src/prism3d/vfs.cpp|?umount_f@@YAXXZ": {
-   "rva": "0x45c0",
-   "evidence": "name inferred; function of the console command 'umount'; address in the table at 0x3c604"
-  },
-  "src/prism3d/vfs.cpp|?vfs_drivers_f@@YAXXZ": {
-   "rva": "0x46a0",
-   "evidence": "name inferred; function of the console command 'vfs_drivers'; address in the table at 0x3c614"
-  },
-  "src/prism3d/vfs_dir.cpp|?dir_release@@YAXPAUvfs_inode@@@Z": {
-   "rva": "0x46e0",
-   "evidence": "name inferred; slot 0x4c of the table 'Directory_fs_operations'; address in the table at 0x3ca0c"
-  },
-  "?dir_open@@YAPAUvfs_file@@PAUvfs_inode@@HG@Z": {
-   "rva": "0x4720",
-   "evidence": "name inferred; address in the table at 0x3ca14"
-  },
-  "src/prism3d/vfs_dir.cpp|?dir_close@@YAHPAUvfs_file@@@Z": {
-   "rva": "0x4880",
-   "evidence": "name inferred; slot 0x58 of the table 'Directory_fs_operations'; address in the table at 0x3ca18"
-  },
-  "src/prism3d/vfs_dir.cpp|?dir_read@@YAJPAUvfs_file@@PAXIPAJ@Z": {
-   "rva": "0x48b0",
-   "evidence": "name inferred; slot 0x5c of the table 'Directory_fs_operations'; address in the table at 0x3ca1c"
-  },
-  "src/prism3d/vfs_dir.cpp|?dir_stat@@YAHPAUvfs_inode@@PAU_stat@@@Z": {
-   "rva": "0x4950",
-   "evidence": "name inferred; slot 0x68 of the table 'Directory_fs_operations'; address in the table at 0x3ca28"
-  },
-  "?vfs_open_net@@YAPAUvfs_file@@PAVentity_proc_t@@@Z": {
-   "rva": "0x4a00",
-   "evidence": "name inferred; called at 0x9f07 in 0x9e00"
-  },
-  "?vfs_close_net@@YAXPAUvfs_file@@@Z": {
-   "rva": "0x4a20",
-   "evidence": "name inferred; called at 0x9f51 in 0x9f40"
-  },
-  "?vfs_new_os_inode@@YAPAUvfs_inode@@PBD@Z": {
-   "rva": "0x4d70",
-   "evidence": "name inferred; string 'osfs_wrapper'; called by vfs_open, 0x4e10"
-  },
-  "?os_scan@@YAHPADHPAUvfs_inode@@PAUvfs_mount@@H@Z": {
-   "rva": "0x4e10",
-   "evidence": "name inferred; called at 0x4dee in 0x4da0"
-  },
-  "?zip_read@@YAJPAUvfs_file@@PAXIPAJ@Z": {
-   "rva": "0x5380",
-   "evidence": "name inferred; address in the table at 0x3cb8c"
-  },
-  "?zip_inflate@@YAHPAUvfs_file@@PAUzip_stream_t@@@Z": {
-   "rva": "0x5590",
-   "evidence": "name inferred; called at 0x546c in 0x5380; called at 0x54d2 in 0x5380"
-  },
-  "?zip_mount@@YAHPAUvfs_inode@@PAUvfs_mount@@H@Z": {
-   "rva": "0x58c0",
-   "evidence": "name inferred; address in the table at 0x3cb80"
-  },
-  "?vfs_register_pak@@YAXXZ": {
-   "rva": "0x5ca0",
-   "evidence": "name inferred; string 'zip_filesystem'; called by 0x3450"
-  },
-  "src/prism3d/process.cpp|?sleep_f@@YAXXZ": {
-   "rva": "0x5d40",
-   "evidence": "name inferred; function of the console command 'sleep'; address in the table at 0x3cd54"
-  },
-  "src/prism3d/process.cpp|?wakeup_f@@YAXXZ": {
-   "rva": "0x5d80",
-   "evidence": "name inferred; function of the console command 'wakeup'; address in the table at 0x3cd64"
-  },
-  "?process_init@@YAXXZ": {
-   "rva": "0x5dc0",
-   "evidence": "name inferred; called at 0x24f10 in 0x24c90"
-  },
-  "?process_set_game@@YAXPBD@Z": {
-   "rva": "0x5df0",
-   "evidence": "name inferred; called at 0x24f0b in 0x24c90"
-  },
-  "src/prism3d/process.cpp|?process_store_cfg@@YAXXZ": {
-   "rva": "0x5f50",
-   "evidence": "name inferred; name of the same function in the Hard Truck build (db/relatives.json); called at 0x5fc1 in 0x5fc0"
-  },
-  "?process_frame@@YAHXZ": {
-   "rva": "0x5ff0",
-   "evidence": "name inferred; called at 0x6100 in 0x6100"
-  },
-  "?process_run@@YAXXZ": {
-   "rva": "0x6100",
-   "evidence": "name inferred; called at 0x2510f in 0x24c90"
-  },
-  "?process_mm_init@@YAXXZ": {
-   "rva": "0x61b0",
-   "evidence": "name inferred; called at 0x24d2c in 0x24c90"
-  },
-  "src/prism3d/process.cpp|?gps_f@@YAXXZ": {
-   "rva": "0x61d0",
-   "evidence": "name inferred; function of the console command 'gps'; address in the table at 0x3cd44"
-  },
-  "?get_string@cvar_t@@QAEPBDXZ": {
-   "rva": "0x6740",
-   "evidence": "name inferred; called by cvar_register_variable, 0x6cb0, 0x15610, 0x1bef0, 0x1ef00, rend_restart"
-  },
-  "?cvar_command@@YA_NPBD@Z": {
-   "rva": "0x6770",
-   "evidence": "name inferred; called by cmd_execute"
-  },
-  "?cvar_store@@YAXPBD@Z": {
-   "rva": "0x67e0",
-   "evidence": "name inferred; string 'storing cvars'; called by 0x5f50"
-  },
-  "?cvar_free_shadows@@YAXXZ": {
-   "rva": "0x6860",
-   "evidence": "name inferred; called by 0x24c90"
-  },
-  "??0impulse_t@@QAE@XZ": {
-   "rva": "0x68c0",
-   "evidence": "name inferred; called at 0x6970 in 0x6960"
-  },
-  "?add@impulse_t@@QAEXHM@Z": {
-   "rva": "0x68f0",
-   "evidence": "name inferred; called at 0x6ab7 in 0x6aa0; called at 0x7cf2 in 0x7b80"
-  },
-  "?reset@impulse_t@@QAEXXZ": {
-   "rva": "0x6930",
-   "evidence": "name inferred; called at 0x6992 in 0x6980"
-  },
-  "src/prism3d/impulse.cpp|?imp_alias_f@@YAXXZ": {
-   "rva": "0x69a0",
-   "evidence": "name inferred; function of the console command 'imp_alias'; address in the table at 0x3cf24"
-  },
-  "src/prism3d/input.cpp|?set_sensitivity@@YA_NPAVcvar_t@@PBD@Z": {
-   "rva": "0x6ac0",
-   "evidence": "name inferred; callback of the variable 'm_sensitivity' at 0x3d048; address in the table at 0x3d0ac"
-  },
-  "src/prism3d/input.cpp|?set_invert@@YA_NPAVcvar_t@@PBD@Z": {
-   "rva": "0x6ae0",
-   "evidence": "name inferred; callback of the variable 'm_invert' at 0x3d118; address in the table at 0x3d17c"
-  },
-  "src/prism3d/input.cpp|?set_filter@@YA_NPAVcvar_t@@PBD@Z": {
-   "rva": "0x6b00",
-   "evidence": "name inferred; callback of the variable 'm_filter' at 0x3cf78; address in the table at 0x3cfdc"
-  },
-  "?inp_init@@YAXXZ": {
-   "rva": "0x6b20",
-   "evidence": "name inferred; called at 0x24dbf in 0x24c90"
-  },
-  "?inp_open@@YAXXZ": {
-   "rva": "0x6cb0",
-   "evidence": "name inferred; called at 0x1c1d9 in 0x1c190"
-  },
-  "?inp_shutdown@@YAXXZ": {
-   "rva": "0x6e50",
-   "evidence": "name inferred; called at 0x1c2a0 in 0x1c290; tail call at 0x1c100 in 0x1c100"
-  },
-  "src/prism3d/input.cpp|?grab_mouse@@YAXXZ": {
-   "rva": "0x6e90",
-   "evidence": "name inferred; called at 0x6e22 in 0x6cb0; called at 0x7daf in 0x7d60; tail call at 0x6f56 in 0x6f40"
-  },
-  "src/prism3d/input.cpp|?release_mouse@@YAXXZ": {
-   "rva": "0x6f00",
-   "evidence": "name inferred; called at 0x7dbb in 0x7d60; tail call at 0x6e2a in 0x6cb0; tail call at 0x6f5b in 0x6f40"
-  },
-  "?process_events@@YAXPAUinp_event_t@@H0PAH@Z": {
-   "rva": "0x7290",
-   "evidence": "name inferred; called at 0x7c67 in 0x7b80; called at 0x7c7d in 0x7b80"
-  },
-  "?inp_set_game_keys@@YAX_N@Z": {
-   "rva": "0x7df0",
-   "evidence": "name inferred; called at 0x23b6f in 0x23b60; called at 0x23b97 in 0x23b80"
-  },
-  "?inp_get_messages@@YAPAUinp_message_t@@PAH@Z": {
-   "rva": "0x7e00",
-   "evidence": "name inferred; called at 0x22e1c in 0x22d70"
-  },
-  "?inp_cursor_put@@YAXMM@Z": {
-   "rva": "0x7e40",
-   "evidence": "name inferred; called at 0x6eee in 0x6e90"
-  },
-  "?inp_store_bindings@@YAXPBD@Z": {
-   "rva": "0x7f00",
-   "evidence": "name inferred; called at 0x5faf in 0x5f50"
-  },
-  "src/prism3d/input.cpp|?update_forces@@YAXPAVinp_device_t@@M@Z": {
-   "rva": "0x8340",
-   "evidence": "name inferred; called at 0x8167 in 0x8140"
-  },
-  "?set_addr@net_file_t@@UAEHPAUnet_addr_t@@PBDG@Z": {
-   "rva": "0x84f0",
-   "evidence": "name inferred; address in the table at 0x34608"
-  },
-  "?addr_str@net_file_t@@UAEPBDPAUnet_addr_t@@@Z": {
-   "rva": "0x8510",
-   "evidence": "name inferred; address in the table at 0x3461c"
-  },
-  "?ioctl@net_file_t@@UAEHHPAX@Z": {
-   "rva": "0x8540",
-   "evidence": "name inferred; address in the table at 0x34604"
-  },
-  "?close@net_file_t@@UAEHXZ": {
-   "rva": "0x8580",
-   "evidence": "name inferred; address in the table at 0x34600"
-  },
-  "?bind@net_file_t@@UAEHPAUnet_addr_t@@@Z": {
-   "rva": "0x85e0",
-   "evidence": "name inferred; address in the table at 0x34610"
-  },
-  "?send@net_file_t@@UAEHPAUnet_addr_t@@PBXH@Z": {
-   "rva": "0x8680",
-   "evidence": "name inferred; address in the table at 0x34614"
-  },
-  "?recv@net_file_t@@UAEHPAPAUnet_addr_t@@PAXH@Z": {
-   "rva": "0x86f0",
-   "evidence": "name inferred; address in the table at 0x34618"
-  },
-  "?addr_alloc@net_file_t@@UAEPAUnet_addr_t@@XZ": {
-   "rva": "0x8820",
-   "evidence": "name inferred; address in the table at 0x34620"
-  },
-  "?addr_free@net_file_t@@UAEXPAUnet_addr_t@@@Z": {
-   "rva": "0x8850",
-   "evidence": "name inferred; address in the table at 0x34624"
-  },
-  "src/prism3d/net_file.cpp|?net_file_create@@YAPAVnet_if_t@@XZ": {
-   "rva": "0x8870",
-   "evidence": "name inferred; address in the table at 0x6c324"
-  },
-  "?net_file_init@@YAXXZ": {
-   "rva": "0x88a0",
-   "evidence": "name inferred; tail call at 0x91c8 in 0x9190"
-  },
-  "??0net_if_t@@QAE@XZ": {
-   "rva": "0x88f0",
-   "evidence": "name inferred; called at 0x8883 in 0x8870; called at 0x8af3 in 0x8ae0"
-  },
-  "?set_addr@net_loop_t@@UAEHPAUnet_addr_t@@PBDG@Z": {
-   "rva": "0x8a20",
-   "evidence": "name inferred; address in the table at 0x34668"
-  },
-  "?addr_str@net_loop_t@@UAEPBDPAUnet_addr_t@@@Z": {
-   "rva": "0x8a40",
-   "evidence": "name inferred; address in the table at 0x3467c"
-  },
-  "?close@net_loop_t@@UAEHXZ": {
-   "rva": "0x8a50",
-   "evidence": "name inferred; address in the table at 0x34660"
-  },
-  "?connect@net_loop_t@@UAEHPAUnet_addr_t@@@Z": {
-   "rva": "0x8a60",
-   "evidence": "name inferred; address in the table at 0x3466c"
-  },
-  "?bind@net_loop_t@@UAEHPAUnet_addr_t@@@Z": {
-   "rva": "0x8a70",
-   "evidence": "name inferred; address in the table at 0x34670"
-  },
-  "?send@net_loop_t@@UAEHPAUnet_addr_t@@PBXH@Z": {
-   "rva": "0x8a80",
-   "evidence": "name inferred; address in the table at 0x34674"
-  },
-  "?addr_alloc@net_loop_t@@UAEPAUnet_addr_t@@XZ": {
-   "rva": "0x8a90",
-   "evidence": "name inferred; address in the table at 0x34680"
-  },
-  "?addr_free@net_loop_t@@UAEXPAUnet_addr_t@@@Z": {
-   "rva": "0x8ac0",
-   "evidence": "name inferred; address in the table at 0x34684"
-  },
-  "src/prism3d/net_loop.cpp|?net_loop_create@@YAPAVnet_if_t@@XZ": {
-   "rva": "0x8ae0",
-   "evidence": "name inferred; address in the table at 0x6c3b0"
-  },
-  "src/prism3d/net_loop.cpp|?net_loop_destroy@@YAXPAVnet_if_t@@@Z": {
-   "rva": "0x8b10",
-   "evidence": "name inferred; address in the table at 0x6c328; address in the table at 0x6c3b4"
-  },
-  "?net_loop_init@@YAXXZ": {
-   "rva": "0x8b20",
-   "evidence": "name inferred; called at 0x91c3 in 0x9190"
-  },
-  "??0net_proc_t@@QAE@PAX@Z": {
-   "rva": "0x8b70",
-   "evidence": "name inferred; called at 0x91a6 in 0x9190"
-  },
-  "??_Gnet_proc_t@@UAEPAXI@Z": {
-   "rva": "0x8c60",
-   "evidence": "name inferred; address in the table at 0x3468c"
-  },
-  "?buf_alloc@net_proc_t@@QAEPAUnet_buf_t@@XZ": {
-   "rva": "0x8cd0",
-   "evidence": "name inferred; tail call at 0x91e6 in 0x91e0"
-  },
-  "?buf_free@net_proc_t@@QAEXPAUnet_buf_t@@@Z": {
-   "rva": "0x8d30",
-   "evidence": "name inferred; called at 0x9213 in 0x91f0"
-  },
-  "?socket_alloc@net_proc_t@@QAEPAVnet_socket_t@@XZ": {
-   "rva": "0x8d90",
-   "evidence": "name inferred; tail call at 0x9356 in 0x9350"
-  },
-  "?socket_free@net_proc_t@@QAEXPAVnet_socket_t@@@Z": {
-   "rva": "0x8de0",
-   "evidence": "name inferred; called at 0x933a in 0x9300"
-  },
-  "?port_alloc@net_proc_t@@QAEGPAVnet_socket_t@@G@Z": {
-   "rva": "0x8e20",
-   "evidence": "name inferred; called at 0x9370 in 0x9360"
-  },
-  "?register_type@net_proc_t@@QAEXPBUnet_driver_t@@H@Z": {
-   "rva": "0x8ec0",
-   "evidence": "name inferred; called at 0x9260 in 0x9250"
-  },
-  "?if_create@net_proc_t@@QAEPAVnet_if_t@@H@Z": {
-   "rva": "0x8f20",
-   "evidence": "name inferred; called at 0x927b in 0x9270"
-  },
-  "?if_destroy@net_proc_t@@QAEXPAVnet_if_t@@@Z": {
-   "rva": "0x8f80",
-   "evidence": "name inferred; called at 0x929b in 0x9290"
-  },
-  "?if_attach@net_proc_t@@QAEXPAVnet_if_t@@@Z": {
-   "rva": "0x8fa0",
-   "evidence": "name inferred; called at 0x93eb in 0x93e0"
-  },
-  "?if_detach@net_proc_t@@QAEXPAVnet_if_t@@@Z": {
-   "rva": "0x8fc0",
-   "evidence": "name inferred; called at 0x940b in 0x9400"
-  },
-  "?poll@net_proc_t@@QAEXXZ": {
-   "rva": "0x8ff0",
-   "evidence": "name inferred; tail call at 0x9516 in 0x9510"
-  },
-  "?flush@net_proc_t@@QAEXXZ": {
-   "rva": "0x9160",
-   "evidence": "name inferred; tail call at 0x9676 in 0x9670"
-  },
-  "?net_init@@YAXXZ": {
-   "rva": "0x9190",
-   "evidence": "name inferred; called at 0x24dc9 in 0x24c90"
-  },
-  "?net_shutdown@@YAXXZ": {
-   "rva": "0x91d0",
-   "evidence": "name inferred; called at 0x25123 in 0x24c90"
-  },
-  "?net_buf_alloc@@YAPAUnet_buf_t@@XZ": {
-   "rva": "0x91e0",
-   "evidence": "name inferred; called at 0x9486 in 0x9420"
-  },
-  "?net_buf_free@@YAXPAUnet_buf_t@@@Z": {
-   "rva": "0x91f0",
-   "evidence": "name inferred; called at 0x9238 in 0x9220"
-  },
-  "?net_buf_release@@YAGPAUnet_buf_t@@@Z": {
-   "rva": "0x9220",
-   "evidence": "name inferred; called at 0x92e8 in 0x92d0; called at 0x964b in 0x9550"
-  },
-  "?net_register@@YAXPBUnet_driver_t@@H@Z": {
-   "rva": "0x9250",
-   "evidence": "name inferred; called at 0x88c0 in 0x88a0; called at 0x8b40 in 0x8b20"
-  },
-  "?net_if_create@@YAPAVnet_if_t@@H@Z": {
-   "rva": "0x9270",
-   "evidence": "name inferred; called at 0xbe9a in 0xbde0; called at 0xbeed in 0xbde0"
-  },
-  "?net_if_destroy@@YAXPAVnet_if_t@@@Z": {
-   "rva": "0x9290",
-   "evidence": "name inferred; called at 0xbfa7 in 0xbf50; called at 0xbfc0 in 0xbf50"
-  },
-  "?net_addr_type@@YAPBDPAUnet_addr_t@@@Z": {
-   "rva": "0x92b0",
-   "evidence": "name inferred; called at 0xaee2 in 0xaec0; called at 0xaf93 in 0xaf70"
-  },
-  "?net_addr_str@@YAPBDPAUnet_addr_t@@@Z": {
-   "rva": "0x92c0",
-   "evidence": "name inferred; called at 0xaed8 in 0xaec0; called at 0xaf80 in 0xaf70"
-  },
-  "?net_queue_clear@@YAXPAVvptrlist_t@@@Z": {
-   "rva": "0x92d0",
-   "evidence": "name inferred; called at 0x9310 in 0x9300; called at 0x9319 in 0x9300"
-  },
-  "?net_socket_free@@YAXPAVnet_socket_t@@@Z": {
-   "rva": "0x9300",
-   "evidence": "name inferred; called at 0x9f7e in 0x9f40; called at 0x9f9b in 0x9f40"
-  },
-  "?net_socket_alloc@@YAPAVnet_socket_t@@XZ": {
-   "rva": "0x9350",
-   "evidence": "name inferred; called at 0x9eef in 0x9e00; called at 0xadbb in 0xabd0"
-  },
-  "?net_port_alloc@@YAGPAVnet_socket_t@@G@Z": {
-   "rva": "0x9360",
-   "evidence": "name inferred; called at 0x972c in 0x9720"
-  },
-  "?net_port_reserve@@YAXG_N@Z": {
-   "rva": "0x9380",
-   "evidence": "name inferred; called at 0xbf05 in 0xbde0"
-  },
-  "?net_port_release@@YAXG@Z": {
-   "rva": "0x93a0",
-   "evidence": "name inferred; called at 0x9938 in 0x9920"
-  },
-  "?net_port_find@@YAPAVnet_socket_t@@G@Z": {
-   "rva": "0x93c0",
-   "evidence": "name inferred; called at 0x90cb in 0x8ff0; called at 0x99c3 in 0x99a0"
-  },
-  "?net_if_attach@@YAXPAVnet_if_t@@@Z": {
-   "rva": "0x93e0",
-   "evidence": "name inferred; called at 0xbed1 in 0xbde0; called at 0xbef9 in 0xbde0"
-  },
-  "?net_if_detach@@YAXPAVnet_if_t@@@Z": {
-   "rva": "0x9400",
-   "evidence": "name inferred; called at 0xbf97 in 0xbf50; called at 0xbfba in 0xbf50"
-  },
-  "?net_poll@@YAXXZ": {
-   "rva": "0x9510",
-   "evidence": "name inferred; called at 0xae83 in 0xae80; called at 0xc4a3 in 0xc4a0"
-  },
-  "?net_socket_flush@@YAXPAVnet_socket_t@@@Z": {
-   "rva": "0x9520",
-   "evidence": "name inferred; called at 0x9174 in 0x9160; called at 0x9924 in 0x9920"
-  },
-  "src/prism3d/net_proc.cpp|?net_send_queue@@YAXPAVnet_socket_t@@PAVvptrlist_t@@_N@Z": {
-   "rva": "0x9550",
-   "evidence": "name inferred; called at 0x952c in 0x9520; called at 0x9538 in 0x9520"
-  },
-  "?net_flush@@YAXXZ": {
-   "rva": "0x9670",
-   "evidence": "name inferred; tail call at 0xa85a in 0xa810; tail call at 0xc4cb in 0xc4a0"
-  },
-  "??0net_socket_t@@QAE@XZ": {
-   "rva": "0x9680",
-   "evidence": "name inferred; called at 0x8da4 in 0x8d90"
-  },
-  "??1net_socket_t@@QAE@XZ": {
-   "rva": "0x96c0",
-   "evidence": "name inferred; called at 0x8dfa in 0x8de0"
-  },
-  "?connect@net_socket_t@@QAEHG@Z": {
-   "rva": "0x96f0",
-   "evidence": "name inferred; called at 0xaddd in 0xabd0; called at 0xaf1a in 0xaec0"
-  },
-  "?open@net_socket_t@@QAEHG@Z": {
-   "rva": "0x9720",
-   "evidence": "name inferred; called at 0x9f01 in 0x9e00; called at 0xadcd in 0xabd0"
-  },
-  "?set_addr@net_socket_t@@QAEXPAUnet_addr_t@@@Z": {
-   "rva": "0x9750",
-   "evidence": "name inferred; called at 0xaded in 0xabd0; called at 0xaf26 in 0xaec0"
-  },
-  "?pending@net_socket_t@@QAEH_N@Z": {
-   "rva": "0x9760",
-   "evidence": "name inferred; called at 0xa877 in 0xa860; called at 0xab34 in 0xa860"
-  },
-  "?receive@net_socket_t@@QAEHPAXIPAGPAPAUnet_addr_t@@_N@Z": {
-   "rva": "0x9790",
-   "evidence": "name inferred; called at 0x9883 in 0x9870; called at 0xac13 in 0xabd0"
-  },
-  "?receive@net_socket_t@@QAEHPAXI_N@Z": {
-   "rva": "0x9870",
-   "evidence": "name inferred; called at 0xa890 in 0xa860"
-  },
-  "?send@net_socket_t@@QAEHPBUnet_vec_t@@I_NGPAUnet_addr_t@@@Z": {
-   "rva": "0x9890",
-   "evidence": "name inferred; called at 0x990a in 0x98f0; called at 0xac78 in 0xabd0"
-  },
-  "?send@net_socket_t@@QAEHPBUnet_vec_t@@I_N@Z": {
-   "rva": "0x98f0",
-   "evidence": "name inferred; called at 0xa723 in 0xa680; called at 0xa739 in 0xa680"
-  },
-  "?close@net_socket_t@@QAEXXZ": {
-   "rva": "0x9920",
-   "evidence": "name inferred; called at 0x9307 in 0x9300; called at 0xac92 in 0xabd0"
-  },
-  "?queue_in@net_socket_t@@QAEXPAUnet_buf_t@@_N@Z": {
-   "rva": "0x9970",
-   "evidence": "name inferred; called at 0x9119 in 0x8ff0; called at 0x99e1 in 0x99a0"
-  },
-  "?queue_out@net_socket_t@@QAEXPAUnet_buf_t@@_N@Z": {
-   "rva": "0x99a0",
-   "evidence": "name inferred; called at 0x98d5 in 0x9890"
-  },
-  "?set_addr@net_udp_t@@UAEHPAUnet_addr_t@@PBDG@Z": {
-   "rva": "0x9ab0",
-   "evidence": "name inferred; address in the table at 0x346ac"
-  },
-  "?addr_str@net_udp_t@@UAEPBDPAUnet_addr_t@@@Z": {
-   "rva": "0x9b40",
-   "evidence": "name inferred; address in the table at 0x346c0"
-  },
-  "?open@net_udp_t@@UAEHXZ": {
-   "rva": "0x9b80",
-   "evidence": "name inferred; address in the table at 0x346a0"
-  },
-  "?close@net_udp_t@@UAEHXZ": {
-   "rva": "0x9c00",
-   "evidence": "name inferred; address in the table at 0x346a4"
-  },
-  "?connect@net_udp_t@@UAEHPAUnet_addr_t@@@Z": {
-   "rva": "0x9c20",
-   "evidence": "name inferred; address in the table at 0x3460c; address in the table at 0x346b0"
-  },
-  "?bind@net_udp_t@@UAEHPAUnet_addr_t@@@Z": {
-   "rva": "0x9c40",
-   "evidence": "name inferred; address in the table at 0x346b4"
-  },
-  "?send@net_udp_t@@UAEHPAUnet_addr_t@@PBXH@Z": {
-   "rva": "0x9ca0",
-   "evidence": "name inferred; address in the table at 0x346b8"
-  },
-  "?recv@net_udp_t@@UAEHPAPAUnet_addr_t@@PAXH@Z": {
-   "rva": "0x9cd0",
-   "evidence": "name inferred; address in the table at 0x346bc"
-  },
-  "?addr_alloc@net_udp_t@@UAEPAUnet_addr_t@@XZ": {
-   "rva": "0x9d80",
-   "evidence": "name inferred; address in the table at 0x346c4"
-  },
-  "?addr_free@net_udp_t@@UAEXPAUnet_addr_t@@@Z": {
-   "rva": "0x9db0",
-   "evidence": "name inferred; address in the table at 0x346c8"
-  },
-  "src/prism3d/net_udp.cpp|?net_udp_create@@YAPAVnet_if_t@@XZ": {
-   "rva": "0x9dd0",
-   "evidence": "name inferred; address in the table at 0x6c3e0"
-  },
-  "??0server_t@@QAE@XZ": {
-   "rva": "0x9e00",
-   "evidence": "name inferred; called at 0xc824 in 0xc810"
-  },
-  "??_Gserver_t@@UAEPAXI@Z": {
-   "rva": "0x9f20",
-   "evidence": "name inferred; address in the table at 0x346d0"
-  },
-  "??1server_t@@UAE@XZ": {
-   "rva": "0x9f40",
-   "evidence": "name inferred; called at 0x9f23 in 0x9f20"
-  },
-  "?spawn_world@server_t@@QAE_NPBD@Z": {
-   "rva": "0x9ff0",
-   "evidence": "name inferred; called at 0xc886 in 0xc860"
-  },
-  "?entity_enter@server_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0xa0b0",
-   "evidence": "name inferred; address in the table at 0x34700"
-  },
-  "?entity_remove@server_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0xa0f0",
-   "evidence": "name inferred; address in the table at 0x34704"
-  },
-  "?system@server_t@@UAEXXZ": {
-   "rva": "0xa130",
-   "evidence": "name inferred; address in the table at 0x346d8"
-  },
-  "?handler@server_t@@UAEXXZ": {
-   "rva": "0xa160",
-   "evidence": "name inferred; address in the table at 0x346d4"
-  },
-  "?run_physics@server_t@@QAEXXZ": {
-   "rva": "0xa260",
-   "evidence": "name inferred; called at 0xa252 in 0xa160"
-  },
-  "?draw@server_t@@UAEXPBVvec3_t@@0@Z": {
-   "rva": "0xa340",
-   "evidence": "name inferred; address in the table at 0x3471c"
-  },
-  "?frame@server_t@@QAEXXZ": {
-   "rva": "0xa470",
-   "evidence": "name inferred; called at 0xa065 in 0x9ff0"
-  },
-  "?vis_insert@server_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0xa480",
-   "evidence": "name inferred; address in the table at 0x34734"
-  },
-  "?vis_remove@server_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0xa4b0",
-   "evidence": "name inferred; address in the table at 0x34738"
-  },
-  "?vis_update@server_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0xa4c0",
-   "evidence": "name inferred; address in the table at 0x3473c"
-  },
-  "?make_replication_list@server_t@@QAEPAVvptrlist_t@@PAVentity_t@@@Z": {
-   "rva": "0xa4f0",
-   "evidence": "name inferred; called at 0xb37a in 0xb350"
-  },
-  "?free_replication_list@server_t@@QAEXPAVvptrlist_t@@@Z": {
-   "rva": "0xa590",
-   "evidence": "name inferred; called at 0xb556 in 0xb350"
-  },
-  "?net_receive@server_t@@QAEHPAXI@Z": {
-   "rva": "0xa5e0",
-   "evidence": "name inferred; called at 0x49a1 in 0x4990; called at 0xa8ad in 0xa860"
-  },
-  "?net_send@server_t@@QAEHPBXI@Z": {
-   "rva": "0xa630",
-   "evidence": "name inferred; called at 0x49c1 in 0x49b0"
-  },
-  "?send_latch@server_t@@QAEXPAVentity_t@@@Z": {
-   "rva": "0xa680",
-   "evidence": "name inferred; called at 0xa84b in 0xa810"
-  },
-  "?send_updates@server_t@@QAEXXZ": {
-   "rva": "0xa810",
-   "evidence": "name inferred; called at 0xa1ec in 0xa160"
-  },
-  "?read_server_socket@server_t@@QAEXPAVnet_socket_t@@@Z": {
-   "rva": "0xabd0",
-   "evidence": "name inferred; called at 0xaeb9 in 0xae80"
-  },
-  "?receive@server_t@@QAEXXZ": {
-   "rva": "0xae80",
-   "evidence": "name inferred; called at 0xa1a2 in 0xa160; called at 0xa1f3 in 0xa160"
-  },
-  "?connect@server_t@@QAEXPAUnet_addr_t@@G@Z": {
-   "rva": "0xaec0",
-   "evidence": "name inferred; called at 0xc764 in 0xc6d0"
-  },
-  "?disconnect@server_t@@QAEXXZ": {
-   "rva": "0xaf70",
-   "evidence": "name inferred; called at 0xc784 in 0xc780"
-  },
-  "?spawn_request@server_t@@UAEPAXPBD0@Z": {
-   "rva": "0xb000",
-   "evidence": "name inferred; address in the table at 0x34728"
-  },
-  "?spawn_confirm@server_t@@UAEPAVentity_t@@PAX@Z": {
-   "rva": "0xb110",
-   "evidence": "name inferred; address in the table at 0x3472c"
-  },
-  "?dm_store_sethandle@server_t@@QAEXPAX@Z": {
-   "rva": "0xb140",
-   "evidence": "name inferred; called at 0x20ef9 in 0x20ef0"
-  },
-  "?dm_play_sethandle@server_t@@QAEXPAX@Z": {
-   "rva": "0xb250",
-   "evidence": "name inferred; called at 0x20f09 in 0x20f00"
-  },
-  "?dm_gethandle@server_t@@QAEPAXXZ": {
-   "rva": "0xb330",
-   "evidence": "name inferred; tail call at 0x20f14 in 0x20f10"
-  },
-  "?replicate@server_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0xb350",
-   "evidence": "name inferred; address in the table at 0x34730"
-  },
-  "?kill@server_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0xb570",
-   "evidence": "name inferred; address in the table at 0x3470c"
-  },
-  "?gs_store@server_t@@QAEXPAX@Z": {
-   "rva": "0xb5f0",
-   "evidence": "name inferred; called at 0x20e89 in 0x20e80"
-  },
-  "?gs_restore@server_t@@QAEXPAX@Z": {
-   "rva": "0xb970",
-   "evidence": "name inferred; called at 0x20e99 in 0x20e90"
-  },
-  "??0spawner_t@@QAE@XZ": {
-   "rva": "0xbde0",
-   "evidence": "name inferred; called at 0x24f6c in 0x24c90"
-  },
-  "??_Gspawner_t@@UAEPAXI@Z": {
-   "rva": "0xbf30",
-   "evidence": "name inferred; address in the table at 0x34744"
-  },
-  "?answer_searches@spawner_t@@QAEXXZ": {
-   "rva": "0xbfe0",
-   "evidence": "name inferred; called at 0xc4b4 in 0xc4a0"
-  },
-  "?read_master@spawner_t@@QAEXXZ": {
-   "rva": "0xc2e0",
-   "evidence": "name inferred; called at 0xc4c5 in 0xc4a0"
-  },
-  "?process_net@spawner_t@@QAEXXZ": {
-   "rva": "0xc4a0",
-   "evidence": "name inferred; tail call at 0xc7d2 in 0xc7a0"
-  },
-  "?connected@spawner_t@@QAE_NXZ": {
-   "rva": "0xc4d0",
-   "evidence": "name inferred; tail call at 0x223c6 in 0x223c0"
-  },
-  "?get_master_list@spawner_t@@QAEPAVvdatalist_t@@XZ": {
-   "rva": "0xc4e0",
-   "evidence": "name inferred; tail call at 0x22416 in 0x22410"
-  },
-  "?updated@spawner_t@@QAE_NXZ": {
-   "rva": "0xc500",
-   "evidence": "name inferred; tail call at 0x223e6 in 0x223e0"
-  },
-  "?update_master_list@spawner_t@@QAEXXZ": {
-   "rva": "0xc510",
-   "evidence": "name inferred; tail call at 0x223d6 in 0x223d0"
-  },
-  "?try_connect@spawner_t@@QAEHPBD@Z": {
-   "rva": "0xc550",
-   "evidence": "name inferred; called at 0x2222b in 0x22220"
-  },
-  "?try_connect_world@spawner_t@@QAEPAVserver_t@@PBD@Z": {
-   "rva": "0xc6d0",
-   "evidence": "name inferred: only call in spawn_try_connect_world 0x22240, which passes its argument on"
-  },
-  "?disconnect_world@spawner_t@@QAEXPAVserver_t@@@Z": {
-   "rva": "0xc780",
-   "evidence": "name inferred; called at 0x2226b in 0x22260"
-  },
-  "?process_windows@spawner_t@@QAEXXZ": {
-   "rva": "0xc790",
-   "evidence": "name inferred; called at 0xc7c7 in 0xc7a0"
-  },
-  "?handler@spawner_t@@UAEXXZ": {
-   "rva": "0xc7a0",
-   "evidence": "name inferred; address in the table at 0x34748"
-  },
-  "?draw_server@spawner_t@@QAEXPAVserver_t@@PBVvec3_t@@@Z": {
-   "rva": "0xc7e0",
-   "evidence": "name inferred; called at 0x222a0 in 0x22290"
-  },
-  "?allocate_server@spawner_t@@QAEPAVserver_t@@XZ": {
-   "rva": "0xc810",
-   "evidence": "name inferred; called at 0xc87c in 0xc860; tail call at 0x22316 in 0x22310"
-  },
-  "?allocate_world@spawner_t@@QAEPAVserver_t@@PBD@Z": {
-   "rva": "0xc860",
-   "evidence": "name inferred; called at 0xca38 in 0xca20; called at 0x2232b in 0x22320"
-  },
-  "?deallocate_world@spawner_t@@QAEXPAVserver_t@@@Z": {
-   "rva": "0xc8b0",
-   "evidence": "name inferred; called at 0x2234b in 0x22340"
-  },
-  "?remove_server@spawner_t@@QAEXPAVentity_proc_t@@@Z": {
-   "rva": "0xc8e0",
-   "evidence": "name inferred; called at 0xc892 in 0xc860; called at 0xc948 in 0xc940"
-  },
-  "?server_delete@spawner_t@@QAEXPAVentity_proc_t@@@Z": {
-   "rva": "0xc940",
-   "evidence": "name inferred; called at 0x221cb in 0x221c0"
-  },
-  "?process_input@spawner_t@@QAEXXZ": {
-   "rva": "0xc960",
-   "evidence": "name inferred; tail call at 0xc790 in 0xc790"
-  },
-  "?server_add@spawner_t@@QAEXPAVentity_proc_t@@@Z": {
-   "rva": "0xc970",
-   "evidence": "name inferred; called at 0x221ab in 0x221a0"
-  },
-  "?get_server_n@spawner_t@@QAEPAVserver_t@@PBD@Z": {
-   "rva": "0xc9a0",
-   "evidence": "name inferred; compares its argument with the name of each server; called by try_connect_world 0xc6d0, 0xc860, 0xca20, 0xcb50, spawn_get_server_n"
-  },
-  "?get_sid@spawner_t@@QAEHPBD@Z": {
-   "rva": "0xca20",
-   "evidence": "name inferred; called at 0x2216b in 0x22160"
-  },
-  "?get_server@spawner_t@@QAEPAVentity_proc_t@@H@Z": {
-   "rva": "0xca70",
-   "evidence": "name inferred; called at 0xccf1 in 0xcca0; called at 0xcfd5 in 0xcf30"
-  },
-  "?find_server@spawner_t@@QAEPAVentity_proc_t@@PBD@Z": {
-   "rva": "0xcaa0",
-   "evidence": "name inferred; called at 0xcd34 in 0xcca0"
-  },
-  "?set_value@spawner_t@@QAE_NPBD0@Z": {
-   "rva": "0xcb50",
-   "evidence": "name inferred; called at 0x221f0 in 0x221e0"
-  },
-  "?set_pin@spawner_t@@QAE_NPBDKKJ@Z": {
-   "rva": "0xcca0",
-   "evidence": "name inferred; called at 0x2221a in 0x22200"
-  },
-  "?set_game_proc@spawner_t@@UAEXPAVgame_proc_t@@@Z": {
-   "rva": "0xceb0",
-   "evidence": "name inferred; address in the table at 0x34754"
-  },
-  "?game_world_alloc@spawner_t@@UAEPAVserver_t@@PBD@Z": {
-   "rva": "0xcee0",
-   "evidence": "name inferred; address in the table at 0x34758"
-  },
-  "?game_world_free@spawner_t@@UAEXPAVserver_t@@@Z": {
-   "rva": "0xcf00",
-   "evidence": "name inferred; address in the table at 0x3475c"
-  },
-  "?search@spawner_t@@QAEXPBD@Z": {
-   "rva": "0xcf30",
-   "evidence": "name inferred; called by spawn_search 0x222b0 with the formatted text"
-  },
-  "?search_stop@spawner_t@@QAEXXZ": {
-   "rva": "0xd160",
-   "evidence": "name inferred; tail call at 0x22306 in 0x22300"
-  },
-  "?search_get@spawner_t@@QAEPAVentity_t@@XZ": {
-   "rva": "0xd170",
-   "evidence": "name inferred; called at 0xcbf0 in 0xcb50; called at 0xcc34 in 0xcb50; tail call at 0x222f6 in 0x222f0"
-  },
-  "??0phys_space_t@@QAE@XZ": {
-   "rva": "0xe520",
-   "evidence": "name inferred; called at 0x9ee0 in 0x9e00"
-  },
-  "??1phys_space_t@@QAE@XZ": {
-   "rva": "0xe6e0",
-   "evidence": "name inferred; called at 0x9f65 in 0x9f40"
-  },
-  "?insert@phys_space_t@@QAEXPAVentity_t@@@Z": {
-   "rva": "0xe770",
-   "evidence": "name inferred; called at 0xa0cf in 0xa0b0"
-  },
-  "?remove@phys_space_t@@QAEXPAVentity_t@@@Z": {
-   "rva": "0xe8a0",
-   "evidence": "name inferred; called at 0xa10f in 0xa0f0"
-  },
-  "?step@phys_space_t@@QAEXN@Z": {
-   "rva": "0x11d90",
-   "evidence": "name inferred; called at 0xa32f in 0xa260"
-  },
-  "?clean@c_item_t@@QAEXXZ": {
-   "rva": "0x12f50",
-   "evidence": "name inferred; thiscall on every new item in get_new_item/get_new_anitem and on the item in release_item (held-out body not read); called by 0x13f10, 0x14030, 0x14130"
-  },
-  "??0memory_manager@@QAE@XZ": {
-   "rva": "0x13310",
-   "evidence": "name inferred; called by 0x15610"
-  },
-  "??1memory_manager@@QAE@XZ": {
-   "rva": "0x13370",
-   "evidence": "name inferred; called by 0x15840"
-  },
-  "?tick@memory_manager@@QAEXXZ": {
-   "rva": "0x133d0",
-   "evidence": "name inferred; called by 0x158e0"
-  },
-  "?insert_free_mb@memory_manager@@QAEXPAUmem_block@1@@Z": {
-   "rva": "0x139f0",
-   "evidence": "name inferred; thiscall with the free block in add_mem_pool, alloc_mem and free_mem (held-out body not read); called by 0x13510, 0x13a90, 0x13c60, 0x14a20"
-  },
-  "?mlru_free_last@memory_manager@@QAEHXZ": {
-   "rva": "0x149c0",
-   "evidence": "name inferred; called by 0x13a90"
-  },
-  "?defragment@memory_manager@@QAEXI@Z": {
-   "rva": "0x14a20",
-   "evidence": "name inferred; called by 0x13a90, 0x155c0"
-  },
-  "?log_dump@memory_manager@@QAEXH@Z": {
-   "rva": "0x14c90",
-   "evidence": "name inferred; string 'Items in memory manager %8.8lx:'; called by 0x135c0, 0x15400"
-  },
-  "??0core_t@@QAE@PAX@Z": {
-   "rva": "0x15610",
-   "evidence": "name inferred; called at 0x24eb1 in 0x24c90"
-  },
-  "?pml_init@@YAXXZ": {
-   "rva": "0x15b70",
-   "evidence": "name inferred; called at 0x24ef2 in 0x24c90"
-  },
-  "?pml_shutdown@@YAXXZ": {
-   "rva": "0x15bf0",
-   "evidence": "name inferred; called at 0x22d53 in 0x22cf0; called at 0x2512d in 0x24c90"
-  },
-  "?ui_end_3d@@YAXXZ": {
-   "rva": "0x19380",
-   "evidence": "name inferred; tail call at 0x19ab4 in 0x19a50"
-  },
-  "?ui_begin_3d@@YAXVvec3_t@@00M@Z": {
-   "rva": "0x193a0",
-   "evidence": "name inferred; called at 0x19aa0 in 0x19a50"
-  },
-  "?set_window@ui_handler_e@@QAEXPAVui_window_e@@@Z": {
-   "rva": "0x19bd0",
-   "evidence": "name inferred; called at 0x1a3b4 in 0x1a390; called at 0x1a41e in 0x1a390"
-  },
-  "?is_active@ui_view_e@@QAE_NXZ": {
-   "rva": "0x1a120",
-   "evidence": "name inferred; called at 0x23868 in 0x23830; called at 0x23d35 in 0x23c60"
-  },
-  "?is_visible@ui_view_e@@QBE_NXZ": {
-   "rva": "0x1a130",
-   "evidence": "name inferred; called at 0x22c3c in 0x22740; called at 0x22fa3 in 0x22d70"
-  },
-  "?set_active@ui_view_e@@QAE_N_N@Z": {
-   "rva": "0x1a140",
-   "evidence": "name inferred; called at 0x2329b in 0x23240; called at 0x236c5 in 0x23600"
-  },
-  "?set_input@ui_view_e@@QAE_N_N@Z": {
-   "rva": "0x1a170",
-   "evidence": "name inferred; called at 0x1a157 in 0x1a140"
-  },
-  "?from_x@ui_view_e@@QAEMM@Z": {
-   "rva": "0x1a220",
-   "evidence": "name inferred; called at 0x22b1d in 0x22740"
-  },
-  "?from_y@ui_view_e@@QAEMM@Z": {
-   "rva": "0x1a240",
-   "evidence": "name inferred; called at 0x22b0d in 0x22740"
-  },
-  "?set_handler@ui_window_e@@QAEXPBD@Z": {
-   "rva": "0x1a390",
-   "evidence": "name inferred; called at 0x19a10 in 0x199f0; called at 0x23288 in 0x23240"
-  },
-  "?cdl_init@@YAXHPAPAD@Z": {
-   "rva": "0x1a440",
-   "evidence": "name inferred; called by 0x24c90"
-  },
-  "?cmd_get_list@@YAPAUcmd_t@@XZ": {
-   "rva": "0x1a5e0",
-   "evidence": "name inferred; called by 0x261d0"
-  },
-  "?cmd_init@@YAXXZ": {
-   "rva": "0x1a5f0",
-   "evidence": "name inferred; called by 0x24c90"
-  },
-  "?cmd_flush@@YAXXZ": {
-   "rva": "0x1a8e0",
-   "evidence": "name inferred; called by 0x25bc0"
-  },
-  "??0entity_proc_t@@QAE@XZ": {
-   "rva": "0x1b110",
-   "evidence": "name inferred; called at 0x9e06 in 0x9e00; called at 0x22556 in 0x22550"
-  },
-  "??_Gentity_proc_t@@UAEPAXI@Z": {
-   "rva": "0x1b280",
-   "evidence": "name inferred; address in the table at 0x347e0"
-  },
-  "??1entity_proc_t@@UAE@XZ": {
-   "rva": "0x1b2a0",
-   "evidence": "name inferred; called at 0x1b283 in 0x1b280; tail call at 0x9fea in 0x9f40; tail call at 0x22732 in 0x226d0"
-  },
-  "?list_insert@entity_proc_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0x1b320",
-   "evidence": "name inferred; address in the table at 0x34720; address in the table at 0x34830"
-  },
-  "?list_remove@entity_proc_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0x1b3a0",
-   "evidence": "name inferred; address in the table at 0x34724; address in the table at 0x34834"
-  },
-  "?sleep_entity@entity_proc_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0x1b460",
-   "evidence": "name inferred; address in the table at 0x346f4; address in the table at 0x34804"
-  },
-  "?wakeup_entity@entity_proc_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0x1b4c0",
-   "evidence": "name inferred; address in the table at 0x346f8; address in the table at 0x34808"
-  },
-  "?entity_register@entity_proc_t@@UAEXPAVentity_t@@H@Z": {
-   "rva": "0x1b510",
-   "evidence": "name inferred; address in the table at 0x346fc; address in the table at 0x3480c"
-  },
-  "?entity_enter@entity_proc_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0x1b570",
-   "evidence": "name inferred; called at 0xa0d7 in 0xa0b0"
-  },
-  "?entity_remove@entity_proc_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0x1b5b0",
-   "evidence": "name inferred; called at 0xa117 in 0xa0f0"
-  },
-  "?handler@entity_proc_t@@UAEXXZ": {
-   "rva": "0x1b5e0",
-   "evidence": "name inferred; called at 0x22d78 in 0x22d70"
-  },
-  "?vf_19@entity_proc_t@@UAEXHH@Z": {
-   "rva": "0x1b640",
-   "evidence": "name inferred; address in the table at 0x3482c; address in the table at 0x348fc"
-  },
-  "?entity_insert@entity_proc_t@@UAEXPAVentity_t@@H@Z": {
-   "rva": "0x1b650",
-   "evidence": "name inferred; address in the table at 0x34708; address in the table at 0x34818"
-  },
-  "?make_root@entity_proc_t@@UAEXPAVentity_t@@H@Z": {
-   "rva": "0x1b6b0",
-   "evidence": "name inferred; address in the table at 0x34718; address in the table at 0x34828"
-  },
-  "?kill@entity_proc_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0x1b6e0",
-   "evidence": "name inferred; called at 0xb5de in 0xb570"
-  },
-  "?remove@entity_proc_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0x1b7a0",
-   "evidence": "name inferred; address in the table at 0x34710; address in the table at 0x34820"
-  },
-  "?insert@entity_proc_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0x1b820",
-   "evidence": "name inferred; address in the table at 0x34714; address in the table at 0x34824"
-  },
-  "?check_kill@entity_proc_t@@UAEXPAVentity_t@@@Z": {
-   "rva": "0x1b8a0",
-   "evidence": "name inferred; address in the table at 0x346f0; address in the table at 0x34800"
-  },
-  "?system@entity_proc_t@@UAEXXZ": {
-   "rva": "0x1b8d0",
-   "evidence": "name inferred; tail call at 0xa14d in 0xa130; tail call at 0x22d5c in 0x22cf0"
-  },
-  "?set_sid@entity_proc_t@@QAEXH@Z": {
-   "rva": "0x1b950",
-   "evidence": "name inferred; called at 0xc8c8 in 0xc8b0"
-  },
-  "?register_var_ptr@entity_proc_t@@QAEXPBDPAX@Z": {
-   "rva": "0x1b990",
-   "evidence": "name inferred; called at 0x20ace in 0x20ac0"
-  },
-  "?var_hash@@YAEPBD@Z": {
-   "rva": "0x1ba70",
-   "evidence": "name inferred; called at 0x28d9 in 0x28d0; called at 0x2999 in 0x2990"
-  },
-  "?register_var_data@entity_proc_t@@QAEXPBDPBXH@Z": {
-   "rva": "0x1ba90",
-   "evidence": "name inferred; called at 0x20af3 in 0x20ae0"
-  },
-  "?unregister_var@entity_proc_t@@QAEXPBD@Z": {
-   "rva": "0x1bba0",
-   "evidence": "name inferred; called by 0x1b2a0, srv_unregister_var"
-  },
-  "?get_var@entity_proc_t@@QAEPAXPBDPAXPAH@Z": {
-   "rva": "0x1bc80",
-   "evidence": "name inferred; called at 0x20b23 in 0x20b10"
-  },
-  "?hw_frame@@YAXXZ": {
-   "rva": "0x1bec0",
-   "evidence": "name inferred; called at 0x607b in 0x5ff0"
-  },
-  "?hw_start_devices@@YA_NXZ": {
-   "rva": "0x1bef0",
-   "evidence": "name inferred; called at 0x1c1c8 in 0x1c190"
-  },
-  "?hw_stop_input@@YAXXZ": {
-   "rva": "0x1c100",
-   "evidence": "name inferred; called at 0x25114 in 0x24c90"
-  },
-  "?hw_suspend_all@@YAXXZ": {
-   "rva": "0x1c110",
-   "evidence": "name inferred; called by hw_set_new_context"
-  },
-  "?hw_revive_all@@YAXXZ": {
-   "rva": "0x1c150",
-   "evidence": "name inferred; called by hw_set_new_context"
-  },
-  "?hw_open@@YA_NXZ": {
-   "rva": "0x1c190",
-   "evidence": "name inferred; called at 0x250d1 in 0x24c90"
-  },
-  "?hw_close@@YAXXZ": {
-   "rva": "0x1c210",
-   "evidence": "name inferred; called at 0x25119 in 0x24c90"
-  },
-  "??0inp_proc_t@@QAE@XZ": {
-   "rva": "0x1c250",
-   "evidence": "name inferred; called at 0x6bbc in 0x6b20"
-  },
-  "??_Grend_proc_t@@UAEPAXI@Z": {
-   "rva": "0x1c270",
-   "evidence": "name inferred; address in the table at 0x34838; address in the table at 0x3489c"
-  },
-  "?system@inp_proc_t@@UAEXXZ": {
-   "rva": "0x1c290",
-   "evidence": "name inferred; address in the table at 0x34840"
-  },
-  "?handler@inp_proc_t@@UAEXXZ": {
-   "rva": "0x1c2b0",
-   "evidence": "name inferred; address in the table at 0x3483c"
-  },
-  "src/prism3d/lcl.cpp|?no_translation@@YAPBDPBD@Z": {
-   "rva": "0x1c2d0",
-   "evidence": "name inferred; address in the table at 0x6da14"
-  },
-  "src/prism3d/lcl.cpp|?grow_buffer@@YA_NH@Z": {
-   "rva": "0x1c2f0",
-   "evidence": "name inferred; called at 0x1c2e5 in 0x1c2e0; called at 0x1c352 in 0x1c350"
-  },
-  "??3@YAXPAX@Z": {
-   "rva": "0x1cbe0",
-   "evidence": "name inferred; called at 0x19a4 in 0x1840; called at 0x1af7 in 0x1ae0; tail call at 0x2e90 in 0x2e90; tail call at 0x8b10 in 0x8b10"
-  },
-  "?rend_cache_init@@YAXXZ": {
-   "rva": "0x1cc10",
-   "evidence": "name inferred; called at 0x24ef7 in 0x24c90"
-  },
-  "?rend_cache_shutdown@@YAXXZ": {
-   "rva": "0x1cc40",
-   "evidence": "name inferred; called at 0x25132 in 0x24c90"
-  },
-  "src/prism3d/rend_cache.cpp|?cache_reset@@YAXXZ": {
-   "rva": "0x1cc50",
-   "evidence": "name inferred; tail call at 0x1dd75 in 0x1dd70"
-  },
-  "src/prism3d/rend_cache.cpp|?v_stream@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@I@Z": {
-   "rva": "0x1ccf0",
-   "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db80 refers to it; address in the table at 0x6db80"
-  },
-  "src/prism3d/rend_cache.cpp|?tc_stream@@YAPBMPBVrpacket_t@@PBVr_proto_t@@I@Z": {
-   "rva": "0x1cd00",
-   "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db90 refers to it; address in the table at 0x6db90"
-  },
-  "src/prism3d/rend_cache.cpp|?d_stream@@YAPBKPBVrpacket_t@@PBVr_proto_t@@I@Z": {
-   "rva": "0x1cd10",
-   "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db88 refers to it; address in the table at 0x6db88"
-  },
-  "src/prism3d/rend_cache.cpp|?i_stream@@YAPBGPBVrpacket_t@@PBVr_proto_t@@@Z": {
-   "rva": "0x1cd20",
-   "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db7c refers to it; address in the table at 0x6db7c"
-  },
-  "src/prism3d/rend_cache.cpp|?n_stream@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@I@Z": {
-   "rva": "0x1cd30",
-   "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db84 refers to it; address in the table at 0x6db84"
-  },
-  "src/prism3d/rend_cache.cpp|?bound@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@PAM@Z": {
-   "rva": "0x1cd40",
-   "evidence": "name inferred; address in the table at 0x6dba0"
-  },
-  "src/prism3d/rend_cache.cpp|?vertex_count@@YA?BIPBVrpacket_t@@@Z": {
-   "rva": "0x1cd60",
-   "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6dbb8 refers to it; address in the table at 0x6dbb8"
-  },
-  "src/prism3d/rend_cache.cpp|?index_count@@YA?BIPBVrpacket_t@@@Z": {
-   "rva": "0x1cd70",
-   "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6dbbc refers to it; address in the table at 0x6dbbc"
-  },
-  "src/prism3d/rend_cache.cpp|?alloc_geometry@@YAPAUcache_geometry_t@@IHH@Z": {
-   "rva": "0x1cfd0",
-   "evidence": "name inferred; called at 0x1cda4 in 0x1cd80; called at 0x1d2ad in 0x1d2a0"
-  },
-  "?rend_frame_stats@@YAXXZ": {
-   "rva": "0x1dd40",
-   "evidence": "name inferred; string 'bc: %d  tc: %d  mc: %d (%d)'; called by rend_swapbuffers"
-  },
-  "src/prism3d/rend_if.cpp|?set_merge_size@@YA_NPAVcvar_t@@PBD@Z": {
-   "rva": "0x1e0c0",
-   "evidence": "name inferred; address in the table at 0x6e514"
-  },
-  "?rend_init@@YAXXZ": {
-   "rva": "0x1e4b0",
-   "evidence": "name inferred; called at 0x24dc4 in 0x24c90"
-  },
-  "?rend_shutdown@@YAXXZ": {
-   "rva": "0x1e6e0",
-   "evidence": "name inferred; called at 0x25137 in 0x24c90"
-  },
-  "?rend_get_system@@YAXXZ": {
-   "rva": "0x1e720",
-   "evidence": "name inferred; called at 0x1c1c3 in 0x1c190"
-  },
-  "?rend_close_device@@YAXXZ": {
-   "rva": "0x1e740",
-   "evidence": "name inferred; called at 0x1f2df in 0x1f200"
-  },
-  "?rend_set_device@@YA_NPAVr_device_t@@@Z": {
-   "rva": "0x1e760",
-   "evidence": "name inferred; called at 0x1efdc in 0x1ef00; called at 0x1f2ea in 0x1f200"
-  },
-  "?rend_set_renderer@@YA_NPAVr_renderer_t@@@Z": {
-   "rva": "0x1e7a0",
-   "evidence": "name inferred; called at 0x1f087 in 0x1ef00; called at 0x1f2f0 in 0x1f200"
-  },
-  "?rend_set_mode@@YA_NPAVr_mode_t@@@Z": {
-   "rva": "0x1e7c0",
-   "evidence": "name inferred; called at 0x1f09d in 0x1ef00; called at 0x1f109 in 0x1ef00"
-  },
-  "?rend_init_renderer@@YA_NXZ": {
-   "rva": "0x1e880",
-   "evidence": "name inferred; string '<rnd> init renderer : %s'; called by 0x1ef00"
-  },
-  "?rend_init_mode@@YA_N_N0@Z": {
-   "rva": "0x1e8c0",
-   "evidence": "name inferred; string '<rnd> init mode : %dx%dx%d w=%d'; called by 0x1ec50, 0x1ef00, rend_restart"
-  },
-  "?rend_shutdown_mode@@YAXXZ": {
-   "rva": "0x1e910",
-   "evidence": "name inferred; string '<rnd> shutdown mode'; called by 0x1ec50, rend_restart"
-  },
-  "?rend_set_active@@YA_N_N@Z": {
-   "rva": "0x1ec50",
-   "evidence": "name inferred; string 'r_fullscreen'; called by 0x26340"
-  },
-  "?rend_pump_messages@@YAXXZ": {
-   "rva": "0x1ed20",
-   "evidence": "name inferred; called by 0x1ec50, 0x1ef00, rend_restart, core_create_context_gwindow, core_destroy_context_gwindow, 0x26f80"
-  },
-  "?rend_update_window@@YAXXZ": {
-   "rva": "0x1ed80",
-   "evidence": "name inferred; string 'HOST'; called by hw_set_new_context"
-  },
-  "?rend_open@@YA_NXZ": {
-   "rva": "0x1ef00",
-   "evidence": "name inferred; called at 0x1bf08 in 0x1bef0"
-  },
-  "?rend_free_packets@@YAXXZ": {
-   "rva": "0x1f760",
-   "evidence": "name inferred; called at 0x1f2cf in 0x1f200"
-  },
-  "?rend_set_viewport@@YAXPAVrect_t@@@Z": {
-   "rva": "0x1faf0",
-   "evidence": "name inferred; called by rend_flush_pools, rend_clear"
-  },
-  "?rend_set_time@@YAXM@Z": {
-   "rva": "0x1fb10",
-   "evidence": "name inferred; called by 0xa340, 0x22d70"
-  },
-  "?rend_do_screen_capture@@YAXXZ": {
-   "rva": "0x1fb90",
-   "evidence": "name inferred; called by 0x25bc0"
-  },
-  "src/prism3d/rend_projection.cpp|?update_frustum@@YAXXZ": {
-   "rva": "0x1fd10",
-   "evidence": "name inferred; called at 0x1ff89 in 0x1ff80; called at 0x1ffec in 0x1ffe0"
-  },
-  "?rend_viewport_changed@@YAXXZ": {
-   "rva": "0x20ab0",
-   "evidence": "name inferred; called by rend_viewport, rend_viewport_pop"
-  },
-  "src/prism3d/snd.cpp|?sound_load@@YAPAXPAVc_item_t@@@Z": {
-   "rva": "0x210a0",
-   "evidence": "name inferred; address in the table at 0x6f9ac"
-  },
-  "src/prism3d/snd.cpp|?sound_free@@YAXPAVc_item_t@@@Z": {
-   "rva": "0x210c0",
-   "evidence": "name inferred; address in the table at 0x6f9b0"
-  },
-  "src/prism3d/snd.cpp|?sound_move@@YAXPAVc_item_t@@PAX@Z": {
-   "rva": "0x210e0",
-   "evidence": "name inferred; address in the table at 0x6f9b4"
-  },
-  "src/prism3d/snd.cpp|?sound_hw_load@@YAXPAVc_item_t@@@Z": {
-   "rva": "0x21100",
-   "evidence": "name inferred; address in the table at 0x6f9b8"
-  },
-  "src/prism3d/snd.cpp|?sound_hw_free@@YAXPAVc_item_t@@@Z": {
-   "rva": "0x21120",
-   "evidence": "name inferred; address in the table at 0x6f9bc"
-  },
-  "?snd_createfunc@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {
-   "rva": "0x21150",
-   "evidence": "name inferred; called by snd_new, snd_precache"
-  },
-  "?snd_sys_init@@YAXXZ": {
-   "rva": "0x21180",
-   "evidence": "name inferred; called at 0x21d90 in 0x21d90"
-  },
-  "?snd_enabled@@YA_NPAUsnd_element_t@@@Z": {
-   "rva": "0x212c0",
-   "evidence": "name inferred; called by snd_sys_fill_sounds, snd_play"
-  },
-  "?snd_sys_shutdown@@YAXXZ": {
-   "rva": "0x21330",
-   "evidence": "name inferred; called at 0x22118 in 0x220c0"
-  },
-  "?snd_alloc@@YAPAUsnd_element_t@@XZ": {
-   "rva": "0x21660",
-   "evidence": "name inferred; called by snd_new_i"
-  },
-  "?snd_free@@YAXPAUsnd_element_t@@@Z": {
-   "rva": "0x21750",
-   "evidence": "name inferred; called by snd_delete"
-  },
-  "?snd_init@@YAXXZ": {
-   "rva": "0x21d90",
-   "evidence": "name inferred; called at 0x24ee7 in 0x24c90"
-  },
-  "?snd_device_shutdown@@YAXXZ": {
-   "rva": "0x21eb0",
-   "evidence": "name inferred; called by snd_restart"
-  },
-  "?snd_device_init@@YA_NXZ": {
-   "rva": "0x21fb0",
-   "evidence": "name inferred; called by 0x1bef0, snd_restart"
-  },
-  "??0snd_proc_t@@QAE@XZ": {
-   "rva": "0x220a0",
-   "evidence": "name inferred; called at 0x21dc8 in 0x21d90"
-  },
-  "?system@snd_proc_t@@UAEXXZ": {
-   "rva": "0x220c0",
-   "evidence": "name inferred; address in the table at 0x348a4"
-  },
-  "?handler@snd_proc_t@@UAEXXZ": {
-   "rva": "0x22130",
-   "evidence": "name inferred; address in the table at 0x348a0"
-  },
-  "?ui_control@@YAHPAUui_event_t@@@Z": {
-   "rva": "0x22420",
-   "evidence": "name inferred; address taken at 0x22696 in 0x22550"
-  },
-  "??0ui_mgr_t@@QAE@XZ": {
-   "rva": "0x22550",
-   "evidence": "name inferred; called at 0x24fa5 in 0x24c90"
-  },
-  "??_Gui_mgr_t@@UAEPAXI@Z": {
-   "rva": "0x226b0",
-   "evidence": "name inferred; address in the table at 0x348b0"
-  },
-  "??1ui_mgr_t@@UAE@XZ": {
-   "rva": "0x226d0",
-   "evidence": "name inferred; called at 0x226b3 in 0x226b0"
-  },
-  "?command@ui_mgr_t@@QAEXXZ": {
-   "rva": "0x22740",
-   "evidence": "name inferred; tail call at 0x19796 in 0x19790"
-  },
-  "?system@ui_mgr_t@@UAEXXZ": {
-   "rva": "0x22cf0",
-   "evidence": "name inferred; address in the table at 0x348b8"
-  },
-  "?handler@ui_mgr_t@@UAEXXZ": {
-   "rva": "0x22d70",
-   "evidence": "name inferred; address in the table at 0x348b4"
-  },
-  "?premove@ui_mgr_t@@QAE_NH@Z": {
-   "rva": "0x23160",
-   "evidence": "name inferred; called at 0x1994b in 0x19940; called at 0x22d43 in 0x22cf0"
-  },
-  "?pinsert@ui_mgr_t@@QAEXHPAVui_window_e@@@Z": {
-   "rva": "0x231d0",
-   "evidence": "name inferred; called at 0x19930 in 0x19920"
-  },
-  "?winsert_ptr@ui_mgr_t@@QAEPAVui_window_e@@PBD0H0PAV2@@Z": {
-   "rva": "0x23240",
-   "evidence": "name inferred; called at 0x197bf in 0x197a0; called at 0x2330f in 0x232b0"
-  },
-  "?winsert_src@ui_mgr_t@@QAEPAVui_window_e@@PBD0H00@Z": {
-   "rva": "0x232b0",
-   "evidence": "name inferred; called at 0x197ef in 0x197d0; called at 0x229e3 in 0x22740"
-  },
-  "?winsert_str@ui_mgr_t@@QAEPAVui_window_e@@PBD0H00@Z": {
-   "rva": "0x23320",
-   "evidence": "name inferred; called at 0x1981f in 0x19800"
-  },
-  "?wknown@ui_mgr_t@@QAE_NPAVui_window_e@@@Z": {
-   "rva": "0x23390",
-   "evidence": "name inferred; called at 0x233d9 in 0x233d0"
-  },
-  "?wremove@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {
-   "rva": "0x233d0",
-   "evidence": "name inferred; called at 0x1983f in 0x19830; called at 0x22a36 in 0x22740"
-  },
-  "?whide@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {
-   "rva": "0x23430",
-   "evidence": "name inferred; called at 0x1985f in 0x19850; called at 0x22b9d in 0x22740"
-  },
-  "?link_shown@ui_mgr_t@@QAEXPAVui_window_e@@_N@Z": {
-   "rva": "0x234e0",
-   "evidence": "name inferred; called at 0x23684 in 0x23600; called at 0x23729 in 0x236f0"
-  },
-  "?wfocus@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {
-   "rva": "0x235a0",
-   "evidence": "name inferred; called at 0x198bf in 0x198b0; called at 0x234c1 in 0x23430"
-  },
-  "?wshow@ui_mgr_t@@QAEXPAVui_window_e@@_N@Z": {
-   "rva": "0x23600",
-   "evidence": "name inferred; called at 0x19884 in 0x19870; called at 0x22b33 in 0x22740"
-  },
-  "?worder@ui_mgr_t@@QAEXPAVui_window_e@@_N@Z": {
-   "rva": "0x236f0",
-   "evidence": "name inferred; called at 0x198a4 in 0x19890"
-  },
-  "?wget@ui_mgr_t@@QAEPAVui_window_e@@PBD0_N@Z": {
-   "rva": "0x23770",
-   "evidence": "name inferred; called at 0x198f5 in 0x198e0; called at 0x229af in 0x22740"
-  },
-  "?search_list@ui_mgr_t@@QAEPAVui_window_e@@PAVvptrlist_t@@PAUui_search_t@@PAPAV2@H@Z": {
-   "rva": "0x23830",
-   "evidence": "name inferred; called at 0x23ac9 in 0x23930; called at 0x23af0 in 0x23930"
-  },
-  "?wsearch@ui_mgr_t@@QAEPAVui_window_e@@PBDPAPAV2@H@Z": {
-   "rva": "0x23930",
-   "evidence": "name inferred; called at 0x19915 in 0x19900"
-  },
-  "?lock_keys@ui_mgr_t@@QAEXXZ": {
-   "rva": "0x23b60",
-   "evidence": "name inferred; called at 0x23695 in 0x23600"
-  },
-  "?unlock_keys@ui_mgr_t@@QAEXXZ": {
-   "rva": "0x23b80",
-   "evidence": "name inferred; called at 0x23475 in 0x23430"
-  },
-  "?put_event@ui_mgr_t@@QAEPAUui_event_t@@XZ": {
-   "rva": "0x23ba0",
-   "evidence": "name inferred; called at 0x22df3 in 0x22d70; called at 0x22e51 in 0x22d70"
-  },
-  "?get_event@ui_mgr_t@@QAEPAUui_event_t@@XZ": {
-   "rva": "0x23bd0",
-   "evidence": "name inferred; called at 0x22f6c in 0x22d70; called at 0x23096 in 0x22d70"
-  },
-  "?set_splash@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {
-   "rva": "0x23c00",
-   "evidence": "name inferred; called at 0x199db in 0x199d0"
-  },
-  "?special@ui_mgr_t@@QAEXPBD0@Z": {
-   "rva": "0x23c10",
-   "evidence": "name inferred; called at 0x228d2 in 0x22740; called at 0x228eb in 0x22740"
-  },
-  "?print_list@ui_mgr_t@@QAEXPAVvptrlist_t@@@Z": {
-   "rva": "0x23c60",
-   "evidence": "name inferred; called at 0x23c41 in 0x23c10; called at 0x23c4f in 0x23c10"
-  },
-  "?clear@window_t@@QAEXXZ": {
-   "rva": "0x23dc0",
-   "evidence": "name inferred; called by 0x23db0, 0x24020"
-  },
-  "?wm_init@@YAXXZ": {
-   "rva": "0x24020",
-   "evidence": "name inferred; called by 0xbde0"
-  },
-  "?wm_process_input@@YAXXZ": {
-   "rva": "0x24050",
-   "evidence": "name inferred; called by 0xc960"
-  },
-  "src/prism3d/wm.cpp|?wm_f@@YAXXZ": {
-   "rva": "0x24150",
-   "evidence": "name inferred; address in the table at 0x700f8"
-  },
-  "src/prism3d/commands.cpp|?exec_f@@YAXXZ": {
-   "rva": "0x241e0",
-   "evidence": "name inferred; address in the table at 0x70124"
-  },
-  "src/prism3d/commands.cpp|?bind_cmd_f@@YAXXZ": {
-   "rva": "0x24340",
-   "evidence": "name inferred; address in the table at 0x70144"
-  },
-  "src/prism3d/commands.cpp|?bind_imp_f@@YAXXZ": {
-   "rva": "0x243f0",
-   "evidence": "name inferred; address in the table at 0x70154"
-  },
-  "src/prism3d/commands.cpp|?unbind_cmd_f@@YAXXZ": {
-   "rva": "0x24490",
-   "evidence": "name inferred; address in the table at 0x70164"
-  },
-  "src/prism3d/commands.cpp|?unbind_imp_f@@YAXXZ": {
-   "rva": "0x244f0",
-   "evidence": "name inferred; address in the table at 0x70174"
-  },
-  "src/prism3d/commands.cpp|?echo_f@@YAXXZ": {
-   "rva": "0x24560",
-   "evidence": "name inferred; address in the table at 0x70134"
-  },
-  "src/prism3d/commands.cpp|?set_f@@YAXXZ": {
-   "rva": "0x24580",
-   "evidence": "name inferred; address in the table at 0x70184"
-  },
-  "src/prism3d/commands.cpp|?uset_f@@YAXXZ": {
-   "rva": "0x245b0",
-   "evidence": "name inferred; address in the table at 0x70194"
-  },
-  "src/prism3d/commands.cpp|?log_changed@@YA_NPAVcvar_t@@PBD@Z": {
-   "rva": "0x24640",
-   "evidence": "name inferred; address in the table at 0x70204"
-  },
-  "?core_register_commands@@YAXXZ": {
-   "rva": "0x24660",
-   "evidence": "name inferred; called at 0x24dce in 0x24c90"
-  },
-  "src/prism3d/winmain.cpp|?parse_options@@YAXXZ": {
-   "rva": "0x246c0",
-   "evidence": "name inferred; called at 0x24d4a in 0x24c90"
-  },
-  "src/prism3d/winmain.cpp|?parse_late_options@@YAXXZ": {
-   "rva": "0x24aa0",
-   "evidence": "name inferred; called at 0x24e3f in 0x24c90"
-  },
-  "src/prism3d/winmain.cpp|?read_ini@@YAPBDPAD@Z": {
-   "rva": "0x24bb0",
-   "evidence": "name inferred; called at 0x24d65 in 0x24c90"
-  },
-  "src/prism3d/msjexhnd.cpp|_$E13": {
-   "rva": "0x251e0",
-   "evidence": "name inferred; initializer of the global object; address in the table at 0x3c0f4"
-  },
-  "src/prism3d/msjexhnd.cpp|_$E10": {
-   "rva": "0x251f0",
-   "evidence": "name inferred; constructor call of the global object; called at 0x251e0; called at 0x251e0 in 0x251e0"
-  },
-  "src/prism3d/msjexhnd.cpp|_$E12": {
-   "rva": "0x25200",
-   "evidence": "name inferred; registers the destructor; jumped to at 0x251e5; tail call at 0x251e5 in 0x251e0"
-  },
-  "src/prism3d/msjexhnd.cpp|_$E11": {
-   "rva": "0x25210",
-   "evidence": "name inferred; destructor call; address pushed at 0x25200; address taken at 0x25200 in 0x25200"
-  },
-  "??0MSJExceptionHandler@@QAE@XZ": {
-   "rva": "0x25220",
-   "evidence": "name inferred; tail call at 0x251f5 in 0x251f0"
-  },
-  "??1MSJExceptionHandler@@QAE@XZ": {
-   "rva": "0x25290",
-   "evidence": "name inferred; tail call at 0x25215 in 0x25210"
-  },
-  "?SetLogFileName@MSJExceptionHandler@@QAEXPAD@Z": {
-   "rva": "0x252a0",
-   "evidence": "name inferred; called at 0x24cb3 in 0x24c90"
-  },
-  "?MSJUnhandledExceptionFilter@MSJExceptionHandler@@CGJPAU_EXCEPTION_POINTERS@@@Z": {
-   "rva": "0x252c0",
-   "evidence": "name inferred; address taken at 0x25221 in 0x25220"
-  },
-  "?GenerateExceptionReport@MSJExceptionHandler@@CAXPAU_EXCEPTION_POINTERS@@@Z": {
-   "rva": "0x25330",
-   "evidence": "name inferred; called at 0x252f9 in 0x252c0"
-  },
-  "?GetExceptionString@MSJExceptionHandler@@CAPADK@Z": {
-   "rva": "0x254d0",
-   "evidence": "name inferred; called at 0x2536d in 0x25330"
-  },
-  "?GetLogicalAddress@MSJExceptionHandler@@CAHPAXPADKAAK2@Z": {
-   "rva": "0x25740",
-   "evidence": "name inferred; called at 0x25398 in 0x25330; called at 0x2584c in 0x257e0"
-  },
-  "?IntelStackWalk@MSJExceptionHandler@@CAXPAU_CONTEXT@@@Z": {
-   "rva": "0x257e0",
-   "evidence": "name inferred; called at 0x25487 in 0x25330"
-  },
-  "?ImagehlpStackWalk@MSJExceptionHandler@@CAXPAU_CONTEXT@@@Z": {
-   "rva": "0x258a0",
-   "evidence": "name inferred; called at 0x25499 in 0x25330"
-  },
-  "?printf@MSJExceptionHandler@@CAHPBDZZ": {
-   "rva": "0x25a30",
-   "evidence": "name inferred; called at 0x2533d in 0x25330; called at 0x2535c in 0x25330"
-  },
-  "?InitImagehlpFunctions@MSJExceptionHandler@@CAHXZ": {
-   "rva": "0x25a80",
-   "evidence": "name inferred; called at 0x25472 in 0x25330"
-  },
-  "??0subsys_t@@QAE@XZ": {
-   "rva": "0x25b30",
-   "evidence": "name inferred; called at 0x24f28 in 0x24c90"
-  },
-  "??_Gsubsys_t@@UAEPAXI@Z": {
-   "rva": "0x25b80",
-   "evidence": "name inferred; address in the table at 0x34908"
-  },
-  "?read_input@subsys_t@@QAEXXZ": {
-   "rva": "0x25bb0",
-   "evidence": "name inferred; called at 0x25bda in 0x25bc0"
-  },
-  "?handler@subsys_t@@UAEXXZ": {
-   "rva": "0x25bc0",
-   "evidence": "name inferred; address in the table at 0x3490c"
-  },
-  "src/prism3d/console.cpp|?ver_f@@YAXXZ": {
-   "rva": "0x25ca0",
-   "evidence": "name inferred; address in the table at 0x7165c"
-  },
-  "src/prism3d/console.cpp|?signal_f@@YAXXZ": {
-   "rva": "0x25cb0",
-   "evidence": "name inferred; address in the table at 0x7166c"
-  },
-  "src/prism3d/console.cpp|?eset_f@@YAXXZ": {
-   "rva": "0x25d10",
-   "evidence": "name inferred; address in the table at 0x7167c"
-  },
-  "src/prism3d/console.cpp|?toggle_f@@YAXXZ": {
-   "rva": "0x25d60",
-   "evidence": "name inferred; address in the table at 0x7168c"
-  },
-  "src/prism3d/console.cpp|?ps_f@@YAXXZ": {
-   "rva": "0x25e60",
-   "evidence": "name inferred; address in the table at 0x7161c"
-  },
-  "src/prism3d/console.cpp|?compare_names@@YAHPBX0@Z": {
-   "rva": "0x25ed0",
-   "evidence": "name inferred; address taken at 0x2608b in 0x25f20; address taken at 0x26160 in 0x260e0"
-  },
-  "src/prism3d/console.cpp|?maps_f@@YAXXZ": {
-   "rva": "0x25f20",
-   "evidence": "name inferred; address in the table at 0x7162c"
-  },
-  "src/prism3d/console.cpp|?cvars_f@@YAXXZ": {
-   "rva": "0x260e0",
-   "evidence": "name inferred; address in the table at 0x7163c"
-  },
-  "src/prism3d/console.cpp|?cmds_f@@YAXXZ": {
-   "rva": "0x261d0",
-   "evidence": "name inferred; address in the table at 0x7164c"
-  },
-  "?con_init@@YAXXZ": {
-   "rva": "0x262c0",
-   "evidence": "name inferred; called at 0x25051 in 0x24c90"
-  },
-  "?window_proc@@YGJPAUHWND__@@IIJ@Z": {
-   "rva": "0x26340",
-   "evidence": "name inferred; window procedure; address taken at 0x27e2 in 0x2610; address taken at 0x26bab in 0x26b20"
-  },
-  "?core_check_system@@YA_NXZ": {
-   "rva": "0x26b10",
-   "evidence": "name inferred; called at 0x24d97 in 0x24c90"
-  },
-  "?core_register_window_class@@YA_NXZ": {
-   "rva": "0x26b20",
-   "evidence": "name inferred; called at 0x24d9c in 0x24c90"
-  },
-  "?core_create_main_window@@YA_NXZ": {
-   "rva": "0x26ea0",
-   "evidence": "name inferred; string '<sys> create_window: failed'; called by 0x1c190"
-  },
-  "?core_update_main_window@@YAXXZ": {
-   "rva": "0x26ed0",
-   "evidence": "name inferred; called by 0x1c190"
-  },
-  "?wm_set_client_rect@@YAXHHHH@Z": {
-   "rva": "0x26ee0",
-   "evidence": "name inferred; called by rend_set_window_pos"
-  },
-  "?core_destroy_main_window@@YAXXZ": {
-   "rva": "0x26f30",
-   "evidence": "name inferred; tail call at 0x26f50 in 0x26f50"
-  },
-  "?core_window_shutdown@@YAXXZ": {
-   "rva": "0x26f50",
-   "evidence": "name inferred; called at 0x2514b in 0x24c90"
-  },
-  "??0rend_proc_t@@QAE@XZ": {
-   "rva": "0x26f60",
-   "evidence": "name inferred; called at 0x1e6bb in 0x1e4b0"
-  },
-  "?system@rend_proc_t@@UAEXXZ": {
-   "rva": "0x26f80",
-   "evidence": "name inferred; address in the table at 0x34928"
-  },
-  "_putenv": {
-   "rva": "0x29fc2",
-   "evidence": "name inferred; called at 0x24e70 in 0x24c90"
-  },
-  "_getenv": {
-   "rva": "0x2a077",
-   "evidence": "name inferred; called at 0x24e49 in 0x24c90"
-  },
-  "_stricmp": {
-   "rva": "0x2c3c0",
-   "evidence": "name inferred; called at 0x1a20 in 0x19e0; called at 0x1a31 in 0x19e0"
-  },
-  "src/prism3d/rend_cache.cpp|_bitmap_desc": {
-   "rva": "0x34848",
-   "evidence": "name inferred; name inferred; packet description used by 0x1d2a0; address taken at 0x1d48c in 0x1d2a0"
-  },
-  "??_C@_0M@HIMI@vfs_drivers?$AA@": {
-   "rva": "0x3c620",
-   "evidence": "string literal 'vfs_drivers'; the pointer at 0x3c610 refers to it"
-  },
-  "??_C@_06PCKL@umount?$AA@": {
-   "rva": "0x3c62c",
-   "evidence": "string literal 'umount'; the pointer at 0x3c600 refers to it"
-  },
-  "??_C@_05LHIE@mount?$AA@": {
-   "rva": "0x3c634",
-   "evidence": "string literal 'mount'; the pointer at 0x3c5f0 refers to it"
-  },
-  "?vfs_dir_ops@@3Uvfs_ops@@A": {
-   "rva": "0x3c9c0",
-   "evidence": "name inferred; table that starts with the string 'Directory_fs_operations'"
-  },
-  "?vfs_osfs_ops@@3Uvfs_ops@@A": {
-   "rva": "0x3cab0",
-   "evidence": "name inferred; table that starts with the string 'osfs_wrapper'; slots used at +0x44"
-  },
-  "??_C@_06KCCI@wakeup?$AA@": {
-   "rva": "0x3cd88",
-   "evidence": "string literal 'wakeup'; the pointer at 0x3cd60 refers to it"
-  },
-  "??_C@_05BOEP@sleep?$AA@": {
-   "rva": "0x3cd90",
-   "evidence": "string literal 'sleep'; the pointer at 0x3cd50 refers to it"
-  },
-  "??_C@_03MNKJ@gps?$AA@": {
-   "rva": "0x3cd98",
-   "evidence": "string literal 'gps'; the pointer at 0x3cd40 refers to it"
-  },
-  "??_C@_09OENA@imp_alias?$AA@": {
-   "rva": "0x3cf30",
-   "evidence": "string literal 'imp_alias'; the pointer at 0x3cf20 refers to it"
-  },
-  "??_C@_04EDBF@file?$AA@": {
-   "rva": "0x6c32c",
-   "evidence": "string 'file'; address in the table at 0x6c320"
-  },
-  "??_C@_0M@BNOP@translucent?$AA@": {
-   "rva": "0x6d5b0",
-   "evidence": "string literal 'translucent'; the pointer at 0x6ed40 refers to it"
-  },
-  "src/prism3d/rend_cache.cpp|_cache_driver": {
-   "rva": "0x6db78",
-   "evidence": "name inferred; name inferred; packet driver table \"r_cache\", stored in packets by 0x1cd80 and 0x1d2a0; address taken at 0x1cf50 in 0x1cd80; address taken at 0x1d493 in 0x1d2a0"
-  },
-  "src/prism3d/rend_cache.cpp|_stream_desc": {
-   "rva": "0x6dbc8",
-   "evidence": "name inferred; name inferred; the pointers at 0x6dbe8-0x6dbfc refer to its six entries"
-  },
-  "src/prism3d/rend_cache.cpp|_point_desc": {
-   "rva": "0x6dbe8",
-   "evidence": "name inferred; name inferred; pointer into the stream table 0x6dbc8, used by 0x1cd80 and 0x1cfd0; address taken at 0x1d051 in 0x1cfd0"
-  },
-  "src/prism3d/rend_cache.cpp|_normal_desc": {
-   "rva": "0x6dbec",
-   "evidence": "name inferred; name inferred; pointer into the stream table 0x6dbc8, used by 0x1cd80 and 0x1cfd0; address taken at 0x1d063 in 0x1cfd0"
-  },
-  "src/prism3d/rend_cache.cpp|_color_desc": {
-   "rva": "0x6dbf0",
-   "evidence": "name inferred; name inferred; pointer into the stream table 0x6dbc8, used by 0x1cd80 and 0x1cfd0; address taken at 0x1d071 in 0x1cfd0"
-  },
-  "src/prism3d/rend_cache.cpp|_coord_desc": {
-   "rva": "0x6dbf4",
-   "evidence": "name inferred; name inferred; pointer into the stream table 0x6dbc8, used by 0x1cd80 and 0x1cfd0; address taken at 0x1d07f in 0x1cfd0"
-  },
-  "src/prism3d/rend_cache.cpp|_index_desc": {
-   "rva": "0x6dbfc",
-   "evidence": "name inferred; name inferred; pointer into the stream table 0x6dbc8, used by 0x1cd80 and 0x1cfd0; address taken at 0x1d098 in 0x1cfd0"
-  },
-  "src/prism3d/rend_cache.cpp|_bitmap_stream_desc": {
-   "rva": "0x6dc00",
-   "evidence": "name inferred; name inferred; the pointers at 0x6dc10-0x6dc18 refer to its three entries"
-  },
-  "src/prism3d/rend_cache.cpp|_bitmap_point_desc": {
-   "rva": "0x6dc10",
-   "evidence": "name inferred; name inferred; the pointer at 0x34854 refers to it"
-  },
-  "src/prism3d/rend_cache.cpp|_bitmap_color_desc": {
-   "rva": "0x6dc14",
-   "evidence": "name inferred; name inferred; the pointer at 0x34864 refers to it"
-  },
-  "src/prism3d/rend_cache.cpp|_bitmap_coord_desc": {
-   "rva": "0x6dc18",
-   "evidence": "name inferred; name inferred; the pointer at 0x3486c refers to it"
-  },
-  "??_C@_07IOMP@r_cache?$AA@": {
-   "rva": "0x6dc38",
-   "evidence": "string literal 'r_cache'; the pointer at 0x6db78 refers to it"
-  },
-  "?r_stats@@3Vcvar_t@@A": {
-   "rva": "0x6e3e0",
-   "evidence": "name inferred; address taken at 0x1e53d in 0x1e4b0"
-  },
-  "??_C@_05BPPN@ortho?$AA@": {
-   "rva": "0x6ed6c",
-   "evidence": "string literal 'ortho'; the pointer at 0x6ed58 refers to it"
-  },
-  "??_C@_0BJ@KPIO@Ortho?5?$FL2D?$FN?5geometry?5pool?$AA@": {
-   "rva": "0x6ed74",
-   "evidence": "string literal 'Ortho [2D] geometry pool'; the pointer at 0x6ed54 refers to it"
-  },
-  "??_C@_0CD@IALM@Translucent?5sortable?5geometry?5po@": {
-   "rva": "0x6ed90",
-   "evidence": "string literal 'Translucent sortable geometry pool'; the pointer at 0x6ed3c refers to it"
-  },
-  "??_C@_0BA@JPEI@semitranslucent?$AA@": {
-   "rva": "0x6edb4",
-   "evidence": "string literal 'semitranslucent'; the pointer at 0x6ed28 refers to it"
-  },
-  "??_C@_0CM@INHC@Semi?9translucent?5non?9sortable?5ge@": {
-   "rva": "0x6edc4",
-   "evidence": "string literal 'Semi-translucent non-sortable geometry pool'; the pointer at 0x6ed24 refers to it"
-  },
-  "??_C@_05JCGL@decal?$AA@": {
-   "rva": "0x6edf0",
-   "evidence": "string literal 'decal'; the pointer at 0x6ed10 refers to it"
-  },
-  "??_C@_0BE@OBBN@Decal?5geometry?5pool?$AA@": {
-   "rva": "0x6edf8",
-   "evidence": "string literal 'Decal geometry pool'; the pointer at 0x6ed0c refers to it"
-  },
-  "??_C@_05FPMI@solid?$AA@": {
-   "rva": "0x6ee0c",
-   "evidence": "string literal 'solid'; the pointer at 0x6ecf8 refers to it"
-  },
-  "??_C@_0BN@OIIL@Nontranslucent?5geometry?5pool?$AA@": {
-   "rva": "0x6ee14",
-   "evidence": "string literal 'Nontranslucent geometry pool'; the pointer at 0x6ecf4 refers to it"
-  },
-  "??_C@_08JCFJ@hw_flush?$AA@": {
-   "rva": "0x6ee34",
-   "evidence": "string literal 'hw_flush'; the pointer at 0x6ece0 refers to it"
-  },
-  "?s_music_enabled@@3Vcvar_t@@A": {
-   "rva": "0x6f4c8",
-   "evidence": "name inferred; cvar record: name string 's_music_enabled' at offset 0, registered at 0x21180; called by 0x21180"
-  },
-  "?s_sfx_enabled@@3Vcvar_t@@A": {
-   "rva": "0x6f598",
-   "evidence": "name inferred; cvar record: name string 's_sfx_enabled' at offset 0, registered at 0x21180; called by 0x21180"
-  },
-  "?sound_ops@@3Uc_item_ops@@A": {
-   "rva": "0x6f9ac",
-   "evidence": "name inferred; global with 2 users: 0x21150, snd_sys_get_sound_ops"
-  },
-  "?s_device@@3Vcvar_t@@A": {
-   "rva": "0x6f9d8",
-   "evidence": "name inferred; cvar record: name string 's_device' at offset 0, registered at 0x21d90; called by 0x21d90"
-  },
-  "??_C@_06OGPD@s_info?$AA@": {
-   "rva": "0x6fac8",
-   "evidence": "string literal 's_info'; the pointer at 0x6fab8 refers to it"
-  },
-  "??_C@_09NNCB@s_restart?$AA@": {
-   "rva": "0x6fad0",
-   "evidence": "string literal 's_restart'; the pointer at 0x6faa8 refers to it"
-  },
-  "??_C@_02FAFB@ui?$AA@": {
-   "rva": "0x6fc34",
-   "evidence": "string literal 'ui'; the pointer at 0x6fc24 refers to it"
-  },
-  "src/prism3d/wm.cpp|_wm_cmd": {
-   "rva": "0x700f4",
-   "evidence": "name inferred; address taken at 0x24020 in 0x24020"
-  },
-  "??_C@_02NHFI@wm?$AA@": {
-   "rva": "0x70104",
-   "evidence": "string literal 'wm'; the pointer at 0x700f4 refers to it"
-  },
-  "??_C@_04MMCJ@uset?$AA@": {
-   "rva": "0x70270",
-   "evidence": "string literal 'uset'; the pointer at 0x70190 refers to it"
-  },
-  "??_C@_03NHNF@set?$AA@": {
-   "rva": "0x70278",
-   "evidence": "string literal 'set'; the pointer at 0x70180 refers to it"
-  },
-  "??_C@_0L@DOAH@unbind_imp?$AA@": {
-   "rva": "0x7027c",
-   "evidence": "string literal 'unbind_imp'; the pointer at 0x70170 refers to it"
-  },
-  "??_C@_0L@JLD@unbind_cmd?$AA@": {
-   "rva": "0x70288",
-   "evidence": "string literal 'unbind_cmd'; the pointer at 0x70160 refers to it"
-  },
-  "??_C@_08DOMM@bind_imp?$AA@": {
-   "rva": "0x70294",
-   "evidence": "string literal 'bind_imp'; the pointer at 0x70150 refers to it"
-  },
-  "??_C@_08JHI@bind_cmd?$AA@": {
-   "rva": "0x702a0",
-   "evidence": "string literal 'bind_cmd'; the pointer at 0x70140 refers to it"
-  },
-  "??_C@_04EDEH@echo?$AA@": {
-   "rva": "0x702ac",
-   "evidence": "string literal 'echo'; the pointer at 0x70130 refers to it"
-  },
-  "??_C@_04DBD@exec?$AA@": {
-   "rva": "0x702b4",
-   "evidence": "string literal 'exec'; the pointer at 0x70120 refers to it"
-  },
-  "??_C@_05FLHP@debug?$AA@": {
-   "rva": "0x716a8",
-   "evidence": "string literal 'debug'; the pointer at 0x71698 refers to it"
-  },
-  "??_C@_06KGCE@toggle?$AA@": {
-   "rva": "0x716b0",
-   "evidence": "string literal 'toggle'; the pointer at 0x71688 refers to it"
-  },
-  "??_C@_04JJAI@eset?$AA@": {
-   "rva": "0x716b8",
-   "evidence": "string literal 'eset'; the pointer at 0x71678 refers to it"
-  },
-  "??_C@_06ELED@signal?$AA@": {
-   "rva": "0x716c0",
-   "evidence": "string literal 'signal'; the pointer at 0x71668 refers to it"
-  },
-  "??_C@_03DCOL@ver?$AA@": {
-   "rva": "0x716c8",
-   "evidence": "string literal 'ver'; the pointer at 0x71658 refers to it"
-  },
-  "??_C@_04FIAD@cmds?$AA@": {
-   "rva": "0x716cc",
-   "evidence": "string literal 'cmds'; the pointer at 0x71648 refers to it"
-  },
-  "??_C@_05JFBA@cvars?$AA@": {
-   "rva": "0x716d4",
-   "evidence": "string literal 'cvars'; the pointer at 0x71638 refers to it"
-  },
-  "??_C@_04EFJD@maps?$AA@": {
-   "rva": "0x716dc",
-   "evidence": "string literal 'maps'; the pointer at 0x71628 refers to it"
-  },
-  "??_C@_02LELH@ps?$AA@": {
-   "rva": "0x716e4",
-   "evidence": "string literal 'ps'; the pointer at 0x71618 refers to it"
-  },
-  "??_C@_00A@?$AA@": {
-   "rva": "0x76460",
-   "evidence": "name inferred; empty string literal; address taken at 0x34d7 in 0x3450; address taken at 0x40a2 in 0x4090"
-  },
-  "?game_path@@3PADA": {
-   "rva": "0x76478",
-   "evidence": "name inferred; address taken at 0x5dfa in 0x5df0"
-  },
-  "?evd_wclass@ui_window_e@@2Uevalue_def_t@@A": {
-   "rva": "0x982e0",
-   "evidence": "name inferred; address taken at 0x1a333 in 0x1a2b0; address taken at 0x23272 in 0x23240"
-  },
-  "?static_light_count@@3HA": {
-   "rva": "0xa0858",
-   "evidence": "name inferred; address taken at 0x1dae0 in 0x1dac0; address taken at 0x1daf1 in 0x1dac0"
-  },
-  "?light_count@@3HA": {
-   "rva": "0xa085c",
-   "evidence": "name inferred; address taken at 0x1dac8 in 0x1dac0; address taken at 0x1dad9 in 0x1dac0"
-  },
-  "?light_set_count@@3HA": {
-   "rva": "0xa0860",
-   "evidence": "name inferred; address taken at 0x1db3d in 0x1db00; address taken at 0x1dcc1 in 0x1db00"
-  },
-  "?desktop_height@@3HA": {
-   "rva": "0xa0874",
-   "evidence": "name inferred; global with 2 users: 0x1e4b0, rend_desktop_res"
-  },
-  "src/prism3d/rend_if.cpp|_rend_pools": {
-   "rva": "0xa088c",
-   "evidence": "name inferred; address taken at 0x1df42 in 0x1df40; address taken at 0x1e706 in 0x1e6e0"
-  },
-  "?desktop_width@@3HA": {
-   "rva": "0xa08c4",
-   "evidence": "name inferred; global with 2 users: 0x1e4b0, rend_desktop_res"
-  },
-  "?gwindow_hide@@3P6AXPAUgwindow_t@@@ZA": {
-   "rva": "0xa1d30",
-   "evidence": "name inferred; global with 3 users: wm_hide, 0x24020, 0x25190"
-  },
-  "?gwindow_create@@3P6APAUgwindow_t@@HPAX@ZA": {
-   "rva": "0xa1d34",
-   "evidence": "name inferred; global with 3 users: wm_create, wm_draw, 0x25190"
-  },
-  "?gwindow_show@@3P6AXPAUgwindow_t@@@ZA": {
-   "rva": "0xa1d38",
-   "evidence": "name inferred; global with 2 users: wm_show, 0x25190"
-  },
-  "?gwindow_draw@@3P6AXPAUgwindow_t@@PAVentity_proc_t@@PBVmatrix_t@@2@ZA": {
-   "rva": "0xa1e44",
-   "evidence": "name inferred; global with 2 users: wm_draw, 0x25190"
-  },
-  "?ui_mgr@@3PAVui_mgr_t@@A": {
-   "rva": "0xa1e48",
-   "evidence": "name inferred; global with 20 users: ui_command, ui_winsert_ptr, ui_winsert_src, ui_winsert_str, ui_wremove, ui_whide"
-  },
-  "?spawn_mgr@@3PAVspawner_t@@A": {
-   "rva": "0xa1e4c",
-   "evidence": "name inferred; global with 26 users: spawn_get_server_n, spawn_get_sid, spawn_get_server, spawn_server_add, spawn_server_delete, spawn_set_value"
-  },
-  "?subsys@@3PAVsubsys_t@@A": {
-   "rva": "0xa1e50",
-   "evidence": "name inferred; address taken at 0x24f38 in 0x24c90; address taken at 0x24f42 in 0x24c90"
-  },
-  "?snd_device@@3PAVsnd_device_t@@A": {
-   "rva": "0xa1e58",
-   "evidence": "name inferred; global with 38 users: 0x210a0, 0x210c0, 0x210e0, 0x21100, 0x21120, 0x21180"
-  },
-  "?no_sound@@3_NA": {
-   "rva": "0xa1e5c",
-   "evidence": "name inferred; address taken at 0x1c086 in 0x1bef0; address taken at 0x2472d in 0x246c0"
-  },
-  "?edit_ui@@3_NA": {
-   "rva": "0xa1e5d",
-   "evidence": "name inferred; address taken at 0x246d6 in 0x246c0; address taken at 0x24fd8 in 0x24c90"
-  },
-  "?_SymInitialize@MSJExceptionHandler@@0P6GHPAXPADH@ZA": {
-   "rva": "0xa1f74",
-   "evidence": "name inferred; address taken at 0x25aa6 in 0x25a80; address taken at 0x25b1f in 0x25a80"
-  },
-  "?_SymCleanup@MSJExceptionHandler@@0P6GHPAX@ZA": {
-   "rva": "0xa1f78",
-   "evidence": "name inferred; address taken at 0x254a8 in 0x25330; address taken at 0x25aba in 0x25a80"
-  },
-  "?_SymFunctionTableAccess@MSJExceptionHandler@@0P6GPAXPAXK@ZA": {
-   "rva": "0xa1f80",
-   "evidence": "name inferred; address taken at 0x25915 in 0x258a0; address taken at 0x25ae2 in 0x25a80"
-  },
-  "?_SymGetModuleBase@MSJExceptionHandler@@0P6GKPAXK@ZA": {
-   "rva": "0xa1f84",
-   "evidence": "name inferred; address taken at 0x25910 in 0x258a0; address taken at 0x25af6 in 0x25a80"
-  },
-  "?client_rect@@3Vrect_t@@A": {
-   "rva": "0xa2194",
-   "evidence": "name inferred; address taken at 0x6ff0 in 0x6fe0; address taken at 0x708d in 0x7080"
-  },
-  "?main_window@@3PAUHWND__@@A": {
-   "rva": "0xa21a8",
-   "evidence": "name inferred; global with 7 users: 0x1c190, 0x26340, core_create_context_gwindow, core_destroy_context_gwindow, 0x26ea0, 0x26ed0"
-  },
-  "?gwindow@@3PAUHWND__@@A": {
-   "rva": "0xa21ac",
-   "evidence": "name inferred; global with 6 users: 0x6e90, hw_set_new_context, rend_restart, 0x26340, core_create_context_gwindow, core_destroy_context_gwindow"
-  },
-  "?wm_lock@@3HA": {
-   "rva": "0xa21b4",
-   "evidence": "name inferred; global with 5 users: 0x1ec50, 0x1ef00, rend_restart, 0x26340, 0x26f80"
-  },
-  "?cursor_pos@@3UtagPOINT@@A": {
-   "rva": "0xa21b8",
-   "evidence": "name inferred; address taken at 0x6ec3 in 0x6e90; address taken at 0x7043 in 0x6fe0"
-  }
- }
+"prism3d": {
+"??0MSJExceptionHandler@@QAE@XZ": {"rva": "0x25220", "evidence": "name inferred; tail call at 0x251f5 in 0x251f0"},
+"??0core_t@@QAE@PAX@Z": {"rva": "0x15610", "evidence": "name inferred; called at 0x24eb1 in 0x24c90"},
+"??0entity_proc_t@@QAE@XZ": {"rva": "0x1b110", "evidence": "name inferred; called at 0x9e06 in 0x9e00; called at 0x22556 in 0x22550"},
+"??0impulse_t@@QAE@XZ": {"rva": "0x68c0", "evidence": "name inferred; called at 0x6970 in 0x6960"},
+"??0inp_proc_t@@QAE@XZ": {"rva": "0x1c250", "evidence": "name inferred; called at 0x6bbc in 0x6b20"},
+"??0memory_manager@@QAE@XZ": {"rva": "0x13310", "evidence": "name inferred; called by 0x15610"},
+"??0net_if_t@@QAE@XZ": {"rva": "0x88f0", "evidence": "name inferred; called at 0x8883 in 0x8870; called at 0x8af3 in 0x8ae0"},
+"??0net_proc_t@@QAE@PAX@Z": {"rva": "0x8b70", "evidence": "name inferred; called at 0x91a6 in 0x9190"},
+"??0net_socket_t@@QAE@XZ": {"rva": "0x9680", "evidence": "name inferred; called at 0x8da4 in 0x8d90"},
+"??0physics_t@@QAE@XZ": {"rva": "0xe520", "evidence": "name inferred; called at 0x9ee0 in 0x9e00"},
+"??0rend_proc_t@@QAE@XZ": {"rva": "0x26f60", "evidence": "name inferred; called at 0x1e6bb in 0x1e4b0"},
+"??0server_t@@QAE@XZ": {"rva": "0x9e00", "evidence": "name inferred; called at 0xc824 in 0xc810"},
+"??0snd_proc_t@@QAE@XZ": {"rva": "0x220a0", "evidence": "name inferred; called at 0x21dc8 in 0x21d90"},
+"??0spawner_t@@QAE@XZ": {"rva": "0xbde0", "evidence": "name inferred; called at 0x24f6c in 0x24c90"},
+"??0subsys_t@@QAE@XZ": {"rva": "0x25b30", "evidence": "name inferred; called at 0x24f28 in 0x24c90"},
+"??0ui_mgr_t@@QAE@XZ": {"rva": "0x22550", "evidence": "name inferred; called at 0x24fa5 in 0x24c90"},
+"??1MSJExceptionHandler@@QAE@XZ": {"rva": "0x25290", "evidence": "name inferred; tail call at 0x25215 in 0x25210"},
+"??1entity_proc_t@@UAE@XZ": {"rva": "0x1b2a0", "evidence": "name inferred; called at 0x1b283 in 0x1b280; tail call at 0x9fea in 0x9f40; tail call at 0x22732 in 0x226d0"},
+"??1memory_manager@@QAE@XZ": {"rva": "0x13370", "evidence": "name inferred; called by 0x15840"},
+"??1net_socket_t@@QAE@XZ": {"rva": "0x96c0", "evidence": "name inferred; called at 0x8dfa in 0x8de0"},
+"??1physics_t@@QAE@XZ": {"rva": "0xe6e0", "evidence": "name inferred; called at 0x9f65 in 0x9f40"},
+"??1server_t@@UAE@XZ": {"rva": "0x9f40", "evidence": "name inferred; called at 0x9f23 in 0x9f20"},
+"??1ui_mgr_t@@UAE@XZ": {"rva": "0x226d0", "evidence": "name inferred; called at 0x226b3 in 0x226b0"},
+"??3@YAXPAX@Z": {"rva": "0x1cbe0", "evidence": "name inferred; called at 0x19a4 in 0x1840; called at 0x1af7 in 0x1ae0; tail call at 0x2e90 in 0x2e90; tail call at 0x8b10 in 0x8b10"},
+"??4vec3_t@@QAEAAV0@ABV0@@Z": {"rva": "0xe4d0", "evidence": "name inferred; called at 0xda80 in 0xda40; called at 0xedfc in 0xeb00"},
+"??_C@_00A@?$AA@": {"rva": "0x76460", "evidence": "name inferred; empty string literal; address taken at 0x34d7 in 0x3450; address taken at 0x40a2 in 0x4090"},
+"??_C@_02FAFB@ui?$AA@": {"rva": "0x6fc34", "evidence": "string literal 'ui'; the pointer at 0x6fc24 refers to it"},
+"??_C@_02LELH@ps?$AA@": {"rva": "0x716e4", "evidence": "string literal 'ps'; the pointer at 0x71618 refers to it"},
+"??_C@_02NHFI@wm?$AA@": {"rva": "0x70104", "evidence": "string literal 'wm'; the pointer at 0x700f4 refers to it"},
+"??_C@_03DCOL@ver?$AA@": {"rva": "0x716c8", "evidence": "string literal 'ver'; the pointer at 0x71658 refers to it"},
+"??_C@_03MNKJ@gps?$AA@": {"rva": "0x3cd98", "evidence": "string literal 'gps'; the pointer at 0x3cd40 refers to it"},
+"??_C@_03NHNF@set?$AA@": {"rva": "0x70278", "evidence": "string literal 'set'; the pointer at 0x70180 refers to it"},
+"??_C@_04DBD@exec?$AA@": {"rva": "0x702b4", "evidence": "string literal 'exec'; the pointer at 0x70120 refers to it"},
+"??_C@_04EDBF@file?$AA@": {"rva": "0x6c32c", "evidence": "string 'file'; address in the table at 0x6c320"},
+"??_C@_04EDEH@echo?$AA@": {"rva": "0x702ac", "evidence": "string literal 'echo'; the pointer at 0x70130 refers to it"},
+"??_C@_04EFJD@maps?$AA@": {"rva": "0x716dc", "evidence": "string literal 'maps'; the pointer at 0x71628 refers to it"},
+"??_C@_04FIAD@cmds?$AA@": {"rva": "0x716cc", "evidence": "string literal 'cmds'; the pointer at 0x71648 refers to it"},
+"??_C@_04JJAI@eset?$AA@": {"rva": "0x716b8", "evidence": "string literal 'eset'; the pointer at 0x71678 refers to it"},
+"??_C@_04MMCJ@uset?$AA@": {"rva": "0x70270", "evidence": "string literal 'uset'; the pointer at 0x70190 refers to it"},
+"??_C@_05BOEP@sleep?$AA@": {"rva": "0x3cd90", "evidence": "string literal 'sleep'; the pointer at 0x3cd50 refers to it"},
+"??_C@_05BPPN@ortho?$AA@": {"rva": "0x6ed6c", "evidence": "string literal 'ortho'; the pointer at 0x6ed58 refers to it"},
+"??_C@_05FLHP@debug?$AA@": {"rva": "0x716a8", "evidence": "string literal 'debug'; the pointer at 0x71698 refers to it"},
+"??_C@_05FPMI@solid?$AA@": {"rva": "0x6ee0c", "evidence": "string literal 'solid'; the pointer at 0x6ecf8 refers to it"},
+"??_C@_05JCGL@decal?$AA@": {"rva": "0x6edf0", "evidence": "string literal 'decal'; the pointer at 0x6ed10 refers to it"},
+"??_C@_05JFBA@cvars?$AA@": {"rva": "0x716d4", "evidence": "string literal 'cvars'; the pointer at 0x71638 refers to it"},
+"??_C@_05LHIE@mount?$AA@": {"rva": "0x3c634", "evidence": "string literal 'mount'; the pointer at 0x3c5f0 refers to it"},
+"??_C@_06ELED@signal?$AA@": {"rva": "0x716c0", "evidence": "string literal 'signal'; the pointer at 0x71668 refers to it"},
+"??_C@_06KCCI@wakeup?$AA@": {"rva": "0x3cd88", "evidence": "string literal 'wakeup'; the pointer at 0x3cd60 refers to it"},
+"??_C@_06KGCE@toggle?$AA@": {"rva": "0x716b0", "evidence": "string literal 'toggle'; the pointer at 0x71688 refers to it"},
+"??_C@_06OGPD@s_info?$AA@": {"rva": "0x6fac8", "evidence": "string literal 's_info'; the pointer at 0x6fab8 refers to it"},
+"??_C@_06PCKL@umount?$AA@": {"rva": "0x3c62c", "evidence": "string literal 'umount'; the pointer at 0x3c600 refers to it"},
+"??_C@_07IOMP@r_cache?$AA@": {"rva": "0x6dc38", "evidence": "string literal 'r_cache'; the pointer at 0x6db78 refers to it"},
+"??_C@_08DOMM@bind_imp?$AA@": {"rva": "0x70294", "evidence": "string literal 'bind_imp'; the pointer at 0x70150 refers to it"},
+"??_C@_08JCFJ@hw_flush?$AA@": {"rva": "0x6ee34", "evidence": "string literal 'hw_flush'; the pointer at 0x6ece0 refers to it"},
+"??_C@_08JHI@bind_cmd?$AA@": {"rva": "0x702a0", "evidence": "string literal 'bind_cmd'; the pointer at 0x70140 refers to it"},
+"??_C@_09NNCB@s_restart?$AA@": {"rva": "0x6fad0", "evidence": "string literal 's_restart'; the pointer at 0x6faa8 refers to it"},
+"??_C@_09OENA@imp_alias?$AA@": {"rva": "0x3cf30", "evidence": "string literal 'imp_alias'; the pointer at 0x3cf20 refers to it"},
+"??_C@_0BA@JPEI@semitranslucent?$AA@": {"rva": "0x6edb4", "evidence": "string literal 'semitranslucent'; the pointer at 0x6ed28 refers to it"},
+"??_C@_0BE@OBBN@Decal?5geometry?5pool?$AA@": {"rva": "0x6edf8", "evidence": "string literal 'Decal geometry pool'; the pointer at 0x6ed0c refers to it"},
+"??_C@_0BJ@KPIO@Ortho?5?$FL2D?$FN?5geometry?5pool?$AA@": {"rva": "0x6ed74", "evidence": "string literal 'Ortho [2D] geometry pool'; the pointer at 0x6ed54 refers to it"},
+"??_C@_0BN@OIIL@Nontranslucent?5geometry?5pool?$AA@": {"rva": "0x6ee14", "evidence": "string literal 'Nontranslucent geometry pool'; the pointer at 0x6ecf4 refers to it"},
+"??_C@_0CD@IALM@Translucent?5sortable?5geometry?5po@": {"rva": "0x6ed90", "evidence": "string literal 'Translucent sortable geometry pool'; the pointer at 0x6ed3c refers to it"},
+"??_C@_0CM@INHC@Semi?9translucent?5non?9sortable?5ge@": {"rva": "0x6edc4", "evidence": "string literal 'Semi-translucent non-sortable geometry pool'; the pointer at 0x6ed24 refers to it"},
+"??_C@_0L@DOAH@unbind_imp?$AA@": {"rva": "0x7027c", "evidence": "string literal 'unbind_imp'; the pointer at 0x70170 refers to it"},
+"??_C@_0L@JLD@unbind_cmd?$AA@": {"rva": "0x70288", "evidence": "string literal 'unbind_cmd'; the pointer at 0x70160 refers to it"},
+"??_C@_0M@BNOP@translucent?$AA@": {"rva": "0x6d5b0", "evidence": "string literal 'translucent'; the pointer at 0x6ed40 refers to it"},
+"??_C@_0M@HIMI@vfs_drivers?$AA@": {"rva": "0x3c620", "evidence": "string literal 'vfs_drivers'; the pointer at 0x3c610 refers to it"},
+"??_Gentity_proc_t@@UAEPAXI@Z": {"rva": "0x1b280", "evidence": "name inferred; address in the table at 0x347e0"},
+"??_Gnet_proc_t@@UAEPAXI@Z": {"rva": "0x8c60", "evidence": "name inferred; address in the table at 0x3468c"},
+"??_Grend_proc_t@@UAEPAXI@Z": {"rva": "0x1c270", "evidence": "name inferred; address in the table at 0x34838; address in the table at 0x3489c"},
+"??_Gserver_t@@UAEPAXI@Z": {"rva": "0x9f20", "evidence": "name inferred; address in the table at 0x346d0"},
+"??_Gspawner_t@@UAEPAXI@Z": {"rva": "0xbf30", "evidence": "name inferred; address in the table at 0x34744"},
+"??_Gsubsys_t@@UAEPAXI@Z": {"rva": "0x25b80", "evidence": "name inferred; address in the table at 0x34908"},
+"??_Gui_mgr_t@@UAEPAXI@Z": {"rva": "0x226b0", "evidence": "name inferred; address in the table at 0x348b0"},
+"?GenerateExceptionReport@MSJExceptionHandler@@CAXPAU_EXCEPTION_POINTERS@@@Z": {"rva": "0x25330", "evidence": "name inferred; called at 0x252f9 in 0x252c0"},
+"?GetExceptionString@MSJExceptionHandler@@CAPADK@Z": {"rva": "0x254d0", "evidence": "name inferred; called at 0x2536d in 0x25330"},
+"?GetLogicalAddress@MSJExceptionHandler@@CAHPAXPADKAAK2@Z": {"rva": "0x25740", "evidence": "name inferred; called at 0x25398 in 0x25330; called at 0x2584c in 0x257e0"},
+"?ImagehlpStackWalk@MSJExceptionHandler@@CAXPAU_CONTEXT@@@Z": {"rva": "0x258a0", "evidence": "name inferred; called at 0x25499 in 0x25330"},
+"?InitImagehlpFunctions@MSJExceptionHandler@@CAHXZ": {"rva": "0x25a80", "evidence": "name inferred; called at 0x25472 in 0x25330"},
+"?IntelStackWalk@MSJExceptionHandler@@CAXPAU_CONTEXT@@@Z": {"rva": "0x257e0", "evidence": "name inferred; called at 0x25487 in 0x25330"},
+"?MSJUnhandledExceptionFilter@MSJExceptionHandler@@CGJPAU_EXCEPTION_POINTERS@@@Z": {"rva": "0x252c0", "evidence": "name inferred; address taken at 0x25221 in 0x25220"},
+"?SetLogFileName@MSJExceptionHandler@@QAEXPAD@Z": {"rva": "0x252a0", "evidence": "name inferred; called at 0x24cb3 in 0x24c90"},
+"?_SymCleanup@MSJExceptionHandler@@0P6GHPAX@ZA": {"rva": "0xa1f78", "evidence": "name inferred; address taken at 0x254a8 in 0x25330; address taken at 0x25aba in 0x25a80"},
+"?_SymFunctionTableAccess@MSJExceptionHandler@@0P6GPAXPAXK@ZA": {"rva": "0xa1f80", "evidence": "name inferred; address taken at 0x25915 in 0x258a0; address taken at 0x25ae2 in 0x25a80"},
+"?_SymGetModuleBase@MSJExceptionHandler@@0P6GKPAXK@ZA": {"rva": "0xa1f84", "evidence": "name inferred; address taken at 0x25910 in 0x258a0; address taken at 0x25af6 in 0x25a80"},
+"?_SymInitialize@MSJExceptionHandler@@0P6GHPAXPADH@ZA": {"rva": "0xa1f74", "evidence": "name inferred; address taken at 0x25aa6 in 0x25a80; address taken at 0x25b1f in 0x25a80"},
+"?add@impulse_t@@QAEXHM@Z": {"rva": "0x68f0", "evidence": "name inferred; called at 0x6ab7 in 0x6aa0; called at 0x7cf2 in 0x7b80"},
+"?add@vec3_t@@QAEAAV1@ABV1@@Z": {"rva": "0xead0", "evidence": "name inferred; called at 0xeab1 in 0xe8d0"},
+"?addr_alloc@net_file_t@@UAEPAUnet_addr_t@@XZ": {"rva": "0x8820", "evidence": "name inferred; address in the table at 0x34620"},
+"?addr_alloc@net_loop_t@@UAEPAUnet_addr_t@@XZ": {"rva": "0x8a90", "evidence": "name inferred; address in the table at 0x34680"},
+"?addr_alloc@net_udp_t@@UAEPAUnet_addr_t@@XZ": {"rva": "0x9d80", "evidence": "name inferred; address in the table at 0x346c4"},
+"?addr_free@net_file_t@@UAEXPAUnet_addr_t@@@Z": {"rva": "0x8850", "evidence": "name inferred; address in the table at 0x34624"},
+"?addr_free@net_loop_t@@UAEXPAUnet_addr_t@@@Z": {"rva": "0x8ac0", "evidence": "name inferred; address in the table at 0x34684"},
+"?addr_free@net_udp_t@@UAEXPAUnet_addr_t@@@Z": {"rva": "0x9db0", "evidence": "name inferred; address in the table at 0x346c8"},
+"?addr_str@net_file_t@@UAEPBDPAUnet_addr_t@@@Z": {"rva": "0x8510", "evidence": "name inferred; address in the table at 0x3461c"},
+"?addr_str@net_loop_t@@UAEPBDPAUnet_addr_t@@@Z": {"rva": "0x8a40", "evidence": "name inferred; address in the table at 0x3467c"},
+"?addr_str@net_udp_t@@UAEPBDPAUnet_addr_t@@@Z": {"rva": "0x9b40", "evidence": "name inferred; address in the table at 0x346c0"},
+"?allocate_server@spawner_t@@QAEPAVserver_t@@XZ": {"rva": "0xc810", "evidence": "name inferred; called at 0xc87c in 0xc860; tail call at 0x22316 in 0x22310"},
+"?allocate_world@spawner_t@@QAEPAVserver_t@@PBD@Z": {"rva": "0xc860", "evidence": "name inferred; called at 0xca38 in 0xca20; called at 0x2232b in 0x22320"},
+"?answer_searches@spawner_t@@QAEXXZ": {"rva": "0xbfe0", "evidence": "name inferred; called at 0xc4b4 in 0xc4a0"},
+"?bind@net_file_t@@UAEHPAUnet_addr_t@@@Z": {"rva": "0x85e0", "evidence": "name inferred; address in the table at 0x34610"},
+"?bind@net_loop_t@@UAEHPAUnet_addr_t@@@Z": {"rva": "0x8a70", "evidence": "name inferred; address in the table at 0x34670"},
+"?bind@net_udp_t@@UAEHPAUnet_addr_t@@@Z": {"rva": "0x9c40", "evidence": "name inferred; address in the table at 0x346b4"},
+"?buf_alloc@net_proc_t@@QAEPAUnet_buf_t@@XZ": {"rva": "0x8cd0", "evidence": "name inferred; tail call at 0x91e6 in 0x91e0"},
+"?buf_free@net_proc_t@@QAEXPAUnet_buf_t@@@Z": {"rva": "0x8d30", "evidence": "name inferred; called at 0x9213 in 0x91f0"},
+"?cdl_init@@YAXHPAPAD@Z": {"rva": "0x1a440", "evidence": "name inferred; called by 0x24c90"},
+"?check_kill@entity_proc_t@@UAEXPAVentity_t@@@Z": {"rva": "0x1b8a0", "evidence": "name inferred; address in the table at 0x346f0; address in the table at 0x34800"},
+"?clean@c_item_t@@QAEXXZ": {"rva": "0x12f50", "evidence": "name inferred; thiscall on every new item in get_new_item/get_new_anitem and on the item in release_item (held-out body not read); called by 0x13f10, 0x14030, 0x14130"},
+"?clear@window_t@@QAEXXZ": {"rva": "0x23dc0", "evidence": "name inferred; called by 0x23db0, 0x24020"},
+"?clear_bound@physics_t@@QAE_NABVvec3_t@@00PAV2@PAVvec4_t@@@Z": {"rva": "0xfdc0", "evidence": "name inferred; called at 0x1122d in 0x10290; called at 0x11252 in 0x10290"},
+"?client_rect@@3Vrect_t@@A": {"rva": "0xa2194", "evidence": "name inferred; address taken at 0x6ff0 in 0x6fe0; address taken at 0x708d in 0x7080"},
+"?clip@physics_t@@QAE_NPAVobject_e@@PAVcdata_t@@ABVvec3_t@@22PAV4@PAVvec4_t@@PAPAX@Z": {"rva": "0xe8d0", "evidence": "name inferred; called at 0xec70 in 0xeb00; called at 0xfe5f in 0xfdc0"},
+"?close@net_file_t@@UAEHXZ": {"rva": "0x8580", "evidence": "name inferred; address in the table at 0x34600"},
+"?close@net_loop_t@@UAEHXZ": {"rva": "0x8a50", "evidence": "name inferred; address in the table at 0x34660"},
+"?close@net_socket_t@@QAEXXZ": {"rva": "0x9920", "evidence": "name inferred; called at 0x9307 in 0x9300; called at 0xac92 in 0xabd0"},
+"?close@net_udp_t@@UAEHXZ": {"rva": "0x9c00", "evidence": "name inferred; address in the table at 0x346a4"},
+"?cmd_flush@@YAXXZ": {"rva": "0x1a8e0", "evidence": "name inferred; called by 0x25bc0"},
+"?cmd_get_list@@YAPAUcmd_t@@XZ": {"rva": "0x1a5e0", "evidence": "name inferred; called by 0x261d0"},
+"?cmd_init@@YAXXZ": {"rva": "0x1a5f0", "evidence": "name inferred; called by 0x24c90"},
+"?command@ui_mgr_t@@QAEXXZ": {"rva": "0x22740", "evidence": "name inferred; tail call at 0x19796 in 0x19790"},
+"?con_init@@YAXXZ": {"rva": "0x262c0", "evidence": "name inferred; called at 0x25051 in 0x24c90"},
+"?connect@net_loop_t@@UAEHPAUnet_addr_t@@@Z": {"rva": "0x8a60", "evidence": "name inferred; address in the table at 0x3466c"},
+"?connect@net_socket_t@@QAEHG@Z": {"rva": "0x96f0", "evidence": "name inferred; called at 0xaddd in 0xabd0; called at 0xaf1a in 0xaec0"},
+"?connect@net_udp_t@@UAEHPAUnet_addr_t@@@Z": {"rva": "0x9c20", "evidence": "name inferred; address in the table at 0x3460c; address in the table at 0x346b0"},
+"?connect@server_t@@QAEXPAUnet_addr_t@@G@Z": {"rva": "0xaec0", "evidence": "name inferred; called at 0xc764 in 0xc6d0"},
+"?connected@spawner_t@@QAE_NXZ": {"rva": "0xc4d0", "evidence": "name inferred; tail call at 0x223c6 in 0x223c0"},
+"?core_check_system@@YA_NXZ": {"rva": "0x26b10", "evidence": "name inferred; called at 0x24d97 in 0x24c90"},
+"?core_create_main_window@@YA_NXZ": {"rva": "0x26ea0", "evidence": "name inferred; string '<sys> create_window: failed'; called by 0x1c190"},
+"?core_destroy_main_window@@YAXXZ": {"rva": "0x26f30", "evidence": "name inferred; tail call at 0x26f50 in 0x26f50"},
+"?core_register_commands@@YAXXZ": {"rva": "0x24660", "evidence": "name inferred; called at 0x24dce in 0x24c90"},
+"?core_register_window_class@@YA_NXZ": {"rva": "0x26b20", "evidence": "name inferred; called at 0x24d9c in 0x24c90"},
+"?core_update_main_window@@YAXXZ": {"rva": "0x26ed0", "evidence": "name inferred; called by 0x1c190"},
+"?core_window_shutdown@@YAXXZ": {"rva": "0x26f50", "evidence": "name inferred; called at 0x2514b in 0x24c90"},
+"?cursor_pos@@3UtagPOINT@@A": {"rva": "0xa21b8", "evidence": "name inferred; address taken at 0x6ec3 in 0x6e90; address taken at 0x7043 in 0x6fe0"},
+"?cvar_command@@YA_NPBD@Z": {"rva": "0x6770", "evidence": "name inferred; called by cmd_execute"},
+"?cvar_free_shadows@@YAXXZ": {"rva": "0x6860", "evidence": "name inferred; called by 0x24c90"},
+"?cvar_store@@YAXPBD@Z": {"rva": "0x67e0", "evidence": "name inferred; string 'storing cvars'; called by 0x5f50"},
+"?deallocate_world@spawner_t@@QAEXPAVserver_t@@@Z": {"rva": "0xc8b0", "evidence": "name inferred; called at 0x2234b in 0x22340"},
+"?defragment@memory_manager@@QAEXI@Z": {"rva": "0x14a20", "evidence": "name inferred; called by 0x13a90, 0x155c0"},
+"?desktop_height@@3HA": {"rva": "0xa0874", "evidence": "name inferred; global with 2 users: 0x1e4b0, rend_desktop_res"},
+"?desktop_width@@3HA": {"rva": "0xa08c4", "evidence": "name inferred; global with 2 users: 0x1e4b0, rend_desktop_res"},
+"?dir_open@@YAPAUvfs_file@@PAUvfs_inode@@HG@Z": {"rva": "0x4720", "evidence": "name inferred; address in the table at 0x3ca14"},
+"?disconnect@server_t@@QAEXXZ": {"rva": "0xaf70", "evidence": "name inferred; called at 0xc784 in 0xc780"},
+"?disconnect@spawner_t@@QAEXXZ": {"rva": "0x1260", "evidence": "name inferred; folded with other empty functions; called at 0x1c1be in 0x1c190; called at 0x1e5c1 in 0x1e4b0; tail call at 0x22286 in 0x22280"},
+"?disconnect_world@spawner_t@@QAEXPAVserver_t@@@Z": {"rva": "0xc780", "evidence": "name inferred; called at 0x2226b in 0x22260"},
+"?dm_gethandle@server_t@@QAEPAXXZ": {"rva": "0xb330", "evidence": "name inferred; tail call at 0x20f14 in 0x20f10"},
+"?dm_play_sethandle@server_t@@QAEXPAX@Z": {"rva": "0xb250", "evidence": "name inferred; called at 0x20f09 in 0x20f00"},
+"?dm_store_sethandle@server_t@@QAEXPAX@Z": {"rva": "0xb140", "evidence": "name inferred; called at 0x20ef9 in 0x20ef0"},
+"?draw@server_t@@UAEXPBVvec3_t@@0@Z": {"rva": "0xa340", "evidence": "name inferred; address in the table at 0x3471c"},
+"?draw_server@spawner_t@@QAEXPAVserver_t@@PBVvec3_t@@@Z": {"rva": "0xc7e0", "evidence": "name inferred; called at 0x222a0 in 0x22290"},
+"?edit_ui@@3_NA": {"rva": "0xa1e5d", "evidence": "name inferred; address taken at 0x246d6 in 0x246c0; address taken at 0x24fd8 in 0x24c90"},
+"?entity_enter@entity_proc_t@@UAEXPAVentity_t@@@Z": {"rva": "0x1b570", "evidence": "name inferred; called at 0xa0d7 in 0xa0b0"},
+"?entity_enter@server_t@@UAEXPAVentity_t@@@Z": {"rva": "0xa0b0", "evidence": "name inferred; address in the table at 0x34700"},
+"?entity_insert@entity_proc_t@@UAEXPAVentity_t@@H@Z": {"rva": "0x1b650", "evidence": "name inferred; address in the table at 0x34708; address in the table at 0x34818"},
+"?entity_register@entity_proc_t@@UAEXPAVentity_t@@H@Z": {"rva": "0x1b510", "evidence": "name inferred; address in the table at 0x346fc; address in the table at 0x3480c"},
+"?entity_remove@entity_proc_t@@UAEXPAVentity_t@@@Z": {"rva": "0x1b5b0", "evidence": "name inferred; called at 0xa117 in 0xa0f0"},
+"?entity_remove@server_t@@UAEXPAVentity_t@@@Z": {"rva": "0xa0f0", "evidence": "name inferred; address in the table at 0x34704"},
+"?evd_wclass@ui_window_e@@2Uevalue_def_t@@A": {"rva": "0x982e0", "evidence": "name inferred; address taken at 0x1a333 in 0x1a2b0; address taken at 0x23272 in 0x23240"},
+"?find_clear@physics_t@@QAE?AVvec3_t@@ABV2@0@Z": {"rva": "0x12a70", "evidence": "name inferred; called at 0x10cf3 in 0x10290; called at 0x11325 in 0x10290"},
+"?find_contacts@physics_t@@QAEXABVvec3_t@@000@Z": {"rva": "0xf790", "evidence": "name inferred; called at 0x10fb1 in 0x10290"},
+"?find_server@spawner_t@@QAEPAVentity_proc_t@@PBD@Z": {"rva": "0xcaa0", "evidence": "name inferred; called at 0xcd34 in 0xcca0"},
+"?find_slides@@YAXHPAUphys_plane_t@@0PAUphys_corner_t@@PAVvptrlist_t@@PAVvdatalist_t@@ABVvec3_t@@444PBDPAVobject_e@@@Z": {"rva": "0xda40", "evidence": "name inferred; called at 0x116f2 in 0x10290"},
+"?flush@net_proc_t@@QAEXXZ": {"rva": "0x9160", "evidence": "name inferred; tail call at 0x9676 in 0x9670"},
+"?frame@server_t@@QAEXXZ": {"rva": "0xa470", "evidence": "name inferred; called at 0xa065 in 0x9ff0"},
+"?free_replication_list@server_t@@QAEXPAVvptrlist_t@@@Z": {"rva": "0xa590", "evidence": "name inferred; called at 0xb556 in 0xb350"},
+"?from_x@ui_view_e@@QAEMM@Z": {"rva": "0x1a220", "evidence": "name inferred; called at 0x22b1d in 0x22740"},
+"?from_y@ui_view_e@@QAEMM@Z": {"rva": "0x1a240", "evidence": "name inferred; called at 0x22b0d in 0x22740"},
+"?game_path@@3PADA": {"rva": "0x76478", "evidence": "name inferred; address taken at 0x5dfa in 0x5df0"},
+"?game_world_alloc@spawner_t@@UAEPAVserver_t@@PBD@Z": {"rva": "0xcee0", "evidence": "name inferred; address in the table at 0x34758"},
+"?game_world_free@spawner_t@@UAEXPAVserver_t@@@Z": {"rva": "0xcf00", "evidence": "name inferred; address in the table at 0x3475c"},
+"?get_event@ui_mgr_t@@QAEPAUui_event_t@@XZ": {"rva": "0x23bd0", "evidence": "name inferred; called at 0x22f6c in 0x22d70; called at 0x23096 in 0x22d70"},
+"?get_master_list@spawner_t@@QAEPAVvdatalist_t@@XZ": {"rva": "0xc4e0", "evidence": "name inferred; tail call at 0x22416 in 0x22410"},
+"?get_server@spawner_t@@QAEPAVentity_proc_t@@H@Z": {"rva": "0xca70", "evidence": "name inferred; called at 0xccf1 in 0xcca0; called at 0xcfd5 in 0xcf30"},
+"?get_server_n@spawner_t@@QAEPAVserver_t@@PBD@Z": {"rva": "0xc9a0", "evidence": "name inferred; compares its argument with the name of each server; called by try_connect_world 0xc6d0, 0xc860, 0xca20, 0xcb50, spawn_get_server_n"},
+"?get_sid@spawner_t@@QAEHPBD@Z": {"rva": "0xca20", "evidence": "name inferred; called at 0x2216b in 0x22160"},
+"?get_string@cvar_t@@QAEPBDXZ": {"rva": "0x6740", "evidence": "name inferred; called by cvar_register_variable, 0x6cb0, 0x15610, 0x1bef0, 0x1ef00, rend_restart"},
+"?get_var@entity_proc_t@@QAEPAXPBDPAXPAH@Z": {"rva": "0x1bc80", "evidence": "name inferred; called at 0x20b23 in 0x20b10"},
+"?gs_restore@server_t@@QAEXPAX@Z": {"rva": "0xb970", "evidence": "name inferred; called at 0x20e99 in 0x20e90"},
+"?gs_store@server_t@@QAEXPAX@Z": {"rva": "0xb5f0", "evidence": "name inferred; called at 0x20e89 in 0x20e80"},
+"?gwindow@@3PAUHWND__@@A": {"rva": "0xa21ac", "evidence": "name inferred; global with 6 users: 0x6e90, hw_set_new_context, rend_restart, 0x26340, core_create_context_gwindow, core_destroy_context_gwindow"},
+"?gwindow_create@@3P6APAUgwindow_t@@HPAX@ZA": {"rva": "0xa1d34", "evidence": "name inferred; global with 3 users: wm_create, wm_draw, 0x25190"},
+"?gwindow_draw@@3P6AXPAUgwindow_t@@PAVentity_proc_t@@PBVmatrix_t@@2@ZA": {"rva": "0xa1e44", "evidence": "name inferred; global with 2 users: wm_draw, 0x25190"},
+"?gwindow_hide@@3P6AXPAUgwindow_t@@@ZA": {"rva": "0xa1d30", "evidence": "name inferred; global with 3 users: wm_hide, 0x24020, 0x25190"},
+"?gwindow_show@@3P6AXPAUgwindow_t@@@ZA": {"rva": "0xa1d38", "evidence": "name inferred; global with 2 users: wm_show, 0x25190"},
+"?handler@entity_proc_t@@UAEXXZ": {"rva": "0x1b5e0", "evidence": "name inferred; called at 0x22d78 in 0x22d70"},
+"?handler@inp_proc_t@@UAEXXZ": {"rva": "0x1c2b0", "evidence": "name inferred; address in the table at 0x3483c"},
+"?handler@server_t@@UAEXXZ": {"rva": "0xa160", "evidence": "name inferred; address in the table at 0x346d4"},
+"?handler@snd_proc_t@@UAEXXZ": {"rva": "0x22130", "evidence": "name inferred; address in the table at 0x348a0"},
+"?handler@spawner_t@@UAEXXZ": {"rva": "0xc7a0", "evidence": "name inferred; address in the table at 0x34748"},
+"?handler@subsys_t@@UAEXXZ": {"rva": "0x25bc0", "evidence": "name inferred; address in the table at 0x3490c"},
+"?handler@ui_mgr_t@@UAEXXZ": {"rva": "0x22d70", "evidence": "name inferred; address in the table at 0x348b4"},
+"?hw_close@@YAXXZ": {"rva": "0x1c210", "evidence": "name inferred; called at 0x25119 in 0x24c90"},
+"?hw_frame@@YAXXZ": {"rva": "0x1bec0", "evidence": "name inferred; called at 0x607b in 0x5ff0"},
+"?hw_open@@YA_NXZ": {"rva": "0x1c190", "evidence": "name inferred; called at 0x250d1 in 0x24c90"},
+"?hw_revive_all@@YAXXZ": {"rva": "0x1c150", "evidence": "name inferred; called by hw_set_new_context"},
+"?hw_start_devices@@YA_NXZ": {"rva": "0x1bef0", "evidence": "name inferred; called at 0x1c1c8 in 0x1c190"},
+"?hw_stop_input@@YAXXZ": {"rva": "0x1c100", "evidence": "name inferred; called at 0x25114 in 0x24c90"},
+"?hw_suspend_all@@YAXXZ": {"rva": "0x1c110", "evidence": "name inferred; called by hw_set_new_context"},
+"?if_attach@net_proc_t@@QAEXPAVnet_if_t@@@Z": {"rva": "0x8fa0", "evidence": "name inferred; called at 0x93eb in 0x93e0"},
+"?if_create@net_proc_t@@QAEPAVnet_if_t@@H@Z": {"rva": "0x8f20", "evidence": "name inferred; called at 0x927b in 0x9270"},
+"?if_destroy@net_proc_t@@QAEXPAVnet_if_t@@@Z": {"rva": "0x8f80", "evidence": "name inferred; called at 0x929b in 0x9290"},
+"?if_detach@net_proc_t@@QAEXPAVnet_if_t@@@Z": {"rva": "0x8fc0", "evidence": "name inferred; called at 0x940b in 0x9400"},
+"?inp_cursor_put@@YAXMM@Z": {"rva": "0x7e40", "evidence": "name inferred; called at 0x6eee in 0x6e90"},
+"?inp_get_messages@@YAPAUinp_message_t@@PAH@Z": {"rva": "0x7e00", "evidence": "name inferred; called at 0x22e1c in 0x22d70"},
+"?inp_init@@YAXXZ": {"rva": "0x6b20", "evidence": "name inferred; called at 0x24dbf in 0x24c90"},
+"?inp_legacy@@3_NA": {"rva": "0x8ac60", "evidence": "name inferred; address taken at 0x6dc9 in 0x6cb0; address taken at 0x6de8 in 0x6cb0"},
+"?inp_open@@YAXXZ": {"rva": "0x6cb0", "evidence": "name inferred; called at 0x1c1d9 in 0x1c190"},
+"?inp_set_game_keys@@YAX_N@Z": {"rva": "0x7df0", "evidence": "name inferred; called at 0x23b6f in 0x23b60; called at 0x23b97 in 0x23b80"},
+"?inp_shutdown@@YAXXZ": {"rva": "0x6e50", "evidence": "name inferred; called at 0x1c2a0 in 0x1c290; tail call at 0x1c100 in 0x1c100"},
+"?inp_store_bindings@@YAXPBD@Z": {"rva": "0x7f00", "evidence": "name inferred; called at 0x5faf in 0x5f50"},
+"?inp_translate@@3_NA": {"rva": "0x3cf72", "evidence": "name inferred; address taken at 0x265e6 in 0x26340"},
+"?insert@entity_proc_t@@UAEXPAVentity_t@@@Z": {"rva": "0x1b820", "evidence": "name inferred; address in the table at 0x34714; address in the table at 0x34824"},
+"?insert@physics_t@@QAEXPAVobject_e@@@Z": {"rva": "0xe770", "evidence": "name inferred; called at 0xa0cf in 0xa0b0"},
+"?insert_free_mb@memory_manager@@QAEXPAUmem_block@1@@Z": {"rva": "0x139f0", "evidence": "name inferred; thiscall with the free block in add_mem_pool, alloc_mem and free_mem (held-out body not read); called by 0x13510, 0x13a90, 0x13c60, 0x14a20"},
+"?ioctl@net_file_t@@UAEHHPAX@Z": {"rva": "0x8540", "evidence": "name inferred; address in the table at 0x34604"},
+"?is_active@ui_view_e@@QAE_NXZ": {"rva": "0x1a120", "evidence": "name inferred; called at 0x23868 in 0x23830; called at 0x23d35 in 0x23c60"},
+"?is_visible@ui_view_e@@QBE_NXZ": {"rva": "0x1a130", "evidence": "name inferred; called at 0x22c3c in 0x22740; called at 0x22fa3 in 0x22d70"},
+"?kill@entity_proc_t@@UAEXPAVentity_t@@@Z": {"rva": "0x1b6e0", "evidence": "name inferred; called at 0xb5de in 0xb570"},
+"?kill@server_t@@UAEXPAVentity_t@@@Z": {"rva": "0xb570", "evidence": "name inferred; address in the table at 0x3470c"},
+"?light_count@@3HA": {"rva": "0xa085c", "evidence": "name inferred; address taken at 0x1dac8 in 0x1dac0; address taken at 0x1dad9 in 0x1dac0"},
+"?light_set_count@@3HA": {"rva": "0xa0860", "evidence": "name inferred; address taken at 0x1db3d in 0x1db00; address taken at 0x1dcc1 in 0x1db00"},
+"?link_bound@physics_t@@QAEXABVvec3_t@@00@Z": {"rva": "0x12480", "evidence": "name inferred; called at 0xd651 in 0xd5e0; called at 0xd7c5 in 0xd750"},
+"?link_shown@ui_mgr_t@@QAEXPAVui_window_e@@_N@Z": {"rva": "0x234e0", "evidence": "name inferred; called at 0x23684 in 0x23600; called at 0x23729 in 0x236f0"},
+"?list_insert@entity_proc_t@@UAEXPAVentity_t@@@Z": {"rva": "0x1b320", "evidence": "name inferred; address in the table at 0x34720; address in the table at 0x34830"},
+"?list_remove@entity_proc_t@@UAEXPAVentity_t@@@Z": {"rva": "0x1b3a0", "evidence": "name inferred; address in the table at 0x34724; address in the table at 0x34834"},
+"?lock_keys@ui_mgr_t@@QAEXXZ": {"rva": "0x23b60", "evidence": "name inferred; called at 0x23695 in 0x23600"},
+"?log_close@@YAXXZ": {"rva": "0x1080", "evidence": "name inferred; called by 0x24c90"},
+"?log_dump@memory_manager@@QAEXH@Z": {"rva": "0x14c90", "evidence": "name inferred; string 'Items in memory manager %8.8lx:'; called by 0x135c0, 0x15400"},
+"?log_enable@@YAX_N@Z": {"rva": "0x11e0", "evidence": "name inferred; called by 0x24640"},
+"?log_open@@YA_NPBD_N@Z": {"rva": "0x1000", "evidence": "name inferred; string '******** : prism3d.log created on : %s'; called by 0x24c90"},
+"?main_window@@3PAUHWND__@@A": {"rva": "0xa21a8", "evidence": "name inferred; global with 7 users: 0x1c190, 0x26340, core_create_context_gwindow, core_destroy_context_gwindow, 0x26ea0, 0x26ed0"},
+"?make_replication_list@server_t@@QAEPAVvptrlist_t@@PAVentity_t@@@Z": {"rva": "0xa4f0", "evidence": "name inferred; called at 0xb37a in 0xb350"},
+"?make_root@entity_proc_t@@UAEXPAVentity_t@@H@Z": {"rva": "0x1b6b0", "evidence": "name inferred; address in the table at 0x34718; address in the table at 0x34828"},
+"?message_init@@YAXXZ": {"rva": "0x1270", "evidence": "name inferred; called by 0x24c90"},
+"?message_reset_hooks@@YAXXZ": {"rva": "0x12b0", "evidence": "name inferred; fall-through tail call of 0x1270; stores the empty function into the four hook variables; called by 0x1270"},
+"?message_shutdown@@YAXXZ": {"rva": "0x12d0", "evidence": "name inferred; called by 0x24c90"},
+"?mlru_free_last@memory_manager@@QAEHXZ": {"rva": "0x149c0", "evidence": "name inferred; called by 0x13a90"},
+"?move_carried@physics_t@@QAEXPAVobject_e@@PAVvec3_t@@@Z": {"rva": "0xff80", "evidence": "name inferred; called at 0x11a19 in 0x10290"},
+"?mul@vec3_t@@QAEAAV1@M@Z": {"rva": "0xe4f0", "evidence": "name inferred; called at 0xddac in 0xda40; called at 0xdfc5 in 0xda40"},
+"?net_addr_str@@YAPBDPAUnet_addr_t@@@Z": {"rva": "0x92c0", "evidence": "name inferred; called at 0xaed8 in 0xaec0; called at 0xaf80 in 0xaf70"},
+"?net_addr_type@@YAPBDPAUnet_addr_t@@@Z": {"rva": "0x92b0", "evidence": "name inferred; called at 0xaee2 in 0xaec0; called at 0xaf93 in 0xaf70"},
+"?net_buf_alloc@@YAPAUnet_buf_t@@XZ": {"rva": "0x91e0", "evidence": "name inferred; called at 0x9486 in 0x9420"},
+"?net_buf_free@@YAXPAUnet_buf_t@@@Z": {"rva": "0x91f0", "evidence": "name inferred; called at 0x9238 in 0x9220"},
+"?net_buf_release@@YAGPAUnet_buf_t@@@Z": {"rva": "0x9220", "evidence": "name inferred; called at 0x92e8 in 0x92d0; called at 0x964b in 0x9550"},
+"?net_file_init@@YAXXZ": {"rva": "0x88a0", "evidence": "name inferred; tail call at 0x91c8 in 0x9190"},
+"?net_flush@@YAXXZ": {"rva": "0x9670", "evidence": "name inferred; tail call at 0xa85a in 0xa810; tail call at 0xc4cb in 0xc4a0"},
+"?net_if_attach@@YAXPAVnet_if_t@@@Z": {"rva": "0x93e0", "evidence": "name inferred; called at 0xbed1 in 0xbde0; called at 0xbef9 in 0xbde0"},
+"?net_if_create@@YAPAVnet_if_t@@H@Z": {"rva": "0x9270", "evidence": "name inferred; called at 0xbe9a in 0xbde0; called at 0xbeed in 0xbde0"},
+"?net_if_destroy@@YAXPAVnet_if_t@@@Z": {"rva": "0x9290", "evidence": "name inferred; called at 0xbfa7 in 0xbf50; called at 0xbfc0 in 0xbf50"},
+"?net_if_detach@@YAXPAVnet_if_t@@@Z": {"rva": "0x9400", "evidence": "name inferred; called at 0xbf97 in 0xbf50; called at 0xbfba in 0xbf50"},
+"?net_init@@YAXXZ": {"rva": "0x9190", "evidence": "name inferred; called at 0x24dc9 in 0x24c90"},
+"?net_loop_init@@YAXXZ": {"rva": "0x8b20", "evidence": "name inferred; called at 0x91c3 in 0x9190"},
+"?net_poll@@YAXXZ": {"rva": "0x9510", "evidence": "name inferred; called at 0xae83 in 0xae80; called at 0xc4a3 in 0xc4a0"},
+"?net_port_alloc@@YAGPAVnet_socket_t@@G@Z": {"rva": "0x9360", "evidence": "name inferred; called at 0x972c in 0x9720"},
+"?net_port_find@@YAPAVnet_socket_t@@G@Z": {"rva": "0x93c0", "evidence": "name inferred; called at 0x90cb in 0x8ff0; called at 0x99c3 in 0x99a0"},
+"?net_port_release@@YAXG@Z": {"rva": "0x93a0", "evidence": "name inferred; called at 0x9938 in 0x9920"},
+"?net_port_reserve@@YAXG_N@Z": {"rva": "0x9380", "evidence": "name inferred; called at 0xbf05 in 0xbde0"},
+"?net_queue_clear@@YAXPAVvptrlist_t@@@Z": {"rva": "0x92d0", "evidence": "name inferred; called at 0x9310 in 0x9300; called at 0x9319 in 0x9300"},
+"?net_receive@server_t@@QAEHPAXI@Z": {"rva": "0xa5e0", "evidence": "name inferred; called at 0x49a1 in 0x4990; called at 0xa8ad in 0xa860"},
+"?net_register@@YAXPBUnet_driver_t@@H@Z": {"rva": "0x9250", "evidence": "name inferred; called at 0x88c0 in 0x88a0; called at 0x8b40 in 0x8b20"},
+"?net_send@server_t@@QAEHPBXI@Z": {"rva": "0xa630", "evidence": "name inferred; called at 0x49c1 in 0x49b0"},
+"?net_shutdown@@YAXXZ": {"rva": "0x91d0", "evidence": "name inferred; called at 0x25123 in 0x24c90"},
+"?net_socket_alloc@@YAPAVnet_socket_t@@XZ": {"rva": "0x9350", "evidence": "name inferred; called at 0x9eef in 0x9e00; called at 0xadbb in 0xabd0"},
+"?net_socket_flush@@YAXPAVnet_socket_t@@@Z": {"rva": "0x9520", "evidence": "name inferred; called at 0x9174 in 0x9160; called at 0x9924 in 0x9920"},
+"?net_socket_free@@YAXPAVnet_socket_t@@@Z": {"rva": "0x9300", "evidence": "name inferred; called at 0x9f7e in 0x9f40; called at 0x9f9b in 0x9f40"},
+"?no_sound@@3_NA": {"rva": "0xa1e5c", "evidence": "name inferred; address taken at 0x1c086 in 0x1bef0; address taken at 0x2472d in 0x246c0"},
+"?open@net_socket_t@@QAEHG@Z": {"rva": "0x9720", "evidence": "name inferred; called at 0x9f01 in 0x9e00; called at 0xadcd in 0xabd0"},
+"?open@net_udp_t@@UAEHXZ": {"rva": "0x9b80", "evidence": "name inferred; address in the table at 0x346a0"},
+"?os_name@@YAPBDH@Z": {"rva": "0x23f0", "evidence": "name inferred; returns the names of operating systems, 'Win95'; called at 0x2372 in 0x2250"},
+"?os_scan@@YAHPADHPAUvfs_inode@@PAUvfs_mount@@H@Z": {"rva": "0x4e10", "evidence": "name inferred; called at 0x4dee in 0x4da0"},
+"?pending@net_socket_t@@QAEH_N@Z": {"rva": "0x9760", "evidence": "name inferred; called at 0xa877 in 0xa860; called at 0xab34 in 0xa860"},
+"?pinsert@ui_mgr_t@@QAEXHPAVui_window_e@@@Z": {"rva": "0x231d0", "evidence": "name inferred; called at 0x19930 in 0x19920"},
+"?pml_init@@YAXXZ": {"rva": "0x15b70", "evidence": "name inferred; called at 0x24ef2 in 0x24c90"},
+"?pml_shutdown@@YAXXZ": {"rva": "0x15bf0", "evidence": "name inferred; called at 0x22d53 in 0x22cf0; called at 0x2512d in 0x24c90"},
+"?poll@net_proc_t@@QAEXXZ": {"rva": "0x8ff0", "evidence": "name inferred; tail call at 0x9516 in 0x9510"},
+"?port_alloc@net_proc_t@@QAEGPAVnet_socket_t@@G@Z": {"rva": "0x8e20", "evidence": "name inferred; called at 0x9370 in 0x9360"},
+"?premove@ui_mgr_t@@QAE_NH@Z": {"rva": "0x23160", "evidence": "name inferred; called at 0x1994b in 0x19940; called at 0x22d43 in 0x22cf0"},
+"?print_list@ui_mgr_t@@QAEXPAVvptrlist_t@@@Z": {"rva": "0x23c60", "evidence": "name inferred; called at 0x23c41 in 0x23c10; called at 0x23c4f in 0x23c10"},
+"?printf@MSJExceptionHandler@@CAHPBDZZ": {"rva": "0x25a30", "evidence": "name inferred; called at 0x2533d in 0x25330; called at 0x2535c in 0x25330"},
+"?process@physics_t@@QAEXN@Z": {"rva": "0x11d90", "evidence": "name inferred; called at 0xa32f in 0xa260"},
+"?process_events@@YAXPAUinp_event_t@@H0PAH@Z": {"rva": "0x7290", "evidence": "name inferred; called at 0x7c67 in 0x7b80; called at 0x7c7d in 0x7b80"},
+"?process_frame@@YAHXZ": {"rva": "0x5ff0", "evidence": "name inferred; called at 0x6100 in 0x6100"},
+"?process_init@@YAXXZ": {"rva": "0x5dc0", "evidence": "name inferred; called at 0x24f10 in 0x24c90"},
+"?process_input@spawner_t@@QAEXXZ": {"rva": "0xc960", "evidence": "name inferred; tail call at 0xc790 in 0xc790"},
+"?process_mm_init@@YAXXZ": {"rva": "0x61b0", "evidence": "name inferred; called at 0x24d2c in 0x24c90"},
+"?process_net@spawner_t@@QAEXXZ": {"rva": "0xc4a0", "evidence": "name inferred; tail call at 0xc7d2 in 0xc7a0"},
+"?process_run@@YAXXZ": {"rva": "0x6100", "evidence": "name inferred; called at 0x2510f in 0x24c90"},
+"?process_set_game@@YAXPBD@Z": {"rva": "0x5df0", "evidence": "name inferred; called at 0x24f0b in 0x24c90"},
+"?process_windows@spawner_t@@QAEXXZ": {"rva": "0xc790", "evidence": "name inferred; called at 0xc7c7 in 0xc7a0"},
+"?progress_show@@YAXM@Z": {"rva": "0x16e0", "evidence": "name inferred; prints '> %.3f%%\\r' with one float argument"},
+"?progress_spin@@YAXXZ": {"rva": "0x1710", "evidence": "name inferred; prints '> %c\\r' from the characters '-\\\\|/'"},
+"?put_event@ui_mgr_t@@QAEPAUui_event_t@@XZ": {"rva": "0x23ba0", "evidence": "name inferred; called at 0x22df3 in 0x22d70; called at 0x22e51 in 0x22d70"},
+"?queue_in@net_socket_t@@QAEXPAUnet_buf_t@@_N@Z": {"rva": "0x9970", "evidence": "name inferred; called at 0x9119 in 0x8ff0; called at 0x99e1 in 0x99a0"},
+"?queue_out@net_socket_t@@QAEXPAUnet_buf_t@@_N@Z": {"rva": "0x99a0", "evidence": "name inferred; called at 0x98d5 in 0x9890"},
+"?r_stats@@3Vcvar_t@@A": {"rva": "0x6e3e0", "evidence": "name inferred; address taken at 0x1e53d in 0x1e4b0"},
+"?read_input@subsys_t@@QAEXXZ": {"rva": "0x25bb0", "evidence": "name inferred; called at 0x25bda in 0x25bc0"},
+"?read_master@spawner_t@@QAEXXZ": {"rva": "0xc2e0", "evidence": "name inferred; called at 0xc4c5 in 0xc4a0"},
+"?read_server_socket@server_t@@QAEXPAVnet_socket_t@@@Z": {"rva": "0xabd0", "evidence": "name inferred; called at 0xaeb9 in 0xae80"},
+"?receive@net_socket_t@@QAEHPAXIPAGPAPAUnet_addr_t@@_N@Z": {"rva": "0x9790", "evidence": "name inferred; called at 0x9883 in 0x9870; called at 0xac13 in 0xabd0"},
+"?receive@net_socket_t@@QAEHPAXI_N@Z": {"rva": "0x9870", "evidence": "name inferred; called at 0xa890 in 0xa860"},
+"?receive@server_t@@QAEXXZ": {"rva": "0xae80", "evidence": "name inferred; called at 0xa1a2 in 0xa160; called at 0xa1f3 in 0xa160"},
+"?recv@net_file_t@@UAEHPAPAUnet_addr_t@@PAXH@Z": {"rva": "0x86f0", "evidence": "name inferred; address in the table at 0x34618"},
+"?recv@net_udp_t@@UAEHPAPAUnet_addr_t@@PAXH@Z": {"rva": "0x9cd0", "evidence": "name inferred; address in the table at 0x346bc"},
+"?register_type@net_proc_t@@QAEXPBUnet_driver_t@@H@Z": {"rva": "0x8ec0", "evidence": "name inferred; called at 0x9260 in 0x9250"},
+"?register_var_data@entity_proc_t@@QAEXPBDPBXH@Z": {"rva": "0x1ba90", "evidence": "name inferred; called at 0x20af3 in 0x20ae0"},
+"?register_var_ptr@entity_proc_t@@QAEXPBDPAX@Z": {"rva": "0x1b990", "evidence": "name inferred; called at 0x20ace in 0x20ac0"},
+"?remove@entity_proc_t@@UAEXPAVentity_t@@@Z": {"rva": "0x1b7a0", "evidence": "name inferred; address in the table at 0x34710; address in the table at 0x34820"},
+"?remove@physics_t@@QAEXPAVobject_e@@@Z": {"rva": "0xe8a0", "evidence": "name inferred; called at 0xa10f in 0xa0f0"},
+"?remove_server@spawner_t@@QAEXPAVentity_proc_t@@@Z": {"rva": "0xc8e0", "evidence": "name inferred; called at 0xc892 in 0xc860; called at 0xc948 in 0xc940"},
+"?rend_cache_init@@YAXXZ": {"rva": "0x1cc10", "evidence": "name inferred; called at 0x24ef7 in 0x24c90"},
+"?rend_cache_shutdown@@YAXXZ": {"rva": "0x1cc40", "evidence": "name inferred; called at 0x25132 in 0x24c90"},
+"?rend_close_device@@YAXXZ": {"rva": "0x1e740", "evidence": "name inferred; called at 0x1f2df in 0x1f200"},
+"?rend_do_screen_capture@@YAXXZ": {"rva": "0x1fb90", "evidence": "name inferred; called by 0x25bc0"},
+"?rend_empty@@YAXXZ": {"rva": "0x1260", "evidence": "name inferred; folded with other empty functions; called at 0x1c1be in 0x1c190; called at 0x1e5c1 in 0x1e4b0; tail call at 0x22286 in 0x22280"},
+"?rend_frame_stats@@YAXXZ": {"rva": "0x1dd40", "evidence": "name inferred; string 'bc: %d  tc: %d  mc: %d (%d)'; called by rend_swapbuffers"},
+"?rend_free_packets@@YAXXZ": {"rva": "0x1f760", "evidence": "name inferred; called at 0x1f2cf in 0x1f200"},
+"?rend_get_system@@YAXXZ": {"rva": "0x1e720", "evidence": "name inferred; called at 0x1c1c3 in 0x1c190"},
+"?rend_init@@YAXXZ": {"rva": "0x1e4b0", "evidence": "name inferred; called at 0x24dc4 in 0x24c90"},
+"?rend_init_mode@@YA_N_N0@Z": {"rva": "0x1e8c0", "evidence": "name inferred; string '<rnd> init mode : %dx%dx%d w=%d'; called by 0x1ec50, 0x1ef00, rend_restart"},
+"?rend_init_renderer@@YA_NXZ": {"rva": "0x1e880", "evidence": "name inferred; string '<rnd> init renderer : %s'; called by 0x1ef00"},
+"?rend_open@@YA_NXZ": {"rva": "0x1ef00", "evidence": "name inferred; called at 0x1bf08 in 0x1bef0"},
+"?rend_pump_messages@@YAXXZ": {"rva": "0x1ed20", "evidence": "name inferred; called by 0x1ec50, 0x1ef00, rend_restart, core_create_context_gwindow, core_destroy_context_gwindow, 0x26f80"},
+"?rend_set_active@@YA_N_N@Z": {"rva": "0x1ec50", "evidence": "name inferred; string 'r_fullscreen'; called by 0x26340"},
+"?rend_set_device@@YA_NPAVr_device_t@@@Z": {"rva": "0x1e760", "evidence": "name inferred; called at 0x1efdc in 0x1ef00; called at 0x1f2ea in 0x1f200"},
+"?rend_set_mode@@YA_NPAVr_mode_t@@@Z": {"rva": "0x1e7c0", "evidence": "name inferred; called at 0x1f09d in 0x1ef00; called at 0x1f109 in 0x1ef00"},
+"?rend_set_renderer@@YA_NPAVr_renderer_t@@@Z": {"rva": "0x1e7a0", "evidence": "name inferred; called at 0x1f087 in 0x1ef00; called at 0x1f2f0 in 0x1f200"},
+"?rend_set_time@@YAXM@Z": {"rva": "0x1fb10", "evidence": "name inferred; called by 0xa340, 0x22d70"},
+"?rend_set_viewport@@YAXPAVrect_t@@@Z": {"rva": "0x1faf0", "evidence": "name inferred; called by rend_flush_pools, rend_clear"},
+"?rend_shutdown@@YAXXZ": {"rva": "0x1e6e0", "evidence": "name inferred; called at 0x25137 in 0x24c90"},
+"?rend_shutdown_mode@@YAXXZ": {"rva": "0x1e910", "evidence": "name inferred; string '<rnd> shutdown mode'; called by 0x1ec50, rend_restart"},
+"?rend_update_window@@YAXXZ": {"rva": "0x1ed80", "evidence": "name inferred; string 'HOST'; called by hw_set_new_context"},
+"?rend_viewport_changed@@YAXXZ": {"rva": "0x20ab0", "evidence": "name inferred; called by rend_viewport, rend_viewport_pop"},
+"?replicate@server_t@@UAEXPAVentity_t@@@Z": {"rva": "0xb350", "evidence": "name inferred; address in the table at 0x34730"},
+"?reset@impulse_t@@QAEXXZ": {"rva": "0x6930", "evidence": "name inferred; called at 0x6992 in 0x6980"},
+"?run_physics@server_t@@QAEXXZ": {"rva": "0xa260", "evidence": "name inferred; called at 0xa252 in 0xa160"},
+"?s_device@@3Vcvar_t@@A": {"rva": "0x6f9d8", "evidence": "name inferred; cvar record: name string 's_device' at offset 0, registered at 0x21d90; called by 0x21d90"},
+"?s_music_enabled@@3Vcvar_t@@A": {"rva": "0x6f4c8", "evidence": "name inferred; cvar record: name string 's_music_enabled' at offset 0, registered at 0x21180; called by 0x21180"},
+"?s_sfx_enabled@@3Vcvar_t@@A": {"rva": "0x6f598", "evidence": "name inferred; cvar record: name string 's_sfx_enabled' at offset 0, registered at 0x21180; called by 0x21180"},
+"?search@spawner_t@@QAEXPBD@Z": {"rva": "0xcf30", "evidence": "name inferred; called by spawn_search 0x222b0 with the formatted text"},
+"?search_get@spawner_t@@QAEPAVentity_t@@XZ": {"rva": "0xd170", "evidence": "name inferred; called at 0xcbf0 in 0xcb50; called at 0xcc34 in 0xcb50; tail call at 0x222f6 in 0x222f0"},
+"?search_list@ui_mgr_t@@QAEPAVui_window_e@@PAVvptrlist_t@@PAUui_search_t@@PAPAV2@H@Z": {"rva": "0x23830", "evidence": "name inferred; called at 0x23ac9 in 0x23930; called at 0x23af0 in 0x23930"},
+"?search_stop@spawner_t@@QAEXXZ": {"rva": "0xd160", "evidence": "name inferred; tail call at 0x22306 in 0x22300"},
+"?send@net_file_t@@UAEHPAUnet_addr_t@@PBXH@Z": {"rva": "0x8680", "evidence": "name inferred; address in the table at 0x34614"},
+"?send@net_loop_t@@UAEHPAUnet_addr_t@@PBXH@Z": {"rva": "0x8a80", "evidence": "name inferred; address in the table at 0x34674"},
+"?send@net_socket_t@@QAEHPBUnet_vec_t@@I_N@Z": {"rva": "0x98f0", "evidence": "name inferred; called at 0xa723 in 0xa680; called at 0xa739 in 0xa680"},
+"?send@net_socket_t@@QAEHPBUnet_vec_t@@I_NGPAUnet_addr_t@@@Z": {"rva": "0x9890", "evidence": "name inferred; called at 0x990a in 0x98f0; called at 0xac78 in 0xabd0"},
+"?send@net_udp_t@@UAEHPAUnet_addr_t@@PBXH@Z": {"rva": "0x9ca0", "evidence": "name inferred; address in the table at 0x346b8"},
+"?send_latch@server_t@@QAEXPAVentity_t@@@Z": {"rva": "0xa680", "evidence": "name inferred; called at 0xa84b in 0xa810"},
+"?send_updates@server_t@@QAEXXZ": {"rva": "0xa810", "evidence": "name inferred; called at 0xa1ec in 0xa160"},
+"?server_add@spawner_t@@QAEXPAVentity_proc_t@@@Z": {"rva": "0xc970", "evidence": "name inferred; called at 0x221ab in 0x221a0"},
+"?server_delete@spawner_t@@QAEXPAVentity_proc_t@@@Z": {"rva": "0xc940", "evidence": "name inferred; called at 0x221cb in 0x221c0"},
+"?set_active@ui_view_e@@QAE_N_N@Z": {"rva": "0x1a140", "evidence": "name inferred; called at 0x2329b in 0x23240; called at 0x236c5 in 0x23600"},
+"?set_addr@net_file_t@@UAEHPAUnet_addr_t@@PBDG@Z": {"rva": "0x84f0", "evidence": "name inferred; address in the table at 0x34608"},
+"?set_addr@net_loop_t@@UAEHPAUnet_addr_t@@PBDG@Z": {"rva": "0x8a20", "evidence": "name inferred; address in the table at 0x34668"},
+"?set_addr@net_socket_t@@QAEXPAUnet_addr_t@@@Z": {"rva": "0x9750", "evidence": "name inferred; called at 0xaded in 0xabd0; called at 0xaf26 in 0xaec0"},
+"?set_addr@net_udp_t@@UAEHPAUnet_addr_t@@PBDG@Z": {"rva": "0x9ab0", "evidence": "name inferred; address in the table at 0x346ac"},
+"?set_game_proc@spawner_t@@UAEXPAVgame_proc_t@@@Z": {"rva": "0xceb0", "evidence": "name inferred; address in the table at 0x34754"},
+"?set_handler@ui_window_e@@QAEXPBD@Z": {"rva": "0x1a390", "evidence": "name inferred; called at 0x19a10 in 0x199f0; called at 0x23288 in 0x23240"},
+"?set_input@ui_view_e@@QAE_N_N@Z": {"rva": "0x1a170", "evidence": "name inferred; called at 0x1a157 in 0x1a140"},
+"?set_pin@spawner_t@@QAE_NPBDKKJ@Z": {"rva": "0xcca0", "evidence": "name inferred; called at 0x2221a in 0x22200"},
+"?set_sid@entity_proc_t@@QAEXH@Z": {"rva": "0x1b950", "evidence": "name inferred; called at 0xc8c8 in 0xc8b0"},
+"?set_splash@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {"rva": "0x23c00", "evidence": "name inferred; called at 0x199db in 0x199d0"},
+"?set_value@spawner_t@@QAE_NPBD0@Z": {"rva": "0xcb50", "evidence": "name inferred; called at 0x221f0 in 0x221e0"},
+"?set_window@ui_handler_e@@QAEXPAVui_window_e@@@Z": {"rva": "0x19bd0", "evidence": "name inferred; called at 0x1a3b4 in 0x1a390; called at 0x1a41e in 0x1a390"},
+"?simulate@physics_t@@QAEXPAVobject_e@@_N1PAVvec3_t@@PAVcollision_history_t@@@Z": {"rva": "0x10290", "evidence": "name inferred; called at 0x10059 in 0xff80; called at 0x10098 in 0xff80"},
+"?sleep_entity@entity_proc_t@@UAEXPAVentity_t@@@Z": {"rva": "0x1b460", "evidence": "name inferred; address in the table at 0x346f4; address in the table at 0x34804"},
+"?snd_alloc@@YAPAUsnd_element_t@@XZ": {"rva": "0x21660", "evidence": "name inferred; called by snd_new_i"},
+"?snd_createfunc@@YAPAVc_item_t@@PAXPAVmemory_manager@@PBD@Z": {"rva": "0x21150", "evidence": "name inferred; called by snd_new, snd_precache"},
+"?snd_device@@3PAVsnd_device_t@@A": {"rva": "0xa1e58", "evidence": "name inferred; global with 38 users: 0x210a0, 0x210c0, 0x210e0, 0x21100, 0x21120, 0x21180"},
+"?snd_device_init@@YA_NXZ": {"rva": "0x21fb0", "evidence": "name inferred; called by 0x1bef0, snd_restart"},
+"?snd_device_shutdown@@YAXXZ": {"rva": "0x21eb0", "evidence": "name inferred; called by snd_restart"},
+"?snd_enabled@@YA_NPAUsnd_element_t@@@Z": {"rva": "0x212c0", "evidence": "name inferred; called by snd_sys_fill_sounds, snd_play"},
+"?snd_free@@YAXPAUsnd_element_t@@@Z": {"rva": "0x21750", "evidence": "name inferred; called by snd_delete"},
+"?snd_init@@YAXXZ": {"rva": "0x21d90", "evidence": "name inferred; called at 0x24ee7 in 0x24c90"},
+"?snd_sys_init@@YAXXZ": {"rva": "0x21180", "evidence": "name inferred; called at 0x21d90 in 0x21d90"},
+"?snd_sys_shutdown@@YAXXZ": {"rva": "0x21330", "evidence": "name inferred; called at 0x22118 in 0x220c0"},
+"?socket_alloc@net_proc_t@@QAEPAVnet_socket_t@@XZ": {"rva": "0x8d90", "evidence": "name inferred; tail call at 0x9356 in 0x9350"},
+"?socket_free@net_proc_t@@QAEXPAVnet_socket_t@@@Z": {"rva": "0x8de0", "evidence": "name inferred; called at 0x933a in 0x9300"},
+"?sound_ops@@3Uc_item_ops@@A": {"rva": "0x6f9ac", "evidence": "name inferred; global with 2 users: 0x21150, snd_sys_get_sound_ops"},
+"?spawn_confirm@server_t@@UAEPAVentity_t@@PAX@Z": {"rva": "0xb110", "evidence": "name inferred; address in the table at 0x3472c"},
+"?spawn_mgr@@3PAVspawner_t@@A": {"rva": "0xa1e4c", "evidence": "name inferred; global with 26 users: spawn_get_server_n, spawn_get_sid, spawn_get_server, spawn_server_add, spawn_server_delete, spawn_set_value"},
+"?spawn_request@server_t@@UAEPAXPBD0@Z": {"rva": "0xb000", "evidence": "name inferred; address in the table at 0x34728"},
+"?spawn_world@server_t@@QAE_NPBD@Z": {"rva": "0x9ff0", "evidence": "name inferred; called at 0xc886 in 0xc860"},
+"?special@ui_mgr_t@@QAEXPBD0@Z": {"rva": "0x23c10", "evidence": "name inferred; called at 0x228d2 in 0x22740; called at 0x228eb in 0x22740"},
+"?static_light_count@@3HA": {"rva": "0xa0858", "evidence": "name inferred; address taken at 0x1dae0 in 0x1dac0; address taken at 0x1daf1 in 0x1dac0"},
+"?subsys@@3PAVsubsys_t@@A": {"rva": "0xa1e50", "evidence": "name inferred; address taken at 0x24f38 in 0x24c90; address taken at 0x24f42 in 0x24c90"},
+"?system@entity_proc_t@@UAEXXZ": {"rva": "0x1b8d0", "evidence": "name inferred; tail call at 0xa14d in 0xa130; tail call at 0x22d5c in 0x22cf0"},
+"?system@inp_proc_t@@UAEXXZ": {"rva": "0x1c290", "evidence": "name inferred; address in the table at 0x34840"},
+"?system@rend_proc_t@@UAEXXZ": {"rva": "0x26f80", "evidence": "name inferred; address in the table at 0x34928"},
+"?system@server_t@@UAEXXZ": {"rva": "0xa130", "evidence": "name inferred; address in the table at 0x346d8"},
+"?system@snd_proc_t@@UAEXXZ": {"rva": "0x220c0", "evidence": "name inferred; address in the table at 0x348a4"},
+"?system@ui_mgr_t@@UAEXXZ": {"rva": "0x22cf0", "evidence": "name inferred; address in the table at 0x348b8"},
+"?tick@memory_manager@@QAEXXZ": {"rva": "0x133d0", "evidence": "name inferred; called by 0x158e0"},
+"?tmr_init@@YAXXZ": {"rva": "0x2c50", "evidence": "name inferred; calls timeBeginPeriod; called at 0x2261 in 0x2250"},
+"?tmr_shutdown@@YAXXZ": {"rva": "0x2c60", "evidence": "name inferred; calls timeEndPeriod; tail call at 0x24dd in 0x2480"},
+"?trace_bound@physics_t@@QAE_NABVvec3_t@@00PAV2@@Z": {"rva": "0xeb00", "evidence": "name inferred; called at 0xd668 in 0xd5e0; called at 0xd7dc in 0xd750"},
+"?trace_ray@physics_t@@QAE_NABVvec3_t@@0PAV2@@Z": {"rva": "0xf1b0", "evidence": "name inferred; called at 0xd71e in 0xd6a0; called at 0xd8a2 in 0xd820"},
+"?try_connect@spawner_t@@QAEHPBD@Z": {"rva": "0xc550", "evidence": "name inferred; called at 0x2222b in 0x22220"},
+"?try_connect_world@spawner_t@@QAEPAVserver_t@@PBD@Z": {"rva": "0xc6d0", "evidence": "name inferred: only call in spawn_try_connect_world 0x22240, which passes its argument on"},
+"?ui_begin_3d@@YAXVvec3_t@@00M@Z": {"rva": "0x193a0", "evidence": "name inferred; called at 0x19aa0 in 0x19a50"},
+"?ui_control@@YAHPAUui_event_t@@@Z": {"rva": "0x22420", "evidence": "name inferred; address taken at 0x22696 in 0x22550"},
+"?ui_end_3d@@YAXXZ": {"rva": "0x19380", "evidence": "name inferred; tail call at 0x19ab4 in 0x19a50"},
+"?ui_mgr@@3PAVui_mgr_t@@A": {"rva": "0xa1e48", "evidence": "name inferred; global with 20 users: ui_command, ui_winsert_ptr, ui_winsert_src, ui_winsert_str, ui_wremove, ui_whide"},
+"?unlock_keys@ui_mgr_t@@QAEXXZ": {"rva": "0x23b80", "evidence": "name inferred; called at 0x23475 in 0x23430"},
+"?unregister_var@entity_proc_t@@QAEXPBD@Z": {"rva": "0x1bba0", "evidence": "name inferred; called by 0x1b2a0, srv_unregister_var"},
+"?update_master_list@spawner_t@@QAEXXZ": {"rva": "0xc510", "evidence": "name inferred; tail call at 0x223d6 in 0x223d0"},
+"?updated@spawner_t@@QAE_NXZ": {"rva": "0xc500", "evidence": "name inferred; tail call at 0x223e6 in 0x223e0"},
+"?var_hash@@YAEPBD@Z": {"rva": "0x1ba70", "evidence": "name inferred; called at 0x28d9 in 0x28d0; called at 0x2999 in 0x2990"},
+"?vf_19@entity_proc_t@@UAEXHH@Z": {"rva": "0x1b640", "evidence": "name inferred; address in the table at 0x3482c; address in the table at 0x348fc"},
+"?vfs_add_dirent@@YAXPAUvfs_inode@@PAUvfs_dirent@@@Z": {"rva": "0x2f00", "evidence": "name inferred; called by 0x2d80, 0x32a0, 0x3450, 0x4e10"},
+"?vfs_close_net@@YAXPAUvfs_file@@@Z": {"rva": "0x4a20", "evidence": "name inferred; called at 0x9f51 in 0x9f40"},
+"?vfs_create_mount@@YAPAUvfs_mount@@PBD@Z": {"rva": "0x3400", "evidence": "name inferred; called by 0x36a0"},
+"?vfs_create_path@@YAPAUvfs_dirent@@PAUvfs_inode@@PAUvfs_mount@@PBDH@Z": {"rva": "0x32a0", "evidence": "name inferred; called by vfs_mkdir, vfs_open, 0x58c0"},
+"?vfs_dir_ops@@3Uvfs_ops@@A": {"rva": "0x3c9c0", "evidence": "name inferred; table that starts with the string 'Directory_fs_operations'"},
+"?vfs_free_dirent@@YAXPAUvfs_dirent@@@Z": {"rva": "0x2e90", "evidence": "name inferred; folded with vfs_free_inode and vfs_free_file; called at 0x35d9 in 0x3560; called at 0x3836 in 0x37a0"},
+"?vfs_free_file@@YAXPAUvfs_file@@@Z": {"rva": "0x2e90", "evidence": "name inferred; frees a file; the linker folded it with vfs_free_dirent; called at 0x4897 in 0x4880; called at 0x35d9 in 0x3560; called at 0x3836 in 0x37a0"},
+"?vfs_free_inode@@YAXPAUvfs_inode@@@Z": {"rva": "0x2e90", "evidence": "name inferred; frees an inode; the linker folded it with vfs_free_dirent; called at 0x4709 in 0x46e0; called at 0x35d9 in 0x3560; called at 0x3836 in 0x37a0"},
+"?vfs_free_mount@@YAXPAUvfs_mount@@@Z": {"rva": "0x2ea0", "evidence": "name inferred; called by 0x5100"},
+"?vfs_hash@@YAHPBDH@Z": {"rva": "0x2e70", "evidence": "name inferred; called by 0x2e10, 0x30c0, 0x3150, 0x3560"},
+"?vfs_init@@YAXXZ": {"rva": "0x3450", "evidence": "name inferred; string 'osfs_wrapper'; called by 0x24c90"},
+"?vfs_inode_fstat@@YAHPAUvfs_file@@PAU_stat@@@Z": {"rva": "0x3a50", "evidence": "name inferred; address in the table at 0x3ca2c; address in the table at 0x3caa4"},
+"?vfs_make_dir@@YAXPAUvfs_inode@@@Z": {"rva": "0x2d80", "evidence": "name inferred; string 'Directory_fs_operations'; called by 0x2df0"},
+"?vfs_mount_add@@YAXPAUvfs_mount@@PAUvfs_inode@@@Z": {"rva": "0x3000", "evidence": "name inferred; called by 0x3450, 0x36a0, 0x3900, 0x39c0, vfs_open, 0x4e10"},
+"?vfs_mount_add_unique@@YAXPAUvfs_mount@@PAUvfs_inode@@@Z": {"rva": "0x3050", "evidence": "name inferred; called by 0x32a0"},
+"?vfs_mount_device@@YAHPBD0HH@Z": {"rva": "0x36a0", "evidence": "name inferred; called by 0x40b0"},
+"?vfs_mount_fallback@@YAHPBD@Z": {"rva": "0x39c0", "evidence": "name inferred; called by 0x40b0"},
+"?vfs_new_dir@@YAPAUvfs_inode@@XZ": {"rva": "0x2df0", "evidence": "name inferred; called by 0x32a0, 0x3450, 0x4e10"},
+"?vfs_new_dirent@@YAPAUvfs_dirent@@PBDH@Z": {"rva": "0x2e10", "evidence": "name inferred; called by 0x2d80, 0x32a0, 0x3450, 0x4e10"},
+"?vfs_new_file@@YAPAUvfs_file@@PAUvfs_inode@@@Z": {"rva": "0x2d50", "evidence": "name inferred; called by vfs_open, 0x4720, 0x4a00, 0x4a60, 0x5130"},
+"?vfs_new_inode@@YAPAUvfs_inode@@XZ": {"rva": "0x2d20", "evidence": "name inferred; called by 0x2df0, 0x4a00, 0x4d70, 0x5bf0"},
+"?vfs_new_mount@@YAPAUvfs_mount@@PBDPAUvfs_inode@@PBUvfs_ops@@@Z": {"rva": "0x2cd0", "evidence": "name inferred; called by 0x49e0, 0x50e0, 0x5860"},
+"?vfs_new_os_inode@@YAPAUvfs_inode@@PBD@Z": {"rva": "0x4d70", "evidence": "name inferred; string 'osfs_wrapper'; called by vfs_open, 0x4e10"},
+"?vfs_open_net@@YAPAUvfs_file@@PAVentity_proc_t@@@Z": {"rva": "0x4a00", "evidence": "name inferred; called at 0x9f07 in 0x9e00"},
+"?vfs_osfs_ops@@3Uvfs_ops@@A": {"rva": "0x3cab0", "evidence": "name inferred; table that starts with the string 'osfs_wrapper'; slots used at +0x44"},
+"?vfs_prune@@YAXPAUvfs_inode@@PAUvfs_mount@@@Z": {"rva": "0x37a0", "evidence": "name inferred; called by 0x3560, 0x3880, 0x3900"},
+"?vfs_put_inode@@YAHPAUvfs_inode@@H@Z": {"rva": "0x2ed0", "evidence": "name inferred; called by 0x37a0, 0x3880, 0x3900, 0x4880, 0x4b10, 0x4c90"},
+"?vfs_register_pak@@YAXXZ": {"rva": "0x5ca0", "evidence": "name inferred; string 'zip_filesystem'; called by 0x3450"},
+"?vfs_register_type@@YAHPAUvfs_ops@@@Z": {"rva": "0x33b0", "evidence": "name inferred; called by 0x3450, 0x5ca0"},
+"?vfs_remount@@YAHH@Z": {"rva": "0x3900", "evidence": "name inferred; called by 0x40b0"},
+"?vfs_shutdown@@YAXXZ": {"rva": "0x3560", "evidence": "name inferred; called by 0x24c90"},
+"?vfs_unmount@@YAHH@Z": {"rva": "0x3880", "evidence": "name inferred; argument is an index into the device table; called by 0x3560 for 1 and 0 and by 0x3660 for every index; called by 0x3560, 0x3660, 0x45c0"},
+"?vfs_unmount_all@@YAHXZ": {"rva": "0x3660", "evidence": "name inferred; called by 0x24c90"},
+"?vis_insert@server_t@@UAEXPAVentity_t@@@Z": {"rva": "0xa480", "evidence": "name inferred; address in the table at 0x34734"},
+"?vis_remove@server_t@@UAEXPAVentity_t@@@Z": {"rva": "0xa4b0", "evidence": "name inferred; address in the table at 0x34738"},
+"?vis_update@server_t@@UAEXPAVentity_t@@@Z": {"rva": "0xa4c0", "evidence": "name inferred; address in the table at 0x3473c"},
+"?wakeup_entity@entity_proc_t@@UAEXPAVentity_t@@@Z": {"rva": "0x1b4c0", "evidence": "name inferred; address in the table at 0x346f8; address in the table at 0x34808"},
+"?wfocus@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {"rva": "0x235a0", "evidence": "name inferred; called at 0x198bf in 0x198b0; called at 0x234c1 in 0x23430"},
+"?wget@ui_mgr_t@@QAEPAVui_window_e@@PBD0_N@Z": {"rva": "0x23770", "evidence": "name inferred; called at 0x198f5 in 0x198e0; called at 0x229af in 0x22740"},
+"?whide@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {"rva": "0x23430", "evidence": "name inferred; called at 0x1985f in 0x19850; called at 0x22b9d in 0x22740"},
+"?window_proc@@YGJPAUHWND__@@IIJ@Z": {"rva": "0x26340", "evidence": "name inferred; window procedure; address taken at 0x27e2 in 0x2610; address taken at 0x26bab in 0x26b20"},
+"?winsert_ptr@ui_mgr_t@@QAEPAVui_window_e@@PBD0H0PAV2@@Z": {"rva": "0x23240", "evidence": "name inferred; called at 0x197bf in 0x197a0; called at 0x2330f in 0x232b0"},
+"?winsert_src@ui_mgr_t@@QAEPAVui_window_e@@PBD0H00@Z": {"rva": "0x232b0", "evidence": "name inferred; called at 0x197ef in 0x197d0; called at 0x229e3 in 0x22740"},
+"?winsert_str@ui_mgr_t@@QAEPAVui_window_e@@PBD0H00@Z": {"rva": "0x23320", "evidence": "name inferred; called at 0x1981f in 0x19800"},
+"?wknown@ui_mgr_t@@QAE_NPAVui_window_e@@@Z": {"rva": "0x23390", "evidence": "name inferred; called at 0x233d9 in 0x233d0"},
+"?wm_init@@YAXXZ": {"rva": "0x24020", "evidence": "name inferred; called by 0xbde0"},
+"?wm_lock@@3HA": {"rva": "0xa21b4", "evidence": "name inferred; global with 5 users: 0x1ec50, 0x1ef00, rend_restart, 0x26340, 0x26f80"},
+"?wm_process_input@@YAXXZ": {"rva": "0x24050", "evidence": "name inferred; called by 0xc960"},
+"?wm_set_client_rect@@YAXHHHH@Z": {"rva": "0x26ee0", "evidence": "name inferred; called by rend_set_window_pos"},
+"?worder@ui_mgr_t@@QAEXPAVui_window_e@@_N@Z": {"rva": "0x236f0", "evidence": "name inferred; called at 0x198a4 in 0x19890"},
+"?wremove@ui_mgr_t@@QAEXPAVui_window_e@@@Z": {"rva": "0x233d0", "evidence": "name inferred; called at 0x1983f in 0x19830; called at 0x22a36 in 0x22740"},
+"?wsearch@ui_mgr_t@@QAEPAVui_window_e@@PBDPAPAV2@H@Z": {"rva": "0x23930", "evidence": "name inferred; called at 0x19915 in 0x19900"},
+"?wshow@ui_mgr_t@@QAEXPAVui_window_e@@_N@Z": {"rva": "0x23600", "evidence": "name inferred; called at 0x19884 in 0x19870; called at 0x22b33 in 0x22740"},
+"?zip_inflate@@YAHPAUvfs_file@@PAUzip_stream_t@@@Z": {"rva": "0x5590", "evidence": "name inferred; called at 0x546c in 0x5380; called at 0x54d2 in 0x5380"},
+"?zip_mount@@YAHPAUvfs_inode@@PAUvfs_mount@@H@Z": {"rva": "0x58c0", "evidence": "name inferred; address in the table at 0x3cb80"},
+"?zip_read@@YAJPAUvfs_file@@PAXIPAJ@Z": {"rva": "0x5380", "evidence": "name inferred; address in the table at 0x3cb8c"},
+"_getenv": {"rva": "0x2a077", "evidence": "name inferred; called at 0x24e49 in 0x24c90"},
+"_putenv": {"rva": "0x29fc2", "evidence": "name inferred; called at 0x24e70 in 0x24c90"},
+"_stricmp": {"rva": "0x2c3c0", "evidence": "name inferred; called at 0x1a20 in 0x19e0; called at 0x1a31 in 0x19e0"},
+"src/prism3d/commands.cpp|?bind_cmd_f@@YAXXZ": {"rva": "0x24340", "evidence": "name inferred; address in the table at 0x70144"},
+"src/prism3d/commands.cpp|?bind_imp_f@@YAXXZ": {"rva": "0x243f0", "evidence": "name inferred; address in the table at 0x70154"},
+"src/prism3d/commands.cpp|?echo_f@@YAXXZ": {"rva": "0x24560", "evidence": "name inferred; address in the table at 0x70134"},
+"src/prism3d/commands.cpp|?exec_f@@YAXXZ": {"rva": "0x241e0", "evidence": "name inferred; address in the table at 0x70124"},
+"src/prism3d/commands.cpp|?log_changed@@YA_NPAVcvar_t@@PBD@Z": {"rva": "0x24640", "evidence": "name inferred; address in the table at 0x70204"},
+"src/prism3d/commands.cpp|?set_f@@YAXXZ": {"rva": "0x24580", "evidence": "name inferred; address in the table at 0x70184"},
+"src/prism3d/commands.cpp|?unbind_cmd_f@@YAXXZ": {"rva": "0x24490", "evidence": "name inferred; address in the table at 0x70164"},
+"src/prism3d/commands.cpp|?unbind_imp_f@@YAXXZ": {"rva": "0x244f0", "evidence": "name inferred; address in the table at 0x70174"},
+"src/prism3d/commands.cpp|?uset_f@@YAXXZ": {"rva": "0x245b0", "evidence": "name inferred; address in the table at 0x70194"},
+"src/prism3d/console.cpp|?cmds_f@@YAXXZ": {"rva": "0x261d0", "evidence": "name inferred; address in the table at 0x7164c"},
+"src/prism3d/console.cpp|?compare_names@@YAHPBX0@Z": {"rva": "0x25ed0", "evidence": "name inferred; address taken at 0x2608b in 0x25f20; address taken at 0x26160 in 0x260e0"},
+"src/prism3d/console.cpp|?cvars_f@@YAXXZ": {"rva": "0x260e0", "evidence": "name inferred; address in the table at 0x7163c"},
+"src/prism3d/console.cpp|?debug_f@@YAXXZ": {"rva": "0x1260", "evidence": "name inferred; called at 0x1c1be in 0x1c190; called at 0x1e5c1 in 0x1e4b0; tail call at 0x22286 in 0x22280"},
+"src/prism3d/console.cpp|?eset_f@@YAXXZ": {"rva": "0x25d10", "evidence": "name inferred; address in the table at 0x7167c"},
+"src/prism3d/console.cpp|?maps_f@@YAXXZ": {"rva": "0x25f20", "evidence": "name inferred; address in the table at 0x7162c"},
+"src/prism3d/console.cpp|?ps_f@@YAXXZ": {"rva": "0x25e60", "evidence": "name inferred; address in the table at 0x7161c"},
+"src/prism3d/console.cpp|?signal_f@@YAXXZ": {"rva": "0x25cb0", "evidence": "name inferred; address in the table at 0x7166c"},
+"src/prism3d/console.cpp|?toggle_f@@YAXXZ": {"rva": "0x25d60", "evidence": "name inferred; address in the table at 0x7168c"},
+"src/prism3d/console.cpp|?ver_f@@YAXXZ": {"rva": "0x25ca0", "evidence": "name inferred; address in the table at 0x7165c"},
+"src/prism3d/impulse.cpp|?imp_alias_f@@YAXXZ": {"rva": "0x69a0", "evidence": "name inferred; function of the console command 'imp_alias'; address in the table at 0x3cf24"},
+"src/prism3d/input.cpp|?grab_mouse@@YAXXZ": {"rva": "0x6e90", "evidence": "name inferred; called at 0x6e22 in 0x6cb0; called at 0x7daf in 0x7d60; tail call at 0x6f56 in 0x6f40"},
+"src/prism3d/input.cpp|?release_mouse@@YAXXZ": {"rva": "0x6f00", "evidence": "name inferred; called at 0x7dbb in 0x7d60; tail call at 0x6e2a in 0x6cb0; tail call at 0x6f5b in 0x6f40"},
+"src/prism3d/input.cpp|?set_filter@@YA_NPAVcvar_t@@PBD@Z": {"rva": "0x6b00", "evidence": "name inferred; callback of the variable 'm_filter' at 0x3cf78; address in the table at 0x3cfdc"},
+"src/prism3d/input.cpp|?set_invert@@YA_NPAVcvar_t@@PBD@Z": {"rva": "0x6ae0", "evidence": "name inferred; callback of the variable 'm_invert' at 0x3d118; address in the table at 0x3d17c"},
+"src/prism3d/input.cpp|?set_sensitivity@@YA_NPAVcvar_t@@PBD@Z": {"rva": "0x6ac0", "evidence": "name inferred; callback of the variable 'm_sensitivity' at 0x3d048; address in the table at 0x3d0ac"},
+"src/prism3d/input.cpp|?update_forces@@YAXPAVinp_device_t@@M@Z": {"rva": "0x8340", "evidence": "name inferred; called at 0x8167 in 0x8140"},
+"src/prism3d/lcl.cpp|?grow_buffer@@YA_NH@Z": {"rva": "0x1c2f0", "evidence": "name inferred; called at 0x1c2e5 in 0x1c2e0; called at 0x1c352 in 0x1c350"},
+"src/prism3d/lcl.cpp|?no_translation@@YAPBDPBD@Z": {"rva": "0x1c2d0", "evidence": "name inferred; address in the table at 0x6da14"},
+"src/prism3d/msjexhnd.cpp|_$E10": {"rva": "0x251f0", "evidence": "name inferred; constructor call of the global object; called at 0x251e0; called at 0x251e0 in 0x251e0"},
+"src/prism3d/msjexhnd.cpp|_$E11": {"rva": "0x25210", "evidence": "name inferred; destructor call; address pushed at 0x25200; address taken at 0x25200 in 0x25200"},
+"src/prism3d/msjexhnd.cpp|_$E12": {"rva": "0x25200", "evidence": "name inferred; registers the destructor; jumped to at 0x251e5; tail call at 0x251e5 in 0x251e0"},
+"src/prism3d/msjexhnd.cpp|_$E13": {"rva": "0x251e0", "evidence": "name inferred; initializer of the global object; address in the table at 0x3c0f4"},
+"src/prism3d/net_file.cpp|?net_file_create@@YAPAVnet_if_t@@XZ": {"rva": "0x8870", "evidence": "name inferred; address in the table at 0x6c324"},
+"src/prism3d/net_loop.cpp|?net_loop_create@@YAPAVnet_if_t@@XZ": {"rva": "0x8ae0", "evidence": "name inferred; address in the table at 0x6c3b0"},
+"src/prism3d/net_loop.cpp|?net_loop_destroy@@YAXPAVnet_if_t@@@Z": {"rva": "0x8b10", "evidence": "name inferred; address in the table at 0x6c328; address in the table at 0x6c3b4"},
+"src/prism3d/net_proc.cpp|?net_send_queue@@YAXPAVnet_socket_t@@PAVvptrlist_t@@_N@Z": {"rva": "0x9550", "evidence": "name inferred; called at 0x952c in 0x9520; called at 0x9538 in 0x9520"},
+"src/prism3d/net_udp.cpp|?net_udp_create@@YAPAVnet_if_t@@XZ": {"rva": "0x9dd0", "evidence": "name inferred; address in the table at 0x6c3e0"},
+"src/prism3d/physics.cpp|?vec3_normalize@@YAXPAVvec3_t@@@Z": {"rva": "0xf110", "evidence": "name inferred; called at 0xefe9 in 0xeb00; called at 0xf0a3 in 0xeb00"},
+"src/prism3d/process.cpp|?gps_f@@YAXXZ": {"rva": "0x61d0", "evidence": "name inferred; function of the console command 'gps'; address in the table at 0x3cd44"},
+"src/prism3d/process.cpp|?process_store_cfg@@YAXXZ": {"rva": "0x5f50", "evidence": "name inferred; name of the same function in the Hard Truck build (db/relatives.json); called at 0x5fc1 in 0x5fc0"},
+"src/prism3d/process.cpp|?sleep_f@@YAXXZ": {"rva": "0x5d40", "evidence": "name inferred; function of the console command 'sleep'; address in the table at 0x3cd54"},
+"src/prism3d/process.cpp|?wakeup_f@@YAXXZ": {"rva": "0x5d80", "evidence": "name inferred; function of the console command 'wakeup'; address in the table at 0x3cd64"},
+"src/prism3d/rend_cache.cpp|?alloc_geometry@@YAPAUcache_geometry_t@@IHH@Z": {"rva": "0x1cfd0", "evidence": "name inferred; called at 0x1cda4 in 0x1cd80; called at 0x1d2ad in 0x1d2a0"},
+"src/prism3d/rend_cache.cpp|?bound@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@PAM@Z": {"rva": "0x1cd40", "evidence": "name inferred; address in the table at 0x6dba0"},
+"src/prism3d/rend_cache.cpp|?cache_reset@@YAXXZ": {"rva": "0x1cc50", "evidence": "name inferred; tail call at 0x1dd75 in 0x1dd70"},
+"src/prism3d/rend_cache.cpp|?d_stream@@YAPBKPBVrpacket_t@@PBVr_proto_t@@I@Z": {"rva": "0x1cd10", "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db88 refers to it; address in the table at 0x6db88"},
+"src/prism3d/rend_cache.cpp|?i_stream@@YAPBGPBVrpacket_t@@PBVr_proto_t@@@Z": {"rva": "0x1cd20", "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db7c refers to it; address in the table at 0x6db7c"},
+"src/prism3d/rend_cache.cpp|?index_count@@YA?BIPBVrpacket_t@@@Z": {"rva": "0x1cd70", "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6dbbc refers to it; address in the table at 0x6dbbc"},
+"src/prism3d/rend_cache.cpp|?n_stream@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@I@Z": {"rva": "0x1cd30", "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db84 refers to it; address in the table at 0x6db84"},
+"src/prism3d/rend_cache.cpp|?tc_stream@@YAPBMPBVrpacket_t@@PBVr_proto_t@@I@Z": {"rva": "0x1cd00", "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db90 refers to it; address in the table at 0x6db90"},
+"src/prism3d/rend_cache.cpp|?v_stream@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@I@Z": {"rva": "0x1ccf0", "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6db80 refers to it; address in the table at 0x6db80"},
+"src/prism3d/rend_cache.cpp|?vertex_count@@YA?BIPBVrpacket_t@@@Z": {"rva": "0x1cd60", "evidence": "name inferred; name inferred; entry of the packet driver table \"r_cache\" at 0x6db78, the pointer at 0x6dbb8 refers to it; address in the table at 0x6dbb8"},
+"src/prism3d/rend_cache.cpp|_bitmap_color_desc": {"rva": "0x6dc14", "evidence": "name inferred; name inferred; the pointer at 0x34864 refers to it"},
+"src/prism3d/rend_cache.cpp|_bitmap_coord_desc": {"rva": "0x6dc18", "evidence": "name inferred; name inferred; the pointer at 0x3486c refers to it"},
+"src/prism3d/rend_cache.cpp|_bitmap_desc": {"rva": "0x34848", "evidence": "name inferred; name inferred; packet description used by 0x1d2a0; address taken at 0x1d48c in 0x1d2a0"},
+"src/prism3d/rend_cache.cpp|_bitmap_point_desc": {"rva": "0x6dc10", "evidence": "name inferred; name inferred; the pointer at 0x34854 refers to it"},
+"src/prism3d/rend_cache.cpp|_bitmap_stream_desc": {"rva": "0x6dc00", "evidence": "name inferred; name inferred; the pointers at 0x6dc10-0x6dc18 refer to its three entries"},
+"src/prism3d/rend_cache.cpp|_cache_driver": {"rva": "0x6db78", "evidence": "name inferred; name inferred; packet driver table \"r_cache\", stored in packets by 0x1cd80 and 0x1d2a0; address taken at 0x1cf50 in 0x1cd80; address taken at 0x1d493 in 0x1d2a0"},
+"src/prism3d/rend_cache.cpp|_color_desc": {"rva": "0x6dbf0", "evidence": "name inferred; name inferred; pointer into the stream table 0x6dbc8, used by 0x1cd80 and 0x1cfd0; address taken at 0x1d071 in 0x1cfd0"},
+"src/prism3d/rend_cache.cpp|_coord_desc": {"rva": "0x6dbf4", "evidence": "name inferred; name inferred; pointer into the stream table 0x6dbc8, used by 0x1cd80 and 0x1cfd0; address taken at 0x1d07f in 0x1cfd0"},
+"src/prism3d/rend_cache.cpp|_index_desc": {"rva": "0x6dbfc", "evidence": "name inferred; name inferred; pointer into the stream table 0x6dbc8, used by 0x1cd80 and 0x1cfd0; address taken at 0x1d098 in 0x1cfd0"},
+"src/prism3d/rend_cache.cpp|_normal_desc": {"rva": "0x6dbec", "evidence": "name inferred; name inferred; pointer into the stream table 0x6dbc8, used by 0x1cd80 and 0x1cfd0; address taken at 0x1d063 in 0x1cfd0"},
+"src/prism3d/rend_cache.cpp|_point_desc": {"rva": "0x6dbe8", "evidence": "name inferred; name inferred; pointer into the stream table 0x6dbc8, used by 0x1cd80 and 0x1cfd0; address taken at 0x1d051 in 0x1cfd0"},
+"src/prism3d/rend_cache.cpp|_stream_desc": {"rva": "0x6dbc8", "evidence": "name inferred; name inferred; the pointers at 0x6dbe8-0x6dbfc refer to its six entries"},
+"src/prism3d/rend_if.cpp|?set_merge_size@@YA_NPAVcvar_t@@PBD@Z": {"rva": "0x1e0c0", "evidence": "name inferred; address in the table at 0x6e514"},
+"src/prism3d/rend_if.cpp|_rend_pools": {"rva": "0xa088c", "evidence": "name inferred; address taken at 0x1df42 in 0x1df40; address taken at 0x1e706 in 0x1e6e0"},
+"src/prism3d/rend_projection.cpp|?update_frustum@@YAXXZ": {"rva": "0x1fd10", "evidence": "name inferred; called at 0x1ff89 in 0x1ff80; called at 0x1ffec in 0x1ffe0"},
+"src/prism3d/snd.cpp|?sound_free@@YAXPAVc_item_t@@@Z": {"rva": "0x210c0", "evidence": "name inferred; address in the table at 0x6f9b0"},
+"src/prism3d/snd.cpp|?sound_hw_free@@YAXPAVc_item_t@@@Z": {"rva": "0x21120", "evidence": "name inferred; address in the table at 0x6f9bc"},
+"src/prism3d/snd.cpp|?sound_hw_load@@YAXPAVc_item_t@@@Z": {"rva": "0x21100", "evidence": "name inferred; address in the table at 0x6f9b8"},
+"src/prism3d/snd.cpp|?sound_load@@YAPAXPAVc_item_t@@@Z": {"rva": "0x210a0", "evidence": "name inferred; address in the table at 0x6f9ac"},
+"src/prism3d/snd.cpp|?sound_move@@YAXPAVc_item_t@@PAX@Z": {"rva": "0x210e0", "evidence": "name inferred; address in the table at 0x6f9b4"},
+"src/prism3d/vfs.cpp|?mount_f@@YAXXZ": {"rva": "0x40b0", "evidence": "name inferred; function of the console command 'mount'; address in the table at 0x3c5f4"},
+"src/prism3d/vfs.cpp|?umount_f@@YAXXZ": {"rva": "0x45c0", "evidence": "name inferred; function of the console command 'umount'; address in the table at 0x3c604"},
+"src/prism3d/vfs.cpp|?vfs_drivers_f@@YAXXZ": {"rva": "0x46a0", "evidence": "name inferred; function of the console command 'vfs_drivers'; address in the table at 0x3c614"},
+"src/prism3d/vfs_dir.cpp|?dir_close@@YAHPAUvfs_file@@@Z": {"rva": "0x4880", "evidence": "name inferred; slot 0x58 of the table 'Directory_fs_operations'; address in the table at 0x3ca18"},
+"src/prism3d/vfs_dir.cpp|?dir_read@@YAJPAUvfs_file@@PAXIPAJ@Z": {"rva": "0x48b0", "evidence": "name inferred; slot 0x5c of the table 'Directory_fs_operations'; address in the table at 0x3ca1c"},
+"src/prism3d/vfs_dir.cpp|?dir_release@@YAXPAUvfs_inode@@@Z": {"rva": "0x46e0", "evidence": "name inferred; slot 0x4c of the table 'Directory_fs_operations'; address in the table at 0x3ca0c"},
+"src/prism3d/vfs_dir.cpp|?dir_stat@@YAHPAUvfs_inode@@PAU_stat@@@Z": {"rva": "0x4950", "evidence": "name inferred; slot 0x68 of the table 'Directory_fs_operations'; address in the table at 0x3ca28"},
+"src/prism3d/winmain.cpp|?parse_late_options@@YAXXZ": {"rva": "0x24aa0", "evidence": "name inferred; called at 0x24e3f in 0x24c90"},
+"src/prism3d/winmain.cpp|?parse_options@@YAXXZ": {"rva": "0x246c0", "evidence": "name inferred; called at 0x24d4a in 0x24c90"},
+"src/prism3d/winmain.cpp|?read_ini@@YAPBDPAD@Z": {"rva": "0x24bb0", "evidence": "name inferred; called at 0x24d65 in 0x24c90"},
+"src/prism3d/wm.cpp|?wm_f@@YAXXZ": {"rva": "0x24150", "evidence": "name inferred; address in the table at 0x700f8"},
+"src/prism3d/wm.cpp|_wm_cmd": {"rva": "0x700f4", "evidence": "name inferred; address taken at 0x24020 in 0x24020"}
+}
 }

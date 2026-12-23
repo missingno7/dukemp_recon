@@ -23,6 +23,8 @@ public:
 
 // Existence and name inferred: the time goes through the FPU in 0x1b700, 0xc1870, 0xc4c30, where the member itself is copied in two words.
 inline double entity_t::get_time() const { return server->loc_time; }
+// Same for the frame time: 0x18470, 0x3ad90, 0x3c050.
+inline double entity_t::get_tdelta() const { return server->loc_tdelta; }
 
 #include "game/api.h"
 

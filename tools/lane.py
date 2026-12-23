@@ -4,7 +4,7 @@
                      python -I tools/lane.py commit "MESSAGE"  commit src, config, docs, tools of the main tree while no lane is submitting (integrator only)
   in a lane tree:    python -I tools/lane.py check             all units, all functions: what is new, what would be lost, what does not match in the files you changed
                      python -I tools/lane.py sync              merge the newer main tree into this lane
-                     python -I tools/lane.py submit "NOTE"     sync, check, then copy the changes to the main tree. Refused if an accepted function is lost
+                     python -I tools/lane.py submit "NOTE"     sync, check, then copy the changes to the main tree. Refused if an accepted function is lost or if a file would be deleted that NOTE does not name
 
 check uses objects cached by content (source, every included file, flags, toolchain lock). It is not the final proof: tools/publish.py compiles everything fresh.
 Merging is three-way: text files with git merge-file, config/*.json by entry. In a conflict text gets markers (docs/idioms.md keeps the rows of both sides) and a JSON entry keeps the value of the main tree.
@@ -218,6 +218,8 @@ def main(a):
         if dev: raise SystemExit(f'NOT SUBMITTED: {dev}: reserved device name of Windows, Git cannot open such a file')
         marks = [r for r in ch if (ROOT / r).exists() and b'<<<<<<< yours' in (ROOT / r).read_bytes()]
         if marks: raise SystemExit(f'NOT SUBMITTED: conflict markers in {marks}')
+        gone = [r for r in ch if not (ROOT / r).exists()]; said = ' '.join(a[1:])
+        if lost := [r for r in gone if Path(r).name not in said]: raise SystemExit(f'NOT SUBMITTED: this would delete {lost} from the main tree. If that is meant, name every file in the note; otherwise copy them back from {MAIN}')
         ok, new, size = check(True)
         if not ok: print('NOT SUBMITTED: the check failed'); return 1
         ch = changed()

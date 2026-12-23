@@ -1,9 +1,15 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/particles_e.h"
-#include "p3/if_rend.h"
 #include "game/gen/game_module_t.h"
+#include "game/game_types.h"
+#include "p3/if_rend.h"
+#include "p3/p3_system.h"
 #include <stddef.h>
+#include <malloc.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
 
 const char *classname_particles = "particles";
 
@@ -36,8 +42,8 @@ static const float def_weight = 0.05f;
 static const char *enum_alpha_type[] = { "Alpha (===A)", (const char *)0, "Color (RGB=)", (const char *)1, "Both  (RGBA)", (const char *)2, 0 };
 static const char *def_scale_delta_graph = "0";
 static const char *def_alpha_delta_graph = "0";
-static vec4_t def_color_min(255.0f, 255.0f, 255.0f, 255.0f);
-static vec4_t def_color_max(255.0f, 255.0f, 255.0f, 0.0f);
+static vec3_t def_color_min(255.0f, 255.0f, 255.0f);
+static vec3_t def_color_max(255.0f, 255.0f, 255.0f);
 static vec3_t def_dimensions(0.0f, 0.0f, 0.0f);
 static vec3_t def_acceleration_max(0.0f, 0.0f, 0.0f);
 static vec3_t def_acceleration_min(0.0f, 0.0f, 0.0f);
@@ -80,6 +86,98 @@ evalue_def_t particles_e::evd_color_max = { &particles_e::evd_color_min, "color_
 evalue_def_t particles_e::evd_weight = { &particles_e::evd_color_max, "weight", 0, &def_weight, ET_REAL, 0x0, 4, -1, 0x2d8, -1, -1, 0, ME_REAL, 0 };
 evalue_def_t particles_e::evd_bounds = { &particles_e::evd_weight, "bounds", 0, &def_bounds, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(particles_e, bounds), -1, -1, 0, ME_POINT, 0 };
 
+particles_e::particles_e()
+{
+	active.assign(PA_input);
+	active.set_type(PT_logical);
+	regp(&active, "active");
+	rate_scale.assign(PA_input);
+	rate_scale.set_type(PT_analog);
+	rate_scale.value = 100;
+	regp(&rate_scale, "rate_scale");
+	on_spawn.assign(PA_output);
+	on_spawn.set_type(PT_analog);
+	on_spawn.value = 0;
+	regp(&on_spawn, "on_spawn");
+	start_active = def_start_active;
+	face_velocity = def_face_velocity;
+	collide = def_collide;
+	radius = def_radius;
+	rate_min = def_rate_min;
+	rate_max = def_rate_max;
+	spawn_min = def_spawn_min;
+	spawn_max = def_spawn_max;
+	life_span_min = def_life_span_min;
+	life_span_max = def_life_span_max;
+	acceleration_min = def_acceleration_min;
+	acceleration_max = def_acceleration_max;
+	velocity_dir = def_velocity_dir;
+	velocity_cone = def_velocity_cone;
+	velocity_min = def_velocity_min;
+	velocity_max = def_velocity_max;
+	velocity_cap = def_velocity_cap;
+	rotation_min = def_rotation_min;
+	rotation_max = def_rotation_max;
+	spin_min = def_spin_min;
+	spin_max = def_spin_max;
+	scale_min = def_scale_min;
+	scale_max = def_scale_max;
+	scale_delta_graph.set(def_scale_delta_graph);
+	alpha_min = def_alpha_min;
+	alpha_max = def_alpha_max;
+	alpha_delta_graph.set(def_alpha_delta_graph);
+	alpha_type = def_alpha_type;
+	color_min = def_color_min;
+	color_max = def_color_max;
+	mass.weight = def_weight;
+	bounds = def_bounds;
+	spawn_delay = 0.0f;
+	scale_graph = 0;
+	scale_graph_count = 0;
+	alpha_graph = 0;
+	alpha_graph_count = 0;
+	mass.dimensions = def_dimensions;
+	mass.physics = 0;
+}
+
+particles_e::~particles_e()
+{
+	mem_sys_free(scale_graph);
+	mem_sys_free(alpha_graph);
+}
+
+void particles_e::init()
+{
+	max_particles = v_min(max_particles, (int)(v_max(life_span_min, life_span_max) * (v_max(rate_min, rate_max) * v_max(spawn_min, spawn_max))));
+	particle_e::init();
+	alpha_min = v_clamp(alpha_min, 0, 100);
+	alpha_max = v_clamp(alpha_max, -1, 100);
+	(&active)->receive(sid, uid, start_active);
+	parse_graph(&scale_graph, &scale_graph_count, scale_delta_graph.get_text());
+	parse_graph(&alpha_graph, &alpha_graph_count, alpha_delta_graph.get_text());
+}
+
+// Numbers in percent, separated by commas
+void particles_e::parse_graph(float **graph, int *count, const char *text)
+{
+	int i = 0;
+	char *buffer = (char *)alloca(strlen(text) + 1);
+	char *token;
+	strcpy(buffer, text);
+	for (token = strtok(buffer, ","); token; token = strtok(0, ","))
+		(*count)++;
+	if (*count <= 0)
+		*count = 1;
+	*graph = (float *)mem_sys_alloc(*count * sizeof(float));
+	memset(*graph, 0, *count * sizeof(float));
+	strcpy(buffer, text);
+	for (token = strtok(buffer, ","); token && i < *count; token = strtok(0, ",")) {
+		(*graph)[i] = (float)v_atoi(token);
+		(*graph)[i] *= 0.01f;
+		i++;
+	}
+}
+
 void particles_e::draw(const vec3_t &a1)
 {
 	if (rend_sphere_visible(get_world_pos(), mass.bound_radius)) {
@@ -95,6 +193,132 @@ bool particles_e::edit_val_changed(const char *a1, int a2, const char *a3, const
 void particles_e::system()
 {
 	entity_t::system();
+}
+
+void particles_e::handler()
+{
+	float dt = (float)server->loc_tdelta;
+	float rate = v_max(rate_min, rate_max);
+	particle_e::handler();
+	spawn_delay -= dt * (rate_scale.value * 0.01f);
+	if (rate > 0.0f && active.value && !pending_signal && spawn_delay <= 0.0f) {
+		on_spawn.send(sid, uid, spawn());
+		if (rate_max > -1.0f)
+			spawn_delay = random(rate_min, rate_max);
+		else
+			spawn_delay = rate_min;
+		if (spawn_delay != 0.0f)
+			spawn_delay = 1.0f / spawn_delay;
+	} else if (on_spawn.value) {
+		on_spawn.send(sid, uid, 0);
+	}
+	vf_95(get_world_pos(), dt);
+}
+
+// The base value plus the value of the graph at this time
+float particles_e::graph_value(float base, float time, float span, const float *graph, int count)
+{
+	if (span <= 0.0f || count <= 0)
+		return base;
+	if (count == 1)
+		return graph[0] + base;
+	float n = (float)(count - 1);
+	float step = span / n;
+	int i = (int)(time / span * n);
+	float start = i * step;
+	float end = start + step;
+	return (time - start) / (end - start) * (graph[i + 1] - graph[i]) + graph[i] + base;
+}
+
+float particles_e::random(float min, float max)
+{
+	return min + (max - min) * ((rand() % 10000) * 0.0001f);
+}
+
+// The names are ours.
+#define LIMIT_COLOR(c) __min((unsigned int)(c), 255)
+#define PACK_RGBA(r, g, b, a) (((LIMIT_COLOR(a) << 8 | LIMIT_COLOR(b)) << 8 | LIMIT_COLOR(g)) << 8 | LIMIT_COLOR(r))
+
+int particles_e::spawn()
+{
+	vec3_t pos = get_world_pos();
+	int spawned = 0;
+	int count;
+	if (spawn_max > -1)
+		count = (int)random((float)spawn_min, (float)spawn_max);
+	else
+		count = spawn_min;
+	for (int i = 0; i < count; i++) {
+		particle_t *p = get_particle();
+		if (!p)
+			return spawned;
+		if (mass.dimensions.length_squared() > 0.001) {
+			p->sprite->pos = pos;
+			p->sprite->pos[0] += random(-mass.dimensions[0], mass.dimensions[0]);
+			p->sprite->pos[1] += random(-mass.dimensions[1], mass.dimensions[1]);
+			p->sprite->pos[2] += random(-mass.dimensions[2], mass.dimensions[2]);
+		} else {
+			p->sprite->pos = pos;
+			vec3_t offset(0.0f, 0.0f, random(0.0f, radius));
+			vec3_t angles((float)(rand() % 360), (float)(rand() % 360), (float)(rand() % 360));
+			offset.rotate(angles);
+			p->sprite->pos += offset;
+		}
+		if (scale_max > -1)
+			p->size = random((float)scale_min, (float)scale_max);
+		else
+			p->size = (float)scale_min;
+		p->size *= 0.01f;
+		p->sprite->size = p->size;
+		if (rotation_max > -1)
+			p->sprite->rotation = random((float)rotation_min, (float)rotation_max);
+		else
+			p->sprite->rotation = (float)rotation_min;
+		if (spin_max)
+			p->spin = random((float)spin_min, (float)spin_max);
+		else
+			p->spin = (float)spin_min;
+		ypr_2_cartes(&p->velocity, velocity_dir);
+		vec3_t cone(random(0.0f, velocity_cone), random(0.0f, velocity_cone), random(0.0f, velocity_cone));
+		p->velocity.rotate_delta(cone);
+		p->velocity *= velocity_max > velocity_min ? random(velocity_min, velocity_max) : velocity_min;
+		for (int j = 0; j < 3; j++) {
+			if (acceleration_max[j] != 0.0f)
+				p->acceleration[j] = random(acceleration_min[j], acceleration_max[j]);
+			else
+				p->acceleration[j] = acceleration_min[j];
+		}
+		if (life_span_max > -1.0f)
+			p->life_span = random(life_span_min, life_span_max);
+		else
+			p->life_span = life_span_min;
+		p->life = p->life_span;
+		unsigned char r = (unsigned char)random(color_min[0], color_max[0]);
+		unsigned char g = (unsigned char)random(color_min[1], color_max[1]);
+		unsigned char b = (unsigned char)random(color_min[2], color_max[2]);
+		if (alpha_max > -1)
+			p->alpha = random((float)alpha_min, (float)alpha_max) * 0.01f;
+		else
+			p->alpha = (float)alpha_min * 0.01f;
+		if (alpha_type == 0) {
+			p->sprite->color = PACK_RGBA(r, g, b, (int)p->alpha * 255);
+		} else if (alpha_type == 1) {
+			p->sprite->color = PACK_RGBA((int)p->alpha * 255, (int)p->alpha * 255, (int)p->alpha * 255, 255);
+		} else {
+			p->sprite->color = PACK_RGBA((int)p->alpha * 255, (int)p->alpha * 255, (int)p->alpha * 255, (int)p->alpha * 255);
+		}
+		p->sprite->uv0.set(0.0f, 0.0f);
+		p->sprite->uv1.set(1.0f, 1.0f);
+		spawned++;
+	}
+	return spawned;
+}
+
+bool particles_e::edit_evalue_valid(evalue_def_t *def)
+{
+	if (!strcmp(def->name, "radius") && mass.dimensions.length_squared() > 0.001)
+		return false;
+	return true;
 }
 
 // Lines of the editor: one command takes the next vertices of v. The macros are ours.

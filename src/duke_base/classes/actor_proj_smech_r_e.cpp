@@ -74,7 +74,7 @@ void actor_proj_smech_r_e::c_handler()
 	}
 	if (start_time != 0.0f) {
 		float time = (float)server->loc_time - start_time;
-		if (time >= 1.0f) {
+		if (!(time < 1.0f)) {
 			start_time = 0.0f;
 			time = 1.0f;
 		}
@@ -145,5 +145,6 @@ void actor_proj_smech_r_e::restore_user_state(void *file)
 	vfs_read(file, &direction, sizeof(vec3_t));
 	vfs_read(file, &speed, 4);
 	vfs_read(file, &time, 4);
-	start_time = server->loc_time + time;
+	float now = server->loc_time;
+	start_time = now + time;
 }

@@ -21,12 +21,12 @@ world_e::world_e()
 	mass.r_position.reset();
 	unk_a30 = 0;
 	unk_a14 = 0;
-	unk_a18 = 0;
-	unk_a1c = 0;
+	lightmap_item = 0;
+	visible_item = 0;
 	unk_a20 = 0;
 	unk_a28 = 0;
-	unk_a24 = 0;
-	unk_a2c = 0;
+	mesh_item = 0;
+	box_item = 0;
 	mass.physics = true;
 	unk_a78 = true;
 	unk_a34 = 0;

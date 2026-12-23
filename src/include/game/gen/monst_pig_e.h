@@ -7,6 +7,7 @@ extern const char *classname_monst_pig;
 
 class monst_pig_e : public class_12c940 {	// size 0xef0
 public:
+	static monst_anim_set_t anims;	// 0x17f89c
 	monst_pig_e();
 	virtual ~monst_pig_e();
 	virtual const char *get_classname() { return classname_monst_pig; }
@@ -15,8 +16,8 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void vf_192(bool a1, bool a2, int a3, int a4);
-	virtual const char *vf_204();
-	virtual monst_anim_set_t *vf_206();
+	virtual const char *vf_204() { return "pig_anims"; }
+	virtual monst_anim_set_t *vf_206() { return &anims; }
 };
 
 #endif

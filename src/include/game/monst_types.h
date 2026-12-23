@@ -145,9 +145,12 @@ struct monst_gun_light_t {	// size 0x28
 	char unk_18[16];
 };
 
-struct monst_alert_t {	// size 0x10, argument of vf_190
+class class_12b838;
+
+struct monst_alert_t {	// size 0x14, argument of vf_190
 	int kind;	// 0x0
 	vec3_t position;	// 0x4
+	class_12b838 *monster;	// 0x10, who raised the alarm
 };
 
 struct monst_event_t {	// size 0x10

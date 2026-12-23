@@ -91,7 +91,9 @@ public:
 	entity_t *field_15b8[3];	// 0x15b8, the boss_porkchopper_child objects: vulcan, wing, engine
 	def_obj_t *def;	// 0x15c4
 	chopper_part_t parts[NUM_CHOPPER_PARTS];	// 0x15c8
-	char unk_1600[444];
+	char unk_1600[376];
+	vptrlist_t drops;	// 0x1778, of boss_drop_t
+	char unk_178c[48];
 	int bone_engine_spawn;	// 0x17bc
 	int bone_vulcan_spawn;	// 0x17c0
 	int bone_wing_spawn;	// 0x17c4

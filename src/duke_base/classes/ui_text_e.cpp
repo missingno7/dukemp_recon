@@ -7,6 +7,20 @@
 
 evalue_def_t ui_text_e::evd_text = { ui_view_e::last_evalue_def(), "text", 0, "", ET_STRING, 0x0, 4, -1, 0x1e4, 0x1e8, -1, 0, ME_DSTRING, 0 };
 
+ui_text_e::ui_text_e()
+{
+	select_mode = 0;
+	text_flags = 0;
+	for (int i = 0; i < 1; i++) {
+		cached[i] = false;
+	}
+	type_user |= 0x10;
+}
+
+ui_text_e::~ui_text_e()
+{
+}
+
 void ui_text_e::handler()
 {
 	ui_view_e::handler();
@@ -25,12 +39,12 @@ void ui_text_e::vf_70()
 {
 	ui_view_e::vf_70();
 	if (is_visible()) {
-		if (dynamic_csystem || !cached) {
+		if (dynamic_csystem || !cached[0]) {
 			ui_set_pml_ref(this);
 			pml_set_bounds(&screen_coords);
 			pml_render(text.get_text());
 			pml_buffer_get(&buffer[0]);
-			cached = true;
+			cached[0] = true;
 		}
 		pml_buffer_flush(&buffer[0], 0, 0);
 	}
@@ -39,7 +53,9 @@ void ui_text_e::vf_70()
 void ui_text_e::vf_83(int flags)
 {
 	if (flags & 17) {
-		cached = false;
+		for (int i = 0; i < 1; i++) {
+			cached[i] = false;
+		}
 	}
 	ui_view_e::vf_83(flags);
 }

@@ -19,6 +19,7 @@
 {"module": "prism3d", "src": "src/prism3d/rend_viewport.cpp", "profile": "exe"},
 {"module": "prism3d", "src": "src/prism3d/srv_if.cpp", "profile": "exe"},
 {"module": "prism3d", "src": "src/prism3d/rend_proc.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/decal.cpp", "profile": "exe"},
 {"module": "prism3d", "src": "src/prism3d/entity_proc.cpp", "profile": "exe"},
 {"module": "prism3d", "src": "src/prism3d/snd_proc.cpp", "profile": "exe"},
 {"module": "prism3d", "src": "src/prism3d/net_file.cpp", "profile": "exe"},
@@ -51,5 +52,7 @@
 {"module": "prism3d", "src": "src/prism3d/input.cpp", "profile": "exe"},
 {"module": "prism3d", "src": "src/prism3d/inp_proc.cpp", "profile": "exe"},
 {"module": "prism3d", "src": "src/prism3d/lcl.cpp", "profile": "exe"},
-{"module": "prism3d", "src": "src/prism3d/rend_cache.cpp", "profile": "exe"}
+{"module": "prism3d", "src": "src/prism3d/rend_cache.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/material.cpp", "profile": "exe"},
+{"module": "prism3d", "src": "src/prism3d/physics.cpp", "profile": "exe"}
 ]}

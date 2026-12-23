@@ -16,6 +16,7 @@
 #include "p3/if_mm.h"
 #include "p3/if_vfs.h"
 #include "p3/if_process.h"
+#include "p3/if_hw.h"
 #include "plugins/p3_inl.h"
 #include "plugins/cvar_def.h"
 
@@ -55,6 +56,7 @@ int ov_open_callbacks(void *datasource, OggVorbis_File *vf, char *initial, long 
 vorbis_info *ov_info(OggVorbis_File *vf, int link);
 long ov_read(OggVorbis_File *vf, char *buffer, int length, int bigendianp, int word, int sgned, int *bitstream);
 __int64 ov_pcm_total(OggVorbis_File *vf, int link);
+int ov_raw_seek(OggVorbis_File *vf, long pos);
 double ov_time_total(OggVorbis_File *vf, int link);
 __int64 ov_pcm_tell(OggVorbis_File *vf);
 double ov_time_tell(OggVorbis_File *vf);
@@ -68,11 +70,17 @@ enum {  // snd_element_t::flags
 	SEF_TYPE_MASK = 3,
 	SEF_LOOP = 4,
 	SEF_STREAM = 8,
+	SEF_SOFTWARE = 0x10,   // mixed in software
 	SEF_NEAR = 0x20,       // checked against the maximum distance (inferred)
 	SEF_PAUSED = 0x80,
 	SEF_HW = 0x400,        // has a DirectSound buffer
 	SEF_MUTED = 0x800,     // out of range; for streams: raw data instead of Ogg
 	SEF_RAW = 0x800
+};
+
+struct hw_context_t {
+	HWND main;     // 0x0  the window that exists always
+	HWND window;   // 0x4
 };
 
 struct snd_element_t {
@@ -92,14 +100,16 @@ struct snd_element_t {
 	IDirectSound3DBuffer *buffer3d;  // 0x64
 	IDirectSoundNotify *notify;      // 0x68
 	int data_start;        // 0x6c
-	char unk_70[12];       // 0x70
+	int write_pos;         // 0x70  where the next part of the stream goes
+	int play_pos;          // 0x74  last known position of a stream that does not loop
+	int block_size;        // 0x78  a stream buffer has 16 blocks
 	int remaining;         // 0x7c  bytes left in the file
 };
 
 class ds8_device_t : public snd_device_t {  // size 0x88
 public:
-	int unk_14;            // 0x14
-	int unk_18;            // 0x18
+	bool hw_3d;            // 0x14
+	DWORD location;        // 0x18  DSBCAPS_LOC... or DSBCAPS_STATIC
 	float distance_scale;  // 0x1c
 	IDirectSound8 *ds;     // 0x20
 	IDirectSound3DListener *listener;  // 0x24
@@ -156,7 +166,9 @@ public:
 	bool open_stream(snd_element_t *sound);
 	bool restore_sound(snd_element_t *sound);
 	bool fill_buffer(void *samples, snd_element_t *sound);
-	void fill_stream(snd_element_t *sound, int half);
+	bool create_buffer(void *samples, snd_element_t *sound);
+	void fill_stream(snd_element_t *sound, bool rewind);
+	void update_stream(snd_element_t *sound);
 	void play_stream(snd_element_t *sound);
 	int get_ds_volume(snd_element_t *sound);
 };
@@ -183,7 +195,8 @@ static cvar_t ds8_mix_channels = { "ds8_mix_channels", "2", 0, 0, true };
 static ds8_proc_t *ds8_guard;
 static ds8_device_t *ds8_device;
 static snd_element_t *streams[MAX_STREAMS];
-static HANDLE stream_events[MAX_STREAMS];
+static HANDLE stream_events[MAX_STREAMS * 2];  // twice the same, so that the wait can start at any stream
+static OggVorbis_File ogg_files[MAX_STREAMS];
 static CRITICAL_SECTION stream_lock;
 extern int ds8_volume_table[256];
 
@@ -256,7 +269,7 @@ ds8_device_t::ds8_device_t()
 	playing.init_mm(&node_mem);
 	loaded.init_mm(&node_mem);
 	check_pos = 0;
-	unk_18 = 0x40000;
+	location = DSBCAPS_LOCDEFER;
 }
 
 ds8_device_t::~ds8_device_t()
@@ -271,6 +284,140 @@ const char *ds8_device_t::get_name()
 const char *ds8_device_t::get_hardware_name()
 {
 	return "DirectSound hardware";
+}
+
+static DWORD WINAPI stream_thread(void *param);
+
+#define DSRELEASE(p) { p->Release(); p = 0; }
+
+bool ds8_device_t::init()
+{
+	cvar_link(cvar_get("s_reverse_stereo"), &ds8_reverse_stereo);
+	cvar_link(cvar_get("s_music_volume"), &ds8_music_volume);
+	cvar_link(cvar_get("s_sfx_volume"), &ds8_sfx_volume);
+	cvar_link(cvar_get("s_balance"), &ds8_balance);
+	cvar_link(cvar_get("s_music_enabled"), &ds8_music_enabled);
+	cvar_link(cvar_get("s_sfx_enabled"), &ds8_sfx_enabled);
+	cvar_link(cvar_get("s_3d_emulated"), &ds8_3d_emulated);
+	cvar_link(cvar_get("s_mix_rate"), &ds8_mix_rate);
+	cvar_link(cvar_get("s_mix_depth"), &ds8_mix_depth);
+	cvar_link(cvar_get("s_mix_channels"), &ds8_mix_channels);
+	hw_3d = !v_atoi(ds8_3d_emulated.value);
+	playing.remove_all();
+
+	thread = CreateThread(0, 0, stream_thread, this, 0, &thread_id);
+	if (!thread) {
+		error("<ds8> cannot create notification thread");
+		return false;
+	}
+	SetThreadPriority(thread, THREAD_PRIORITY_HIGHEST);
+	int i;
+	for (i = 0; i < MAX_STREAMS; i++) {
+		stream_events[i] = CreateEvent(0, 0, 0, 0);
+		if (!stream_events[i]) {
+			error("<ds8> cannot create notification event");
+			return false;
+		}
+		stream_events[i + MAX_STREAMS] = stream_events[i];
+		streams[i] = 0;
+	}
+	InitializeCriticalSection(&stream_lock);
+
+	HRESULT hr = DirectSoundCreate8(0, &ds, 0);
+	if (FAILED(hr)) {
+		error("<ds8> error creating DS [%s]", DXGetErrorString8(hr));
+		return false;
+	}
+	hr = ds->SetCooperativeLevel(hw_get_context()->main, DSSCL_PRIORITY);
+	if (FAILED(hr)) {
+		error("<ds8> error setting cooperative level [%s]", DXGetErrorString8(hr));
+		DSRELEASE(ds);
+		return false;
+	}
+
+	IDirectSoundBuffer *primary;
+	DSBUFFERDESC desc;
+	memset(&desc, 0, sizeof(desc));
+	desc.dwSize = sizeof(desc);
+	desc.dwFlags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRL3D;
+	desc.dwBufferBytes = 0;
+	desc.lpwfxFormat = 0;
+	hr = ds->CreateSoundBuffer(&desc, &primary, 0);
+	if (FAILED(hr)) {
+		error("<ds8> error creating primary buffer [%s]", DXGetErrorString8(hr));
+		DSRELEASE(ds);
+		return false;
+	}
+
+	WAVEFORMATEX format;
+	format.cbSize = 0;
+	format.wFormatTag = WAVE_FORMAT_PCM;
+	format.nChannels = v_atoi(ds8_mix_channels.value);
+	format.nSamplesPerSec = v_atoi(ds8_mix_rate.value);
+	format.wBitsPerSample = v_atoi(ds8_mix_depth.value);
+	format.nBlockAlign = format.wBitsPerSample / 8 * format.nChannels;
+	format.nAvgBytesPerSec = format.nBlockAlign * format.nSamplesPerSec;
+	hr = primary->SetFormat(&format);
+	if (FAILED(hr)) {
+		error("<ds8> error setting format of primary buffer [%s]", DXGetErrorString8(hr));
+		DSRELEASE(primary);
+		DSRELEASE(ds);
+		return false;
+	}
+	if (FAILED(primary->QueryInterface(IID_IDirectSound3DListener, (void **)&listener))) {
+		error("<ds8> error querying 3D listener [%s]", DXGetErrorString8(hr));
+		DSRELEASE(primary);
+		DSRELEASE(ds);
+		return false;
+	}
+	listener->SetRolloffFactor(1.0f, DS3D_DEFERRED);
+	listener->SetOrientation(0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, DS3D_DEFERRED);
+	listener->CommitDeferredSettings();
+	if (primary)
+		DSRELEASE(primary);
+
+	DSCAPS caps;
+	caps.dwSize = sizeof(caps);
+	if (SUCCEEDED(ds->GetCaps(&caps))) {
+		if (caps.dwMaxHwMixingStaticBuffers > 0 && caps.dwMaxHwMixingStreamingBuffers == 0)
+			location = DSBCAPS_STATIC;
+		else
+			location = DSBCAPS_LOCDEFER;
+	}
+	if (!hw_3d)
+		location = DSBCAPS_LOCSOFTWARE;
+
+	DWORD config;
+	ds->GetSpeakerConfig(&config);
+	const char *names[] = { "Dolby 5.1", "headphone", "mono", "quad", "stereo", "surround" };
+	int speakers = 4;
+	switch (DSSPEAKER_CONFIG(config)) {
+	case DSSPEAKER_5POINT1:
+		speakers = 0;
+		break;
+	case DSSPEAKER_HEADPHONE:
+		speakers = 1;
+		break;
+	case DSSPEAKER_MONO:
+		speakers = 2;
+		break;
+	case DSSPEAKER_QUAD:
+		speakers = 3;
+		break;
+	case DSSPEAKER_STEREO:
+		speakers = 4;
+		break;
+	case DSSPEAKER_SURROUND:
+		speakers = 5;
+		break;
+	}
+	message("<ds8> using %s speakers", names[speakers]);
+
+	ds8_guard->lock();
+	snd_device_t::init();
+	listener_pos = vec3_t(66666666.6f, 66666666.6f, 66666666.6f);
+	state = HS_running;
+	return true;
 }
 
 void ds8_device_t::shutdown()
@@ -462,8 +609,6 @@ static long stream_tell(void *file)
 	return vfs_seek(file, 0, SEEK_CUR);
 }
 
-ov_callbacks stream_callbacks = { stream_read, stream_seek, stream_close, stream_tell };
-
 // Loads the samples into the hardware buffer again after it was lost.
 bool ds8_device_t::restore_sound(snd_element_t *sound)
 {
@@ -475,6 +620,24 @@ bool ds8_device_t::restore_sound(snd_element_t *sound)
 		return false;
 	}
 	ci_unfix(sound->item);
+	return true;
+}
+
+bool ds8_device_t::load_sound(snd_element_t *sound)
+{
+	void *samples = ci_get_mem_fix(sound->item);
+	if (!samples)
+		return false;
+	if (!create_buffer(samples, sound)) {
+		ci_unfix(sound->item);
+		return false;
+	}
+	ci_unfix(sound->item);
+	DSBCAPS caps;
+	caps.dwSize = sizeof(caps);
+	int size = FAILED(sound->buffer->GetCaps(&caps)) ? 0 : caps.dwBufferBytes;
+	samples_size += size;
+	samples_count++;
 	return true;
 }
 
@@ -606,10 +769,10 @@ void ds8_device_t::snd_listener(const vec3_t &pos, const matrix_t &matrix, const
 {
 	listener_pos = pos;
 	vec3_t top;
-	top[0] = top[2] = 0.0f;
-	top[1] = -1.0f;
-	if (*ds8_reverse_stereo.value == '0')
-		top[1] = 1.0f;
+	if (*ds8_reverse_stereo.value != '0')
+		top.set(0.0f, -1.0f, 0.0f);
+	else
+		top.set(0.0f, 1.0f, 0.0f);
 	vec3_t front(0.0f, 0.0f, 1.0f);
 	mult_vector_matrix(&front, &front, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 	mult_vector_matrix(&top, &top, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
@@ -816,7 +979,7 @@ void ds8_device_t::snd_set_stream_position(snd_element_t *sound, int position)
 			}
 		}
 		sound->buffer->Stop();
-		fill_stream(sound, 0);
+		fill_stream(sound, false);
 		play_stream(sound);
 		LeaveCriticalSection(&stream_lock);
 	}
@@ -886,5 +1049,347 @@ void ds8_device_t::play_stream(snd_element_t *sound)
 		}
 		if (sound->flags & SEF_PAUSED)
 			snd_pause(sound);
+	}
+}
+
+bool ds8_device_t::parse_wav(void *file, WAVEFORMATEX **format, void **samples, int *size)
+{
+	if (!file)
+		return false;
+	DWORD *p = (DWORD *)file;
+	DWORD id = *p++;
+	DWORD length = *p++;
+	DWORD type = *p++;
+	if (id != MAKEFOURCC('R', 'I', 'F', 'F'))
+		return false;
+	if (type != MAKEFOURCC('W', 'A', 'V', 'E'))
+		return false;
+	DWORD *end = (DWORD *)((char *)p + length - sizeof(DWORD));
+	while (p < end) {
+		id = *p++;
+		length = *p++;
+		if (id == MAKEFOURCC('f', 'm', 't', ' ')) {
+			if (length < sizeof(WAVEFORMAT))
+				return false;
+			*format = (WAVEFORMATEX *)p;
+		} else if (id == MAKEFOURCC('d', 'a', 't', 'a'))
+			break;
+		p = (DWORD *)((char *)p + ((length + 1) & ~1));
+	}
+	*size = length;
+	*samples = p;
+	return true;
+}
+
+bool ds8_device_t::create_buffer(void *samples, snd_element_t *sound)
+{
+	IDirectSoundBuffer *buffer = 0;
+	IDirectSound3DBuffer *buffer3d = 0;
+	DSBUFFERDESC desc;
+	memset(&desc, 0, sizeof(desc));
+	desc.dwSize = sizeof(desc);
+	desc.dwFlags = location | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY;
+	if ((sound->flags & SEF_TYPE_MASK) == SEF_TYPE_3D) {
+		desc.dwFlags |= DSBCAPS_CTRL3D;
+		if (!hw_3d)
+			desc.guid3DAlgorithm = DS3DALG_NO_VIRTUALIZATION;
+	}
+	if (sound->flags & SEF_SOFTWARE) {
+		desc.dwFlags &= ~DSBCAPS_LOCDEFER;
+		desc.dwFlags |= DSBCAPS_LOCSOFTWARE;
+	}
+	desc.dwBufferBytes = ((sample_header_t *)samples)->size;
+	desc.lpwfxFormat = &((sample_header_t *)samples)->format;
+	HRESULT hr = ds->CreateSoundBuffer(&desc, &buffer, 0);
+	if (FAILED(hr)) {
+		error("<ds8> error creating sound buffer (%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+		return false;
+	}
+	sound->buffer = buffer;
+	if ((sound->flags & SEF_TYPE_MASK) == SEF_TYPE_3D) {
+		hr = buffer->QueryInterface(IID_IDirectSound3DBuffer, (void **)&buffer3d);
+		if (FAILED(hr)) {
+			error("<ds8> error getting 3D sound buffer (%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+			return false;
+		}
+		sound->buffer3d = buffer3d;
+	}
+	return fill_buffer(samples, sound);
+}
+
+bool ds8_device_t::fill_buffer(void *samples, snd_element_t *sound)
+{
+	DWORD size = ((sample_header_t *)samples)->size;
+	void *data;
+	IDirectSoundBuffer *buffer = sound->buffer;
+	HRESULT hr = buffer->Lock(0, 0, &data, &size, 0, 0, DSBLOCK_ENTIREBUFFER);
+	if (hr == DSERR_BUFFERLOST) {
+		hr = buffer->Restore();
+		if (FAILED(hr))
+			error("<ds8> cannot restore lost buffer.(%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+		hr = buffer->Lock(0, 0, &data, &size, 0, 0, DSBLOCK_ENTIREBUFFER);
+	}
+	if (FAILED(hr)) {
+		error("<ds8> error filling sound buffer (%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+		return false;
+	}
+	mm_memcpy(data, (char *)samples + sizeof(sample_header_t), size);
+	hr = buffer->Unlock(data, size, 0, 0);
+	if (FAILED(hr)) {
+		error("<ds8> error unlocking sound buffer (%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+		return false;
+	}
+	buffer->SetCurrentPosition(0);
+	return true;
+}
+
+// Unlike stream_close this one closes the file with the stream.
+static int stream_close_file(void *file)
+{
+	return vfs_close(file);
+}
+
+// Returns -1 if all are used.
+static inline int find_free_stream()
+{
+	for (int i = 0; i < MAX_STREAMS; i++) {
+		if (!streams[i])
+			return i;
+	}
+	return -1;
+}
+
+bool ds8_device_t::open_stream(snd_element_t *sound)
+{
+	IDirectSoundBuffer *buffer = 0;
+	IDirectSound3DBuffer *buffer3d = 0;
+	IDirectSoundNotify *notify = 0;
+	DWORD block_size = 0;
+	int slot = find_free_stream();
+	if (slot < 0) {
+		error("<ds8> all stream slots were used!!!!! Are you sure you really need more than 16 streams ? ('%s')", sound->item->name);
+		return false;
+	}
+	char ext[64];
+	v_fnsplit(sound->item->name, 0, 0, ext);
+	if (strcmp(ext, "wav") && strcmp(ext, "ogg")) {
+		error("<ds8> unsupported file: '%s'", sound->item->name);
+		return false;
+	}
+	void *file = vfs_open(sound->item->name, 0, 0x1b6);
+	if (!file) {
+		error("<ds8> cannot open stream: '%s'", sound->item->name);
+		return false;
+	}
+	WAVEFORMATEX format;
+	if (!strcmp(ext, "wav")) {
+		char start[1024];
+		sound->flags |= SEF_RAW;
+		vfs_read(file, start, sizeof(start));
+		sound->stream = file;
+		WAVEFORMATEX *wav_format;
+		void *samples;
+		int size;
+		if (parse_wav(start, &wav_format, &samples, &size)) {
+			format = *wav_format;
+			block_size = format.nBlockAlign * format.nSamplesPerSec * 3 / 16;
+			block_size -= block_size % format.nBlockAlign;
+			sound->data_start = (char *)samples - start;
+			sound->block_size = block_size;
+			struct _stat st;
+			vfs_fstat(file, &st);
+			sound->item->user_p = (void *)((st.st_size - sound->data_start) / format.nBlockAlign);
+		} else {
+			error("<ds8> wav file unsupported or corrupted: '%s'", sound->item->name);
+			return false;
+		}
+	}
+	if (!strcmp(ext, "ogg")) {
+		sound->flags &= ~SEF_RAW;
+		ov_callbacks callbacks = { stream_read, stream_seek, stream_close_file, stream_tell };
+		OggVorbis_File *vf = &ogg_files[slot];
+		if (ov_open_callbacks(file, vf, 0, 0, callbacks) < 0) {
+			error("<ds8> error loading ogg stream: '%s'", sound->item->name);
+			return false;
+		}
+		sound->stream = vf;
+		vorbis_info *info = ov_info(vf, -1);
+		format.cbSize = 0;
+		format.wFormatTag = WAVE_FORMAT_PCM;
+		format.nChannels = info->channels;
+		format.nSamplesPerSec = info->rate;
+		format.wBitsPerSample = 16;
+		format.nBlockAlign = format.nChannels * 2;
+		format.nAvgBytesPerSec = format.nBlockAlign * format.nSamplesPerSec;
+		sound->data_start = 0;
+		block_size = format.nAvgBytesPerSec * 3 / 16;
+		block_size -= block_size % format.nBlockAlign;
+		sound->block_size = block_size;
+	}
+
+	DSBUFFERDESC desc;
+	memset(&desc, 0, sizeof(desc));
+	desc.dwSize = sizeof(desc);
+	desc.dwFlags = location | DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY;
+	if ((sound->flags & SEF_TYPE_MASK) == SEF_TYPE_3D) {
+		desc.dwFlags |= DSBCAPS_CTRL3D;
+		if (!hw_3d)
+			desc.guid3DAlgorithm = DS3DALG_NO_VIRTUALIZATION;
+	}
+	desc.dwBufferBytes = block_size * 16;
+	desc.lpwfxFormat = &format;
+	HRESULT hr = ds->CreateSoundBuffer(&desc, &buffer, 0);
+	if (FAILED(hr)) {
+		error("<ds8> error creating streaming sound buffer (%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+		return false;
+	}
+	if ((sound->flags & SEF_TYPE_MASK) == SEF_TYPE_3D) {
+		hr = buffer->QueryInterface(IID_IDirectSound3DBuffer, (void **)&buffer3d);
+		if (FAILED(hr)) {
+			error("<ds8> error getting 3D sound buffer (%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+			buffer->Release();
+			return false;
+		}
+		sound->buffer3d = buffer3d;
+	}
+	hr = buffer->QueryInterface(IID_IDirectSoundNotify, (void **)&notify);
+	if (FAILED(hr)) {
+		error("<ds8> error getting stream notify (%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+		return false;
+	}
+	DSBPOSITIONNOTIFY positions[16];
+	for (unsigned int i = 0; i < 16; i++) {
+		positions[i].dwOffset = (i + 1) * block_size - 1;
+		positions[i].hEventNotify = stream_events[slot];
+	}
+	hr = notify->SetNotificationPositions(16, positions);
+	if (FAILED(hr)) {
+		error("<ds8> error setting stream notify positions (%s) [%s]", sound->item->name, DXGetErrorString8(hr));
+		return false;
+	}
+	sound->buffer = buffer;
+	sound->notify = notify;
+	streams[slot] = sound;
+	fill_stream(sound, true);
+	return true;
+}
+
+// Called by the notification thread when the buffer has passed the end of a block.
+void ds8_device_t::update_stream(snd_element_t *sound)
+{
+	int bitstream = -1;
+	if (!sound->stream)
+		return;
+	DWORD pos = sound->write_pos;
+	DWORD size = sound->block_size;
+	IDirectSoundBuffer *buffer = sound->buffer;
+	DWORD total = size * 16;
+	DWORD status;
+	if (SUCCEEDED(buffer->GetStatus(&status)) && (status & DSBSTATUS_BUFFERLOST)) {
+		error("<ds8> buffer lost ! (%s)", sound->item->name);
+		buffer->Restore();
+		fill_stream(sound, true);
+		return;
+	}
+	DWORD play;
+	DWORD write;
+	if (FAILED(buffer->GetCurrentPosition(&play, &write)))
+		error("<ds8> failed to get the current play position");
+	if (play < pos) {
+		if (total - pos >= size * 2)
+			size = size * 2;
+	} else {
+		DWORD free = play - pos;
+		if (free < size && free)
+			return;
+		if (free > size * 2)
+			size = size * 2;
+	}
+	if (!(sound->flags & SEF_LOOP)) {
+		DWORD played = play - sound->play_pos;
+		if (play < sound->play_pos)
+			played += total;
+		if (played < size * 2) {
+			int remaining = sound->remaining - played;
+			sound->play_pos = play;
+			if (remaining <= 0) {
+				remaining = 0;
+				buffer->Stop();
+			}
+			sound->remaining = remaining;
+		}
+	}
+	void *data;
+	void *data2;
+	DWORD locked;
+	DWORD locked2;
+	HRESULT hr = buffer->Lock(pos, size, &data, &locked, &data2, &locked2, 0);
+	if (FAILED(hr)) {
+		error("<ds8> error locking stream [%s]", DXGetErrorString8(hr));
+		return;
+	}
+	if (data2)
+		error("<ds8> error second 'lock pointer' != NULL '%s'", sound->item->name);
+	DWORD done = 0;
+	int left = locked;
+	while (done < locked) {
+		if (sound->flags & SEF_RAW) {
+			done = vfs_read(sound->stream, data, locked);
+		} else {
+			while (left > 0) {
+				int n = ov_read((OggVorbis_File *)sound->stream, (char *)data + done, left, 0, 2, 1, &bitstream);
+				if (n <= 0) {
+					if (n < 0)
+						error("<ds8> error decoding ogg file: '%s'", sound->item->name);
+					break;
+				}
+				left -= n;
+				done += n;
+			}
+		}
+		if (done < locked) {
+			if (sound->flags & SEF_LOOP) {
+				if (sound->flags & SEF_RAW)
+					vfs_seek(sound->stream, sound->data_start, SEEK_SET);
+				else
+					ov_raw_seek((OggVorbis_File *)sound->stream, 0);
+			} else {
+				memset((char *)data + done, 0, locked - done);
+				break;
+			}
+		}
+	}
+	buffer->Unlock(data, locked, 0, 0);
+	pos += size;
+	if (pos >= total)
+		pos = 0;
+	sound->write_pos = pos;
+}
+
+// Waits for the notifications of the streams; the wait starts behind the stream that was served last.
+static DWORD WINAPI stream_thread(void *param)
+{
+	ds8_device_t *device = (ds8_device_t *)param;
+	int first = 0;
+	MSG msg;
+	for (;;) {
+		DWORD result = MsgWaitForMultipleObjects(MAX_STREAMS, &stream_events[first], FALSE, INFINITE, QS_ALLEVENTS);
+		if (result == WAIT_OBJECT_0 + MAX_STREAMS) {
+			while (PeekMessage(&msg, 0, 0, 0, PM_REMOVE)) {
+				if (msg.message == WM_QUIT)
+					return 666;
+			}
+		} else if (result < WAIT_OBJECT_0 + MAX_STREAMS && device) {
+			int index = result;
+			if (first > 0)
+				index = (int)(result + first) % MAX_STREAMS;
+			snd_element_t *sound = streams[index];
+			if (sound) {
+				EnterCriticalSection(&stream_lock);
+				device->update_stream(sound);
+				LeaveCriticalSection(&stream_lock);
+			}
+			first = (int)(result + 1) % MAX_STREAMS;
+		}
 	}
 }

@@ -65,3 +65,9 @@ void script_entity_e::restore_user_state(void *a1)
 	vfs_read(a1, &v1, 4);
 	vfs_read(a1, &field_ac8, 1);
 }
+
+void script_entity_e::sub_b40f0()
+{
+	field_a9f = field_ac8 = true;
+	handler();
+}

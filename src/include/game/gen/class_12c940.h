@@ -7,9 +7,9 @@ extern const char *classname_actor_gibs;
 
 class class_12c940 : public class_12bbc0 {	// size 0xef0
 public:
-	int field_ee0;	// 0xee0
-	snd_element_t *field_ee4;	// 0xee4
-	int field_ee8;	// 0xee8
+	float sound_time;	// 0xee0, of the next sound
+	snd_element_t *sound;	// 0xee4
+	const char *sound_name;	// 0xee8
 	int morph_target_level;	// 0xeec
 	class_12c940();
 	virtual ~class_12c940();
@@ -21,7 +21,7 @@ public:
 	virtual void vf_149();
 	virtual vec3_t vf_184(int a1);
 	virtual void vf_194(bool a1);
-	void sub_37a70(const char *a1, int a2, int a3);
+	void sub_37a70(const char *name, int min, int max);	// plays the sound every min to max seconds
 	static evalue_def_t evd_morph_target_level;
 	static evalue_def_t *last_evalue_def() { return &evd_morph_target_level; }
 };

@@ -7,6 +7,9 @@
 #include "p3/p3_render.h"
 #include "plugins/p3_inl.h"
 #include <string.h>
+#include <stdlib.h>
+#include "game/ui_draw.h"
+#include "p3/p3_system.h"
 #include "game/gen/ui_window_e.h"
 
 static const float def_vrep = 1.0f;
@@ -61,6 +64,211 @@ void ui_frame_e::init()
 {
 	ui_view_e::init();
 	vf_83(0x10);
+}
+
+// draws the rendered pieces; inline: the loop on members gives [this + i] instead of [i + this] (0x11bfc0)
+inline void flush_cached(const bool *cached, pml_buffer_t *buffers, int count)
+{
+	for (int i = 0; i < count; i++) {
+	if (cached[i]) {
+		pml_buffer_flush(&buffers[i], 0.0f, 0.0f);
+	}
+}
+}
+
+// Lays out the frame: the inside, the sides, the corners and the two tips, each rendered into a buffer of its own.
+void ui_frame_e::vf_70()
+{
+	ui_view_e::vf_70();
+	if (!(window && window->field_20c) && !field_484) {
+		area = coords;
+		field_484 = true;
+	}
+	if (!is_visible()) {
+		return;
+	}
+	if (dynamic_csystem || field_485) {
+		ui_set_pml_ref(this);
+		rect_t saved = coords;
+		char line[1024];
+		rect_t bounds;
+		if (parts[5].item) {
+			int w = v_min(parts[0].width, parts[1].width);
+			int h = v_min(parts[0].height, parts[2].height);
+			coords = saved;
+			coords.l += w;
+			coords.r -= w;
+			coords.t += h;
+			coords.b -= h;
+			if (coords.l <= coords.r && coords.t <= coords.b) {
+				v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s XSCALE=REPEAT YSCALE=REPEAT>", color, inside.get_text());
+				get_screen_coords(&bounds);
+				pml_set_bounds(&bounds);
+				pml_render(line);
+				pml_buffer_get(&buffers[0]);
+				cached[0] = true;
+			}
+		}
+		if (parts[2].item) {
+			coords = saved;
+			coords.l += parts[0].width;
+			coords.r -= parts[0].width;
+			if (parts[4].item && parts[4].width != 0.0f) {
+				coords.l += parts[4].width;
+				coords.r -= parts[4].width;
+			}
+			if (coords.l <= coords.r) {
+				coords.b = coords.t + parts[2].height;
+				get_screen_coords(&bounds);
+				v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s XSCALE=%s BOTTOM=0.5>", color, hline.get_text(), tile ? "REPEAT" : "STRETCH");
+				pml_set_bounds(&bounds);
+				pml_render(line);
+				pml_buffer_get(&buffers[7]);
+				cached[7] = true;
+				coords.b = saved.b;
+				coords.t = saved.b - parts[2].height;
+				get_screen_coords(&bounds);
+				v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s XSCALE=%s TOP=0.5>", color, hline.get_text(), tile ? "REPEAT" : "STRETCH");
+				pml_set_bounds(&bounds);
+				pml_render(line);
+				pml_buffer_get(&buffers[8]);
+				cached[8] = true;
+			}
+		}
+		if (parts[1].item) {
+			coords = saved;
+			coords.r = coords.l + parts[1].width;
+			coords.t += parts[0].height;
+			coords.b -= parts[0].height;
+			if (parts[3].item && parts[3].height != 0.0f) {
+				coords.t += parts[3].height;
+				coords.b -= parts[3].height;
+			}
+			if (coords.t <= coords.b) {
+				get_screen_coords(&bounds);
+				v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s YSCALE=%s RIGHT=0.5>", color, vline.get_text(), tile ? "REPEAT" : "STRETCH");
+				pml_set_bounds(&bounds);
+				pml_render(line);
+				pml_buffer_get(&buffers[5]);
+				cached[5] = true;
+				coords.r = saved.r;
+				coords.l = saved.r - parts[1].width;
+				get_screen_coords(&bounds);
+				v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s YSCALE=%s LEFT=0.5>", color, vline.get_text(), tile ? "REPEAT" : "STRETCH");
+				pml_set_bounds(&bounds);
+				pml_render(line);
+				pml_buffer_get(&buffers[6]);
+				cached[6] = true;
+			}
+		}
+		if (parts[0].item) {
+			coords = saved;
+			coords.r = coords.l + parts[0].width;
+			coords.b = coords.t + parts[0].height;
+			get_screen_coords(&bounds);
+			v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s RIGHT=0.5 BOTTOM=0.5>", color, corner.get_text());
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[1]);
+			cached[1] = true;
+			coords.b = saved.b;
+			coords.t = saved.b - parts[0].height;
+			get_screen_coords(&bounds);
+			v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s TOP=0.5f RIGHT=0.5f>", color, corner.get_text());
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[2]);
+			cached[2] = true;
+			coords.r = saved.r;
+			coords.l = saved.r - parts[0].width;
+			get_screen_coords(&bounds);
+			v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s LEFT=0.5f TOP=0.5f>", color, corner.get_text());
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[3]);
+			cached[3] = true;
+			coords.t = saved.t;
+			coords.b = saved.t + parts[0].height;
+			get_screen_coords(&bounds);
+			v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s LEFT=0.5f BOTTOM=0.5f>", color, corner.get_text());
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[4]);
+			cached[4] = true;
+		}
+		if (parts[4].item && parts[4].width != 0.0f) {
+			coords = saved;
+			coords.l += parts[0].width;
+			coords.r = v_min(coords.l + parts[4].width, saved.r - parts[0].width);
+			coords.b = coords.t + parts[4].height;
+			get_screen_coords(&bounds);
+			v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s BOTTOM=0.5 XSCALE=REPEAT>", color, htip.get_text());
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[13]);
+			cached[13] = true;
+			float border = parts[0].width;	// a float local: the width stays on the FPU through the maximum
+			coords.r = saved.r - border;
+			coords.l = v_max(coords.r - parts[4].width, saved.l + border);
+			get_screen_coords(&bounds);
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[14]);
+			cached[14] = true;
+			coords.b = saved.b;
+			coords.t = saved.b - parts[4].height;
+			get_screen_coords(&bounds);
+			v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s TOP=0.5f XSCALE=REPEAT>", color, htip.get_text());
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[15]);
+			cached[15] = true;
+			coords.l = saved.l + parts[0].width;
+			coords.r = v_min(coords.l + parts[4].width, saved.r - parts[0].width);
+			get_screen_coords(&bounds);
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[16]);
+			cached[16] = true;
+		}
+		if (parts[3].item && parts[3].height != 0.0f) {
+			coords = saved;
+			coords.t += parts[0].height;
+			coords.b = v_min(coords.t + parts[3].height, saved.b - parts[0].height);
+			coords.r = coords.l + parts[3].width;
+			get_screen_coords(&bounds);
+			v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s RIGHT=0.5>", color, vtip.get_text());
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[9]);
+			cached[9] = true;
+			coords.b = saved.b - parts[0].height;
+			coords.t = v_max(coords.b - parts[3].height, saved.t + parts[0].height);
+			get_screen_coords(&bounds);
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[10]);
+			cached[10] = true;
+			coords.r = saved.r;
+			coords.l = saved.r - parts[3].width;
+			get_screen_coords(&bounds);
+			v_snprintf0(line, sizeof(line), "<COLOR VALUE=%08lX><IMG SRC=%s LEFT=0.5f>", color, vtip.get_text());
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[11]);
+			cached[11] = true;
+			coords.t = saved.t + parts[0].height;
+			coords.b = v_min(coords.t + parts[3].height, saved.b - parts[0].height);
+			get_screen_coords(&bounds);
+			pml_set_bounds(&bounds);
+			pml_render(line);
+			pml_buffer_get(&buffers[12]);
+			cached[12] = true;
+		}
+		coords = saved;
+		field_485 = false;
+	}
+	flush_cached(cached, buffers, 17);
 }
 
 void ui_frame_e::vf_78(ui_event_t *event)

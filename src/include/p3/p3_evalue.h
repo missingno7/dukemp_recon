@@ -37,6 +37,7 @@ public:
     P3_API virtual void receive(unsigned long, unsigned long, unsigned long);  // vslot 1
     P3_API void send(unsigned long, unsigned long, unsigned long);
     P3_API bool is_accessible();
+    unsigned long get_value() const { return value; }  // HYPOTHESIS, name ours: 0x18470 has one more inline call than the member access gives
     // compiler generated: operator=, __local_vftable_ctor_closure, __vecDelDtor (vslot 0)
 };
 

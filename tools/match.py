@@ -208,6 +208,7 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
                 f.owned[tgt] = n = end - y.value; f.defined.add(n_); gap = following(f.module, tgt + n - 1) - 1
                 if gap >= 4 and gap < 8 and (tgt + n + gap) % 8 == 0 and not any(m.read(tgt + n, gap)): f.tails.add(n_)   # filler before an 8-aligned object, or a lost zero: undecidable, reported
                 elif n <= 4 and gap % 4 == 0 and tgt % 4 == 0: f.tails.add(n_)   # a single word before data that nothing refers to: undecidable, reported
+                elif gap >= 4 and filled(f, names, m, tgt + n, gap, y, end, seen): f.tails.add(n_)   # the unit itself defines what stands there; reported
                 elif gap >= 4 or any(m.read(tgt + n, gap)): bad.append(f'+{off:#x} {y.name}: ends {gap} bytes before the next object at {tgt + n + gap:#x}')
     if m.relocs and sites != set(m.relocs_in(rva, rva + len(a))): bad.append(f'relocation sites differ at {rva:#x}')
     if not m.relocs and (code or s.name.startswith('.text')):                          # the EXE has no .reloc: no literal address may stand for an object
@@ -215,6 +216,22 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
             if rva + off not in sites and m.section_of(v - m.base) and (v & 0xffff or v - m.base in starts(f.module)): bad.append(f'+{off:#x}: literal address {v:#x}')
     if a != b: bad.append(f'{sum(x != y for x, y in zip(a, b))} of {len(a)} bytes differ')
     if code: f.diff = (bytes(a), bytes(b))
+
+
+def filled(f, names, m, a, size, y0, end, seen):
+    """Data behind an object that nothing in the original refers to: accepted only if the data that follows the object in the compiled unit (or, when the object closes
+    its section, the start of another data section of the unit) has the same contents over the whole gap; at most 7 bytes of zeros may be missing at the end."""
+    o_ = f.obj; here = o_.sections[y0.section - 1]
+    if not any(m.read(a, size)): return False
+    runs = [(y0.section, end)] if end < len(here.data) else [(i, 0) for i, q in enumerate(o_.sections, 1) if i != y0.section and q.name.startswith(('.rdata', '.data')) and not q.chars & 0x80]
+    for i, lo in runs:
+        q = o_.sections[i - 1]; hi = min(lo + size, len(q.data)); at = {v.value: v for v in o_.symbols.values() if v.section == i and v.type != 0x20 and not v.name.startswith('.')}
+        if lo not in at or hi != len(q.data) and hi not in at or lo + size - hi > 7 or any(m.read(a + hi - lo, lo + size - hi)) or not any(q.data[lo:hi]) and not any(lo <= z.off < hi for z in q.relocs): continue
+        if any(lo <= v < hi and (n := f.scoped(y)) in names and names[n][0] != a + v - lo for v, y in at.items()): continue
+        bad = []; h = dict(f.hints); check(f, names, m, i, lo, hi, a, bad, dict(seen), False)
+        if not bad: return True
+        f.hints.clear(); f.hints.update(h)
+    return False
 
 
 def operands(data):

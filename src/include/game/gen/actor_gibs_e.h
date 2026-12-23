@@ -1,51 +1,54 @@
-// actor_gibs: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_gibs: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders,
+// and the other member names are ours too, except those in get_evalue_root's list.
 #ifndef GAME_ACTOR_GIBS_E_H
 #define GAME_ACTOR_GIBS_E_H
 #include "game/gen/actor_mover_e.h"
 #include "game/particle_system.h"
+#include "p3/p3_evalue.h"
 
 extern const char *classname_actor_gibs;
 
 class actor_gibs_e : public actor_mover_e {	// size 0xf98
 public:
-	char unk_b1c[208];
-	bool field_bec;	// 0xbec
+	pin_t active;	// 0xb1c
+	pin_t output;	// 0xb84
+	bool running;	// 0xbec
 	bool start_active;	// 0xbed
-	char unk_bee[2];
-	int field_bf0;	// 0xbf0
-	int field_bf4;	// 0xbf4
-	float field_bf8;	// 0xbf8
-	float field_bfc;	// 0xbfc
-	char unk_c00[4];
-	int field_c04;	// 0xc04
-	bool field_c08;	// 0xc08
-	float field_c0c;	// 0xc0c
-	float field_c10;	// 0xc10
-	char unk_c14[1];
-	bool field_c15;	// 0xc15
-	vec3_t field_c18;	// 0xc18: size of the space where the pieces start
-	char unk_c24[76];
+	int amount_min;	// 0xbf0
+	int amount_max;	// 0xbf4
+	float force_multiplier;	// 0xbf8
+	float flare_degree;	// 0xbfc
+	float field_c00;	// 0xc00
+	int number_of_uses;	// 0xc04
+	bool unlimited;	// 0xc08
+	bool auto_reset;	// 0xc09
+	bool output_set;	// 0xc0a
+	float size_min;	// 0xc0c
+	float size_max;	// 0xc10
+	bool use_gravity;	// 0xc14
+	bool spread;	// 0xc15: the pieces start anywhere in the space
+	vec3_t space;	// 0xc18: size of the space where the pieces start
+	matrix_t space_matrix;	// 0xc24
+	vec3_t space_rotation;	// 0xc64
 	particle_system_t particles;	// 0xc70
 	bool puss;	// 0xf38
-	char unk_f39[1];
+	bool used_up;	// 0xf39
 	bool field_f3a;	// 0xf3a
-	int field_f3c;	// 0xf3c
-	char unk_f40[8];
-	float field_f48;	// 0xf48
-	int field_f4c;	// 0xf4c
-	int field_f50;	// 0xf50
-	float field_f54;	// 0xf54
-	float field_f58;	// 0xf58
+	int type;	// 0xf3c: 0 drops, 1 chunks, 2 duke
+	float time;	// 0xf40
+	float time_step;	// 0xf44
+	float last_time;	// 0xf48
+	float delay;	// 0xf4c
+	float delay_left;	// 0xf50
+	float start_time;	// 0xf54
+	float gravity_scale;	// 0xf58
 	float field_f5c;	// 0xf5c
-	float field_f60;	// 0xf60
-	float field_f64;	// 0xf64
-	float field_f68;	// 0xf68
-	int field_f6c;	// 0xf6c
-	char unk_f70[24];
+	vec3_t gravity;	// 0xf60
+	int size_range;	// 0xf6c: in hundredths
+	psys_sounds_t sounds;	// 0xf70
+	bool visible;	// 0xf84
 	float radius_squared;	// 0xf88
-	int field_f8c;	// 0xf8c
-	int field_f90;	// 0xf90
-	int field_f94;	// 0xf94
+	vec3_t center;	// 0xf8c
 	actor_gibs_e();
 	virtual ~actor_gibs_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_puss; }
@@ -56,12 +59,21 @@ public:
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
 	virtual void vf_101(int type, float damage, const damage_source_t *source);
-	void sub_6a680();
-	void sub_6a6e0();
-	void sub_6a990();
+	void precache();	// 0x6a610
+	void init_drops();	// 0x6a680
+	void init_chunks();	// 0x6a6e0
+	void init_duke();	// 0x6a990
+	void emit_drops();	// 0x6ac10
+	void emit_chunks();	// 0x6aed0
+	float random_fraction(int range, float min);	// 0x6b2b0
+	float random_size();	// 0x6b2e0
+	void spawn();	// 0x6b4e0
 	void get_position(vec3_t *position);
 	void get_radius(float *radius);
 	void sub_6b5c0(const char *a1);
+	void random_position(vec3_t *position);	// 0x6b610
+	void place_puddle();	// 0x6b740
+	skmod_model_t *load_model(const char *skin, const char *path);	// 0x3e3e0
 	static evalue_def_t evd_start_active, evd_puss;
 	static evalue_def_t *last_evalue_def() { return &evd_puss; }
 };

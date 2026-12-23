@@ -48,7 +48,7 @@ protected:
     unsigned int count;  // 0x10
 public:
     vptrlist_t(void) { header.prev = NULL; header.next = NULL; count = 0; }
-    vptrlist_t(bmem_manager *);
+    vptrlist_t(bmem_manager *mm) { header.prev = NULL; header.next = NULL; imem = mm; count = 0; }  // body from prism3d 0x1ac20
     ~vptrlist_t(void) { LIST_CHECK(); }
     static unsigned int get_node_size(void) { return sizeof(node_t); }
     P3_API void init_mm(unsigned int, bmem_manager *);

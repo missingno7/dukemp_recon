@@ -148,7 +148,6 @@ public:
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
 	virtual void load_model();
 	virtual void vf_131(double elapsed);	// slot 131
-	double get_time() const { return server->loc_time; }
 	void start_anim(int n)	// 0xda60
 	{
 		anims[n].anim = skmod_add_animation(anims[n].model, anims[n].data);

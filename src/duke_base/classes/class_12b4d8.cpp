@@ -252,6 +252,26 @@ void class_12b4d8::vf_201(int a1)
 	class_12b838::vf_201(a1);
 }
 
+void class_12b4d8::vf_101(int type, float damage, const damage_source_t *source)
+{
+	vec3_t local;
+	mass.axial.inverse.mult_point(&local, source->pos);
+	if (!source->blast && !(scale * 10.0f < local[1])) {
+		sub_2ea30(20.0f, false);
+		if (player) {
+			vec3_t toward;
+			toward = player->mass.r_position - mass.r_position;
+			toward[1] = 0.0f;
+			toward.normalize();
+			toward += mass.r_position;
+			if (flags.turn_clear && !vf_158(toward) && state != 13 && state != 12 && anim != 13 && anim != 14)
+				state = 13;
+		}
+	} else {
+		class_12b838::vf_102(type, damage, *(const vec3_t *)source, source->inflictor, source->attacker);
+	}
+}
+
 void class_12b4d8::vf_104(entity_t *a1)
 {
 	if (a1 == player)

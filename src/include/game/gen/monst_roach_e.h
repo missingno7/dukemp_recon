@@ -12,6 +12,7 @@ public:
 	snd_element_t *field_ef8;	// 0xef8
 	int field_efc;	// 0xefc
 	float field_f00;	// 0xf00
+	static monst_anim_set_t anims;	// 0x17f8e4
 	monst_roach_e();
 	virtual ~monst_roach_e();
 	virtual const char *get_classname() { return classname_monst_roach; }
@@ -22,8 +23,8 @@ public:
 	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
 	virtual void vf_144();
 	virtual void vf_192(bool a1, bool a2, int a3, int a4);
-	virtual const char *vf_204();
-	virtual monst_anim_set_t *vf_206();
+	virtual const char *vf_204() { return "roach_anims"; }
+	virtual monst_anim_set_t *vf_206() { return &anims; }
 };
 
 #endif

@@ -68,6 +68,54 @@ void player_state_13_t::sub_80bd0(actor_player_e *p)
 	}
 }
 
+void player_state_13_t::think(actor_player_e *p)
+{
+	float dist[2] = { 9999.0f, 9999.0f };
+	boss_porkchopper_e *boss = p->field_bd8;
+	p->set_height_scale(1.0f);
+	if (!boss)
+		return;
+	if (!p->field_a14 && boss->health > 0.0f) {
+		game_base_proc_t *game = game_module->game;
+		game->sub_e55d0(boss);
+	} else if (boss->health < 0.0f)
+		p->field_ec0 = true;
+	sub_80bd0(p);
+	old_nearest[0] = nearest[0];
+	old_nearest[1] = nearest[1];
+	for (int i = 1; i < __min(32, boss->seat_count); i++) {
+		float d = (points[i] - p->mass.r_position).length();
+		int k = -1;
+		for (int j = 0; j < 2 && k == -1; j++) {
+			if (nearest[j] == -1)
+				k = j;
+			else if (d < dist[j])
+				if (dist[1 - j] > dist[j])
+					k = 1 - j;
+				else
+					k = j;
+		}
+		if (k != -1) {
+			dist[k] = d;
+			nearest[k] = i;
+		}
+	}
+	if (nearest[0] > nearest[1]) {
+		int n = nearest[0];
+		nearest[0] = nearest[1];
+		nearest[1] = n;
+	}
+	if (nearest[0] > 0)
+		dir1 = points[nearest[0] - 1] - points[nearest[0]];
+	else
+		dir1 = points[nearest[0]] - points[nearest[1]];
+	dir2 = points[nearest[0]] - points[nearest[1]];
+	dir1.normalize();
+	dir2.normalize();
+	vf_16(p);
+	sub_81610(p);
+}
+
 void player_state_13_t::physics(actor_player_e *p)
 {
 }
@@ -100,6 +148,61 @@ void player_state_13_t::get_fire_dir(actor_player_e *p, vec3_t *dir)
 	ypr_2_cartes(dir, p->mass.c_rotation);
 	if (p->field_bd8)
 		p->field_bd8->mass.axial.matrix.mult_vector(dir);
+}
+
+void player_state_13_t::vf_16(actor_player_e *p)
+{
+	bool can_move = true;
+	int anim = 9;
+	vec3_t move(0.0f, 0.0f, 0.0f);
+	double dt = p->server->loc_tdelta;
+	unsigned int input = p->field_e00;
+	vec3_t hit;
+	p->sub_77620(1);
+	move.set(0.0f, 0.0f, 0.0f);
+	if (!p->field_a14 && (input & PI_UP) && !(input & PI_DOWN)) {
+		ypr_2_cartes(&move, p->mass.c_rotation);
+		move.rotate_delta(vec3_t(90.0f, 0.0f, 0.0f));
+		anim = 10;
+		if (nearest[0] == 1) {
+			vec3_t to = move + p->mass.r_position;
+			project_point_on_line(points[1], points[nearest[1]], to, &hit);
+			can_move = point_on_line_zy(points[nearest[0]], points[nearest[1]], hit) == 2;
+		}
+	} else if (!p->field_a14 && !(input & PI_UP) && (input & PI_DOWN)) {
+		ypr_2_cartes(&move, p->mass.c_rotation);
+		move.rotate_delta(vec3_t(-90.0f, 0.0f, 0.0f));
+		anim = 11;
+		if (nearest[1] == p->field_bd8->seat_count - 1) {
+			vec3_t to = move + p->mass.r_position;
+			project_point_on_line(points[nearest[0]], points[nearest[1]], to, &hit);
+			can_move = point_on_line_zy(points[nearest[0]], points[nearest[1]], hit) == 2;
+		}
+	}
+	move *= p->sub_775b0(0) * 0.5f;
+	move *= V_MIN(0.1f, dt);
+	if (move.length_squared() > 0.0001 && can_move)
+		p->move_along_ground(move);
+	else
+		anim = 9;
+	if ((input & PI_LEFT) && !(input & PI_RIGHT)) {
+		p->mass.c_rotation.set(0.0f, 180.0f, 0.0f);
+		p->field_e90.set(0.0f, -90.0f, 0.0f);
+		p->set_transforms_dirty();
+	} else if (!(input & PI_LEFT) && (input & PI_RIGHT)) {
+		p->mass.c_rotation.set(0.0f, 0.0f, 0.0f);
+		p->field_e90.set(0.0f, 90.0f, 0.0f);
+		p->set_transforms_dirty();
+	}
+	if (p->field_df0) {
+		p->field_df0->command &= ~WPF_FIRE;
+		bool fire = (input & PI_FIRE) != 0;
+		if (p->field_df0->weapon == 1)
+			fire |= (input & PI_FIRE2) != 0;
+		if (fire && !p->field_a14 && !p->field_df4 && anim == 9)
+			p->field_df0->command |= WPF_FIRE;
+	}
+	p->sub_77610(anim);
 }
 
 void player_state_13_t::camera(actor_player_e *p, camera_shot_t *shot)

@@ -79,7 +79,7 @@ bool area_ladder_e::sub_9a360(actor_player_e *player, bool *below_top)
 	return above;
 }
 
-bool area_ladder_e::sub_9a460(actor_player_e *player, int)
+bool area_ladder_e::sub_9a460(actor_player_e *player, bool *)
 {
 	bool below_top = false;
 	if ((float)player->server->loc_time - field_afc > (double)0.3f) {

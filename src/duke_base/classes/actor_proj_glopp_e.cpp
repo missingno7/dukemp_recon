@@ -14,6 +14,11 @@ evalue_def_t actor_proj_glopp_e::evd_type = { actor_model_e::last_evalue_def(), 
 evalue_def_t actor_proj_glopp_e::evd_silent = { &actor_proj_glopp_e::evd_type, "silent", 0, &def_silent, ET_BOOL, 0x0, 1, -1, offsetof(actor_proj_glopp_e, silent), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t actor_proj_glopp_e::evd_replicate = { &actor_proj_glopp_e::evd_silent, "replicate", 0, &def_replicate, ET_INT, 0x0, sizeof(int), -1, offsetof(actor_proj_glopp_e, replicate), -1, -1, 0, ME_INT, 0 };
 
+skmod_model_t *actor_mover_e::sub_3e3e0(const char *shader, const char *path)
+{
+	return skmod_alloc(path, &shader, 1);
+}
+
 void actor_proj_glopp_e::c_handler()
 {
 	class_12da78::c_handler();

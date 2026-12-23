@@ -566,6 +566,44 @@ bool class_129cd8::vf_214()
 	return last;
 }
 
+void class_129cd8::vf_215(float now)
+{
+	float time = server->loc_time;
+	if (time < next_drop_time)
+		return;
+	next_drop_time = time + 0.1f;
+	vec3_t pos;
+	pos = mass.r_position;
+	pos[1] -= 4.0f;
+	vec3_t velocity;
+	ypr_2_cartes(&velocity, mass.c_rotation);
+	velocity = velocity.rotate_delta(vec3_t(0.0f, -90.0f, 0.0f));
+	velocity.normalize();
+	velocity *= 100.0f;
+	float middle = (float)skmod_get_anim_parm(model_inst, anim_handle, 0) + 6.1f;
+	float force = 1.5f - difference(middle, now);
+	if (force < 0.0f)
+		force = 0.0f;
+	if (force > 0.75)
+		force = 0.75f;
+	velocity *= force;
+	psys_particle_t *p = pee.add_particle();
+	if (p) {
+		p->pos = pos;
+		p->velocity = velocity;
+		p->life = 2.0f;
+		p->size = (rand() % 500) * 0.001f + 1.0f;
+		p->shrink = 0.0f;
+		p->gravity = true;
+		p->additive = 0;
+		p->alpha = 1.0f;
+		p->collision = 4;
+		p->ground_state = 1;
+		p->is_trail = 0;
+		p->fade = 1.0f / p->life;
+	}
+}
+
 void class_129cd8::pre_draw()
 {
 	class_137378::pre_draw();

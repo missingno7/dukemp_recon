@@ -3,15 +3,6 @@
 #include "game/model_effect.h"
 #include "pmd/engine_inline.h"
 
-// Data of a skeletal model, as far as it is used here
-struct effect_skin_t {
-	char unk_0[0x100];
-	int part_count;	// 0x100
-	char unk_104[0x10];
-	int *vertex_counts;	// 0x114
-	unsigned int *index_counts;	// 0x118
-};
-
 model_electric_t::model_electric_t()
 {
 	part_count = 0;

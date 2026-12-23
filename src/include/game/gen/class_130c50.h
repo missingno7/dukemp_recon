@@ -79,7 +79,6 @@ public:
 	bool field_b8b;	// 0xb8b
 	bool field_b8c;	// 0xb8c: no more animations
 	weapon_timer_t timers[5];	// 0xb90
-	double get_time() const { return server->loc_time; }	// existence and name inferred, as in class_12d858
 	class_130c50();
 	virtual ~class_130c50();
 	virtual void c_handler();

@@ -36,8 +36,8 @@ public:
     entity_base_t *link;  // 0x70
     P3_API virtual void add_child(entity_base_t *);  // vslot 4
     P3_API virtual void remove_child(entity_base_t *);  // vslot 5
-    void lock(void);
-    void unlock(void);
+    void lock(void);  // body: prism3d/physics.h
+    void unlock(void);  // body: prism3d/physics.h
     P3_API pin_t *next_pin(pin_t *, bool *);
     P3_API bool parent_type(unsigned __int64);
     P3_API bool match_type_user(unsigned long, int);
@@ -123,6 +123,7 @@ public:
     ent_state_t state;  // 0xdc
     entity_proc_t *server;  // 0xe0
     double get_time() const;  // existence and name inferred, body: game/game.h
+    double get_tdelta() const;  // same
     P3_API entity_t();
     entity_t(const entity_t &);
     P3_API virtual ~entity_t();

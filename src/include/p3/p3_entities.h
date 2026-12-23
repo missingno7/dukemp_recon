@@ -60,12 +60,12 @@ public:
 class world_e : public object_e {  // layout: member code; field names from the evalue records, otherwise inferred
 public:
     int unk_a14;  // 0xa14
-    int unk_a18;  // 0xa18
-    int unk_a1c;  // 0xa1c
+    c_item_t *lightmap_item;  // 0xa18: lightmap
+    c_item_t *visible_item;  // 0xa1c: vtree.bsp
     int unk_a20;  // 0xa20
-    c_item_t *unk_a24;  // 0xa24, data of the map model
+    c_item_t *mesh_item;  // 0xa24: mesh.gdt
     int unk_a28;  // 0xa28
-    int unk_a2c;  // 0xa2c
+    c_item_t *box_item;  // 0xa2c: aabb.bsp
     int unk_a30;  // 0xa30
     int unk_a34;  // 0xa34
     char path[64];  // 0xa38

@@ -7,11 +7,11 @@ extern const char *classname_particles;
 
 class particles_e : public particle_e {	// size 0xc68
 public:
-	float field_a78;	// 0xa78
-	int field_a7c;	// 0xa7c
-	int field_a80;	// 0xa80
-	int field_a84;	// 0xa84
-	int field_a88;	// 0xa88
+	float spawn_delay;	// 0xa78, seconds
+	float *scale_graph;	// 0xa7c, scale_delta_graph as numbers
+	int scale_graph_count;	// 0xa80
+	float *alpha_graph;	// 0xa84
+	int alpha_graph_count;	// 0xa88
 	bool start_active;	// 0xa8c
 	bool face_velocity;	// 0xa8d
 	bool collide;	// 0xa8e
@@ -58,9 +58,11 @@ public:
 	virtual void system();
 	virtual void init();
 	virtual void draw(const vec3_t &);
-	virtual void vf_95(int a1, int a2, int a3, int a4);	// slot 95
-	float sub_f8650(float a1, float a2);
-	int sub_f8680();
+	virtual void vf_95(vec3_t pos, float dt);	// slot 95
+	void parse_graph(float **graph, int *count, const char *text);	// 0xf7c70
+	float graph_value(float base, float time, float span, const float *graph, int count);	// 0xf85c0
+	float random(float min, float max);	// 0xf8650
+	int spawn();	// 0xf8680
 	static evalue_def_t evd_start_active, evd_x_scale, evd_y_scale, evd_face_velocity, evd_collide, evd_radius, evd_dimensions, evd_rate_min, evd_rate_max, evd_spawn_min, evd_spawn_max, evd_life_span_min, evd_life_span_max, evd_acceleration_min, evd_acceleration_max, evd_velocity_dir, evd_velocity_cone, evd_velocity_min, evd_velocity_max, evd_velocity_cap, evd_rotation_min, evd_rotation_max, evd_spin_min, evd_spin_max, evd_scale_min, evd_scale_max, evd_scale_delta_graph, evd_alpha_min, evd_alpha_max, evd_alpha_delta_graph, evd_alpha_type, evd_color_min, evd_color_max, evd_weight, evd_bounds;
 	static evalue_def_t *last_evalue_def() { return &evd_bounds; }
 };

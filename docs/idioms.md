@@ -109,7 +109,12 @@ PROVEN in C2.DLL for the order, STRONG for the use counts. `python -I tools/slot
 - PROVEN by component: a named `const int N = 1;` (not an enumerator, not a literal) cast to a pointer in an aggregate is no static initializer: `_$E` stores this and all later elements at run time; elements before it and 0-valued constants stay static (game_state result_names, 0xea040).
 - PROVEN by component: a loop that ends in `add p, 4; jne top` also tests the pointer: `for (p = array; p && *p; p++)` (0xea6d0).
 - PROVEN by component: end test `mov r, s; sub r, names; cmp r, [count]` comes from a position variable, `for (int pos = 0; pos < count; pos = s - names)`; with `s - names < count` the spilled count is loaded first (0xea6d0).
-
+| `game_module->get_game()->x` with an inline getter, tested and then used | the value is loaded again after the test; `game_module->game->x` is loaded once | PROVEN: 0x9f940, 0xa0ad0 |
+| `rect_t *rect = &view->coords; rect->l = ...` | other schedule than `view->coords.l = ...` | PROVEN: 0xa01f0, 0xa0f30 |
+| `bool` parameter | caller gives `sete cl; push ecx` or `xor ebx, ebx; mov bl, [m]`, no widening to int | PROVEN: 0xa0c60, 0x9fc30 |
+| `short` keys set to -1 | loop over three: dword and word store; three assignments: three word stores | PROVEN: 0xa0f30 |
+| `while ((view = f(1000 + i++)) != 0)` | the register of the counter starts after the first test; a separate id variable starts before it | PROVEN: 0xa1350 |
+| wrong mix of called and inlined vector functions | run `tools/inl.py`, take from the original the limits of the budget at each site, then count: `v.normalize()` calls vec3_normalize where the direct call is expanded, `a += b` costs 93 and `a = a + b` 244, a block-local vec3_t adds 22 to the budget and one site | STRONG: all calls of 0x97160, 0x98050 and 0x96c80 fixed so, frames still open |
 ## Particle system and effects (lane G11)
 
 | Idiom | Effect | Level, tested at |
@@ -221,6 +226,18 @@ The compiler is not deterministic: the same source and flags gave two results fo
 | `bool handled = base(x); if (handled) return handled;` | the early exit reuses `al`; `if (base(x)) return true;` emits `mov al, 1` | PROVEN, 0x11a2c0 |
 | `float step = (float)server->loc_tdelta; t -= step;` | loads the step first (`fld qword; ... fsubr mem`) | PROVEN, 0x1195e0 |
 | `if (n >= rest) n = rest;` on a parameter | the parameter is loaded into its final register; `__min` or a second local adds a copy | PROVEN, 0x1174f0 |
+| `strcmp("literal", s) == 0` against `strcmp(s, "literal") == 0` | the first argument goes to esi, the second to edi: `mov edi,s; mov esi,literal; repe cmpsb` for the literal first | PROVEN, 0x53870, 0x51b80, 0x547b0 |
+| `if (a >= 0 && a <= 2) { if (k == a) {A} else {B} } else {B}` against `if (a >= 0 && a <= 2 && k == a) {A} else {B}` | the two calls B are merged by the optimizer; the arguments of the merged call are pushed in another order (`mov ecx,esi; push 6` against `push 6; mov ecx,esi`) | PROVEN, 0x53c30, 0x52370, 0x55fb0 |
+| `m.mult_point(&p, p)` against `m.mult_point(&p)` | the two-argument form computes the address anew (`mov esi,[..]; lea ecx,[esi+..]`) and keeps the FPU order of a `+=` before it; the short form gives `mov ecx,[..]; add ecx,..` | PROVEN, 0x51200, 0x52bf0 |
+| `vec3_t v; v = f();` against `vec3_t v = f();` | the assignment lets the following vector expression be evaluated in registers with less stack; when temporaries of an inline chain differ, try both | PROVEN on the frame size of 0x4f480 (4 bytes open) |
+| `int` expression written out twice, `x < (int)(a*b) ? x : (int)(a*b)` (a min macro) against a local variable | _ftol is called again although the same product was converted in the condition before; with a variable both conversions are merged | PROVEN, 0x561e0 |
+| constants 0, -1 and 1 in a constructor | the register for a constant is loaded where it is first needed in SOURCE order, the stores are sorted afterwards; if `or edx,-1; mov ecx,1` come first although only zeros are stored at the start, the -1 stands first in the source and zeros also follow the 1 | PROVEN, 0x55b30 |
+| `if (!(t < 1.0f))` against `if (t >= 1.0f)` | `test ah,5; jnp` against `test ah,1; jne` | PROVEN, 0x50130 |
+| `if (n > 0) { for (i = 0; i < n; i++) .. }` | `n` is tested twice before the loop and the loop start is aligned | PROVEN, 0x54b60 |
+| `if (a[i]) f(a[i]);` with `int i = rand() % 3` | element in eax; a pointer variable `T *p = a[rand() % 3]` uses edx | PROVEN, 0x55500 |
+| `v *= 2000.0f; f(v[0], v[2]);` against `f(v[0] * 2000.0f, v[2] * 2000.0f)` | the first keeps the scaled vector in the frame (stores, then pushes); the second multiplies while the arguments are pushed | PROVEN, 0x561e0 |
+| `static const float k = 2.0f;` at file scope, `x * k` | `fld k; fmul x`; the literal becomes `fadd st,st` | PROVEN, 0x52bf0, 0x55500 |
+| `list` of an array member released by an inline method of the member struct | index addressing `[edi+esi*4+..]`; the loop written in the caller becomes a pointer and a down-counter | PROVEN, 0x53810 |
 
 
 ## Boss queenroach (lane G02)
@@ -233,6 +250,16 @@ The compiler is not deterministic: the same source and flags gave two results fo
 - PROVEN: `return v;` through a hidden pointer leaves `mov eax, ecx` at the end of a function that seems to have a `vec3_t *` as its first argument: it returns `vec3_t` by value (slot 94, 0x16d60).
 - PROVEN: `f(get_world_pos() + vec3_t(0.0f, h, 0.0f))`, not a local vector that is changed (0x4fd00).
 - PROVEN: `b ? vec3_t(0, 0, 0) : vec3_t(0, h, 0)` inside a sum: the order `(b ? .. : ..) + v` decides which operand is loaded first (0x15760).
+| `T *p = spawn(...); if (p) { ... p->a = pos; p->b = pos; }` with `vec3_t pos` declared before `p` in the outer block | the compiler assumes that `p` may point to `pos`: every member is loaded and stored in turn, nothing is shared or reordered. `pos` declared inside the `if` gives loads that move and are shared | PROVEN, 0x5a4f0, 0x578f0 |
+| `float time = get_time(); now = get_time();` | `fst [local]; fstp [member]`; `now = time = x` and `time = now` give other orders | PROVEN, 0x588a0 |
+| `__max(b, a)` against `a < b ? b : a`, both in memory | `fld b; fld a; fcompp` against `fld a; fcomp b` | PROVEN, 0x588a0 |
+| a `vec3_t` at function scope against one in the block that uses it | another stack slot: order in the frame is uses * 1000 / size within what is alive together (tools/slots.py) | PROVEN, 0x590f0 |
+| `vec3_t v;` at function scope and `v = get_world_pos(); v[1] += k;` in the block, against `vec3_t v = get_world_pos();` in the block | not only the slots: `fld [eax+4]` directly from the source instead of a copy through the frame | PROVEN, 0x5ca30 |
+| `static const int t[10] = {..};` in a header | dropped if unused, but emitted in .rdata as soon as an inline function of the header uses it, even if that function is never called; explains tables without a reference behind vtables | PROVEN for the compiler by a test, HYPOTHESIS for 0x132f6c, 0x133464 |
+| `get_time() >= next` against `next <= (float)server->loc_time` | the inline getter copies the double to the frame, then `fld next; fcompp`; the direct member is compared in place | PROVEN, 0x5c710 |
+| `get_time() - x > 0.3f` with the double getter | `fcomp qword`; `(float)server->loc_time - x > 0.5f` gives `fcomp dword` | PROVEN, 0x5b830, 0x5ccb0 |
+| `static const float k` at file scope as a factor or divisor | read from memory, not folded; `static const double` as an argument is pushed from memory | PROVEN, 0x588a0 |
+| `bool pressed = (command & WPF_FIRE) != 0;` before the `if` | `shr; test cl,1` instead of `test byte ptr` | PROVEN, 0x5b940 |
 - PROVEN: `x.b = (float)server->loc_time + x.a;` loads the time first; without the cast `x.a` is loaded first (0x10ed0).
 - PROVEN: `if (damage <= 0.0f) return;` gives `jnp`, `if (damage > 0.0f && ...) {}` gives `jne` (0x10e70), as in 0x13b00.
 
@@ -246,3 +273,66 @@ The compiler is not deterministic: the same source and flags gave two results fo
 - PROVEN: code with `_EH_prolog`, `push imm; pop reg`, `leave`, called `strcmp` and every variable in the frame comes from a file of its own with /Os /Ob1 and no other optimization (unit flags `-Od -Os -Ob1`). String literals that occur twice in such a file are stored twice, because /Gf is off (0x93c0-0x9b46). `#pragma optimize` in a -O2 file gives the same code but pools the strings, and does not expand inline functions of the headers.
 - PROVEN: without optimization the local variables lie in the frame in an order that depends only on their names, inlined parameters and locals included. Compile a test function with many candidate names and read off the order to choose names (0x93c0).
 - PROVEN: `x = NULL; .. x = new T; T::init(sizeof(E), n, x)` with a static inline `init_mm_only` gives the constants of `set_pars` (0x18c90).
+- PROVEN: a helper that the original calls deep inside another one (`vec3_t::mul` in `normalize()`) needs more inline sites after it: two getters (`get_tdelta()`, `get_value()`) and `mult_point(&r, p)` instead of the bare member and `mult_point_matrix` moved 374 bytes to 0 (0x18470). `python -I tools/inl.py` shows the share of every site.
+- PROVEN: `delta = a - b;` on a declared vector keeps the components on the FPU for the length that follows; `vec3_t delta = a - b;` and `vec3_sub(&delta, a, b)` do not (0x18470).
+- PROVEN: `d = z * z; d += x * x;` squares z in place (`fld st(1); fmulp st(2)`); `d = x * x + z * z` in one expression copies both (0x288f0, 0x28ec0). But 0x275a0, inside an `if (player)`, has the first code from the one expression: try both.
+- PROVEN: a getter `(float)get_time() + 0.05f` instead of `(float)server->loc_time + 0.05f` changes where the constant arguments of a later call are pushed (`push 1` after the `lea`), and the order of the `fadd` operands of a following `+=` (0x264f0, 0x2b0a0).
+- PROVEN: `vec3_t a; a = p - q; a[1] = 0; a.normalize();` keeps the temporary and the copy apart; the initialised form `vec3_t a = p - q;` has one variable less (0x2a9b0). The same for `pos = m.r_position; pos[1] -= 4;`, which also changes the number of inline sites (0x25900).
+- PROVEN: `v_min(1.0f, t)` with the constant first gives `fld 1.0; fcomp st(1)`; `if (t > 1.0f) t = 1.0f;` stores first and compares with memory (0x297a0).
+- PROVEN: `if (p) write(f, &p->x, 4); else write(f, &none, 4);` pushes the 4 before the test; `write(f, p ? &p->x : &none, 4)` after it (0x298f0).
+- PROVEN: an argument computed into a local float first (`d = f(x) * c; g(d, 3);`) is stored and pushed with `mov`; written inside the call it is `push ecx; fstp [esp]` (0x2a7e0, 0x2add0).
+- PROVEN: `n -= (float)server->loc_tdelta` loads the delta first and uses `fsubr`; without the cast `n` is loaded first (0x2a320).
+- PROVEN: `!(a < b)` gives `test ah, 5; jnp`, `a >= b` gives `test ah, 1; jne` (0x2abd0).
+- PROVEN: a function called through a static inline wrapper is hoisted out of a loop later than one called directly: this orders the `mov reg, [__imp_f]` before the loop (0x27d00).
+- PROVEN: `n++` before a call, in a branch where n is known, becomes a constant; after the call it is reloaded and incremented (0x2a320).
+
+## Lane G14 (duke_base 0xf9510-0x10a440), each PROVEN by a STRICT function unless said otherwise
+
+| original shows | source that gives it |
+|---|---|
+| `fild dword` load of the integer converted before the float: `fld qword; fsubr` against `fld float; fsub qword` | `f -= (float)x;` loads the delta first without the cast (0xff310 against 0x104900) |
+| `test ah, 1; jne` against `test ah, 5; jnp` after a float compare | `if (x >= step) { ... }` against `if (x < step) return;` |
+| `fild qword; fmulp` for an unsigned factor | `u * expression` with a double expression (`sin(...)`); after a `(float)` cast VC6 gives `fimul dword` (0x109030) |
+| memory compares on a switch done twice on the same value | the switch is inside an inline member (`wrap_point(int &)`, 0xfbce0, 0xfd330) |
+| EH state 1 and an unwind funclet in a destructor | a member of a template class with an empty destructor; a plain struct gave state 0 in the second destructor of the unit (0x10b.. decal_wrap_e) |
+## Lane G04 (projectiles, small monsters)
+
+- PROVEN: the getters `get_time()` / `get_tdelta()` (inline double) decide the order of float code. `spawn_time = get_time(); expire_time = spawn_time + 20.0f;` puts the `lea` of a later call after the `fadd` (0x38dd0); `(end - start) * (float)get_tdelta()` puts a later member store after the `fmulp`, `(float)server->loc_tdelta` before it (0x3ad90).
+- PROVEN: `get_time() > sound_time` loads both sides (`fld qword; fld dword; fcompp; test ah, 5`); `sound_time < get_time()` loads them the other way round (0x37a70).
+- PROVEN: one more free inline site after `v.normalize()` lowers the share of `vec3_normalize`, so that `vec3_dot` is expanded and `mul` called: `is_expired()` instead of `now >= expire_time` (0x3c050).
+- PROVEN: `V3_COPY(a, b);` instead of `a = b;` saves 89 of the inline budget, so that a later `=` is expanded (0x3c2e0).
+- PROVEN: `vec3_t *origin = &start; pos = *origin + offset;` loads offset first in all three components, `start + offset` only in two of them (0x3b240).
+- PROVEN: `v[0] = 0.0f; v[1] = 0.0f; v[2] = a;` on a member gives `[ecx], [esi+d], [esi+d]`; `v.set(0.0f, 0.0f, a)` gives `[ecx], [ecx+4], [ecx+8]` (0x37030, 0x37090).
+- PROVEN: `path_index += step;` and `path_point[path_index]` in both branches against a local index: other registers for the element address (0x370d0).
+- PROVEN: `strcmp("literal", key)` gives esi = literal, edi = key; the other order is reversed (0x3a750, 0x3b610, 0x3bab0).
+- PROVEN: `return f() ? false : true;` in a bool function gives `neg; sbb al, al; inc al`; `return !f();` gives `sbb eax, eax` (0x39430).
+- PROVEN: `float d = expr; pos[0] += d;` gives `fld m; fadd st(1); fstp m; fstp st(0)`, the direct `+=` gives `fadd m` (0x3b680).
+- PROVEN: `int index = desc->material_idx; f(index)` gives `movzx`, the member itself `xor; mov ax` (0x3b070).
+- PROVEN: `get_world_pos() - vec3_t(0.0f, 50.0f, 0.0f)` leaves only the subtraction of y: the zeros are folded (0x37470).
+- PROVEN: `__max(0.0f, __min(255.0f, x))` repeats the inner comparison, `fld 255; fcomp; fld 0; fcomp; fld 255; fcomp` (0x36be0).
+- PROVEN: `float rate = 1.0f / lifetime; rate *= dt;` keeps the reciprocal and the product apart (0x3a2f0, that part only).
+
+## duke_base ui views (lane G15)
+
+| Idiom | Effect | Level, tested at |
+|---|---|---|
+| `v_min(a, b)` / `v_max(a, b)` of p3_system.h against `__min` / `__max` of stdlib.h | the template takes `b` first into a temporary, then `fcom`; the macro computes `a` first | PROVEN, 0x11bfc0 |
+| `float border = member_int;` used twice in one statement group against the member used twice | with the local both values stay on the FPU until both operands of `v_max` exist (`fild; fsubr st(1); fstp st(2); fstp st(0)`), the member gives `fxch; fisub` | PROVEN, 0x11bfc0 |
+| loop over `cached[i]` in an inline function with pointer parameters against the loop on the members in place | SIB `[i + this]` against `[this + i]` | PROVEN, 0x11bfc0 |
+| inline `rect.width()` = `fabs(l - r)` on a member rect | the operands are read through the rect's address (`[edi+4]`), written in place through `this` | PROVEN, 0x11ab10 |
+| `for (int i = 0; i < 1; i++) flag[i] = false;` on a `bool[1]` | the store stays behind the vtable store of the constructor, before the `or` in memory; `flag = false` is moved in front of the vtable store | PROVEN, 0x117780 |
+| flags parameter `int` against `char` | `mov ecx, [esp+..]; mov eax, ecx; and eax, 0x10` against `mov cl, byte ptr` | PROVEN, 0x11cc70 |
+| bounding box of markup: one inline `unite` with `__min` / `__max` | the first member is stored only on change, the other three through `fstp` | PROVEN, 0x11ab10 |
+
+## Lane G13 (particles, CD check, mover drawing)
+
+- PROVEN (0xe9340): `found = false` at the end and one `return found;` give one epilogue; an early `return false;` does not.
+- PROVEN (0xf8680): `if (!p) return n;` inside the loop shares the epilogue where `break` makes a second one. A product with a common factor assigned in both branches (`if (c) a = x * k; else a = y * k;`) is merged at the tail and reloaded; with `?:` it stays on the FPU.
+- PROVEN (0xf7b50): in a product of several `V_MAX` the parentheses decide the order of the `fmul`; `(&member)->receive()` keeps the call virtual.
+- PROVEN (0xf8650): `lo + (hi - lo) * (x * k)` and `x * k * (hi - lo) + lo` differ in the load order.
+- PROVEN (0xf85c0): `if (span <= 0.0f || ...) return` tests with `jnp`, `if (span > 0.0f && ...)` with `jne`.
+- STRONG by component (0xf4130): loops that use one slot in the original share one `i` of the function, loops with another slot have their own. A counter whose float form is kept in memory (`fild n; fst t; fcomp`) is a second counter `j` beside `n`, both counted in the body.
+- STRONG by component (0xf4130): `(v.normalize() *= f) += w;` and the same in three statements differ in the operand order of later, unrelated sums and products.
+- STRONG by component (0xeed10): a vector function that the original calls out of line although the budget is not spent was reached through a member (`v.normalize()`), so it is a nested site.
+- NEGATIVE: no common body for `vec3_t::minimum`/`maximum` (cd_mesh) and `lower`/`raise` (map_e): eight spellings with `x` and `dp()[0]` tried.
+- PROVEN (0x6a6e0): one more inline function in `p3_math.h`, used nowhere in the unit, exchanged two equal-weight stack slots. Before a helper goes into a common header, run the whole check.

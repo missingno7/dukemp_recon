@@ -312,7 +312,7 @@
   },
   "src/skmod/skmod.cpp|_part_name": {
    "rva": "0x9ff8",
-   "evidence": "STRONG: 256 byte buffer that skmod_get_part_name fills with v_stpncpy(\u00e2\u20ac\u00a6, 255) and returns"
+   "evidence": "STRONG: 256 byte buffer that skmod_get_part_name fills with v_stpncpy(â€¦, 255) and returns"
   },
   "__imp__strlwr": {
    "rva": "0x6018",
@@ -434,11 +434,11 @@
    "rva": "0xc1d0",
    "evidence": "STRONG: first ci_makeup_ops argument in DLL_register, freed first in the guard's system(); shutdown order model, instance"
   },
-  "?psm_inst_ops@@3Uc_item_ops@@A": {
+  "?psm_anim_ops@@3Uc_item_ops@@A": {
    "rva": "0xc1f0",
    "evidence": "STRONG: second ci_makeup_ops argument in DLL_register"
   },
-  "?psm_anim_ops@@3Uc_item_ops@@A": {
+  "?psm_inst_ops@@3Uc_item_ops@@A": {
    "rva": "0xc0bc",
    "evidence": "STRONG: third ci_makeup_ops argument in DLL_register"
   },
@@ -461,6 +461,82 @@
   "__imp__stricmp": {
    "rva": "0x9008",
    "evidence": "import table: MSVCRT.dll _stricmp"
+  },
+  "src/psm/psm_loader.cpp|?psm_pd_vertex@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@I@Z": {
+   "rva": "0x70f0",
+   "evidence": "STRONG: address in the table at 0xc100"
+  },
+  "src/psm/psm_loader.cpp|?psm_pd_normal@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@I@Z": {
+   "rva": "0x7150",
+   "evidence": "STRONG: address in the table at 0xc104"
+  },
+  "src/psm/psm_loader.cpp|?psm_pd_bound@@YAPBVvec3_t@@PBVrpacket_t@@PBVr_proto_t@@PAM@Z": {
+   "rva": "0x71b0",
+   "evidence": "STRONG: address in the table at 0xc120"
+  },
+  "src/psm/psm_loader.cpp|?psm_pd_tex@@YAPBMPBVrpacket_t@@PBVr_proto_t@@I@Z": {
+   "rva": "0x7210",
+   "evidence": "STRONG: address in the table at 0xc110"
+  },
+  "src/psm/psm_loader.cpp|?psm_pd_index@@YAPBGPBVrpacket_t@@PBVr_proto_t@@@Z": {
+   "rva": "0x7260",
+   "evidence": "STRONG: address in the table at 0xc0fc"
+  },
+  "src/psm/psm_loader.cpp|?psm_pd_v_count@@YA?BIPBVrpacket_t@@@Z": {
+   "rva": "0x72b0",
+   "evidence": "STRONG: address in the table at 0xc138"
+  },
+  "src/psm/psm_loader.cpp|?psm_pd_i_count@@YA?BIPBVrpacket_t@@@Z": {
+   "rva": "0x7300",
+   "evidence": "STRONG: address in the table at 0xc13c"
+  },
+  "src/psm/psm_loader.cpp|?psm_reset_xforms@@YAXPAUpsm_xform_t@@H@Z": {
+   "rva": "0x7f50",
+   "evidence": "STRONG: called from 0x7636"
+  },
+  "src/psm/psm.cpp|?psm_inst_memmove@@YAXPAVc_item_t@@PAX@Z": {
+   "rva": "0x2b70",
+   "evidence": "STRONG: address in the table at 0xc0c4"
+  },
+  "?psm_mesh_desc@@3QBUpdesc_t@@B": {
+   "rva": "0xc180",
+   "evidence": "STRONG: address used at 0x7acf"
+  },
+  "|?psm_bone_set_ext@@YAXPAVc_item_t@@PBVvec3_t@@PBVquat_t@@1HH@Z": {
+   "rva": "0x6be0",
+   "evidence": "STRONG: called from 0x6bce, called from 0x6d78, called from 0x6dae, called from 0x6dd8"
+  },
+  "|?psm_mem_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x7350",
+   "evidence": "STRONG: address in the table at 0xc1d0"
+  },
+  "|?psm_adata_mem_size@@YAHPBDH@Z": {
+   "rva": "0x7cb0",
+   "evidence": "STRONG: called from 0x7579, called from 0x81b4"
+  },
+  "|?psm_read_adata@@YAPAUpsm_adata_t@@PADPBD@Z": {
+   "rva": "0x7dc0",
+   "evidence": "STRONG: called from 0x7be2, called from 0x81cc"
+  },
+  "|?psm_memmove@@YAXPAVc_item_t@@PAX@Z": {
+   "rva": "0x7fa0",
+   "evidence": "STRONG: address in the table at 0xc1d8"
+  },
+  "|?psm_adata_fix_pointers@@YAXPAUpsm_adata_t@@H@Z": {
+   "rva": "0x8070",
+   "evidence": "STRONG: called from 0x8041, called from 0x8263"
+  },
+  "|?psm_mem_free@@YAXPAVc_item_t@@@Z": {
+   "rva": "0x8100",
+   "evidence": "STRONG: address in the table at 0xc1d4"
+  },
+  "|?psm_anim_mem_load@@YAPAXPAVc_item_t@@@Z": {
+   "rva": "0x8150",
+   "evidence": "STRONG: address in the table at 0xc1f0"
+  },
+  "|?psm_anim_memmove@@YAXPAVc_item_t@@PAX@Z": {
+   "rva": "0x8250",
+   "evidence": "STRONG: address in the table at 0xc1f8"
   }
  },
  "ds8": {
@@ -528,10 +604,6 @@
    "rva": "0x2960",
    "evidence": "STRONG: called by snd_rem_sound (slot 16) and check_distance"
   },
-  "?fill_stream@ds8_device_t@@QAEXPAUsnd_element_t@@H@Z": {
-   "rva": "0x3c70",
-   "evidence": "STRONG: called by snd_set_stream_position (slot 43) after the seek"
-  },
   "?restore_sound@ds8_device_t@@QAE_NPAUsnd_element_t@@@Z": {
    "rva": "0x25e0",
    "evidence": "STRONG: called after IDirectSoundBuffer::Restore"
@@ -575,6 +647,42 @@
   "?ds8_volume_table@@3PAHA": {
    "rva": "0xc938",
    "evidence": "STRONG: table of 256 DirectSound attenuations (first -10000) read in 0x2e90 with the index volume*255"
+  },
+  "?fill_stream@ds8_device_t@@QAEXPAUsnd_element_t@@_N@Z": {
+   "rva": "0x3c70",
+   "evidence": "STRONG: called by snd_set_stream_position (slot 43) after the seek; the second argument is tested as a byte"
+  },
+  "?create_buffer@ds8_device_t@@QAE_NPAXPAUsnd_element_t@@@Z": {
+   "rva": "0x3490",
+   "evidence": "STRONG: called by load_sound (0x26b0) with the samples and the sound; creates the DirectSound buffer"
+  },
+  "?update_stream@ds8_device_t@@QAEXPAUsnd_element_t@@@Z": {
+   "rva": "0x3ec0",
+   "evidence": "STRONG: called by the thread function 0x4150 at 0x41e1 for the notified stream"
+  },
+  "src/ds8/ds8.cpp|?stream_thread@@YGKPAX@Z": {
+   "rva": "0x4150",
+   "evidence": "STRONG: start address of CreateThread in init, address used at 0x1c55"
+  },
+  "src/ds8/ds8.cpp|?stream_close_file@@YAHPAX@Z": {
+   "rva": "0x3c60",
+   "evidence": "STRONG: close member of the ov_callbacks filled by open_stream, address used at 0x3993"
+  },
+  "_DS3DALG_NO_VIRTUALIZATION": {
+   "rva": "0xaa88",
+   "evidence": "PROVEN: 16 bytes equal DS3DALG_NO_VIRTUALIZATION of dsound.h (DX8 SDK)"
+  },
+  "_IID_IDirectSoundNotify": {
+   "rva": "0xaa98",
+   "evidence": "PROVEN: 16 bytes equal IID_IDirectSoundNotify of dsound.h (DX8 SDK)"
+  },
+  "_IID_IDirectSound3DBuffer": {
+   "rva": "0xaaa8",
+   "evidence": "PROVEN: 16 bytes equal IID_IDirectSound3DBuffer of dsound.h (DX8 SDK)"
+  },
+  "_IID_IDirectSound3DListener": {
+   "rva": "0xaab8",
+   "evidence": "PROVEN: 16 bytes equal IID_IDirectSound3DListener of dsound.h (DX8 SDK)"
   }
  },
  "dx8": {

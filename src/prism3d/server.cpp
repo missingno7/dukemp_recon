@@ -6,6 +6,7 @@
 #include "prism3d/srv.h"
 #include "prism3d/spawn.h"
 #include "prism3d/new.h"
+#include "prism3d/physics.h"
 #include "prism3d/rend.h"
 #include "prism3d/sys.h"
 #include "prism3d/vfs.h"
@@ -69,7 +70,7 @@ server_t::server_t()
 	next_request = 0;
 	vdatalist_t::init_mm_only(sizeof(spawn_request_t), 16, &request_mm);
 	requests.init_mm(&request_mm);
-	space = new phys_space_t;
+	physics = new physics_t;
 	listener = net_socket_alloc();
 	listener->open(NET_ANY);
 	file = vfs_open_net(this);
@@ -78,7 +79,7 @@ server_t::server_t()
 server_t::~server_t()
 {
 	vfs_close_net(file);
-	delete space;
+	delete physics;
 	if (server) {
 		net_socket_free(server);
 		server = 0;
@@ -116,14 +117,14 @@ bool server_t::spawn_world(const char *name)
 void server_t::entity_enter(entity_t *e)
 {
 	if (e->parent_type(1))
-		space->insert(e);
+		physics->insert((object_e *)e);
 	entity_proc_t::entity_enter(e);
 }
 
 void server_t::entity_remove(entity_t *e)
 {
 	if (e->parent_type(1))
-		space->remove(e);
+		physics->remove((object_e *)e);
 	entity_proc_t::entity_remove(e);
 }
 
@@ -190,7 +191,7 @@ void server_t::run_physics()
 			o->physics_correction();
 	}
 	spawn_search_stop();
-	space->step(loc_tdelta);
+	physics->process(loc_tdelta);
 }
 
 void server_t::draw(const vec3_t *eye, const vec3_t *)

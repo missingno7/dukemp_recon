@@ -77,9 +77,13 @@ public:
 class particle_t {	// size 0x38
 public:
 	sprite_t *sprite;	// 0x0
-	char unk_4[12];
-	vec3_t velocity;	// 0x10
-	char unk_1c[20];
+	vec3_t velocity;	// 0x4
+	vec3_t acceleration;	// 0x10
+	float life_span;	// 0x1c
+	float life;	// 0x20, seconds left
+	float spin;	// 0x24, degrees per second
+	float alpha;	// 0x28
+	float size;	// 0x2c
 	particle_t *next;	// 0x30
 	particle_t *prev;	// 0x34
 };
@@ -96,7 +100,7 @@ struct damage_source_t {	// size 0x28
 };
 
 // Square of two triangles that a projectile draws at its position.
-struct proj_sprite_t {	// size 0x108
+struct glow_sprite_t {	// size 0x100
 	vec3_t corners[6];	// 0x0
 	vec3_t vertices[6];	// 0x48
 	vec2_t texcoords[6];	// 0x90
@@ -107,6 +111,9 @@ struct proj_sprite_t {	// size 0x108
 	char unk_ec[8];
 	float alpha;	// 0xf4
 	char unk_f8[8];
+};
+
+struct proj_sprite_t : public glow_sprite_t {	// size 0x108
 	float fade_speed;	// 0x100
 	float time;	// 0x104
 };

@@ -92,6 +92,7 @@ public:
 };
 
 extern int weapon_ammo[8];	// 0x186a34: kind of ammunition of every weapon
+extern int weapon_shot_ammo[8];	// 0x186a5c: ammunition used by one shot of every weapon
 extern const int state_version;	// 0x145b5c: written into saved games
 
 #endif

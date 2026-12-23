@@ -9,6 +9,7 @@
 #include "p3/p3_collide.h"
 #include "p3/p3_defs.h"
 
+static const float DOUBLE_DAMAGE = 2.0f;	// name ours
 static weapon_anim_set_t weapon_anims;
 const char *classname_actor_weap_pbomb = "actor_weap_pbomb";
 
@@ -296,6 +297,79 @@ void actor_weap_pbomb_e::get_throw(int *anim, float *launch, float *visible)
 		*visible = crouch_return_visible;
 	} else {
 		*visible = default_return_visible;
+	}
+}
+
+void actor_weap_pbomb_e::throw_bomb()
+{
+	if (release) {
+		release = false;
+		if (throw_state <= 1 && projectiles.list.get_count() < 8) {
+			vec3_t offset(0.0f, 0.0f, 0.0f);
+			vec3_t dir, pos;
+			class_12da78 *bomb = (class_12da78 *)srv_spawn_script(server, "scripts/proj/pbomb.sc", "pipe-bomb");
+			if (bomb) {
+				vf_132(&dir);
+				vf_133(&pos, offset);
+				if (bomb->type & 2 && bomb->type_user & 0x400) {
+					game_state_t *game = game_module->state;
+					if (game->stats.power[2] > 0.0f)
+						bomb->damage = proj_damage * DOUBLE_DAMAGE;
+					else
+						bomb->damage = proj_damage;
+					bomb->mass.r_position = pos;
+					if (!throw_pose.up && owner && owner->type & 2 && owner->type_user & 2) {
+						vec3_t from = ((object_e *)owner)->get_world_pos();
+						get_edge_point(from, from + dir * 100.0f, pos, &from);
+						if (!throw_pose.crouched) {
+							from[1] = pos[1];
+						} else {
+							vec3_t below = from;
+							below[1] -= 50.0f;
+							vec3_t hit;
+							tmatcher_t coll;
+							tmatcher_t stop;
+							coll.reset_rules(false);
+							coll.deny_superset(0x100, 0x10000, false);
+							coll.deny_superset(0x100, 0x20000, false);
+							coll.accept_superset(0x100, 0, true);
+							stop.reset_rules(false);
+							if (phys_ray_collide(server, from, below, &hit, &coll, &stop))
+								from[1] = hit[1] + mass.dimensions[1] + 5.0f;
+							else
+								from[1] = pos[1];
+						}
+						bomb->mass.r_position = from;
+					}
+					if (!throw_pose.crouched) {
+						if (throw_pose.up == true) {
+							vec3_t velocity;
+							sub_516b0(&velocity);
+							velocity += dir * (float)(rand() % 40 + 580);
+							velocity.rotate_delta(vec3_t((float)(rand() % 20 - 10), 0.0f, 0.0f));
+							bomb->vf_134(velocity);
+						} else {
+							vec3_t up(0.0f, 0.0f, 1.0f);
+							vec3_t rotation(45.0f, 0.0f, 0.0f);
+							up.rotate(rotation);
+							cartes_2_ypr(&rotation, dir);
+							up.rotate(rotation);
+							vec3_t velocity;
+							sub_516b0(&velocity);
+							velocity += up * (float)(rand() % 40 + 330);
+							velocity.rotate_delta(vec3_t((float)(rand() % 20 - 10), 0.0f, 0.0f));
+							bomb->vf_134(velocity);
+						}
+					} else {
+						bomb->vf_134(dir);
+					}
+					bomb->sub_39000((entity_t *)owner, 1.1f, true, false);
+					bomb->sub_39980(sub_510f0());
+				}
+			}
+			draw_enabled = false;
+			sub_50f50(return_visible, 1);
+		}
 	}
 }
 

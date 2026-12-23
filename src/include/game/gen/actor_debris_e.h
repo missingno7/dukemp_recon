@@ -3,14 +3,16 @@
 #define GAME_ACTOR_DEBRIS_E_H
 #include "game/gen/actor_mover_e.h"
 #include "game/particle_system.h"
+#include "p3/p3_containers.h"
 
 extern const char *classname_actor_debris;
 
 class actor_debris_e : public actor_mover_e {	// size 0xfb4
 public:
 	pin_t activate;	// 0xb1c
-	char unk_b84[104];
+	pin_t output;	// 0xb84
 	bool start_active;	// 0xbec
+	bool field_bed;	// 0xbed
 	int amount_min;	// 0xbf0
 	int amount_max;	// 0xbf4
 	float force_multiplier;	// 0xbf8
@@ -19,10 +21,12 @@ public:
 	int number_of_uses;	// 0xc04
 	bool field_c08;	// 0xc08
 	bool auto_reset;	// 0xc09
-	float field_c0c;	// 0xc0c
-	float field_c10;	// 0xc10
+	bool field_c0a;	// 0xc0a
+	float field_c0c;	// 0xc0c, smallest size of a piece
+	float field_c10;	// 0xc10, largest size of a piece
 	bool use_gravity;	// 0xc14
-	char unk_c15[7];
+	char unk_c15[3];
+	int field_c18;	// 0xc18
 	bool field_c1c;	// 0xc1c
 	char unk_c1d[3];
 	float field_c20;	// 0xc20
@@ -34,31 +38,71 @@ public:
 	vec3_t field_c74;	// 0xc74
 	particle_system_t particles;	// 0xc80
 	int type;	// 0xf48
-	char unk_f4c[1];
+	bool field_f4c;	// 0xf4c
 	bool field_f4d;	// 0xf4d
-	char unk_f4e[10];
+	char unk_f4e[2];
+	int field_f50;	// 0xf50
+	char unk_f54[4];
 	float field_f58;	// 0xf58
 	float delay;	// 0xf5c
-	int field_f60;	// 0xf60
+	float field_f60;	// 0xf60
 	float field_f64;	// 0xf64
-	float field_f68;	// 0xf68
+	float field_f68;	// 0xf68, the gravity of the map
 	float field_f6c;	// 0xf6c
-	float field_f70;	// 0xf70
-	float field_f74;	// 0xf74
-	float field_f78;	// 0xf78
+	vec3_t gravity;	// 0xf70
 	int field_f7c;	// 0xf7c
 	char unk_f80[4];
 	int field_f84;	// 0xf84
-	int field_f88;	// 0xf88
-	int field_f8c;	// 0xf8c
-	char unk_f90[4];
+	float field_f88;	// 0xf88
+	float field_f8c;	// 0xf8c
+	bool field_f90;	// 0xf90
+	char unk_f91[3];
 	float radius_squared;	// 0xf94
-	int field_f98;	// 0xf98
-	int field_f9c;	// 0xf9c
-	int field_fa0;	// 0xfa0
-	char unk_fa4[4];
-	bool field_fa8;	// 0xfa8
-	char unk_fa9[11];
+	vec3_t field_f98;	// 0xf98, position when it was placed
+	dstring_t shader_name;	// 0xfa4
+	bool use_shader_name;	// 0xfa8
+	char unk_fa9[3];
+	dstring_t sound_name;	// 0xfac
+	snd_element_t *sound;	// 0xfb0
+	// the range of one mesh of the source
+	void set_mesh_range(psys_mesh_t &mesh, float share)
+	{
+		mesh.min_size = field_c0c;
+		mesh.max_size = field_c10;
+		mesh.min_count = (int)(amount_min * share);
+		mesh.max_count = (int)(amount_max * share);
+	}
+	// one mesh of the source with its share of the pieces
+	void set_mesh(psys_mesh_t &mesh, const char *shader, const char *path, float share)
+	{
+		mesh.used = true;
+		mesh.item = sub_3e3e0(shader, path);
+		set_mesh_range(mesh, share);
+	}
+	// the number of pieces, at least `least`
+	int get_amount(int least)
+	{
+		int amount = least;
+		if (amount_max > amount) {
+			amount = amount_max;
+		}
+		return amount;
+	}
+	void init_glopp();
+	void init_pipe_bomb();
+	void init_smoke();
+	void init_casing();
+	void init_brick();
+	void init_metal();
+	void init_wood();
+	void init_sparks();
+	void init_generic();
+	void init_cinder_block();
+	void init_glass();
+	void init_earth();
+	void init_robot();
+	void set_sound(const char *name);
+	double get_time() const { return server->loc_time; }	// existence and name inferred, as in class_12b838
 	actor_debris_e();
 	virtual ~actor_debris_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_use_gravity; }

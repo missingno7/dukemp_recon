@@ -1047,14 +1047,14 @@ void actor_player_e::sub_79e70(int type, const vec3_t *dir, float amount)
 				actor_gibs_e *gibs = (actor_gibs_e *)game_module->sub_e9120(server, classname_actor_gibs, 0);
 				if (gibs) {
 					gibs->sub_6b5c0("duke");
-					gibs->field_bf8 = 1.0f;
-					gibs->field_bf0 = 15;
-					gibs->field_bf4 = 20;
-					gibs->field_c0c = 0.5f;
-					gibs->field_c10 = 1.5f;
-					gibs->field_bfc = 360.0f;
-					gibs->field_c15 = true;
-					gibs->field_c18.mulm(mass.dimensions, 1.5f);
+					gibs->force_multiplier = 1.0f;
+					gibs->amount_min = 15;
+					gibs->amount_max = 20;
+					gibs->size_min = 0.5f;
+					gibs->size_max = 1.5f;
+					gibs->flare_degree = 360.0f;
+					gibs->spread = true;
+					gibs->space.mulm(mass.dimensions, 1.5f);
 					gibs->mass.r_position = get_world_pos();
 					gibs->mass.position_velocity = velocity;
 					gibs->init();

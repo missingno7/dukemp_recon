@@ -18,7 +18,7 @@ public:
 	bool face_camera;	// 0x21
 	float width;	// 0x24
 	wave_set_t waves;	// 0x28
-	int unk_1f0;	// 0x1f0
+	float start_time;	// 0x1f0, set and read only by the X3000
 	int segments;	// 0x1f4
 	vec3_t *vertices;	// 0x1f8
 	int vertex_count;	// 0x1fc

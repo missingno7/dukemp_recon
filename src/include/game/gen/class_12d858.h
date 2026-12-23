@@ -35,7 +35,7 @@ public:
 	virtual void vf_133(class_130c50 *a1);	// slot 133
 	virtual void vf_134(const vec3_t &a1);	// slot 134
 	virtual void vf_135(float radius, float amount, entity_t *skip);	// slot 135, damages everything around
-	double get_time() const { return server->loc_time; }	// existence and name inferred: 0x38dd0
+	bool is_expired() const { return now >= expire_time; }	// existence and name inferred: 0x3c050
 	void sub_38f70();
 	void sub_38fc0(tmatcher_t *a1);
 	void sub_39000(entity_t *entity, float time, bool a3, bool a4);

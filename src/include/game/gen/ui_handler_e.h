@@ -9,7 +9,6 @@ class ui_window_e;
 class ui_handler_e : public entity_t {	// size 0xe8
 public:
 	ui_window_e *window;	// 0xe4: name ours
-	double get_time() const { return server->loc_time; }	// existence and name inferred: 0xa2fa0
 	ui_handler_e();
 	void set_window(ui_window_e *a1);	// 0x1166e0, name ours
 	virtual const char *get_classname() { return "ui_handler"; }

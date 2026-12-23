@@ -216,6 +216,29 @@ def s17(): return synth(rep(('void plain() {', 'void __stdcall plain() {')), '_c
 def s18(): return synth(rep(('void leaf() { hook(1); hook(2); }', 'void format_disk();'), ('leaf();', 'format_disk();')), '_top')
 
 
+# --- data that nothing refers to, behind a table (match.filled) ---------------------------------------------------------
+NAMES='static const char *weapon_state_names[] = { "WPS_none", "WPS_idle", "WPS_unholstering", "WPS_holstering", "WPS_spinup", "WPS_spindown", "WPS_attacking" };\n'
+TAIL='static const char *tail_a = "state";\nstatic const char *tail_b = "save";\nstatic const char *tail_c = "ui s menu_main:screen:ui_hdl_mainmenu ui/scripts/scr_mmenu.sc";\n'
+USE='''extern "C" __declspec(dllimport) int __cdecl _stricmp(const char *, const char *);
+class weapon_anim_set_t { public: virtual int find_id(const char *name); };
+int weapon_anim_set_t::find_id(const char *name) { for (int i = 0; i < 7; i++) { if (_stricmp(name, weapon_state_names[i]) == 0) return i; } return -1; }
+'''
+def tail(x): return res(settle('duke_base', (NAMES + x + USE, DLL)), '?find_id@weapon_anim_set_t')
+T3 = TAIL.splitlines(True)
+@attack('data behind a table (positive control)', 'the three pointers that follow the state names in the original')
+def f0(): return [('STRICT (control)' if s == 'FLAGGED' else 'ERROR', n, w) for s, n, w in tail(TAIL)]
+@attack('data behind a table: nothing there', 'the unit does not define what follows')
+def f1(): return tail('')
+@attack('data behind a table: one letter', 'a string behind one of the pointers is wrong')
+def f2(): return tail(TAIL.replace('"save"', '"sabe"'))
+@attack('data behind a table: incomplete', 'the last of three pointers is missing')
+def f3(): return tail(T3[0] + T3[1])
+@attack('data behind a table: order', 'two pointers are swapped')
+def f4(): return tail(T3[1] + T3[0] + T3[2])
+@attack('data behind a table: plain numbers', 'the addresses are written as numbers')
+def f5(): return tail('static int n[3] = { 0x10159e10, 0x10159e08, 0x10159e80 };\n')
+
+
 # --- assembly as a shortcut (tools/asmlist.py) --------------------------------------------------------------------------
 import asmlist
 SW = 'inline int swap_color(int color)\n{\n\t__asm {\n\t\tmov eax, color\n\t\trol eax, 8\n\t\tbswap eax\n\t\tmov color, eax\n\t}\n\treturn color;\n}\n'

@@ -7,15 +7,14 @@ extern const char *classname_monst_fly;
 
 class monst_fly_e : public class_12c288 {	// size 0xf14
 public:
-	snd_element_t *field_ef0;	// 0xef0
-	bool field_ef4;	// 0xef4
-	float field_ef8;	// 0xef8
-	int field_efc;	// 0xefc
-	int field_f00;	// 0xf00
-	int field_f04;	// 0xf04
-	float field_f08;	// 0xf08
+	snd_element_t *sound;	// 0xef0
+	bool alarmed;	// 0xef4, flies around alert_position
+	float alarm_time;	// 0xef8, end of the alarm; later the time of death
+	vec3_t alert_position;	// 0xefc
+	float brightness;	// 0xf08, 0..255
 	int morph_target_level;	// 0xf0c
-	c_item_t *field_f10;	// 0xf10
+	c_item_t *shader;	// 0xf10
+	static monst_anim_set_t anims;	// 0x17f798
 	monst_fly_e();
 	virtual ~monst_fly_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_morph_target_level; }
@@ -38,10 +37,10 @@ public:
 	virtual void vf_192(bool a1, bool a2, int a3, int a4);
 	virtual void vf_194(bool a1);
 	virtual void vf_197(const vec3_t &a1);
-	virtual const char *vf_204();
+	virtual const char *vf_204() { return "fly_anims"; }
 	virtual void vf_205();
-	virtual monst_anim_set_t *vf_206();
-	void sub_36ad0();
+	virtual monst_anim_set_t *vf_206() { return &anims; }
+	void draw_sprite();	// 0x36ad0
 	static evalue_def_t evd_morph_target_level;
 	static evalue_def_t *last_evalue_def() { return &evd_morph_target_level; }
 };

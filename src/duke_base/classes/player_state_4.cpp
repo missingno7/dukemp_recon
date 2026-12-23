@@ -40,6 +40,14 @@ void player_state_4_t::restore(actor_player_e *p, void *file)
 	vfs_read(file, &p->field_b1c, sizeof(p->field_b1c));
 }
 
+// Angles of a direction, in place.
+
+static inline void direction_to_angles(vec3_t *v)
+{
+	vec3_normalize(v);
+	cartes_2_ypr(v, *v);
+}
+
 void player_state_4_t::physics(actor_player_e *p)
 {
 	p->apply_gravity();

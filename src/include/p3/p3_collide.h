@@ -259,11 +259,11 @@ public:
     vec3_t local_pos;  // 0x14, relative to the object that is told
     vec3_t field_20;  // 0x20
     unsigned short material_idx;  // 0x2c, index for material_get_data
-    int field_30;  // 0x30
+    void *field_30;  // 0x30, what clip_vector and ray_collide return
     bool field_34;  // 0x34
     vec3_t field_38;  // 0x38
     vec3_t field_44;  // 0x44
-    int field_50;  // 0x50
+    float field_50;  // 0x50, speed of the object that moves (prism3d 0x10990)
     bool field_54;  // 0x54, cleared by collision_history_t::add
     float time;  // 0x58, the history is sorted by it
     P3_API colldesc_t();

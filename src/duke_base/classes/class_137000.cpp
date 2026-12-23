@@ -91,3 +91,9 @@ void class_137000::sub_8b580(class_137000 *object)
 		}
 	}
 }
+
+vec3_t class_137000::vf_94(float *radius)
+{
+	*radius = mass.bsphere.radius;
+	return get_world_pos();
+}

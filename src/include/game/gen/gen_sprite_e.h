@@ -12,7 +12,11 @@ public:
 	float y_tile;	// 0xa60
 	int sprite_type;	// 0xa64
 	c_item_t *field_a68;	// 0xa68
-	char unk_a6c[148];
+	vec3_t corners[4];	// 0xa6c
+	vec2_t uvs[4];	// 0xa9c
+	unsigned long colors[4];	// 0xabc
+	vec3_t corners2[4];	// 0xacc, the second quad of sprite_type 4
+	float radius;	// 0xafc
 	gen_sprite_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_sprite_type; }
 	virtual const char *get_classname() { return "gen_sprite"; }

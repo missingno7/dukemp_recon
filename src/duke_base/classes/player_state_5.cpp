@@ -46,6 +46,45 @@ void player_state_5_t::restore(actor_player_e *p, void *file)
 	spawn_search_stop();
 }
 
+void player_state_5_t::think(actor_player_e *p)
+{
+	double dt = p->server->loc_tdelta;
+	vec3_t pos(p->mass.r_position[0], 0.0f, p->mass.r_position[2]);
+	vf_17(p);
+	p->set_height_scale(1.0f);
+	vec3_t step;
+	step = p->mass.c_rotation;
+	ypr_2_cartes(&step, step);
+	step *= p->sub_775b0(0);
+	step *= V_MIN(0.1f, dt);
+	p->sub_77610(3);
+	float moved = (pos - (pos + step)).length_squared();
+	if (moved >= (pos - p->field_bec).length_squared()) {
+		step = p->field_bec - pos;
+		if (p->field_c04 == 0) {
+			p->sub_77610(9);
+			p->sub_775d0(6);
+		} else {
+			p->sub_77610(1);
+			p->sub_775d0(3);
+		}
+		p->mass.c_rotation = p->field_bf8;
+		p->vf_140();
+		p->move_along_ground(step);
+		if (p->field_b20) {
+			ypr_2_cartes(&step, p->mass.c_rotation);
+			p->field_b20->vf_113(p, &step);
+			p->field_b20->vf_120(p, step);
+		}
+	} else {
+		p->mass.c_rotation = p->field_bec - p->get_world_pos();
+		p->mass.c_rotation[1] = 0.0f;
+		vec3_normalize(&p->mass.c_rotation);
+		cartes_2_ypr(&p->mass.c_rotation, p->mass.c_rotation);
+		p->move_along_ground(step);
+	}
+}
+
 void player_state_5_t::physics(actor_player_e *p)
 {
 }

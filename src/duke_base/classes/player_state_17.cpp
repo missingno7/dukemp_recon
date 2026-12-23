@@ -38,3 +38,36 @@ void player_state_17_t::physics(actor_player_e *p)
 	game_module->sub_e7e00(p, &gravity);
 	p->force_insert(gravity, p->server->loc_tdelta);
 }
+
+void player_state_17_t::vf_16(actor_player_e *p)
+{
+	double dt = p->server->loc_tdelta;
+	unsigned int input = p->field_e00;
+	unsigned int old_input = p->field_e04;
+	p->sub_77610(1);
+	vec3_t move(0.0f, 0.0f, 0.0f);
+	move[2] += inp_impulse_value(0x67, 0);
+	move[2] -= inp_impulse_value(0x68, 0);
+	move[0] += inp_impulse_value(0x66, 0);
+	move[0] -= inp_impulse_value(0x65, 0);
+	move *= dt * 300.0;
+	p->mass.axial.matrix.mult_vector(&move);
+	move[1] = 0.0f;
+	vec3_t turn(inp_impulse_value(0xcc, 0) - inp_impulse_value(0xcb, 0), inp_impulse_value(0xc9, 0) - inp_impulse_value(0xca, 0), 0.0f);
+	p->mass.c_rotation += turn * 50.0f * dt;
+	p->set_transforms_dirty();
+	if (move.length_squared() > 0.001f) {
+		p->move_along_ground(move);
+		p->sub_77610(3);
+	}
+	if (p->field_df0) {
+		p->field_df0->command &= ~WPF_FIRE;
+		unsigned int fire = input & PI_FIRE;
+		if (p->field_df0->weapon == 1)
+			fire |= input & PI_FIRE2;
+		if (!p->field_df4 && fire && !p->sub_7e030(p->field_c1c))
+			p->field_df0->command |= WPF_FIRE;
+	}
+	if ((input & PI_JUMP) && !(old_input & PI_JUMP) && p->on_ground)
+		sub_88210(p);
+}

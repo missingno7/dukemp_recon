@@ -85,6 +85,7 @@ void actor_proj_prpg_e::init()
 	set_transforms_dirty();
 }
 
+// Not matched yet (4 bytes, see near/4f480.cpp); kept because it emits the vec3_t operators at 0x43c0 and 0x44b30.
 void actor_proj_prpg_e::c_handler()
 {
 	class_12da78::c_handler();
@@ -103,10 +104,12 @@ void actor_proj_prpg_e::c_handler()
 	if (time_left < 0.0f)
 		vf_136(mass.r_position);
 
-	vec3_t from = get_world_pos();
-	vec3_t to = from + mass.position_velocity * server->loc_tdelta;
+	vec3_t from;
+	from = get_world_pos();
+	vec3_t to;
+	to = from + mass.position_velocity * server->loc_tdelta;
 	vec3_t step = mass.position_velocity * server->loc_tdelta;
-	if (step.length_squared() > (get_world_pos() - launch_position).length_squared())
+	if (step.length_squared() > get_world_pos().dist_squared(launch_position))
 		from = launch_position;
 	else
 		from = from - step;

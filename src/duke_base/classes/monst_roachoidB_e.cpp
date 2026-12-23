@@ -117,7 +117,7 @@ void monst_roachoidB_e::sub_297a0()
 	float t = v_min(1.0f, ((float)server->loc_time - glopp_time) * 0.66f);
 	vec3_t position;
 	vec3_lerp(&position, &glopp_from, &glopp_to, t);
-	position[1] += t_sin_r(t * 3.141593f) * glopp_dist * 0.33f;
+	position[1] += t_sin_r(t * 3.14159265f) * glopp_dist * 0.33f;
 	glopp->sub_3e940(position);
 	if (t >= 1.0f) {
 		glopp->refs--;

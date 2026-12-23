@@ -13,6 +13,16 @@ struct weapon_sounds_t {	// size 0x1c
 		current = 0;
 		count = 5;
 	}
+	void load(const char *path)	// `count' copies
+	{
+		if (snd_new) {
+			for (int i = 0; i < count; i++) {
+				if (sounds[i])
+					snd_delete(sounds[i]);
+				sounds[i] = snd_new(path, 0, (entity_proc_t *)-1);
+			}
+		}
+	}
 	void release()
 	{
 		for (int i = 0; i < 5; i++) {

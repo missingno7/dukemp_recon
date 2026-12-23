@@ -389,7 +389,7 @@ unsigned __int64 tmr_get_cycles()
 	return ((unsigned __int64)hi << 32) | lo;
 }
 
-unsigned int tmr_cycles_to_usec(unsigned __int64 cycles)
+unsigned __int64 tmr_cycles_to_usec(unsigned __int64 cycles)
 {
-	return (unsigned int)(cycles / p3d_get_cpu_speed());
+	return cycles / p3d_get_cpu_speed();
 }

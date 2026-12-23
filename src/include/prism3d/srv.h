@@ -11,17 +11,6 @@
 
 struct vfs_file;
 
-// Collision space of a world (0xe520-0x11d90); name ours.
-class phys_space_t {  // size 0x180
-public:
-	phys_space_t();
-	~phys_space_t();
-	void insert(entity_t *e);
-	void remove(entity_t *e);
-	void step(double time);
-	char unk_0[0x180];
-};
-
 struct spawn_request_t {  // size 0xa8, request for an entity that the server has not answered yet
 	char script[128];
 	char name[32];          // 0x80
@@ -79,7 +68,7 @@ public:
 	unsigned char next_request;  // 0x490
 	bmem_manager request_mm;    // 0x494
 	vdatalist_t requests;       // 0x4a8  spawn_request_t
-	phys_space_t *space;        // 0x4b8
+	class physics_t *physics;   // 0x4b8, see physics.h
 	void *playback;             // 0x4bc
 };
 

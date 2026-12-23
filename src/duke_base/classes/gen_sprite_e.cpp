@@ -39,3 +39,43 @@ void gen_sprite_e::destroy()
 		ci_dec_refs(field_a68);
 	}
 }
+
+void gen_sprite_e::init()
+{
+	object_e::init();
+	field_a68 = mm_precache(shader);
+
+	uvs[2].set(0.0f, 0.0f);
+	uvs[3].set(x_tile, 0.0f);
+	uvs[0].set(x_tile, y_tile);
+	uvs[1].set(0.0f, y_tile);
+	colors[0] = 0xffffffff;
+	colors[1] = 0xffffffff;
+	colors[2] = 0xffffffff;
+	colors[3] = 0xffffffff;
+	radius = __max(x_size, y_size);
+
+	if (sprite_type == 4) {
+		int i;
+		for (i = 0; i < 4; i++)
+			corners[i] = mass.r_position;
+		for (i = 0; i < 4; i++)
+			corners2[i] = mass.r_position;
+
+		corners[2][1] += y_size;
+		corners[3][1] += y_size;
+		vec3_t width(x_size * 0.5f, 0.0f, 0.0f);
+		corners[1] += width;
+		corners[2] += width;
+		corners[0] -= width;
+		corners[3] -= width;
+
+		corners2[2][1] += y_size;
+		corners2[3][1] += y_size;
+		vec3_t depth(0.0f, 0.0f, x_size * 0.5f);
+		corners2[1] -= depth;
+		corners2[2] -= depth;
+		corners2[0] += depth;
+		corners2[3] += depth;
+	}
+}

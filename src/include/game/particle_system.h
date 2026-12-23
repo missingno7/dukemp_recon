@@ -76,10 +76,13 @@ struct psys_mesh_part_t {	// size 0x1c
 
 struct psys_mesh_t {	// size 0x20
 	bool used;	// 0x0
-	char unk_4[16];
+	float min_size;	// 0x4
+	float max_size;	// 0x8
+	int min_count;	// 0xc
+	int max_count;	// 0x10
 	skmod_model_t *item;	// 0x14
 	psys_mesh_part_t *parts;	// 0x18
-	int field_1c;	// 0x1c
+	int decal_type;	// 0x1c, see psys_debris_t
 };
 
 // A piece that flies away: one of the meshes of the system
@@ -129,6 +132,17 @@ struct psys_sounds_t {	// size 0x14
 		return sound;
 	}
 	~psys_sounds_t() {}
+	// loads the sound into the first `count' slots, which the user sets; inlined into the users
+	void load(const char *name, entity_proc_t *server)
+	{
+		if (snd_new) {
+			for (int i = 0; i < count; i++) {
+				if (sounds[i])
+					snd_delete(sounds[i]);
+				sounds[i] = snd_new(name, 0, server);
+			}
+		}
+	}
 	void release()
 	{
 		for (int i = 0; i < 3; i++) {

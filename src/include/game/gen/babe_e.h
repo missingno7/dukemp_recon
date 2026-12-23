@@ -29,7 +29,6 @@ public:
 	float field_e54;	// 0xe54
 	snd_element_t *field_e58;	// 0xe58
 	float field_e5c;	// 0xe5c
-	double get_time() const { return server->loc_time; }	// existence and name inferred, as in class_12b838
 	babe_e();
 	virtual ~babe_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_skin; }

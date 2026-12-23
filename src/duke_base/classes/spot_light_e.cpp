@@ -1,9 +1,9 @@
 // First draft by tools/classgen.py, maintained by hand; names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/spot_light_e.h"
-#include "p3/if_rend.h"
 #include "game/gen/game_module_t.h"
 #include "p3/p3_asm.h"
+#include "p3/if_rend.h"
 #include <stddef.h>
 
 static const bool def_start_on = true;
@@ -69,6 +69,7 @@ void spot_light_e::init()
 	activate.receive(sid, uid, start_on);
 }
 
+// Called by luminate (near/108700.cpp); p3shared has the same body (r_ops.cpp).
 unsigned long pack_light_color(float r, float g, float b)
 {
 	unsigned int ir = round_int(r);

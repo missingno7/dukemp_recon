@@ -90,5 +90,7 @@
 {"at": "duke_base:0x116c40", "old": "?vf_78@ui_inputline_e@@UAEXH@Z", "new": "?vf_78@ui_inputline_e@@UAEXPAUui_event_t@@@Z", "why": "the argument is the input event of the ui manager (game/ui_event.h); names ours"},
 {"at": "duke_base:0x1191e0", "old": "?vf_78@ui_historyline_e@@UAEXH@Z", "new": "?vf_78@ui_historyline_e@@UAEXPAUui_event_t@@@Z", "why": "the argument is the input event of the ui manager (game/ui_event.h); names ours"},
 {"at": "prism3d:0xc6d0", "old": "?try_connect_world@spawn_mgr_t@@QAEPAVclient_world_t@@PBD@Z", "new": "?try_connect_world@spawner_t@@QAEPAVserver_t@@PBD@Z", "why": "class names of the original: '<spawner_t> game_proc NULL when trying to free a server!' at 0xcf11; server_t from game_proc_t::world_alloc (exported by p3shared, called at 0xceee)"},
-{"at": "prism3d:0x1b640", "old": "?vf_19@entity_proc_t@@UAEXHH@Z", "new": "?draw@entity_proc_t@@UAEXPBVvec3_t@@0@Z", "why": "both arguments are points: server_t overrides it (0xa1a0) and passes them to the world, spawn_draw_server passes the eye twice"}
+{"at": "prism3d:0x1b640", "old": "?vf_19@entity_proc_t@@UAEXHH@Z", "new": "?draw@entity_proc_t@@UAEXPBVvec3_t@@0@Z", "why": "both arguments are points: server_t overrides it (0xa1a0) and passes them to the world, spawn_draw_server passes the eye twice"},
+{"at": "duke_base:0x114cd0", "old": "?vf_69@ui_view_e@@UAEXPAVrect_t@@@Z", "new": "?get_coords@ui_view_e@@UAEXPAVrect_t@@@Z", "why": "meaning of the function read from its code; names are ours"},
+{"at": "duke_base:0x9a460", "old": "?sub_9a460@area_ladder_e@@QAE_NPAVactor_player_e@@H@Z", "new": "?sub_9a460@area_ladder_e@@QAE_NPAVactor_player_e@@PA_N@Z", "why": "0x86120 passes the address of a bool"}
 ]

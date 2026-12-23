@@ -91,3 +91,56 @@ void mechnukem_crane_e::load_model()
 {
 	set_model_skin("models/e08/monst/mechnukem_crane.grn", "models/e08/monst/mechnukem_crane.shd");
 }
+
+void mechnukem_crane_e::c_handler()
+{
+	static const float rope_offset[4][3] = { { -20.0f, 0.0f, 0.0f }, { 20.0f, 0.0f, 0.0f }, { -300.0f, 0.0f, 0.0f }, { 300.0f, 0.0f, 0.0f } };
+	bool finished = false;
+	float track_distance;
+	if (load) {
+		int i;
+		boss_mechnukem_head_e *actor = 0;
+		if ((load->type & 2) && (load->type_user & 0x1000000))
+			actor = (boss_mechnukem_head_e *)load;
+		if (actor && (actor->field_f4c == 1 || actor->field_f4c == 0)) {
+			float height = mass.r_position[1];
+			mass.r_position.set(0.0f, 0.0f, -100.0f);
+			((object_e *)load)->mass.axial.matrix.mult_point(&mass.r_position);
+			mass.r_position[1] = height;
+			set_transforms_dirty();
+		}
+		if (actor && (actor->field_f4c == 2 || actor->field_f4c == 5)) {
+			finished = true;
+			for (i = 0; i < 4; i++) {
+				if (ropes[i])
+					srv_kill(ropes[i]->server, ropes[i]);
+				ropes[i] = 0;
+			}
+			if (track && (unsigned int)track->route_point_count > 0) {
+				vec3_t delta;
+				delta = track->route_point[0] - mass.r_position;
+				float distance = delta.length();
+				if (distance > 0.001f) {
+					delta.normalize();
+					float step = (float)get_tdelta() * 20.0f;
+					delta *= __min(step, distance);
+					set_delta(delta);
+				}
+			}
+		} else {
+			update_transforms();
+			for (i = 0; i < 4; i++) {
+				if (ropes[i]) {
+					ropes[i]->mass.r_position.set(rope_offset[i][0], rope_offset[i][1], rope_offset[i][2]);
+					mass.axial.matrix.mult_point(&ropes[i]->mass.r_position, ropes[i]->mass.r_position);
+					ropes[i]->set_transforms_dirty();
+				}
+			}
+		}
+		if (track && start_final_trans.get_value()) {
+			track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x21, &track_distance, 0);
+		}
+		if (finished)
+			srv_kill(server, this);
+	}
+}

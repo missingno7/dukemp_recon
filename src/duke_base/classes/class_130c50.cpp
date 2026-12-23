@@ -59,15 +59,6 @@ void class_130c50::init()
 	}
 }
 
-int class_130c50::vf_143(const char *name)
-{
-	for (int i = 0; i < WPS_COUNT; i++) {
-		if (stricmp(name, weapon_state_names[i]) == 0)
-			return i;
-	}
-	return -1;
-}
-
 void class_130c50::vf_132(vec3_t *dir)
 {
 	class_137378 *actor = (class_137378 *)owner;

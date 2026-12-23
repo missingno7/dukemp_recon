@@ -143,7 +143,7 @@ public:
 	virtual bool vf_156();	// slot 156
 	virtual bool vf_157();	// slot 157
 	virtual bool vf_158(const vec3_t &a1);	// slot 158
-	virtual int vf_159(const vec3_t &a1);	// slot 159
+	virtual bool vf_159(const vec3_t &a1);	// slot 159
 	virtual bool vf_160(object_e *a1);	// slot 160
 	virtual bool vf_161(object_e *a1);	// slot 161
 	virtual bool vf_162();	// slot 162
@@ -198,7 +198,6 @@ public:
 	virtual void vf_211();	// slot 211
 	virtual void vf_212();	// slot 212
 	virtual void vf_213();	// slot 213
-	double get_time() const { return server->loc_time; }	// existence and name inferred: 0x1b700
 	float get_scale() const { return scale; }	// existence and name inferred: 0x23920
 	void sub_2ea30(float time, bool set);
 	void sub_305b0();

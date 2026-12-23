@@ -103,9 +103,7 @@ public:
 	float field_e5c;	// 0xe5c
 	vec3_t field_e60;	// 0xe60
 	vec3_t field_e6c;	// 0xe6c: position when the last jump or fall began
-	char unk_e78[4];
-	float field_e7c;	// 0xe7c: greatest height
-	char unk_e80[4];
+	vec3_t field_e78;	// 0xe78: only the height is used, the greatest one
 	vec3_t field_e84;	// 0xe84: position when the fall began
 	vec3_t field_e90;	// 0xe90: additional rotation
 	vec3_t field_e9c;	// 0xe9c: last position

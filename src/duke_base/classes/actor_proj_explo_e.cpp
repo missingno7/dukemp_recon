@@ -26,11 +26,6 @@ void actor_proj_explo_e::init()
 	mass.stop_matcher.deny_superset(2, 0x20000000, false);
 }
 
-void actor_proj_explo_e::destroy()
-{
-	class_12d858::destroy();
-}
-
 void actor_proj_explo_e::c_handler()
 {
 	class_12d858::c_handler();
@@ -41,8 +36,13 @@ void actor_proj_explo_e::c_handler()
 
 void actor_proj_explo_e::vf_131(const char *key, float value)
 {
-	if (strcmp(key, "radius") == 0)
+	if (strcmp("radius", key) == 0)
 		damage_radius = value;
-	else if (strcmp(key, "amount") == 0)
+	else if (strcmp("amount", key) == 0)
 		damage = value;
+}
+
+void actor_proj_explo_e::destroy()
+{
+	class_12d858::destroy();
 }

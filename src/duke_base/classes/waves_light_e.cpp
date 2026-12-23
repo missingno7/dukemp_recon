@@ -2,6 +2,11 @@
 #include "game/weapon_states.h"
 #include "game/gen/waves_light_e.h"
 #include "game/gen/game_module_t.h"
+#include "p3/if_rend.h"
+#include "p3/p3_image.h"
+#include "p3/p3_render.h"
+#include <malloc.h>
+#include <math.h>
 #include <stddef.h>
 
 static const bool def_start_on = true;
@@ -90,5 +95,42 @@ void waves_light_e::handler()
 			field_a80 -= delta * speed;
 		else
 			field_a80 += delta * speed;
+	}
+}
+
+// The bitmap gets a pattern of rings around the foot of the light on the surface.
+void waves_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *lightmap, const matrix_t &matrix)
+{
+	if (activate.value) {
+		vec3_t pos = get_world_pos();
+		mult_point_matrixf(&pos, &pos, &matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		const vec3_t *points = proto->packet[0]->driver->control_points(proto->packet[0]);
+		const vec4_t *equation = proto->packet[0]->driver->equation(proto->packet[0]);
+		vec3_t offset;
+		offset.subm(pos, points[0]);
+		float s, t, height;
+		solve_formulas(points[1], points[2], *(const vec3_t *)equation, offset, &s, &t, &height);
+
+		unsigned int width = lightmap->x_size;
+		unsigned int rows = lightmap->y_size;
+		unsigned char *p = (unsigned char *)_alloca(width * rows);
+		unsigned char *levels = p;
+
+		float du = points[1].length() / wave_size_x;
+		float dv = points[2].length() / wave_size_y;
+		float u = -(du * s);
+		float u_start = u;
+		float v = -(dv * t);
+		float amplitude = (max - min) * 0.5f;
+		for (unsigned int y = 0; y < rows; y++) {
+			for (unsigned int x = 0; x < width; x++) {
+				*p++ = (int)((sin((sqrt_rgh(u * u + v * v) + field_a80) * 6.2831855f) * amplitude + min) * mass.scale) >> 8;
+				u += du;
+			}
+			u = u_start;
+			v += dv;
+		}
+		map_add_map_scaled_patch((unsigned char *)bitmap->surface, (const unsigned char *)lightmap->surface, levels, bitmap->x_size, bitmap->y_size, width, rows, lightmap->x_orig, lightmap->y_orig);
+		bitmap->set_change(lightmap->x_orig, lightmap->y_orig, lightmap->x_orig + lightmap->x_size, lightmap->y_orig + lightmap->y_size);
 	}
 }

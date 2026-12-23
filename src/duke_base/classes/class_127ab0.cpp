@@ -454,7 +454,6 @@ void class_127ab0::sub_1a500()
 	if (wm_get_object) {
 		object_e *view = (object_e *)wm_get_object(0);
 		if (view && (view->type & 2) && (view->type_user & 0x200)) {
-			vec3_t v4;
 			vec3_t v2;
 			v2 = view->get_world_pos();
 			vec3_t v3 = v1 - v2;

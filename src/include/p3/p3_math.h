@@ -124,7 +124,8 @@ public:
         dp()[2] = V_MAX(dp()[2], v.dp()[2]);
         return *this;
     }
-    // The map of duke_base needs a pair with fewer nested calls than minimum() and maximum(), see the inlined copies in
+    // Not the same bodies as minimum() and maximum(): of the eight spellings with x and dp()[0] only this one fits the map, and
+    // it does not fit cd_mesh.cpp. Inlined copies:
     // duke_base 0xf0880 and 0xf01c0. Names and bodies are ours.
     vec3_t &lower(const vec3_t &v)
     {
@@ -306,9 +307,9 @@ public:
     P3_API void expand();
     P3_API bool overlap(bsphere_t *);
     unsigned char overlap_point(const vec3_t &); // bool?
-    unsigned char overlap_edge(const vec3_t &, const vec3_t &, const vec3_t *); // bool?
-    unsigned char overlap_edge(const vec3_t &, const vec3_t &, float, float *); // bool?
-    unsigned char overlap_edge(const vec3_t &, const vec3_t &, float *); // bool?
+    bool overlap_edge(const vec3_t &, const vec3_t &, const vec3_t *); // bool?
+    bool overlap_edge(const vec3_t &, const vec3_t &, float, float *);  // body: prism3d/physics.h
+    bool overlap_edge(const vec3_t &, const vec3_t &, float *);  // body: prism3d/physics.h
     // compiler generated: bsphere_t, operator=
 };
 

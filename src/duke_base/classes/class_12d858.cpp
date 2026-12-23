@@ -6,6 +6,15 @@
 #include "p3/p3_collide.h"
 #include "pmd/engine_inline.h"
 
+void class_12d858::destroy()
+{
+	actor_model_e::destroy();
+}
+
+void class_12d858::vf_132()
+{
+}
+
 class_12d858::class_12d858()
 {
 	type_user |= 0x400;
@@ -64,15 +73,6 @@ void class_12d858::init()
 		if (_stricmp(skmod_get_part_name(model_inst, i), "hide") == 0)
 			skmod_set_part_visible(model_inst, i, false);
 	}
-}
-
-void class_12d858::destroy()
-{
-	actor_model_e::destroy();
-}
-
-void class_12d858::vf_132()
-{
 }
 
 void class_12d858::c_handler()
@@ -307,10 +307,6 @@ void class_12d858::apply_acceleration(const vec3_t &a1)
 	cartes_2_ypr(&mass.c_rotation, a1);
 }
 
-void class_12d858::vf_131(const char *key, float value)
-{
-}
-
 void class_12d858::store_user_state(void *a1)
 {
 	int version = 1;
@@ -335,4 +331,8 @@ void class_12d858::restore_user_state(void *a1)
 	vfs_read(a1, &damage, 4);
 	vfs_read(a1, &damage_radius, 4);
 	vfs_read(a1, &field_bc8, 4);
+}
+
+void class_12d858::vf_131(const char *key, float value)
+{
 }

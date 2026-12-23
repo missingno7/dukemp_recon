@@ -9,60 +9,55 @@
 #include "game/gen/game_module_t.h"
 #include "p3/p3_defs.h"
 
-struct help_key_t {	// view with the key of an impulse, names ours
-	int id;
-	const char *device;	// "K" keyboard, "J" joystick
-	const char *impulse;
-};
-
 static int last_axis;	// 0x1826b4: of the joystick
 
-static help_key_t help_keys[] = {	// 0x1689f8
-	{ 10, "K", "left" },
-	{ 11, "J", "left" },
-	{ 12, "K", "right" },
-	{ 13, "J", "right" },
-	{ 14, "K", "jump" },
-	{ 15, "J", "jump" },
-	{ 16, "K", "attack" },
-	{ 17, "J", "attack" },
-	{ 18, "K", "down" },
-	{ 19, "J", "down" },
-	{ 100, "K", "kick" },
-	{ 101, "J", "kick" },
-	{ 102, "K", "kick" },
-	{ 103, "J", "kick" },
-	{ 104, "K", "kick" },
-	{ 105, "J", "kick" },
-	{ 40, "K", "left" },
-	{ 41, "J", "left" },
-	{ 42, "K", "right" },
-	{ 43, "J", "right" },
-	{ 44, "K", "attack" },
-	{ 45, "J", "attack" },
-	{ 46, "K", "up" },
-	{ 47, "J", "up" },
-	{ 48, "K", "down" },
-	{ 49, "J", "down" },
-	{ 60, "K", "up" },
-	{ 61, "J", "up" },
-	{ 62, "K", "attack" },
-	{ 63, "J", "attack" },
-	{ 64, "K", "jump" },
-	{ 65, "J", "jump" },
-	{ 66, "K", "left" },
-	{ 67, "J", "left" },
-	{ 68, "K", "right" },
-	{ 69, "J", "right" },
-	{ 82, "K", "up" },
-	{ 83, "J", "up" },
-	{ 84, "K", "down" },
-	{ 85, "J", "down" },
-	{ 86, "K", "left" },
-	{ 87, "J", "left" },
-	{ 88, "K", "right" },
-	{ 89, "J", "right" },
-	{ 0, "None", "None" }
+// Views with the key of an impulse: identifier, device ("K" keyboard, "J" joystick), impulse. The end is a single 0. Name ours.
+static int help_keys[] = {	// 0x1689f8
+	10, (int)"K", (int)"left",
+	11, (int)"J", (int)"left",
+	12, (int)"K", (int)"right",
+	13, (int)"J", (int)"right",
+	14, (int)"K", (int)"jump",
+	15, (int)"J", (int)"jump",
+	16, (int)"K", (int)"attack",
+	17, (int)"J", (int)"attack",
+	18, (int)"K", (int)"down",
+	19, (int)"J", (int)"down",
+	100, (int)"K", (int)"kick",
+	101, (int)"J", (int)"kick",
+	102, (int)"K", (int)"kick",
+	103, (int)"J", (int)"kick",
+	104, (int)"K", (int)"kick",
+	105, (int)"J", (int)"kick",
+	40, (int)"K", (int)"left",
+	41, (int)"J", (int)"left",
+	42, (int)"K", (int)"right",
+	43, (int)"J", (int)"right",
+	44, (int)"K", (int)"attack",
+	45, (int)"J", (int)"attack",
+	46, (int)"K", (int)"up",
+	47, (int)"J", (int)"up",
+	48, (int)"K", (int)"down",
+	49, (int)"J", (int)"down",
+	60, (int)"K", (int)"up",
+	61, (int)"J", (int)"up",
+	62, (int)"K", (int)"attack",
+	63, (int)"J", (int)"attack",
+	64, (int)"K", (int)"jump",
+	65, (int)"J", (int)"jump",
+	66, (int)"K", (int)"left",
+	67, (int)"J", (int)"left",
+	68, (int)"K", (int)"right",
+	69, (int)"J", (int)"right",
+	82, (int)"K", (int)"up",
+	83, (int)"J", (int)"up",
+	84, (int)"K", (int)"down",
+	85, (int)"J", (int)"down",
+	86, (int)"K", (int)"left",
+	87, (int)"J", (int)"left",
+	88, (int)"K", (int)"right",
+	89, (int)"J", (int)"right",
+	0
 };
 
 ui_hdl_help_e::ui_hdl_help_e()
@@ -95,14 +90,14 @@ void ui_hdl_help_e::vf_70()
 	char format[512];
 	char str[512];
 	char title[1024];
-	help_key_t *key = help_keys;
+	int *key = help_keys;
 
 	ui_handler_default_e::vf_70();
-	for (; key->id; key++) {
-		ui_text_e *view = (ui_text_e *)window->vf_74(key->id);
+	for (; key[0]; key += 3) {
+		ui_text_e *view = (ui_text_e *)window->vf_74(key[0]);
 		if (view) {
-			strcpy(format, texts[key->id].get_text());
-			sprintf(str, format, sub_a0da0(key->device, key->impulse));
+			strcpy(format, texts[key[0]].get_text());
+			sprintf(str, format, sub_a0da0((const char *)key[1], (const char *)key[2]));
 			view->text = str;
 			view->vf_83(1);
 		}

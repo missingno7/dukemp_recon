@@ -40,8 +40,8 @@ void psm_proc_t::system()
 	if (pending_signal) {
 		mm_mem_free_unreferenced_ops(&psm_ops);
 		mm_remove_unreferenced_ops(&psm_ops);
-		mm_mem_free_unreferenced_ops(&psm_inst_ops);
-		mm_remove_unreferenced_ops(&psm_inst_ops);
+		mm_mem_free_unreferenced_ops(&psm_anim_ops);
+		mm_remove_unreferenced_ops(&psm_anim_ops);
 	}
 	vprocess_t::system();
 }
@@ -65,8 +65,8 @@ extern "C" __declspec(dllexport) dlguard_proc_t *DLL_register(dlguard_proc_t *ho
 	psm_dlguard = new psm_proc_t(handle);
 	process_add(psm_dlguard, -1, 0, 0);
 	ci_makeup_ops(&psm_ops);
-	ci_makeup_ops(&psm_inst_ops);
 	ci_makeup_ops(&psm_anim_ops);
+	ci_makeup_ops(&psm_inst_ops);
 	psm_loader_handle = mm_register_loader(0, psm_loader, 0);
 	psm_anim_loader_handle = mm_register_loader(0, psm_anim_loader, 0);
 	return psm_dlguard;

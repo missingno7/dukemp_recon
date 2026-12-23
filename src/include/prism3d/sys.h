@@ -38,6 +38,6 @@ P3_EXPORT void sys_version(int *system, int *minor, int *major);
 
 P3_EXPORT unsigned __int64 tmr_read();
 P3_EXPORT unsigned __int64 tmr_get_cycles();
-P3_EXPORT unsigned int tmr_cycles_to_usec(unsigned __int64 cycles);
+P3_EXPORT unsigned __int64 tmr_cycles_to_usec(unsigned __int64 cycles);
 
 #endif
