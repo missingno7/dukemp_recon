@@ -66,6 +66,7 @@ bool skeleton::SetMaster(controller &Controller, skeleton *Master)
 	return true;
 }
 
+// Near (inline budget): the original calls the vector3, quaternion and matrix3 constructors of both transform() where the first two are expanded here.
 bool skeleton::Attach(controller &Controller, skeleton *Other, uint32 OtherBone, uint32 OwnBone, uint32 Keep, uint32 Unused)
 {
 	bool Circle = false;
@@ -125,6 +126,7 @@ void skeleton::Update(controller &Controller, frame_scope &Scope)
 	}
 }
 
+// Near (inline budget): the original calls SetCount<bone> (0x168b0) and the quaternion constructor, this text expands SetCount.
 skeleton::skeleton() : RootIndex(0), Bones(1, bone()), field_5c(0), field_6c(true), field_6d(true), field_70(this), field_74(0), field_78(FrameNumber - 1), field_7c(Zero), field_88(Identity)
 {
 }

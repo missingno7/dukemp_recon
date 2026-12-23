@@ -4,6 +4,11 @@
 
 static char const *const MemoryName = "Memory";
 
+call_log::~call_log()
+{
+	Stop();
+}
+
 void call_log::Stop()
 {
 	if (File) {

@@ -135,6 +135,7 @@ point_lists *shape::GetPoints(uint32 Index)
 	return Result;
 }
 
+// Not equal yet: array<point_lists>::Resize is expanded here, the original calls it (0x263d0). Inlining budget.
 void shape::Read(section const &Section)
 {
 	Clear();

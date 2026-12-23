@@ -1,5 +1,11 @@
 {
 "granny": {
+    "?GetDuration@rst_affector@cas@@UAENXZ": {"rva": "0x2da30", "evidence": "vtable 0x5fed4 slot 1"},
+    "?Affect@rst_affector@cas@@UAEXNNNM@Z": {"rva": "0x2da40", "evidence": "vtable 0x5fed4 slot 2"},
+    "?Notify@rst_affector@cas@@UAEXPAXH@Z": {"rva": "0x2db90", "evidence": "vtable 0x5fed4 slot 3"},
+    "??0rst_affector@cas@@QAE@ABV?$reference@Vrst_controller@cas@@@@IAAVskeleton@@1PAV3@@Z": {"rva": "0x2dbb0", "evidence": "stores vtable 0x5fed4"},
+    "??_Grst_affector@cas@@UAEPAXI@Z": {"rva": "0x2dc80", "evidence": "vtable 0x5fed4 slot 0"},
+    "??1rst_affector@cas@@UAE@XZ": {"rva": "0x2dca0", "evidence": "called in 0x2dc80"},
 "??0?$collection@Vmesh@@@@QAE@XZ": {"rva": "0x18d80", "evidence": "instantiation in unit 0x18640"},
 "??0?$collection@Vrst_controller@cas@@@@QAE@XZ": {"rva": "0x18d80", "evidence": "instantiation in unit 0x18640"},
 "??0?$collection@Vtexture@@@@QAE@XZ": {"rva": "0x18d80", "evidence": "instantiation in unit 0x18640"},

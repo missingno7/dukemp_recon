@@ -149,7 +149,36 @@ public:
 	typedef splay_node<K, V> node;
 
 	splay_tree(compare<K> const &NewCompare = compare<K>()) : Count(0), Root(0), Compare(NewCompare) {}
-	~splay_tree();
+	// Near inside 0x31640: the second search inlines one rotation more than the original (same cause as FindAndSplay 0x3c090).
+	~splay_tree()
+	{
+		while (Root) {
+			node *Removed = Root;
+			Remove(Removed);
+		}
+	}
+	void Remove(node *Removed)
+	{
+		if (Root && Root->Splay(Removed->Key, Root, Compare) == 0) {
+			node *Left = Root->Left;
+			node *Right = Root->Right;
+			Root = 0;
+			if (Left) {
+				Root = Left;
+				Left->Parent = 0;
+				if (Right) {
+					Root->Splay(Removed->Key, Root, Compare);
+					Root->Right = Right;
+					Right->Parent = Root;
+				}
+			} else if (Right) {
+				Root = Right;
+				Right->Parent = 0;
+			}
+			delete Removed;
+			--Count;
+		}
+	}
 	node *Set(K const &Key, V const &Value);
 	int Find(K const &Key);
 	bool Get(K Key, V &Result)

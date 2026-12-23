@@ -60,5 +60,10 @@
 {"src": "src/granny/texture.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/shape.cpp", "module": "granny", "profile": "granny"},
 {"src": "src/granny/triangle_groups.cpp", "module": "granny", "profile": "granny"},
-{"src": "src/granny/granny_file.cpp", "module": "granny", "profile": "granny"}
+{"src": "src/granny/granny_file.cpp", "module": "granny", "profile": "granny"},
+  {
+   "src": "src/granny/rst_affector.cpp",
+   "module": "granny",
+   "profile": "granny"
+  }
 ]}
