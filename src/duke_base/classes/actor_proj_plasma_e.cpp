@@ -361,6 +361,32 @@ void actor_proj_plasma_e::sub_4e750(plasma_finger_t *f)
 	}
 }
 
+void actor_proj_plasma_e::sub_4e8f0()
+{
+	if (particle_shader) {
+		vec3_t camera;
+		sprite_t s;
+		s.pos.set(0.0f, 0.0f, 0.0f);
+		s.color = 0xffffffff;
+		s.size = scale * 5.0f;
+		s.rotation = 0.0f;
+		s.uv0.set(0.0f, 0.0f);
+		s.uv1.set(1.0f, 1.0f);
+		rend_get_camera(&camera);
+		camera = camera - get_world_pos();
+		camera.normalize();
+		camera *= 10.0f;
+		matrix_t m;
+		m.unify();
+		vec3_t pos = get_world_pos() + camera;
+		m.translate(pos);
+		rend_push_mult(&m, &m);
+		vec3_t origin(0.0f, 0.0f, 0.0f);
+		rend_sprite(particle_shader, origin, 255.0f, 1, &s, 0.1f, 0.1f, 0, -1.0f);
+		rend_pop();
+	}
+}
+
 void actor_proj_plasma_e::sub_4ead0()
 {
 	vec3_t origin(0.0f, 0.0f, 0.0f);

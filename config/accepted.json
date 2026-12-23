@@ -2177,6 +2177,7 @@
 "duke_base:0x4e680": {"name": "?sub_4e680@actor_proj_plasma_e@@QAEXXZ", "size": 48, "unit": "src/duke_base/classes/actor_proj_plasma_e.cpp"},
 "duke_base:0x4e6b0": {"name": "?sub_4e6b0@actor_proj_plasma_e@@QAEXXZ", "size": 160, "unit": "src/duke_base/classes/actor_proj_plasma_e.cpp", "self": 1},
 "duke_base:0x4e750": {"name": "?sub_4e750@actor_proj_plasma_e@@QAEXPAUplasma_finger_t@@@Z", "size": 416, "unit": "src/duke_base/classes/actor_proj_plasma_e.cpp"},
+"duke_base:0x4e8f0": {"name": "?sub_4e8f0@actor_proj_plasma_e@@QAEXXZ", "size": 480, "unit": "src/duke_base/classes/actor_proj_plasma_e.cpp", "self": 1},
 "duke_base:0x4ead0": {"name": "?sub_4ead0@actor_proj_plasma_e@@QAEXXZ", "size": 96, "unit": "src/duke_base/classes/actor_proj_plasma_e.cpp"},
 "duke_base:0x4eb30": {"name": "?sub_4eb30@actor_proj_plasma_e@@QAEXXZ", "size": 192, "unit": "src/duke_base/classes/actor_proj_plasma_e.cpp"},
 "duke_base:0x4ebf0": {"name": "?sub_4ebf0@actor_proj_plasma_e@@QAEXXZ", "size": 208, "unit": "src/duke_base/classes/actor_proj_plasma_e.cpp"},
