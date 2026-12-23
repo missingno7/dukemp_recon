@@ -813,7 +813,8 @@ P3_EXPORT void inp_event(inp_event_t *e)
 		v_assert(0);
 }
 
-#define CONFIG_HEADER "\r\n\r\n# prism3d bind config data\r\n\r\n"
+// An array: the text stands directly behind the other data of the file (0x6c268). Name ours.
+static char config_header[] = "\r\n\r\n# prism3d bind config data\r\n\r\n";
 
 void inp_store_bindings(const char *path)
 {
@@ -825,7 +826,7 @@ void inp_store_bindings(const char *path)
 	if (!f)
 		return;
 	verbose("storing bound commands");
-	vfs_write(f, CONFIG_HEADER, strlen(CONFIG_HEADER));
+	vfs_write(f, config_header, strlen(config_header));
 	for (i = 0, t = triggers; i < TRIGGERS; i++, t++) {
 		if (t->bind && t->bind->archive) {
 			v_snprintf(line, sizeof(line), "bind_cmd %s \"%s\"%s\r\n", t->name, t->bind->command, t->bind->always ? " 1" : "");

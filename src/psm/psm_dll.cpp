@@ -20,7 +20,7 @@ public:
 
 static psm_proc_t *psm_dlguard = 0;
 static int psm_loader_handle;
-static int psm_anim_loader_handle;
+static int psm_adata_l_handle;	// name ours, chosen for its place in .bss (0xc5b0)
 
 void psm_dll_lock()
 {
@@ -50,7 +50,7 @@ void psm_proc_t::system()
 void psm_proc_t::dll_finish()
 {
 	mm_unregister_loader(psm_loader_handle);
-	mm_unregister_loader(psm_anim_loader_handle);
+	mm_unregister_loader(psm_adata_l_handle);
 }
 
 extern "C" __declspec(dllexport) dlguard_proc_t *DLL_register(dlguard_proc_t *host, void *handle)
@@ -69,7 +69,7 @@ extern "C" __declspec(dllexport) dlguard_proc_t *DLL_register(dlguard_proc_t *ho
 	ci_makeup_ops(&psm_anim_ops);
 	ci_makeup_ops(&psm_inst_ops);
 	psm_loader_handle = mm_register_loader(0, psm_loader, 0);
-	psm_anim_loader_handle = mm_register_loader(0, psm_anim_loader, 0);
+	psm_adata_l_handle = mm_register_loader(0, psm_anim_loader, 0);
 	return psm_dlguard;
 }
 

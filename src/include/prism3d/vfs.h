@@ -75,6 +75,7 @@ struct vfs_ops {
 	int (*stat)(vfs_inode *n, struct _stat *st);                        // 0x68
 	int (*fstat)(vfs_file *f, struct _stat *st);                        // 0x6c
 	int (*unlink)(vfs_dirent *e, vfs_inode *dir);                       // 0x70
+	void *unk_74;                                                       // 0x74  size PROVEN by the place of the string behind vfs_osfs_ops (0x3cb28); zero in all tables
 };
 
 #define VFS_IS_ERR(x) ((unsigned long)(x) > (unsigned long)-1024)

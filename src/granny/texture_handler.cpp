@@ -3,6 +3,9 @@
 
 namespace cas {
 
-texture *texture_handler::OpenAs(void *Source, void *Block, void *Format, void *Context) { return Open(Source, Block, Context); }
+texture_handler *texture_handler::GetLayoutAs(texture_data const &Source, void const *Data, image_layout const &Wanted, image_layout &Layout)
+{
+	return GetLayout(Source, Data, Layout);
+}
 
 }

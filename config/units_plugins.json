@@ -8,6 +8,7 @@
   {"module": "input", "src": "src/input/input.cpp", "flags": ["-YX", "-Op", "-IC:/tools/dx8sdk/include"]},
   {"module": "input", "src": "src/input/input_dll.cpp", "flags": ["-YX", "-Op", "-IC:/tools/dx8sdk/include"]},
   {"module": "psm", "src": "src/psm/psm_dll.cpp", "flags": ["-YX", "-GX"]},
+  {"module": "psm", "src": "src/psm/psm_info.cpp", "flags": ["-YX", "-GX"]},
   {"module": "psm", "src": "src/psm/psm.cpp", "flags": ["-YX", "-GX"]},
   {"module": "psm", "src": "src/psm/psm_loader.cpp", "flags": ["-YX", "-GX"]},
   {"module": "ds8", "src": "src/ds8/ds8_dll.cpp", "flags": ["-GX", "-IC:/tools/dx8sdk/include"]},

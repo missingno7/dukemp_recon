@@ -229,6 +229,7 @@
 {"module": "duke_base", "src": "src/duke_base/classes/class_12bbc0.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/class_12c288.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/actor_proj_base_e.cpp", "flags": ["-GX", "-YX"]},
+{"module": "duke_base", "src": "src/duke_base/classes/actor_proj_b.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/actor_proj_bullet_e.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/actor_proj_fm_bolt_e.cpp", "flags": ["-GX", "-YX"]},
 {"module": "duke_base", "src": "src/duke_base/classes/actor_proj_fm_bolt2_e.cpp", "flags": ["-GX", "-YX"]},

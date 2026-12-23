@@ -3,19 +3,19 @@
 
 namespace cas {
 
-texture_image *texture_converter_proxy::Find(void *From, void *To)
+texture_converter *texture_converter_proxy::Find(image_layout const &From, image_layout const &To)
 {
-	texture_image *Result = 0;
+	texture_converter *Result = 0;
 	for (list<texture_converter *>::iterator Item = Converters.Begin(); Item != Converters.End() && !Result; ++Item)
 		Result = (*Item)->Find(From, To);
 	return Result;
 }
 
-texture_image *texture_converter_proxy::Convert(void *From, void *To, void *Source, void *Context)
+texture_converter *texture_converter_proxy::Convert(image_layout const &From, uint8 const *FromPixels, image_layout const &To, uint8 *ToPixels)
 {
-	texture_image *Result = 0;
+	texture_converter *Result = 0;
 	for (list<texture_converter *>::iterator Item = Converters.Begin(); Item != Converters.End() && !Result; ++Item)
-		Result = (*Item)->Convert(From, To, Source, Context);
+		Result = (*Item)->Convert(From, FromPixels, To, ToPixels);
 	return Result;
 }
 

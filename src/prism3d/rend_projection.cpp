@@ -17,6 +17,13 @@ static projection_t *projection = proj_stack;
 static vec4_t planes[7];  // 112 bytes in .bss; only six are used
 static unsigned int num_planes;
 
+// Four vectors that no code uses. PROVEN: the table of initialisers has five entries for this file whose functions do nothing (0x1fc70-0x1fd00, table
+// 0x3c0bc-0x3c0cc); one is for planes, and in front of planes .bss has a hole of 48 bytes (0xa0958), room for four vec3_t. The names are ours.
+static vec3_t origin;
+static vec3_t forward;
+static vec3_t right;
+static vec3_t center;
+
 // The six planes of the view volume, from the product of the matrices.
 void update_frustum()
 {

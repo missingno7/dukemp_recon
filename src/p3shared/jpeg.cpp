@@ -108,7 +108,7 @@ struct jpeg_block_t {  // size 0xc; one block of an MCU
 	int y;
 };
 
-static const unsigned char zigzag[DCTSIZE2] = {
+static unsigned char zigzag[DCTSIZE2] = {
 	 0,  1,  8, 16,  9,  2,  3, 10,
 	17, 24, 32, 25, 18, 11,  4,  5,
 	12, 19, 26, 33, 40, 48, 41, 34,

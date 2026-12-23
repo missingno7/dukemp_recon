@@ -1208,11 +1208,14 @@ static void flags_string(char *s, c_item_t *item)
 		strcpy(s, "            ");
 }
 
+// An array: it stands directly behind the other data of the file (0x6cef4). Name ours.
+static char size_units[] = "BKM";
+
 // The size in the largest unit that needs fewer digits than the width. A negative width: no padding.
 static char *size_string(char *s, int size, int width)
 {
 	unsigned int max = width > 0 ? width : -width;
-	const char *unit = "BKM";
+	const char *unit = size_units;
 
 	for (;;) {
 		unsigned int digits = 0;

@@ -6,6 +6,7 @@
 	global	low_halves, high_halves, unit_low, sign_high, sign_low
 
 section .data
+	sectalign off			; PROVEN: the block begins at 0x4a6e4, so the NASM of the time left the section at 4 whatever align says
 
 simd_constants:	dd 0, 0				; not used
 	align	16

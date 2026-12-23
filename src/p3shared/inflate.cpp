@@ -36,6 +36,9 @@
 #define exop word.what.Exop
 #define bits word.what.Bits
 
+// Order of the lengths of the codes for the code lengths
+static const unsigned int border[19] = { 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 };  // in front of the other tables: 0x35ff0
+
 /* Tables for deflate from PKZIP's appnote.txt. */
 static const unsigned int cplens[31] = { /* Copy lengths for literal codes 257..285 */
         3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31,
@@ -294,9 +297,6 @@ unsigned int *v)        /* working area: values in order of bit length */
 
 #undef exop
 #undef bits
-
-// Order of the lengths of the codes for the code lengths
-static const unsigned int border[19] = { 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 };
 
 #define NEEDBITS(n) \
 	while (z->bits < (n)) { \

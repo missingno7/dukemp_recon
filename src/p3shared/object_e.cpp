@@ -21,8 +21,8 @@ extern bmem_manager *force_mm;
 extern bmem_manager *accel_mm;
 
 
-static const float def_volume = 1.0f;
-static const float def_weight = 75.0f;
+static float def_volume = 1.0f;
+static float def_weight = 75.0f;
 static vec3_t def_extent(2.0f, 2.0f, 2.0f);
 static vec3_t def_pos(0.0f, 0.0f, 0.0f);
 static vec3_t def_rotate(0.0f, 0.0f, 0.0f);

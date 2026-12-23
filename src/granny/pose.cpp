@@ -42,3 +42,5 @@ pose::pose(uint32 Count) : References(0), field_4(true), Names(Count), Transform
 pose::~pose() {}
 
 uint32 pose::GetCount() const { return Transforms.GetCount(); }
+
+string const *pose::GetNames() const { return Names.Begin(); }

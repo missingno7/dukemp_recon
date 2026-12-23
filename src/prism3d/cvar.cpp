@@ -101,7 +101,8 @@ bool cvar_command(const char *line)
 	return false;
 }
 
-#define CONFIG_HEADER "# prism3d variable config data\r\n\r\n"
+// An array: the text stands in front of all string constants of the file (0x3ce9c). Name ours.
+static char config_header[] = "# prism3d variable config data\r\n\r\n";
 
 void cvar_store(const char *path)
 {
@@ -110,7 +111,7 @@ void cvar_store(const char *path)
 	if (!f)
 		return;
 	verbose("storing cvars");
-	vfs_write(f, CONFIG_HEADER, strlen(CONFIG_HEADER));
+	vfs_write(f, config_header, strlen(config_header));
 	for (cvar_t *v = cvar_list; v; v = v->next)
 		if (v->archive && !v->shadow)
 			v->store(f);

@@ -16,6 +16,11 @@
    "profile": "granny"
   },
   {
+   "src": "src/granny/bone_binding.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
    "src": "src/granny/call_log.cpp",
    "module": "granny",
    "profile": "granny"
@@ -61,6 +66,16 @@
    "profile": "granny"
   },
   {
+   "src": "src/granny/mesh.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/mesh_binding.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
    "src": "src/granny/motion_handler_proxy.cpp",
    "module": "granny",
    "profile": "granny"
@@ -81,7 +96,22 @@
    "profile": "granny"
   },
   {
+   "src": "src/granny/pose_affector.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
    "src": "src/granny/quaternion.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/raw_texture_handler.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/s3_texture_handler.cpp",
    "module": "granny",
    "profile": "granny"
   },
@@ -101,6 +131,21 @@
    "profile": "granny"
   },
   {
+   "src": "src/granny/section_0f00.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/section_0f04.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/section_1200.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
    "src": "src/granny/section_file.cpp",
    "module": "granny",
    "profile": "granny"
@@ -112,6 +157,11 @@
   },
   {
    "src": "src/granny/text.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/texture_converter.cpp",
    "module": "granny",
    "profile": "granny"
   },
@@ -137,6 +187,16 @@
   },
   {
    "src": "src/granny/win32_system_clock.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/s3_decoder.cpp",
+   "module": "granny",
+   "profile": "granny"
+  },
+  {
+   "src": "src/granny/controller.cpp",
    "module": "granny",
    "profile": "granny"
   }

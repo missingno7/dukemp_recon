@@ -68,6 +68,10 @@ strings, RTTI and callers (HYPOTHESIS where no class name is given).
   catch (...) { return Call.End(GrannyUnknownError); }`. The counter must be `volatile`. `src/granny/granny.cpp` has four; most others are the same frame with other arguments.
 - Lookup in a splay tree by value: `bool Get(K Key, V &Result)`; a version that returns the node or a pointer gives other code.
 - Static data of a unit: write the original initialiser; the checker compares it.
+- Pointers to file data are parameters of the block's own type, not `void const *` with a cast. Loop bounds and row steps get a name before the loops. The last index taken from a shifted word has no mask (0x30060).
+- Name the object before calling a method on a returned pointer; without that the argument is pushed first.
+- The initialisers of a unit are placed only after its first function is strict. A function in the initialiser block whose body is one `ret` (0x30150) is a file-static object with an empty constructor.
+- Open question: 0x1e770 copies 3x3 arguments row by row; every spelling tried became `rep movs`.
 
 ## Avoid
 - Names from later Granny versions (2.x) or from memory of the SDK. Only what this file or `skmod` proves counts as original.

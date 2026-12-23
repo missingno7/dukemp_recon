@@ -3,15 +3,7 @@
 #define GRANNY_POSE_H
 #include "granny/array.h"
 #include "granny/granny_string.h"
-#include "granny/vector_types.h"
-
-struct transform {                                               // 0x40 bytes
-	vector3 Position;                                            // 0x00
-	quaternion Rotation;                                         // 0x0c
-	matrix3 Scale;                                               // 0x1c
-
-	transform() : Position(Zero), Rotation(0.0f, 0.0f, 0.0f, 1.0f), Scale(Identity) {}
-};
+#include "granny/transform.h"
 
 class pose {                                                     // 0x18 bytes
 public:
@@ -29,6 +21,7 @@ public:
 	pose(uint32 Count);                                          // 0x2ee20
 	~pose();                                                     // 0x2efe0
 	uint32 GetCount() const;                                     // 0x25b50
+	string const *GetNames() const;                              // 0xf100
 
 private:
 	uint32 References;                                           // 0x00
