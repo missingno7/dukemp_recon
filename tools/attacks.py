@@ -234,7 +234,15 @@ USE='''extern "C" __declspec(dllimport) int __cdecl _stricmp(const char *, const
 class weapon_anim_set_t { public: virtual int find_id(const char *name); };
 int weapon_anim_set_t::find_id(const char *name) { for (int i = 0; i < 7; i++) { if (_stricmp(name, weapon_state_names[i]) == 0) return i; } return -1; }
 '''
-def tail(x): return res(settle('duke_base', (NAMES + x + USE, DLL)), '?find_id@weapon_anim_set_t')
+RIFLE = 'src/duke_base/classes/actor_weap_arifle_e.cpp'; BOUND = RIFLE + '|_weapon_state_names'      # the unit whose copy of the names is bound to 0x15efc8 in config/symbols_game.json
+def tail(x):
+    """The address of the table is unknown: without the binding, whoever has it, so that only the data behind the table decides."""
+    old = M.known; M.known = lambda k: {n: v for n, v in old(k).items() if n != BOUND}
+    try: return res(settle('duke_base', (NAMES + x + USE, DLL)), '?find_id@weapon_anim_set_t')
+    finally: M.known = old
+def table(names, x=None, rva=0x15efc8, unit=RIFLE):
+    """The address of the table is known: the unit with the binding (given here, so that the test does not depend on the file)."""
+    return res(settle('duke_base', (names + (TAIL if x is None else x) + USE, DLL, unit), bind={BOUND: (rva, 'test')}), '?find_id@weapon_anim_set_t')
 T3 = TAIL.splitlines(True)
 @attack('data behind a table (positive control)', 'the three pointers that follow the state names in the original')
 def f0(): return [('STRICT (control)' if s == 'FLAGGED' else 'ERROR', n, w) for s, n, w in tail(TAIL)]
@@ -248,6 +256,22 @@ def f3(): return tail(T3[0] + T3[1])
 def f4(): return tail(T3[1] + T3[0] + T3[2])
 @attack('data behind a table: plain numbers', 'the addresses are written as numbers')
 def f5(): return tail('static int n[3] = { 0x10159e10, 0x10159e08, 0x10159e80 };\n')
+@attack('table at a known address (positive control)', 'names and what follows as in the original')
+def f6(): return [('STRICT (control)' if s in ('STRICT', 'FLAGGED') else 'ERROR', n, w) for s, n, w in table(NAMES)]
+@attack('table at a known address: one letter', 'one of the seven names is wrong')
+def f7(): return table(NAMES.replace('WPS_spinup', 'WPS_spinap'))
+@attack('table at a known address: order', 'two names are swapped')
+def f8(): return table(NAMES.replace('"WPS_spinup", "WPS_spindown"', '"WPS_spindown", "WPS_spinup"'))
+@attack('table at a known address: incomplete', 'the last name is missing; the pointers behind move up')
+def f9(): return table(NAMES.replace(', "WPS_attacking"', ''))
+@attack('table at a known address: plain numbers', 'the addresses of the names are written as numbers')
+def f10(): return table('static int weapon_state_names_[7] = { 0x10159e74, 0x10159e68, 0x10159e54, 0x10159e44, 0x10159e38, 0x10159e28, 0x10159e18 };\n#define weapon_state_names ((const char **)weapon_state_names_)\n')
+@attack('table at a known address: nothing behind it', 'the three pointers that follow are missing')
+def f11(): return table(NAMES, '')
+@attack('table at a known address: wrong copy', 'bound to the same names of another unit (0x15ef74); the code refers to 0x15efc8')
+def f12(): return table(NAMES, rva=0x15ef74)
+@attack('table at a known address: another unit', 'a unit without the binding claims the address')
+def f13(): return table(NAMES, unit='atk0')
 
 
 # --- the gap behind ego_e's table is the data that opens the next unit (match.opens) -----------------------------------
