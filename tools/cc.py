@@ -4,6 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = ROOT / 'config/toolchain.json'
 TREE = Path('C:/tools/msvc6_sp5_pp')
+TREES = {'@sp5': Path('C:/tools/msvc6_sp5'), '@sp4': Path('C:/tools/msvc6_sp4')}      # other compilers a profile names by its first word (granny.dll: tools/match.py PROFILES)
 PINNED = ['VC98/BIN/CL.EXE', 'VC98/BIN/C1.DLL', 'VC98/BIN/C1XX.DLL', 'VC98/BIN/C2.DLL', 'VC98/BIN/LINK.EXE', 'VC98/BIN/LIB.EXE', 'VC98/LIB/MSVCRT.LIB', 'VC98/LIB/LIBCMT.LIB']
 
 
@@ -14,6 +15,14 @@ def check_pins():
     want = json.loads(LOCK.read_text())['files']
     for f in PINNED:
         if sha(TREE / f) != want[f]: raise SystemExit(f'{f}: hash differs from config/toolchain.json')
+    for t, fs in json.loads(LOCK.read_text())['trees'].items():
+        for f, h in fs.items():
+            if sha(TREES[t] / f) != h: raise SystemExit(f'{t} {f}: hash differs from config/toolchain.json')
+
+
+def compiler(flags, tree=TREE):
+    """(tree, flags without the tree's name)"""
+    t = [f for f in flags if f[:1] == '@']; return (TREES[t[0]] if t else tree), [f for f in flags if f[:1] != '@']
 
 
 def env(tmp, tree=TREE, include=()):
@@ -28,7 +37,7 @@ class CompileError(Exception): pass
 
 def build(src, flags, include=(ROOT / 'src', ROOT / 'src/include'), tree=TREE, name=None, asm=False):
     """src: Path or source text. Returns object bytes (and the listing text with asm=True)."""
-    (ROOT / 'build/tmp').mkdir(parents=True, exist_ok=True)
+    (ROOT / 'build/tmp').mkdir(parents=True, exist_ok=True); tree, flags = compiler(flags, tree)
     # CL with -YX stops with an internal error (msc1.cpp, line 1794) if its working directory has a name of more than about 50 characters
     d = Path(tempfile.mkdtemp(dir=None if '-YX' in flags else ROOT / 'build/tmp'))
     try:
@@ -43,4 +52,4 @@ def build(src, flags, include=(ROOT / 'src', ROOT / 'src/include'), tree=TREE, n
 
 
 if __name__ == '__main__' and sys.argv[1:] == ['--lock']:
-    LOCK.write_text(json.dumps({**json.loads(LOCK.read_text()), 'tree': str(TREE), 'files': {f: sha(TREE / f) for f in PINNED}}, indent=1) + '\n'); print(LOCK.read_text())
+    LOCK.write_text(json.dumps({**json.loads(LOCK.read_text()), 'tree': str(TREE), 'files': {f: sha(TREE / f) for f in PINNED}, 'trees': {t: {f: sha(p / f) for f in PINNED[:4]} for t, p in TREES.items()}}, indent=1) + '\n'); print(LOCK.read_text())

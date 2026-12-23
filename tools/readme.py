@@ -11,7 +11,7 @@ import json, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from match import extents
-from pelib import ROOT, FIRST_PARTY
+from pelib import ROOT, FIRST_PARTY, THIRD_PARTY
 
 README, BEGIN, END = ROOT / 'README.md', '<!-- progress:begin -->', '<!-- progress:end -->'
 PARTS = [('Game code (duke_base.dll)', ['duke_base']), ('Shared engine library (p3shared.dll)', ['p3shared']), ('Engine and main program (prism3d.exe)', ['prism3d']),
@@ -28,6 +28,7 @@ def section():
     acc = {}
     for k, v in json.loads((ROOT / 'config/accepted.json').read_text(encoding='utf-8')).items():
         m, r = k.split(':'); acc.setdefault(m, {})[int(r, 16)] = v
+    lib = {m: acc.pop(m, {}) for m in THIRD_PARTY}; assert set(acc) <= set(FIRST_PARTY)          # everything below counts the game only
     assert sorted(m for _, ms in PARTS for m in ms) == sorted(FIRST_PARTY)
     for m, a in acc.items():                                               # clean-up code: compared with its function, listed there
         for r, n, v in [(int(r, 16), n, v) for v in list(a.values()) for r, n in v.get('cleanup', {}).items()]:
@@ -53,7 +54,19 @@ def section():
                                 'checker proves that our source always means the same thing by our name for it.', '',
                                f"{len(asm):,} of the matched functions ({sum(v['size'] for v in asm):,} bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an "
                                f'approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). A further {len(sep):,} functions ({sum(sep):,} bytes) come from separate assembler files, which the original had for the fast '
-                               'versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.'])
+                               'versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.', *library(lib)])
+
+
+def library(lib):
+    """one separate table: the part of a library that the game can reach (config/granny_scope.json, tools/granny_scope.py), never added to the game's total"""
+    out = []
+    for m, a in lib.items():
+        if not a: continue
+        e = extents(m, True); s = {int(r, 16) for r in json.loads((ROOT / f'config/{m}_scope.json').read_text())['functions']}
+        assert set(a) <= set(e) and s <= set(e), f'{m}: address outside the census'
+        d = [r for r in a if r in s]; b, n = sum(e[r] for r in d), sum(e[r] for r in s)
+        out += ['', f'Not part of the game and not counted above: `{m}.dll`, a library of a third party. We reconstruct only what the game uses.', '', '| Library | Byte-identical (STRICT) | Functions | Bytes |', '|---|---|---:|---:|', f'| {m}.dll, part the game uses | {bar(b, n)} | {len(d):,} / {len(s):,} | {b:,} / {n:,} |']
+    return out
 
 
 def main(a):

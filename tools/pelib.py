@@ -16,6 +16,7 @@ PATHS = {
     'dukenukemmp': 'DukeNukemMP.exe'}
 MODULES = list(PATHS)
 FIRST_PARTY = MODULES[:12]
+THIRD_PARTY = ['granny']                                                # libraries we reconstruct as far as the game needs them: same gate, own progress line, never part of the game's number
 
 
 class Module:

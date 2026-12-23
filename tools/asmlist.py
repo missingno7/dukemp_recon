@@ -18,7 +18,7 @@ LIST = ROOT / 'config/assembly.json'
 DEAD = re.compile(r'^(?!\s*#\s*define)[^\n]*\bif\s*\(\s*(?:0|false)\s*\)', re.M)      # a disabled check in a macro (LIST_CHECK in p3_containers.h) is not meant
 NEVER = r'\b_{0,2}emit\b|\bnaked\b|#\s*pragma\s+(?:code_seg|comment)|\b[dD][bBwWdD]\s+\w'
 BLOCK = re.compile(r'\b_{0,2}asm\b\s*(\{[^{}]*\}|[^\n{]*)')
-SPECIAL = {'cpuid', 'rdtsc', 'pushfd', 'popfd', 'stmxcsr', 'ldmxcsr', 'xorps', 'xorpd', 'emms'}   # the compiler never makes these from C++ operators
+SPECIAL = {'cpuid', 'rdtsc', 'pushfd', 'popfd', 'stmxcsr', 'ldmxcsr', 'xorps', 'xorpd', 'emms', 'lock inc', 'lock dec'}   # the compiler never makes these from C++ operators
 MOVES = {'mov', 'fld', 'fst', 'fstp', 'push', 'pop'}
 
 
@@ -50,7 +50,7 @@ def cores(e):
     return got
 
 
-def words(lines): return [w.split()[0].lower() for x in lines if (w := re.sub(r'^\s*\w+:\s*', '', x).strip())]
+def words(lines): return [' '.join(w.lower().split()[:2 if w.lower().startswith(('lock ', 'rep ', 'repe ', 'repne ')) else 1]) for x in lines if (w := re.sub(r'^\s*\w+:\s*', '', x).strip())]   # a prefix belongs to the instruction, as in capstone
 
 
 def scan(files=None, entries=None):

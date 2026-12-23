@@ -21,7 +21,8 @@ from pelib import compiled, mod, ROOT
 from coff import Obj
 import cc
 
-PROFILES = {'dll': ['-O2', '-G6', '-MD', '-W3'], 'exe': ['-O2', '-G6', '-Op', '-MT', '-W3']}
+PROFILES = {'dll': ['-O2', '-G6', '-MD', '-W3'], 'exe': ['-O2', '-G6', '-Op', '-MT', '-W3'],
+            'granny': ['@sp5', '-O2', '-Ob1', '-Ow', '-G6', '-GX', '-GR', '-ML', '-W3'], 'bink': ['@sp4', '-O2', '-G6', '-W3']}      # granny.dll: docs/granny.md; the first word names the compiler (tools/cc.py TREES)
 DIR32, DIR32NB, REL32 = 6, 7, 0x14
 PRIVATE = re.compile(r'^(\?\?_C@|__real@|\$SG|_?\$T|\$L)')                              # compiler-private symbols: no name to bind, so compare contents
 
@@ -34,7 +35,7 @@ def known(key):
     if key == 'pmd' and p.exists():
         for s in json.loads(p.read_text())['symbols']: s['rva'] and d.setdefault(s['name'], (int(s['rva'], 16), 'codeview'))
     for _, r, n in m.exports:
-        if n: d[n if n[0] == '?' else '_' + n] = (r, 'export')
+        if n: d[n if n[0] == '?' or re.fullmatch(r'_\w+@\d+', n) else '_' + n] = (r, 'export')   # __declspec(dllexport) __stdcall keeps the decorated name in the export table (granny.dll)
     for r, (dll, n) in m.imports.items(): d['__imp_' + (n if n[0] in '?_' and n[0] == '?' else '_' + n)] = (r, 'import')
     lib = ROOT / 'db/library.json'                                                   # symbols bound by relocated whole-section library matches
     if lib.exists():
@@ -140,6 +141,12 @@ def referers(key):
     return d
 
 
+def rtti_in_front(m, a):
+    """does the word in front of the vtable at a point to a complete object locator (signature 0, type descriptor with a class name)?"""
+    def ptr(x): r = m.u32(x) - m.base; return r if x in m.relocs_in(x, x + 1) and 0 < r < m.size else 0
+    c = ptr(a - 4); t = c and m.u32(c) == 0 and ptr(c + 12); return bool(t) and m.read(t + 8, 3) == b'.?A'
+
+
 def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
     """Candidate section bytes [lo, hi) against the original at rva, following every relocation. code: the function body itself."""
     s = f.obj.sections[sec - 1]; o_ = f.obj
@@ -202,7 +209,9 @@ def check(f, names, m, sec, lo, hi, rva, bad, seen, code):
             if m.section_of(tgt) not in ('.rdata', '.data'): bad.append(f'+{off:#x} {y.name}: data in {m.section_of(tgt)}'); continue
             nx = following(f.module, tgt); cut = y.value + nx                          # our own filler before an 8-aligned neighbour is not part of the object
             if cut < end < cut + 8 and end % 8 == 0 and not any(q.data[cut:end]) and not any(cut <= z.off < end for z in q.relocs): end = cut
-            k = len(bad); check(f, names, m, y.section, y.value, end, tgt, bad, seen, False)
+            k = len(bad); front = y.value if y.value == 4 and y.name.startswith('??_7') and not any(v.value < 4 and not v.name.startswith('.') for v in o_.symbols.values() if v.section == y.section) else 0   # /GR: the word in front of slot 0 points to the RTTI records
+            check(f, names, m, y.section, y.value - front, end, tgt - front, bad, seen, False)
+            if y.name.startswith('??_7') and not front and rtti_in_front(m, tgt): bad.append(f'+{off:#x} {y.name}: the original has RTTI records in front of {tgt:#x}, ours has none')
             if len(bad) > k: bad.insert(k, f'+{off:#x} {y.name}: content differs at {tgt:#x}')
             else:
                 f.owned[tgt] = n = end - y.value; f.defined.add(n_); gap = following(f.module, tgt + n - 1) - 1
@@ -223,6 +232,13 @@ def filled(f, names, m, a, size, y0, end, seen):
     its section, the start of another data section of the unit) has the same contents over the whole gap; at most 7 bytes of zeros may be missing at the end."""
     o_ = f.obj; here = o_.sections[y0.section - 1]
     if not any(m.read(a, size)): return False
+    if size == 4 and m.u32(a) - m.base in range(m.size) and a in m.relocs_in(a, a + 1):   # the word in front of the next vtable (/GR): that vtable must be the unit's own and bound by name to a + 4
+        for i, q in enumerate(o_.sections, 1):
+            v = next((v for v in o_.symbols.values() if v.section == i and v.value == 4 and v.name.startswith('??_7')), None) if q.chars & 0x1000 and i != y0.section else None
+            if v and names.get(v.name, (0,))[0] == a + 4:
+                bad = []; h = dict(f.hints); check(f, names, m, i, 0, 4, a, bad, dict(seen), False)
+                if not bad: return True
+                f.hints.clear(); f.hints.update(h)
     runs = [(y0.section, end)] if end < len(here.data) else [(i, 0) for i, q in enumerate(o_.sections, 1) if i != y0.section and q.name.startswith(('.rdata', '.data')) and not q.chars & 0x80]
     for i, lo in runs:
         q = o_.sections[i - 1]; hi = min(lo + size, len(q.data)); at = {v.value: v for v in o_.symbols.values() if v.section == i and v.type != 0x20 and not v.name.startswith('.')}
@@ -312,6 +328,26 @@ def place_init(f, names, guess):
     if len(hit) == 1: f.rva = hit[0]; compare(f, names)
 
 
+def place_by_unit(fs, names):
+    """Initialisers of file-static constants from a header (granny: the same 6 or 15 in 73 files) refer to nothing that has a name. The compiler puts all of a unit's initialisers in front
+    of its first function and LINK keeps the order: the k initialisers of the unit are the last k census initialisers in front of the unit's first placed function. Only a position: every byte
+    and every target is compared afterwards as for any other function."""
+    unit = defaultdict(list); claims = defaultdict(set); c = sorted(census()[fs[0].module])
+    for f in fs: unit[f.unit].append(f); f.rva is not None and claims[f.rva].add(f.name)
+    for q in unit.values():
+        e = [f for f in q if '|_$E' in f.name]
+        if not e or any(f.rva is not None for f in e): continue
+        for f in q:                                                                   # in the order of the source; not a function that identical code folding moved to another unit
+            if f in e or f.rva is None or f.state not in ('STRICT', 'RELOC_NORMALIZED') or len(claims[f.rva]) > 1: continue
+            i = bisect.bisect_left(c, f.rva); run = []
+            while i and any(x.rva == c[i - 1] for x in q): i -= 1                      # functions of the unit in front that another unit shares
+            while i and census()[f.module][c[i - 1]]['kind'] in ('static_init', 'static_init_body', 'atexit_stub'): i -= 1; run.insert(0, c[i])
+            if len(run) >= len(e):
+                for x, r in zip(e, run[-len(e):]): x.rva = r; compare(x, names)
+                if not any(x.state == 'MISMATCH' for x in e): break                   # all of them or none: f may be a function that LINK folded into a unit we do not have yet
+                for x in e: x.rva = None; compare(x, names)
+
+
 def extent_ok(f):
     """The oracle's own function boundary (census) must equal the candidate's, so a prefix or an over-long extent cannot pass."""
     e = extents(f.module).get(f.rva)
@@ -385,6 +421,7 @@ def settle(fns, exclude=()):
         for f in fs:
             f.rva = names[f.name][0] if f.name in names else None
             compare(f, names)
+        if key == 'granny': place_by_unit(fs, names)
         pending = [f for f in fs if f.state == 'UNPLACED']                         # place helpers through matching callers
         for _ in range(8):
             guess = {n: r for f in fs if f.state in ('STRICT', 'RELOC_NORMALIZED') for n, r in {**f.hints, **f.implied}.items()}

@@ -416,7 +416,7 @@ def targets(obj, name, module, rva):
 # ---- compiling: a context is one function in its unit
 
 def cl(d, args, include, timeout=120):
-    r = subprocess.run([str(cc.TREE / 'VC98/BIN/CL.EXE'), '/nologo', '/c', *args], cwd=d, env=cc.env(d, cc.TREE, include), capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL, creationflags=BELOW_NORMAL, timeout=timeout)
+    tree, args = cc.compiler(args); r = subprocess.run([str(tree / 'VC98/BIN/CL.EXE'), '/nologo', '/c', *args], cwd=d, env=cc.env(d, tree, include), capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL, creationflags=BELOW_NORMAL, timeout=timeout)
     return r.returncode, r.stdout + r.stderr
 
 
