@@ -175,6 +175,72 @@ int ui_slider_e::vf_86(int value)
 	return old;
 }
 
+void ui_slider_e::vf_78(ui_event_t *e)
+{
+	ui_view_e::vf_78(e);
+	if (!window || !window->field_20c) {
+		if (e->type == 1 && field_2d8) {
+			float x = e->pointer.x;
+			float y = e->pointer.y;
+			if (!(x >= screen_area.l && x <= screen_area.r && y >= screen_area.b && y <= screen_area.t)) {
+				bool moved = mouse_x != e->pointer.x || mouse_y != e->pointer.y;
+				mouse_x = e->pointer.x;
+				mouse_y = e->pointer.y;
+				mouse_buttons = e->pointer.button;
+				if (moved) {
+					vf_80(this, 0x37, &mouse_x, &mouse_y);
+				}
+				if (mouse_buttons) {
+					if (e->pointer.down) {
+						vf_80(this, 0x32, &mouse_buttons, 0);
+					} else {
+						vf_80(this, 0x33, &mouse_buttons, 0);
+					}
+				}
+				return;
+			}
+		}
+		if (!is_selected()) {
+			return;
+		}
+		int value;
+		if ((vertical && (ui_get_ctrlcallback()(e) & 0x10)) || (ui_get_ctrlcallback()(e) & 4)) {
+			if (min_value < max_value) {
+				value = vf_87() - 1;
+				if (min_value > value) {
+					value = min_value;
+				}
+			} else {
+				value = vf_87() + 1;
+				if (min_value < value)
+					value = min_value;
+			}
+			vf_84(value);
+			int now = vf_87();
+			vf_80(this, 5, &now, 0);
+		} else {
+			if ((vertical && (ui_get_ctrlcallback()(e) & 0x20)) || (ui_get_ctrlcallback()(e) & 8)) {
+				if (min_value < max_value) {
+					value = vf_87() + 1;
+					if (max_value < value) {
+						value = max_value;
+					}
+				} else {
+					value = vf_87() - 1;
+					if (max_value > value) {
+						value = max_value;
+					}
+				}
+			} else {
+				return;
+			}
+			vf_84(value);
+			int now = vf_87();
+			vf_80(this, 5, &now, 0);
+		}
+	}
+}
+
 void ui_slider_e::handler()
 {
 	ui_view_e::handler();

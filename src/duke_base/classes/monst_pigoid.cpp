@@ -205,6 +205,53 @@ void class_129cd8::vf_148()
 	class_12b838::vf_148();
 }
 
+void class_129cd8::c_handler()
+{
+	if (field_a14) {
+		class_137378::c_handler();
+		return;
+	}
+	float delta = (float)get_tdelta();
+	if (notice_time > 0.0f) {
+		noticed = true;
+		notice_time -= delta;
+	} else {
+		noticed = false;
+	}
+	class_12b838::c_handler();
+	if (pending_signal == SIG_term)
+		return;
+	if (flash == true)
+		sub_25bc0();
+	if (attacks.kneel)
+		casing_offset = casing_offset_low;
+	else
+		casing_offset = casing_offset_high;
+	if (flags.dead == true)
+		return;
+	if (anim == 9) {
+		pee.origin = get_world_pos();
+		pee.radius_squared = 100.0f;
+		pee.update(server);
+		float start = skmod_get_anim_parm(model_inst, anim_handle, 0);
+		float now = skmod_get_time();
+		if ((now > start + 4.6 && now < start + 7.6) || (now > start + 7.7 && now < start + 7.8) || (now > start + 7.9 && now < start + 8.0)) {
+			vf_215(now);
+		} else if (now > start + 8.1 && now < start + 8.2) {
+			vf_215(now);
+		}
+	}
+	if (!from_chopper && health > 0.0f && spawnscript_count <= 0) {
+		set_value_size("spawnscript", 1);
+		set_value("spawnscript", 0, "scripts/pwrup/sbullet.sc");
+	}
+	if (landed && player && !vf_160(player)) {
+		landed = false;
+		vf_144();
+		mass.stop_imatcher.reset_rules(false);
+	}
+}
+
 void class_129cd8::vf_149()
 {
 	switch (anim) {

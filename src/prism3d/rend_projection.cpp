@@ -66,6 +66,21 @@ static void update_frustum()
 }
 
 // box: the eight corners.
+
+uchar_or_bool rend_sphere_visible(const vec3_t &pos, float radius)
+{
+	if (frustum_changed)
+		update_frustum();
+	vec4_t *p = planes;
+	for (int i = 0; i < plane_count; i++) {
+		const vec4_t &plane = *p;
+		if (plane[0] * pos[0] + plane[1] * pos[1] + plane[2] * pos[2] - plane[3] + radius <= 0.0f)
+			return false;
+		p++;
+	}
+	return true;
+}
+
 P3_EXPORT uchar_or_bool rend_box_visible(const vec3_t *box)
 {
 	if (frustum_changed)

@@ -57,6 +57,59 @@ void lightning_light_e::system()
 	entity_t::system();
 }
 
+void lightning_light_e::handler()
+{
+	float delta = server->loc_tdelta;
+	light_e::handler();
+	if (!activate.value) {
+		mass.scale = 0;
+		if (activate.changed)
+			change++;
+		field_b90 = false;
+		field_b80 = 0.0f;
+		activate.reset();
+		return;
+	}
+	if (field_b90 == true) {
+		field_b80 += delta;
+		if (field_b80 > flash_length) {
+			field_b90 = false;
+			field_b84 = 0.0f;
+			field_b88 = (float)(((float (*)())sys_rand)()) * (float)(delay_max - delay_min) + delay_min;
+			if (--field_b8c == 0)
+				field_b91 = false;
+		}
+	}
+	if (field_b91 && !field_b90) {
+		field_b84 += delta;
+		if (field_b84 > field_b88) {
+			field_b90 = true;
+			field_b80 = 0.0f;
+		}
+	}
+	field_b78 += delta;
+	while (field_b78 > field_b7c) {
+		field_b78 -= field_b7c;
+		field_b7c = ((float (*)())sys_rand)() * (periode_max - periode_min) + periode_min;
+		float low = flashes_min;
+		field_b8c = (int)(((float (*)())sys_rand)() * (flashes_max - low) + low);
+		field_b90 = true;
+		field_b80 = 0.0f;
+		field_b91 = true;
+	}
+	if (field_b90) {
+		mass.scale = (int)(on_value * 65535.0);
+		change++;
+		if (!flashing.value)
+			flashing.send(sid, uid, 1);
+	} else {
+		mass.scale = (int)(off_value * 65535.0);
+		change++;
+		if (flashing.value == 1)
+			flashing.send(sid, uid, 0);
+	}
+}
+
 evalue_def_t *lightning_light_e::get_evalue_root()
 {
 	return &evd_start_on;

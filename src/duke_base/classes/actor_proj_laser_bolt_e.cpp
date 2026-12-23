@@ -126,7 +126,7 @@ void actor_proj_laser_bolt_e::init()
 	quad->set_uv(5, 0.0f, 1.0f);
 	quad->color[5] = 0xffffffff;
 	quad = &heat;
-	quad->shader = mm_precache("shaders/particles/proj_plasma_quad->shd");
+	quad->shader = mm_precache("shaders/particles/proj_plasma_heat.shd");
 	heat_size = 20.0f;
 	heat_fade = 1.0f;
 	field_d8c.set(0.0f, 0.0f, 0.0f);
