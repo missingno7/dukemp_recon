@@ -72,6 +72,7 @@ public:
 	bone *GetFirstBone();                                        // 0x15450
 	bone *GetEndBone();                                          // 0x15460
 	bone *GetBone(uint32 Index);                                 // 0x15500
+	bone *GetRoot() { return GetBone(RootIndex); }                // HYPOTHESIS from the inlining budget of Attach 0x15600
 	bool FindBone(char const *Name, uint32 &Index);              // 0x154a0
 
 	string field_0;                                              // 0x00

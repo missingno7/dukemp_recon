@@ -26,7 +26,7 @@ template <class T> inline ttransform<T>::ttransform() : Position(Zero), Rotation
 
 template <class T> inline ttransform<T>::ttransform(tvector3<T> const &Position_, tquaternion<T> const &Rotation_, tmatrix3<T> const &Scale_) : Position(Position_), Rotation(Rotation_), Scale(Scale_) {}
 
-// The identity as a value. HYPOTHESIS from the inlining budget: in GetMotion 0x2ba00 a small inline function of its own stands around each transform().
+// The identity as a value. STRONG from the inlining budget: in GetMotion 0x2ba00 and Attach 0x15600 a small inline function stands around each transform().
 inline transform IdentityTransform() { return transform(); }
 
 template <class T> inline tquaternion<T> Conjugate(tquaternion<T> const &A)                  // 0x2d530

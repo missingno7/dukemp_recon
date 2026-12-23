@@ -61,7 +61,6 @@ bool rst_controller::HasTrack(uint32 Bone)
 	return Tracks[Bone].GetCount() != 0;
 }
 
-// Not equal yet (7 of 310 bytes): where the key after is the first one, the original sets Wrapped before it stores After. 660,000 variants of tools/search.py found nothing.
 bool rst_controller::GetTransform(uint32 Bone, real64 Time, bool Loop, transform &Result)
 {
 	real32 LocalTime = (real32)Time;
@@ -84,13 +83,12 @@ bool rst_controller::GetTransform(uint32 Bone, real64 Time, bool Loop, transform
 		Before = After;
 	}
 	bool Wrapped = false;
+	if (!After && Loop) {
+		Wrapped = true;
+		After = &*Track.Begin();
+	}
 	if (!After) {
-		if (Loop) {
-			After = &*Track.Begin();
-			Wrapped = true;
-		} else {
-			After = Before;
-		}
+		After = Before;
 	}
 	if (Before && After) {
 		real64 Span = After->Time;

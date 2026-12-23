@@ -15,7 +15,7 @@ void rst_affector::Affect(real64 From, real64 To, real64 LocalTime, real32 Weigh
 		bool Relative = Object->IsAccumulating();
 		transform Motion;
 		if (Relative ? Source->GetMotion(From, To, Motion, true) : Source->GetPlacement(LocalTime, Motion, true)) {
-			bone *Root = Object->GetBone(Object->RootIndex);
+			bone *Root = Object->GetRoot();
 			if (!Relative) {
 				Root->SetCurrent(Object->GetPlacement());
 			}

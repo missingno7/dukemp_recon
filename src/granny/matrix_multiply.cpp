@@ -68,7 +68,6 @@ bool skeleton::SetMaster(controller &Controller, skeleton *Master)
 	return true;
 }
 
-// Near (inline budget): the original calls the vector3, quaternion and matrix3 constructors of both transform() where the first two are expanded here.
 bool skeleton::Attach(controller &Controller, skeleton *Other, uint32 OtherBone, uint32 OwnBone, uint32 Keep, uint32 Unused)
 {
 	bool Circle = false;
@@ -79,14 +78,14 @@ bool skeleton::Attach(controller &Controller, skeleton *Other, uint32 OtherBone,
 	}
 	if (!Circle) {
 		bone *Parent = Other->GetBone(OtherBone);
-		transform Offset;
-		GetBone(RootIndex)->Current = transform();
-		Offset = GetBone(OwnBone)->GetTransformFrom(GetBone(RootIndex));
+		transform Offset = IdentityTransform();
+		GetRoot()->Current = IdentityTransform();
+		Offset = GetBone(OwnBone)->GetTransformFrom(GetRoot());
 		Offset.Clear(Keep);
 		Offset = Inverse(Offset);
-		GetBone(RootIndex)->Current = Offset;
-		GetBone(RootIndex)->Parent = Parent;
-		Placement = GetBone(RootIndex)->GetCurrent();
+		GetRoot()->Current = Offset;
+		GetRoot()->Parent = Parent;
+		Placement = GetRoot()->Current;
 		field_74 = Other;
 	}
 	return field_74 == Other;
@@ -95,12 +94,12 @@ bool skeleton::Attach(controller &Controller, skeleton *Other, uint32 OtherBone,
 bool skeleton::Detach(controller &Controller)
 {
 	if (Bones.GetCount()) {
-		if (GetBone(RootIndex)->Parent) {
-			bone const *From = GetBone(RootIndex);
-			bone *To = GetBone(RootIndex);
+		if (GetRoot()->Parent) {
+			bone const *From = GetRoot();
+			bone *To = GetRoot();
 			To->Current = From->GetTransformFrom(0);
-			Placement = GetBone(RootIndex)->GetCurrent();
-			GetBone(RootIndex)->Parent = 0;
+			Placement = GetRoot()->GetCurrent();
+			GetRoot()->Parent = 0;
 		}
 		field_74 = 0;
 	}
@@ -128,14 +127,12 @@ void skeleton::Update(controller &Controller, frame_scope &Scope)
 	}
 }
 
-// PROVEN from the budget: two small inline functions are called among the initialisers behind Placement, else SetCount<bone> (0x168b0) and the quaternion
-// constructor would be expanded here. HYPOTHESIS: which two; any two of field_5c, field_6c, field_6d, field_70, field_74 and field_78 give the same code.
-inline uint32 CurrentFrame() { return FrameNumber; }
-
-inline uint32 FrameBefore(uint32 Frame) { return Frame - 1; }
+// PROVEN from the budget: two small inline functions are called among the initialisers from Placement on, else SetCount<bone> (0x168b0) and the quaternion
+// constructor would be expanded here. IdentityTransform() is one of them as in Attach; that the other one gives field_78 is a HYPOTHESIS.
+inline uint32 PreviousFrame() { return FrameNumber - 1; }
 
 // Near: 7 of 342 bytes, the original stores Meshes.Count before field_5c.
-skeleton::skeleton() : RootIndex(0), Bones(1, bone()), field_5c(0), field_6c(true), field_6d(true), field_70(this), field_74(0), field_78(FrameBefore(CurrentFrame())), field_7c(Zero), field_88(Identity)
+skeleton::skeleton() : RootIndex(0), Bones(1, bone()), Placement(IdentityTransform()), field_5c(0), field_6c(true), field_6d(true), field_70(this), field_74(0), field_78(PreviousFrame()), field_7c(Zero), field_88(Identity)
 {
 }
 
