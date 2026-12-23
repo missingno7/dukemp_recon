@@ -4039,6 +4039,7 @@
 "duke_base:0x9fbb0": {"name": "?handler@ui_hdl_episode_e@@UAEXXZ", "size": 16, "unit": "src/duke_base/classes/ui_hdl_episode_e.cpp"},
 "duke_base:0x9fbc0": {"name": "?vf_70@ui_hdl_episode_e@@UAEXXZ", "size": 112, "unit": "src/duke_base/classes/ui_hdl_episode_e.cpp"},
 "duke_base:0x9fc30": {"name": "?sub_9fc30@ui_hdl_episode_e@@QAEXXZ", "size": 240, "unit": "src/duke_base/classes/ui_hdl_episode_e.cpp"},
+"duke_base:0x9fd20": {"name": "?sub_9fd20@ui_hdl_episode_e@@QAEXXZ", "size": 1232, "unit": "src/duke_base/classes/ui_hdl_episode_e.cpp"},
 "duke_base:0xa01f0": {"name": "?sub_a01f0@ui_hdl_episode_e@@QAEXH@Z", "size": 304, "unit": "src/duke_base/classes/ui_hdl_episode_e.cpp"},
 "duke_base:0xa0320": {"name": "?vf_64@ui_hdl_episode_e@@UAE_NHHPAX0@Z", "size": 416, "unit": "src/duke_base/classes/ui_hdl_episode_e.cpp"},
 "duke_base:0xa04c0": {"name": "?sub_a04c0@ui_hdl_episode_e@@QAEXPAH0@Z", "size": 128, "unit": "src/duke_base/classes/ui_hdl_episode_e.cpp"},

@@ -30,12 +30,11 @@ They work in the build but count nowhere. Those that are not in `src/` come from
 | function | bytes that differ | behaviour |
 |---|---|---|
 | duke_base 0x94c50, 0xfd4e0 | 1, 3 | same instructions; base and index of an address change places |
-| duke_base 0x9fd20 | 0 of 1230 | equal, but only with two initial values that nothing reads; not accepted without evidence for them |
 | duke_base 0x3f7d0 | 9 of 710 | same instructions; one `lea` stands an instruction earlier |
 | duke_base 0x89a40, 0xd3710 | 4 each | same instructions; order of the float sum in a length and a dot product, the last bit may differ |
 | duke_base 0x10ce10 | 22 of 2286 | same instructions; operand order of a dot product, a length and addresses, one scratch register; the last bit may differ |
 | p3shared 0x206a0 | 9 of 4276 | same instructions; other scratch registers |
-| in `src/`: p3shared 0xc270, 0x14c70, prism3d 0xda40 | 1, 4, 14 | operand order, in 0xda40 the order of a float sum |
+| in `src/`: p3shared 0xc270, 0x14c70 | 1, 4 | operand order |
 
 ## Differences to the originals
 
