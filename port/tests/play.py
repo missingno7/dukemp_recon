@@ -733,7 +733,7 @@ def state(g):
     """What a save has to hold: the things of the level with place and health, and the player"""
     l = {}
     for e in g.list():
-        if e.uid.isdigit() and e.type & 1 and e.cls not in ('actor_player', 'actor_camera', 'player_start') and not re.match('actor_proj|actor_expl|particle|decal|actor_debris|actor_gib|sound|actor_weap', e.cls): l.setdefault((e.cls, e.name), []).append((e.pos, e.health))
+        if len(e.uid) < 11 and e.uid.isdigit() and e.type & 1 and e.cls not in ('actor_player', 'actor_camera', 'player_start') and not re.match('actor_proj|actor_expl|particle|decal|actor_debris|actor_gib|sound|actor_weap', e.cls): l.setdefault((e.cls, e.name), []).append((e.pos, e.health))
     p = g.player(); return l, {k: p.get(k) for k in HOLDS}, tuple(map(float, p['pos'].split()))
 
 
@@ -917,6 +917,9 @@ def weapons(a, name='weapons', here='e01p01_a02'):
             ev = g.events(); born = sorted({v[2] for v in ev if v[0] == 'born' and re.match('actor_proj|actor_expl|monst', v[2])}); hit = [float(v[4]) - float(v[5]) for v in ev if v[0] == 'health' and v[1] == e.uid]
             small = n == 4 and (any(v[0] == 'born' and v[2] == 'monst_pig' for v in ev) or not x)
             out.append((what, p['hand'] == str(n) and used != p['ammo'] and (small or bool(hit) and (not x or x.health <= 0)), dict(hand=p['hand'], ammo=f'{p["ammo"]} -> {used}', born=born, hits=hit[:6])))
+        begin(3); g.press('pipebomb', 10); hands = []
+        for i in range(10): g.step(12); hands.append(g.player()['hand'])
+        out.append(('pipe bomb with its own key, then the weapon again', '1' in hands and hands[-1] == '3', ' '.join(hands)))
         p, e = begin(0); g.events()
         for k in range(12):
             beside(e, 45, k); g.press('kick', 6); g.step(40); x = g.entity(e.uid)
