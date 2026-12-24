@@ -34,7 +34,7 @@ class Phone:
     def push(self, folder):
         """The files that the app itself would copy, port/android GameFiles.java"""
         self.shell(f'mkdir -p {folder}/sys'); self.adb('push', self.a.data / 'prism3d.ini', folder + '/'); self.adb('push', self.a.data / 'sys/sys.ini', folder + '/sys/')
-        self.adb('push', self.a.data / 'duke', folder + '/'); self.shell(f'rm -f {folder}/duke/sys/*.dll')
+        self.adb('push', self.a.data / 'duke', folder + '/'); self.shell(f'rm -f {folder}/duke/sys/*.dll; find {folder} -type d | xargs chmod 777')     # the folders are those of the shell: an app that never ran before could not read them
 
     def place(self, x, y):
         """Place on the 2D layer, 640x480 in the middle -> pixel of the screen"""
@@ -136,6 +136,14 @@ def touch(t):
     p = {n: t.picture(n) for n in ('stand', 'still', 'menu')}; menu = difference(p['still'], p['menu'])
     at = [tuple(map(float, l.split())) for l in t.shell(f'cat {HOME}/where.txt').splitlines()]; walked, still = (at[-1][1] - at[0][1], abs(at[-1][1] - at[-20][1])) if len(at) > 60 else (0, 999)     # the camera and the pig cop move on, Duke must not
     return [(ok, 'ended by itself'), (walked > 100 and still < 1, f'finger on the cross: Duke walks {walked:.0f} to the right, and {still:.1f} in the last 20 frames after lifting'), (menu > 4 and 'menu' in t.log.split('shot still.ppm')[-1], f'menu button: {menu:.1f}')]
+
+
+@check
+def results(t):
+    """The end of a part: "press any key" takes a tap in the middle of the screen, and the next part begins"""
+    t.start(MENU + '5000 map e01p01_a02\n16000 put 8068 -1690 128\n28000 shot results.ppm\n45000 quit\n'); there = t.wait('shot results.ppm', 60); time.sleep(0.5); before = "e01p02_a01" in t.shell(f'cat {HOME}/prism3d.log')
+    t.shell(f'input tap {t.width // 2} {t.height // 3}'); time.sleep(0.5); ok = t.end(90); t.picture('results')
+    return [(ok and there, f'ended by itself after {t.took:.1f} s'), (not before and 'e01p02_a01' in t.log, 'a tap on the results leads to the next part')]
 
 
 @check

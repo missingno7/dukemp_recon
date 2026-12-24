@@ -105,6 +105,8 @@ SCENES = {
         ('switch of a camera', 17900, 3, WALK + ' use look'), ('camera that waits for a key', 21900, 0, 'go'), ('back from the camera', 23900, 3, WALK + ' use look')]),
     'film': ('e01_intro', f'''9000 touch 0 600 300\n9100 lift 0 600 300\n14000 touch 0 {finger('go')}\n14100 lift 0 {finger('go')}\n30000 quit\n''', [
         ('"press any key"', 8900, 0, 'go'), ('film that can be skipped', 13900, 0, 'go'), ('skipped to the first level', 29900, 3, WALK + ' look')]),
+    'results': ('e01p01_a02', '16000 put 8068 -1690 128\n26000 touch 0 600 300\n26100 lift 0 600 300\n34000 quit\n', [
+        ('results of a part', 25900, -1, 'go'), ('a tap leads to the next part', 33900, 3, WALK + ' look')]),
 }
 # One level for what fingers do: (time, the controls they hold, impulses)
 FINGERS = f'''16000 give all\n16500 touch 0 {finger('jump')}\n16700 slide 0 {finger('jump', 0, -.1)}\n16800 slide 0 {finger('kick')}\n17000 lift 0 0 0

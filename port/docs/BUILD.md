@@ -79,10 +79,11 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... play.py enemies`, `weapons`, `cars`, `death` | every class of enemy; every weapon, kick, jetpack, look, zoom; the traffic of episode 2; death and the way back to the checkpoint |
 | `... play.py bars` | hangs on the monkey bars of three levels and holds left and right: he has to move on evenly; half a minute |
 | `... play.py keep`, `saves`, `menus` | F5 and F9 in every level; files, cards and pages of the saved games, also after a new start; every page and entry of the menus |
-| `python -I port/tests/android.py` | the seven below, on a device or emulator; about four minutes |
+| `python -I port/tests/android.py` | the eight below, on a device or emulator; about four minutes |
 | `... android.py setup` | first start: the picker of the system, a missing file is named, the copy has no difference |
 | `... android.py screen`, `level` | menu and level against the pictures of the PC program; state saved; clean end |
 | `... android.py touch` | real touches: Duke walks, the menu button opens the menu |
+| `... android.py results` | the results of a part: a tap leads to the next part |
 | `... android.py pause`, `lost`, `back` | Home and return, lost GL context, Back is Escape |
 | `python -I port/tests/android_moments.py` | the app is left while it loads, shows a film, saves, fights; turned, resized, ended by the system; no sound, no room, nothing writable; about ten minutes |
 | `python -I port/tests/sanitize.py [menu fight saves pool levels]` | AddressSanitizer and UndefinedBehaviorSanitizer find nothing but the places listed in it; see below |

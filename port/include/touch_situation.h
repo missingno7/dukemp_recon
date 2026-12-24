@@ -11,6 +11,7 @@
 #include "game/gen/area_teleport_e.h"
 #include "game/gen/security_camera_e.h"
 #include "game/gen/ui_button_group_e.h"
+#include "game/gen/ui_hdl_part_end_e.h"
 #include "game/gen/ui_window_e.h"
 
 // Whether the entity waits for the player to use it. sub_86970 is the question of the game for its hint arrows; it knows neither the
@@ -71,6 +72,12 @@ static void touch_situation(game_base_proc_t *game)
 	s.weapons = 0;
 	if (game->mode != 7 || !game->world || game->field_568) {  // no game, or a demo: the menu can still be opened
 		s.offer = PO_MENU;
+		return;
+	}
+	// The results of a part, and the story after them: both say "press any key". Whatever state the player is still in, there is nothing else to do.
+	ui_window_e *results = game->maps_asleep ? 0 : ui_wget("system_game2", "partend", 1);
+	if (results && results->handler_entity) {
+		s.offer = ((ui_hdl_part_end_e *)results->handler_entity)->state >= 2 ? PO_GO : 0;  // before that they are not on the screen yet
 		return;
 	}
 	if (!p || !p->field_111c || p->server != game->world || game->maps_asleep || game->field_534 != 0xff) {
