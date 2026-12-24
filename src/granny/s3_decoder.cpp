@@ -14,7 +14,9 @@ static int32 Absolute[512];
 static int32 Third[256];
 static int32 TablesMade;
 
-static void MakeTables()                                         // 0x30e70, not matched: near/0x30e70.cpp
+// 0x30e70. The last two loops: the original's counter is part of a larger local object, not its first member. Only then does VC6 compute -Difference anew each time instead of
+// counting it down in a register. What the object was is unknown; the pair of value and index is ours.
+static void MakeTables()
 {
 	if (!TablesMade) {
 		TablesMade = 1;
@@ -35,11 +37,16 @@ static void MakeTables()                                         // 0x30e70, not
 		for (Index = 0; Index < 256; ++Index) {
 			Third[Index] = Index / 3;
 		}
-		for (Index = -255; Index < 0; ++Index) {
-			Absolute[Index & 511] = -Index;
+		struct {
+			int32 Value, Difference;
+		} Entry;
+		for (Entry.Difference = -255; Entry.Difference < 0; ++Entry.Difference) {
+			Entry.Value = -Entry.Difference;
+			Absolute[Entry.Difference & 511] = Entry.Value;
 		}
-		for (; Index < 256; ++Index) {
-			Absolute[Index & 511] = Index;
+		for (; Entry.Difference < 256; ++Entry.Difference) {
+			Entry.Value = Entry.Difference;
+			Absolute[Entry.Difference & 511] = Entry.Value;
 		}
 	}
 }

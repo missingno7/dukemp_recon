@@ -24,16 +24,20 @@ def bar(done, total, width=30):
     return f"`{'█' * n}{'░' * (width - n)}` {done * 1000 // total / 10:.1f}%"
 
 
+def cleanup(m, a):
+    """adds the clean-up code (exception handlers) to the accepted functions of module m: it is compared with its function and listed there"""
+    for r, n, v in [(int(r, 16), n, v) for v in list(a.values()) for r, n in v.get('cleanup', {}).items()]:
+        assert extents(m, True).get(r) == n, f'{m}:{r:#x}: clean-up code is no extent of the census'
+        a.setdefault(r, {'name': '', 'size': n, 'unit': v['unit'], 'part': 1})
+
+
 def section():
     acc = {}
     for k, v in json.loads((ROOT / 'config/accepted.json').read_text(encoding='utf-8')).items():
         m, r = k.split(':'); acc.setdefault(m, {})[int(r, 16)] = v
     lib = {m: acc.pop(m, {}) for m in THIRD_PARTY}; assert set(acc) <= set(FIRST_PARTY)          # everything below counts the game only
     assert sorted(m for _, ms in PARTS for m in ms) == sorted(FIRST_PARTY)
-    for m, a in acc.items():                                               # clean-up code: compared with its function, listed there
-        for r, n, v in [(int(r, 16), n, v) for v in list(a.values()) for r, n in v.get('cleanup', {}).items()]:
-            assert extents(m, True).get(r) == n, f'{m}:{r:#x}: clean-up code is no extent of the census'
-            a.setdefault(r, {'name': '', 'size': n, 'unit': v['unit'], 'part': 1})
+    for m, a in acc.items(): cleanup(m, a)
     out = ['| Part | Byte-identical (STRICT) | Functions | Bytes |', '|---|---|---:|---:|']; T = [0] * 4; gen = [0, 0]
     def row(name, t): out.append(f'| {name} | {bar(t[2], t[3])} | {t[0]:,} / {t[1]:,} | {t[2]:,} / {t[3]:,} |')
     for name, ms in PARTS:
@@ -62,6 +66,7 @@ def library(lib):
     out = []
     for m, a in lib.items():
         if not a: continue
+        cleanup(m, a)
         e = extents(m, True); s = {int(r, 16) for r in json.loads((ROOT / f'config/{m}_scope.json').read_text())['functions']}
         assert set(a) <= set(e) and s <= set(e), f'{m}: address outside the census'
         d = [r for r in a if r in s]; b, n = sum(e[r] for r in d), sum(e[r] for r in s)

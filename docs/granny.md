@@ -247,7 +247,6 @@ All of these change no value and no size. Each was the last step of an accepted 
 | function | differs | cause, what is excluded |
 |---|---|---|
 | 0x27650 transform::Blend | 6 of 631 | `add esp,0x24` one instruction early after operator+. About 15,000 spellings, doubles included |
-| 0x30e70 MakeTables | 53, 282 of 278 | a second counter for -Index. About 3,100 |
 Another attempt is justified by a new fact about the type or the unit of the helpers, not by more spellings.
 
 ## Facts from GR21 (newest: its list of open functions replaces those in the sections before)
@@ -289,7 +288,6 @@ Equal now: 0x18a60, 0x19060, 0x19220, 0x19580, 0x19b50, 0x19e40, 0x1a180, 0x1a31
 |---|---|---|
 | 0x15af0 skeleton() | 7 of 342 | field 0x60 is stored before 0x5c. 80 forms and 510 splits between initialisers and body NEGATIVE |
 | 0x37780 | 4 | order of the reloads at the end of the loop: original edi, ebx, ebp. 208 more combinations NEGATIVE |
-| 0x30e70 MakeTables | 53, 282 of 278 | the original does not turn `-Index` into a second counter. 300 more forms NEGATIVE; `~Index + 1` stops the counter but costs not/inc |
 | 0x27650 | 6 | as before |
 
 ## The session class (0x31c60-0x3c280)
@@ -484,7 +482,6 @@ Open:
   through `uint32 &Stride = Layout.Stride`. One difference is then left in 0x3c510: Height is loaded before the product instead of behind the store of Width (13 bytes move, so src keeps the text with 3 bytes).
   In 0x3c460 the same difference (8 bytes) is left with Height and Stride as references. About 9,000 more texts NEGATIVE.
 - 0x3def0 bink_decode_frame: 359 more texts of the wrap branch (local start, pointer to sound_write, out reused, casts, write through sound_write first) NEGATIVE.
-- 0x30e70 MakeTables: value and slot in locals of the loop or of the function, copy then negate in place, a reference to the element: all 53 bytes as before, NEGATIVE.
 - 0x15af0: not tried in this round.
 - Method: tools/evo.py takes no .c unit and is slow for bink_texture_handler.cpp; compiling the whole unit for every text (about 20 to 35 per second) was enough.
 
@@ -505,3 +502,12 @@ thousands of spellings of the product itself had not helped. The rows above that
 - The back end of the Processor Pack makes nearly the same code as the one of Granny, so the trace tools for it (`tools/ties.py`, `tools/regs.py`) can be used for a diagnosis here; only a compile with Granny's own compiler counts.
 - NEGATIVE: 0x47880 (6 bytes, the original loads from_y before it multiplies by from_pitch): all orders of the five statements of the first branch, all orders of the five declaration lines and 130 forms of
   the two offsets; every one that keeps the size of the function loads from_pitch first. The trace tools do not help: the Processor Pack back end makes other code from this file.
+
+## A local that is a member of a local object (2026-12-24)
+
+- PROVEN (0x30e70 MakeTables, p3shared 0x206a0): the compiler treats a local variable differently when it is a member at a non-zero offset of a local object, that is the second or a later member of a struct or
+  element 1 or higher of an array. Such a counter is not turned into a second counter for `-Index` (0x30e70), and such a value takes other scratch registers (0x206a0), although no byte of the object is in memory.
+- In 0x30e70 the counter must be that member. First member, a class with a constructor, union, reference and parameters of an inline function do not have the effect.
+- In 0x206a0 64 of 324 texts are exact. They share that the byte size of the passes has a name and that two of the three sizes are in one struct or array. The order of the members and which third size joins do not matter.
+- What the object was is not known in either case: the bytes prove that there was one, not its type or its names. Ours are marked in the source.
+- NEGATIVE: 0x3c510 (3 bytes), about 4,500 texts with Width, Height and Stride as members, references or a chained assignment: Height stays in ecx.

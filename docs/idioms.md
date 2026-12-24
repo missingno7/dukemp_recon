@@ -1250,7 +1250,6 @@ Open, with the cause: duke_base 0x9fd20 (4 bytes: number of a piece). Draft with
 
 Limits found (NEGATIVE unless marked):
 - 0x14c70 (4 bytes, `v ^ dir`): key of a product = `32 * n1 + 64 * n2 + 0x29` mod 65536, n1 the operand with the higher key (STRONG, fits 6 products). With `dir ^ v` all operands are right and only the sum has z, y, x instead of z, x, y; it would need dir.y = 1023 and dir.z = 1568 instead of 1569 and 1568. 47460 variants of eleven places do not give that.
-- 0x206a0 (9 bytes): everything after the scratch register for `n * sizeof(cspass_t)` is one step too far in the rotation; the original has two scratch values more (or one less) between that and the `lea` of `cshader->pass`. 11300 variants of the sum, size, allocation, pass pointer and copy loop: no.
 - skmod 0x2f80, solved: the result `bytes` is declared at the top with 0 and returned on both ways (PROVEN). The order of the two reloads did not react to priorities (`regs.py --force`), helpers or block structure (3300 variants).
 - 0xc270 (1 byte): 15700 variants with fail helpers, result variables and `break`, equal and mixed at the three error exits: the `je` stays at the last `return false`.
 - `ties.burns` repeats with a period of 8 on 0x14c70: "no burn helps" is no evidence there.
@@ -1283,11 +1282,10 @@ Limits found (NEGATIVE unless marked):
 - PROVEN (prism3d 0xda40): the mixture can go by blocks: the pointer for the setup of a loop, the full expression inside its `if` (`p = &planes[i]; .. if (p->slide.length >= SLIDE_MIN) { .. planes[i].slide.delta .. }`). All `p` or all `planes[i]` stay at 14 or 1251 bytes.
 - PROVEN (duke_base 0x10ce10, 2286 bytes, solved): when only the operand order of a sum like x*x + z*z + y*y is left, look at the numbers of the compiler's symbols, not at the sum. The order follows from the square of the member number n: the key is (96*n + 0x29) mod 65536, highest first. Here x had 828 and y, z 1986, 1987; the original needs y, z above 2047 or x in 622..682. So the text in front has to make other temporaries. Measure for each natural spelling how the bytes and the numbers change, keep those that change only the numbers, then let `tools/evo.py` combine them (exact after 4 s; 7,860 variants of loops and declarations before that had moved nothing).
 - What moves the numbers without changing the code (0x10ce10): `v_min` or `__min`, one more named float (`float alpha = ...;` beside red, green and blue), `float limit = v_clamp(...); range = limit * limit;` instead of `range *= range;`, `new_point(i)` instead of `points[point_count + i]`. Our text uses the uniform choice that fits (STRONG for the set as a whole; which of the exact spellings the author had is not known: several hundred are exact).
-- NEGATIVE (2026-12-24): 0x3f7d0 stays at 9 bytes (7,260 variants), 0x206a0 at 9 (about 23,000). They varied loops, declarations and operand forms; the symbol numbers were not measured.
+- NEGATIVE (2026-12-24): 0x3f7d0 stays at 9 bytes (7,260 variants). They varied loops, declarations and operand forms; the symbol numbers were not measured.
 - NEGATIVE (2026-12-24): 0xd3710 stays at 4 bytes in four searches. In the last one (7,560 variants) the text in front of the sum and the form of the dot product varied. Measured for 24 single changes: with the macro V3_DOT the terms of y and z are addresses with an offset (`view + 4`), so their keys do not depend on the text in front; only a named result moves them (6 bytes). The answer is in how `view` and `dir` are accessed, not in more temporaries.
 - NEGATIVE (2026-12-24): 0x14c70 stays at 4 bytes also with named floats for the strength, the edge and the angle, and with other forms of the sixth power (7,260 more variants after 11,760).
 - NEGATIVE (2026-12-23): 0x94c50 does not react to inline accessors for the points and tangents (by reference, const reference, pointer, through the object), to `v + i` or `(&v[0])[i]`, nor to the form of `next`. A wrapper round get_line_point_squaredist makes it worse.
-- NEGATIVE (2026-12-23): 0x206a0 does not react to other counters, signedness or new counters in its last three loops, nor to the type of `bytes`. `sinst_t *out` or `cshader->pass_count` as the limit make it worse.
 
 ## granny: inline budget seen in the controller, skeleton and call log units (lane GR7)
 
@@ -1329,4 +1327,6 @@ the three statements around a tie together (tools/evo.py, some thousand texts in
 - 0xd3710: the macro is needed only because of the inline budget. `V3_INC(pos, dir)` frees enough for `dir ^ view`; again 4 bytes. NEGATIVE: about 37,000 variants, also with 1 to 8 more variables.
 - 0x3f7d0: with the pointers to halo and shadow behind the colour the scheduler places everything as in the original; only the scratch register of the first colour is one step further (edx for ecx, 28 bytes).
   The original has one more or two more values in scratch registers between the call of `apply_gravity` and the colour, or one less (STRONG, simulated: 0 bytes). NEGATIVE: about 16,000 variants of that stretch.
-- 0x206a0: the same kind: one step between `n * sizeof(cspass_t)` and `cshader->pass`.
+- PROVEN (0x206a0, solved): the byte sizes of the code and of the passes are members of one local object. That moves the scratch registers behind them by one step; about 34,000 texts with separate variables did not.
+  See docs/granny.md, "A local that is a member of a local object".
+- NEGATIVE, the same idea: 0x3f7d0 stays at 9 bytes (900 texts of the colour block, 7,260 of the stretch in front of it, 1,092 with the colour components in a struct or array), 0xc270 at 1 (5,600 texts).

@@ -18,18 +18,18 @@ data of the original game. A short test beside the original found no difference 
 | Part | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
 | Game code (duke_base.dll) | `█████████████████████████████░` 99.8% | 8,695 / 8,697 | 1,139,907 / 1,141,844 |
-| Shared engine library (p3shared.dll) | `████████████████████████████░░` 96.4% | 1,602 / 1,605 | 187,399 / 194,346 |
+| Shared engine library (p3shared.dll) | `█████████████████████████████░` 98.6% | 1,603 / 1,605 | 191,675 / 194,346 |
 | Engine and main program (prism3d.exe) | `██████████████████████████████` 100.0% | 1,279 / 1,279 | 145,774 / 145,774 |
 | OpenGL renderer (gl.dll) | `██████████████████████████████` 100.0% | 67 / 67 | 23,785 / 23,785 |
 | Direct3D 8 renderer (dx8.dll) | `██████████████████████████████` 100.0% | 135 / 135 | 22,888 / 22,888 |
 | Model code (pmd.dll, psm.dll, skmod.dll) | `██████████████████████████████` 100.0% | 314 / 314 | 64,006 / 64,006 |
 | Image, sound and other loaders (loaders.dll) | `██████████████████████████████` 100.0% | 74 / 74 | 24,131 / 24,131 |
 | Sound, input and client (ds8.dll, input.dll, client.dll) | `██████████████████████████████` 100.0% | 166 / 166 | 27,412 / 27,412 |
-| **Total** | `█████████████████████████████░` 99.4% | 12,332 / 12,337 | 1,635,302 / 1,644,186 |
+| **Total** | `█████████████████████████████░` 99.7% | 12,333 / 12,337 | 1,639,578 / 1,644,186 |
 
 Of this, 105 functions (38,807 bytes) come from source that our tools generate: the functions that connect the modules. The game classes were first drafted by a tool and are now written and maintained by hand. 1,127 matched functions still have a placeholder name such as `sub_e1930` or `vf_94`, and many members one such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers. 2,393 of the matched ones are clean-up code for exceptions; the checker compares it together with the function it belongs to.
 
-3,365 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
+3,366 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
 
 67 of the matched functions (40,735 bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). A further 91 functions (12,777 bytes) come from separate assembler files, which the original had for the fast versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.
 
@@ -37,7 +37,7 @@ Not part of the game and not counted above: `granny.dll`, a library of a third p
 
 | Library | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| granny.dll, part the game uses | `████████████████████████████░░` 96.3% | 2,239 / 2,502 | 220,466 / 228,700 |
+| granny.dll, part the game uses | `█████████████████████████████░` 97.6% | 2,493 / 2,502 | 223,274 / 228,700 |
 
 <!-- progress:end -->
 
