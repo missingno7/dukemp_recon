@@ -1319,3 +1319,14 @@ Also there: `operator=` was called, not inlined, at the end: the budget (tools/i
 PROVEN: duke_base 0x89a40 (was 4 bytes, "exact with a second subtraction helper"). The helper was a wrong cause. Exact with ordinary code: `place = vec3_t(..)` in place of `place.set(..)`, `vec3_t delta; delta = hit - pos; hit = delta;`,
 the length in the plane written out, `(float)sqrt(hit[0] * hit[0] + hit[2] * hit[2])` with y = 0 in front of it, and `(float)(radius + 0.1f)`; which place holds that conversion is ours (`(float)(dist - 0.01f)` gives the same bytes, a named float does not). The first change alone makes it worse or equal: change
 the three statements around a tie together (tools/evo.py, some thousand texts in a minute), then let tools/ties.py say what is left; here one hidden conversion in a scheduler region.
+
+### More on the open functions (2026-12-24)
+
+- PROVEN (granny 0x1ee70, 0x278d0, 0x2aa80): the number of variables decides the order of terms far away; method in docs/granny.md, "Order of terms: count the variables".
+- 0x14c70: extra variables (integers, vectors, arrays) at twelve places give the same result at every place: only their number counts, and no extra one is best (4 bytes). With `v ^ dir` the numbers are
+  dir y 1023, z 1568 and v y 887, z 888: the sum is in the original order, the factors of z and y are exchanged. With `dir ^ v` the factors are right and the sum is not. `V3_DOT` also gives 4 bytes when
+  `rgb *= bright`, `rgb *= l`, `c = rgb * dot`, `d -= center` use up the inline budget it frees. NEGATIVE: 2,688 combinations of all orders of the two declarations with all forms of the product.
+- 0xd3710: the macro is needed only because of the inline budget. `V3_INC(pos, dir)` frees enough for `dir ^ view`; again 4 bytes. NEGATIVE: about 37,000 variants, also with 1 to 8 more variables.
+- 0x3f7d0: with the pointers to halo and shadow behind the colour the scheduler places everything as in the original; only the scratch register of the first colour is one step further (edx for ecx, 28 bytes).
+  The original has one more or two more values in scratch registers between the call of `apply_gravity` and the colour, or one less (STRONG, simulated: 0 bytes). NEGATIVE: about 16,000 variants of that stretch.
+- 0x206a0: the same kind: one step between `n * sizeof(cspass_t)` and `cshader->pass`.

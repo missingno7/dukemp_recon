@@ -246,11 +246,8 @@ All of these change no value and no size. Each was the last step of an accepted 
 ### Open, body in src complete
 | function | differs | cause, what is excluded |
 |---|---|---|
-| 0x2aa80 Deform | 5 of 856 | third column of the product: factors B[2][2] and A[2] exchanged. About 36,000 spellings of product, wrappers and loop body |
-| 0x278d0 transform::Multiply | 14 of 701 | first row of the first product: A[0]B[0] is added before A[1]B[3]. About 34,000 spellings of product, normalisation and references |
 | 0x27650 transform::Blend | 6 of 631 | `add esp,0x24` one instruction early after operator+. About 15,000 spellings, doubles included |
 | 0x30e70 MakeTables | 53, 282 of 278 | a second counter for -Index. About 3,100 |
-| 0x1ee70 ToQuaternion | 2 of 361 | M[I][K] + M[K][I]: index registers exchanged. About 4,800 with doubles and helper functions |
 Another attempt is justified by a new fact about the type or the unit of the helpers, not by more spellings.
 
 ## Facts from GR21 (newest: its list of open functions replaces those in the sections before)
@@ -293,8 +290,7 @@ Equal now: 0x18a60, 0x19060, 0x19220, 0x19580, 0x19b50, 0x19e40, 0x1a180, 0x1a31
 | 0x15af0 skeleton() | 7 of 342 | field 0x60 is stored before 0x5c. 80 forms and 510 splits between initialisers and body NEGATIVE |
 | 0x37780 | 4 | order of the reloads at the end of the loop: original edi, ebx, ebp. 208 more combinations NEGATIVE |
 | 0x30e70 MakeTables | 53, 282 of 278 | the original does not turn `-Index` into a second counter. 300 more forms NEGATIVE; `~Index + 1` stops the counter but costs not/inc |
-| 0x2aa80, 0x278d0, 0x27650 | 5, 14, 6 | as before. New NEGATIVE: extra locals or calls at every line of the function and of its product helper (116 positions, 464 trials) never give the original order |
-| 0x1ee70 ToQuaternion | 2 of 361 | as before |
+| 0x27650 | 6 | as before |
 
 ## The session class (0x31c60-0x3c280)
 
@@ -493,3 +489,19 @@ Open:
 - 0x30e70 MakeTables: value and slot in locals of the loop or of the function, copy then negate in place, a reference to the element: all 53 bytes as before, NEGATIVE.
 - 0x15af0: not tried in this round.
 - Method: tools/evo.py takes no .c unit and is slow for bink_texture_handler.cpp; compiling the whole unit for every text (about 20 to 35 per second) was enough.
+
+## Order of terms: count the variables (2026-12-24)
+
+0x1ee70 ToQuaternion, 0x278d0 transform::Multiply and 0x2aa80 mesh::Deform are strict now. All three had the right instructions with terms or factors in another order, and tens of
+thousands of spellings of the product itself had not helped. The rows above that call this NEGATIVE changed the wrong place.
+
+- PROVEN The order depends on how many variables the function has, inline parameters and locals of inlined helpers included, not on the text of the product.
+- PROVEN 0x1ee70: one counter `I` for both loops, used again for the largest element. Its number is then below those of J and K.
+- PROVEN 0x278d0: three references `AX, AY, AZ` to the first quaternion in `MultiplyNormalized`, as in 0x1e570. Four references to the results give the same bytes, so which one the author wrote is open.
+- PROVEN 0x2aa80: `Nowhere` set member by member and names for two parts (`Now`, `Rows`). 51 of 576 combinations give the same bytes; the choice of the names is ours.
+- Method: put k unused variables at the start of the function and into every inline helper (diagnosis only, never in src), k = 1 to 8. If one count gives the original order, look for a natural
+  spelling with that many names. If none does, search the spellings around the product together with k, then replace the unused variables by names that are used.
+- NEGATIVE: 1 to 8 more variables give nothing better in 0x37780, 0x3c510 and 0x27650, nor at the start of 0x47880 and 0x3def0.
+- 0x3c510: Height gets ecx because its value and the one of Width are never alive together; the original (edx) needs both alive when registers are given (STRONG, traced with the Processor Pack back end, which
+  gives the same 3 bytes).
+- The back end of the Processor Pack makes nearly the same code as the one of Granny, so the trace tools for it (`tools/ties.py`, `tools/regs.py`) can be used for a diagnosis here; only a compile with Granny's own compiler counts.

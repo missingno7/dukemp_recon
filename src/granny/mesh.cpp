@@ -215,13 +215,13 @@ void mesh::CopyPoints(uint32 Count, uint32 const *Copy, vector3 *Point)
 }
 
 // Rows of A times B.
-inline void MultiplyRows(vector3 const *A, matrix3 const &B, vector3 *Result)
+inline void MultiplyRows(real32 const *A, real32 const *B, vector3 *Result)
 {
 	for (uint32 Row = 0; Row < 3; ++Row) {
-		(*Result)[0] = ((*A)[0] * B[0][0] + (*A)[1] * B[1][0] + (*A)[2] * B[2][0]);
-		(*Result)[1] = ((*A)[0] * B[0][1] + (*A)[1] * B[1][1] + (*A)[2] * B[2][1]);
-		(*Result)[2] = ((*A)[0] * B[0][2] + (*A)[1] * B[1][2] + (*A)[2] * B[2][2]);
-		++A;
+		(*Result)[0] = (A[0] * B[0] + A[1] * B[3] + A[2] * B[6]);
+		(*Result)[1] = (A[0] * B[1] + A[1] * B[4] + A[2] * B[7]);
+		(*Result)[2] = (A[0] * B[2] + A[1] * B[5] + A[2] * B[8]);
+		A += 3;
 		++Result;
 	}
 }
@@ -237,8 +237,8 @@ inline void MultiplyColumn(real32 const *A, real32 const *B, real32 *Result)
 	}
 }
 
-// Near: 5 of 856 bytes differ. In the third column of the product the original multiplies B[2][2] by A[2], ours A[2] by B[2][2], one addition
-// earlier. The order of terms and factors in the text has no effect; about 36,000 spellings of the product and of the lines around it.
+// The names for parts of an expression (Nowhere set member by member, a reference in front of a product) are counted by the compiler and decide the order of the
+// terms in MultiplyRows; other places for such names give the same bytes.
 void mesh::Deform(mesh_binding const &Binding, array<mesh_point> &NewPoints, bool PointsWanted, array<mesh_point> &NewNormals, bool NormalsWanted, bool Normalized)
 {
 	skeleton *Skeleton = Binding.Skeleton;
@@ -268,7 +268,10 @@ void mesh::Deform(mesh_binding const &Binding, array<mesh_point> &NewPoints, boo
 		ToNormals = NewNormals.Begin();
 	}
 	uint32 const *BoneIndex = Binding.BoneIndices.Begin();
-	vector3 Nowhere(0.0f, 0.0f, 0.0f);
+	vector3 Nowhere;
+	Nowhere[0] = 0.0f;
+	Nowhere[1] = 0.0f;
+	Nowhere[2] = 0.0f;
 	for (mesh_bone *Bone = Bones.Begin(); Bone != Bones.End(); ++Bone, ++BoneIndex) {
 		bone *Source = Skeleton->GetBone(*BoneIndex);
 		array<weight_word> const &List = Bone->Weights;
@@ -276,8 +279,10 @@ void mesh::Deform(mesh_binding const &Binding, array<mesh_point> &NewPoints, boo
 		matrix_transform const &FromRest = Bone->FromRest;
 		weight_word const *Weight = List.Begin();
 		matrix_transform const &Current = Source->CurrentMatrix;
-		MultiplyRows((vector3 const *)&Current.Matrix, FromRest.Matrix, (vector3 *)&Bone->Matrix);
-		MultiplyColumn(Bone->Matrix[0], &FromRest.Position[0], &Bone->Position[0]);
+		matrix3 const &Now = Current.Matrix;
+		MultiplyRows(Now[0], FromRest.Matrix[0], (vector3 *)&Bone->Matrix);
+		real32 const *Rows = Bone->Matrix[0];
+		MultiplyColumn(Rows, &FromRest.Position[0], &Bone->Position[0]);
 		Bone->Position[0] += Current.Position[0];
 		Bone->Position[1] += Current.Position[1];
 		Bone->Position[2] += Current.Position[2];

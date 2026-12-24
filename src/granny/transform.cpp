@@ -113,17 +113,20 @@ inline real32 ScaleOf(real32 const &Length)
 	return (3.0f - Length) * 0.5f;
 }
 
-// The same with the length brought close to one.
+// The same with the length brought close to one. The three references are counted by the compiler and decide the order of the terms in MultiplyRows (as in 0x1e570).
 inline void MultiplyNormalized(real32 const *A, real32 const *B, real32 *Result)
 {
 	real32 BX = B[0];
 	real32 BY = B[1];
 	real32 BZ = B[2];
 	real32 BW = B[3];
-	real32 X = ((BZ * A[1] - BY * A[2]) + BW * A[0] + BX * A[3]);
-	real32 Y = ((BX * A[2] - BZ * A[0]) + BW * A[1] + BY * A[3]);
-	real32 Z = ((BY * A[0] - BX * A[1]) + BW * A[2] + BZ * A[3]);
-	real32 W = (BW * A[3] - ((BX * A[0]) + (BY * A[1]) + (BZ * A[2])));
+	real32 const &AX = A[0];
+	real32 const &AY = A[1];
+	real32 const &AZ = A[2];
+	real32 X = ((BZ * AY - BY * AZ) + BW * AX + BX * A[3]);
+	real32 Y = ((BX * AZ - BZ * AX) + BW * AY + BY * A[3]);
+	real32 Z = ((BY * AX - BX * AY) + BW * AZ + BZ * A[3]);
+	real32 W = (BW * A[3] - ((BX * AX) + (BY * AY) + (BZ * AZ)));
 	real64 Scale = ScaleOf(SquareLength(X, Y, Z, W));
 	Result[0] = (real32)(X * Scale);
 	Result[1] = (real32)(Y * Scale);
@@ -143,8 +146,7 @@ inline void MultiplyRows(real32 const *A, real32 const *B, vector3 *Result)
 	}
 }
 
-// Near: 14 of 701 bytes. In the first row of the first product the original adds A[0] * B[0] before A[1] * B[3], ours after it; the order in the text has no
-// effect. 0x27b90, 0x27c00 and 0x27c70 stay equal as inline functions and are then called here as in the original.
+// 0x27b90, 0x27c00 and 0x27c70 stay equal as inline functions and are then called here as in the original.
 void transform::Multiply(transform const &Other)
 {
 	MultiplyNormalized(&Other.Rotation[0], &Rotation[0], &Rotation[0]);

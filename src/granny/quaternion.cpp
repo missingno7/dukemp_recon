@@ -51,17 +51,17 @@ void ChangeBasis(real32 const *Move, real32 const *Matrix, real32 const *Inverse
 	ChangeScaleBasis(Matrix, InverseMatrix, Scale);
 }
 
-// 0x1ee70: 2 of 368 bytes differ: the original loads M[I][J] first in Result[J], every spelling tried (about 850, also access through E, flat indices, a sum in
-// a variable or a function, number of symbols in front) loads M[J][I] first or changes more.
+// I counts in both loops and is the largest element later: with counters of their own the two loads of Result[J] change places.
 quaternion ToQuaternion(matrix3 const &M)
 {
 	quaternion Result;
-	for (uint32 Component = 0; Component < 4; ++Component) {
-		Result[Component] = 0.0f;
+	uint32 I;
+	for (I = 0; I < 4; ++I) {
+		Result[I] = 0.0f;
 	}
 	real32 Trace = 0.0f;
-	for (uint32 Index = 0; Index < 3; ++Index) {
-		Trace += M[Index][Index];
+	for (I = 0; I < 3; ++I) {
+		Trace += M[I][I];
 	}
 	if (Trace > 0.0f) {
 		real32 Root = (real32)sqrt(Trace + 1.0f);
@@ -71,7 +71,7 @@ quaternion ToQuaternion(matrix3 const &M)
 		Result[1] = (M[0][2] - M[2][0]) * Scale;
 		Result[2] = (M[1][0] - M[0][1]) * Scale;
 	} else {
-		uint32 I = 0;
+		I = 0;
 		if (M[1][1] > M[0][0]) {
 			I = 1;
 		}
