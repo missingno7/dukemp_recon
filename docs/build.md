@@ -30,7 +30,7 @@ They work in the build but count nowhere. Those that are not in `src/` come from
 | function | bytes that differ | behaviour |
 |---|---|---|
 | duke_base 0x3f7d0 | 9 of 710 | same instructions; one `lea` stands an instruction earlier |
-| duke_base 0xd3710 | 4 of 1227 | same instructions; order of the float sum in a dot product, the last bit may differ |
+| duke_base 0xd3710 | 2 of 1227 | same; the two factors of one product are exchanged |
 | in `src/`: p3shared 0xc270, 0x14c70 | 1, 4 | operand order |
 
 ## Differences to the originals

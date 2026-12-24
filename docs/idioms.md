@@ -1329,4 +1329,7 @@ the three statements around a tie together (tools/evo.py, some thousand texts in
   The original has one more or two more values in scratch registers between the call of `apply_gravity` and the colour, or one less (STRONG, simulated: 0 bytes). NEGATIVE: about 16,000 variants of that stretch.
 - PROVEN (0x206a0, solved): the byte sizes of the code and of the passes are members of one local object. That moves the scratch registers behind them by one step; about 34,000 texts with separate variables did not.
   See docs/granny.md, "A local that is a member of a local object".
+- 0xd3710 is at 2 bytes instead of 4 (2026-12-24): with references for some uses of `view` and `dir` in the dot product (mixed access) the sum has the original order z, x, y; only the factors of x are exchanged.
+  NEGATIVE for those two: 8,160 texts with two references to each vector, 7,560 of the lines in front of it, and 0 to 16 more variables at two places (diagnosis).
+- 0x14c70: a dot product written out in place of `v ^ dir` is no test there, it frees the inline budget and changes 779 bytes (6,360 texts).
 - NEGATIVE, the same idea: 0x3f7d0 stays at 9 bytes (900 texts of the colour block, 7,260 of the stretch in front of it, 1,092 with the colour components in a struct or array), 0xc270 at 1 (5,600 texts).
