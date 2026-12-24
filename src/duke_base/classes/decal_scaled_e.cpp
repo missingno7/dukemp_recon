@@ -1,3 +1,160 @@
 // Names: see the header.
 #include "game/gen/decal_scaled_e.h"
 #include "game/gen/game_module_t.h"
+#include <stddef.h>
+#include <malloc.h>
+#include "p3/if_rend.h"
+#include "p3/if_mm.h"
+#include "p3/if_ci.h"
+#include "p3/p3_collide.h"
+#include "game/game_types.h"
+#include "game/gen/map_e.h"
+#include "p3/p3_system.h"
+#include <math.h>
+
+static inline bool without_decal(const decal_params_t *params, int material)
+{
+	for (int i = 0; params && i < params->no_decal_count; i++) {
+		if (material == params->no_decal_materials[i])
+			return true;
+	}
+	return false;
+}
+
+void decal_scaled_e::new_at(const colldesc_t *contact, void *data, bool permanent)
+{
+	const decal_params_t *params = (const decal_params_t *)data;
+	decal_shard_t *shard;
+	unsigned int i;
+	unsigned long color = 0xffffffff;
+	float scale = 1.0f;
+	if (params) {
+		float length = contact->field_38.dist(contact->field_44);
+		float f;
+		if (length > 0.0f)
+			f = contact->local_pos.dist(contact->field_38) / length;
+		else
+			f = 1.0f;
+		float g = 1.0f - f;
+		float blue = (params->color_1 & 0xff) * g + (params->color_2 & 0xff) * f;
+		float green = ((params->color_1 >> 8) & 0xff) * g + ((params->color_2 >> 8) & 0xff) * f;
+		float red = ((params->color_1 >> 16) & 0xff) * g + ((params->color_2 >> 16) & 0xff) * f;
+		float alpha = (params->color_1 >> 24) * g + (params->color_2 >> 24) * f;
+		unsigned int a = __min((unsigned int)alpha, 255);
+		unsigned int r = __min((unsigned int)red, 255);
+		unsigned int gr = __min((unsigned int)green, 255);
+		unsigned int b = __min((unsigned int)blue, 255);
+		color = ((a << 8 | r) << 8 | gr) << 8 | b;
+		scale = params->width * g + params->height * f;
+	}
+	if (contact->entity->parent_type(0x100)) {
+		map_e *map = (map_e *)contact->entity;
+		float width, height, depth;
+		width = scale * x_scale * 0.5f;
+		height = scale * y_scale * 0.5f;
+		depth = v_max(width, height);
+		vec3_t pos;
+		pos.subm(contact->local_pos, map->get_world_pos());
+		vec3_t start, end;
+		start.subm(pos, vec3_t(width * 2.0f, height * 2.0f, depth * 2.0f));
+		end.addm(pos, vec3_t(width, height, depth) * 2.0f);
+		if (!map->find_boxes(start, end))
+			return;
+		shard = new_shard();
+		shard->point_count = 0;
+		shard->index_count = 0;
+		float min_cos = -1.0f;
+		float range = 1.0f;
+		vec3_t up;
+		if (params) {
+			min_cos = (float)cos(DEG2RAD(params->field_14));
+			float limit = v_clamp(params->field_24, 0.0f, 1.0f);
+			range = limit * limit;
+			if (min_cos > -1.0f) {
+				up = params->up;
+				up.normalize();
+			}
+		}
+		int material;
+		while (shard->point_count < max_points - 2) {
+			if (!map->next_triangle(&shard->new_point(0), &shard->new_point(1), &shard->new_point(2), &material))
+				break;
+			axial_t axial;
+			if (without_decal(params, material))
+				continue;
+			vec4_t plane;
+			points_compute_equation(shard->new_point(0), shard->new_point(2), shard->new_point(1), &plane, 0.0f);
+			vec3_t point;
+			get_plane_normal_point(pos, plane, &point, 0);
+			if (min_cos > -1.0f) {
+				vec3_t normal;
+				normal = plane;
+				normal.normalize();
+				if ((up ^ normal) < min_cos)
+					continue;
+			}
+			if (vec3_dist_squared(point, pos) > (range * depth) * depth)
+				continue;
+			axial.unify();
+			axial.translate(point);
+			vec3_t angles;
+			cartes_2_ypr(&angles, plane);
+			axial.rotate(angles);
+			if (params) {
+				axial.rotate(vec3_t(0.0f, 0.0f, params->rotation));
+			}
+			clip_triangle(&axial, width, height, depth, shard);
+		}
+		if (params) {
+			for (i = 0; i < shard->point_count; i++)
+				shard->colors[i] = color;
+		}
+		if (!shard->point_count) {
+			shards.remove_last();
+			return;
+		}
+	} else {
+		axial_t axial;
+		shard = new_shard();
+		vec3_t pos;
+		pos.subm(contact->local_pos, ((object_e *)contact->entity)->get_world_pos());
+		axial.translate(pos);
+		vec3_t angles;
+		cartes_2_ypr(&angles, contact->plane);
+		axial.rotate(angles);
+		if (params) {
+			axial.rotate(vec3_t(0.0f, 0.0f, params->rotation));
+		}
+		shard->point_count = 4;
+		shard->points[0].set(scale * x_scale * -1.0f, scale * y_scale * -1.0f, 0.0f);
+		shard->points[1].set(scale * x_scale * -1.0f, scale * y_scale, 0.0f);
+		shard->points[2].set(scale * x_scale, scale * y_scale, 0.0f);
+		shard->points[3].set(scale * x_scale, scale * y_scale * -1.0f, 0.0f);
+		for (i = 0; i < shard->point_count; i++) {
+			vec3_t *p = &shard->points[i];
+			mult_point_matrix(p, p, &axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
+		}
+		shard->coords[0].set(0.0f, 0.0f);
+		shard->coords[1].set(0.0f, 1.0f);
+		shard->coords[2].set(1.0f, 1.0f);
+		shard->coords[3].set(1.0f, 0.0f);
+		shard->index_count = 0;
+		for (i = 0; i < shard->point_count; i++) {
+			shard->colors[i] = color;
+			if (i < shard->point_count - 2) {
+				shard->indexes[i * 3] = 0;
+				shard->indexes[i * 3 + 1] = i + 2;
+				shard->indexes[i * 3 + 2] = i + 1;
+				shard->index_count += 3;
+			}
+		}
+	}
+	shard->permanent = permanent;
+	shard->parent = (object_e *)contact->entity;
+	shard->parent->refs++;
+	shard->radius = 0.0f;
+	for (i = 0; i < shard->point_count; i++) {
+		shard->radius = v_max(shard->radius, (shard->points[i] - shard->points[0]).length());
+	}
+	die_time = -1.0f;
+}

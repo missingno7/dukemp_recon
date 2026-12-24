@@ -547,6 +547,7 @@
 "duke_base:0x10c800": {"name": "?get_classname@decal_wrap_e@@UAEPBDXZ", "size": 16, "unit": "src/duke_base/classes/decal_wrap_e.cpp"},
 "duke_base:0x10c810": {"name": "?new_at@decal_e_1469e8@@UAEXPBVcolldesc_t@@PAX_N@Z", "size": 1440, "unit": "src/duke_base/classes/decal_e_1469e8.cpp"},
 "duke_base:0x10cdb0": {"name": "?normalize_plane@@YAXPAVvec4_t@@@Z", "size": 96, "unit": "src/duke_base/classes/decal_e_1469e8.cpp"},
+"duke_base:0x10ce10": {"name": "?new_at@decal_scaled_e@@UAEXPBVcolldesc_t@@PAX_N@Z", "size": 2288, "unit": "src/duke_base/classes/decal_scaled_e.cpp", "self": 1},
 "duke_base:0x10d70": {"name": "?vf_103@boss_porkchopper_e@@UAEPBDPAM@Z", "size": 16, "unit": "src/duke_base/classes/boss_porkchopper_e.cpp"},
 "duke_base:0x10d700": {"name": "src/duke_base/classes/decal_pmd_e.cpp|_$E60", "size": 16, "unit": "src/duke_base/classes/decal_pmd_e.cpp"},
 "duke_base:0x10d710": {"name": "src/duke_base/classes/decal_pmd_e.cpp|_$E59", "size": 32, "unit": "src/duke_base/classes/decal_pmd_e.cpp", "self": 1},

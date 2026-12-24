@@ -134,31 +134,6 @@
    ]
   },
   {
-   "why": "long has 64 bits on Android; the port makes int of the word, but not of the ending ul",
-   "edits": [
-    [
-     "near/duke_base_10ce10.cpp",
-     "(params->color_2 >> 24) * f), 255ul);",
-     "(params->color_2 >> 24) * f), (unsigned long)255);"
-    ],
-    [
-     "near/duke_base_10ce10.cpp",
-     "(unsigned long)red, 255ul);",
-     "(unsigned long)red, (unsigned long)255);"
-    ],
-    [
-     "near/duke_base_10ce10.cpp",
-     "(unsigned long)green, 255ul);",
-     "(unsigned long)green, (unsigned long)255);"
-    ],
-    [
-     "near/duke_base_10ce10.cpp",
-     "(unsigned long)blue, 255ul);",
-     "(unsigned long)blue, (unsigned long)255);"
-    ]
-   ]
-  },
-  {
    "why": "the tag of a sound is the address of its server; as int its bit 31 makes the test `tag > -1' fail for some servers",
    "edits": [
     [
@@ -885,24 +860,24 @@
      "params.color_1 = ((char)(__int64)(field_b64 * 255.0f) << 24) | 0xffffff;"
     ],
     [
-     "near/duke_base_10ce10.cpp",
-     "unsigned long a = v_min((unsigned long)((params->color_1 >> 24) * g + (params->color_2 >> 24) * f), (unsigned long)255);",
-     "unsigned long a = v_min((unsigned long)(__int64)((params->color_1 >> 24) * g + (params->color_2 >> 24) * f), (unsigned long)255);"
+     "src/duke_base/classes/decal_scaled_e.cpp",
+     "__min((unsigned int)alpha, 255)",
+     "__min((unsigned int)(__int64)alpha, 255)"
     ],
     [
-     "near/duke_base_10ce10.cpp",
-     "unsigned long r = v_min((unsigned long)red, (unsigned long)255);",
-     "unsigned long r = v_min((unsigned long)(__int64)red, (unsigned long)255);"
+     "src/duke_base/classes/decal_scaled_e.cpp",
+     "__min((unsigned int)red, 255)",
+     "__min((unsigned int)(__int64)red, 255)"
     ],
     [
-     "near/duke_base_10ce10.cpp",
-     "unsigned long gr = v_min((unsigned long)green, (unsigned long)255);",
-     "unsigned long gr = v_min((unsigned long)(__int64)green, (unsigned long)255);"
+     "src/duke_base/classes/decal_scaled_e.cpp",
+     "__min((unsigned int)green, 255)",
+     "__min((unsigned int)(__int64)green, 255)"
     ],
     [
-     "near/duke_base_10ce10.cpp",
-     "unsigned long b = v_min((unsigned long)blue, (unsigned long)255);",
-     "unsigned long b = v_min((unsigned long)(__int64)blue, (unsigned long)255);"
+     "src/duke_base/classes/decal_scaled_e.cpp",
+     "__min((unsigned int)blue, 255)",
+     "__min((unsigned int)(__int64)blue, 255)"
     ],
     [
      "src/duke_base/classes/dist_fog_e.cpp",
