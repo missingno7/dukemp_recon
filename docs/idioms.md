@@ -1305,3 +1305,13 @@ Levers: a local that is mentioned earlier (set where it is declared), one more o
 - Original habit, PROVEN by accepted functions: values set at the declaration and set again before use (`int count = 0;` 0x7e3e0, `int new_episode = -1; int new_part = -1;` 0xe2640); without them both functions are lost.
 - granny 0x37780: the registers are edi = Mesh, ebx = its second counter (Mesh + const, 48 a step), ebp = this. Ours: this 33, counter 38, Mesh 58; the original needs Mesh < counter < this. `this` gets the number of the x87 value that is given up last
   (now Distance 33), the counter that of the one before (Cosine 38), Mesh that of the group in front of the four (58). So the original has a fifth x87 value there, or Distance is given up earlier and one more split name is mentioned before Mesh. HYPOTHESIS which.
+
+## Folded index (2026-12-24)
+PROVEN: duke_base 0xfd4e0. Inside `if (.. && field_cdc == 0)` the source uses `way_point[field_cdc]`; VC6 puts in the known 0, so the code reads `way_point[0]`. The expression still takes part in the numbering: the index
+temporary of `field_cdc` gets its number there, and base and index of an address much further down change places. Sign: a tie (base/index, operand order, scratch register) that no spelling near the place solves, and
+earlier a constant that equals a value which was just compared (`== n`, a `case`, a loop start). Try the variable in the place of the constant. Then drop the workarounds of the draft: the right cause can make them wrong.
+Also there: `operator=` was called, not inlined, at the end: the budget (tools/inl.py) has to be smaller by 5 to 23 of 93; one more vec3_t costs 20.
+
+PROVEN: duke_base 0x89a40 (was 4 bytes, "exact with a second subtraction helper"). The helper was a wrong cause. Exact with ordinary code: `place = vec3_t(..)` in place of `place.set(..)`, `vec3_t delta; delta = hit - pos; hit = delta;`,
+the length in the plane written out, `(float)sqrt(hit[0] * hit[0] + hit[2] * hit[2])` with y = 0 in front of it, and `(float)(radius + 0.1f)`; which place holds that conversion is ours (`(float)(dist - 0.01f)` gives the same bytes, a named float does not). The first change alone makes it worse or equal: change
+the three statements around a tie together (tools/evo.py, some thousand texts in a minute), then let tools/ties.py say what is left; here one hidden conversion in a scheduler region.

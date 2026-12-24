@@ -184,6 +184,48 @@ void mover_curve_e::sub_fd330()
 	}
 }
 
+void mover_curve_e::sub_fd4e0()
+{
+	vec3_t move;
+	if (field_ce4 < 0.1f) {
+		if (stop_at_point)
+			active.receive(sid, uid, 0);
+		sub_fd330();
+		if (loop_type == 2 && field_cdc == 0) {
+			move = way_point[field_cdc] - way_point[field_cd8];
+			mass.r_position += move;
+			set_transforms_dirty();
+			sub_fd330();
+			active.receive(sid, uid, 0);
+		}
+		point_signal.send(sid, uid, 1);
+		pos_signal.send(sid, uid, field_cd8);
+	} else {
+		float step = (float)server->loc_tdelta * speed;
+		if (field_ce4 - step < 0.0f)
+			step = field_ce4;
+		float t = 1.0f - (field_ce4 - step) / field_ce8;
+		vec3_t start;
+		vec3_t from;
+		from = (way_curve[field_cd8] - way_point[field_cd8]) * way_factor[field_cd8];
+		start = from;
+		vec3_t end;
+		vec3_t to;
+		to = way_curve[field_cdc] - way_point[field_cdc];
+		end = to;
+		vec3_t pos, tangent;
+		smooth_curve(way_point[field_cd8], start, way_point[field_cdc], end, t, &pos, &tangent);
+		pos -= get_world_pos();
+		pos.normalize_fast();
+		move = pos * step;
+		set_delta(move);
+		quat_t q;
+		q.slerp(rot_from, rot_to, t);
+		mass.c_rotation = q.get_ypr();
+		set_transforms_dirty();
+	}
+}
+
 void mover_curve_e::update_local_transforms()
 {
 	object_e::update_local_transforms();
