@@ -126,7 +126,7 @@ def judge(units, asm, fns, a):
 
 def main(a):
     print('oracles verified:', verify_oracles()); cc.check_pins()
-    side = [subprocess.Popen([sys.executable, '-I', str(ROOT / 'tools' / t.split()[0]), *t.split()[1:]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for t in ('negctl.py', 'attacks.py', 'nasm.py --control')]   # in parallel with the build
+    side = [subprocess.Popen([sys.executable, '-I', str(ROOT / 'tools' / t.split()[0]), *t.split()[1:]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for t in ('negctl.py', 'attacks.py', 'nasm.py --control', 'masm.py --control')]   # in parallel with the build
     fns = run(); ok = True
     for p in side: print(p.communicate()[0].rstrip()); ok &= p.returncode == 0
     if not ok: a = [x for x in a if x != '--accept']

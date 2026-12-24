@@ -15,6 +15,11 @@
   "version": "2.16.03",
   "sha256": "52b00344d54c5e79ec8b501351246acd3efe285e73ae712ad6f976ced53f49a6"
  },
+ "masm": {
+  "path": "C:/tools/msvc6_sp5_pp/VC98/BIN/ML.EXE",
+  "version": "6.15.8803",
+  "sha256": "3e4968acb7ae6ee5059e7a5a39dd0a0a25a3abfbe2b0dd5c41199f7d4987b277"
+ },
  "trees": {
   "@sp5": {
    "VC98/BIN/CL.EXE": "1bf99f206271ecdbd13da2829192ea2c02e2a44c740b8d72935d5d9cb753b156",

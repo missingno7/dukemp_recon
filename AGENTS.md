@@ -11,7 +11,7 @@ Pack turns back into the original machine code. Not a port, not a behavioural re
   `codeview | coff | mangled | export | string | registration | library | community | inferred`. Never present ours as original.
 - Only STRICT counts as matched: all bytes of the extent equal and every relocation bound to an independently proven target.
 - Assembly only where the original evidently was assembly: list it in `config/assembly.json` with evidence that `tools/asmlist.py` can check.
-  Separate assembler files: list them in `config/units_simd.json`; `tools/nasm.py` must prove the origin from the original bytes.
+  Separate assembler files: list them in `config/units_simd.json`; `tools/nasm.py` or `tools/masm.py` must prove the origin from the original bytes.
   A C++ function that is hard to match is not evidence. Never use assembly as a shortcut.
 - No byte blobs, `__emit`, naked asm substitutes, patched output, oracle-derived expected values from a candidate, or edits
   to a check to make a candidate pass.

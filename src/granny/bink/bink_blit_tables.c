@@ -1,4 +1,5 @@
 /* granny.dll 0x46c30: the lookup tables of the blitters. The first part is made once, the second on each change of the output format. All names are ours. */
+#include <windows.h>
 #include <string.h>
 #include "granny/bink/bink_blit.h"
 
@@ -191,5 +192,17 @@ void __stdcall blit_46c30(unsigned int type)
 		FILL_CLAMP_SHIFTED(blit_clamp_low_shifted, blit_clamp_low, i)
 		FILL_CLAMP_SHIFTED(blit_clamp_middle_shifted, blit_clamp_middle, i)
 		FILL_CLAMP_SHIFTED(blit_clamp_high_shifted, blit_clamp_high, i)
+	}
+}
+
+/* 0x47300: whether the processor has a time stamp counter; without one rdtsc faults */
+void test_time_stamp(void)
+{
+	blit_has_stamp = -1;
+	__try {
+		__asm rdtsc
+		blit_has_stamp = 1;
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		blit_has_stamp = -1;
 	}
 }

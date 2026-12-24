@@ -17,7 +17,7 @@ import collections, hashlib, json, os, re, shutil, struct, subprocess, sys, thre
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cc, lane, libsrc, nasm
+import cc, lane, libsrc, masm, nasm
 from coff import Obj, archive_members
 from match import PROFILES
 from pelib import ROOT, Module, pefile
@@ -81,6 +81,7 @@ class Compiler:
     def asm(s, u):
         src = ROOT / u['src']; h = digest(s.pin, repr(nasm.OPTIONS), *(p.read_bytes() for p in sorted(src.parent.glob('*')) if p == src or p.suffix == '.inc'))
         return s.cached(h, lambda: nasm.assemble(src))
+    def masm(s, u): src = ROOT / u['src']; return s.cached(digest(s.pin, repr(masm.OPTIONS), src.read_bytes()), lambda: masm.assemble(src))
 
 
 # ---- link
@@ -145,7 +146,7 @@ def build(want, over, force):
     for k in need & set(conf):
         us = order(k, conf[k], [u for u in units if u['module'] == k])
         objs[k] = [(Path(n).stem if n else 'empty', cl.submit(C.unit, u) if u else cl.submit(C.cached, digest(C.pin, 'empty'), lambda: cc.build('', PROFILES['dll']))) for n, u in us]
-        objs[k] += [(Path(u['src']).stem, cl.submit(C.asm, u)) for u in nasm.units() if u['module'] == k]
+        objs[k] += [(Path(u['src']).stem, cl.submit(C.asm, u)) for u in nasm.units() if u['module'] == k]; objs[k] += [(Path(u['src']).stem, cl.submit(C.masm, u)) for u in masm.units() if u['module'] == k]
     objs = {k: [(n, f.result()) for n, f in v] for k, v in objs.items()}; print(f"{C.done['compiled']} units compiled, {C.done['cached']} from the cache, {time.time() - t:.0f} s")
     if 'skmod' in need: lib['granny'], names = granny(WORK / 'granny', [f for _, f in objs['skmod']])
     left = need & set(conf)

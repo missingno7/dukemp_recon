@@ -72,3 +72,6 @@ Source: `src/p3shared/simd/`. All 91 functions (12,777 bytes) match. `0x32660`, 
 - File and routine names are ours.
 
 `tools/nasm.py` checks all this in the gate: it proves the assembler origin from the original bytes alone and compares whole sections. As a control, it offers all 1,230 C++ functions of p3shared as assembly; every one is refused.
+
+`tools/masm.py` does the same for MASM files (one: `has_mmx` of the Bink part of granny.dll), with other evidence: the linker's record names MASM objects that no library explains, `proc uses` saves ds and es and restores them at every exit,
+and text follows the last instruction directly in the code section. All three must hold. As a control it offers all functions of all modules, library code included; 1 of 18,757 is accepted. The assembler is ml 6.15.8803 (PROVEN to give the bytes); the record says 6.14.8444.

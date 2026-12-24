@@ -8,7 +8,7 @@ line, never part of the game's number. GOG, CD and demo have the same file (SHA-
 |---|---|---|---|
 | Granny itself, 73 units | 0x1000-0x3c280 and the texture handler at 0x3c280 | VC6 SP5 without Processor Pack, C2 12.00.8966 = `C:/tools/msvc6_sp5` | `-O2 -Ob1 -Ow -G6 -GX -GR -ML` (`granny`) |
 | Bink decoder in C | 0x3c6f0-0x4ab90 | VC6 SP4, C2 8799 = `C:/tools/msvc6_sp4` (the build from the Rich header; SP5 not tried on this code) | `-O2 -G6` (`bink`) |
-| Bink blitters | 0x4ab90-0x4ff30, probably 0x47cb0 | MASM 6.14.8444, 9 objects; not in C:/tools (only 6.15.8803) | not reached except 0x4ff30 (upper bound: all) |
+| Bink blitters | 0x4ab90-0x4ff30, probably 0x47cb0 | MASM 6.14.8444, 9 objects; not in C:/tools (6.15.8803 is used) | not reached except 0x4ff30 (upper bound: all) |
 | C library | from 0x50000 | LIBC.LIB, single-threaded, 313 functions | not reconstructed |
 
 - Changing one flag on 78 matched functions: `-Ob2` 67, `-Ob0` 54, without `-Ow` 71, `-G5` 47, `-Oy-` 23, `-Op` 73, without `-GX` 64. No effect: `-Ox -Gy`, `-Oa`, `-MD`, `-Gf`.
@@ -417,10 +417,9 @@ Origin (evidence level STRONG unless marked)
 - 0x46c30: compiler C (table builder; __ftol-free integer code, compiler frame).
 - 0x460d0: C with inline asm: `cld`, `rep stosd` + `rep stosw` with the count saved in bl, operands in frame slots, in a function with a frame pointer
   (the only one among the bundle readers).
-- 0x47300 (with filter 0x47344 and handler 0x4734a, which the census splits off): C with __try and inline `rdtsc`. 0x47cb0 `emms; ret`, 0x47f00, 0x47f50 (rdtsc):
+- 0x47300: C with __try and inline `rdtsc`, STRICT (filter 0x47344 and handler 0x4734a belong to it; the census joins such parts through the scope table). 0x47cb0 `emms; ret`, 0x47f00, 0x47f50 (rdtsc):
   C with inline asm; they lie between C functions of the blitter.
-- 0x4ff30 (has MMX): separate MASM object (saves ds/es, two exits, pushfd/popfd/cpuid, among the MMX objects 0x4ab90-0x4ff6c). tools/nasm.py is NASM only and
-  cannot prove it: open. Description: near/bink/has_mmx.c (complete).
+- 0x4ff30 (has MMX): a MASM file, STRICT as src/granny/bink/has_mmx.asm. Proof: tools/masm.py. The object goes on behind the last ret with the text "Bink / Copyright (C) 1998-1999 RAD Game Tools" (0x4ff6d, 58 bytes); the file has it too.
 
 #### State and findings of GR18 (all bodies are in src), VC6 SP4 -O2 -G6
 - `-Oa` is the switch of fft.c, bink_residue.c, expand.c, expand_plane.c, bink_read.c, bink_coefficients.c and bink_idct.c (PROVEN by the bytes; `-Ow` gives the same code everywhere tested). Not of bink_decode.c and the blit unit.
@@ -440,8 +439,6 @@ Origin (evidence level STRONG unless marked)
 
 ### Assembly
 expand_plane 0x43830, read_dc_values 0x460d0 and end_mmx 0x47cb0 are STRICT with their entries in config/assembly.json. The same in C for the port: near/bink/expand_plane.c, near/bink/bink_read.c.
-The text of test_time_stamp: near/bink/bink_blit_tables_with_assembly.c (for src/granny/bink/bink_blit_tables.c). It is byte-equal with all targets (106 bytes), but the census splits it into 0x47300, 0x47344 (filter) and 0x4734a (handler). The record at 0x60c88 {-1, 0x47344, 0x4734a}, which the function pushes in front of
-__except_handler3, and the jump at 0x47342 to 0x47356 behind both prove that it is one function. The census would have to join such parts.
 
 ### Proposal: proof for the assembler file(s) 0x4ab90-0x4fe60 and 0x4ff30
 | Sign | assembler 0x4ab90-0x4fe60 | Bink C 0x3c280-0x4ab90 | Granny C++ 0x1000-0x3c280 |
@@ -451,7 +448,8 @@ __except_handler3, and the jump at 0x47342 to 0x47356 behind both prove that it 
 | `lea esp,[esp-12]` as frame | 12 | 0 | 0 |
 | four `nop` in a row | 0 | yes | yes |
 A test could ask: every filler is one of the `align 16` fillers of MASM and ends at a multiple of 16; the frame is made with `lea esp`; no filler of nops. 0x4ff30: `int3` in front as filler, push ds / push es, pushfd / popfd,
-cpuid. The Rich header names MASM 6.14.8444 with 9 objects. C:/tools has only 6.15.8803 (no test was made with it).
+cpuid. The Rich header names MASM 6.14.8444 with 9 objects. C:/tools has only 6.15.8803; it gives the bytes of 0x4ff30.
+Done for 0x4ff30 with other signs (tools/masm.py). The blitters 0x4ab90-0x4fe60 are not reached by the game and have no such proof: open.
 
 ## What the game's own Granny files use (GOG, all 760 .grn files of the archives; PROVEN by reading them)
 

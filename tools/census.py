@@ -141,6 +141,23 @@ class Census:
                         for j in range(nc):
                             h = ha + 16 * j + 12; s.ehptr[h] = 1; v = V(h); fi['catch'].append(v); s.catch.add(v)
             p = m.img.find(b'\x20\x05\x93\x19', p + 1)
+        s.scopes = {}
+        s.scopetables = {struct.unpack('<I', x[1])[0] - s.base for x in re.finditer(rb'\x55\x8b\xec\x6a\xff\x68(.{4})\x68', m.img[s.lo:s.hi], re.S)}
+        if h := s.bind.get('___except_handler3', s.bind.get('__except_handler3')):
+            for x in re.finditer(rb'\x55\x8b\xec\x6a\xff\x68(.{4})\x68' + re.escape(struct.pack('<I', h + s.base)), m.img[s.lo:s.hi], re.S):
+                f = s.lo + x.start(); at = struct.unpack('<I', x[1])[0] - s.base
+                if m.section_of(at) in ('.rdata', '.data') and (r := s.scope(f, at)):
+                    s.scopes[f] = r; s.extra[f] |= {v for _, v in r}; s.ehptr.update((q, 1) for q, _ in r)
+
+    def scope(s, f, at):
+        """__try: the frame of f names its scope table, records {enclosing record or -1, filter or 0, handler}. Filter and handler are code of f itself: [(address of the pointer, target)]"""
+        out = []; n = 0
+        while True:
+            p = at + 12 * n; up, *v = struct.unpack_from('<iII', s.m.img, p)
+            if not -1 <= up < n or not v[1] or n and p in s.scopetables: break
+            if any(x and not f < x - s.base < s.hi for x in v): break
+            out += [(p + 4 + 4 * i, x - s.base) for i, x in enumerate(v) if x]; n += 1
+        return out
 
     # ---- one function
     def explore(s, f):
@@ -240,7 +257,7 @@ class Census:
                             if s.m.in_text(h) and s.m.img[h] == 0xb8 and s.m.img[h + 5] == 0xe9 and (fi := s.m.u32(h + 1) - s.base) in s.funcinfo and f not in s.ehparent:
                                 s.ehparent[f] = (h, fi); s.seed(h, 'eh_handler')
                                 if h not in s.body: new.add(h)
-                                s.extra[f] = {c for c in s.funcinfo[fi]['catch']}; new.add(f)
+                                s.extra[f] |= {c for c in s.funcinfo[fi]['catch']}; new.add(f)
                 # functions whose body contains a new start must be cut
                 ns = {a for a in new if a in s.starts}
                 own = s.owners()

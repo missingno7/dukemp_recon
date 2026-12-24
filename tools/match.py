@@ -118,7 +118,7 @@ def functions(obj, module, unit=''):
         if not s.name.startswith('.text'): continue
         heads = sorted((y for y in obj.symbols.values() if y.section == s.index and y.type == 0x20), key=lambda y: y.value)
         for i, y in enumerate(heads):
-            end = heads[i + 1].value if i + 1 < len(heads) else len(s.data)
+            end = heads[i + 1].value if i + 1 < len(heads) else getattr(obj, 'code_end', len(s.data))      # code_end: tools/masm.py, which compares the text behind the code itself
             rel = [(q.off - y.value, obj.symbols[q.sym], q.type) for q in s.relocs if y.value <= q.off < end]
             f = Fn(module, y.name, s.data[y.value:end], rel, unit); f.name = f.scoped(y); f.obj, f.sec, f.start = obj, s.index, y.value; yield f
 

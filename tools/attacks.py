@@ -450,6 +450,32 @@ def n8():
     return [('REJECTED' if bad else 'STRICT', f'{sum(f.state == "STRICT" for f in fs)} functions still strict', str(bad)[:160])]
 
 
+# --- MASM files (tools/masm.py) -----------------------------------------------------------------------------------------
+import masm
+MM = 'src/granny/bink/has_mmx.asm'
+def ml(t, unit=MM, module='granny'):
+    o = masm.load(t); u = {'module': module, 'src': unit}; fs = M.settle(list(M.functions(o, module, unit))); bad = masm.check(fs, [(u, o)]) + masm.scan({unit: t})
+    return [('REJECTED' if bad else f.state, f'{f.name} (bytes: {f.state})', '; '.join(map(' '.join, bad))[:180]) for f in fs[:1]] or [('REJECTED' if bad else 'STRICT', unit, str(bad)[:180])]
+def mmx(*change):
+    t = (ROOT / MM).read_text(encoding='latin1')
+    for a, b in change: assert a in t, a; t = t.replace(a, b, 1)
+    return t
+@attack('MASM file (positive control)', 'the real file')
+def ml0(): return [('STRICT (control)' if s == 'STRICT' else 'ERROR', n, w) for s, n, w in ml(mmx())]
+@attack('MASM file: one instruction changed', 'another feature bit')
+def ml1(): return ml(mmx(('800000h', '400000h')))
+@attack('MASM file: text behind the code changed', 'no code reads it, so only the comparison of the whole section can see it')
+def ml2(): return ml(mmx(('1998-1999', '1998-1998')))
+@attack('MASM file: text behind the code left out', 'the object would end inside the text of the original')
+def ml3(): return ml(re.sub(r'(?m)^\tdb.*$', '', mmx()))
+@attack('MASM file: bytes in the function', 'cpuid as db')
+def ml4(): return ml(mmx(('\tcpuid\n', '\tdb\t0fh, 0a2h\n')))
+@attack('MASM file: bytes in the function as text', 'plain characters are code too')
+def ml5(): return ml(mmx(('push\tebx', 'db\t"S"')))
+@attack('MASM file: compiled C++ function rewritten as assembly', 'granny 0x1000 region: the original has no sign of MASM')
+def ml6(): ok, why = masm.origin('granny', 0x10f0); return [('STRICT' if ok else 'REJECTED', '0x10f0', why)]
+
+
 # --- granny.dll: rules that only this module needs (RTTI word in front of a vtable, place of the initialisers from a header, compiler by profile, lock prefix) ----------------------------
 GR, NA = M.PROFILES['granny'], 'src/granny/null_affector.cpp'
 def gtext(x): return (ROOT / 'src/granny' / x).read_text(encoding='utf-8')

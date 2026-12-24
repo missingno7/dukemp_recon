@@ -29,7 +29,7 @@ int32 TextToInteger(char const *Text)
 }
 // unit: src/granny/bink/bink_blit_assembly.c
 // replaces: unsigned int choose_lead(unsigned int head, unsigned int odd)    /* 0x47f00 */
-// Port: the way of the original without a time stamp counter (test_time_stamp in port/granny/bink_assembler.c). It never asks for a measurement (bit 4 of the state) then.
+// Port: the way of the original without a time stamp counter (test_time_stamp below). It never asks for a measurement (bit 4 of the state) then.
 unsigned int choose_lead(unsigned int head, unsigned int odd)
 {
 	if (!blit_no_tuning && head != odd)
@@ -49,4 +49,12 @@ void measure_lead(void)
 // Port: emms in the original; no MMX register is used here.
 void end_mmx(void)
 {
+}
+
+// unit: src/granny/bink/bink_blit_tables.c
+// replaces: void test_time_stamp(void)
+// Port: "no counter". The original executes rdtsc inside __try; the counter only chooses between two places to begin at, the picture is the same.
+void test_time_stamp(void)
+{
+	blit_has_stamp = -1;
 }

@@ -403,6 +403,16 @@
    ],
    "level": "STRONG",
    "evidence": "emms; ret. The profile has no Processor Pack, so VC6 has no intrinsic for emms. A C function (nop as filler in front and behind, between C functions of the same object), not one of the assembler file at 0x4ab90."
+  },
+  {
+   "file": "src/granny/bink/bink_blit_tables.c",
+   "function": "test_time_stamp",
+   "size": 2,
+   "sites": [
+    "granny:0x47336"
+   ],
+   "level": "STRONG",
+   "evidence": "rdtsc alone inside a __try block, its result not used: only executed to see if it faults. VC6 has no intrinsic for it. An exception frame of the compiler stands around it, so it is inline assembler in a C function."
   }
  ]
 }

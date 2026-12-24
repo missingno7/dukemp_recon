@@ -6,4 +6,7 @@
  {"module": "p3shared", "src": "src/p3shared/simd/scalar.asm"},
  {"module": "p3shared", "src": "src/p3shared/simd/vec3.asm"},
  {"module": "p3shared", "src": "src/p3shared/simd/constants.asm"}
+],
+"masm_units": [
+ {"module": "granny", "src": "src/granny/bink/has_mmx.asm"}
 ]}

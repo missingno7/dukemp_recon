@@ -16,7 +16,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cc, match
+import cc, masm, match
 from coff import Obj
 from match import census, extents, functions, known, settle
 from odis import MD
@@ -66,8 +66,8 @@ def adapt(data):
 
 
 def build():
-    """[(unit, object)] of all assembler units, fresh"""
-    with ThreadPoolExecutor(4) as ex: return list(ex.map(lambda u: (u, adapt(assemble(ROOT / u['src']))), units()))
+    """[(unit, object)] of all assembler units, fresh; the ones of tools/masm.py too"""
+    with ThreadPoolExecutor(4) as ex: return [*ex.map(lambda u: (u, adapt(assemble(ROOT / u['src']))), units()), *masm.build()]
 
 
 def sections(fs, objs):
@@ -160,7 +160,7 @@ def scan(files=None, listed=None):
     """[(file, problem)] of the assembler sources. files: {path text: source text} for tests"""
     out = []
     if files is None: files = {p.relative_to(ROOT).as_posix(): p.read_text(encoding='latin1') for p in sorted((ROOT / 'src').rglob('*')) if p.suffix.lower() in ('.asm', '.inc', '.s')}
-    listed = {u['src'] for u in units()} if listed is None else listed
+    listed = {u['src'] for u in units()} if listed is None else listed; ml = {u['src'] for u in masm.units()}; files = {p: t for p, t in files.items() if p not in ml}      # those: masm.scan
     for p, t in files.items():
         if p.endswith('.asm') and p not in listed: out.append((p, 'assembler file that is not in config/units_simd.json'))
         sect = 'code'                                                       # data is an error until a data section begins, also in include files
@@ -177,7 +177,8 @@ def scan(files=None, listed=None):
 
 def check(fns, objs):
     """problems of the assembler units after settle(); marks their functions"""
-    mine = [f for f in fns if f.unit in {u['src'] for u, _ in objs}]; out = scan()
+    other = {u['src'] for u in masm.units()}; ml = [x for x in objs if x[0]['src'] in other]; objs = [x for x in objs if x[0]['src'] not in other]
+    mine = [f for f in fns if f.unit in {u['src'] for u, _ in objs}]; out = scan() + masm.check(fns, ml)
     for f in mine:
         f.asm = 'nasm'
         if f.state != 'STRICT': out.append((f'{f.unit}:{f.name}', f'{f.state} {f.why}')); continue

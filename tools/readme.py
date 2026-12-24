@@ -44,7 +44,7 @@ def section():
             t = [x + y for x, y in zip(t, (len(a), len(e), sum(e[r] for r in a), sum(e.values())))]
             g = [r for r in a if a[r]['unit'].startswith('src/vexgen/') or re.match(r'\?\w+_if_init@@', a[r]['name'])]; gen[0] += len(g); gen[1] += sum(e[r] for r in g)
         row(name, t); T = [x + y for x, y in zip(T, t)]
-    row('**Total**', T); own = [v for a in acc.values() for v in a.values() if v.get('self')]; asm = [v for a in acc.values() for v in a.values() if v.get('asm', 'nasm') != 'nasm']; sep = [e[1] for m in FIRST_PARTY for e in [(r, extents(m, True)[r]) for r, v in acc.get(m, {}).items() if v.get('asm') == 'nasm']]
+    row('**Total**', T); own = [v for a in acc.values() for v in a.values() if v.get('self')]; asm = [v for a in acc.values() for v in a.values() if v.get('asm', 'nasm') not in ('nasm', 'masm')]; sep = [e[1] for m in FIRST_PARTY for e in [(r, extents(m, True)[r]) for r, v in acc.get(m, {}).items() if v.get('asm') in ('nasm', 'masm')]]
     place = sum(bool(re.search(r'\?(sub|vf)_[0-9a-f]+@', v['name'])) for a in acc.values() for v in a.values())
     return '\n'.join(out + ['', f'Of this, {gen[0]:,} functions ({gen[1]:,} bytes) come from source that our tools generate: the functions that connect the modules. '
                                 'The game classes were first drafted by a tool and are now written and maintained by hand. '
