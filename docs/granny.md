@@ -176,7 +176,6 @@ Sizes are inline units of cl 12 (diagnostic: each empty statement `0;` adds 2). 
 - The 30 header initialisers of granny.cpp and of quaternion.cpp are bound by position in config/symbols_granny_GR10.json.
 
 ### Open, cause measured (all bodies in src are complete)
-- 0x15af0: needs two more inline calls after `Bones` in the constructor (then SetCount and the quaternion constructor are called as in the original); then one store is left ([esi+0x60] before [esi+0x5c]). NEGATIVE for the store: position of the calls, forms of the array constructor, small classes for pairs of members.
 - collection::Release 0x18a60, 0x19580, 0x19e40 and ~lock/~read_lock 0x19060, 0x19220, 0x19b50, 0x1a180, 0x1a310: call structure explained by an inline `Unload` of counted (49 units), a named iterator for the first Search, and one more free inline call between the third Search and the end of the removed temporary (unknown). After that only the registers of `this` and the second list are exchanged. The diagnostic is not in src.
 - 0x15600: constructors of transform(). 0x26020: Resize 0x263d0. 0x2caf0, 0x2c9d0, 0x2ba00, 0x2b7a0: see the comments in rst_controller.cpp.
 
@@ -211,7 +210,7 @@ Sizes are inline units of cl 12 (diagnostic: each empty statement `0;` adds 2). 
   0x19ff0, 0x1ae90, the second 0x2d2e0.
 - 0x2caf0 ReadFile: inlining of array<motion *>::Allocate; best trial 340 bytes, 1,200 spellings.
 - 0x15600 Attach: the parts for the root bone stand in an inline helper whose pool is 451-487 units; no text found, best trial about 590 bytes.
-- 0x15af0 (7 bytes), 0x2b7a0 (7), 0x1ee70 (2, order of M[J][I] and M[I][J], 850 spellings), 0xf860 (1 byte of the unwinding code, 1,000 spellings).
+- 0x2b7a0 (7), 0x1ee70 (2, order of M[J][I] and M[I][J], 850 spellings), 0xf860 (1 byte of the unwinding code, 1,000 spellings).
 - collection::Release 0x18a60, 0x19580, 0x19e40 (69 each) and ~lock/~read_lock 0x19060, 0x19220, 0x19b50, 0x1a180, 0x1a310 (42 each): only the registers of `this` and the second list are exchanged. 12,000 spellings NEGATIVE.
 
 ## Facts from GR19
@@ -246,7 +245,6 @@ All of these change no value and no size. Each was the last step of an accepted 
 ### Open, body in src complete
 | function | differs | cause, what is excluded |
 |---|---|---|
-| 0x27650 transform::Blend | 6 of 631 | `add esp,0x24` one instruction early after operator+. About 15,000 spellings, doubles included |
 Another attempt is justified by a new fact about the type or the unit of the helpers, not by more spellings.
 
 ## Facts from GR21 (newest: its list of open functions replaces those in the sections before)
@@ -286,9 +284,7 @@ Equal now: 0x18a60, 0x19060, 0x19220, 0x19580, 0x19b50, 0x19e40, 0x1a180, 0x1a31
 ### Open, cause measured
 | function | differs | cause, what is excluded |
 |---|---|---|
-| 0x15af0 skeleton() | 7 of 342 | field 0x60 is stored before 0x5c. 80 forms and 510 splits between initialisers and body NEGATIVE |
 | 0x37780 | 4 | order of the reloads at the end of the loop: original edi, ebx, ebp. 208 more combinations NEGATIVE |
-| 0x27650 | 6 | as before |
 
 ## The session class (0x31c60-0x3c280)
 
@@ -482,7 +478,6 @@ Open:
   through `uint32 &Stride = Layout.Stride`. One difference is then left in 0x3c510: Height is loaded before the product instead of behind the store of Width (13 bytes move, so src keeps the text with 3 bytes).
   In 0x3c460 the same difference (8 bytes) is left with Height and Stride as references. About 9,000 more texts NEGATIVE.
 - 0x3def0 bink_decode_frame: 359 more texts of the wrap branch (local start, pointer to sound_write, out reused, casts, write through sound_write first) NEGATIVE.
-- 0x15af0: not tried in this round.
 - Method: tools/evo.py takes no .c unit and is slow for bink_texture_handler.cpp; compiling the whole unit for every text (about 20 to 35 per second) was enough.
 
 ## Order of terms: count the variables (2026-12-24)
@@ -496,7 +491,7 @@ thousands of spellings of the product itself had not helped. The rows above that
 - PROVEN 0x2aa80: `Nowhere` set member by member and names for two parts (`Now`, `Rows`). 51 of 576 combinations give the same bytes; the choice of the names is ours.
 - Method: put k unused variables at the start of the function and into every inline helper (diagnosis only, never in src), k = 1 to 8. If one count gives the original order, look for a natural
   spelling with that many names. If none does, search the spellings around the product together with k, then replace the unused variables by names that are used.
-- NEGATIVE: 1 to 8 more variables give nothing better in 0x37780, 0x3c510 and 0x27650, nor at the start of 0x47880 and 0x3def0.
+- NEGATIVE: 1 to 8 more variables give nothing better in 0x37780 and 0x3c510, nor at the start of 0x47880 and 0x3def0.
 - 0x3c510: Height gets ecx because its value and the one of Width are never alive together; the original (edx) needs both alive when registers are given (STRONG, traced with the Processor Pack back end, which
   gives the same 3 bytes).
 - The back end of the Processor Pack makes nearly the same code as the one of Granny, so the trace tools for it (`tools/ties.py`, `tools/regs.py`) can be used for a diagnosis here; only a compile with Granny's own compiler counts.
@@ -511,3 +506,12 @@ thousands of spellings of the product itself had not helped. The rows above that
 - In 0x206a0 64 of 324 texts are exact. They share that the byte size of the passes has a name and that two of the three sizes are in one struct or array. The order of the members and which third size joins do not matter.
 - What the object was is not known in either case: the bytes prove that there was one, not its type or its names. Ours are marked in the source.
 - NEGATIVE: 0x3c510 (3 bytes), about 4,500 texts with Width, Height and Stride as members, references or a chained assignment: Height stays in ecx.
+
+## Small members with a constructor, and mixed access (2026-12-24)
+
+- PROVEN (0x15af0 skeleton(), strict): one small member behind `Meshes` has a constructor of its own. With it the first store of the array (0x60) moves in front of the one to field_5c, as in the original, and the
+  budget for inline functions fits without a helper of ours. A constructor on the member at 0x5c moves that store instead. It is open which member it is: the two switches, field_70, field_74 or field_78.
+- Method: compile every layout with a listing and look only at the order of the stores. That shows what a constructor in a place does, also when the byte count gets no better.
+- PROVEN (0x27650 transform::Blend, strict): the nine sums of Scale do not all have the same form. Some go through `Mix` (reference and a named sum), others stand directly. 168 of the 512 ways to split them are
+  exact; about 150 forms that treat all nine alike are not. The first one has to be a `Mix`. Ours: the first row through `Mix`; which split the author had is open.
+- NEGATIVE: 0x37780 stays at 4 bytes (2,460 texts with references for some uses of `Mesh`, its binding, the list and the counter).

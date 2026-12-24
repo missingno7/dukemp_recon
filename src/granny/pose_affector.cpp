@@ -7,7 +7,7 @@ real64 pose_affector::GetDuration() { return Duration; }
 
 void pose_affector::Affect(real64 From, real64 To, real64 LocalTime, real32 Weight)
 {
-	if (Object->field_6c) {
+	if (Object->Switches.Enabled) {
 		for (uint32 Index = 0; Index < Pose->GetCount(); ++Index) {
 			bone *Bone = Binding.GetBone(Index);
 			if (Bone) {

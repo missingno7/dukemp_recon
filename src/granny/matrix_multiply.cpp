@@ -116,7 +116,7 @@ void skeleton::SetPosition(vector3 const &Position)
 
 void skeleton::Update(controller &Controller, frame_scope &Scope)
 {
-	if (field_6c && field_78 != FrameNumber) {
+	if (Switches.Enabled && field_78 != FrameNumber) {
 		field_78 = FrameNumber;
 		if (field_74) {
 			field_74->Update(Controller, Scope);
@@ -127,12 +127,8 @@ void skeleton::Update(controller &Controller, frame_scope &Scope)
 	}
 }
 
-// PROVEN from the budget: two small inline functions are called among the initialisers from Placement on, else SetCount<bone> (0x168b0) and the quaternion
-// constructor would be expanded here. IdentityTransform() is one of them as in Attach; that the other one gives field_78 is a HYPOTHESIS.
-inline uint32 PreviousFrame() { return FrameNumber - 1; }
-
-// Near: 7 of 342 bytes, the original stores Meshes.Count before field_5c.
-skeleton::skeleton() : RootIndex(0), Bones(1, bone()), Placement(IdentityTransform()), field_5c(0), field_6c(true), field_6d(true), field_70(this), field_74(0), field_78(PreviousFrame()), field_7c(Zero), field_88(Identity)
+// The initialisers from Placement on hold two small inline calls, IdentityTransform() and the constructor of Switches: the budget for inline functions shows it.
+skeleton::skeleton() : RootIndex(0), Bones(1, bone()), Placement(IdentityTransform()), field_5c(0), field_70(this), field_74(0), field_78(FrameNumber - 1), field_7c(Zero), field_88(Identity)
 {
 }
 

@@ -48,6 +48,14 @@ struct skeleton_mesh {                                           // 0x30 bytes
 	mesh_binding Binding;                                        // 0x14
 };
 
+// PROVEN from the constructor of skeleton: one small member behind Meshes has a constructor of its own (order of the stores and the budget for inline
+// functions). That it is this pair is our choice; one around field_70, field_74 or field_78 gives the same bytes.
+struct skeleton_switches {
+	skeleton_switches() : Enabled(true), Accumulating(true) {}
+
+	bool Enabled;
+	bool Accumulating;
+};
 class skeleton {                                                 // 0xac bytes
 public:
 	skeleton();                                                  // 0x15af0
@@ -64,10 +72,10 @@ public:
 	void Relink();                                               // 0x163b0, points the parents and the bindings at this object
 	uint32 GetBoneCount() const;                                 // 0x25b50, the same code as for pose
 	uint32 GetTriangleListCount() const { return field_5c; }
-	bool IsEnabled() const { return field_6c; }
-	void SetEnabled(bool Enabled) { field_6c = Enabled; }
-	bool IsAccumulating() const { return field_6d; }
-	void SetAccumulating(bool Accumulating) { field_6d = Accumulating; }
+	bool IsEnabled() const { return Switches.Enabled; }
+	void SetEnabled(bool Enabled) { Switches.Enabled = Enabled; }
+	bool IsAccumulating() const { return Switches.Accumulating; }
+	void SetAccumulating(bool Accumulating) { Switches.Accumulating = Accumulating; }
 	transform const &GetPlacement() const { return Placement; }
 	bone *GetFirstBone();                                        // 0x15450
 	bone *GetEndBone();                                          // 0x15460
@@ -83,8 +91,7 @@ public:
 	transform Placement;                                         // 0x1c
 	uint32 field_5c;                                             // 0x5c, number of triangle lists of all meshes
 	growing_array<skeleton_mesh> Meshes;                         // 0x60
-	bool field_6c;                                               // 0x6c
-	bool field_6d;                                               // 0x6d
+	skeleton_switches Switches;                                  // 0x6c
 	skeleton *field_70;                                          // 0x70, the master of the mesh bindings
 	skeleton *field_74;                                          // 0x74, the skeleton this one is attached to
 	uint32 field_78;                                             // 0x78, number of the frame of the last update
