@@ -1,4 +1,4 @@
-// not matched: 4 of 1227 bytes. Behaviour: same instructions as the original, only the products of a dot product are added in another order (last bit of a float at most)
+// not matched: 2 of 1227 bytes. Behaviour: same as the original, only the two factors of one product (view[0] and dir[0]) are exchanged. The references are ours
 // unit: src/duke_base/classes/lens_flare_e.cpp
 // before: void lens_flare_e::update_line()
 P3_IF(bool, phys_ray_visible, (entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *));
@@ -48,7 +48,10 @@ int lens_flare_e::check_visible()
 		view.normalize_fast();
 		view.normalize_fast();
 		view.normalize_fast();
-		if ((float)fabs(V3_DOT(view, dir)) < cos_fov)
+		const vec3_t &a = view;
+		const vec3_t &b = dir;
+		const vec3_t &c = view;
+		if ((float)fabs(a[0] * b[0] + a[1] * b[1] + c[2] * dir[2]) < cos_fov)
 			return 0;
 		if (camera.dist_squared(mass.r_position) < camera.dist_squared(mass.r_position + dir * 200.0f))
 			return 0;
