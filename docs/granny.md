@@ -505,3 +505,5 @@ thousands of spellings of the product itself had not helped. The rows above that
 - 0x3c510: Height gets ecx because its value and the one of Width are never alive together; the original (edx) needs both alive when registers are given (STRONG, traced with the Processor Pack back end, which
   gives the same 3 bytes).
 - The back end of the Processor Pack makes nearly the same code as the one of Granny, so the trace tools for it (`tools/ties.py`, `tools/regs.py`) can be used for a diagnosis here; only a compile with Granny's own compiler counts.
+- NEGATIVE: 0x47880 (6 bytes, the original loads from_y before it multiplies by from_pitch): all orders of the five statements of the first branch, all orders of the five declaration lines and 130 forms of
+  the two offsets; every one that keeps the size of the function loads from_pitch first. The trace tools do not help: the Processor Pack back end makes other code from this file.
