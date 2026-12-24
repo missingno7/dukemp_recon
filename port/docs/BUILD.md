@@ -77,6 +77,7 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... play.py nukes` | the same with all nukes of the hardest game: the hidden boss, the marks on the card, the X3000 |
 | `... play.py things` | every switch, ladder, teleporter, item, breakable thing of all levels; about twenty minutes. Its notes are for a person to read |
 | `... play.py enemies`, `weapons`, `cars`, `death` | every class of enemy; every weapon, kick, jetpack, look, zoom; the traffic of episode 2; death and the way back to the checkpoint |
+| `... play.py bars` | hangs on the monkey bars of three levels and holds left and right: he has to move on evenly; half a minute |
 | `... play.py keep`, `saves`, `menus` | F5 and F9 in every level; files, cards and pages of the saved games, also after a new start; every page and entry of the menus |
 | `python -I port/tests/android.py` | the seven below, on a device or emulator; about four minutes |
 | `... android.py setup` | first start: the picker of the system, a missing file is named, the copy has no difference |

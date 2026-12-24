@@ -587,8 +587,9 @@ def enemy(a, cls, places):
                     g.say('give health 100'); g.seconds(0.5)
                     for v in g.events():
                         if v[0] == 'health' and v[2] == 'actor_player' and float(v[5]) < float(v[4]): r['hurts'] = max(r['hurts'], round(float(v[4]) - float(v[5])))
-                        if v[0] == 'born' and 'proj' in v[2]: r['by'].add(v[2])
+                        if v[0] == 'born' and ('proj' in v[2] or v[2] == 'actor_explo'): r['by'].add(v[2])
                 e = g.entity(e.uid)
+                if not e and 'hovermech' in cls and r['hurts'] and 'actor_explo' in r['by']: r['dies'] += 1; r['how'] = 'blows himself up'; continue
                 if not e: r['why'] = f'{here} {name}: gone'; continue
                 g.events(); t = g.fight(e.uid, 2, 100, limit=25)
                 if t is None and cls in ('monst_rat', 'monst_gator', 'monst_roach', 'monst_pig'):  # too small for a man who stands
@@ -732,7 +733,7 @@ def state(g):
     """What a save has to hold: the things of the level with place and health, and the player"""
     l = {}
     for e in g.list():
-        if len(e.uid) < 16 and e.type & 1 and e.cls not in ('actor_player', 'actor_camera', 'player_start') and not re.match('actor_proj|actor_expl|particle|decal|actor_debris|actor_gib|sound|actor_weap', e.cls): l.setdefault((e.cls, e.name), []).append((e.pos, e.health))
+        if e.uid.isdigit() and e.type & 1 and e.cls not in ('actor_player', 'actor_camera', 'player_start') and not re.match('actor_proj|actor_expl|particle|decal|actor_debris|actor_gib|sound|actor_weap', e.cls): l.setdefault((e.cls, e.name), []).append((e.pos, e.health))
     p = g.player(); return l, {k: p.get(k) for k in HOLDS}, tuple(map(float, p['pos'].split()))
 
 
@@ -994,6 +995,29 @@ def cars(a, here):
 
 
 ENOUGH = {'ok', 'full', 'on before', 'off', 'gone before', 'entered'}     # answers of tour() that are as they should be
+def bars(a, level):
+    """Hang on every monkey bar of a level and hold a direction for six seconds: he has to move on evenly, never fall back to where a swing began"""
+    r = []
+    with Game(a, 'bars_' + level) as g:
+        here = lambda: tuple(map(float, g.player()['pos'].split()))
+        g.start(); g.map(level); g.say('god')
+        for _ in range(40):  # some levels begin with a scene
+            if g.player().get('state') != '0': break
+            g.seconds(1)
+        for e in g.list('monkey_bar'):
+            for key in ('left', 'right'):
+                s = g.near(e.pos, 600)
+                for dx, dy in [(dx, dy) for dy in (-60, -100, -20, -150) for dx in (0, 40, -40, 100, -100, 200, -200)] if s else []:
+                    g.place((s[1][0] + dx, e.pos[1] + dy, s[1][2]), 270); g.step(2); g.press('up', 10)
+                    if g.player().get('state') == '10': break
+                else: continue
+                g.seconds(.6); at = [here()]; g.down(key)
+                while len(at) < 180 and g.player().get('state') == '10': g.step(2); at.append(here())
+                g.up(key); way = [math.dist((q[0], q[2]), (at[0][0], at[0][2])) for q in at]
+                r.append((e.name, key, max(way), [round(x - y) for x, y in zip(way, way[1:]) if y < x - 8]))
+        g.quit()
+    return r
+
 CHECKS = {}
 
 
@@ -1051,6 +1075,10 @@ def check_keep(a):
 def check_death(a): return [(ok, f'{m} killed by {how}: {n}') for m, r in side_by_side(lambda m: death(a, m, 'death_' + m), ['e01p01_a02', 'e08p01_a01']) for how, ok, n in (r if not isinstance(r, Dead) else [('?', False, r)])]
 @check
 def check_cars(a): return [(r[0], f'{m}: {r[1]}') if not isinstance(r, Dead) else (False, f'{m}: {r}') for m, r in side_by_side(lambda m: cars(a, m), ['e02p01_a02', 'e02p01_a03', 'e02p02_a01', 'e02p02_a02'])]
+@check
+def check_bars(a):
+    r = side_by_side(lambda m: bars(a, m), ['e01p01_a02_r01', 'e02p01_a01', 'e02p02_a02'])
+    return [x for m, l in r for x in ([(False, f'{m}: {l}')] if isinstance(l, Dead) or not l else [(not back and max(x[2] for x in l) > 200, f'{m} {n} {k}: {far:.0f} units, falls back {back}') for n, k, far, back in l])]
 @check
 def check_weapons(a): return [(ok, f'{w}: {n}') for w, ok, n in weapons(a)]
 @check

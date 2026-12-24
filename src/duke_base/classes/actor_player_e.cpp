@@ -1717,7 +1717,7 @@ void actor_player_e::c_handler()
 		if (field_111c->ammo[1] > 0) {
 			vf_144(1);
 			if (field_df0 && field_df4 && field_df4->get_classname() == classname_actor_weap_pbomb)
-				field_df4->field_c48 = field_df0->weapon;
+				((actor_weap_pbomb_e *)field_df4)->next_weapon = field_df0->weapon;
 		} else if (!field_a14) {
 			sub_77fb0("no_pipebomb", 0.5f, false, false);
 		}

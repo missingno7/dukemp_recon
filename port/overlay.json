@@ -1567,6 +1567,28 @@
      "\t\tworld->refs--;\n\t\tworld = 0;\n\t}\n\tif (pending_signal == GSIG_term && requests.get_first()) {\n\t\tvprocess_t *game = process_get(\"game_base_proc\");\n\t\twhile ((!game || game->pending_signal) && requests.get_first()) {\n\t\t\trequests.remove_pos(requests.get_first());\n\t\t\tunlock();\n\t\t}\n\t}\n\tentity_proc_t::system();"
     ]
    ]
+  },
+  {
+   "why": "monkey bars: at the end of a swing the original also reads the entry behind the last one of both tables and multiplies it by 0, which gives the last entry; a newer compiler may give anything for such a read, and Duke fell back to where the swing began",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/player_state_10.cpp",
+     "sub_85160(swing_time[8], swing_length, swing_time, 8)",
+     "swing_length[8]"
+    ]
+   ]
+  },
+  {
+   "why": "an animation that Granny no longer knows counts as finished: the call then stores nothing, and the original reads its argument there, which has the same place on the stack and is never 0 (skmod.dll 0x44b0: lea ecx,[esp+0xc] is both). Left alone, the doors of the pork chopper could stay 'moving' for ever",
+   "port_only": true,
+   "edits": [
+    [
+     "src/skmod/skmod.cpp",
+     "int expired;",
+     "int expired = 1;"
+    ]
+   ]
   }
  ]
 }
