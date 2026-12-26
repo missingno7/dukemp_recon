@@ -1,6 +1,7 @@
-"""Packs what the three builds made into the files of a release.  python -I port/tools/release.py VERSION OUT --windows DIR --linux DIR --apk FILE --sdl-licence FILE --xiph DIR --mingw DIR [--key DIR]
+"""Packs what the three builds made into the files of a release.  python -I port/tools/release.py VERSION OUT --windows DIR --linux DIR --apk FILE --sdl-licence FILE --xiph DIR --mingw DIR [--legacy-apk FILE] [--built DIR] [--key DIR]
 
 DIR: the folder with dukemp.exe and SDL3.dll, or dukemp and libSDL3.so.0. The programs are stripped, get no console window, and no text in them may name a folder of this computer.
+--built: the artifacts of .github/workflows/port.yml, as `gh run download' leaves them; the program for Linux x86-64 can come from there, too.
 The APK gets the key of the releases (sign_apk.py). None of the files has data of the game."""
 import argparse, hashlib, io, re, subprocess, sys, tarfile, time, zipfile
 from pathlib import Path
@@ -25,14 +26,38 @@ The program is not signed, so Windows may ask before the first start.
 LINUX = '''1. Install or unpack the game, for example the GOG installer with innoextract, and put the whole folder "{folder}" into the folder with prism3d.ini and the folder "duke".
 2. Start ./dukemp in it. dukemp.png is the icon, for a shortcut of your own.
 '''
+ARM = '''1. Install or unpack the game, for example the GOG installer with innoextract, and put the whole folder "{folder}" into the folder with prism3d.ini and the folder "duke".
+2. Start ./dukemp in it. dukemp.png is the icon, for a shortcut of your own.
+
+EXPERIMENTAL: this program was started without the game on an ARM64 server only. Nobody has played it yet.
+'''
+MAC = '''1. Unpack the game, for example the GOG installer with innoextract (Homebrew has it), and put the whole folder "{folder}" into the folder with prism3d.ini and the folder "duke".
+2. The program is not signed with a key that Apple knows. Allow it once in a terminal:  xattr -dr com.apple.quarantine {folder}
+3. Start ./dukemp in it.
+
+EXPERIMENTAL: this program was started without the game on a Mac at GitHub only. Nobody has played it yet.
+'''
+HANDHELD = '''1. Unpack this into the folder "ports" of the device: the script "Duke Nukem Manhattan Project.sh" and the folder "dukemp" beside it.
+2. Copy prism3d.ini and the folders "sys" and "duke" of the installed game into dukemp/gamedata.
+
+It needs PortMaster and an ARM64 system with glibc 2.31 or newer. It does not come from the PortMaster project, so please do not report problems there.
+EXPERIMENTAL: nobody has started it on a handheld yet.
+'''
+SWITCH = '''For consoles that run homebrew only.
+1. Copy the installed game into sdmc:/switch/dukemp, so that prism3d.ini and the folder "duke" are in it, and put dukemp.nro there.
+2. Start the homebrew menu through a game, not through the album: only then the program gets all of the memory.
+
+EXPERIMENTAL: this only compiles. Nobody has started it on a console yet, and it may not work at all.
+'''
 BAD = re.compile(rb'(?i)[a-z]:[\\/]+(?:prog|users)\b|/home/|/mnt/[a-z]/|\\users\\')
 
 
-def licences(a, linux):
+def licences(a, linux, more={}):
     text = lambda p: Path(p).read_text(encoding='utf8', errors='replace').strip()
     parts = [('SDL 3', text(a.sdl_licence)), ('libogg 1.1.3, Xiph.Org Foundation', text(a.xiph / 'libogg-1.1.3/COPYING')), ('libvorbis 1.2.0, Xiph.Org Foundation', text(a.xiph / 'libvorbis-1.2.0/COPYING'))]
     if not linux: parts += [('MinGW-w64 runtime', text(a.mingw / 'crt/COPYING.MinGW-w64-runtime.txt')), ('winpthreads', text(a.mingw / 'libwinpthread/COPYING'))]
     parts.append(('Runtime libraries of GCC', 'libgcc and libstdc++ or libsupc++, GNU GPL version 3 with the GCC Runtime Library Exception 3.1, which allows programs under any terms to contain them.\nhttps://www.gnu.org/licenses/gcc-exception-3.1.html'))
+    parts += more.items()
     return '\n\n'.join(f'{"=" * 100}\n{n}\n{"=" * 100}\n\n{t}' for n, t in parts) + '\n'
 
 
@@ -50,10 +75,42 @@ def clean(name, b):
     return b
 
 
+def tar(path, folder, files, programs):
+    """files: name -> bytes. All of it belongs to nobody and lies in one folder, or in none"""
+    with tarfile.open(path, 'w:gz', compresslevel=9) as t:
+        for n, b in files.items():
+            i = tarfile.TarInfo(f'{folder}/{n}' if folder else n); i.size = len(b); i.mtime = int(time.time()); i.mode = 0o755 if n in programs else 0o644; t.addfile(i, io.BytesIO(b))
+
+
+def untar(path):
+    with tarfile.open(path) as t: return {re.sub(r'^\./', '', i.name): t.extractfile(i).read() for i in t.getmembers() if i.isfile()}
+
+
+def built(a, made):
+    """What GitHub has built. Every text that names a folder is one of the machine there"""
+    where, plain = 'the folder of the program', lambda d: {n.split('/', 1)[1]: b for n, b in d.items()}
+    def notes(how, needs, more={}, where=where): return {'README.txt': README.format(version=a.version, how=how, where=where, needs=needs).encode(), 'THIRD-PARTY.txt': licences(a, True, more).encode()}
+    folder = f'dukemp-{a.version}-linux-arm64'; f = plain(untar(a.built / 'dukemp-linux-aarch64/dukemp-linux-aarch64.tar.gz'))
+    tar(a.out / f'{folder}.tar.gz', folder, {**f, **notes(ARM.format(folder=folder), 'Needs a 64-bit ARM system with glibc 2.31 or newer, for example Raspberry Pi OS of 2021 or later, and OpenGL ES 2.0.\n')}, {'dukemp'}); made.append(f'{folder}.tar.gz')
+    folder = f'dukemp-{a.version}-macos-arm64'; f = plain(untar(a.built / 'dukemp-macos-arm64/dukemp-macos-arm64.tar.gz'))
+    tar(a.out / f'{folder}.tar.gz', folder, {**f, **notes(MAC.format(folder=folder), 'Needs macOS 11 or newer on Apple Silicon.\n')}, {'dukemp'}); made.append(f'{folder}.tar.gz')
+    n = f'dukemp-{a.version}-portmaster-arm64.zip'; f = untar(a.built / 'dukemp-linux-aarch64/dukemp-portmaster.tar.gz'); f.update({f'dukemp/{k}': b for k, b in notes(HANDHELD, 'Needs OpenGL ES 2.0.\n', where='the folder "dukemp"').items()}); f['dukemp/gamedata/put the game here.txt'] = b'prism3d.ini, sys and duke\n'
+    with zipfile.ZipFile(a.out / n, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for k, b in f.items():
+            i = zipfile.ZipInfo(k, time.localtime()[:6]); i.compress_type = zipfile.ZIP_DEFLATED; i.create_system = 3; i.external_attr = (0o100755 if k.endswith('.sh') or k == 'dukemp/dukemp' else 0o100644) << 16; z.writestr(i, b)
+    made.append(n); n = f'dukemp-{a.version}-switch-homebrew.zip'; d = a.built / 'dukemp-switch'; more = {f'Nintendo Switch: {p.relative_to(d / "licences").as_posix()}': p.read_text(encoding='utf8', errors='replace').strip() for p in sorted((d / 'licences').rglob('*')) if p.is_file()}
+    if not more: raise SystemExit('no licences of the libraries for the Switch')
+    with zipfile.ZipFile(a.out / n, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for k, b in {'dukemp.nro': (d / 'dukemp.nro').read_bytes(), **notes(SWITCH, '', more)}.items(): z.writestr(f'dukemp/{k}', b)
+    made.append(n)
+    for cpu, name in (('x86_64', 'x64'), ('aarch64', 'arm64')):
+        n = f'dukemp-{a.version}-linux-{name}.AppImage'; (a.out / n).write_bytes((a.built / f'dukemp-linux-{cpu}/dukemp-{cpu}.AppImage').read_bytes()); made.append(n)
+
+
 def main():
     p = argparse.ArgumentParser(); p.add_argument('version'); p.add_argument('out', type=Path); p.add_argument('--strip', default='C:/msys64/mingw64/bin/strip.exe')
     for n in ('windows', 'linux', 'apk', 'sdl-licence', 'xiph', 'mingw'): p.add_argument('--' + n, type=Path, required=True)
-    p.add_argument('--legacy-apk', type=Path); p.add_argument('--key', type=Path); a = p.parse_args(); a.out.mkdir(parents=True, exist_ok=False); made = []
+    p.add_argument('--legacy-apk', type=Path); p.add_argument('--built', type=Path); p.add_argument('--key', type=Path); a = p.parse_args(); a.out.mkdir(parents=True, exist_ok=False); made = []
 
     folder = f'dukemp-{a.version}-windows-x64'; exe = a.out / 'dukemp.tmp'; subprocess.run([a.strip, '-p', '-o', exe, a.windows / 'dukemp.exe'], check=True)
     dll = a.out / 'sdl.tmp'; subprocess.run([a.strip, '-p', '--strip-unneeded', '-o', dll, a.windows / 'SDL3.dll'], check=True)
@@ -66,12 +123,10 @@ def main():
 
     folder = f'dukemp-{a.version}-linux-x64'     # stripped already by the build in Linux: the strip for Windows does not know these files
     files = {'dukemp': clean('dukemp', (a.linux / 'dukemp').read_bytes()), 'libSDL3.so.0': clean('libSDL3.so.0', (a.linux / 'libSDL3.so.0').read_bytes()), 'dukemp.png': (a.linux / 'dukemp.png').read_bytes(), 'THIRD-PARTY.txt': licences(a, True).encode(),
-             'README.txt': README.format(version=a.version, how=LINUX.format(folder=folder), where='the folder of the program', needs='Needs 64-bit x86, glibc 2.34 or newer (Ubuntu 22.04, Debian 12, Fedora 35) and OpenGL 3.3 or OpenGL ES 2.0.\n').encode()}
+             'README.txt': README.format(version=a.version, how=LINUX.format(folder=folder), where='the folder of the program', needs='Needs 64-bit x86, glibc 2.31 or newer (Ubuntu 20.04, Debian 11, SteamOS) and OpenGL 3.3 or OpenGL ES 2.0.\n').encode()}
     if b'.debug_info' in files['dukemp']: raise SystemExit('dukemp for Linux is not stripped')
-    with tarfile.open(a.out / f'{folder}.tar.gz', 'w:gz', compresslevel=9) as t:
-        for n, b in files.items():
-            i = tarfile.TarInfo(f'{folder}/{n}'); i.size = len(b); i.mtime = int(time.time()); i.mode = 0o755 if n == 'dukemp' else 0o644; t.addfile(i, io.BytesIO(b))
-    made.append(f'{folder}.tar.gz')
+    tar(a.out / f'{folder}.tar.gz', folder, files, {'dukemp'}); made.append(f'{folder}.tar.gz')
+    if a.built: built(a, made)
 
     for name, apk in ((f'dukemp-{a.version}-android.apk', a.apk), (f'dukemp-{a.version}-android5-armv7.apk', a.legacy_apk)):
         if not apk: continue

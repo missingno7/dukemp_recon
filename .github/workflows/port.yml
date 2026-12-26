@@ -131,7 +131,12 @@ jobs:
           cmake -S port -B out -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/port/toolchain-switch.cmake" -DDUKEMP_SDL="$PWD/../deps/sdl" -DDUKEMP_XIPH="$PWD/../deps/xiph" -DCMAKE_BUILD_TYPE=RelWithDebInfo
           ninja -C out -k 0 main
           ls -l out/dukemp.nro
+          mkdir -p packages/licences  # of what is linked into it
+          ls "$DEVKITPRO/portlibs/switch/licenses" "$DEVKITPRO/libnx" "$DEVKITPRO/devkitA64/share" || true
+          cp -r "$DEVKITPRO"/portlibs/switch/licenses/. packages/licences/ || true
+          cp "$DEVKITPRO"/libnx/LICENSE* packages/licences/ || true
+          cp out/dukemp.nro packages/
       - uses: actions/upload-artifact@v7
         with:
           name: dukemp-switch
-          path: out/dukemp.nro
+          path: packages

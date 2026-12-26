@@ -38,8 +38,8 @@ android {
         applicationId "org.dukemp.port"
         minSdk legacy ? 21 : 29
         targetSdk 36
-        versionCode 5
-        versionName "0.2"
+        versionCode 6
+        versionName "0.2.1"
         ndk {
             // -Pabi=x86_64: only the one of the emulator on a PC; x86 is the 32-bit one of old emulators
             abiFilters(*(providers.gradleProperty("abi").getOrElse(legacy ? "armeabi-v7a" : "arm64-v8a,x86_64").split(",")))
