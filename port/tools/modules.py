@@ -119,7 +119,7 @@ def table(out, tools, libs):
         s += [f'CTOR_SECTION("ctor_{m}$a") port_constructor_t a_{m} = 0;', f'CTOR_SECTION("ctor_{m}$z") port_constructor_t z_{m} = 0;', '#ifndef _WIN32', '#ifndef __APPLE__', f'extern "C" port_constructor_t __start_ctor_{m}[], __stop_ctor_{m}[];', '#endif', f'CTOR_ENTRY({m})', '#endif']
         e.append(f'\t{{ "{FILE[m]}", t_{m}, FIRST({m}), LAST({m}), {json.dumps(FILE[NEEDS[m]]) if m in NEEDS else 0}, false }},')
     s += ['port_module_t port_modules[] = {', *e, '\t{ 0, 0, 0, 0, 0, false }', '};', '']
-    Path(out).write_text('\n'.join(s), newline='\n')
+    Path(out).write_bytes('\n'.join(s).encode())
 
 
 if __name__ == '__main__':

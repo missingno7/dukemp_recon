@@ -47,7 +47,7 @@ jobs:
       - name: The port
         run: |
           cmake -S port -B out -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/port/toolchain-linux.cmake" -DDUKEMP_SDL="$PWD/../deps/sdl" -DDUKEMP_XIPH="$PWD/../deps/xiph" -DCMAKE_BUILD_TYPE=RelWithDebInfo
-          ninja -C out main
+          ninja -C out -k 0 main
       - name: Packages
         run: |
           mkdir -p packages/dukemp
@@ -93,7 +93,7 @@ jobs:
       - name: The port
         run: |
           cmake -S port -B out -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/port/toolchain-mac.cmake" -DDUKEMP_SDL="$PWD/../deps/sdl" -DDUKEMP_XIPH="$PWD/../deps/xiph" -DDUKEMP_BINUTILS="$(brew --prefix llvm)/bin" -DCMAKE_BUILD_TYPE=RelWithDebInfo
-          ninja -C out main
+          ninja -C out -k 0 main
       - name: Package
         run: |
           mkdir -p packages/dukemp

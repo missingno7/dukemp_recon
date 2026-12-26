@@ -51,7 +51,7 @@ target_compile_options(engine-flags INTERFACE
     # What Visual C++ 6 promised and a compiler of today does not:
     -fsigned-char -fwrapv -fno-strict-aliasing -fno-delete-null-pointer-checks -fno-strict-return -ffp-contract=off -fno-strict-enums
     -Wno-everything -Werror=return-type-c-linkage)
-target_include_directories(engine-flags INTERFACE "${ROOT}/port/include" "${ROOT}/port/platform" $<$<NOT:$<PLATFORM_ID:Windows>>:${ROOT}/port/include/posix> "${ROOT}/src" "${ROOT}/src/include")
+target_include_directories(engine-flags INTERFACE "${ROOT}/port/include" "${ROOT}/port/platform" $<$<NOT:$<PLATFORM_ID:Windows>>:${ROOT}/port/include/posix> $<$<PLATFORM_ID:Darwin>:${ROOT}/port/include/macos> "${ROOT}/src" "${ROOT}/src/include")
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/config/link.json" "${ROOT}/config/units_granny.json" "${ROOT}/port/replaced.txt" "${ROOT}/port/tools/modules.py")
 execute_process(COMMAND ${PY} "${ROOT}/port/tools/modules.py" units OUTPUT_VARIABLE UNITS COMMAND_ERROR_IS_FATAL ANY)
