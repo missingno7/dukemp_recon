@@ -1,7 +1,7 @@
 // The renderer of the port: module "gl" (sys/gl), a device of the engine's own class r_device_t with shaders instead of the fixed functions of
 // OpenGL 1.x. It takes the place of src/gl, which says what each state means. The same code works with OpenGL 3.3, OpenGL ES 3.0 and OpenGL ES 2.0, whichever the driver
 // has (sdl_window.cpp asks for them in that order); es and es2 say what this one is. What ES 2.0 lacks: docs/PLATFORMS.md.
-// The engine draws into a buffer of the size of the window; swap_buffers brings that to the window with gamma. If r_scale is not 100, the world is drawn
+// With OpenGL ES the engine draws into the window itself, otherwise (and with gamma) into a buffer of that size, which swap_buffers brings there. If r_scale is not 100, the world is drawn
 // into a buffer of its own, which is brought to the size of the window before the first text or picture of the 2D layer: that one stays sharp.
 // Not as in src/gl: textures always have 8 bits per channel (gl_tex_quality has no effect), and mip levels always come from the driver.
 #include "plugins/basedefs.h"
@@ -91,6 +91,9 @@ struct program_t {
 	unsigned int key;
 	GLuint id;
 	GLint projection, modelview, matrix[UNITS], bias[UNITS], alpha_ref, fog, fog_color;
+	struct {                        // what these have now; a new program begins with 0 everywhere
+		float projection[16], modelview[16], matrix[UNITS][16], bias[UNITS], alpha_ref, fog[4], fog_color[4];
+	} has;
 };
 
 struct target_t {  // a picture to draw into
@@ -157,10 +160,24 @@ private:
 	float projection[16], modelview[16];
 	program_t programs[256];        // hash table over the key
 	program_t *program;             // the one in use
-	GLuint present_program;
-	GLint present_gamma;
-	GLuint control_program;         // the controls for fingers
-	GLint control_line, control_look, control_tone;
+	r_state_t::r_state_s sent;      // the state that OpenGL has from apply_state, if sent_known
+	bool sent_known;
+	unsigned int arrays;            // bits of the vertex arrays that are on
+	float values[A_TEXCOORD + UNITS][4];  // what the vertices have without an array
+	bool window_depth;              // OpenGL ES and a window with a depth buffer like that of open_target
+	bool straight;                  // frame is the window itself: no copy of the finished picture, see open_frame
+	GLuint copy_program, gamma_program;
+	GLint gamma_value;
+	GLuint control_program;         // makes the picture of a control for fingers
+	GLint control_line, control_look;
+	GLuint stamp_program;           // and this one draws the picture
+	GLint stamp_alpha;
+	GLuint control_frame, shade_texture;  // one black pixel
+	struct control_picture_t {
+		GLuint texture;
+		int size;
+		float look[4], lines[PORT_LINES][4];
+	} control_pictures[PORT_CONTROLS];
 	texture_t *bound[UNITS];
 	unsigned int bad_states;        // messages given once
 
@@ -171,17 +188,22 @@ private:
 	void close_target(target_t *t);
 	bool open_frame(int w, int h);
 	void draw_into(target_t *t);
+	float gamma();
+	bool can_be_straight(int w, int h);
 	void finish_world();
 	void open_stream(stream_t *s, unsigned int size);
 	size_t put(stream_t *s, const void *data, unsigned int size);
 	void close_stream(stream_t *s);
 	void bind(unsigned int unit, texture_t *texture);
 	void apply_state();
+	void use_array(unsigned int k, bool on);
+	void set_value(unsigned int k, float x, float y, float z, float w);
 	void cover(GLuint id);
 	void show(target_t *t, float gamma);
+	void make_control(int k, const port_control_t &c, float line);
 	void draw(GLuint mode, int v_count, const unsigned short *index, int i_count);
 	void present();
-	void draw_controls();
+	void draw_controls(target_t *t);
 };
 
 static render_proc_t *guard;
@@ -210,6 +232,8 @@ render_device_t::render_device_t()
 	ref_name = "gl";
 	memset(&frame, 0, sizeof(frame));
 	memset(&world, 0, sizeof(world));
+	memset(control_pictures, 0, sizeof(control_pictures));
+	straight = false;
 	target = &frame;
 	program = 0;
 	bad_states = 0;
@@ -284,16 +308,17 @@ bool render_device_t::load_functions()
 }
 
 // The shaders are written once. IN, OUT, TEXTURE, TEXTURE_PROJ and RESULT stand for what the language of ES 2.0 has other words for; what it does not have at all
-// they do without: gl_VertexID, matrices made of others, inverse(), loops without a fixed end.
+// they do without: gl_VertexID, matrices made of others, inverse(), loops without a fixed end. FINE is for places in a texture and distances; colors do with less,
+// and the small graphics chips are much faster then.
 GLuint render_device_t::build(const char *vertex, const char *fragment)
 {
 	static const char *const heads[3][2] = {
-		{ "#version 330 core\n#define IN in\n#define OUT out\n", "#version 330 core\n#define IN in\nout vec4 result;\n#define RESULT result\n#define TEXTURE texture\n#define TEXTURE_PROJ textureProj\n" },
+		{ "#version 330 core\n#define IN in\n#define OUT out\n", "#version 330 core\n#define FINE\n#define IN in\nout vec4 result;\n#define RESULT result\n#define TEXTURE texture\n#define TEXTURE_PROJ textureProj\n" },
 		{ "#version 300 es\nprecision highp float;\n#define IN in\n#define OUT out\n",
-			"#version 300 es\nprecision highp float;\nprecision highp sampler2D;\n#define IN in\nout vec4 result;\n#define RESULT result\n#define TEXTURE texture\n#define TEXTURE_PROJ textureProj\n" },
+			"#version 300 es\nprecision mediump float;\n#define FINE highp\n#define IN in\nout vec4 result;\n#define RESULT result\n#define TEXTURE texture\n#define TEXTURE_PROJ textureProj\n" },
 		// highp is optional for the second kind of shader there
 		{ "#version 100\nprecision highp float;\n#define IN attribute\n#define OUT varying\n",
-			"#version 100\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n#define IN varying\n#define RESULT gl_FragColor\n#define TEXTURE texture2D\n#define TEXTURE_PROJ texture2DProj\n" },
+			"#version 100\nprecision mediump float;\n#ifdef GL_FRAGMENT_PRECISION_HIGH\n#define FINE highp\n#else\n#define FINE\n#endif\n#define IN varying\n#define RESULT gl_FragColor\n#define TEXTURE texture2D\n#define TEXTURE_PROJ texture2DProj\n" },
 	};
 	char log[1024];
 	GLint ok;
@@ -367,11 +392,11 @@ program_t *render_device_t::find_program()
 #define F nf += v_snprintf(f + nf, sizeof(f) - nf,
 	unsigned int test = key >> K_TEST & 7, fog = key >> K_FOG & 3;
 	V "IN vec4 position;\nIN vec3 normal;\nIN vec4 color;\nuniform mat4 projection, modelview;\nOUT vec4 v_color;\nOUT float v_depth;\n");
-	F "IN vec4 v_color;\nIN float v_depth;\nuniform float alpha_ref;\nuniform vec4 fog, fog_color;\n");
+	F "IN vec4 v_color;\nIN FINE float v_depth;\nuniform float alpha_ref;\nuniform FINE vec4 fog;\nuniform vec4 fog_color;\n");
 	for (unsigned int k = 0; k < UNITS; k++)
 		if (key >> k * K_UNIT & K_ON) {
 			V "IN vec4 tc%d;\nuniform mat4 matrix%d;\nOUT vec4 v_tc%d;\n", k, k, k);
-			F "IN vec4 v_tc%d;\nuniform sampler2D map%d;\nuniform float bias%d;\n", k, k, k);
+			F "IN FINE vec4 v_tc%d;\nuniform sampler2D map%d;\nuniform float bias%d;\n", k, k, k);
 		}
 	V "void main() {\n\tvec4 eye = modelview * position;\n\tgl_Position = projection * eye;\n\tv_color = color;\n\tv_depth = abs(eye.z);\n");
 	F "void main() {\n\tvec4 c = v_color, t;\n");
@@ -477,6 +502,18 @@ void render_device_t::close_target(target_t *t)
 	memset(t, 0, sizeof(*t));
 }
 
+float render_device_t::gamma() { return current_renderer->is_windowed ? 1.0f : v_clamp(v_atof(gl_gamma.get_value()), 0.25f, 2.0f); }
+
+// The engine clears the picture after each swap, so it can draw into the window itself. Small devices have OpenGL ES, and for them a buffer of the size of the
+// screen and the copy of it cost as much as the game. Other computers keep it: a hidden or covered window need not hold what was drawn. So does r_gamma.
+bool render_device_t::can_be_straight(int w, int h)
+{
+	int ww, wh;
+
+	port_window_size(&ww, &wh);
+	return window_depth && gamma() == 1.0f && ww == w && wh == h;
+}
+
 // The buffers for a window of that size and for r_scale, empty
 bool render_device_t::open_frame(int w, int h)
 {
@@ -490,12 +527,16 @@ bool render_device_t::open_frame(int w, int h)
 	scale = v_atoi(r_scale.get_value());
 	int percent = v_clamp(scale, 25, 200);
 	int ww = v_min((w * percent + 50) / 100, most), wh = v_min((h * percent + 50) / 100, most);
-	if (!open_target(&frame, w, h))
+	straight = can_be_straight(w, h);
+	if (straight) {
+		frame.width = w;
+		frame.height = h;
+	} else if (!open_target(&frame, w, h))
 		return false;
 	if ((ww != w || wh != h) && !open_target(&world, ww, wh))
 		close_target(&world);
 	draw_into(world.id ? &world : &frame);
-	message("<gl> picture %dx%d, world %dx%d", w, h, target->width, target->height);
+	message("<gl> picture %dx%d, world %dx%d%s", w, h, target->width, target->height, straight ? ", straight into the window" : "");
 	return true;
 }
 
@@ -508,6 +549,34 @@ void render_device_t::draw_into(target_t *t)
 	gl.Viewport((GLint)(view[0] * x + 0.5f), (GLint)(view[1] * y + 0.5f), (GLint)(view[2] * x + 0.5f), (GLint)(view[3] * y + 0.5f));
 }
 
+// Each call of OpenGL costs time in the driver, and most of the state stays from one draw to the next.
+static bool changes(void *old, const void *now, size_t size)
+{
+	if (!memcmp(old, now, size))
+		return false;
+	memcpy(old, now, size);
+	return true;
+}
+
+void render_device_t::use_array(unsigned int k, bool on)
+{
+	if ((arrays >> k & 1) == (unsigned int)on)
+		return;
+	arrays ^= 1 << k;
+	if (on)
+		gl.EnableVertexAttribArray(k);
+	else
+		gl.DisableVertexAttribArray(k);
+}
+
+void render_device_t::set_value(unsigned int k, float x, float y, float z, float w)
+{
+	float now[4] = { x, y, z, w };
+
+	if (changes(values[k], now, sizeof(now)))
+		gl.VertexAttrib4f(k, x, y, z, w);
+}
+
 // Makes ready to draw all of the viewport with a program: glDrawArrays(GL_TRIANGLES, 0, 3), one triangle that goes beyond the edges
 void render_device_t::cover(GLuint id)
 {
@@ -517,8 +586,9 @@ void render_device_t::cover(GLuint id)
 	gl.Disable(GL_CULL_FACE);
 	gl.UseProgram(id);
 	program = 0;
+	sent_known = false;
 	for (int k = A_NORMAL; k < A_TEXCOORD + UNITS; k++)
-		gl.DisableVertexAttribArray(k);
+		use_array(k, false);
 	open_stream(&vertices, sizeof(corners));
 	gl.VertexAttribPointer(A_POSITION, 2, GL_FLOAT, 0, 0, (void *)put(&vertices, corners, sizeof(corners)));
 	close_stream(&vertices);
@@ -527,9 +597,10 @@ void render_device_t::cover(GLuint id)
 // Fills the viewport with the picture of a buffer.
 void render_device_t::show(target_t *t, float gamma)
 {
-	cover(present_program);
+	cover(gamma == 1.0f ? copy_program : gamma_program);
 	gl.Disable(GL_BLEND);
-	gl.Uniform1f(present_gamma, gamma);
+	if (gamma != 1.0f)
+		gl.Uniform1f(gamma_value, gamma);
 	gl.ActiveTexture(GL_TEXTURE0);
 	gl.BindTexture(GL_TEXTURE_2D, t->color);
 	bound[0] = 0;
@@ -592,6 +663,12 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	message("<gl> %s, %s, %s", gl_hw.get_value(), gl_vendor.get_value(), gl_version.get_value());
 	message("<gl> drawing with OpenGL %s", es2 ? "ES 2.0" : es ? "ES 3.0" : "3.3");
 	gl.GetIntegerv(GL_MAX_TEXTURE_SIZE, &renderer->max_texture_size);
+	GLint depth = 0, stencil = 0;
+	if (es) {
+		gl.GetIntegerv(GL_DEPTH_BITS, &depth);
+		gl.GetIntegerv(GL_STENCIL_BITS, &stencil);
+	}
+	window_depth = es2 ? depth >= 16 : depth == 24 && stencil == 8;  // finish_world copies the depth, which needs the same format
 	max_anisotropy = 0;
 	bool has = all && strstr(all, anisotropic);
 	for (int i = 0; i < count; i++)
@@ -626,31 +703,48 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 		gl.BindBuffer(vertices.target, vertices.id);
 		gl.BindBuffer(indices.target, indices.id);
 	}
-	gl.EnableVertexAttribArray(A_POSITION);
+	arrays = 0;
+	for (unsigned int k = 0; k < A_TEXCOORD + UNITS; k++) {  // as OpenGL begins
+		values[k][0] = values[k][1] = values[k][2] = 0.0f;
+		values[k][3] = 1.0f;
+	}
+	sent_known = false;
+	use_array(A_POSITION, true);
 	gl.PixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	gl.PixelStorei(GL_PACK_ALIGNMENT, 1);
 	gl.FrontFace(GL_CW);
 	gl.Enable(GL_DEPTH_TEST);
-	present_program = build(
-		"IN vec4 position;\nOUT vec2 tc;\nvoid main() {\n\ttc = position.xy * 0.5 + 0.5;\n\tgl_Position = position;\n}\n",
-		"IN vec2 tc;\nuniform sampler2D map;\nuniform float gamma;\nvoid main() {\n\tRESULT = vec4(pow(TEXTURE(map, tc).rgb, vec3(gamma)), 1.0);\n}\n");
-	present_gamma = gl.GetUniformLocation(present_program, "gamma");
+	static const char all_of_it[] = "IN vec4 position;\nOUT vec2 tc;\nvoid main() {\n\ttc = position.xy * 0.5 + 0.5;\n\tgl_Position = position;\n}\n";
+	copy_program = build(all_of_it, "IN FINE vec2 tc;\nuniform sampler2D map;\nvoid main() {\n\tRESULT = vec4(TEXTURE(map, tc).rgb, 1.0);\n}\n");
+	gamma_program = build(all_of_it, "IN FINE vec2 tc;\nuniform sampler2D map;\nuniform float gamma;\nvoid main() {\n\tRESULT = vec4(pow(TEXTURE(map, tc).rgb, vec3(gamma)), 1.0);\n}\n");
+	gamma_value = gl.GetUniformLocation(gamma_program, "gamma");
+	stamp_program = build(all_of_it, "IN FINE vec2 tc;\nuniform sampler2D map;\nuniform float alpha;\nvoid main() {\n\tRESULT = TEXTURE(map, tc) * vec4(1.0, 1.0, 1.0, alpha);\n}\n");
+	stamp_alpha = gl.GetUniformLocation(stamp_program, "alpha");
+	gl.GenFramebuffers(1, &control_frame);
+	static const unsigned char black[4] = { 0, 0, 0, 255 };
+	gl.GenTextures(1, &shade_texture);
+	gl.ActiveTexture(GL_TEXTURE0);
+	gl.BindTexture(GL_TEXTURE_2D, shade_texture);
+	gl.TexImage2D(GL_TEXTURE_2D, 0, es2 ? GL_RGBA : GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, black);
+	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	gl.BindTexture(GL_TEXTURE_2D, 0);
+	bound[0] = 0;
 	control_program = build(
 		"IN vec4 position;\nOUT vec2 tc;\nvoid main() {\n\ttc = position.xy;\n\tgl_Position = position;\n}\n",
-		// look: number of lines, size of a pixel, 1 when pressed, half width of a line; tone: strength, and that of a dark ground without anything on it.
+		// look: number of lines, size of a pixel, 1 when pressed, half width of a line.
 		// A disc with a ring at its edge and the lines on it; both have a dark edge, so that they are seen before a bright wall
-		"IN vec2 tc;\nuniform vec4 line[12];\nuniform vec4 look, tone;\nvoid main() {\n\tfloat d = length(tc), n = 1.0;\n"
-		"\tif (tone.y > 0.0) {\n\t\tRESULT = vec4(0.0, 0.0, 0.0, tone.y);\n\t\treturn;\n\t}\n"
+		"#ifdef GL_ES\n#if __VERSION__ > 100 || defined(GL_FRAGMENT_PRECISION_HIGH)\nprecision highp float;\n#endif\n#endif\n"
+		"IN vec2 tc;\nuniform vec4 line[12];\nuniform vec4 look;\nvoid main() {\n\tfloat d = length(tc), n = 1.0;\n"
 		"\tfor (int i = 0; i < 12; i++) {\n\t\tif (i >= int(look.x))\n\t\t\tbreak;\n\t\tvec2 a = tc - line[i].xy, b = line[i].zw - line[i].xy;\n"
 		"\t\tn = min(n, length(a - b * clamp(dot(a, b) / dot(b, b), 0.0, 1.0)));\n\t}\n"
 		"\tfloat a = mix(0.18, 0.5, look.z) * (1.0 - smoothstep(1.0 - look.y, 1.0, d));\n"
 		"\ta = max(a, 0.6 * (1.0 - smoothstep(0.4 * look.w, 0.4 * look.w + look.y, abs(d - 0.98 + 0.4 * look.w))));\n"
 		"\ta = max(a, 0.8 * (1.0 - smoothstep(look.w, look.w + look.y, n)));\n"
 		"\tfloat e = 0.45 * max(1.0 - smoothstep(look.w, 2.5 * look.w, n), 1.0 - smoothstep(0.4 * look.w, 2.0 * look.w, abs(d - 0.98 + 0.4 * look.w)));\n"
-		"\te *= 1.0 - smoothstep(1.0 - look.y, 1.0, d);\n\tfloat both = a + e * (1.0 - a);\n\tRESULT = vec4(vec3(a / max(both, 0.001)), both * tone.x);\n}\n");
+		"\te *= 1.0 - smoothstep(1.0 - look.y, 1.0, d);\n\tfloat both = a + e * (1.0 - a);\n\tRESULT = vec4(vec3(a / max(both, 0.001)), both);\n}\n");
 	control_line = gl.GetUniformLocation(control_program, "line[0]");
 	control_look = gl.GetUniformLocation(control_program, "look");
-	control_tone = gl.GetUniformLocation(control_program, "tone");
 	gl_gamma.read_only = windowed;
 	gl_wireframe.user = this;
 	if (!open_frame(mode->x_res, mode->y_res))
@@ -671,6 +765,7 @@ void render_device_t::mode_shutdown()
 			program = 0;
 			memset(programs, 0, sizeof(programs));
 			memset(bound, 0, sizeof(bound));
+			memset(control_pictures, 0, sizeof(control_pictures));
 			message("<gl> shutting down video");
 			hw_context_t context = *hw_get_context();
 			context.window = 0;
@@ -682,23 +777,71 @@ void render_device_t::mode_shutdown()
 	r_device_t::mode_shutdown();
 }
 
-void render_device_t::draw_controls()
+// Its picture is made again only when it looks different: worked out in each frame, the controls cost a small graphics chip a quarter of the time.
+void render_device_t::make_control(int k, const port_control_t &c, float line)
+{
+	control_picture_t &p = control_pictures[k];
+	control_picture_t now;
+
+	memset(&now, 0, sizeof(now));
+	now.texture = p.texture;
+	now.size = v_max((int)(2.0f * c.r), 1);
+	now.look[0] = (float)c.line_count;
+	now.look[1] = 1.5f / c.r;
+	now.look[2] = c.down ? 1.0f : 0.0f;
+	now.look[3] = line;
+	if (c.line_count)
+		memcpy(now.lines, c.lines, c.line_count * sizeof(now.lines[0]));
+	if (p.texture && !memcmp(&p, &now, sizeof(now)))
+		return;
+	gl.ActiveTexture(GL_TEXTURE0);
+	bound[0] = 0;
+	if (!p.texture || p.size != now.size) {
+		if (!now.texture)
+			gl.GenTextures(1, &now.texture);
+		gl.BindTexture(GL_TEXTURE_2D, now.texture);
+		gl.TexImage2D(GL_TEXTURE_2D, 0, es2 ? GL_RGBA : GL_RGBA8, now.size, now.size, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+		gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	}
+	p = now;
+	gl.BindTexture(GL_TEXTURE_2D, 0);
+	gl.BindFramebuffer(GL_FRAMEBUFFER, control_frame);
+	gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, p.texture, 0);
+	gl.Viewport(0, 0, p.size, p.size);
+	cover(control_program);
+	gl.Disable(GL_BLEND);
+	if (c.line_count)
+		gl.Uniform4fv(control_line, c.line_count, p.lines[0]);
+	gl.Uniform4f(control_look, p.look[0], p.look[1], p.look[2], p.look[3]);
+	gl.DrawArrays(GL_TRIANGLES, 0, 3);
+}
+
+// Into the finished picture: t, or the window
+void render_device_t::draw_controls(target_t *t)
 {
 	int w, h;
 
 	port_window_size(&w, &h);
-	cover(control_program);
+	for (int k = 0; k < PORT_CONTROLS; k++)
+		if (port_controls[k].alpha > 0.0f && port_controls[k].shade <= 0.0f)
+			make_control(k, port_controls[k], 0.004f * h / port_controls[k].r);
+	gl.BindFramebuffer(GL_FRAMEBUFFER, t ? t->id : 0);
+	cover(stamp_program);
 	gl.Enable(GL_BLEND);
 	gl.BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	bound[0] = 0;
+	gl.ActiveTexture(GL_TEXTURE0);
 	for (int k = 0; k < PORT_CONTROLS; k++) {
 		const port_control_t &c = port_controls[k];
 		if (c.alpha <= 0.0f)
 			continue;
-		gl.Viewport((GLint)(c.x - c.r), (GLint)(h - c.y - c.r), (GLint)(2.0f * c.r), (GLint)(2.0f * c.r));
-		if (c.line_count)
-			gl.Uniform4fv(control_line, c.line_count, c.lines[0]);
-		gl.Uniform4f(control_tone, c.alpha, c.shade, 0.0f, 0.0f);
-		gl.Uniform4f(control_look, (float)c.line_count, 1.5f / c.r, c.down ? 1.0f : 0.0f, 0.004f * h / c.r);
+		int size = v_max((int)(2.0f * c.r), 1);
+		gl.Viewport((GLint)(c.x - c.r), (GLint)(h - c.y - c.r), size, size);
+		gl.BindTexture(GL_TEXTURE_2D, c.shade > 0.0f ? shade_texture : control_pictures[k].texture);
+		gl.Uniform1f(stamp_alpha, c.shade > 0.0f ? c.shade : c.alpha);
 		gl.DrawArrays(GL_TRIANGLES, 0, 3);
 	}
 }
@@ -706,13 +849,11 @@ void render_device_t::draw_controls()
 void render_device_t::present()
 {
 	int w, h;
-	float gamma = current_renderer->is_windowed ? 1.0f : v_clamp(v_atof(gl_gamma.get_value()), 0.25f, 2.0f);
 
 	finish_world();
 	if (port_on_swap) {
 		if (port_controls_in_shot && port_controls_shown) {
-			gl.BindFramebuffer(GL_FRAMEBUFFER, frame.id);
-			draw_controls();
+			draw_controls(&frame);
 		}
 		if (GLuint wrong = gl.GetError()) {
 			if (!(bad_states & 8))
@@ -721,24 +862,26 @@ void render_device_t::present()
 		}
 		port_on_swap();
 	}
-	port_window_size(&w, &h);
-	gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
-	gl.Viewport(0, 0, w, h);
-	show(&frame, gamma);
-	if (port_controls_shown)
-		draw_controls();
+	if (!straight) {
+		port_window_size(&w, &h);
+		gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
+		gl.Viewport(0, 0, w, h);
+		show(&frame, gamma());
+	}
+	if (port_controls_shown && !(straight && port_on_swap && port_controls_in_shot))
+		draw_controls(0);
 	port_widescreen = (float)v_atof(r_widescreen.get_value()) / 100.0f;
 	port_gl_swap(gl_sync.get_value()[0] != '0', v_atof(r_maxfps.get_value()));
 
 	gl.Enable(GL_DEPTH_TEST);
-	if (scale != v_atoi(r_scale.get_value()))
+	if (scale != v_atoi(r_scale.get_value()) || straight != can_be_straight(frame.width, frame.height))
 		open_frame(frame.width, frame.height);
 	draw_into(world.id ? &world : &frame);
 }
 
 void render_device_t::swap_buffers()
 {
-	if (frame.id)
+	if (frame.width)
 		present();
 	r_device_t::swap_buffers();
 }
@@ -754,11 +897,10 @@ void render_device_t::clear(unsigned long mask, unsigned long color)
 		gl.ClearColor((color & 0xff) * (1.0f / 255.0f), ((color >> 8) & 0xff) * (1.0f / 255.0f), ((color >> 16) & 0xff) * (1.0f / 255.0f), 1.0f);
 	}
 	if (mask & 2) {
-		flags |= GL_DEPTH_BUFFER_BIT;
+		flags |= GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT;  // nothing uses the stencil, but what is not cleared may have to be kept for the next frame
 		gl.DepthMask(1);
+		sent_known = false;
 	}
-	if (mask & 4)
-		flags |= GL_STENCIL_BUFFER_BIT;
 	if (flags)
 		gl.Clear(flags);
 }
@@ -1054,44 +1196,63 @@ void render_device_t::apply_state()
 	if (p != program)
 		gl.UseProgram(p->id);
 	program = p;
-	gl.UniformMatrix4fv(p->projection, 1, 0, projection);
-	gl.UniformMatrix4fv(p->modelview, 1, 0, modelview);
-	if (r.alpha.enabled)
-		gl.Uniform1f(p->alpha_ref, v_clamp(r.alpha.ref, 0.0f, 1.0f));
+	if (changes(p->has.projection, projection, sizeof(projection)))
+		gl.UniformMatrix4fv(p->projection, 1, 0, projection);
+	if (changes(p->has.modelview, modelview, sizeof(modelview)))
+		gl.UniformMatrix4fv(p->modelview, 1, 0, modelview);
+	if (r.alpha.enabled) {
+		float ref = v_clamp(r.alpha.ref, 0.0f, 1.0f);
+		if (changes(&p->has.alpha_ref, &ref, sizeof(ref)))
+			gl.Uniform1f(p->alpha_ref, ref);
+	}
 	if (r.fog.enabled) {
-		gl.Uniform4f(p->fog, r.fog.start, r.fog.end != r.fog.start ? r.fog.end : r.fog.start + 1.0f, r.fog.density, 0.0f);
-		gl.Uniform4f(p->fog_color, (r.fog.color & 0xff) * (1.0f / 255.0f), ((r.fog.color >> 8) & 0xff) * (1.0f / 255.0f),
-			((r.fog.color >> 16) & 0xff) * (1.0f / 255.0f), 0.0f);
+		float fog[4] = { r.fog.start, r.fog.end != r.fog.start ? r.fog.end : r.fog.start + 1.0f, r.fog.density, 0.0f };
+		float color[4] = { (r.fog.color & 0xff) * (1.0f / 255.0f), ((r.fog.color >> 8) & 0xff) * (1.0f / 255.0f), ((r.fog.color >> 16) & 0xff) * (1.0f / 255.0f), 0.0f };
+		if (changes(p->has.fog, fog, sizeof(fog)))
+			gl.Uniform4f(p->fog, fog[0], fog[1], fog[2], fog[3]);
+		if (changes(p->has.fog_color, color, sizeof(color)))
+			gl.Uniform4f(p->fog_color, color[0], color[1], color[2], color[3]);
 	}
 	for (unsigned int k = 0; k < UNITS; k++) {
 		const r_state_t::t_state_s &t = reg.current.t_state[k];
 		if (!t.enabled || !t.obj.handle)
 			continue;
-		bind(k, (texture_t *)t.obj.handle);
+		if (bound[k] != t.obj.handle)
+			bind(k, (texture_t *)t.obj.handle);
 		// 1 is the value the engine means as "none" (r_device_t::reset_state): the original never sends it to OpenGL, where the bias begins with 0
-		gl.Uniform1f(p->bias[k], t.texenv.lod_bias == 1.0f ? 0.0f : t.texenv.lod_bias);
-		if (!t.matrix.identity)
-			gl.UniformMatrix4fv(p->matrix[k], 1, 0, (const float *)&t.matrix.m);
+		float bias = t.texenv.lod_bias == 1.0f ? 0.0f : t.texenv.lod_bias;
+		if (changes(&p->has.bias[k], &bias, sizeof(bias)))
+			gl.Uniform1f(p->bias[k], bias);
+		if (!t.matrix.identity && changes(p->has.matrix[k], &t.matrix.m, sizeof(p->has.matrix[k])))
+			gl.UniformMatrix4fv(p->matrix[k], 1, 0, p->has.matrix[k]);
 	}
 
-	gl.DepthMask(r.depth.enabled != 0);
-	gl.DepthRangef(r.depth.range.min, r.depth.range.max);
-	gl.DepthFunc(compare_funcs[r.depth.func - P_ALWAYS]);
-	if (r.depth.offset.enabled) {
-		gl.Enable(GL_POLYGON_OFFSET_FILL);
-		gl.PolygonOffset(-1.0f, -(float)r.depth.offset.amount);
-	} else
-		gl.Disable(GL_POLYGON_OFFSET_FILL);
-	if (r.blend.enabled) {
-		gl.Enable(GL_BLEND);
-		gl.BlendFunc(blend_modes[r.blend.src - P_ZERO], blend_modes[r.blend.dst - P_ZERO]);
-	} else
-		gl.Disable(GL_BLEND);
-	if (r.cull.enabled) {
-		gl.Enable(GL_CULL_FACE);
-		gl.CullFace(r.cull.mode == P_FRONT ? GL_FRONT : GL_BACK);
-	} else
-		gl.Disable(GL_CULL_FACE);
+	if (!sent_known || memcmp(&sent.depth, &r.depth, sizeof(r.depth))) {
+		gl.DepthMask(r.depth.enabled != 0);
+		gl.DepthRangef(r.depth.range.min, r.depth.range.max);
+		gl.DepthFunc(compare_funcs[r.depth.func - P_ALWAYS]);
+		if (r.depth.offset.enabled) {
+			gl.Enable(GL_POLYGON_OFFSET_FILL);
+			gl.PolygonOffset(-1.0f, -(float)r.depth.offset.amount);
+		} else
+			gl.Disable(GL_POLYGON_OFFSET_FILL);
+	}
+	if (!sent_known || memcmp(&sent.blend, &r.blend, sizeof(r.blend))) {
+		if (r.blend.enabled) {
+			gl.Enable(GL_BLEND);
+			gl.BlendFunc(blend_modes[r.blend.src - P_ZERO], blend_modes[r.blend.dst - P_ZERO]);
+		} else
+			gl.Disable(GL_BLEND);
+	}
+	if (!sent_known || memcmp(&sent.cull, &r.cull, sizeof(r.cull))) {
+		if (r.cull.enabled) {
+			gl.Enable(GL_CULL_FACE);
+			gl.CullFace(r.cull.mode == P_FRONT ? GL_FRONT : GL_BACK);
+		} else
+			gl.Disable(GL_CULL_FACE);
+	}
+	sent = r;
+	sent_known = true;
 }
 
 // Opens the buffer for up to size bytes, once for a draw: each time may cost a call of the system.
@@ -1144,27 +1305,27 @@ void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index
 	open_stream(&vertices, need);
 	gl.VertexAttribPointer(A_POSITION, 3, GL_FLOAT, 0, 0, (void *)put(&vertices, s.vertex_ptr, v_count * 12));
 	if (s.normal_state && s.normal_ptr) {
-		gl.EnableVertexAttribArray(A_NORMAL);
+		use_array(A_NORMAL, true);
 		gl.VertexAttribPointer(A_NORMAL, 3, GL_FLOAT, 0, 0, (void *)put(&vertices, s.normal_ptr, v_count * 12));
 	} else {
-		gl.DisableVertexAttribArray(A_NORMAL);
-		gl.VertexAttrib4f(A_NORMAL, 0.0f, 0.0f, 1.0f, 0.0f);
+		use_array(A_NORMAL, false);
+		set_value(A_NORMAL, 0.0f, 0.0f, 1.0f, 0.0f);
 	}
 	if (s.diffuse_state && s.diffuse_ptr) {
-		gl.EnableVertexAttribArray(A_COLOR);
+		use_array(A_COLOR, true);
 		gl.VertexAttribPointer(A_COLOR, 4, GL_UNSIGNED_BYTE, 1, 0, (void *)put(&vertices, s.diffuse_ptr, v_count * 4));
 	} else {
 		const unsigned char *c = (const unsigned char *)&reg.current.r_state.primary;
-		gl.DisableVertexAttribArray(A_COLOR);
-		gl.VertexAttrib4f(A_COLOR, c[0] / 255.0f, c[1] / 255.0f, c[2] / 255.0f, c[3] / 255.0f);
+		use_array(A_COLOR, false);
+		set_value(A_COLOR, c[0] / 255.0f, c[1] / 255.0f, c[2] / 255.0f, c[3] / 255.0f);
 	}
 	for (unsigned int k = 0; k < UNITS; k++) {
 		if (reg.current.t_state[k].enabled && s.texcoord_state[k] && s.texcoord_ptr[k]) {
-			gl.EnableVertexAttribArray(A_TEXCOORD + k);
+			use_array(A_TEXCOORD + k, true);
 			gl.VertexAttribPointer(A_TEXCOORD + k, 2, GL_FLOAT, 0, 0, (void *)put(&vertices, s.texcoord_ptr[k], v_count * 8));
 		} else {
-			gl.DisableVertexAttribArray(A_TEXCOORD + k);
-			gl.VertexAttrib4f(A_TEXCOORD + k, 0.0f, 0.0f, 0.0f, 1.0f);
+			use_array(A_TEXCOORD + k, false);
+			set_value(A_TEXCOORD + k, 0.0f, 0.0f, 0.0f, 1.0f);
 		}
 	}
 	close_stream(&vertices);
@@ -1175,7 +1336,10 @@ void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index
 	open_stream(&indices, i_count * 2 + 4);
 	size_t place = put(&indices, index, i_count * 2);
 	close_stream(&indices);
-	gl.DrawElements(mode, i_count, GL_UNSIGNED_SHORT, (void *)place);
+	if (es2)
+		gl.DrawElements(mode, i_count, GL_UNSIGNED_SHORT, (void *)place);
+	else  // tells the driver what it otherwise looks for in the indices
+		gl.DrawRangeElements(mode, 0, v_count - 1, i_count, GL_UNSIGNED_SHORT, (void *)place);
 }
 
 void render_device_t::hw_flush()

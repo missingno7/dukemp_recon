@@ -24,7 +24,7 @@ enum {
 	GL_FRAGMENT_SHADER = 0x8b30, GL_VERTEX_SHADER = 0x8b31, GL_COMPILE_STATUS = 0x8b81, GL_LINK_STATUS = 0x8b82,
 	GL_FRAMEBUFFER = 0x8d40, GL_READ_FRAMEBUFFER = 0x8ca8, GL_DRAW_FRAMEBUFFER = 0x8ca9, GL_RENDERBUFFER = 0x8d41, GL_COLOR_ATTACHMENT0 = 0x8ce0, GL_DEPTH_STENCIL_ATTACHMENT = 0x821a, GL_DEPTH24_STENCIL8 = 0x88f0,
 	GL_DEPTH_ATTACHMENT = 0x8d00, GL_DEPTH_COMPONENT16 = 0x81a5, GL_DEPTH_COMPONENT24 = 0x81a6,
-	GL_FRAMEBUFFER_COMPLETE = 0x8cd5,
+	GL_FRAMEBUFFER_COMPLETE = 0x8cd5, GL_DEPTH_BITS = 0xd56, GL_STENCIL_BITS = 0xd57,
 	GL_DEPTH_BUFFER_BIT = 0x100, GL_STENCIL_BUFFER_BIT = 0x400, GL_COLOR_BUFFER_BIT = 0x4000,
 };
 
@@ -56,7 +56,7 @@ enum {
 #define PORT_GL_FUNCTIONS_3(F) \
 	F(void, BindVertexArray, (GLuint)) F(void, BlitFramebuffer, (GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLuint, GLuint)) \
 	F(void, GenVertexArrays, (GLint, GLuint *)) F(const unsigned char *, GetStringi, (GLuint, GLuint)) \
-	F(void *, MapBufferRange, (GLuint, ptrdiff_t, ptrdiff_t, GLuint)) F(unsigned char, UnmapBuffer, (GLuint))
+	F(void, DrawRangeElements, (GLuint, GLuint, GLuint, GLint, GLuint, const void *)) F(void *, MapBufferRange, (GLuint, ptrdiff_t, ptrdiff_t, GLuint)) F(unsigned char, UnmapBuffer, (GLuint))
 
 #ifdef _WIN32  // APIENTRY: with 32 bits the function takes its arguments off the stack
 #define PORT_GL_CALL __stdcall

@@ -38,7 +38,7 @@ inline int port_posix_flags(int f)
 #else
 #define _iobuf _IO_FILE
 #endif
-#define _isnan isnan
+#define _isnan __builtin_isnan  // the macro of macOS has a `long double' in it
 #define _copysign copysign
 #define _stricmp strcasecmp
 #define stricmp strcasecmp

@@ -80,7 +80,22 @@ The copies exist only in the build folder; the compiler sees them at the path of
 `src/gl` was not kept. It is fixed function throughout (`glMatrixMode`, `glTexEnv`, `glTexGen`, `glAlphaFunc`, `glFog`, client arrays, `glLockArraysEXT`), and none of that exists in OpenGL ES 3;
 it would need a translation layer such as gl4es. The state the engine asks for is small: texture environments replace, modulate and add, alpha test, fog, sphere map, texture matrix.
 `render.cpp` makes one short shader per combination and is the same for GL 3.3, ES 3.0 and ES 2.0; which one the driver has is found out at the start, on every system (`PLATFORMS.md`, with what ES 2.0 lacks). `src/gl` stays the description of what each state means.
-The engine draws into a buffer of the size of the window; at the end that is brought to the window with gamma.
+With OpenGL ES the engine draws into the window itself. With OpenGL 3.3, where a hidden or covered window need not hold a picture, and wherever `r_gamma` is not 1, it draws into a buffer of that size, which is brought to the window at the end.
+
+**What it costs.** Measured on a small tablet of 2016 (Galaxy Tab A, Mali-T830 with one core, 1920x1200) in `e01p01_a02`: 41 ms for a frame before, 14 ms now, 13 of them the processor. All of the difference had been added by the port:
+
+| | ms for a frame |
+|---|---|
+| Controls for fingers, worked out for each pixel in every frame. Now each has a small texture, made again only when it looks different (`make_control`) | 9 |
+| The last copy raised every pixel to the power 1.0. Now a plain copy without gamma | 8 |
+| `highp` for colors in the fragment shaders; now only for places in a texture and distances (`FINE`) | 2 to 5 |
+| The buffer of the size of the window and its copy | about 5 |
+| The program is a library on Android: its own calls and variables went through the table for other libraries (`CMAKE_CXX_VISIBILITY_PRESET hidden`) | 1 |
+| State that OpenGL already had was sent for each draw (`apply_state`) | the driver's part of the processor time fell from 83% to 66% of the game's own |
+
+With `r_scale` 50 a frame had taken 38 ms, so the scale seemed to do nothing: these costs did not depend on it. What is left is the game's own work, spread over many functions.
+To measure: `DUKEMP_STEP` without the limit of `port_gl_swap`, else waiting for the screen rounds every time up to 17, 33 or 50 ms; `simpleperf` of the NDK with a debuggable app for the functions.
+
 Known differences: textures always have 8 bits per channel (`gl_tex_quality` has no effect); mip levels come from the driver; a LOD bias of 1.0 counts as none.
 
 ## Screen and time
@@ -92,7 +107,7 @@ a window whose size is kept in `r_mode`. When the window changes (drawn larger, 
 The window is not closed when another program comes to the front.
 
 **Render scale.** `r_scale` (percent, 25 to 200, kept in the settings) is the size of the picture of the world only. With another value than 100 the world has a buffer of its own; before the first text or picture of
-the 2D layer it is brought to full size, with its depth (`finish_world`), so menus, displays and text are always sharp. The entry "resolution" of the graphics menu sets it: 50 to 100 in steps of 10, on the PC
+the 2D layer it is brought to full size, with its depth (`finish_world`), so menus, displays and text are always sharp. The entry "resolution" of the graphics menu sets it: 25, then 30 to 100 in steps of 10, on the PC
 also 150 and 200. Its label is changed when it is looked up (`game_module_t::sub_e8070`), in English for all languages.
 
 **Graphics menu.** Three more entries of the original would do nothing here and give their places to what the port has (agreed with the owner, 2026-12-26): DRIVER is WIDESCREEN VIEW (`r_widescreen`), RENDERER is VSYNC (`r_sync`),

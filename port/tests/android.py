@@ -150,7 +150,7 @@ def touch(t):
 @check
 def results(t):
     """The end of a part: "press any key" takes a tap in the middle of the screen, and the next part begins"""
-    t.start(MENU + '5000 map e01p01_a02\n16000 put 8068 -1690 128\n28000 shot results.ppm\n45000 quit\n'); there = t.wait('shot results.ppm', 60); time.sleep(0.5); before = "e01p02_a01" in t.shell(f'cat {HOME}/prism3d.log')
+    t.start(MENU + '5000 map e01p01_a02\n16000 put 8068 -1690 128\n28000 shot results.ppm\n55000 quit\n'); there = t.wait('shot results.ppm', 60); time.sleep(0.5); before = "e01p02_a01" in t.shell(f'cat {HOME}/prism3d.log')
     t.shell(f'input tap {t.width // 2} {t.height // 3}'); time.sleep(0.5); ok = t.end(90); t.picture('results')
     return [(ok and there, f'ended by itself after {t.took:.1f} s'), (not before and 'e01p02_a01' in t.log, 'a tap on the results leads to the next part')]
 
@@ -166,11 +166,11 @@ def options(t):
 
 @check
 def pause(t):
-    """Home button in a level: the clock of the engine stands still, the settings are saved, and the level goes on after the return"""
-    t.start(LEVEL + '18000 shot before.ppm\n26000 shot after.ppm\n26500 quit\n'); there = t.wait('shot before.ppm'); time.sleep(0.5); config = f'stat -c %s {HOME}/duke/base/config.cfg 2>/dev/null'
+    """Home button in a level: the clock of the engine stands still, the settings are saved, and the level goes on after the return. Nobody shoots at Duke in this one"""
+    t.start(MENU + '5000 map e01p01_a02\n20000 shot before.ppm\n28000 shot after.ppm\n28500 quit\n'); there = t.wait('shot before.ppm', 60); time.sleep(0.5); config = f'stat -c %s {HOME}/duke/base/config.cfg 2>/dev/null'
     t.shell('input keyevent HOME'); time.sleep(4); log = t.shell(f'cat {HOME}/prism3d.log'); saved = int(t.shell(config) or 0); time.sleep(12)     # Android takes 1 or 2 seconds until it stops the app
     still = log == t.shell(f'cat {HOME}/prism3d.log') and 'shot after.ppm' not in log; t.shell(f'am start -n {APP}/.GameActivity'); ok = t.end(60); d = difference(t.picture('before'), t.picture('after'))
-    return [(there and still, 'the engine stands still in the background'), (saved > 500, f'settings saved: {saved} bytes'), (ok and t.took > 38, f'went on and ended after {t.took:.1f} s'), (d < 3, f'picture before and after differs by {d:.2f} of 255')]
+    return [(there and still, 'the engine stands still in the background'), (saved > 500, f'settings saved: {saved} bytes'), (ok and t.took > 40, f'went on and ended after {t.took:.1f} s'), (d < 3, f'picture before and after differs by {d:.2f} of 255')]
 
 
 @check

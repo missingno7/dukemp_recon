@@ -110,9 +110,9 @@ float port_camera_angle(float fov)
 int port_next_scale(int percent)
 {
 #ifdef __ANDROID__
-	return percent < 50 || percent >= 100 ? 50 : percent / 10 * 10 + 10;
+	return percent < 25 || percent >= 100 ? 25 : percent / 10 * 10 + 10;
 #else
-	return percent >= 200 || percent < 50 ? 50 : percent >= 150 ? 200 : percent >= 100 ? 150 : percent / 10 * 10 + 10;
+	return percent >= 200 || percent < 25 ? 25 : percent >= 150 ? 200 : percent >= 100 ? 150 : percent / 10 * 10 + 10;
 #endif
 }
 
@@ -298,7 +298,7 @@ static SDL_Window *open_window(const char *title)
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, kinds[i].major);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, kinds[i].minor);
 		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-		SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, kinds[i].major == 2 ? 0 : 24);  // the renderer draws into buffers of its own, so an old driver need not have it
+		SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, kinds[i].major == 2 ? 16 : 24);  // used with OpenGL ES, see open_frame in render.cpp
 		SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, kinds[i].major == 2 ? 0 : 8);
 		SDL_Window *w = SDL_CreateWindow(title, 640, 480, SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
 		if (last || w && (context = SDL_GL_CreateContext(w)) != 0)

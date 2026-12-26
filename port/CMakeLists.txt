@@ -26,7 +26,9 @@ target_include_directories(xiph PUBLIC "${CMAKE_BINARY_DIR}/xiph" "${OGG}/includ
 target_compile_options(xiph PRIVATE -w)
 set(PY ${Python3_EXECUTABLE} -I)
 set(OVERLAY "${CMAKE_BINARY_DIR}/overlay")
-if(ANDROID)
+if(ANDROID)  # the program is a library there: without this all its own calls and variables go through the table for other libraries
+    set(CMAKE_C_VISIBILITY_PRESET hidden)
+    set(CMAKE_CXX_VISIBILITY_PRESET hidden)
     get_filename_component(DUKEMP_BINUTILS "${CMAKE_CXX_COMPILER}" DIRECTORY)
 else()
     set(DUKEMP_BINUTILS "C:/msys64/mingw64/bin" CACHE PATH "Folder with nm, ar and objcopy for the target")
