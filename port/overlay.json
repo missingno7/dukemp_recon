@@ -1856,6 +1856,22 @@
      3
     ]
    ]
+  },
+  {
+   "why": "duke_base.dll was linked with the import library of pmd.dll, but its header declares the functions as pointers, as for the interfaces that GetProcAddress fills: the original calls through the first four bytes of the import stub (0x10de20: call dword ptr [0x11d92a], a `jmp') and would end there. Only decal_pmd and ui_modelview do it, and no file of the game uses them. The linker for ARM64 refuses it; the port calls the functions",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/p3/if_pmd.h",
+     "P3_IF(void, pmd_add_flags, (c_item_t *, unsigned int));",
+     "#pragma push_macro(\"P3_IF\")\n#undef P3_IF\n#define P3_IF(ret, name, args) extern \"C\" ret __cdecl name args\nP3_IF(void, pmd_add_flags, (c_item_t *, unsigned int));"
+    ],
+    [
+     "src/include/p3/if_pmd.h",
+     "P3_IF(void, pmd_update_time, (c_item_t *, float));",
+     "P3_IF(void, pmd_update_time, (c_item_t *, float));\n#pragma pop_macro(\"P3_IF\")"
+    ]
+   ]
   }
  ]
 }
