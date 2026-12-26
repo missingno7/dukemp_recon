@@ -1,7 +1,8 @@
-"""Structures that a 64-bit compiler lays out differently from unit to unit: the same class is declared twice in src/, and the declarations disagree about what is a pointer.
+"""Structures that a 64-bit compiler lays out differently from unit to unit: the same class is declared twice, in src/ or in src/ and port/, and the declarations disagree about what is a pointer.
 With 32 bits int and pointer have one size and nobody notices; the port would write to the wrong member, or, where the places agree, only to half of it.
 
-  python -I port/tools/layouts.py       exit code 1 when a class has two layouts.  Classes of different modules that only share their name are listed in KNOWN.
+  python -I port/tools/layouts.py       exit code 1 when a class has two layouts.  Classes of different modules that only share their name are listed in KNOWN;
+                                       FRONT: classes of which every declaration must have the same members at the same places up to here, or as far as it goes.
 """
 import collections, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -12,8 +13,8 @@ KNOWN = {
  'model_inst_t': 'pmd.dll and skmod.dll each have a class of this name',
  'world_mesh_t': 'three views of mesh_t (map_resources.cpp), each as long as its unit needs; the game holds pointers to them: VIEWS',
  'pin_t': 'script.cpp declares it empty, uses only its functions',
- 'snd_element_t': 'p3shared leaves the end out',
 }
+FRONT = {'snd_element_t': (120, 'the end belongs to the device: p3shared leaves it out, port/platform/sound.cpp has its own members there')}
 G, U = 'src/duke_base/game_process.cpp', 'src/prism3d/ui_mgr.cpp'
 SK = 'src/skmod/skmod.cpp', 'skmod_inst_t'
 VIEWS = [  # the same place seen through two classes: (unit, class, member), (unit, class, member)
@@ -21,6 +22,7 @@ VIEWS = [  # the same place seen through two classes: (unit, class, member), (un
  (('src/prism3d/server.cpp', 'server_t', 'world'), ('src/p3shared/object_e.cpp', 'entity_proc_t', 'world')), (('src/prism3d/server.cpp', 'entity_proc_t', 'sid'), (G, 'entity_proc_t', 'sid')),
  ((U, 'ui_mgr_t', 'panel'), (G, 'ui_process_t', 'panels')), ((U, 'ui_mgr_t', 'phigh'), (G, 'ui_process_t', 'panel_count')),
  *[(('src/prism3d/snd.cpp', 'snd_element_t', a), ('src/p3shared/snd_device.cpp', 'snd_element_t', b)) for a, b in (('user', 'user'), ('volume', 'volume'), ('tag', 'tag'), ('unk_58', 'priofactor'))],
+ *[(('src/prism3d/snd.cpp', 'snd_element_t', a), ('port/platform/sound.cpp', 'snd_element_t', b)) for a, b in (('item', 'item'), ('user', 'user'), ('volume', 'volume'), ('room_type', 'room_type'), ('tag', 'tag'), ('unk_58', 'priofactor'), ('unk_5c', 'unk_5c'), ('unk_60', 'voice'))],
  (('src/prism3d/input.cpp', 'trigger_t', 'axis'), ('src/duke_base/game_module.cpp', 'trigger_t', 'axis')), (('src/prism3d/input.cpp', 'trigger_t', 'button'), ('src/duke_base/game_module.cpp', 'trigger_t', 'buttons')),
  (('src/prism3d/input.cpp', 'trigger_t', 'has_force'), ('src/duke_base/game_module.cpp', 'trigger_t', 'has_force')),
  (('src/client/client.cpp', 'cview_t', 'visible'), ('src/prism3d/wm.cpp', 'gwindow_t', 'state')),
@@ -40,26 +42,31 @@ NUMBER = re.compile(r'(unsigned |signed )?(int|long|float)( int)? \w+$')
 
 
 def layouts(u):
-    r = subprocess.run([*survey.command('android', []), '-Xclang', '-fdump-record-layouts-complete', u], cwd=survey.ROOT, capture_output=True, text=True, errors='replace').stdout; out = {}
-    for b in r.split('*** Dumping AST Record Layout')[1:]:
+    r = subprocess.run(survey.command_for(u, extra=['-Xclang', '-fdump-record-layouts-complete']), cwd=survey.ROOT, capture_output=True, text=True, errors='replace'); out = {}
+    for b in r.stdout.split('*** Dumping AST Record Layout')[1:]:
         L = [l for l in b.splitlines() if '|' in l]
         if not L: continue
-        m = re.match(r'\s*0 \| (?:class|struct|union) (\S+)', L[0])
+        m = re.match(r'\s*0 \| (?:class|struct|union) (.+?)(?: \(empty\))?$', L[0])
         if not m or '(' in m[1]: continue
         f = tuple((int(x[1]), ' '.join(x[2].split())) for x in (re.match(r'\s*(\d+)(?::\S+)? \|   (\S.*)', l) for l in L[1:]) if x); size = re.search(r'sizeof=(\d+)', b); out[m[1]] = (int(size[1]), f)
-    return u, out
+    return u, out, [l for l in r.stderr.splitlines() if ' error: ' in l and 'cast' not in l]  # casts: survey.py
 
 
 def main():
-    all_, unit = collections.defaultdict(lambda: collections.defaultdict(list)), {}; n = 0
+    all_, unit = collections.defaultdict(lambda: collections.defaultdict(list)), {}; n = bad = 0
     with ThreadPoolExecutor(6) as ex:
-        for u, o in ex.map(layouts, [x for l in survey.units(None, True).values() for x in l]):
+        for u, o, e in ex.map(layouts, dict.fromkeys(x for l in survey.port_units().values() for x in l)):
             n += 1; unit[u] = o
+            if e: bad += 1; print(u, 'does not compile:', e[0])
             for k, (size, f) in o.items(): all_[k][(size, tuple(a for a, t in f if not re.search(r'\((base|primary base)\)|vtable', t)))].append((u, f))
-    bad = 0
+    for k, (end, _) in FRONT.items():
+        v = collections.defaultdict(list)
+        for l in all_[k].values():
+            for u, f in l: v[tuple((a, '*' in t) for a, t in f if a < end)].append(u)
+        if not v or any(x != max(v, key=len)[:len(x)] for x in v): bad += 1; print(f'{k}: {len(v)} different beginnings:', *(f'{l[0]} {[a for a, _ in x]}' for x, l in v.items()), sep='\n   ')
     for k, v in sorted(all_.items()):
         sizes = {s for s, _ in v}
-        if len(sizes) > 1 and k not in KNOWN:
+        if len(sizes) > 1 and k not in KNOWN and k not in FRONT:
             bad += 1; print(k, {s: sorted(u for (t, _), l in v.items() if t == s for u, _ in l)[:3] for s in sizes})
         kinds = collections.defaultdict(dict)  # place -> {pointer or number: (unit, member)}
         for l in v.values():
@@ -67,7 +74,7 @@ def main():
                 for a, t in f:
                     if '*' in t or NUMBER.match(t): kinds[a].setdefault('*' in t, (u, t))
         for a, d in kinds.items():
-            if len(d) > 1 and d[True][0] != d[False][0] and k not in KNOWN: bad += 1; print(f'{k} +{a}: pointer {d[True]}, number {d[False]}')
+            if len(d) > 1 and d[True][0] != d[False][0] and k not in KNOWN and k not in FRONT: bad += 1; print(f'{k} +{a}: pointer {d[True]}, number {d[False]}')
         if len(sizes) == 1 and len(v) > 1 and '-v' in sys.argv: print('  offsets differ', k, len(v), [l[0][0] for l in v.values()][:4])
     def place(u, k, m):
         for a, t in unit[u].get(k, (0, ()))[1]:

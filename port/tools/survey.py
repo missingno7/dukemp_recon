@@ -1,7 +1,7 @@
-"""Compile every unit of src/ in syntax-only mode with a 64-bit compiler and classify what it says.
+"""Compile every unit of the port in syntax-only mode with a 64-bit compiler and classify what it says.
 
   python -I port/tools/survey.py [--raw] [--target android|mingw] [--show CLASS] [--module M] [--casts]
-  --raw     without port/include: what the unmodified source costs before the port layer (this is the survey of docs/SURVEY.md)
+  --raw     only src/ of the game, without port/include: what the unmodified source costs before the port layer (this is the survey of docs/SURVEY.md)
   --casts   also the harmless casts of port/pointer_casts.txt
 Exit code 1 when something is left.
 """
@@ -33,6 +33,15 @@ def units(module=None, port=False):
     return r
 
 
+def port_units(module=None):
+    """{module: [path]} of everything that the port compiles into one program: src/, port/platform, port/engine, granny.dll; tools/modules.py gives CMake the same list"""
+    r = {}
+    for l in subprocess.run([sys.executable, '-I', str(ROOT / 'port/tools/modules.py'), 'units'], capture_output=True, text=True, check=True).stdout.split():
+        m, u = l.split(';')
+        if not module or m == module: r.setdefault(m, []).append(u)
+    return r
+
+
 PORT = ['-nostdinc++', '-ivfsoverlay', 'build/run/overlay/overlay.yaml', '-Iport/include', '-Iport/platform', '-include', 'port/include/prelude.h']
 
 
@@ -40,6 +49,13 @@ def command(target, extra, raw=False):
     """syntax check of one unit; the CMake build has the same options"""
     return [str(CLANG), *([] if raw else [*PORT[:4], *(['-Iport/include/posix'] if target == 'android' else []), *PORT[4:]]), *TARGET[target], '-fsyntax-only', '-std=gnu++98', '-fms-extensions', '-ferror-limit=0', '-Wno-everything',
             *('-Werror=' + x for x in ('int-to-pointer-cast', 'void-pointer-to-int-cast', 'pointer-to-int-cast', 'int-to-void-pointer-cast', 'void-pointer-to-enum-cast')), '-fno-caret-diagnostics', '-Isrc', '-Isrc/include', *extra]
+
+
+def command_for(u, target='android', extra=()):
+    """command() for this unit of port_units(); the C files of Bink are compiled as in port/CMakeLists.txt, without the prelude"""
+    c = command(target, list(extra))
+    if u.endswith('.c'): i = c.index('-include'); c = ['-std=gnu89' if x == '-std=gnu++98' else x for x in c[:i] + c[i + 2:] if x != '-nostdinc++'] + ['-x', 'c']
+    return [*c, u]
 
 
 def known_casts():
@@ -56,8 +72,7 @@ def line(f, n):
 
 
 def run(u, a):
-    cmd = command(a.target, a.extra, a.raw)
-    r = subprocess.run([*cmd, u], cwd=ROOT, capture_output=True, text=True, errors='replace'); out = []
+    r = subprocess.run([*command(a.target, a.extra, True), u] if a.raw else command_for(u, a.target, a.extra), cwd=ROOT, capture_output=True, text=True, errors='replace'); out = []
     for l in r.stderr.splitlines():
         m = re.match(r'(.+?):(\d+):(\d+): (?:fatal )?error: (.*)', l)
         if m: out.append((m[1].replace('\\', '/'), int(m[2]), m[4]))
@@ -72,7 +87,7 @@ def kind(t):
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--raw', action='store_true'); p.add_argument('--target', default='android'); p.add_argument('--casts', action='store_true'); p.add_argument('--show'); p.add_argument('--module'); p.add_argument('--list', action='store_true'); p.add_argument('extra', nargs='*')
-    a = p.parse_args(); casts = set() if a.raw or a.casts else known_casts(); us = units(a.module, not a.raw); bad = collections.Counter(); n = collections.Counter(); seen = {}
+    a = p.parse_args(); casts = set() if a.raw or a.casts else known_casts(); us = units(a.module) if a.raw else port_units(a.module); bad = collections.Counter(); n = collections.Counter(); seen = {}
     with ThreadPoolExecutor(6) as ex:
         for m, l in us.items():
             for u, e in ex.map(lambda x: run(x, a), l):

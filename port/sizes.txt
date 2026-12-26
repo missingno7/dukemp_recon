@@ -1,0 +1,70 @@
+# Sizes as numbers in src/ (after port/overlay.json) that are right with 64 bits too, each with its reason. port/tools/sizes.py stops at any other.
+
+src/duke_base/classes/actor_proj_glopp_e.cpp  # glopp_glob_t: the first pointer is at 984 (0x3d4 with 32 bits), far behind what is saved
+	vfs_write(file, first, 136);
+	vfs_read(file, first, 136);
+
+src/duke_base/classes/ui_hdl_episode_e.cpp  # text
+	int size = st.st_size + 256;
+
+src/duke_base/classes/ui_hdl_options_controls_e.cpp  # the number of a key, not a size
+	inp_joy_get_name(joystick + 0x142, joystick_name, sizeof(joystick_name));
+
+src/duke_base/ai_server.cpp  # elements
+	request_t *grown = (request_t *)mem_sys_alloc((request_count + 32) * sizeof(request_t));
+	memset(grown, 0, (request_count + 32) * sizeof(request_t));
+
+src/duke_base/game_process.cpp  # text
+	char *pml = (char *)mem_sys_alloc(strlen(help_message.get_text()) + 1024);
+
+src/duke_base/game_module.cpp  # text
+	int n = vfs_read(f, text, 5011);
+
+src/duke_base/game_state.cpp  # numbers only: the first pointer of game_state_t is at 141832, that of player_stats_t at 336 (0x148 = 328 are saved)
+	vfs_write(file, &copy, 0x2b8);
+	vfs_write(file, &copy.field_22278, 0x148);
+	vfs_write(file, &copy.stats, 0x148);
+	vfs_write(file, &copy.field_22530, 0x148);
+	vfs_write(file, &copy.results[i][j][k], 0x148);
+	vfs_read(file, this, 0x2b8);
+	vfs_read(file, &field_22278, 0x148);
+	vfs_read(file, &stats, 0x148);
+	vfs_read(file, &field_22530, 0x148);
+	count = vfs_read(file, &results[i][j][k], 0x148);
+
+src/loaders/ld_bmp.cpp  # the head of a .bmp file and its 256 colours
+	src = (unsigned char *)mm_alloc_mem(left + 1024);
+	memcpy(src, data + 0x36, colors);
+	memcpy(src + 1024, pixels, left);
+
+src/p3shared/hbmp.cpp  # 256 colours
+	size += 256 * 4;
+	size += 256 * 3;
+	memcpy(d, s, n + 256 * 4);
+	memcpy(d, s, n + 256 * 3);
+
+src/p3shared/inflate.cpp  # code lengths, as in zlib
+	z->blens = (unsigned int *)mem_sys_alloc((258 + (t & 0x1f) + ((t >> 5) & 0x1f)) * sizeof(unsigned int));
+
+src/prism3d/vfs.cpp  # elements
+	list = (vfs_dirent **)mem_sys_realloc(list, (count + 16) * sizeof(vfs_dirent *));
+	m->inodes = (vfs_inode **)mem_sys_realloc(m->inodes, (m->num_inodes + 32) * sizeof(vfs_inode *));
+
+src/granny/bink/bink_texture_handler.cpp  # room to align pixels
+	memory = (unsigned char *)user_malloc(size + 64);
+	memory = (unsigned char *)malloc(size + 64);
+
+src/granny/bink/bink_decode.c  # rounded up; room behind the flags
+	size = (size + 15) & ~15;
+	push_allocation(&movie.block_flags, movie.block_flags_size + 16);
+	bink->sound_buffer_size = (bink->track_sizes[bink->sound_track] + 255) & ~255;
+
+src/duke_base/classes/actor_mover_e.cpp  # object_force_t holds numbers only: 20 bytes on both sides
+	vfs_write(file, force_table.get_data(node), sizeof(object_force_t));
+	vfs_read(file, &force, sizeof(object_force_t));
+
+src/loaders/ld_script.cpp  # text
+	int count = vfs_read(file, head, mark_size);
+
+src/p3shared/def_pool.cpp  # bytes of the key
+	vfs_write(file, key, key_size);

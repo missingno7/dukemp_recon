@@ -17,6 +17,8 @@
 #include "prism3d/ui.h"
 #include "p3/p3_entities.h"
 #include "p3/p3_system.h"
+#include "game/gen/decal_wrap_e.h"
+#include "decal_file.h"
 #include "port.h"
 
 void port_touch(const port_event_t &p);  // touch.cpp
@@ -87,6 +89,36 @@ static void check_touch()
 	port_pads_close();
 }
 
+// Decals of a saved state (decal_file.h): a record of the original, one of an old version of the port, and what is written, each with its own numbers in all members and arrays
+static void check_decals()
+{
+	enum { POINTS = 72, ARRAYS = POINTS * DECAL_POINT_BYTES, FILE_SIZE = sizeof(decal_shard_file_t) + ARRAYS, LOST = sizeof(decal_shard_t) - sizeof(decal_shard_file_t) };
+	static char arrays[ARRAYS], file[FILE_SIZE], again[FILE_SIZE];
+	static union { decal_shard_t shard; char bytes[sizeof(decal_shard_t) + ARRAYS]; double align; } m, old;
+	const float radius = 2.5f;
+	FILE *out = fopen("decals.out", "wb");
+	if (!out)
+		return;
+	for (int i = 0; i < ARRAYS; i++)
+		arrays[i] = (char)(i * 7 + 1);
+	const unsigned int head[9] = { 0x01b2c3d4, 0x01b2c734, 0x01b2c974, 0x01b2ca94, 6, 12, 0x01a00000, 0x40200000, 0xcccccc01 };  // as Visual C++ leaves it: pointers, 2.5f, a byte and filling
+	memcpy(file, head, sizeof(head));
+	memcpy(file + sizeof(head), arrays, ARRAYS);
+	#define DECAL_IS(m, count) (m.shard.point_count == 6 && m.shard.index_count == 12 && m.shard.radius == radius && m.shard.permanent && !memcmp(m.bytes + sizeof(decal_shard_t), arrays, count))
+	decal_shard_from_file(&m.shard, file, POINTS);
+	fprintf(out, "original %d\n", DECAL_IS(m, ARRAYS));
+	decal_shard_to_file(again, &m.shard, POINTS);
+	fprintf(out, "written %d\n", !memcmp(again + 16, file + 16, 8) && !memcmp(again + 28, file + 28, 5) && !memcmp(again + 36, arrays, ARRAYS));
+	m.shard.points = (vec3_t *)(&m.shard + 1);
+	m.shard.coords = (vec2_t *)(m.shard.points + POINTS);
+	m.shard.colors = (unsigned int *)(m.shard.coords + POINTS);
+	m.shard.indexes = (unsigned short *)(m.shard.colors + POINTS);
+	memcpy(file, m.bytes, FILE_SIZE);
+	decal_shard_from_file(&old.shard, file, POINTS);
+	fprintf(out, "port 0.12 %d\n", DECAL_IS(old, ARRAYS - LOST));
+	fclose(out);
+}
+
 void port_check()
 {
 	static unsigned char buf[65536];
@@ -114,6 +146,7 @@ void port_check()
 	if (out)
 		fclose(out);
 	check_touch();
+	check_decals();
 	message("<port> check done");
 }
 

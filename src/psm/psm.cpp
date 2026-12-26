@@ -78,7 +78,7 @@ PSM_API c_item_t *psm_alloc_inst(psm_info_t *info, const char **shaders, unsigne
 	item->ci_ops = &psm_inst_ops;
 	psm_dll_lock();
 
-	unsigned int size = 0x30 + ALIGN4(data->part_count * sizeof(c_item_t *))
+	unsigned int size = sizeof(psm_inst_t) - sizeof(psm_adesc_t) + ALIGN4(data->part_count * sizeof(c_item_t *))
 		+ ALIGN4(data->part_count * sizeof(vec3_t *))
 		+ ALIGN4(data->part_count * sizeof(vec3_t *))
 		+ ALIGN4(data->skeleton_count * sizeof(matrix_t *))

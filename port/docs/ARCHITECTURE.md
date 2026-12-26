@@ -185,7 +185,7 @@ helicopter is gone (0x969b). Nothing else is changed about the check.
 ## What stays out of src/
 
 The first survey found about 330 places that 64 bits read differently. On 2026-12-23 the 250 of them that also make the reconstruction better went into `src/`: real types of members instead of
-`int` and `char[]`, `offsetof` and `sizeof` instead of numbers, `va_list`, the return types the host really has. No byte of the machine code changed.
+`int` and `char[]`, `offsetof` and `sizeof` instead of numbers, `va_list`, the return types the host really has. No byte of the machine code changed. On 2026-12-26 five more sizes followed (`SURVEY.md`).
 
 `port/overlay.json` keeps the rest, because it says nothing about the original: `ptrdiff_t` and `size_t` for distances and addresses, the variable of a `for` used behind the loop (valid in Visual C++ 6),
 casts that newer compilers ask for, packing of the mesh tables. `tools/check_changes.py` compiles all units with Visual C++ 6 both ways and shows that these keep the machine code too,

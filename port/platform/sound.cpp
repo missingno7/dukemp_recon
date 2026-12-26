@@ -24,6 +24,7 @@
 #include "p3/p3_defs.h"
 #include "p3/if_cvar.h"
 #include "port.h"
+#include "snd_layout.h"
 
 void messages_if_init(void *);
 void mem_if_init(void *);
@@ -39,7 +40,7 @@ enum {  // snd_element_t::flags, as in plugins/ds8_device.h
 	SEF_TYPE_3D = 1, SEF_TYPE_MUSIC = 2, SEF_TYPE_MASK = 3, SEF_LOOP = 4, SEF_STREAM = 8, SEF_NEAR = 0x20, SEF_PAUSED = 0x80, SEF_HW = 0x400, SEF_MUTED = 0x800
 };
 
-struct snd_element_t {  // as in prism3d/snd.h; the end belongs to the device
+struct snd_element_t {  // as the engine has it in the port (prism3d/snd.h after port/overlay.json); the last 32 bytes belong to the device
 	unsigned int flags;
 	vdatalist_t::node_t *node;
 	c_item_t *item;
@@ -55,13 +56,15 @@ struct snd_element_t {  // as in prism3d/snd.h; the end belongs to the device
 	float obstruction;
 	int base_rate;
 	room_type_t room_type;
-	int tag;
+	ptrdiff_t tag;
 	float priofactor;
 	int unk_5c;
 	port_voice_t *voice;
 	float heard;            // volume without the distance
-	char unused[0x20 - 2 * sizeof(void *)];
+	char unused[0x20 - sizeof(port_voice_t *) - sizeof(float)];
 };
+PORT_SND_LAYOUT(priofactor); PORT_SND_AT(unk_5c, 116); PORT_SND_AT(voice, PORT_SND_DEVICE_PART);
+_Static_assert(sizeof(snd_element_t) == PORT_SND_SIZE, "snd_element_t");
 
 struct samples_t {  // the data of an item; the samples follow
 	int frames, channels, rate, unused;

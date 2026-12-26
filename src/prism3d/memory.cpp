@@ -361,7 +361,7 @@ void memory_manager::unregister_loader(int id)
 	loaders[id] = 0;
 }
 
-#define BLOCK_HEADER 16  // prev, next, size, owner
+#define BLOCK_HEADER (sizeof(mem_block) - 2 * sizeof(mem_block *))  // prev, next, size, owner
 #define BLOCK_USED 1
 
 int memory_manager::add_mem_pool(void *mem, unsigned int size)
@@ -553,8 +553,8 @@ void *memory_manager::alloc_mem(unsigned int size, c_item_t *item)
 {
 	mem_block *b, *n;
 
-	if (size < 8)
-		size = 8;
+	if (size < 2 * sizeof(mem_block *))	// a free block keeps nexts and firstsame there
+		size = 2 * sizeof(mem_block *);
 	size = (size + 3) & ~3;
 	if (!f_freemem)
 		mlru_free_last();

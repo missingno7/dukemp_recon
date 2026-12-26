@@ -905,7 +905,7 @@ int cd_mesh_t::measure(const cd_split_t *s, int *nodes)
 {
 	++*nodes;
 	if (!s->left)
-		return s->count * sizeof(int) + 0x38;
+		return s->count * sizeof(int) + sizeof(kdop_leaf_t) - sizeof(int);
 	return measure(s->left, nodes) + measure(s->right, nodes) + sizeof(kdop_node_t);
 }
 
@@ -919,7 +919,7 @@ kdop_node_t *cd_mesh_t::make_tree(vdatalist_t *items, const cd_split_t *s, char 
 		*total_depth += depth;
 		*min_depth = *min_depth < depth ? *min_depth : depth;
 		*max_depth = *max_depth > depth ? *max_depth : depth;
-		*memory += s->count * sizeof(int) + 0x38;
+		*memory += s->count * sizeof(int) + sizeof(kdop_leaf_t) - sizeof(int);
 		node->left = NULL;
 		node->right = NULL;
 		int i;
@@ -1246,7 +1246,7 @@ kdop_node_t *cd_multi_t::make_tree(vdatalist_t *items, const cd_split_t *s, char
 		}
 		if (!node->right) {
 			kdop_leaf_t *leaf = (kdop_leaf_t *)*memory;
-			*memory += 0x38;
+			*memory += sizeof(kdop_leaf_t) - sizeof(int);
 			int i;
 			KDOP_RESET(*leaf);
 			leaf->left = NULL;

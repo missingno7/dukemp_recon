@@ -114,18 +114,8 @@
    ]
   },
   {
-   "why": "the size of a structure with pointers is written as a number",
+   "why": "blocks of the memory manager are rounded to four bytes: with pointers of eight bytes they are rounded to eight",
    "edits": [
-    [
-     "src/prism3d/memory.cpp",
-     "#define BLOCK_HEADER 16  //",
-     "#define BLOCK_HEADER (sizeof(mem_block) - 2 * sizeof(mem_block *))  //"
-    ],
-    [
-     "src/prism3d/memory.cpp",
-     "\tif (size < 8)\n\t\tsize = 8;\n",
-     "\tif (size < 2 * sizeof(mem_block *))\t// a free block keeps nexts and firstsame there\n\t\tsize = 2 * sizeof(mem_block *);\n"
-    ],
     [
      "src/prism3d/memory.cpp",
      "\tsize = (size + 3) & ~3;\n\tif (!f_freemem)",
@@ -190,6 +180,71 @@
      "src/prism3d/snd.cpp",
      "snd_enable_tag(int tag,",
      "snd_enable_tag(ptrdiff_t tag,"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "snd_disable_tag(int tag)",
+     "snd_disable_tag(ptrdiff_t tag)"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "snd_set_tag(snd_element_t *e, int tag)",
+     "snd_set_tag(snd_element_t *e, ptrdiff_t tag)"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "P3_EXPORT int snd_get_tag(",
+     "P3_EXPORT ptrdiff_t snd_get_tag("
+    ],
+    [
+     "src/include/p3/if_snd.h",
+     "#include \"p3_types.h\"\n",
+     "#include <stddef.h>\n#include \"p3_types.h\"\n"
+    ],
+    [
+     "src/include/p3/if_snd.h",
+     "P3_IF(void, snd_disable_tag, (int));",
+     "P3_IF(void, snd_disable_tag, (ptrdiff_t));"
+    ],
+    [
+     "src/include/p3/if_snd.h",
+     "P3_IF(void, snd_set_tag, (snd_element_t *, int));",
+     "P3_IF(void, snd_set_tag, (snd_element_t *, ptrdiff_t));"
+    ],
+    [
+     "src/include/p3/if_snd.h",
+     "P3_IF(int, snd_get_tag, (snd_element_t *));",
+     "P3_IF(ptrdiff_t, snd_get_tag, (snd_element_t *));"
+    ],
+    [
+     "src/vexgen/snd_if.cpp",
+     "void (*snd_disable_tag)(int);",
+     "void (*snd_disable_tag)(ptrdiff_t);"
+    ],
+    [
+     "src/vexgen/snd_if.cpp",
+     "void (*snd_set_tag)(snd_element_t *, int);",
+     "void (*snd_set_tag)(snd_element_t *, ptrdiff_t);"
+    ],
+    [
+     "src/vexgen/snd_if.cpp",
+     "int (*snd_get_tag)(snd_element_t *);",
+     "ptrdiff_t (*snd_get_tag)(snd_element_t *);"
+    ],
+    [
+     "src/vexgen/snd_if.cpp",
+     "snd_disable_tag = (void (*)(int))",
+     "snd_disable_tag = (void (*)(ptrdiff_t))"
+    ],
+    [
+     "src/vexgen/snd_if.cpp",
+     "snd_set_tag = (void (*)(snd_element_t *, int))",
+     "snd_set_tag = (void (*)(snd_element_t *, ptrdiff_t))"
+    ],
+    [
+     "src/vexgen/snd_if.cpp",
+     "snd_get_tag = (int (*)(snd_element_t *))",
+     "snd_get_tag = (ptrdiff_t (*)(snd_element_t *))"
     ]
    ]
   },
@@ -1563,6 +1618,58 @@
      "src/skmod/skmod.cpp",
      "int expired;",
      "int expired = 1;"
+    ]
+   ]
+  },
+  {
+   "why": "the build stops when the declarations of snd_element_t disagree (port/include/snd_layout.h)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/prism3d/snd.h",
+     "extern snd_device_t *snd_device;\n",
+     "#include \"snd_layout.h\"\nPORT_SND_LAYOUT(unk_58); PORT_SND_AT(unk_5c, 116); PORT_SND_AT(unk_60, PORT_SND_DEVICE_PART);\n_Static_assert(sizeof(snd_element_t) == PORT_SND_SIZE, \"snd_element_t\");\n\nextern snd_device_t *snd_device;\n"
+    ],
+    [
+     "src/p3shared/snd_device.cpp",
+     "\tfloat priofactor;           // 0x58\n};\n",
+     "\tfloat priofactor;           // 0x58\n};\n#include \"snd_layout.h\"\nPORT_SND_LAYOUT(priofactor);\n"
+    ]
+   ]
+  },
+  {
+   "why": "decals in saved states and demos: the original writes the structures with their pointers of four bytes; the port reads and writes this format (port/include/decal_file.h), and reads the states of its versions 0.1 to 0.12",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/decal_wrap_e.cpp",
+     "#include \"p3/if_decal.h\"\n",
+     "#include \"p3/if_decal.h\"\n#include \"decal_file.h\"\n"
+    ],
+    [
+     "src/duke_base/classes/decal_wrap_e.cpp",
+     "\t\tvfs_write(file, vdatalist_t::get_data(node), shard_size);\n",
+     "\t\tunsigned int size = sizeof(decal_shard_file_t) + max_points * DECAL_POINT_BYTES;\n\t\tchar *block = (char *)malloc(size);\n\t\tdecal_shard_to_file(block, (decal_shard_t *)vdatalist_t::get_data(node), max_points);\n\t\tvfs_write(file, block, size);\n\t\tfree(block);\n"
+    ],
+    [
+     "src/duke_base/classes/decal_wrap_e.cpp",
+     "\t\tvfs_read(file, shard, shard_size);\n",
+     "\t\tunsigned int size = sizeof(decal_shard_file_t) + max_points * DECAL_POINT_BYTES;\n\t\tchar *block = (char *)malloc(size);\n\t\tmemset(block, 0, size);\n\t\tvfs_read(file, block, size);\n\t\tif (!decal_shard_from_file(shard, block, max_points))\n\t\t\terror(\"<decal> damaged shard in a saved state\");\n\t\tfree(block);\n"
+    ],
+    [
+     "src/duke_base/classes/decal_pmd_e.cpp",
+     "#include \"p3/if_decal.h\"\n",
+     "#include \"p3/if_decal.h\"\n#include \"decal_file.h\"\n"
+    ],
+    [
+     "src/duke_base/classes/decal_pmd_e.cpp",
+     "\t\tvfs_write(file, vdatalist_t::get_data(node), sizeof(pmd_shard_t));\n",
+     "\t\tchar block[sizeof(pmd_shard_file_t)];\n\t\tpmd_shard_to_file(block, (pmd_shard_t *)vdatalist_t::get_data(node));\n\t\tvfs_write(file, block, sizeof(block));\n"
+    ],
+    [
+     "src/duke_base/classes/decal_pmd_e.cpp",
+     "\t\tvfs_read(file, shard, sizeof(pmd_shard_t));\n",
+     "\t\tchar block[sizeof(pmd_shard_file_t)] = { 0 };\n\t\tvfs_read(file, block, sizeof(block));\n\t\tpmd_shard_from_file(shard, block);\n"
     ]
    ]
   }

@@ -67,6 +67,7 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py screen` | logos and main menu drawn, coarse statistics of the picture; no comparison with the original |
 | `... run.py touch` | each control for fingers gives its impulse and nothing else; 22 situations show their own controls; held ones stay, none flickers; none with a gamepad; a finger works the menu; a lost GL context |
 | `... run.py first_level`, `levels` | one level, all 63 levels: loads, draws, saves, ends with code 0; `--window 1600x720`: in that size |
+| `... run.py demos` | the four demos of the disc begin: whole saved states of the original are read in step |
 | `... run.py frames` | a walk and a jump are the same at 30, 60, 120 and 240 frames in a second, and the steps are even |
 | `... run.py shapes` | a wide window frames the world as the original: the width of 4:3, less above and below; shots fly equally far; size and render scale change while the game runs |
 | `... run.py input` | milestone d: keyboard, mouse, a gamepad pretended by SDL choose QUIT in the menu |
@@ -90,7 +91,8 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `python3 port/tests/sanitize/linux.py ~/lin_memory/dukemp GAME [levels]` | in Linux: MemorySanitizer, nothing is used that was never written |
 | `python -I port/tests/soak.py EXE GAME --hours 5 --seeds 1 2 3` | hours of play with random but reproducible keys; memory, open files, errors |
 | `python -I port/tools/survey.py --target android` (or `mingw`) | every unit compiles, no unlisted loss of pointer bits |
-| `python -I port/tools/layouts.py`, `interfaces.py` | classes and functions that are declared more than once agree |
+| `python -I port/tools/layouts.py`, `interfaces.py` | classes, functions and virtual functions that are declared more than once agree, in `src/` and in `port/` |
+| `python -I port/tools/sizes.py` | no unjudged size as a number (`port/sizes.txt`) |
 | `python -I port/tools/check_changes.py` | the entries of `overlay.json` keep the machine code of Visual C++ 6 |
 
 `survey.py` and the tools after it read the copies in `build/run/overlay`: run `python -I port/tools/overlay.py build/run/overlay` first.

@@ -59,7 +59,9 @@ def start(a):
     linked = set(re.findall(r'<sys> linking (\S+)', r.log)); left = [e for e in r.errors if not re.search(r'sys/(gl|dx8|ds8|input)> can.t load library', e)]     # no device modules yet
     optional = re.findall(r'mount \S+ \S+ duke/base/db_lang\.zipfs /\n\S+ : (\*\*\* ERROR \*\*\* mount failed: No such file or directory)', r.log)     # "if present", says init.cfg
     for e in optional: left.remove(e)
+    decals = (r.dir / 'decals.out').read_text().splitlines() if (r.dir / 'decals.out').exists() else []
     return [(r.code == 0, f'exit code {r.code} after {r.time:.1f} s'), (not bad, f'{len(pick) - len(bad)} of {len(pick)} files of {len(where)} as in the archives ' + ' '.join(f'{n}: {got.get(n)}' for n in bad[:3])),
+            (decals == ['original 1', 'written 1', 'port 0.12 1'], f'decals of saved states: {", ".join(decals)}'),
             ({'sys/loaders', 'sys/skmod', 'duke/sys/duke_base', 'sys/client'} <= linked, f'{len(linked)} modules asked for'), (r.log.count('<cor> class ') > 100, f'{r.log.count("<cor> class ")} classes registered'), (bool(r.log) and not left, f'no error but {len(r.errors)} expected ones' if not left else str(left[:5]))]
 
 
@@ -174,6 +176,17 @@ def input(a):
         m = ex.submit(play, a, 'mouse', skip + '4500 pointer 320 392\n5000 button 0\n6500 pointer 426 326\n7100 button 0\n', 20)
         p = ex.submit(Run, a, 'gamepad', [], {'script.txt': skip + pad + yes}, {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_TEST_PAD': '1'}, 20); k, n, m, p = (x.result() for x in (k, n, m, p))
     return [(n.code == 0 and re.search(r'ui_hdl_quit ui/.*ui_hdl_mainmenu ui/.*<port> \d+: quit', n.log, re.S) is not None, 'NO goes back to the menu'), (p.code == 0, f'gamepad: exit code {p.code} after {p.time:.1f} s'), (k.code == 0, f'keyboard: exit code {k.code} after {k.time:.1f} s'), (m.code == 0, f'mouse: exit code {m.code} after {m.time:.1f} s')]
+
+
+@check
+def demos(a):
+    """The four demos of the disc: each begins with a whole saved state of the original, so a structure that is read with another size or layout shows here"""
+    out = []; names = sorted(p.stem for p in (a.data / 'duke/base/demo').glob('*.dem'))
+    with ThreadPoolExecutor(4) as ex: runs = list(ex.map(lambda n: play(a, 'demos_' + n, f'{MENU}4000 play {n} 0 1\n9000 quit\n', 40), names))
+    for n, r in zip(names, runs):
+        begun = r.log.count(f"playing demo from 'demo/{n}.dem'"); lost = re.findall(r'damaged shard|cannot find parent|cannot play demo', r.log)
+        out.append((r.code == 0 and begun and not lost and 'restored from provided file' in r.log[r.log.rindex(f'demo/{n}.dem'):], f'{n}: exit code {r.code}, begun {begun} times, {len(lost)} complaints {lost[:2]}'))
+    return out or [(False, 'no demos')]
 
 
 @check
