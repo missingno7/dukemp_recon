@@ -19,7 +19,7 @@ if(NOT EXISTS "${OGG}/src/framing.c" OR NOT EXISTS "${VORBIS}/lib/vorbisfile.c")
     message(FATAL_ERROR "DUKEMP_XIPH: no libogg-1.1.3 and libvorbis-1.2.0 in ${DUKEMP_XIPH}")
 endif()
 file(GLOB XIPH "${OGG}/src/*.c" "${VORBIS}/lib/*.c")
-list(FILTER XIPH EXCLUDE REGEX "/(psytune|barkmel|tone)\\.c$")
+list(FILTER XIPH EXCLUDE REGEX "/(psytune|barkmel|tone|vorbisenc)\\.c$")
 file(WRITE "${CMAKE_BINARY_DIR}/xiph/ogg/config_types.h" "#include <stdint.h>\ntypedef int16_t ogg_int16_t;\ntypedef uint16_t ogg_uint16_t;\ntypedef int32_t ogg_int32_t;\ntypedef uint32_t ogg_uint32_t;\ntypedef int64_t ogg_int64_t;\n")  # made by its configure
 add_library(xiph STATIC ${XIPH})
 target_include_directories(xiph PUBLIC "${CMAKE_BINARY_DIR}/xiph" "${OGG}/include" "${VORBIS}/include")
