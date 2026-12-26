@@ -33,8 +33,8 @@ inline int port_posix_flags(int f)
 #define _S_IFMT S_IFMT
 #define _S_IFDIR S_IFDIR
 #define _S_IFREG S_IFREG
-#ifdef __ANDROID__
-#define _iobuf __sFILE  // struct behind FILE: bionic
+#if defined(__ANDROID__) || defined(__APPLE__) || defined(__SWITCH__)
+#define _iobuf __sFILE  // struct behind FILE: C libraries that come from BSD
 #else
 #define _iobuf _IO_FILE
 #endif

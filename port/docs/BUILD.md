@@ -33,6 +33,10 @@ A 32-bit program, only to test the 32-bit code: the same with `port/toolchain-pc
 Needs Clang (21 was used), binutils and Python 3. `-DDUKEMP_SYSROOT=` takes headers and libraries of an older system: with those of Ubuntu 22.04 the program needs glibc 2.34 or newer. The build copies `libSDL3.so.0` beside
 `dukemp`, where it is looked for first. `-DDUKEMP_CPU=aarch64` builds for ARM64 on a PC and needs a sysroot. `port/linux/pack.sh` makes the folder of an AppImage or of PortMaster. To play: as on Windows. The checks below run there too: `--exe out/dukemp --data <folder of the game>`.
 
+## Other systems
+
+[PLATFORMS.md](PLATFORMS.md): macOS, Raspberry Pi, handhelds, Switch. `.github/workflows/port.yml` builds them on GitHub. `python -I port/tests/empty.py PROGRAM` starts a program without any file of the game and tells whether the engine comes up; it works everywhere.
+
 ## A release
 
 Build all three from a clean copy of the committed source, strip the program for Linux, then `port/tools/release.py`. It packs the programs with their instructions and licences and stops when one of them names a folder of this computer.

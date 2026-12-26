@@ -7,10 +7,10 @@
 
 isolate: every name that the objects of MODULE define gets the ending .MODULE, so that modules cannot see each other's functions, inline functions and operator new: in the
 original each DLL has its own. Names that remain open come from p3shared, which keeps its names, from SDL and the C library, or from a module in LIB (NEEDS: pmd for duke_base, granny for skmod).
-The addresses of static constructors move from .init_array/.ctors to a section ctor_MODULE; port_open_module runs them when the original would load the DLL, and before that those of the module it NEEDS.
+The addresses of static constructors move from .init_array/.ctors (Apple: __mod_init_func) to a section ctor_MODULE; port_open_module runs them when the original would load the DLL, and before that those of the module it NEEDS.
 TOOLS: folder with llvm-nm, llvm-ar and llvm-objcopy (Android), or with nm, ar and objcopy of MinGW.
 """
-import json, os, re, subprocess, sys
+import json, os, re, struct, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +22,12 @@ HEAD = """#ifdef _WIN32
 #define CTOR_SECTION(x) __attribute__((section(x), used)) static
 #define FIRST(m) (&a_##m + 1)
 #define LAST(m) (&z_##m)
+#elif defined(__APPLE__)  // the linker makes the two names for every section
+#define CTOR_SECTION(x) [[maybe_unused]] static
+#define CTOR_ENTRY(m) __attribute__((section("__DATA,ctor_" #m), used)) static port_constructor_t e_##m = 0; \
+	extern port_constructor_t f_##m[] __asm__("section$start$__DATA$ctor_" #m); extern port_constructor_t l_##m[] __asm__("section$end$__DATA$ctor_" #m);
+#define FIRST(m) f_##m
+#define LAST(m) l_##m
 #else  // the linker makes the two names for a section whose name is a word of C
 #define CTOR_SECTION(x) [[maybe_unused]] static
 #define CTOR_ENTRY(m) __attribute__((section("ctor_" #m), used, retain)) static port_constructor_t e_##m = 0;  // so that every module has the section
@@ -61,6 +67,22 @@ def names(nm, files):
     return d, u - d
 
 
+def apple(path): return open(path, 'rb').read(4) == b'\xcf\xfa\xed\xfe'
+
+
+def move_constructors(path, m):
+    """Mach-O: gives the section __mod_init_func of an object file another name and makes it plain data; llvm-objcopy cannot do that there"""
+    b = bytearray(Path(path).read_bytes()); count = struct.unpack_from('<I', b, 16)[0]; at = 32; name = f'ctor_{m}'.encode(); assert len(name) <= 16
+    for _ in range(count):
+        cmd, size = struct.unpack_from('<II', b, at)
+        if cmd == 0x19:  # LC_SEGMENT_64, in an object file one with all sections of 80 bytes
+            for s in range(at + 72, at + 72 + 80 * struct.unpack_from('<I', b, at + 64)[0], 80):
+                if b[s:s + 16].rstrip(b'\0') == b'__mod_init_func':
+                    b[s:s + 32] = name.ljust(16, b'\0') + b'__DATA'.ljust(16, b'\0'); struct.pack_into('<I', b, s + 64, 0x10000000)  # S_REGULAR, S_ATTR_NO_DEAD_STRIP
+        at += size
+    Path(path).write_bytes(b)
+
+
 def isolate(m, out, tools, libs):
     objs = sys.stdin.read().split(); out = Path(out); d, u = names(tool(tools, 'nm'), objs); work = out.with_suffix('.dir'); work.mkdir(parents=True, exist_ok=True)
     ren = {} if m == 'p3shared' else {x: f'{x}.{m}' for x in d if x not in ('main', '_main')}  # main: port/tests/granny_dump.cpp
@@ -69,10 +91,13 @@ def isolate(m, out, tools, libs):
         have = names(tool(tools, 'nm'), [l])[0]; ren.update({x: f'{x}.{k}' for x in u if f'{x}.{k}' in have})
     r = work / 'names.txt'; t = ''.join(f'{a} {b}\n' for a, b in sorted(ren.items())); same = r.exists() and r.read_text() == t
     if not same: r.write_text(t)
-    cmd = [tool(tools, 'objcopy'), f'--redefine-syms={r}', '--rename-section', f'.init_array=ctor_{m}', '--rename-section', f'.ctors=ctor_{m}$m', '--remove-section', '.drectve']
+    mac = apple(objs[0]); cmd = [tool(tools, 'objcopy'), f'--redefine-syms={r}']
+    if not mac: cmd += ['--rename-section', f'.init_array=ctor_{m}', '--rename-section', f'.ctors=ctor_{m}$m', '--remove-section', '.drectve']
     def one(x):
         i, o = x; n = work / f'{i:03}_{Path(o).name}'
-        if not (same and n.exists() and n.stat().st_mtime > max(os.stat(o).st_mtime, os.stat(__file__).st_mtime)): subprocess.run([*cmd, o, str(n)], check=True)
+        if not (same and n.exists() and n.stat().st_mtime > max(os.stat(o).st_mtime, os.stat(__file__).st_mtime)): 
+            subprocess.run([*cmd, o, str(n)], check=True)
+            if mac: move_constructors(n, m)
         return str(n)
     with ThreadPoolExecutor(6) as ex: new = list(ex.map(one, enumerate(objs)))
     out.unlink(missing_ok=True)
@@ -91,7 +116,7 @@ def table(out, tools, libs):
         s += [f'extern char s_{m}_{n} __asm__("{under}{n}{end}");' for n in l]
         s += [f'static const port_symbol_t t_{m}[] = {{', *(f'\t{{ "{n}", &s_{m}_{n} }},' for n in l), '\t{ 0, 0 }', '};']
         # the ends of the section with the constructors; the linker sorts what follows the $
-        s += [f'CTOR_SECTION("ctor_{m}$a") port_constructor_t a_{m} = 0;', f'CTOR_SECTION("ctor_{m}$z") port_constructor_t z_{m} = 0;', '#ifndef _WIN32', f'CTOR_ENTRY({m})', f'extern "C" port_constructor_t __start_ctor_{m}[], __stop_ctor_{m}[];', '#endif']
+        s += [f'CTOR_SECTION("ctor_{m}$a") port_constructor_t a_{m} = 0;', f'CTOR_SECTION("ctor_{m}$z") port_constructor_t z_{m} = 0;', '#ifndef _WIN32', '#ifndef __APPLE__', f'extern "C" port_constructor_t __start_ctor_{m}[], __stop_ctor_{m}[];', '#endif', f'CTOR_ENTRY({m})', '#endif']
         e.append(f'\t{{ "{FILE[m]}", t_{m}, FIRST({m}), LAST({m}), {json.dumps(FILE[NEEDS[m]]) if m in NEEDS else 0}, false }},')
     s += ['port_module_t port_modules[] = {', *e, '\t{ 0, 0, 0, 0, 0, false }', '};', '']
     Path(out).write_text('\n'.join(s), newline='\n')

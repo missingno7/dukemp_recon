@@ -6,8 +6,6 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.system.ErrnoException;
-import android.system.Os;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Display;
@@ -37,7 +35,7 @@ public class GameActivity extends SDLActivity {
 
     /** Opens when the files of the game are there; the engine waits for it. */
     private final CountDownLatch ready = new CountDownLatch(1);
-    private File data;
+    private File home, data;
     private AudioManager audio;
     private final AudioManager.OnAudioFocusChangeListener focus = change -> silence(change != AudioManager.AUDIOFOCUS_GAIN);
 
@@ -52,15 +50,10 @@ public class GameActivity extends SDLActivity {
     @Override
     protected void onCreate(Bundle saved) {
         // The app's own folder on the shared storage: a computer reaches it over USB, and it goes with the app.
-        File home = getExternalFilesDir(null);
+        home = getExternalFilesDir(null);
         if (home == null)
             home = getFilesDir();
         data = new File(home, "game");
-        // port/platform/sdl_main.cpp reads these. Files that the game writes go to home, those of the game are only read.
-        set("DUKEMP_HOME", home.getPath());
-        set("DUKEMP_DATA", data.getPath());
-        if (BuildConfig.TESTS)
-            tests(getIntent());
         super.onCreate(saved);
         if (mBrokenLibraries)
             return;
@@ -124,12 +117,15 @@ public class GameActivity extends SDLActivity {
         Log.i("DukeMP", "screen " + now.getPhysicalWidth() + "x" + now.getPhysicalHeight() + ", " + d.getRefreshRate() + " Hz, asked for " + best.getRefreshRate());
     }
 
-    private static void set(String name, String value) {
-        try {
-            Os.setenv(name, value, true);
-        } catch (ErrnoException e) {
-            Log.e("DukeMP", name, e);
-        }
+    /** Called by onCreate of SDL. The variables are set by its library and not by android.system.Os: where a translator runs ARM code on x86, each side has an environment of its own */
+    @Override
+    public void loadLibraries() {
+        super.loadLibraries();
+        // port/platform/sdl_main.cpp reads these. Files that the game writes go to home, those of the game are only read.
+        nativeSetenv("DUKEMP_HOME", home.getPath());
+        nativeSetenv("DUKEMP_DATA", data.getPath());
+        if (BuildConfig.TESTS)
+            tests(getIntent());
     }
 
     /** port/tests/android.py passes the variables of the tests with the start: am start --es DUKEMP_SCRIPT script.txt */
@@ -138,7 +134,7 @@ public class GameActivity extends SDLActivity {
         if (extras != null)
             for (String name : extras.keySet())
                 if (name.startsWith("DUKEMP_") || name.startsWith("SDL_"))
-                    set(name, extras.getString(name, ""));
+                    nativeSetenv(name, extras.getString(name, ""));
     }
 
     /** Called on SDL's thread. That one has the usual stack of 1 MB; the engine puts large buffers on it (_alloca). */

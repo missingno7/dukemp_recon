@@ -112,16 +112,29 @@ else()
 endif()
 target_include_directories(main PRIVATE platform engine)  # not include/: that is for src/
 target_compile_options(main PRIVATE -std=gnu++17 -nostdinc++ -fno-exceptions -fno-rtti -fno-threadsafe-statics -Wall)
-target_link_options(main PRIVATE -Wl,--whole-archive ${ARCHIVES} -Wl,--no-whole-archive)
+if(APPLE)  # nothing but main can be seen from outside: else the libraries of the system would take the operator new of the engine
+    list(TRANSFORM ARCHIVES PREPEND "-Wl,-force_load," OUTPUT_VARIABLE WHOLE)
+    target_link_options(main PRIVATE ${WHOLE} -Wl,-exported_symbol,_main)
+else()
+    target_link_options(main PRIVATE -Wl,--whole-archive ${ARCHIVES} -Wl,--no-whole-archive)
+endif()
 target_link_libraries(main PRIVATE xiph SDL3::SDL3)
 if(ANDROID)  # what throw and catch in granny.dll need; the program has no other C++ library
     target_link_libraries(main PRIVATE -lc++abi)
 elseif(DUKEMP_SAN)  # only for tests, tests/sanitize/toolchain-linux.cmake
     target_sources(main PRIVATE tests/sanitize/linux.cpp)
     target_link_libraries(main PRIVATE -lsupc++ -lm)
-elseif(NOT WIN32)  # Linux, toolchain-linux.cmake; libSDL3.so.0 is looked for beside the program first
-    target_link_libraries(main PRIVATE -static-libstdc++ -static-libgcc -lm)
-    set_target_properties(main PROPERTIES BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH "$ORIGIN")
+elseif(NINTENDO_SWITCH)  # toolchain-switch.cmake; everything is in the one file that the homebrew menu starts
+    add_custom_command(TARGET main POST_BUILD COMMAND "${DEVKITPRO}/tools/bin/nacptool" --create "Duke Nukem: Manhattan Project" "dukemp_recon" "0" "${CMAKE_BINARY_DIR}/dukemp.nacp"
+        COMMAND "${DEVKITPRO}/tools/bin/elf2nro" $<TARGET_FILE:main> "${CMAKE_BINARY_DIR}/dukemp.nro" "--icon=${DEVKITPRO}/libnx/default_icon.jpg" "--nacp=${CMAKE_BINARY_DIR}/dukemp.nacp" VERBATIM)
+elseif(NOT WIN32)  # Linux and macOS, toolchain-linux.cmake and toolchain-mac.cmake; the library of SDL3 is looked for beside the program first
+    if(APPLE)
+        set_target_properties(main PROPERTIES INSTALL_RPATH "@executable_path")
+    else()
+        target_link_libraries(main PRIVATE -static-libstdc++ -static-libgcc -lm)
+        set_target_properties(main PROPERTIES INSTALL_RPATH "$ORIGIN")
+    endif()
+    set_target_properties(main PROPERTIES BUILD_WITH_INSTALL_RPATH ON)
     add_custom_command(TARGET main POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> "$<TARGET_FILE_DIR:main>/$<TARGET_SONAME_FILE_NAME:SDL3::SDL3>"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/icon/dukemp.png" $<TARGET_FILE_DIR:main>)  # for the window
 else()

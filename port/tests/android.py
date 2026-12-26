@@ -26,6 +26,11 @@ class Phone:
 
     def shell(self, command): return self.adb('shell', command, ok=True)
 
+    def own(self):
+        """Android 11 and 12 keep the shell out of the folder of an app: there `adb root` first (an emulator without Play Store), and what the shell made has to belong to the app"""
+        if self.shell('id -u') == '0':
+            user = re.search(r'userId=(\d+)', self.shell(f'dumpsys package {APP}'))[1]; self.shell(f'chown -R {user}:{user} {HOME[:-6]}; chmod -R a+rwX {HOME[:-6]}; restorecon -RF /data/media/0/Android/data/{APP}')
+
     def prepare(self):
         self.adb('install', '-r', self.a.apk); self.shell('settings put secure immersive_mode_confirmations confirmed')     # else a dialog of the system covers the first start
         w, h = map(int, re.findall(r'(\d+)x(\d+)', self.shell('wm size'))[-1]); self.width, self.height = max(w, h), min(w, h); self.size = {'DUKEMP_WINDOW': f'{self.width}x{self.height}'}     # for the PC program
@@ -35,6 +40,7 @@ class Phone:
         """The files that the app itself would copy, port/android GameFiles.java"""
         self.shell(f'mkdir -p {folder}/sys'); self.adb('push', self.a.data / 'prism3d.ini', folder + '/'); self.adb('push', self.a.data / 'sys/sys.ini', folder + '/sys/')
         self.adb('push', self.a.data / 'duke', folder + '/'); self.shell(f'rm -f {folder}/duke/sys/*.dll; find {folder} -type d | xargs chmod 777')     # the folders are those of the shell: an app that never ran before could not read them
+        self.own()
 
     def place(self, x, y):
         """Place on the 2D layer, 640x480 in the middle -> pixel of the screen"""
@@ -60,6 +66,9 @@ class Phone:
         """Through the picker of the system to the folder of the check setup; the second time the picker starts in it"""
         for text in ('Choose the folder', 'Download', 'DukeMP test', 'Use this folder', 'Allow'):
             at = self.find(text, 60)     # the dump waits until the system is idle, which takes a while after the big copy
+            for _ in range(5):     # and the picker turns the screen: the tap has to wait until the thing stays where it is
+                before, at = at, at and self.find(text, 10)
+                if at == before: break
             if not at: self.screen('picker'); print('       not on the screen:', text, '(picker.png)', flush=True); return False
             self.shell('input tap {} {}'.format(*at)); time.sleep(1.5)
         return True
@@ -69,7 +78,7 @@ class Phone:
     def start(self, script='', env={}):
         """Starts the app from nothing; script and env as in run.py"""
         self.shell(f'am force-stop {APP}; rm -rf {HOME}/duke {HOME}/*.ppm {HOME}/prism3d.log; logcat -c')
-        if script: (OUT / 'script.txt').write_text(script, newline='\n'); self.adb('push', OUT / 'script.txt', HOME + '/script.txt'); env = {'DUKEMP_SCRIPT': 'script.txt', **env}
+        if script: (OUT / 'script.txt').write_text(script, newline='\n'); self.adb('push', OUT / 'script.txt', HOME + '/script.txt'); env = {'DUKEMP_SCRIPT': 'script.txt', **env}; self.own()
         self.shell(f'am start -W -n {APP}/.GameActivity ' + ' '.join(f'--es {k} {v}' for k, v in env.items())); self.began = time.time()
 
     def end(self, seconds=30):
@@ -106,7 +115,7 @@ def setup(t):
         asked = t.pick(); said = t.find('db_e08.zipfs', 30, whole=False); nothing = not t.shell(f'ls -d {GAME} {GAME}.part 2>/dev/null')
         t.shell(f"mv /sdcard/Download/db_e08.test {q}/duke/base/db_e08.zipfs"); t.pick(); copied = t.wait('ui_hdl_mainmenu ui/', 120)
         files = lambda d: set(t.shell(f'cd {d} && find . -type f | sort | xargs cksum').lower().split('\n')); other = files(away) ^ files(GAME)
-    finally: t.shell(f"am force-stop {APP}; rm -rf '/sdcard/Download/DukeMP test'; [ -d {GAME} ] && rm -rf {away} || mv {away} {GAME}")
+    finally: t.shell(f"am force-stop {APP}; rm -rf '/sdcard/Download/DukeMP test'; [ -d {GAME} ] && rm -rf {away} || mv {away} {GAME}"); t.own()
     return [(asked, 'the app asks for the folder'), (said and nothing, 'a missing file is named, nothing is left behind'), (not other, 'copied without a difference' if not other else f'differences: {sorted(other)[:6]}'), (copied, 'the game starts to its menu')]
 
 

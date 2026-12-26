@@ -1,6 +1,11 @@
 // Clock, computer, locks. See port.h.
 #include <SDL3/SDL.h>
+#ifdef __APPLE__
+#include <malloc/malloc.h>
+#define malloc_usable_size malloc_size
+#else
 #include <malloc.h>
+#endif
 #include "port.h"
 
 Uint64 hidden_ns;          // sdl_window.cpp
@@ -57,7 +62,8 @@ const char *port_platform() { return SDL_GetPlatform(); }
 int port_ram_mb()
 {
 	const char *mb = SDL_getenv("DUKEMP_RAM_MB");
-	return mb ? SDL_atoi(mb) : SDL_GetSystemRAM();
+	int n = mb ? SDL_atoi(mb) : SDL_GetSystemRAM();
+	return n > 0 ? n : 1024;  // SDL does not know it on every system
 }
 
 size_t port_block_size(void *p)

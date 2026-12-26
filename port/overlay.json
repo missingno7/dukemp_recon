@@ -1844,6 +1844,18 @@
      "\td[0] = s[0];\n\td[1] = s[1];\n\td[2] = s[2];"
     ]
    ]
+  },
+  {
+   "why": "a block of unknown size is opened with 0x7fffffff bytes, and its end then lies behind the last address of a 32-bit program when the block is above 2 GB, which only Windows does not do: nothing was read (32-bit Android). The distance is compared, with the same result everywhere else",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/mbio.cpp",
+     "ptr >= base + size",
+     "(size_t)(ptr - base) >= size",
+     3
+    ]
+   ]
   }
  ]
 }

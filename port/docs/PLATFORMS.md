@@ -8,12 +8,14 @@ As of 2026-12-26. "Runs" means that the automatic checks passed on that system o
 | Linux x86-64 | yes | yes | yes (WSL, Ubuntu 26.04; program built against Ubuntu 22.04) | released |
 | Android 10+, arm64-v8a and x86_64 | yes | yes | yes: x86_64 in the emulator (Android 16), arm64-v8a on a Samsung S24 Ultra (version 0.2) | released |
 | Windows x86, 32 bits | yes | yes | yes | only a test of the 32-bit code |
-| Android 5+, armeabi-v7a (`-Plegacy=true`) | yes | yes | **not run on ARMv7**. The same Java code and native source, built for x86_64 with minSdk 21, passed all checks on Android 16 with a driver of only ES 2.0 | experimental |
-| Steam Deck | the program for Linux x86-64 | yes | not tried on a Deck | needs glibc 2.34; the folder for an AppImage starts in WSL |
-| Linux ARM64 (Raspberry Pi 4 and 5) | all 626 units | no: needs libraries of an ARM64 system | no | toolchain file is ready |
-| PortMaster handhelds (ARM64) | as above | no | no | layout and start script are ready |
-| macOS, Apple Silicon | no | no | no | see below |
-| Nintendo Switch homebrew | no | no | no | see below; the furthest away |
+| Android 5+, armeabi-v7a (`-Plegacy=true`) | yes | yes | in the emulator (Android 11, whose translator runs ARMv7 code on x86): all checks but the choice of the folder at the first start. **No real device yet** | experimental |
+| Steam Deck, AppImage for x86-64 | the program for Linux | yes | the folder of the AppImage started in WSL; not tried on a Deck | workflow ready |
+| Linux ARM64 (Raspberry Pi 4 and 5), AppImage | all units | not yet | no | workflow ready |
+| PortMaster handhelds (ARM64) | as above | not yet | no | layout, start script and workflow ready |
+| macOS, Apple Silicon | all 626 units, with borrowed headers | yes, by LLVM's linker without the libraries of the system | no | workflow ready |
+| Nintendo Switch homebrew | not yet | no | no | toolchain file and workflow written, never tried |
+
+"Workflow ready": `.github/workflows/port.yml` builds it on a machine of that kind and starts it there without the game (`port/tests/empty.py`: all modules, classes, OpenGL and sound). It has not run yet. See the last section.
 
 ## Which OpenGL
 
@@ -65,7 +67,9 @@ The original has 32 bits, so the port only had to take back what it had assumed 
 ARMv7 adds alignment: loads of several registers and of `double` fail at odd addresses even where simple loads work. A build with a check at every access (`tests/sanitize/toolchain-align.cmake`) found 205 places. Two causes were in the allocators
 (`bmem.cpp`, `rend_cache.cpp`), the others were tables read straight from files. Now none is left in all levels, demos, menus, saved games, and the checks for weapons, enemies, things and nukes. The changes are in `overlay.json`; `src/` stays as it is.
 
-Open: whether an armeabi-v7a program really runs. The emulator image here has only 64 bits.
+The emulator of Android 11 (32-bit x86 with a translator for ARMv7) runs it: pictures equal to those of the PC, touch, options, pause, lost context, saved state, end of a level. It found one more fault that no other system showed:
+32-bit Android gives memory above 2 GB, and there `mbio_t` read nothing, because the end of a block "of unknown size" (0x7fffffff bytes) lay behind the last address; every level crashed while it was loaded (`overlay.json`).
+The variables for the folders are now set through SDL, since the translator keeps an environment of its own for the ARM side. A translator says nothing about alignment, the graphics driver or the speed of a real ARMv7 device.
 
 ## Linux ARM64, Raspberry Pi
 
@@ -73,30 +77,37 @@ Open: whether an armeabi-v7a program really runs. The emulator image here has on
 
 on the device itself, or with `-DDUKEMP_CPU=aarch64 -DDUKEMP_SYSROOT=<system>` on a PC. The 626 units compile for `aarch64-linux-gnu`; that test borrowed the headers of an x86-64 system. Mesa on the Pi has OpenGL 3.1 and ES 3.1:
 llvmpipe told to say 3.1 makes the port take ES 3.0 by itself, and with 2.1 and ES 2.0 it takes ES 2.0.
-To do: libraries of an ARM64 Ubuntu 22.04 or Debian 12, SDL3 built with them, a Pi or an emulator to run it.
+The workflow builds it natively in Debian 11 (glibc 2.31), with SDL3 made there too, as an archive and as an AppImage. To do: a Pi.
 
 ## Steam Deck
 
 The released `tar.gz` should run as it is: added to Steam as a non-Steam game, in the folder of the game. The Deck's controls arrive as a gamepad. `port/linux/pack.sh appdir` makes the folder of an AppImage with a start script that finds the game beside the
-AppImage and writes to `dukemp-port` there; it was started in WSL and played the first demo. `pack.sh appimage` puts it into one file and needs `mksquashfs` and the runtime of the AppImage project; that step was not tried.
+AppImage and writes to `dukemp-port` there; it was started in WSL and played the first demo. `pack.sh appimage` puts it into one file and needs `mksquashfs` and the runtime of the AppImage project; the workflow does it for x86-64 and ARM64.
 
 ## PortMaster
 
-`pack.sh portmaster` lays out the port: script, `port.json`, program, `gamedata` for the game. The controls come through SDL's gamepads, so no key mapping is needed. To do: the ARM64 program; a glibc as old as that of the oldest system that it shall run on;
+`pack.sh portmaster` lays out the port: script, `port.json`, program, `gamedata` for the game. The controls come through SDL's gamepads, so no key mapping is needed. To do:
 a picture, a README and the checks of the PortMaster project; a device. SDL3 has to have the KMS/DRM driver in it.
 
 ## macOS
 
-Can be done, but not without a Mac. What stands in the way, by size:
+`toolchain-mac.cmake`, on a Mac with Xcode, CMake, Ninja and Homebrew's `llvm` (for `llvm-objcopy`):
 
-1. `tools/modules.py` keeps the modules apart with `llvm-objcopy`. For Mach-O that tool renames symbols but not sections (tried with version 19), and there are no `__start_` and `__stop_` symbols. The lists of constructors need another way: the name of the section changed in the object
-   file by the script, and `section$start$` symbols of Apple's linker. Names have the leading `_` that the 32-bit Windows build already uses.
-2. A toolchain file, and small differences of the C library: `malloc.h`, `malloc_usable_size`, `FILE`.
-3. OpenGL is deprecated but there, up to 4.1 core: the 3.3 path should do.
-4. An app bundle, signed and notarized by a paid account, or a program that the user has to allow by hand.
+    cmake -S port -B out -G Ninja -DCMAKE_TOOLCHAIN_FILE=<absolute path>/port/toolchain-mac.cmake -DDUKEMP_SDL=<SDL3> -DDUKEMP_XIPH=<folder> -DCMAKE_BUILD_TYPE=RelWithDebInfo
+
+What had to change is small: `tools/modules.py` moves the lists of constructors itself, because `llvm-objcopy` cannot rename sections of Mach-O, and takes their ends from Apple's linker (`section$start$`); three differences of the C library; the operator new of the engine is hidden,
+so that the libraries of the system keep theirs. OpenGL is deprecated there but goes up to 4.1 core, so the 3.3 path is used. Played as on Linux: the folder `dukemp` lies in the folder of the game.
+The program is signed only ad hoc: the user has to allow it (`xattr -dr com.apple.quarantine dukemp`). An app that starts without that needs a paid account at Apple.
+Functions with `...` get their arguments in another way than elsewhere; a call through a pointer of the wrong type would show only in the game.
 
 ## Nintendo Switch homebrew
 
-Technically near: ARM64, an ELF toolchain, 4 GB of memory, Mesa with OpenGL and ES. The blocker is SDL3: its Switch port is only for those under an agreement with Nintendo, and no public one for devkitPro was found; the public package is SDL2.
-`platform/sdl_*.cpp` (window, sound, gamepad, files, threads, about all of the port's contact with the system) would need an SDL2 or libnx version. After that: a toolchain file for devkitA64 with newlib, and a start that finds the game on the SD card.
-Nothing was built; devkitPro is not installed here. Not worth it before the targets above run.
+SDL's own documentation speaks only of a port under an agreement with Nintendo, but devkitPro has a public one for homebrew: branch `switch-sdl-3.4` of [devkitPro/SDL](https://github.com/devkitPro/SDL), with window, OpenGL ES through Mesa, touch, gamepads and sound. It is not among their packages, so it is built
+with the port. With it `platform/sdl_*.cpp` can stay as they are. `toolchain-switch.cmake` lets Clang compile (src/ needs `-fms-extensions` and `-ivfsoverlay`, which the GCC of devkitA64 does not have) against the headers of devkitA64, and that GCC links. The result is `dukemp.nro`, meant for `sdmc:/switch/dukemp/`
+inside or beside the files of the game.
+Nothing of this has been compiled: it needs devkitPro. Open after that: the stack of the main thread, the memory that the homebrew menu leaves (a start through a game gives all of it), and a console. No emulator was looked at.
+
+## The workflow
+
+`.github/workflows/port.yml` has four builds: Linux x86-64 and ARM64 in Debian 11, macOS, Switch. It is started by hand or by a push to the branch `port-builds`, takes every source at a fixed commit (`port/ci/fetch.sh`), and leaves the programs as artifacts of the run; it releases nothing.
+**No file of the game goes there.** `empty.py` writes a few lines of its own in the place of the settings, and with them the engine loads all modules, registers its 273 classes, opens OpenGL and sound, and ends. That shows that a build is sound; the pictures and the game need the files, so `tests/run.py` on a real device.
