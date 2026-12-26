@@ -1,10 +1,8 @@
 # Builds of the port for systems that the owner's computer cannot build for. Nothing of the game is here or may ever be put here: port/tests/empty.py starts the program without it.
-# Started by hand (Actions, "Port", Run workflow) or by a push to the branch port-builds. The programs are the artifacts of the run; nothing is released by it.
+# Started by hand (Actions, "Port", Run workflow). The programs are the artifacts of the run; nothing is released by it.
 name: Port
 on:
   workflow_dispatch:
-  push:
-    branches: [port-builds]
 permissions:
   contents: read
 env:

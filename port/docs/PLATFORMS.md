@@ -109,5 +109,5 @@ Nothing of this has been compiled: it needs devkitPro. Open after that: the stac
 
 ## The workflow
 
-`.github/workflows/port.yml` has four builds: Linux x86-64 and ARM64 in Debian 11, macOS, Switch. It is started by hand or by a push to the branch `port-builds`, takes every source at a fixed commit (`port/ci/fetch.sh`), and leaves the programs as artifacts of the run; it releases nothing.
+`.github/workflows/port.yml` has four builds: Linux x86-64 and ARM64 in Debian 11, macOS, Switch. It is started by hand (`gh workflow run port.yml`), takes every source at a fixed commit (`port/ci/fetch.sh`), and leaves the programs as artifacts of the run; it releases nothing.
 **No file of the game goes there.** `empty.py` writes a few lines of its own in the place of the settings, and with them the engine loads all modules, registers its 273 classes, opens OpenGL and sound, and ends. That shows that a build is sound; the pictures and the game need the files, so `tests/run.py` on a real device.
