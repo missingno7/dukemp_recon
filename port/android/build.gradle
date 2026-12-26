@@ -35,8 +35,8 @@ android {
         applicationId "org.dukemp.port"
         minSdk 29
         targetSdk 36
-        versionCode 4
-        versionName "0.12"
+        versionCode 5
+        versionName "0.13"
         ndk {
             // -Pabi=x86_64: only the one of the emulator on a PC
             abiFilters(*(providers.gradleProperty("abi").getOrElse("arm64-v8a,x86_64").split(",")))

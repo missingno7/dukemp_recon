@@ -701,10 +701,8 @@ void render_device_t::frustum(rect_t *rect, float near_plane, float far_plane, f
 	reg.current.p_state.near_plane = near_plane;
 	reg.current.p_state.far_plane = far_plane;
 	reg.current.p_state.fov = fov;
-	float x, y, half = near_plane * (float)tan(DEG2RAD(fov / 2.0f));
-	port_edges(&x, &y);  // not as in src/gl, where the angle is that of the longer side: port/functions/rend_projection.cpp
-	x *= half;
-	y *= half * 0.75f;
+	float width = rect->r - rect->l, height = rect->t - rect->b, half = near_plane * (float)tan(DEG2RAD(fov / 2.0f));
+	float x = width > height ? half : width / height * half, y = width > height ? height / width * half : half;  // the angle is that of the longer side
 	memset(projection, 0, sizeof(projection));
 	projection[0] = near_plane / x;
 	projection[5] = near_plane / y;

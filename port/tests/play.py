@@ -1,5 +1,5 @@
 """Plays the game: works the program line by line through its standard input and output (engine/check.cpp, talk), as fast as the computer can.
-python -I port/tests/play.py [--exe EXE] [--data assets/gog] [--difficulty 0-2] [NAME ...]        without names: the list of the checks
+python -I port/tests/play.py [--exe EXE] [--data assets/gog] [--difficulty 0-2] [--window 1280x720] [NAME ...]        without names: the list of the checks
 The player is put to a place, or is given things; what happens there then, the game does itself. Pictures and logs: build/run/play/NAME"""
 import math, os, re, shutil, subprocess, sys, time, zipfile
 from pathlib import Path
@@ -22,11 +22,11 @@ class Entity:
 
 class Game:
     """One run of the program. A frame lasts 1/60 s of the game"""
-    def __init__(self, a, name, env={}, keep=False, window='640x480', fps=FPS):
+    def __init__(self, a, name, env={}, keep=False, window=None, fps=FPS):
         self.fps = fps; self.dir = ROOT / 'build/run/play' / name; self.notes = []; self.hanging = None; self.held = set(); self.frames = 0
         if not keep: shutil.rmtree(self.dir, ignore_errors=True)
         self.dir.mkdir(parents=True, exist_ok=True)
-        e = {**os.environ, 'DUKEMP_DATA': str(a.data), 'DUKEMP_HIDDEN': '1', 'DUKEMP_WINDOW': window, 'SDL_AUDIO_DRIVER': 'dummy', 'DUKEMP_TALK': '1', 'DUKEMP_STEP': str(round(1e6 / fps)), **env}
+        e = {**os.environ, 'DUKEMP_DATA': str(a.data), 'DUKEMP_HIDDEN': '1', 'DUKEMP_WINDOW': window or a.window, 'SDL_AUDIO_DRIVER': 'dummy', 'DUKEMP_TALK': '1', 'DUKEMP_STEP': str(round(1e6 / fps)), **env}
         self.err = (self.dir / 'stderr.txt').open('w'); self.last = ''
         self.p = subprocess.Popen([str(a.exe)], cwd=self.dir, env=e, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err, encoding='latin1')
     def trace(self, *what):
@@ -1092,7 +1092,7 @@ def check_saves(a): bad, seen = saves(a); return [(True, f'{len(seen)} answers')
 
 def main():
     import argparse
-    p = argparse.ArgumentParser(description=__doc__); p.add_argument('names', nargs='*'); p.add_argument('--exe', type=Path, default=ROOT / 'build/run/pc/dukemp.exe'); p.add_argument('--data', type=Path, default=MAIN / 'assets/gog'); p.add_argument('--difficulty', type=int, default=1); a = p.parse_args(); ok = True
+    p = argparse.ArgumentParser(description=__doc__); p.add_argument('names', nargs='*'); p.add_argument('--exe', type=Path, default=ROOT / 'build/run/pc/dukemp.exe'); p.add_argument('--data', type=Path, default=MAIN / 'assets/gog'); p.add_argument('--difficulty', type=int, default=1); p.add_argument('--window', default='640x480'); a = p.parse_args(); ok = True
     if not a.names: print(*(f'{n:10} {(f.__doc__ or "").strip()}' for n, f in CHECKS.items()), sep='\n')
     for n in a.names:
         try: l = CHECKS[n](a)

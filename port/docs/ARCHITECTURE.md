@@ -52,7 +52,7 @@ The copies exist only in the build folder; the compiler sees them at the path of
 | `cpu_init.cpp`: `p3d_init_cpu_trampoline` | would choose the assembler files |
 | `sys.cpp`: `sys_init`, `sys_library`, `tmr_*` | modules, clock (also inline assembler) |
 | `sys.cpp`: `sys_frame` | even frame times, see "Screen and time" |
-| `rend_projection.cpp`: `rend_get_proj_matrix`; `input.cpp`: `inp_cursor_set` | screens that are not 4:3 |
+| `input.cpp`: `inp_cursor_set` | the 2D layer on screens that are not 4:3 |
 | `ui_hdl_options_graphics.cpp`: `update_mode` | the render scale in the menu |
 | `mem_sys.cpp`: `mem_info`, `mem_sys_size`; `vfs_os.cpp`: `os_scan`; `rend_if.cpp`: `rend_update_window`; `winmain.cpp`: `WinMain` | Windows |
 | `map_resources.cpp`: `texture_table_load` | reads a file straight into a structure with 4-byte pointers |
@@ -95,10 +95,9 @@ The window is not closed when another program comes to the front.
 the 2D layer it is brought to full size, with its depth (`finish_world`), so menus, displays and text are always sharp. The entry "resolution" of the graphics menu sets it: 50 to 100 in steps of 10, on the PC
 also 150 and 200. Its label is changed when it is looked up (`game_module_t::sub_e8070`), in English for all languages.
 
-**Shape.** `g_cam_fov` is the angle from side to side on a screen of 4:3. The original takes it for the longer side of any screen, which on a wide one cuts off above and below. In the port the picture always contains that of
-4:3, in the middle, and shows more beside it (`port_edges`): the picture (`render_device_t::frustum`) and what is left out as unseen (`rend_get_proj_matrix`) agree. `rend_projection_get` still gives the angle of 4:3,
-because cameras compare it with `g_cam_fov`; who needs the real one takes `port_view_angle`: lens flares, and `sub_e8540` (how far a shot flies, where the player looks for monsters).
-The 2D layer keeps its -1 to 1 for the 4:3 part. A picture from the left to the right edge of it (black, bars of films, console) goes on to the edges of the window (`rend_sub_bitmap`).
+**Shape.** As in the original (owner's decision, 2026-12-26): `g_cam_fov` is the angle of the longer side of the screen. A wide screen shows the width of 4:3 and less above and below: a quarter less at 16:9.
+Versions 0.1 to 0.12 showed the whole 4:3 picture and more beside it. That changed the game: enemies wake when they are in view (`class_137378::draw`), the X-3000 kills all that are, and shots end at the sides of the view (`sub_e8540`).
+The 2D layer keeps its -1 to 1 for the 4:3 part. A picture from the left to the right edge of it (black, bars of films, console) goes on to the edges of the window (`rend_sub_bitmap`). The original stretches the 2D layer over the whole screen; the port does not. The big sign behind the main menu follows the 2D layer (`port_menu_angle`).
 To put the displays into the corners, the groups 301 to 310 of `ui/scripts/scr_hud.sc` would be moved by (`port_edges` x - 1) after the script is read; they are separate already, but the strip is one row in the middle.
 
 **Time.** The engine has no fixed tick: everything uses the length of the frame, so nothing has to be interpolated. The clock has microseconds instead of whole milliseconds, which at 120 frames made steps of

@@ -89,10 +89,11 @@ void port_edges(float *x, float *y)
 
 void (*port_reach)(const vec3_t &pos, float *right, float *left);
 
-float port_view_angle(float fov)
+float port_menu_angle(float fov)
 {
 	float x, y;
 	port_edges(&x, &y);
+	x = SDL_max(x, (float)view_height / (float)view_width);
 	return x == 1.0f ? fov : SDL_atanf(SDL_tanf(fov * (SDL_PI_F / 360.0f)) * x) * (360.0f / SDL_PI_F);
 }
 

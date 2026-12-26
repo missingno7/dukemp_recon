@@ -68,7 +68,7 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py touch` | each control for fingers gives its impulse and nothing else; 22 situations show their own controls; held ones stay, none flickers; none with a gamepad; a finger works the menu; a lost GL context |
 | `... run.py first_level`, `levels` | one level, all 63 levels: loads, draws, saves, ends with code 0; `--window 1600x720`: in that size |
 | `... run.py frames` | a walk and a jump are the same at 30, 60, 120 and 240 frames in a second, and the steps are even |
-| `... run.py shapes` | a wide window shows the 4:3 picture in its middle; shots reach its sides; size and render scale change while the game runs |
+| `... run.py shapes` | a wide window frames the world as the original: the width of 4:3, less above and below; shots fly equally far; size and render scale change while the game runs |
 | `... run.py input` | milestone d: keyboard, mouse, a gamepad pretended by SDL choose QUIT in the menu |
 | `... run.py sound` | milestone d: loudness of the mixed sound in a level, silence when switched off |
 | `... run.py granny` | all 760 models and 572 animations of the game against a reader of its own for the files: bones, poses, vertices, normals, rays, attachments; every block of memory above 4 GB and at the edge of a forbidden page. First `ninja -C build/run/pc granny_dump` |

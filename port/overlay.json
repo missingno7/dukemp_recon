@@ -427,19 +427,20 @@
    ]
   },
   {
-   "why": "screens wider than 4:3 show more at the sides: lens flares fade out, and shots and the search for monsters in view (sub_e8540) end, at the edge of what is seen. Decided by the owner on 2026-12-23: in the game they end at the sides of 4:3",
+   "why": "the big sign behind the main menu (scr_nuke.sc) belongs to the 2D layer, which stays 4:3 in the middle of a wide screen (the original stretches it): it keeps its place there. The world has the framing of the original",
    "port_only": true,
    "edits": [
     [
-     "src/duke_base/classes/lens_flare_e.cpp",
-     "rend_projection_get(&fov_x, &fov_y, &scale);\n",
-     "rend_projection_get(&fov_x, &fov_y, &scale);\n\t\t\tscale = port_view_angle(scale);\n"
-    ],
-    [
-     "src/duke_base/game_module.cpp",
-     "\tfov *= 0.52f;\n",
-     "\tfov = port_view_angle(fov) * 0.52f;\n"
-    ],
+     "src/duke_base/classes/ui_model_e.cpp",
+     "rend_projection_change(near_clip, far_clip, 90.0f);",
+     "rend_projection_change(near_clip, far_clip, port_menu_angle(90.0f));"
+    ]
+   ]
+  },
+  {
+   "why": "port/tests: the word reach measures how far a shot flies; nothing in the game uses it",
+   "port_only": true,
+   "edits": [
     [
      "src/duke_base/game_module.cpp",
      "void game_module_t::sub_e89a0(float x, float y, float duration)\n",

@@ -192,17 +192,19 @@ def frames(a):
 
 @check
 def shapes(a):
-    """A wide window shows in its middle what one of 4:3 shows, and more beside it; the same after a change of the size while the game runs, and with half the render scale"""
+    """A wide window frames the world as the original does: the width of 4:3, less above and below; the same after a change of the size while the game runs, and with half the render scale. Displays keep their shape in the middle"""
     begin = MENU + '5000 map e01p01_a01\n'; end = '18500 reach\n19000 shot level.ppm\n19500 quit\n'; size = lambda s: {'DUKEMP_WINDOW': s}
     with ThreadPoolExecutor(3) as ex:
-        n = ex.submit(play, a, 'shape_43', begin + end, 60, size('960x720')); w = ex.submit(play, a, 'shape_wide', begin + end, 60, size('1600x720'))
-        c = ex.submit(play, a, 'shape_changed', begin + '16000 size 1600 720\n17000 uset r_scale 50\n' + end, 60, size('960x720')); n, w, c = (x.result() for x in (n, w, c))
-    p, q, r = (x.dir / 'level.ppm' for x in (n, w, c)); wide, changed = difference(p, q, 0, 960), difference(q, r); world = re.findall(r'<gl> picture (\S+), world (\S+)', c.log)
+        n = ex.submit(play, a, 'shape_43', begin + end, 60, size('1280x960')); w = ex.submit(play, a, 'shape_wide', begin + end, 60, size('1280x720'))
+        c = ex.submit(play, a, 'shape_changed', begin + '16000 size 1280 720\n17000 uset r_scale 50\n' + end, 60, size('960x720')); n, w, c = (x.result() for x in (n, w, c))
+    p, q, r = (x.dir / 'level.ppm' for x in (n, w, c)); changed = difference(q, r); world = re.findall(r'<gl> picture (\S+), world (\S+)', c.log)
+    def rows(f, first, count):     # of a picture 1280 wide
+        b = f.read_bytes() if f.exists() else b''; d = b[-1280 * int(b.split(None, 3)[2]) * 3:] if b else bytes(3840 * 960); return d[3840 * first:3840 * (first + count)]
+    x, y = rows(p, 120 + 60, 560), rows(q, 60, 560); framed = sum(abs(s - t) for s, t in zip(x[::7], y[::7])) / len(y[::7]); lit = sum(y[::7]) / len(y[::7])     # without the text above and the displays below
     far = [sum(map(float, m)) for m in (re.findall(r'<port> reach (\S+) (\S+)', x.log)[-1] if '<port> reach' in x.log else (0, 0) for x in (n, w, c))]
-    sides = [x for i, x in enumerate(blocks(q)) if not 6 <= i // 3 % 26 < 20] if q.exists() else [0]
-    return [(n.code == w.code == c.code == 0, 'three sizes: exit code 0'), (wide < 3 and max(sides) > 60, f'the middle of 1600x720 differs from 960x720 by {wide:.2f} of 255; the sides are filled'),
-            (changed < 3 and world and world[-1] == ('1600x720', '800x360'), f'changed while it runs, at a scale of 50: differs by {changed:.2f}, {world[-1:]}'),
-            (far[0] > 0 and all(abs(x / far[0] - 5 / 3) < 0.12 for x in far[1:]), f'shots reach the sides of the picture: {far[0]:.0f} from left to right in 4:3, {far[1]:.0f} and {far[2]:.0f} in 1600x720')]
+    return [(n.code == w.code == c.code == 0, 'three sizes: exit code 0'), (framed < 2 and lit > 20, f'1280x720 shows the middle of 1280x960, not more: differs by {framed:.2f} of 255'),
+            (changed < 3 and world and world[-1] == ('1280x720', '640x360'), f'changed while it runs, at a scale of 50: differs by {changed:.2f}, {world[-1:]}'),
+            (far[0] > 0 and all(abs(x / far[0] - 1) < 0.02 for x in far[1:]), f'shots fly as far as in 4:3: {far[0]:.0f} from left to right in 4:3, {far[1]:.0f} and {far[2]:.0f} in 1280x720')]
 
 
 @check

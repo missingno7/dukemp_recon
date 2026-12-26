@@ -49,11 +49,11 @@ void port_screen_size(int *width, int *height);
 void port_pointer_grab(bool on);                                              // hidden and without borders
 void port_window_size(int *width, int *height);                               // in pixels
 
-// Other screens than 4:3, for which the game was made: they show what a screen of 4:3 shows, in the middle, and more beside it (or above and below).
+// Other screens than 4:3, for which the game was made. The world is framed as in the original: the angle is that of the longer side. The 2D layer (menus, displays, text) is not stretched, it stands in the middle.
 void port_view_size(int width, int height);                                   // size of the picture the engine draws
 void port_edges(float *x, float *y);                                          // edges of the picture when those of its 4:3 part are at 1; one of them is 1
 int port_next_scale(int percent);                                             // the choices of the menu for r_scale
-float port_view_angle(float fov);                                             // from side to side, for one the game means for 4:3; degrees
+float port_menu_angle(float fov);                                             // of the longer side, for models that belong to the 2D layer: they keep their place in its 4:3 part; degrees
 class vec3_t;
 extern void (*port_reach)(const vec3_t &pos, float *right, float *left);                            // tests: how far a shot flies to the sides; set by game_module.cpp, see overlay.json
 bool port_gl_open(int *width, int *height);
