@@ -147,6 +147,15 @@ def results(t):
 
 
 @check
+def options(t):
+    """Graphics options with a finger: no VSYNC and no FULLSCREEN here; widescreen view to its end, frame limit once, the filter twice to ANISOTROPIC, ACCEPT; all are kept"""
+    t.start(MENU + '4000 ui s menu_graphics:screen:ui_hdl_options_graphics ui/scripts/scr_options_graphics.sc\n6000 shot options.ppm\n16000 shot options_changed.ppm\n26000 quit\n'); t.wait('shot options.ppm'); time.sleep(0.5)
+    t.tap(503, 142); time.sleep(1); t.tap(370, 294); time.sleep(1); t.tap(370, 358); time.sleep(1); t.tap(370, 358); t.wait('shot options_changed.ppm'); time.sleep(0.5); t.tap(560, 434); ok = t.end(60); t.picture('options'); t.picture('options_changed')
+    kept = dict(re.findall(r'uset (\w+) "(.*?)"', t.shell(f'cat {HOME}/duke/base/config.cfg')))
+    return [(ok, f'ended by itself after {t.took:.1f} s'), (kept.get('r_widescreen') == '100' and kept.get('r_maxfps') == '30' and kept.get('gl_tex_filter') == '6', f"kept: widescreen view {kept.get('r_widescreen')}, frame limit {kept.get('r_maxfps')}, filter {kept.get('gl_tex_filter')}")]
+
+
+@check
 def pause(t):
     """Home button in a level: the clock of the engine stands still, the settings are saved, and the level goes on after the return"""
     t.start(LEVEL + '18000 shot before.ppm\n26000 shot after.ppm\n26500 quit\n'); there = t.wait('shot before.ppm'); time.sleep(0.5); config = f'stat -c %s {HOME}/duke/base/config.cfg 2>/dev/null'

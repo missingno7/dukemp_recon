@@ -13,7 +13,7 @@ This is the program only. You need the data of your own copy of the game; the GO
 {how}
 Settings and saved games are kept in {where}, apart from those of the original game. To remove the port, delete its folder.
 
-Render scale: OPTIONS, GRAPHICS. The picture always has the resolution and the frame rate of your screen.
+The picture always has the resolution of your screen. OPTIONS, GRAPHICS: render scale, frame limit, texture filter, and how much more of the world a wide screen shows.
 {needs}
 Third-party software in this package: see THIRD-PARTY.txt.
 '''

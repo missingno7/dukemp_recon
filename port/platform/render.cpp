@@ -56,6 +56,8 @@ enum { CVAR_COUNT = sizeof(cvars) / sizeof(cvars[0]) };
 // Of the port only: size of the picture of the world in percent of the window, 25 to 200; most frames in a second, 0: as the screen
 static cvar_t r_scale = { "r_scale", "100", 0, 0, true };
 static cvar_t r_maxfps = { "r_maxfps", "0", 0, 0, true };
+// What a wide screen shows of the world: 0 the width of 4:3 and less above and below, as the original; 100 the height of 4:3 and more at the sides
+static cvar_t r_widescreen = { "r_widescreen", "0", 0, 0, true };
 
 // Constants of OpenGL, indexed by p_st from the first value of each group (tables of src/gl/gl.cpp).
 static const int blend_modes[] = {
@@ -143,6 +145,7 @@ private:
 	port_gl_t gl;
 	bool es;
 	GLuint vertex_array;
+	GLint max_anisotropy;           // 0: the driver has no such filter
 	target_t frame, world;          // world: only if r_scale is not 100
 	target_t *target;               // where the engine draws now: world until something of the 2D layer comes, then frame
 	int scale;                      // r_scale that the buffers were made for
@@ -207,6 +210,7 @@ render_device_t::render_device_t()
 	bad_states = 0;
 	cvar_register_variable(&r_scale, false);
 	cvar_register_variable(&r_maxfps, false);
+	cvar_register_variable(&r_widescreen, false);
 	memset(programs, 0, sizeof(programs));
 	memset(bound, 0, sizeof(bound));
 	for (int k = 0; k < CVAR_COUNT; k++)
@@ -524,6 +528,12 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	es = strstr(gl_version.get_value(), "OpenGL ES") != 0;
 	message("<gl> %s, %s, %s", gl_hw.get_value(), gl_vendor.get_value(), gl_version.get_value());
 	gl.GetIntegerv(GL_MAX_TEXTURE_SIZE, &renderer->max_texture_size);
+	max_anisotropy = 0;
+	for (int i = 0; i < count; i++)
+		if (strstr((const char *)gl.GetStringi(GL_EXTENSIONS, i), "_texture_filter_anisotropic"))
+			gl.GetIntegerv(GL_MAX_TEXTURE_MAX_ANISOTROPY, &max_anisotropy);
+	max_anisotropy = v_min(max_anisotropy, 16);
+	message("<gl> anisotropic filter: %d", max_anisotropy);
 	message("<gl> GL_max_texture_size: %d", renderer->max_texture_size);
 	tmu_count = UNITS;
 	merge_size = 3000;
@@ -656,6 +666,7 @@ void render_device_t::present()
 	gl.DrawArrays(GL_TRIANGLES, 0, 3);
 	if (port_controls_shown)
 		draw_controls();
+	port_widescreen = (float)v_atof(r_widescreen.get_value()) / 100.0f;
 	port_gl_swap(gl_sync.get_value()[0] != '0', v_atof(r_maxfps.get_value()));
 
 	program = 0;
@@ -881,6 +892,7 @@ void render_device_t::hw_load(c_item_t *item)
 		gl.TexParameteri(GL_TEXTURE_2D, k ? GL_TEXTURE_WRAP_T : GL_TEXTURE_WRAP_S, t->obj.addr[k] == P_CLAMP ? GL_CLAMP_TO_EDGE : GL_REPEAT);
 	p_st min = t->obj.filter.min;
 	p_st mag = t->obj.filter.mag != FLT_DEFAULT ? t->obj.filter.mag : FLT_LINEAR;
+	int filter = v_clamp(v_atoi(gl_tex_filter.get_value()), 0, 6);  // 6, of the port only: 5 and anisotropic
 	if (count == 1) {
 		if (min == FLT_NEAREST_MIPMAP_NEAREST || min == FLT_NEAREST_MIPMAP_LINEAR)
 			min = FLT_NEAREST;
@@ -888,8 +900,15 @@ void render_device_t::hw_load(c_item_t *item)
 			min = FLT_LINEAR;
 		else
 			min = mag;
-	} else if (min == FLT_DEFAULT)
-		min = (p_st)(v_clamp(v_atoi(gl_tex_filter.get_value()), 0, 5) + FLT_NEAREST);
+	} else {
+		if (min == FLT_DEFAULT) {
+			min = (p_st)(v_min(filter, 5) + FLT_NEAREST);
+			if (filter == 3 && t->obj.filter.mag == FLT_DEFAULT)
+				mag = FLT_NEAREST;  // NEAREST of the menu: the points of a texture are seen
+		}
+		if (filter == 6 && max_anisotropy > 1 && (min == FLT_LINEAR_MIPMAP_NEAREST || min == FLT_LINEAR_MIPMAP_LINEAR))
+			gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY, max_anisotropy);
+	}
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter_modes[min - FLT_NEAREST]);
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter_modes[mag - FLT_NEAREST]);
 	item->flags |= 4;

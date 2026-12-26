@@ -53,7 +53,7 @@ The copies exist only in the build folder; the compiler sees them at the path of
 | `sys.cpp`: `sys_init`, `sys_library`, `tmr_*` | modules, clock (also inline assembler) |
 | `sys.cpp`: `sys_frame` | even frame times, see "Screen and time" |
 | `input.cpp`: `inp_cursor_set` | the 2D layer on screens that are not 4:3 |
-| `ui_hdl_options_graphics.cpp`: `update_mode` | the render scale in the menu |
+| `ui_hdl_options_graphics.cpp`: `update_mode`, `update_device`, `update_renderer`, `update_tex_quality`, `update_tex_filter` | the port's own entries of the graphics menu |
 | `mem_sys.cpp`: `mem_info`, `mem_sys_size`; `vfs_os.cpp`: `os_scan`; `rend_if.cpp`: `rend_update_window`; `winmain.cpp`: `WinMain` | Windows |
 | `map_resources.cpp`: `texture_table_load` | reads a file straight into a structure with 4-byte pointers |
 | `accel.cpp`: `flush` | exported `inline` function that other units call |
@@ -95,14 +95,22 @@ The window is not closed when another program comes to the front.
 the 2D layer it is brought to full size, with its depth (`finish_world`), so menus, displays and text are always sharp. The entry "resolution" of the graphics menu sets it: 50 to 100 in steps of 10, on the PC
 also 150 and 200. Its label is changed when it is looked up (`game_module_t::sub_e8070`), in English for all languages.
 
+**Graphics menu.** Three more entries of the original would do nothing here and give their places to what the port has (agreed with the owner, 2026-12-26): DRIVER is WIDESCREEN VIEW (`r_widescreen`), RENDERER is VSYNC (`r_sync`),
+TEXTURE QUALITY is FRAME LIMIT (`r_maxfps`). The script of the page is that of the game; the handler puts a slider like that for gamma in the first line when the page opens (`port/functions/ui_hdl_options_graphics.cpp`).
+The world behind the menu follows this slider; the setting itself changes only with ACCEPT. TEXTURE FILTER has two more values (`r_tex_filter`): 3 NEAREST, 4 BILINEAR (as it comes, like the original), 5 TRILINEAR, 6 ANISOTROPIC: trilinear and 16 samples, or as many as the driver has.
+They hold for textures with smaller copies (the world and the models); pictures of the 2D layer stay as they are. On Android VSYNC and FULLSCREEN are hidden: the app always covers the screen and the system never tears a picture.
+
 **Shape.** As in the original (owner's decision, 2026-12-26): `g_cam_fov` is the angle of the longer side of the screen. A wide screen shows the width of 4:3 and less above and below: a quarter less at 16:9.
 Versions 0.1 to 0.12 showed the whole 4:3 picture and more beside it. That changed the game: enemies wake when they are in view (`class_137378::draw`), the X-3000 kills all that are, and shots end at the sides of the view (`sub_e8540`).
 The 2D layer keeps its -1 to 1 for the 4:3 part. A picture from the left to the right edge of it (black, bars of films, console) goes on to the edges of the window (`rend_sub_bitmap`). The original stretches the 2D layer over the whole screen; the port does not. The big sign behind the main menu follows the 2D layer (`port_menu_angle`).
+`r_widescreen` (0 to 100, 0 as it comes) gives more on a wide screen: at 100 the whole height of 4:3 and more at the sides, between them a part of the way. `port_camera_angle` turns it into another angle for the three cameras,
+as if `g_cam_fov` were changed, so what the player sees, shots, and monsters that wake in view always agree. With 100 that is the rule of versions 0.1 to 0.12.
 To put the displays into the corners, the groups 301 to 310 of `ui/scripts/scr_hud.sc` would be moved by (`port_edges` x - 1) after the script is read; they are separate already, but the strip is one row in the middle.
 
 **Time.** The engine has no fixed tick: everything uses the length of the frame, so nothing has to be interpolated. The clock has microseconds instead of whole milliseconds, which at 120 frames made steps of
 8 and 9 ms. `port_frame_us` gives the frames even lengths while they keep step with the screen. What still depends on the rate: a jump is 2.5 % higher at 240 than at 30 to 120; it is so in the original.
-`gl_sync` is on by default. `r_maxfps` (0: the rate of the screen) limits the frames; the limit also holds when a driver does not wait or nobody sees the window.
+`gl_sync` is on by default. `r_maxfps` (0: the rate of the screen) limits the frames; the limit also holds when a driver does not wait or nobody sees the window. With `gl_sync` a limit that divides the rate of the screen (60 of 120)
+waits for every second picture or so; another one lets the clock hold back, and a frame is still shown whole.
 On Android `GameActivity` asks for the highest rate at the present size, because SDL does not, and passes on the rate that the system then gives.
 
 ## Sound

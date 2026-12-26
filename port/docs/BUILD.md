@@ -69,7 +69,9 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py first_level`, `levels` | one level, all 63 levels: loads, draws, saves, ends with code 0; `--window 1600x720`: in that size |
 | `... run.py demos` | the four demos of the disc begin: whole saved states of the original are read in step |
 | `... run.py frames` | a walk and a jump are the same at 30, 60, 120 and 240 frames in a second, and the steps are even |
-| `... run.py shapes` | a wide window frames the world as the original: the width of 4:3, less above and below; shots fly equally far; size and render scale change while the game runs |
+| `... run.py shapes` | a wide window frames the world as the original: the width of 4:3, less above and below; shots fly equally far; size and render scale change while the game runs; with `r_widescreen 100` all of the 4:3 picture and more at the sides |
+| `... run.py filters` | a level with each of the four texture filters: each looks different, anisotropic shows more of the road |
+| `... run.py limit` | the limits for frames in a second, with and without waiting for the screen, by the clock of the computer |
 | `... run.py input` | milestone d: keyboard, mouse, a gamepad pretended by SDL choose QUIT in the menu |
 | `... run.py sound` | milestone d: loudness of the mixed sound in a level, silence when switched off |
 | `... run.py granny` | all 760 models and 572 animations of the game against a reader of its own for the files: bones, poses, vertices, normals, rays, attachments; every block of memory above 4 GB and at the edge of a forbidden page. First `ninja -C build/run/pc granny_dump` |
@@ -80,11 +82,12 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... play.py enemies`, `weapons`, `cars`, `death` | every class of enemy; every weapon, kick, jetpack, look, zoom; the traffic of episode 2; death and the way back to the checkpoint |
 | `... play.py bars` | hangs on the monkey bars of three levels and holds left and right: he has to move on evenly; half a minute |
 | `... play.py keep`, `saves`, `menus` | F5 and F9 in every level; files, cards and pages of the saved games, also after a new start; every page and entry of the menus |
-| `python -I port/tests/android.py` | the eight below, on a device or emulator; about four minutes |
+| `python -I port/tests/android.py` | the nine below, on a device or emulator; about five minutes |
 | `... android.py setup` | first start: the picker of the system, a missing file is named, the copy has no difference |
 | `... android.py screen`, `level` | menu and level against the pictures of the PC program; state saved; clean end |
 | `... android.py touch` | real touches: Duke walks, the menu button opens the menu |
 | `... android.py results` | the results of a part: a tap leads to the next part |
+| `... android.py options` | the graphics options with a finger: what is chosen is kept |
 | `... android.py pause`, `lost`, `back` | Home and return, lost GL context, Back is Escape |
 | `python -I port/tests/android_moments.py` | the app is left while it loads, shows a film, saves, fights; turned, resized, ended by the system; no sound, no room, nothing writable; about ten minutes |
 | `python -I port/tests/sanitize.py [menu fight saves pool levels]` | AddressSanitizer and UndefinedBehaviorSanitizer find nothing but the places listed in it; see below |

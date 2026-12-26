@@ -1,7 +1,7 @@
 """Runs the program of tests/sanitize/toolchain.cmake (AddressSanitizer, UndefinedBehaviorSanitizer, patterns in new and freed memory and in variables) and lists what it reports.
 
   cmake -S port -B build/run/san -G Ninja -DCMAKE_TOOLCHAIN_FILE=<absolute path>/port/tests/sanitize/toolchain.cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo;  ninja -C build/run/san main
-  python -I port/tests/sanitize.py [menu fight levels ...]      without names: menu, fight, saves, pool. Each run in build/run/tests/san_NAME
+  python -I port/tests/sanitize.py [menu fight levels ...]      without names: menu, options, fight, saves, pool. Each run in build/run/tests/san_NAME
 
 Every place in the source counts once: kind, file and line, how often, in which runs, and the calls that led there.
 """
@@ -19,6 +19,9 @@ WALK = ''.join(f'{t} {k}\n' for i in range(12) for t, k in ((11000 + 1500 * i, f
                                                            (12200 + 1500 * i, 'keyup 0x2a'), (12300 + 1500 * i, f'keyup {(0xcd, 0xcb)[i // 3 % 2]}')))
 RUNS = {
     'menu': ('12000 key 0xd0\n13000 key 0x1c\n15000 key 0x01\n16000 key 0xd0\n16500 key 0x1c\n18000 key 0x01\n19000 quit\n', []),
+    # The graphics options, twice: slider, vsync and frame limit, once with ACCEPT, once with Escape; the program ends with what the port put into the page
+    'options': (MENU + ''.join(f'{b} ui s menu_graphics:screen:ui_hdl_options_graphics ui/scripts/scr_options_graphics.sc\n{b + 1500} pointer {x} 77\n{b + 1700} button 0\n{b + 2500} pointer 345 110\n{b + 2700} button 0\n{b + 3500} pointer 370 294\n{b + 3700} button 0\n{end}'
+                for b, x, end in ((5000, 480, '9500 pointer 560 434\n9800 button 0\n'), (13000, 380, '17500 key 0x01\n'))) + '20000 quit\n', []),
     'fight': (MENU + '5000 map e01p01_a01\n10500 give health 1000\n10600 give all\n' + WALK + '30000 kill\n34000 key 0x1c\n40000 quit\n', []),
     # A game that is begun, gets its name (Enter: My Game), goes on in the second part of episode 2 (`map` alone is not a game that can be saved), is saved there, loaded three ways, and saved with the question for the name
     'saves': (MENU + '5000 new 1\n9000 map e01p02_a01\n11000 key 0x1c\n13000 load "My Game" 1 1 1 r\n20000 key 0x39\n24000 give all\n25000 quicksave\n27000 quickload 1\n31000 save\n33000 key 0x1c\n36000 load "My Game" 1 1 1 q\n43000 load "My Game" 1 1 1 r\n50000 key 0x39\n51000 quit\n', []),

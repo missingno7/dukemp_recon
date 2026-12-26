@@ -814,12 +814,21 @@ def menus(a, name='menus'):
         go(g, 7, 'menu_game:screen', 3); want(words(g.view(80)) == kept[80], 'game options: cancel drops the change'); back(g, 'escape', 'game options, escape')
         # graphics
         go(g, 6, 'menu_graphics:screen', 3)
-        for i in (4, 6, 7, 101, 9, 11, 15):
-            v = g.view(i)
-            if not v: want(False, f'graphics options {i} is not there'); continue
-            old = words(v); g.point(i); g.step(10); seen[f'graphics {i}'] = f'{old} -> {words(g.view(i))}'
-        g.shot('graphics_changed'); back(g, 1, 'graphics options, cancel')
-        go(g, 6, 'menu_graphics:screen', 3); g.point(101); preset = words(g.view(101)); back(g, 2, 'graphics options, accept')
+        # 4 widescreen view, 24 its percent, 6 vsync, 7 fullscreen, 101 overall quality, 9 render scale, 11 frame limit, 15 filter of textures
+        text = lambda g: {i: words(g.view(i)) for i in (24, 6, 7, 101, 9, 11, 15)}; before = text(g)
+        def slide(g, part): v = g.view(4)['at']; g.say(f'pointer {round((v[0] * (1 - part) + v[2] * part) * 640)} {round((v[1] + v[3]) / 2 * 480)}'); g.step(4); g.say('button 0'); g.step(8)
+        for i in (6, 7, 9, 11, 15, 101): old = words(g.view(i)); g.point(i); g.step(10); want(words(g.view(i)) not in (old, None), f'graphics options {i}: {old} -> {words(g.view(i))}')
+        rates = []
+        for n in range(8): rates.append(words(g.view(11))); g.point(11); g.step(4)
+        want(rates == '30 60 90 120 144 165 240 SCREEN'.split(), f'frame limit: {rates}')
+        filters = []
+        for n in range(4): filters.append(words(g.view(15)).strip('@').replace('i_', '').upper()); g.point(15); g.step(4)
+        want(sorted(filters) == ['ANISOTROPIC', 'BILINEAR', 'NEAREST', 'TRILINEAR'], f'texture filter: {filters}'); slide(g, 0.99); want(words(g.view(24)) == '100', 'widescreen view: to 100'); g.press('left'); want(words(g.view(24)) == '95', 'widescreen view: a key goes back by 5')
+        g.shot('graphics_changed'); back(g, 1, 'graphics options, cancel'); go(g, 6, 'menu_graphics:screen', 3); want(text(g) == before, f'graphics options: cancel drops the changes: {before} -> {text(g)}')
+        slide(g, 0.5); back(g, 'escape', 'graphics options, escape'); go(g, 6, 'menu_graphics:screen', 3); want(text(g) == before, 'graphics options: escape drops the changes'); back(g, 1, 'graphics options, cancel again')
+        with Game(a, name + '_quit') as q:  # ends while the page shows a value that nobody accepted
+            q.start(); q.seconds(1); go(q, 6, 'menu_graphics:screen', 3); slide(q, 0.99); want(words(q.view(24)) == '100', 'widescreen view: to 100, then quit'); q.quit(); want('r_widescreen "100"' not in (q.dir / 'duke/base/config.cfg').read_text(encoding='latin1'), 'widescreen view: not kept when the program ends without ACCEPT')
+        go(g, 6, 'menu_graphics:screen', 3); g.point(101); g.point(6); g.point(11); slide(g, 0.5); preset = text(g); want(preset[6] != before[6] and preset[24] not in ('0', None), f'graphics options: chosen {preset}'); back(g, 2, 'graphics options, accept')
         # controls: jump gets the key J
         go(g, 8, 'menu_controls:screen', 3); g.point(55); g.step(5); g.point(65); old = words(g.view(204)); g.point(204); g.step(20); g.shot('controls_asks'); g.say('key 0x24'); g.step(20); new = words(g.view(204))
         want('J' in new and 'CTRL' not in new, f'jump: {old} -> {new}'); g.shot('controls_changed'); g.point(211); g.press('escape'); g.step(20); back(g, 30, 'controls') if 'menu_controls:screen' in g.shown() else None
@@ -839,7 +848,7 @@ def menus(a, name='menus'):
         want(g.p.wait(20) == 0, 'quit, yes: the program ends')
     with Game(a, name, keep=True) as g:
         g.start(); g.seconds(1); go(g, 7, 'menu_game:screen', 3); now = {i: words(g.view(i)) for i in kept}; want(now == kept, f'game options after a new start: {kept} -> {now}'); back(g, 1, 'game options again')
-        go(g, 6, 'menu_graphics:screen', 3); want(words(g.view(101)) == preset, f'graphics after a new start: {preset} -> {words(g.view(101))}'); back(g, 1, 'graphics again')
+        go(g, 6, 'menu_graphics:screen', 3); want(text(g) == preset, f'graphics after a new start: {preset} -> {text(g)}'); back(g, 1, 'graphics again')
         go(g, 8, 'menu_controls:screen', 3); seen['jump after a new start'] = words(g.view(204)); back(g, 30, 'controls again')  # the page may show the old key: input.cfg binds it again at every start, before config.cfg adds the new one (init.cfg of the original)
         g.map('e01p01_a01'); g.film(); y = float(g.player()['pos'].split()[1]); g.say('keydown 0x24'); g.step(15); up = float(g.player()['pos'].split()[1]) - y; g.say('keyup 0x24'); want(up > 30, f'J jumps by {up:.0f}')
         g.seconds(2); g.press('escape'); g.seconds(1); want(g.game()['mode'] == '10' and 'menu_main:screen' in g.shown(), f'menu over the game: {g.shown()}'); g.shot('menu_in_game'); t = g.player().get('time'); g.seconds(1); want(g.player().get('time') == t, 'the level stands still behind the menu')

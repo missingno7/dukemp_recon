@@ -205,19 +205,42 @@ def frames(a):
 
 @check
 def shapes(a):
-    """A wide window frames the world as the original does: the width of 4:3, less above and below; the same after a change of the size while the game runs, and with half the render scale. Displays keep their shape in the middle"""
+    """A wide window frames the world as the original does: the width of 4:3, less above and below; the same after a change of the size while the game runs, and with half the render scale. With r_widescreen 100 it shows all of the 4:3 picture and more at the sides. Displays keep their shape in the middle"""
     begin = MENU + '5000 map e01p01_a01\n'; end = '18500 reach\n19000 shot level.ppm\n19500 quit\n'; size = lambda s: {'DUKEMP_WINDOW': s}
-    with ThreadPoolExecutor(3) as ex:
-        n = ex.submit(play, a, 'shape_43', begin + end, 60, size('1280x960')); w = ex.submit(play, a, 'shape_wide', begin + end, 60, size('1280x720'))
-        c = ex.submit(play, a, 'shape_changed', begin + '16000 size 1280 720\n17000 uset r_scale 50\n' + end, 60, size('960x720')); n, w, c = (x.result() for x in (n, w, c))
-    p, q, r = (x.dir / 'level.ppm' for x in (n, w, c)); changed = difference(q, r); world = re.findall(r'<gl> picture (\S+), world (\S+)', c.log)
+    with ThreadPoolExecutor(4) as ex:
+        m = ex.submit(play, a, 'shape_more', begin + '16000 uset r_widescreen 100\n' + end, 60, size('1280x720')); n = ex.submit(play, a, 'shape_43', begin + end, 60, size('1280x960')); w = ex.submit(play, a, 'shape_wide', begin + end, 60, size('1280x720'))
+        c = ex.submit(play, a, 'shape_changed', begin + '16000 size 1280 720\n17000 uset r_scale 50\n' + end, 60, size('960x720')); n, w, c, m = (x.result() for x in (n, w, c, m))
+    p, q, r, s = (x.dir / 'level.ppm' for x in (n, w, c, m)); u, v = (blocks(p, 60), blocks(s, 60, 960)) if s.exists() and p.exists() else ([0], []); whole = sum(abs(i - k) for i, k in zip(u, v)) / len(u) if len(u) == len(v) else 999; changed = difference(q, r); world = re.findall(r'<gl> picture (\S+), world (\S+)', c.log)
     def rows(f, first, count):     # of a picture 1280 wide
         b = f.read_bytes() if f.exists() else b''; d = b[-1280 * int(b.split(None, 3)[2]) * 3:] if b else bytes(3840 * 960); return d[3840 * first:3840 * (first + count)]
     x, y = rows(p, 120 + 60, 560), rows(q, 60, 560); framed = sum(abs(s - t) for s, t in zip(x[::7], y[::7])) / len(y[::7]); lit = sum(y[::7]) / len(y[::7])     # without the text above and the displays below
-    far = [sum(map(float, m)) for m in (re.findall(r'<port> reach (\S+) (\S+)', x.log)[-1] if '<port> reach' in x.log else (0, 0) for x in (n, w, c))]
-    return [(n.code == w.code == c.code == 0, 'three sizes: exit code 0'), (framed < 2 and lit > 20, f'1280x720 shows the middle of 1280x960, not more: differs by {framed:.2f} of 255'),
+    far = [sum(map(float, m)) for m in (re.findall(r'<port> reach (\S+) (\S+)', x.log)[-1] if '<port> reach' in x.log else (0, 0) for x in (n, w, c, m))]; more = far.pop()
+    return [(n.code == w.code == c.code == m.code == 0, 'three sizes: exit code 0'), (framed < 2 and lit > 20, f'1280x720 shows the middle of 1280x960, not more: differs by {framed:.2f} of 255'),
             (changed < 3 and world and world[-1] == ('1280x720', '640x360'), f'changed while it runs, at a scale of 50: differs by {changed:.2f}, {world[-1:]}'),
-            (far[0] > 0 and all(abs(x / far[0] - 1) < 0.02 for x in far[1:]), f'shots fly as far as in 4:3: {far[0]:.0f} from left to right in 4:3, {far[1]:.0f} and {far[2]:.0f} in 1280x720')]
+            (far[0] > 0 and all(abs(x / far[0] - 1) < 0.02 for x in far[1:]), f'shots fly as far as in 4:3: {far[0]:.0f} from left to right in 4:3, {far[1]:.0f} and {far[2]:.0f} in 1280x720'),
+            (whole < 3, f'widescreen view 100: 1280x720 has the whole picture of 1280x960 in its middle: differs by {whole:.2f}'), (far[0] > 0 and 1.2 < more / far[0] < 1.6, f'and shots fly to its edges: {more:.0f}')]
+
+
+@check
+def filters(a):
+    """The four filters of the menu: a level is drawn with each, and a finer one shows more of the textures (mean step from one pixel to the next)"""
+    names = {3: 'nearest', 4: 'bilinear', 5: 'trilinear', 6: 'anisotropic'}; out = []; fine = {}
+    with ThreadPoolExecutor(4) as ex: runs = list(ex.map(lambda n: play(a, 'filter_' + names[n], f'1000 uset r_tex_filter {n}\n{MENU}5000 map e02p01_a02\n17000 shot level.ppm\n17500 quit\n', 60, {'DUKEMP_WINDOW': '1280x720', 'DUKEMP_STEP': '16667'}), names))
+    for n, r in zip(names, runs):
+        p = r.dir / 'level.ppm'; b = p.read_bytes()[-1280 * 720 * 3:] if p.exists() else bytes(1280 * 720 * 3); road = [b[y * 3840 + 1:(y + 1) * 3840:3] for y in range(480, 600)]
+        fine[n] = sum(abs(s - t) for x, y in zip(road, road[1:]) for s, t in zip(x, y)) / (1280 * 119); out.append((r.code == 0 and fine[n] > 0, f'{names[n]}: exit code {r.code}, detail of the road {fine[n]:.2f}'))
+    most = int((re.search(r'<gl> anisotropic filter: (\d+)', runs[-1].log) or (0, 0))[1])
+    return out + [(fine[3] > fine[4] and fine[5] != fine[4] and (fine[6] > fine[5] * 1.05 or most < 2), f'each looks different; anisotropic {most}x')]
+
+
+@check
+def limit(a):
+    """The limit of the menu for frames in a second, by the clock of the computer; one run after the other"""
+    out = []
+    for sync, rate in ((0, 30), (0, 60), (0, 144), (1, 30), (1, 0)):
+        r = play(a, f'limit_{sync}_{rate}', f'{MENU}3000 uset r_sync {sync}\n3000 uset r_maxfps {rate}\n4000 where where.txt\n8000 where\n8100 quit\n', 40); f = r.dir / 'where.txt'
+        n = len(f.read_text().splitlines()) / 4 if f.exists() else 0; out.append((r.code == 0 and (abs(n / rate - 1) < 0.05 if rate else n > 20), f'limit {rate or "as the screen"}, vsync {"on" if sync else "off"}: {n:.1f} frames in a second'))
+    return out
 
 
 @check

@@ -493,6 +493,38 @@
    ]
   },
   {
+   "why": "WIDESCREEN VIEW (r_widescreen): the player can have more of the world on a wide screen. 0, as it comes: the framing of the original; 100: the height of 4:3 and more at the sides. It counts as if g_cam_fov were changed, so everything that asks for the view follows: what is drawn, shots, monsters that wake when they are in view",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/actor_player_e.cpp",
+     "if (atof(cvar_get(\"g_cam_near\")->value) != near_clip || atof(cvar_get(\"g_cam_far\")->value) != far_clip || atof(cvar_get(\"g_cam_fov\")->value) != fov)",
+     "if (atof(cvar_get(\"g_cam_near\")->value) != near_clip || atof(cvar_get(\"g_cam_far\")->value) != far_clip || port_camera_angle((float)atof(cvar_get(\"g_cam_fov\")->value)) != fov)"
+    ],
+    [
+     "src/duke_base/classes/actor_player_e.cpp",
+     "atof(cvar_get(\"g_cam_far\")->value), atof(cvar_get(\"g_cam_fov\")->value));",
+     "atof(cvar_get(\"g_cam_far\")->value), port_camera_angle((float)atof(cvar_get(\"g_cam_fov\")->value)));"
+    ],
+    [
+     "src/duke_base/classes/security_camera_e.cpp",
+     "if (atof(cvar_get(\"g_cam_near\")->value) != z_near || atof(cvar_get(\"g_cam_far\")->value) != z_far || atof(cvar_get(\"g_cam_fov\")->value) != fov)",
+     "if (atof(cvar_get(\"g_cam_near\")->value) != z_near || atof(cvar_get(\"g_cam_far\")->value) != z_far || port_camera_angle((float)atof(cvar_get(\"g_cam_fov\")->value)) != fov)"
+    ],
+    [
+     "src/duke_base/classes/security_camera_e.cpp",
+     "atof(cvar_get(\"g_cam_far\")->value), atof(cvar_get(\"g_cam_fov\")->value));",
+     "atof(cvar_get(\"g_cam_far\")->value), port_camera_angle((float)atof(cvar_get(\"g_cam_fov\")->value)));"
+    ],
+    [
+     "src/duke_base/classes/actor_camera_e.cpp",
+     "camera_vars[CAM_FOV].value",
+     "port_camera_angle(camera_vars[CAM_FOV].value)",
+     3
+    ]
+   ]
+  },
+  {
    "why": "port/tests: the word reach measures how far a shot flies; nothing in the game uses it",
    "port_only": true,
    "edits": [
@@ -504,7 +536,7 @@
    ]
   },
   {
-   "why": "options for graphics: the port always has the resolution of the window, so the entry sets the render scale (r_scale) in percent. settings.mode holds it; the choices of overall quality leave it alone. See update_mode in port/functions/ui_hdl_options_graphics.cpp",
+   "why": "options for graphics: what would do nothing in the port gives its place to what it has. RESOLUTION is the render scale (r_scale) in percent, held by settings.mode; DRIVER is WIDESCREEN VIEW (r_widescreen), RENDERER is VSYNC (r_sync), TEXTURE QUALITY is FRAME LIMIT (r_maxfps). TEXTURE FILTER has NEAREST and ANISOTROPIC as well. The choices of overall quality leave them alone. The functions are in port/functions/ui_hdl_options_graphics.cpp",
    "port_only": true,
    "edits": [
     [
@@ -535,12 +567,52 @@
     [
      "src/duke_base/game_module.cpp",
      "\tif (!s || !*s)\n\t\ts = text;\n\n\tif (p) {",
-     "\tif (!s || !*s)\n\t\ts = text;\n\tif (!strcmp(text, \"i_resolution\"))\n\t\ts = \"RENDER SCALE\";\n\n\tif (p) {"
+     "\tif (!s || !*s)\n\t\ts = text;\n\tif (!strcmp(text, \"i_resolution\"))\n\t\ts = \"RENDER SCALE\";\n\telse if (!strcmp(text, \"i_gfx_driver\"))\n\t\ts = \"WIDESCREEN VIEW\";\n\telse if (!strcmp(text, \"i_gfx_renderer\"))\n\t\ts = \"VSYNC\";\n\telse if (!strcmp(text, \"i_tex_quality\"))\n\t\ts = \"FRAME LIMIT\";\n\n\tif (p) {"
     ],
     [
      "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
      "\tif (device) {\n\t\tcvar = cvar_get(\"r_device\");",
      "\tif (false) {  // the file of the game says dx8, which the port has not: ACCEPT would only change that and forget the rest\n\t\tcvar = cvar_get(\"r_device\");"
+    ],
+    [
+     "src/include/game/gen/ui_hdl_options_graphics_e.h",
+     "\tr_renderer_t *renderer;\t// 0x204\n",
+     "\tr_renderer_t *renderer;\t// 0x204\n\tint widescreen;\t// port: percent, as the slider stands\n\tint sync;\n\tint max_rate;\n\tvirtual void vf_71();\n\tvoid update_widescreen();\n\tvoid try_widescreen();\n\tvoid accept_port();\n"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\tmode_count = 0;\n\tmodes = 0;\n}",
+     "\tmode_count = 0;\n\tmodes = 0;\n\twidescreen = 0;\n\tsync = 1;\n\tmax_rate = 0;\n}"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\tsame &= tex_quality == def->get_int(\"tex_quality\", -1);\n",
+     ""
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\tsprintf(str, \"%d\", fullscreen);\n\tcvar = cvar_get(\"r_fullscreen\");\n",
+     "\taccept_port();\n\tsprintf(str, \"%d\", fullscreen);\n\tcvar = cvar_get(\"r_fullscreen\");\n"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\tif (message == 5) {\n\t\tswitch (id) {\n\t\tcase 2:",
+     "\tif ((message == 5 || message == 10 || message == 51 || message == 55) && id == 4)\n\t\ttry_widescreen();\n\tif (message == 5) {\n\t\tswitch (id) {\n\t\tcase 2:"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\t\tcase 3:\n\t\tcase 4:\n\t\t\tdevice_index++;\n\t\t\tif (device_index >= rend_device_count()) {\n\t\t\t\tdevice_index = 0;\n\t\t\t}\n\t\t\tdevice = rend_device_get(device_index);\n\t\t\tupdate_device();\n\t\t\tbreak;\n\t\tcase 5:\n\t\tcase 6:\n\t\t\trenderer_index++;\n\t\t\tif (renderer_index >= rend_renderer_count(device)) {\n\t\t\t\trenderer_index = 0;\n\t\t\t}\n\t\t\trenderer = rend_renderer_get(device, renderer_index);\n\t\t\tupdate_renderer();\n",
+     "\t\tcase 6:\n\t\t\tsync = !sync;\n\t\t\tset_entry(window, 6, sync ? \"@@i_on@@\" : \"@@i_off@@\");\n"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\t\t\tsettings.tex_quality++;\n\t\t\tif (settings.tex_quality > 2) {\n\t\t\t\tsettings.tex_quality = 0;\n\t\t\t}\n\t\t\tupdate_tex_quality();\n\t\t\tupdate_preset();\n",
+     "\t\t\tmax_rate = port_next_rate(max_rate);\n\t\t\tupdate_tex_quality();\n"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\t\t\tif (settings.tex_filter > 5) {\n\t\t\t\tsettings.tex_filter = 4;\n\t\t\t}\n",
+     "\t\t\tif (settings.tex_filter > 6) {\n\t\t\t\tsettings.tex_filter = 3;\n\t\t\t}\n"
     ]
    ]
   },

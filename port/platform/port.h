@@ -53,6 +53,10 @@ void port_window_size(int *width, int *height);                               //
 void port_view_size(int width, int height);                                   // size of the picture the engine draws
 void port_edges(float *x, float *y);                                          // edges of the picture when those of its 4:3 part are at 1; one of them is 1
 int port_next_scale(int percent);                                             // the choices of the menu for r_scale
+int port_next_rate(int rate);                                                 // the choices of the menu for r_maxfps
+extern float port_widescreen;                                                 // r_widescreen, 0 to 1
+extern float port_widescreen_try;                                             // the same while the menu tries another one, which is not kept yet; -1: none
+float port_camera_angle(float fov);                                           // of the longer side, for the world: more than fov on a wide screen if port_widescreen is not 0; degrees
 float port_menu_angle(float fov);                                             // of the longer side, for models that belong to the 2D layer: they keep their place in its 4:3 part; degrees
 class vec3_t;
 extern void (*port_reach)(const vec3_t &pos, float *right, float *left);                            // tests: how far a shot flies to the sides; set by game_module.cpp, see overlay.json

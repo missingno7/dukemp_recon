@@ -97,6 +97,16 @@ float port_menu_angle(float fov)
 	return x == 1.0f ? fov : SDL_atanf(SDL_tanf(fov * (SDL_PI_F / 360.0f)) * x) * (360.0f / SDL_PI_F);
 }
 
+float port_widescreen, port_widescreen_try = -1.0f;
+
+float port_camera_angle(float fov)
+{
+	float x, y;
+	port_edges(&x, &y);
+	x = 1.0f + SDL_clamp(port_widescreen_try >= 0.0f ? port_widescreen_try : port_widescreen, 0.0f, 1.0f) * (x - 1.0f);
+	return x == 1.0f ? fov : SDL_atanf(SDL_tanf(fov * (SDL_PI_F / 360.0f)) * x) * (360.0f / SDL_PI_F);
+}
+
 int port_next_scale(int percent)
 {
 #ifdef __ANDROID__
@@ -104,6 +114,15 @@ int port_next_scale(int percent)
 #else
 	return percent >= 200 || percent < 50 ? 50 : percent >= 150 ? 200 : percent >= 100 ? 150 : percent / 10 * 10 + 10;
 #endif
+}
+
+int port_next_rate(int rate)
+{
+	static const int rates[] = { 30, 60, 90, 120, 144, 165, 240 };
+	for (int r : rates)
+		if (r > rate)
+			return r;
+	return 0;
 }
 
 static void read_refresh_rate()
@@ -383,22 +402,31 @@ void port_gl_swap(bool sync, float max_rate)
 {
 	static bool synced;
 	static Uint64 due;
-	if (max_rate <= 0.0f)
+	if (max_rate <= 0.0f || max_rate > refresh * 0.98f && sync)
 		max_rate = refresh;
-	sync = sync && max_rate >= refresh && !fixed_step();  // at a lower rate the limit alone keeps the distances even; tests must not depend on the screen
-	if (sync != swap_interval) {
-		swap_interval = sync;
-		synced = SDL_GL_SetSwapInterval(sync) && sync;
+	// Every second picture of a screen of 120 for a limit of 60, and so on; if it does not divide the screen, the limit holds back and the screen still never
+	// shows parts of two frames. Tests must not depend on the screen.
+	float each = SDL_max(SDL_roundf(refresh / max_rate), 1.0f);
+	if (SDL_fabsf(refresh / max_rate / each - 1.0f) > 0.02f)
+		each = 1.0f;
+	int interval = sync && !fixed_step() ? (int)each : 0;
+#ifdef __ANDROID__
+	interval = SDL_min(interval, max_rate < refresh ? 0 : 1);  // the system never tears a picture, and knows no more than 1
+#endif
+	if (interval != swap_interval) {
+		swap_interval = interval;
+		synced = SDL_GL_SetSwapInterval(interval) && interval;
 	}
 	SDL_GL_SwapWindow(window);
 	frames++;
-	sync_rate = synced ? refresh : 0.0f;
+	float rate = synced ? refresh / interval : max_rate;
+	sync_rate = synced ? rate : 0.0f;
 	// The limit, for a driver that does not wait although it was asked to, a window that nobody sees, or no waiting at all. With waiting it is a little
 	// above the rate of the screen, so it never holds back frames that keep step. DUKEMP_STEP: not faster than the clock, for the sake of the sounds.
 	if (port_talking() && fixed_step())  // the tests that play the game: as fast as the computer can
 		return;
 	Uint64 now = SDL_GetTicksNS(), step = fixed_step();
-	Uint64 least = step ? step * 1000 : (Uint64)(1e9 / (synced ? refresh * 1.01 : max_rate));
+	Uint64 least = step ? step * 1000 : (Uint64)(1e9 / (synced && rate <= max_rate * 1.02f ? rate * 1.01 : max_rate));
 	due = SDL_max(due + least, now - least);
 	if (due > now)
 		SDL_DelayPrecise(due - now);
