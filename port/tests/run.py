@@ -233,6 +233,25 @@ def filters(a):
     return out + [(fine[3] > fine[4] and fine[5] != fine[4] and (fine[6] > fine[5] * 1.05 or most < 2), f'each looks different; anisotropic {most}x')]
 
 
+def angle():
+    """OpenGL ES of Chrome, which comes with the emulator of Android: apart from the driver of the computer, and strict"""
+    d = Path(os.environ.get('ANDROID_HOME') or Path(os.environ.get('LOCALAPPDATA', '/')) / 'Android/Sdk') / 'emulator/lib64/gles_angle'
+    return {'SDL_OPENGL_ES_DRIVER': '1', 'SDL_EGL_LIBRARY': str(d / 'libEGL.dll'), 'PATH': f'{d};{os.environ["PATH"]}'} if os.name == 'nt' and (d / 'libEGL.dll').exists() else None
+
+
+@check
+def drivers(a):
+    """OpenGL 3.3, OpenGL ES 3.0 and ES 2.0 draw the same: the menu; a level with the controls for fingers, at a scale of 50"""
+    kinds = {'core': {'DUKEMP_GL': 'core'}, 'es3': {'DUKEMP_GL': 'es3'}, 'es2': {'DUKEMP_GL': 'es2'}, **({f'angle {k}': {'DUKEMP_GL': k, **angle()} for k in ('es3', 'es2')} if angle() else {})}; out = []
+    scripts = {'menu': '12000 shot level.ppm\n12500 quit\n', 'level': f'1000 uset r_scale 50\n{MENU}5000 map e01p01_a01\n17000 touch 0 {finger("pad", dx=.07)}\n18000 shot level.ppm\n18500 quit\n'}; jobs = [(s, k) for s in scripts for k in kinds]
+    with ThreadPoolExecutor(5) as ex: runs = dict(zip(jobs, ex.map(lambda j: play(a, f'driver_{j[0]}_{j[1].replace(" ", "_")}', scripts[j[0]], 90, {'DUKEMP_WINDOW': '1280x720', 'DUKEMP_STEP': '16667', 'DUKEMP_TOUCH': '1', **kinds[j[1]]}), jobs)))
+    for (s, k), r in runs.items():
+        p, q = (x.dir / 'level.ppm' for x in (runs[s, 'core'], r)); b, c = (x.read_bytes()[-1280 * 720 * 3:] if x.exists() else b'' for x in (p, q)); d = [abs(x - y) for x, y in zip(b, c)] or [255]; far = sum(x > 8 for x in d) / len(d)
+        kind = (re.search(r'<gl> drawing with OpenGL (.*)', r.log) or (0, 'nothing'))[1]; bad = [e for e in r.errors if '<gl>' in e]
+        out.append((r.code == 0 and not bad and kind == {'core': '3.3', 'es3': 'ES 3.0', 'es2': 'ES 2.0'}[k.split()[-1]] and sum(c) > len(c) and far < 0.002, f'{s}, {k}: {kind}, {far:.3%} of the numbers differ by more than 8 of 255, at most {max(d)} {bad[:2]}'))
+    return out
+
+
 @check
 def limit(a):
     """The limit of the menu for frames in a second, by the clock of the computer; one run after the other"""

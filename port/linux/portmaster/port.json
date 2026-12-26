@@ -1,0 +1,19 @@
+{
+    "version": 4,
+    "name": "dukemp.zip",
+    "items": ["Duke Nukem Manhattan Project.sh", "dukemp"],
+    "items_opt": [],
+    "attr": {
+        "title": "Duke Nukem: Manhattan Project",
+        "porter": [],
+        "desc": "Port of the game of 2002. It needs the data of your own copy; the GOG version 1.0.1 is the one it was made for.",
+        "inst": "Copy prism3d.ini and the folders sys and duke of the installed game into ports/dukemp/gamedata.",
+        "genres": ["action", "platformer"],
+        "image": {},
+        "rtr": false,
+        "exp": true,
+        "runtime": [],
+        "reqs": [],
+        "arch": ["aarch64"]
+    }
+}

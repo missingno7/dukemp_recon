@@ -278,6 +278,38 @@ bool port_next_event(port_event_t *e)
 	return false;
 }
 
+// Which OpenGL is a matter of the driver, not of the system: a Raspberry Pi has ES 3.1 but no more than 3.1 of the other, small consoles have nothing but ES, and
+// old phones only ES 2.0. render.cpp looks at what it got and works with all three. DUKEMP_GL: only this one, "core", "es3" or "es2".
+static SDL_Window *open_window(const char *title)
+{
+	static const struct { const char *name; int profile, major, minor; } kinds[] = {
+#ifndef __ANDROID__
+		{ "core", SDL_GL_CONTEXT_PROFILE_CORE, 3, 3 },
+#endif
+		{ "es3", SDL_GL_CONTEXT_PROFILE_ES, 3, 0 },
+		{ "es2", SDL_GL_CONTEXT_PROFILE_ES, 2, 0 },
+	};
+	const char *only = SDL_getenv("DUKEMP_GL");
+	for (size_t i = 0; i < SDL_arraysize(kinds); i++) {
+		bool last = i + 1 == SDL_arraysize(kinds) || only && !SDL_strcmp(only, kinds[i].name);
+		if (only && !last)
+			continue;
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, kinds[i].profile);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, kinds[i].major);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, kinds[i].minor);
+		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+		SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, kinds[i].major == 2 ? 0 : 24);  // the renderer draws into buffers of its own, so an old driver need not have it
+		SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, kinds[i].major == 2 ? 0 : 8);
+		SDL_Window *w = SDL_CreateWindow(title, 640, 480, SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+		if (last || w && (context = SDL_GL_CreateContext(w)) != 0)
+			return w;
+		SDL_Log("no OpenGL %d.%d (%s): %s", kinds[i].major, kinds[i].minor, kinds[i].name, SDL_GetError());
+		if (w)
+			SDL_DestroyWindow(w);  // SDL takes another driver for the next one
+	}
+	return 0;
+}
+
 HWND__ *port_window_open(const char *title)
 {
 	SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");         // engine/touch.cpp decides when a finger is the pointer
@@ -291,19 +323,7 @@ HWND__ *port_window_open(const char *title)
 	if (first)
 		SDL_AddEventWatch(hidden, 0);
 	if (!window) {
-#ifdef __ANDROID__
-		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
-		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
-#else
-		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
-#endif
-		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-		SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-		SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
-		window = SDL_CreateWindow(title, 640, 480, SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+		window = open_window(title);
 		placed = false;
 		if (!window)
 			SDL_Log("window: %s", SDL_GetError());

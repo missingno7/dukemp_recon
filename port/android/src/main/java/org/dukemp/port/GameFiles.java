@@ -5,6 +5,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Document;
+import android.text.TextUtils;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -96,7 +97,7 @@ final class GameFiles {
         if (absent.size() == NEEDED.length)
             throw new IOException("This is not the folder of the game. It is the one with the file prism3d.ini and the folder duke in it.");
         if (!absent.isEmpty())
-            throw new IOException("Files of the game are missing in this folder: " + String.join(", ", absent));
+            throw new IOException("Files of the game are missing in this folder: " + TextUtils.join(", ", absent));
 
         File part = new File(target.getPath() + ".part");
         delete(part);

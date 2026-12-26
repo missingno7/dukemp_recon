@@ -1,5 +1,6 @@
 // The renderer of the port: module "gl" (sys/gl), a device of the engine's own class r_device_t with shaders instead of the fixed functions of
-// OpenGL 1.x. It takes the place of src/gl, which says what each state means; OpenGL 3.3 on the PC, OpenGL ES 3.0 on Android.
+// OpenGL 1.x. It takes the place of src/gl, which says what each state means. The same code works with OpenGL 3.3, OpenGL ES 3.0 and OpenGL ES 2.0, whichever the driver
+// has (sdl_window.cpp asks for them in that order); es and es2 say what this one is. What ES 2.0 lacks: docs/PLATFORMS.md.
 // The engine draws into a buffer of the size of the window; swap_buffers brings that to the window with gamma. If r_scale is not 100, the world is drawn
 // into a buffer of its own, which is brought to the size of the window before the first text or picture of the 2D layer: that one stays sharp.
 // Not as in src/gl: textures always have 8 bits per channel (gl_tex_quality has no effect), and mip levels always come from the driver.
@@ -143,9 +144,11 @@ protected:
 	virtual void hw_flush();
 private:
 	port_gl_t gl;
-	bool es;
+	bool es;                        // OpenGL ES, 3.0 or 2.0
+	bool es2;                       // only 2.0
 	GLuint vertex_array;
 	GLint max_anisotropy;           // 0: the driver has no such filter
+	GLuint depth_format;            // of the buffers, with ES 2.0 only; nothing uses a stencil
 	target_t frame, world;          // world: only if r_scale is not 100
 	target_t *target;               // where the engine draws now: world until something of the 2D layer comes, then frame
 	int scale;                      // r_scale that the buffers were made for
@@ -174,6 +177,8 @@ private:
 	void close_stream(stream_t *s);
 	void bind(unsigned int unit, texture_t *texture);
 	void apply_state();
+	void cover(GLuint id);
+	void show(target_t *t, float gamma);
 	void draw(GLuint mode, int v_count, const unsigned short *index, int i_count);
 	void present();
 	void draw_controls();
@@ -258,6 +263,7 @@ bool render_device_t::detect()
 	return true;
 }
 
+// Also finds out which OpenGL it is: a driver may give a newer one than sdl_window.cpp asked for. DUKEMP_GL=es2 keeps to 2.0 also then, without the functions of 3.0.
 bool render_device_t::load_functions()
 {
 #define PORT_GL_LOAD(result, name, args) \
@@ -267,19 +273,34 @@ bool render_device_t::load_functions()
 		return false; \
 	}
 	PORT_GL_FUNCTIONS(PORT_GL_LOAD)
+	const char *version = (const char *)gl.GetString(GL_VERSION), *found = version ? strstr(version, "OpenGL ES ") : 0, *only = getenv("DUKEMP_GL");
+	es = found != 0;
+	es2 = es && (v_atoi(found + 10) < 3 || only && !strcmp(only, "es2"));
+	if (!es2) {
+		PORT_GL_FUNCTIONS_3(PORT_GL_LOAD)
+	}
 #undef PORT_GL_LOAD
 	return true;
 }
 
+// The shaders are written once. IN, OUT, TEXTURE, TEXTURE_PROJ and RESULT stand for what the language of ES 2.0 has other words for; what it does not have at all
+// they do without: gl_VertexID, matrices made of others, inverse(), loops without a fixed end.
 GLuint render_device_t::build(const char *vertex, const char *fragment)
 {
-	const char *head = es ? "#version 300 es\nprecision highp float;\nprecision highp sampler2D;\n" : "#version 330 core\n";
+	static const char *const heads[3][2] = {
+		{ "#version 330 core\n#define IN in\n#define OUT out\n", "#version 330 core\n#define IN in\nout vec4 result;\n#define RESULT result\n#define TEXTURE texture\n#define TEXTURE_PROJ textureProj\n" },
+		{ "#version 300 es\nprecision highp float;\n#define IN in\n#define OUT out\n",
+			"#version 300 es\nprecision highp float;\nprecision highp sampler2D;\n#define IN in\nout vec4 result;\n#define RESULT result\n#define TEXTURE texture\n#define TEXTURE_PROJ textureProj\n" },
+		// highp is optional for the second kind of shader there
+		{ "#version 100\nprecision highp float;\n#define IN attribute\n#define OUT varying\n",
+			"#version 100\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n#define IN varying\n#define RESULT gl_FragColor\n#define TEXTURE texture2D\n#define TEXTURE_PROJ texture2DProj\n" },
+	};
 	char log[1024];
 	GLint ok;
 	GLuint p = gl.CreateProgram();
 
 	for (int k = 0; k < 2; k++) {
-		const char *text[2] = { head, k ? fragment : vertex };
+		const char *text[2] = { heads[es2 ? 2 : es ? 1 : 0][k], k ? fragment : vertex };
 		GLuint s = gl.CreateShader(k ? GL_FRAGMENT_SHADER : GL_VERTEX_SHADER);
 		gl.ShaderSource(s, 2, text, 0);
 		gl.CompileShader(s);
@@ -341,16 +362,16 @@ program_t *render_device_t::find_program()
 	}
 
 	char v[4096], f[4096];
-	int nv = 0, nf = 0;
+	int nv = 0, nf = 0, sphere = 0;
 #define V nv += v_snprintf(v + nv, sizeof(v) - nv,
 #define F nf += v_snprintf(f + nf, sizeof(f) - nf,
 	unsigned int test = key >> K_TEST & 7, fog = key >> K_FOG & 3;
-	V "in vec4 position;\nin vec3 normal;\nin vec4 color;\nuniform mat4 projection, modelview;\nout vec4 v_color;\nout float v_depth;\n");
-	F "in vec4 v_color;\nin float v_depth;\nuniform float alpha_ref;\nuniform vec4 fog, fog_color;\nout vec4 result;\n");
+	V "IN vec4 position;\nIN vec3 normal;\nIN vec4 color;\nuniform mat4 projection, modelview;\nOUT vec4 v_color;\nOUT float v_depth;\n");
+	F "IN vec4 v_color;\nIN float v_depth;\nuniform float alpha_ref;\nuniform vec4 fog, fog_color;\n");
 	for (unsigned int k = 0; k < UNITS; k++)
 		if (key >> k * K_UNIT & K_ON) {
-			V "in vec4 tc%d;\nuniform mat4 matrix%d;\nout vec4 v_tc%d;\n", k, k, k);
-			F "in vec4 v_tc%d;\nuniform sampler2D map%d;\nuniform float bias%d;\n", k, k, k);
+			V "IN vec4 tc%d;\nuniform mat4 matrix%d;\nOUT vec4 v_tc%d;\n", k, k, k);
+			F "IN vec4 v_tc%d;\nuniform sampler2D map%d;\nuniform float bias%d;\n", k, k, k);
 		}
 	V "void main() {\n\tvec4 eye = modelview * position;\n\tgl_Position = projection * eye;\n\tv_color = color;\n\tv_depth = abs(eye.z);\n");
 	F "void main() {\n\tvec4 c = v_color, t;\n");
@@ -359,12 +380,14 @@ program_t *render_device_t::find_program()
 		if (!(u & K_ON))
 			continue;
 		if (u & K_SPHERE) {  // GL_SPHERE_MAP
-			V "\tvec3 u%d = normalize(eye.xyz), n%d = transpose(inverse(mat3(modelview))) * normal, r%d = u%d - 2.0 * n%d * dot(n%d, u%d);\n", k, k, k, k, k, k, k);
+			if (!sphere++)  // the normal in the space of the eye: by the inverse of the matrix, transposed, which is made of cross products
+				V "\tvec3 x = modelview[0].xyz, y = modelview[1].xyz, z = modelview[2].xyz, yz = cross(y, z);\n\tvec3 n = (yz * normal.x + cross(z, x) * normal.y + cross(x, y) * normal.z) / dot(x, yz);\n");
+			V "\tvec3 u%d = normalize(eye.xyz), r%d = u%d - 2.0 * n * dot(n, u%d);\n", k, k, k, k);
 			V "\tfloat m%d = 2.0 * length(vec3(r%d.xy, r%d.z + 1.0));\n\tvec4 g%d = vec4(r%d.xy / m%d + 0.5, 0.0, 1.0);\n", k, k, k, k, k, k);
 		} else
 			V "\tvec4 g%d = tc%d;\n", k, k);
 		V u & K_MATRIX ? "\tv_tc%d = matrix%d * g%d;\n" : "\tv_tc%d = g%d;\n", k, k, k);
-		F u & K_MATRIX ? "\tt = textureProj(map%d, v_tc%d, bias%d);\n" : "\tt = texture(map%d, v_tc%d.xy, bias%d);\n", k, k, k);
+		F u & K_MATRIX ? "\tt = TEXTURE_PROJ(map%d, v_tc%d, bias%d);\n" : "\tt = TEXTURE(map%d, v_tc%d.xy, bias%d);\n", k, k, k);
 		switch ((u / K_ENV & 3) + EN_REPLACE) {
 		case EN_REPLACE:
 			F u & K_ALPHA ? "\tc = t;\n" : "\tc.rgb = t.rgb;\n");
@@ -388,7 +411,7 @@ program_t *render_device_t::find_program()
 		static const char *const law[] = { "(fog.y - v_depth) / (fog.y - fog.x)", "exp(-fog.z * v_depth)", "exp(-fog.z * v_depth * fog.z * v_depth)" };
 		F "\tc.rgb = mix(fog_color.rgb, c.rgb, clamp(%s, 0.0, 1.0));\n", law[fog - 1]);
 	}
-	F "\tresult = c;\n}\n");
+	F "\tRESULT = c;\n}\n");
 #undef V
 #undef F
 
@@ -422,18 +445,18 @@ bool render_device_t::open_target(target_t *t, int w, int h)
 	gl.ActiveTexture(GL_TEXTURE0);
 	bound[0] = 0;
 	gl.BindTexture(GL_TEXTURE_2D, t->color);
-	gl.TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+	gl.TexImage2D(GL_TEXTURE_2D, 0, es2 ? GL_RGBA : GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	gl.GenRenderbuffers(1, &t->depth);
 	gl.BindRenderbuffer(GL_RENDERBUFFER, t->depth);
-	gl.RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, w, h);
+	gl.RenderbufferStorage(GL_RENDERBUFFER, es2 ? depth_format : GL_DEPTH24_STENCIL8, w, h);
 	gl.GenFramebuffers(1, &t->id);
 	gl.BindFramebuffer(GL_FRAMEBUFFER, t->id);
 	gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t->color, 0);
-	gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, t->depth);
+	gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, es2 ? GL_DEPTH_ATTACHMENT : GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, t->depth);
 	if (gl.CheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
 		error("<gl> no buffer of %dx%d", w, h);
 		return false;
@@ -485,11 +508,49 @@ void render_device_t::draw_into(target_t *t)
 	gl.Viewport((GLint)(view[0] * x + 0.5f), (GLint)(view[1] * y + 0.5f), (GLint)(view[2] * x + 0.5f), (GLint)(view[3] * y + 0.5f));
 }
 
+// Makes ready to draw all of the viewport with a program: glDrawArrays(GL_TRIANGLES, 0, 3), one triangle that goes beyond the edges
+void render_device_t::cover(GLuint id)
+{
+	static const float corners[6] = { -1.0f, -1.0f, 3.0f, -1.0f, -1.0f, 3.0f };
+
+	gl.Disable(GL_DEPTH_TEST);
+	gl.Disable(GL_CULL_FACE);
+	gl.UseProgram(id);
+	program = 0;
+	for (int k = A_NORMAL; k < A_TEXCOORD + UNITS; k++)
+		gl.DisableVertexAttribArray(k);
+	open_stream(&vertices, sizeof(corners));
+	gl.VertexAttribPointer(A_POSITION, 2, GL_FLOAT, 0, 0, (void *)put(&vertices, corners, sizeof(corners)));
+	close_stream(&vertices);
+}
+
+// Fills the viewport with the picture of a buffer.
+void render_device_t::show(target_t *t, float gamma)
+{
+	cover(present_program);
+	gl.Disable(GL_BLEND);
+	gl.Uniform1f(present_gamma, gamma);
+	gl.ActiveTexture(GL_TEXTURE0);
+	gl.BindTexture(GL_TEXTURE_2D, t->color);
+	bound[0] = 0;
+	gl.DrawArrays(GL_TRIANGLES, 0, 3);
+}
+
 // Brings the world to the size of the window, with its depth, because some models of the menus come after 2D. The rest of the frame is drawn there.
 void render_device_t::finish_world()
 {
 	if (target != &world)
 		return;
+	if (es2) {  // no way to copy depth: such a model then stands before all of the world
+		draw_into(&frame);
+		gl.Viewport(0, 0, frame.width, frame.height);
+		gl.DepthMask(1);
+		gl.Clear(GL_DEPTH_BUFFER_BIT);
+		show(&world, 1.0f);
+		gl.Enable(GL_DEPTH_TEST);
+		draw_into(&frame);
+		return;
+	}
 	gl.BindFramebuffer(GL_READ_FRAMEBUFFER, world.id);
 	gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, frame.id);
 	gl.BlitFramebuffer(0, 0, world.width, world.height, 0, 0, frame.width, frame.height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
@@ -501,6 +562,7 @@ void render_device_t::finish_world()
 bool render_device_t::mode_init(bool windowed, bool keep_window)
 {
 	int w, h, count = 0;
+	const char *anisotropic = "_texture_filter_anisotropic";
 
 	r_device_t::mode_init(windowed, keep_window);
 	r_renderer_t *renderer = current_renderer;
@@ -523,15 +585,20 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	gl_hw.ptr((const char *)gl.GetString(GL_RENDERER));
 	gl_vendor.ptr((const char *)gl.GetString(GL_VENDOR));
 	gl_version.ptr((const char *)gl.GetString(GL_VERSION));
-	gl.GetIntegerv(GL_NUM_EXTENSIONS, &count);
+	const char *all = es2 ? (const char *)gl.GetString(GL_EXTENSIONS) : 0;  // one text there; a list in the newer ones
+	if (!es2)
+		gl.GetIntegerv(GL_NUM_EXTENSIONS, &count);
 	gl_extensions.ptr(count ? (const char *)gl.GetStringi(GL_EXTENSIONS, 0) : "");
-	es = strstr(gl_version.get_value(), "OpenGL ES") != 0;
 	message("<gl> %s, %s, %s", gl_hw.get_value(), gl_vendor.get_value(), gl_version.get_value());
+	message("<gl> drawing with OpenGL %s", es2 ? "ES 2.0" : es ? "ES 3.0" : "3.3");
 	gl.GetIntegerv(GL_MAX_TEXTURE_SIZE, &renderer->max_texture_size);
 	max_anisotropy = 0;
+	bool has = all && strstr(all, anisotropic);
 	for (int i = 0; i < count; i++)
-		if (strstr((const char *)gl.GetStringi(GL_EXTENSIONS, i), "_texture_filter_anisotropic"))
-			gl.GetIntegerv(GL_MAX_TEXTURE_MAX_ANISOTROPY, &max_anisotropy);
+		has |= strstr((const char *)gl.GetStringi(GL_EXTENSIONS, i), anisotropic) != 0;
+	if (has)
+		gl.GetIntegerv(GL_MAX_TEXTURE_MAX_ANISOTROPY, &max_anisotropy);
+	depth_format = all && strstr(all, "GL_OES_depth24") ? GL_DEPTH_COMPONENT24 : GL_DEPTH_COMPONENT16;
 	max_anisotropy = v_min(max_anisotropy, 16);
 	message("<gl> anisotropic filter: %d", max_anisotropy);
 	message("<gl> GL_max_texture_size: %d", renderer->max_texture_size);
@@ -565,22 +632,22 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	gl.FrontFace(GL_CW);
 	gl.Enable(GL_DEPTH_TEST);
 	present_program = build(
-		"out vec2 tc;\nvoid main() {\n\ttc = vec2(gl_VertexID == 1 ? 2.0 : 0.0, gl_VertexID == 2 ? 2.0 : 0.0);\n\tgl_Position = vec4(tc * 2.0 - 1.0, 0.0, 1.0);\n}\n",
-		"in vec2 tc;\nuniform sampler2D map;\nuniform float gamma;\nout vec4 result;\nvoid main() {\n\tresult = vec4(pow(texture(map, tc).rgb, vec3(gamma)), 1.0);\n}\n");
+		"IN vec4 position;\nOUT vec2 tc;\nvoid main() {\n\ttc = position.xy * 0.5 + 0.5;\n\tgl_Position = position;\n}\n",
+		"IN vec2 tc;\nuniform sampler2D map;\nuniform float gamma;\nvoid main() {\n\tRESULT = vec4(pow(TEXTURE(map, tc).rgb, vec3(gamma)), 1.0);\n}\n");
 	present_gamma = gl.GetUniformLocation(present_program, "gamma");
 	control_program = build(
-		"out vec2 tc;\nvoid main() {\n\ttc = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);\n\tgl_Position = vec4(tc, 0.0, 1.0);\n}\n",
+		"IN vec4 position;\nOUT vec2 tc;\nvoid main() {\n\ttc = position.xy;\n\tgl_Position = position;\n}\n",
 		// look: number of lines, size of a pixel, 1 when pressed, half width of a line; tone: strength, and that of a dark ground without anything on it.
 		// A disc with a ring at its edge and the lines on it; both have a dark edge, so that they are seen before a bright wall
-		"in vec2 tc;\nuniform vec4 line[12];\nuniform vec4 look, tone;\nout vec4 result;\nvoid main() {\n\tfloat d = length(tc), n = 1.0;\n"
-		"\tif (tone.y > 0.0) {\n\t\tresult = vec4(0.0, 0.0, 0.0, tone.y);\n\t\treturn;\n\t}\n"
-		"\tfor (int i = 0; i < int(look.x); i++) {\n\t\tvec2 a = tc - line[i].xy, b = line[i].zw - line[i].xy;\n"
+		"IN vec2 tc;\nuniform vec4 line[12];\nuniform vec4 look, tone;\nvoid main() {\n\tfloat d = length(tc), n = 1.0;\n"
+		"\tif (tone.y > 0.0) {\n\t\tRESULT = vec4(0.0, 0.0, 0.0, tone.y);\n\t\treturn;\n\t}\n"
+		"\tfor (int i = 0; i < 12; i++) {\n\t\tif (i >= int(look.x))\n\t\t\tbreak;\n\t\tvec2 a = tc - line[i].xy, b = line[i].zw - line[i].xy;\n"
 		"\t\tn = min(n, length(a - b * clamp(dot(a, b) / dot(b, b), 0.0, 1.0)));\n\t}\n"
 		"\tfloat a = mix(0.18, 0.5, look.z) * (1.0 - smoothstep(1.0 - look.y, 1.0, d));\n"
 		"\ta = max(a, 0.6 * (1.0 - smoothstep(0.4 * look.w, 0.4 * look.w + look.y, abs(d - 0.98 + 0.4 * look.w))));\n"
 		"\ta = max(a, 0.8 * (1.0 - smoothstep(look.w, look.w + look.y, n)));\n"
 		"\tfloat e = 0.45 * max(1.0 - smoothstep(look.w, 2.5 * look.w, n), 1.0 - smoothstep(0.4 * look.w, 2.0 * look.w, abs(d - 0.98 + 0.4 * look.w)));\n"
-		"\te *= 1.0 - smoothstep(1.0 - look.y, 1.0, d);\n\tfloat both = a + e * (1.0 - a);\n\tresult = vec4(vec3(a / max(both, 0.001)), both * tone.x);\n}\n");
+		"\te *= 1.0 - smoothstep(1.0 - look.y, 1.0, d);\n\tfloat both = a + e * (1.0 - a);\n\tRESULT = vec4(vec3(a / max(both, 0.001)), both * tone.x);\n}\n");
 	control_line = gl.GetUniformLocation(control_program, "line[0]");
 	control_look = gl.GetUniformLocation(control_program, "look");
 	control_tone = gl.GetUniformLocation(control_program, "tone");
@@ -620,7 +687,7 @@ void render_device_t::draw_controls()
 	int w, h;
 
 	port_window_size(&w, &h);
-	gl.UseProgram(control_program);
+	cover(control_program);
 	gl.Enable(GL_BLEND);
 	gl.BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	for (int k = 0; k < PORT_CONTROLS; k++) {
@@ -645,33 +712,24 @@ void render_device_t::present()
 	if (port_on_swap) {
 		if (port_controls_in_shot && port_controls_shown) {
 			gl.BindFramebuffer(GL_FRAMEBUFFER, frame.id);
-			gl.Disable(GL_DEPTH_TEST);
-			gl.Disable(GL_CULL_FACE);
-			gl.DisableVertexAttribArray(A_POSITION);
 			draw_controls();
+		}
+		if (GLuint wrong = gl.GetError()) {
+			if (!(bad_states & 8))
+				error("<gl> error %x", wrong);
+			bad_states |= 8;
 		}
 		port_on_swap();
 	}
 	port_window_size(&w, &h);
 	gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
 	gl.Viewport(0, 0, w, h);
-	gl.Disable(GL_DEPTH_TEST);
-	gl.Disable(GL_BLEND);
-	gl.Disable(GL_CULL_FACE);
-	gl.UseProgram(present_program);
-	gl.Uniform1f(present_gamma, gamma);
-	gl.ActiveTexture(GL_TEXTURE0);
-	gl.BindTexture(GL_TEXTURE_2D, frame.color);
-	gl.DisableVertexAttribArray(A_POSITION);
-	gl.DrawArrays(GL_TRIANGLES, 0, 3);
+	show(&frame, gamma);
 	if (port_controls_shown)
 		draw_controls();
 	port_widescreen = (float)v_atof(r_widescreen.get_value()) / 100.0f;
 	port_gl_swap(gl_sync.get_value()[0] != '0', v_atof(r_maxfps.get_value()));
 
-	program = 0;
-	bound[0] = 0;
-	gl.EnableVertexAttribArray(A_POSITION);
 	gl.Enable(GL_DEPTH_TEST);
 	if (scale != v_atoi(r_scale.get_value()))
 		open_frame(frame.width, frame.height);
@@ -881,7 +939,7 @@ void render_device_t::hw_load(c_item_t *item)
 	}
 	rgba = (unsigned char *)malloc(mip_width * mip_height * 4);
 	to_rgba(rgba, mip_surface, mip_width * mip_height, image->type, texture->alpha);
-	gl.TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, mip_width, mip_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+	gl.TexImage2D(GL_TEXTURE_2D, 0, es2 ? GL_RGBA : GL_RGBA8, mip_width, mip_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
 	free(rgba);
 	mip_destroy();
 	free(built);

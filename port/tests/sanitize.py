@@ -25,8 +25,8 @@ RUNS = {
     'fight': (MENU + '5000 map e01p01_a01\n10500 give health 1000\n10600 give all\n' + WALK + '30000 kill\n34000 key 0x1c\n40000 quit\n', []),
     # A game that is begun, gets its name (Enter: My Game), goes on in the second part of episode 2 (`map` alone is not a game that can be saved), is saved there, loaded three ways, and saved with the question for the name
     'saves': (MENU + '5000 new 1\n9000 map e01p02_a01\n11000 key 0x1c\n13000 load "My Game" 1 1 1 r\n20000 key 0x39\n24000 give all\n25000 quicksave\n27000 quickload 1\n31000 save\n33000 key 0x1c\n36000 load "My Game" 1 1 1 q\n43000 load "My Game" 1 1 1 r\n50000 key 0x39\n51000 quit\n', []),
-    # Little memory for models, sounds and pictures, so blocks are thrown away, moved and loaded again all the time
-    'pool': (MENU + '5000 map e01p01_a01\n10500 give health 1000\n' + WALK + ''.join(f'{11200 + 700 * i} {("mm_defrag", "mm_flush")[i % 2]}\n' for i in range(24)) + '30000 map e02p01_a01\n38000 mm_defrag\n39000 mm_flush\n42000 quit\n', ['-env', 'mm_pool_size=9999999']),
+    # The smallest pool there is, 32 MB (-env mm_pool_size cannot say it: the number goes through '%g' as in the original). Little memory for models, sounds and pictures, so blocks are thrown away, moved and loaded again all the time
+    'pool': (MENU + '5000 map e01p01_a01\n10500 give health 1000\n' + WALK + ''.join(f'{11200 + 700 * i} {("mm_defrag", "mm_flush")[i % 2]}\n' for i in range(24)) + '30000 map e02p01_a01\n38000 mm_defrag\n39000 mm_flush\n42000 quit\n', [], {'DUKEMP_RAM_MB': '48'}),
 }
 # Places that the original has as well and that can do no harm: (kind, file, why)
 KNOWN = [('reference binding to null pointer', 'array.h', 'the address of the first element of an empty array; nobody reads it'),
@@ -69,7 +69,7 @@ def main():
         else: jobs.append((n, *RUNS[n]))
     found = {}; ok = True
     with ThreadPoolExecutor(a.jobs) as ex:
-        for name, r in ex.map(lambda j: one(a, *j), jobs):
+        for name, r in ex.map(lambda j: one(a, *j[:3], env=j[3] if len(j) > 3 else {}), jobs):
             text = (r.dir / 'stderr.txt').read_text(encoding='latin1'); l = [x for x in reports(text) if not any(k in x[0] and f in x[1] for k, f, _ in KNOWN)]; print(f'{name}: exit code {r.code} after {r.time:.0f} s, {len(l)} reports, errors {collections.Counter(r.errors).most_common(3)}', flush=True); ok &= r.code == 0 and not l
             for kind, place, head, calls in l: x = found.setdefault((kind, place), [0, set(), head, calls]); x[0] += 1; x[1].add(name)
     for (kind, place), (n, runs, head, calls) in sorted(found.items(), key=lambda x: -x[1][0]):

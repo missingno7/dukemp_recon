@@ -53,7 +53,12 @@ unsigned long long port_frame_us()
 unsigned long long port_counter() { return SDL_GetPerformanceCounter(); }
 unsigned int port_counts_per_us() { return (unsigned int)SDL_max(SDL_GetPerformanceFrequency() / 1000000, 1); }
 const char *port_platform() { return SDL_GetPlatform(); }
-int port_ram_mb() { return SDL_GetSystemRAM(); }
+// DUKEMP_RAM_MB: the checks play a machine with little memory
+int port_ram_mb()
+{
+	const char *mb = SDL_getenv("DUKEMP_RAM_MB");
+	return mb ? SDL_atoi(mb) : SDL_GetSystemRAM();
+}
 
 size_t port_block_size(void *p)
 {

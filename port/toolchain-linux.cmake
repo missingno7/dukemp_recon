@@ -1,12 +1,19 @@
-# 64-bit Linux, to play. Clang compiles (src/ needs -fms-extensions and -ivfsoverlay). DUKEMP_SYSROOT: the libraries and headers of an older system, so that the
+# 64-bit Linux, to play, on x86_64 and on ARM64 (Raspberry Pi 4 and 5, handhelds): for the processor of the computer that builds, or for DUKEMP_CPU with a sysroot, lld and
+# the LLVM tools (DUKEMP_BINUTILS). Clang compiles (src/ needs -fms-extensions and -ivfsoverlay). DUKEMP_SYSROOT: the libraries and headers of an older system, so that the
 # program also runs there; the release uses those of Ubuntu 22.04 (glibc 2.35). DUKEMP_SDL: an installed SDL3. The program for tests has a file of its own, tests/sanitize/toolchain-linux.cmake.
 set(CMAKE_SYSTEM_NAME Linux)
-set(CMAKE_SYSTEM_PROCESSOR x86_64)
+set(DUKEMP_CPU "${CMAKE_HOST_SYSTEM_PROCESSOR}" CACHE STRING "x86_64 or aarch64")
+set(CMAKE_SYSTEM_PROCESSOR ${DUKEMP_CPU})
 set(CMAKE_C_COMPILER clang)
 set(CMAKE_CXX_COMPILER clang++)
 set(DUKEMP_SYSROOT "" CACHE PATH "")
 set(DUKEMP_SDL "" CACHE PATH "")
-set(CMAKE_TRY_COMPILE_PLATFORM_VARIABLES DUKEMP_SYSROOT DUKEMP_SDL)
+set(CMAKE_TRY_COMPILE_PLATFORM_VARIABLES DUKEMP_SYSROOT DUKEMP_SDL DUKEMP_CPU)
+if(NOT DUKEMP_CPU STREQUAL CMAKE_HOST_SYSTEM_PROCESSOR)
+    set(CMAKE_C_COMPILER_TARGET ${DUKEMP_CPU}-linux-gnu)
+    set(CMAKE_CXX_COMPILER_TARGET ${DUKEMP_CPU}-linux-gnu)
+    set(CMAKE_EXE_LINKER_FLAGS_INIT -fuse-ld=lld)
+endif()
 if(DUKEMP_SYSROOT)
     set(CMAKE_SYSROOT "${DUKEMP_SYSROOT}")
 endif()

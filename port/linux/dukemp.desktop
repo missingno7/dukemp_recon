@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=DukeMP port
+Comment=Port of Duke Nukem: Manhattan Project; needs the data of the game
+Exec=dukemp
+Icon=dukemp
+Categories=Game;ActionGame;

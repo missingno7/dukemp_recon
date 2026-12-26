@@ -23,13 +23,15 @@ None of these third-party files belongs into this repository.
 The build puts `SDL3.dll` beside `dukemp.exe`. To play: put the folder with both into the folder of the game and start `dukemp.exe`. It finds the game in its own folder or the one above and writes only
 into its own folder (into `dukemp-port` when it lies among the files of the game). For work on the port: `DUKEMP_DATA` = the folder of the game (only read), current folder = the place for what the game writes.
 
-## Linux (64-bit x86)
+A 32-bit program, only to test the 32-bit code: the same with `port/toolchain-pc32.cmake`; it needs mingw32 of MSYS2 and SDL3 for it.
+
+## Linux (64-bit x86 and ARM64)
 
     cmake -S port -B out -G Ninja -DCMAKE_TOOLCHAIN_FILE=<absolute path>/port/toolchain-linux.cmake -DDUKEMP_SDL=<installed SDL3> -DDUKEMP_XIPH=<folder> -DCMAKE_BUILD_TYPE=RelWithDebInfo
     ninja -C out main
 
 Needs Clang (21 was used), binutils and Python 3. `-DDUKEMP_SYSROOT=` takes headers and libraries of an older system: with those of Ubuntu 22.04 the program needs glibc 2.34 or newer. The build copies `libSDL3.so.0` beside
-`dukemp`, where it is looked for first. To play: as on Windows. The checks below run there too: `--exe out/dukemp --data <folder of the game>`.
+`dukemp`, where it is looked for first. `-DDUKEMP_CPU=aarch64` builds for ARM64 on a PC and needs a sysroot. `port/linux/pack.sh` makes the folder of an AppImage or of PortMaster. To play: as on Windows. The checks below run there too: `--exe out/dukemp --data <folder of the game>`.
 
 ## A release
 
@@ -45,6 +47,8 @@ The icon is drawn by `port/tools/icon.py` and is our own; `--check` shows whethe
 
 gives `build/run/android/gradle/outputs/apk/debug/dukemp-debug.apk`. All that is made goes to `build/run/android`. The APK has no data of the game and is signed with the debug key of the computer.
 Android Studio would write `port/android/local.properties` and `port/android/.gradle/`: these two belong into `.gitignore`.
+
+For Android 5 and newer on 32-bit ARM: `-Plegacy=true` ([PLATFORMS.md](PLATFORMS.md)).
 
 To play: copy the folder of the game (with `prism3d.ini` and `duke` in it) to the device, start the app and choose that folder. The app copies it (227 MB) into its own storage; the original can then be deleted.
 
@@ -71,6 +75,7 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py frames` | a walk and a jump are the same at 30, 60, 120 and 240 frames in a second, and the steps are even |
 | `... run.py shapes` | a wide window frames the world as the original: the width of 4:3, less above and below; shots fly equally far; size and render scale change while the game runs; with `r_widescreen 100` all of the 4:3 picture and more at the sides |
 | `... run.py filters` | a level with each of the four texture filters: each looks different, anisotropic shows more of the road |
+| `... run.py drivers` | the menu and a level look the same with OpenGL 3.3, ES 3.0 and ES 2.0, and through ANGLE where the Android emulator is installed |
 | `... run.py limit` | the limits for frames in a second, with and without waiting for the screen, by the clock of the computer |
 | `... run.py input` | milestone d: keyboard, mouse, a gamepad pretended by SDL choose QUIT in the menu |
 | `... run.py sound` | milestone d: loudness of the mixed sound in a level, silence when switched off |
@@ -107,7 +112,9 @@ The builds for the sanitizers are only for tests:
 
 The one for Linux draws nothing and does not wait for the screen: with `none` it plays an hour in some minutes, for `soak.py`.
 
-Environment variables for tests: `DUKEMP_HIDDEN=1`, `DUKEMP_WINDOW=1600x720` (a window of that size in the place of the whole screen), `DUKEMP_STEP=8333` (every frame lasts that many microseconds), `DUKEMP_CLOCK=4294940` (the clock starts as if the program had run that many seconds: 2147460 and 4294940 are shortly before the ends of 31 and 32 bits of milliseconds), `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1`, `DUKEMP_TALK=1` (lines of the script come on standard input and are answered on standard output, `engine/check.cpp`; together with `DUKEMP_STEP` nothing is shown and the game runs as fast as it can),
+`port/tests/sanitize/toolchain-align.cmake` builds a 32-bit program that reports every access to an address that is not aligned (for ARMv7).
+
+Environment variables for tests: `DUKEMP_GL=core`, `es3` or `es2` (only that OpenGL; for players too), `DUKEMP_RAM_MB=48` (as if the computer had that much memory), `DUKEMP_HIDDEN=1`, `DUKEMP_WINDOW=1600x720` (a window of that size in the place of the whole screen), `DUKEMP_STEP=8333` (every frame lasts that many microseconds), `DUKEMP_CLOCK=4294940` (the clock starts as if the program had run that many seconds: 2147460 and 4294940 are shortly before the ends of 31 and 32 bits of milliseconds), `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1`, `DUKEMP_TALK=1` (lines of the script come on standard input and are answered on standard output, `engine/check.cpp`; together with `DUKEMP_STEP` nothing is shown and the game runs as fast as it can),
 `DUKEMP_TOUCH=1` (controls for fingers on the PC). The debug APK takes them from the intent: `am start -n org.dukemp.port/.GameActivity --es DUKEMP_SCRIPT script.txt`.
 A crash prints addresses on stderr; `python -I port/tools/trace.py dukemp.exe < stderr.txt` names them.
 

@@ -1,6 +1,6 @@
 # Survey: src/ in front of a 64-bit compiler
 
-Clang 19 of the Android NDK 28.2, `aarch64-linux-android29`, syntax only, C++98 with Microsoft extensions. 510 C++ units of `config/link.json`.
+Clang 19 of the Android NDK 28.2, `aarch64-linux-android29` (21 since 2026-12-26), syntax only, C++98 with Microsoft extensions. 510 C++ units of `config/link.json`.
 Repeat it with `python -I port/tools/survey.py --raw`; after the port layer without `--raw`.
 
 ## Unmodified, without the port layer: 1 of 510 units compiles
@@ -20,7 +20,7 @@ Repeat it with `python -I port/tools/survey.py --raw`; after the port layer with
 
 The compiler stops counting in a unit after a missing header, so more shows only behind the first layer.
 
-## With the port layer: 592 of 592 units, both targets
+## With the port layer: 592 of 592 units, all four targets (`android`, `armv7`, `mingw`, `mingw32`)
 
 These are all units of the modules in the port, Granny and Bink included. 13 units are not compiled (`replaced.txt`).
 

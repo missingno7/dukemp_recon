@@ -733,7 +733,7 @@ def state(g):
     """What a save has to hold: the things of the level with place and health, and the player"""
     l = {}
     for e in g.list():
-        if len(e.uid) < 11 and e.uid.isdigit() and e.type & 1 and e.cls not in ('actor_player', 'actor_camera', 'player_start') and not re.match('actor_proj|actor_expl|particle|decal|actor_debris|actor_gib|sound|actor_weap', e.cls): l.setdefault((e.cls, e.name), []).append((e.pos, e.health))
+        if e.uid.isdigit() and e.type & 1 and e.cls not in ('actor_player', 'actor_camera', 'player_start') and not re.match('actor_proj|actor_expl|particle|decal|actor_debris|actor_gib|sound|actor_weap', e.cls): l.setdefault((e.cls, e.name), []).append((e.pos, e.health))
     p = g.player(); return l, {k: p.get(k) for k in HOLDS}, tuple(map(float, p['pos'].split()))
 
 

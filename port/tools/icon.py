@@ -69,7 +69,8 @@ def files():
     for s, b in zip(sizes, images): ico += struct.pack('<4B2H2I', s % 256, s % 256, 0, 0, 1, 32, len(b), at); at += len(b)
     ico += b''.join(images)
     res = 'android/src/main/res/'
-    return {'icon/dukemp.svg': svg('square').encode(), 'icon/dukemp.png': images[-1], 'icon/dukemp.ico': ico, res + 'mipmap-anydpi/icon.xml': ADAPTIVE.encode(),
+    return {'icon/dukemp.svg': svg('square').encode(), 'icon/dukemp.png': images[-1], 'icon/dukemp.ico': ico, res + 'mipmap-anydpi-v26/icon.xml': ADAPTIVE.encode(), res + 'mipmap-xxxhdpi/icon.png': png(192),     # the picture is for Android before 8
+           
             res + 'drawable/icon_background.xml': drawable([('M0 0H108V108H0Z', SKY)], 'The sky.').encode(), res + 'drawable/icon_foreground.xml': drawable(SHAPES, 'Sun and city.').encode(),
             # one colour, chosen by the system: the sign above the city
             res + 'drawable/icon_monochrome.xml': drawable([(SIGN, '#ffffff'), (houses(FRONT) + TOWER, '#ffffff')], 'For icons in the colours of the system.').encode()}

@@ -1700,7 +1700,7 @@
     [
      "src/include/prism3d/snd.h",
      "extern snd_device_t *snd_device;\n",
-     "#include \"snd_layout.h\"\nPORT_SND_LAYOUT(unk_58); PORT_SND_AT(unk_5c, 116); PORT_SND_AT(unk_60, PORT_SND_DEVICE_PART);\n_Static_assert(sizeof(snd_element_t) == PORT_SND_SIZE, \"snd_element_t\");\n\nextern snd_device_t *snd_device;\n"
+     "#include \"snd_layout.h\"\nPORT_SND_LAYOUT(unk_58); PORT_SND_AT(unk_5c, PORT_SND_TAG + PORT_P + 4); PORT_SND_AT(unk_60, PORT_SND_DEVICE_PART);\n_Static_assert(sizeof(snd_element_t) == PORT_SND_SIZE, \"snd_element_t\");\n\nextern snd_device_t *snd_device;\n"
     ],
     [
      "src/p3shared/snd_device.cpp",
@@ -1742,6 +1742,106 @@
      "src/duke_base/classes/decal_pmd_e.cpp",
      "\t\tvfs_read(file, shard, sizeof(pmd_shard_t));\n",
      "\t\tchar block[sizeof(pmd_shard_file_t)] = { 0 };\n\t\tvfs_read(file, block, sizeof(block));\n\t\tpmd_shard_from_file(shard, block);\n"
+    ]
+   ]
+  },
+  {
+   "why": "processors other than the PC's need numbers at addresses that are multiples of their size (32-bit ARM stops the program otherwise): items of the block allocator begin at multiples of 8, for the 64-bit times of vtimer_t",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/bmem.cpp",
+     "\tstr_size = (size + 3) & ~3;",
+     "\tstr_size = (size + 7) & ~7;"
+    ],
+    [
+     "src/p3shared/bmem.cpp",
+     "\t\tf_free_item = (char *)f_block + sizeof(void *);",
+     "\t\tf_free_item = (char *)f_block + 8;"
+    ],
+    [
+     "src/p3shared/bmem.cpp",
+     "\treturn mem_sys_alloc(str_anum * str_size + sizeof(void *));",
+     "\treturn mem_sys_alloc(str_anum * str_size + 8);"
+    ]
+   ]
+  },
+  {
+   "why": "the same for the geometry of a frame: a block with an odd number of indices left the next one at an odd place",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/rend_cache.cpp",
+     "\tcache_next = p + size;",
+     "\tcache_next = p + ((size + 7) & ~7);"
+    ]
+   ]
+  },
+  {
+   "why": "the same for the text of the interface: an item is followed by letters and one byte; it now takes a multiple of four bytes. The buffer grows by as much as that can cost",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/pml_buffer.cpp",
+     "pml_buffer_t::pml_buffer_t(int n)\n",
+     "// Bytes of an item with its text and the byte with the size of both, so that the next one stands at a multiple of four\nstatic int item_size(int length)\n{\n\treturn (sizeof(pml_item_t) + length + 1 + 3) & ~3;\n}\n\npml_buffer_t::pml_buffer_t(int n)\n"
+    ],
+    [
+     "src/p3shared/pml_buffer.cpp",
+     "\t\tposition += sizeof(pml_item_t) + item->length + 1;",
+     "\t\tposition += item_size(item->length);"
+    ],
+    [
+     "src/p3shared/pml_buffer.cpp",
+     "\tint total = sizeof(pml_item_t) + length;",
+     "\tint total = item_size(length) - 1;"
+    ],
+    [
+     "src/prism3d/pml.cpp",
+     "new pml_buffer_t(0x20000)",
+     "new pml_buffer_t(0x20000 + 0x2000)"
+    ]
+   ]
+  },
+  {
+   "why": "the same for files: a block of the geometry file can begin at any even place, so it is copied",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/gdata.cpp",
+     "\t\tgdata_mesh_t *mesh = (gdata_mesh_t *)in.read(sizeof(gdata_mesh_t));",
+     "\t\tgdata_mesh_t copy, *mesh = &copy;\n\t\tin.read(mesh, sizeof(gdata_mesh_t));"
+    ],
+    [
+     "src/p3shared/gdata.cpp",
+     "\t\tgdata_mesh_t *m = (gdata_mesh_t *)in.read(sizeof(gdata_mesh_t));",
+     "\t\tgdata_mesh_t copy, *m = &copy;\n\t\tin.read(m, sizeof(gdata_mesh_t));"
+    ],
+    [
+     "src/duke_base/map_resources.cpp",
+     "\t\tsector_t *sector = (sector_t *)out.write(sizeof(sector_t));",
+     "\t\tout.align(4);\n\t\tsector_t *sector = (sector_t *)out.write(sizeof(sector_t));"
+    ]
+   ]
+  },
+  {
+   "why": "the same for single numbers read through a pointer of another type",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/ui_hdl_shortcuts_e.cpp",
+     "*(unsigned short *)data == 0x1c && (*(int *)extra & 0xc)",
+     "*(unsigned short *)data == 0x1c && (*(unsigned char *)extra & 0xc)"
+    ],
+    [
+     "src/p3shared/png.cpp",
+     "\t\t\t*(short *)d = *(const short *)color;",
+     "\t\t\td[0] = color[0];\n\t\t\td[1] = color[1];"
+    ],
+    [
+     "src/p3shared/hbmp.cpp",
+     "\t*(unsigned short *)d = *(const unsigned short *)s;\n\td[2] = s[2];",
+     "\td[0] = s[0];\n\td[1] = s[1];\n\td[2] = s[2];"
     ]
    ]
   }

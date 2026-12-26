@@ -60,7 +60,7 @@ static const char *play_id(entity_t *e)
 	static int n;
 	char *t = text[n++ & 3];
 	if (e->uid == -1)
-		sprintf(t, "%p", (void *)e);
+		sprintf(t, "@%p", (void *)e);
 	else
 		sprintf(t, "%d", e->uid);
 	return t;

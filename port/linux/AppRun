@@ -1,0 +1,16 @@
+#!/bin/sh
+# Start of the AppImage. It lies in the folder of the installed game, the one with prism3d.ini and the folder duke, or in a folder in it. Settings and saved games go beside it.
+here=$(dirname "$(readlink -f "$0")")
+lies=$(dirname "$(readlink -f "${APPIMAGE:-$0}")")
+for game in "$lies" "$lies/.."; do
+    if [ -z "$DUKEMP_DATA" ] && [ -f "$game/prism3d.ini" ] && [ -f "$game/duke/base/db_cor.zipfs" ]; then
+        export DUKEMP_DATA="$game"
+        if [ -z "$DUKEMP_HOME" ]; then
+            DUKEMP_HOME="$lies/dukemp-port"
+            mkdir -p "$DUKEMP_HOME" 2>/dev/null && [ -w "$DUKEMP_HOME" ] || DUKEMP_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/dukemp-port"
+            mkdir -p "$DUKEMP_HOME"
+            export DUKEMP_HOME
+        fi
+    fi
+done
+exec "$here/dukemp" "$@"

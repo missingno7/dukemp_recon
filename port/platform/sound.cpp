@@ -63,7 +63,7 @@ struct snd_element_t {  // as the engine has it in the port (prism3d/snd.h after
 	float heard;            // volume without the distance
 	char unused[0x20 - sizeof(port_voice_t *) - sizeof(float)];
 };
-PORT_SND_LAYOUT(priofactor); PORT_SND_AT(unk_5c, 116); PORT_SND_AT(voice, PORT_SND_DEVICE_PART);
+PORT_SND_LAYOUT(priofactor); PORT_SND_AT(unk_5c, PORT_SND_TAG + PORT_P + 4); PORT_SND_AT(voice, PORT_SND_DEVICE_PART);
 _Static_assert(sizeof(snd_element_t) == PORT_SND_SIZE, "snd_element_t");
 
 struct samples_t {  // the data of an item; the samples follow

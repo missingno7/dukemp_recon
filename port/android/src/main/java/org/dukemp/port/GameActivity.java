@@ -2,14 +2,13 @@ package org.dukemp.port;
 
 import android.content.Intent;
 import android.hardware.display.DisplayManager;
-import android.media.AudioAttributes;
-import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.system.ErrnoException;
 import android.system.Os;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.Display;
 import android.view.Gravity;
@@ -40,7 +39,7 @@ public class GameActivity extends SDLActivity {
     private final CountDownLatch ready = new CountDownLatch(1);
     private File data;
     private AudioManager audio;
-    private AudioFocusRequest focus;
+    private final AudioManager.OnAudioFocusChangeListener focus = change -> silence(change != AudioManager.AUDIOFOCUS_GAIN);
 
     private LinearLayout setup;
     private TextView message;
@@ -66,12 +65,8 @@ public class GameActivity extends SDLActivity {
         if (mBrokenLibraries)
             return;
 
-        audio = getSystemService(AudioManager.class);
-        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-            .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build())
-            .setOnAudioFocusChangeListener(change -> silence(change != AudioManager.AUDIOFOCUS_GAIN)).build();
-
-        getSystemService(DisplayManager.class).registerDisplayListener(display, null);
+        audio = (AudioManager) getSystemService(AUDIO_SERVICE);
+        ((DisplayManager) getSystemService(DISPLAY_SERVICE)).registerDisplayListener(display, null);
         mSurface.getHolder().addCallback(new SurfaceHolder.Callback() {
             @Override
             public void surfaceCreated(SurfaceHolder holder) { }
@@ -88,7 +83,7 @@ public class GameActivity extends SDLActivity {
         if (missing.isEmpty())
             ready.countDown();
         else
-            showSetup(data.exists() ? "Files of the game are missing: " + String.join(", ", missing) : null);
+            showSetup(data.exists() ? "Files of the game are missing: " + TextUtils.join(", ", missing) : null);
     }
 
     private final DisplayManager.DisplayListener display = new DisplayManager.DisplayListener() {
@@ -109,6 +104,10 @@ public class GameActivity extends SDLActivity {
     /** Asks for the highest rate that the screen has at its present size. SDL does not, and Android then often stays at 60. The system may still decide otherwise. */
     private void fastest() {
         Display d = getWindowManager().getDefaultDisplay();
+        if (Build.VERSION.SDK_INT < 23) {   // knows no modes
+            refreshRate(d.getRefreshRate());
+            return;
+        }
         Display.Mode now = d.getMode(), best = now;
         for (Display.Mode m : d.getSupportedModes())
             if (m.getPhysicalWidth() == now.getPhysicalWidth() && m.getPhysicalHeight() == now.getPhysicalHeight() && m.getRefreshRate() > best.getRefreshRate())
@@ -163,22 +162,22 @@ public class GameActivity extends SDLActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (focus != null)
-            silence(audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED);
+        if (audio != null)
+            silence(audio.requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        if (focus != null)
-            audio.abandonAudioFocusRequest(focus);
+        if (audio != null)
+            audio.abandonAudioFocus(focus);
     }
 
     @Override
     protected void onDestroy() {
         if (ready.getCount() > 0 && mSDLThread != null)
             mSDLThread.interrupt();
-        getSystemService(DisplayManager.class).unregisterDisplayListener(display);
+        ((DisplayManager) getSystemService(DISPLAY_SERVICE)).unregisterDisplayListener(display);
         super.onDestroy();
         // The variables of the engine are used up; the next start needs a new process.
         System.exit(0);

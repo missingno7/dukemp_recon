@@ -1,6 +1,6 @@
 """Compile every unit of the port in syntax-only mode with a 64-bit compiler and classify what it says.
 
-  python -I port/tools/survey.py [--raw] [--target android|mingw] [--show CLASS] [--module M] [--casts]
+  python -I port/tools/survey.py [--raw] [--target android|armv7|mingw|mingw32] [--show CLASS] [--module M] [--casts]
   --raw     only src/ of the game, without port/include: what the unmodified source costs before the port layer (this is the survey of docs/SURVEY.md)
   --casts   also the harmless casts of port/pointer_casts.txt
 Exit code 1 when something is left.
@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 NDK = Path(os.environ.get('ANDROID_NDK') or os.environ['LOCALAPPDATA'] + '/Android/Sdk/ndk/28.2.13676358')
 CLANG = NDK / 'toolchains/llvm/prebuilt/windows-x86_64/bin/clang++.exe'
-TARGET = {'android': ['--target=aarch64-linux-android29'], 'mingw': ['--target=x86_64-w64-mingw32', '--sysroot=C:/msys64/mingw64']}
+TARGET = {'android': ['--target=aarch64-linux-android21'], 'armv7': ['--target=armv7a-linux-androideabi21'], 'mingw32': ['--target=i686-w64-mingw32', '--sysroot=C:/msys64/mingw32'], 'mingw': ['--target=x86_64-w64-mingw32', '--sysroot=C:/msys64/mingw64']}
 RULES = [
  ('missing system header', r"file not found"),
  ('assembler', r'asm|unknown register name|__asm|instruction'),
@@ -47,7 +47,7 @@ PORT = ['-nostdinc++', '-ivfsoverlay', 'build/run/overlay/overlay.yaml', '-Iport
 
 def command(target, extra, raw=False):
     """syntax check of one unit; the CMake build has the same options"""
-    return [str(CLANG), *([] if raw else [*PORT[:4], *(['-Iport/include/posix'] if target == 'android' else []), *PORT[4:]]), *TARGET[target], '-fsyntax-only', '-std=gnu++98', '-fms-extensions', '-ferror-limit=0', '-Wno-everything',
+    return [str(CLANG), *([] if raw else [*PORT[:4], *(['-Iport/include/posix'] if target in ('android', 'armv7') else []), *PORT[4:]]), *TARGET[target], '-fsyntax-only', '-std=gnu++98', '-fms-extensions', '-ferror-limit=0', '-Wno-everything',
             *('-Werror=' + x for x in ('int-to-pointer-cast', 'void-pointer-to-int-cast', 'pointer-to-int-cast', 'int-to-void-pointer-cast', 'void-pointer-to-enum-cast')), '-fno-caret-diagnostics', '-Isrc', '-Isrc/include', *extra]
 
 

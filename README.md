@@ -81,7 +81,7 @@ A few rules keep the result honest:
 ## Port
 
 [`port/`](port) turns the same source into a 64-bit program for Windows, Linux and Android. Window, picture, sound and input are written on SDL3 instead of DirectX. It is a separate layer: it never changes
-`src/`, which stays the reconstruction ([design](port/docs/ARCHITECTURE.md), [building](port/docs/BUILD.md)). On a 64-bit PC a script plays the whole game, from the first level to the closing credits, on all three difficulties ([`play.py`](port/tests/play.py)); it puts the player at each place, so no person has walked all the ways yet. The Android app is played by touch and runs on a phone at 120 frames per second; long play on a phone is not tested yet. Characters move with the reconstructed Granny.
+`src/`, which stays the reconstruction ([design](port/docs/ARCHITECTURE.md), [building](port/docs/BUILD.md), [other platforms](port/docs/PLATFORMS.md)). On a 64-bit PC a script plays the whole game, from the first level to the closing credits, on all three difficulties ([`play.py`](port/tests/play.py)); it puts the player at each place, so no person has walked all the ways yet. The Android app is played by touch and runs on a phone at 120 frames per second; long play on a phone is not tested yet. Characters move with the reconstructed Granny.
 
 ## What you need
 

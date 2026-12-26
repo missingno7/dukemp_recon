@@ -79,7 +79,7 @@ The copies exist only in the build folder; the compiler sees them at the path of
 
 `src/gl` was not kept. It is fixed function throughout (`glMatrixMode`, `glTexEnv`, `glTexGen`, `glAlphaFunc`, `glFog`, client arrays, `glLockArraysEXT`), and none of that exists in OpenGL ES 3;
 it would need a translation layer such as gl4es. The state the engine asks for is small: texture environments replace, modulate and add, alpha test, fog, sphere map, texture matrix.
-`render.cpp` makes one short shader per combination and is the same for GL 3.3 and ES 3.0. `src/gl` stays the description of what each state means.
+`render.cpp` makes one short shader per combination and is the same for GL 3.3, ES 3.0 and ES 2.0; which one the driver has is found out at the start, on every system (`PLATFORMS.md`, with what ES 2.0 lacks). `src/gl` stays the description of what each state means.
 The engine draws into a buffer of the size of the window; at the end that is brought to the window with gamma.
 Known differences: textures always have 8 bits per channel (`gl_tex_quality` has no effect); mip levels come from the driver; a LOD bias of 1.0 counts as none.
 

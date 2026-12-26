@@ -2,6 +2,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <stdio.h>
+#ifdef _WIN64
 
 static LONG WINAPI crashed(EXCEPTION_POINTERS *e)
 {
@@ -29,6 +30,21 @@ static LONG WINAPI crashed(EXCEPTION_POINTERS *e)
 }
 
 extern "C" void port_crash_log() { SetUnhandledExceptionFilter(crashed); }
+#else  // 32 bits: the chain of frames, with -fno-omit-frame-pointer
+static LONG WINAPI crashed(EXCEPTION_POINTERS *e)
+{
+	DWORD base = (DWORD)GetModuleHandle(0), *f = (DWORD *)e->ContextRecord->Ebp;
+
+	fprintf(stderr, "crash %08lx access %p\nat %lx\n", e->ExceptionRecord->ExceptionCode, (void *)(e->ExceptionRecord->NumberParameters > 1 ? e->ExceptionRecord->ExceptionInformation[1] : 0), e->ContextRecord->Eip - base);
+	for (int i = 0; i < 40 && f && !IsBadReadPtr(f, 8); i++, f = (DWORD *)f[0])
+		fprintf(stderr, "at %lx\n", f[1] - base);
+	fflush(stderr);
+	TerminateProcess(GetCurrentProcess(), 3);
+	return EXCEPTION_EXECUTE_HANDLER;
+}
+
+extern "C" void port_crash_log() { SetUnhandledExceptionFilter(crashed); }
+#endif
 #else
 extern "C" void port_crash_log() {}
 #endif
