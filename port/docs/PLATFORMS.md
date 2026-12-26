@@ -2,20 +2,19 @@
 
 As of 2026-12-26. "Runs" means that the automatic checks passed on that system or on an emulator of it. "Compiles" says nothing about running. Nothing here was tried on a real device unless it says so.
 
-| Target | Compiles | Links | Runs | State |
-|---|---|---|---|---|
-| Windows x86-64 | yes | yes | yes | released |
-| Linux x86-64 | yes | yes | yes (WSL, Ubuntu 26.04; program built against Ubuntu 22.04) | released |
-| Android 10+, arm64-v8a and x86_64 | yes | yes | yes: x86_64 in the emulator (Android 16), arm64-v8a on a Samsung S24 Ultra (version 0.2) | released |
-| Windows x86, 32 bits | yes | yes | yes | only a test of the 32-bit code |
-| Android 5+, armeabi-v7a (`-Plegacy=true`) | yes | yes | in the emulator (Android 11, whose translator runs ARMv7 code on x86): all checks but the choice of the folder at the first start. **No real device yet** | experimental |
-| Steam Deck, AppImage for x86-64 | the program for Linux | yes | the folder of the AppImage started in WSL; not tried on a Deck | workflow ready |
-| Linux ARM64 (Raspberry Pi 4 and 5), AppImage | all units | not yet | no | workflow ready |
-| PortMaster handhelds (ARM64) | as above | not yet | no | layout, start script and workflow ready |
-| macOS, Apple Silicon | all 626 units, with borrowed headers | yes, by LLVM's linker without the libraries of the system | no | workflow ready |
-| Nintendo Switch homebrew | not yet | no | no | toolchain file and workflow written, never tried |
+| Target | Built | Runs | State |
+|---|---|---|---|
+| Windows x86-64 | here | yes, with the game: all checks, the campaign to the credits | released |
+| Linux x86-64, `tar.gz` and AppImage | GitHub, Debian 11 | yes, with the game (WSL, Ubuntu 26.04). Not tried on a Steam Deck | released |
+| Android 10+, arm64-v8a and x86_64 | here | yes: x86_64 in the emulator (Android 16), arm64-v8a on a Samsung S24 Ultra (version 0.2) | released |
+| Android 5+, armeabi-v7a (`-Plegacy=true`) | here | yes, on a **real tablet**: Samsung Galaxy Tab A of 2016 (Android 8.1, Mali-T830, 2 GB). All checks but the choice of the folder at the first start; 53 to 60 frames in a second at 1920x1200 | released since 0.2.1 |
+| Windows x86, 32 bits | here | yes | only a test of the 32-bit code |
+| Linux ARM64 (Raspberry Pi 4 and 5), `tar.gz` and AppImage | GitHub, on ARM64 | started without the game there. Not played, no Pi yet | released as experimental |
+| PortMaster handhelds (ARM64) | the same program | not on a handheld | released as experimental |
+| macOS 11+, Apple Silicon | GitHub, on a Mac | started without the game there (OpenGL 4.1 of Apple). Not played | released as experimental |
+| Nintendo Switch homebrew | GitHub, devkitPro | **never started anywhere** | released as experimental |
 
-"Workflow ready": `.github/workflows/port.yml` builds it on a machine of that kind and starts it there without the game (`port/tests/empty.py`: all modules, classes, OpenGL and sound). It has not run yet. See the last section.
+"Started without the game": `port/tests/empty.py`, all modules, classes, OpenGL and sound. It shows that a build is sound, not that the game can be played.
 
 ## Which OpenGL
 
@@ -35,7 +34,7 @@ What was compared, always with the picture of OpenGL 3.3:
 | Mesa llvmpipe, Linux | the same | 0.012% off by more than 8 |
 | Android emulator | the same as the PC | device of only 2.0: the same as the PC |
 
-All of these drivers are modern. They hold to the rules of ES 2.0 but have more room and precision than an old GPU. **No real GPU of the ES 2.0 time (Mali-400, Adreno 2xx, PowerVR SGX, VideoCore IV) was tried**, and nothing is known about the speed there.
+All of these drivers are modern. They hold to the rules of ES 2.0 but have more room and precision than an old GPU. **No real GPU of the ES 2.0 time (Mali-400, Adreno 2xx, PowerVR SGX, VideoCore IV) was tried**, and nothing is known about the speed there. On the Mali-T830 the path for ES 2.0 is as fast as that for ES 3.0.
 
 What ES 2.0 does in another way:
 
@@ -71,6 +70,9 @@ The emulator of Android 11 (32-bit x86 with a translator for ARMv7) runs it: pic
 32-bit Android gives memory above 2 GB, and there `mbio_t` read nothing, because the end of a block "of unknown size" (0x7fffffff bytes) lay behind the last address; every level crashed while it was loaded (`overlay.json`).
 The variables for the folders are now set through SDL, since the translator keeps an environment of its own for the ARM side. A translator says nothing about alignment, the graphics driver or the speed of a real ARMv7 device.
 
+The Galaxy Tab A does: no fault of alignment, pictures at most 0.06 of 255 away from those of the PC, and 23 frames in a second at first. What the port had made slow, for all systems with OpenGL ES, is in `ARCHITECTURE.md`, "What it costs".
+Memory and speed below that tablet are unknown.
+
 ## Linux ARM64, Raspberry Pi
 
     cmake -S port -B out -G Ninja -DCMAKE_TOOLCHAIN_FILE=<absolute path>/port/toolchain-linux.cmake -DDUKEMP_SDL=<SDL3 for ARM64> -DDUKEMP_XIPH=<folder> -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -98,16 +100,21 @@ a picture, a README and the checks of the PortMaster project; a device. SDL3 has
 What had to change is small: `tools/modules.py` moves the lists of constructors itself, because `llvm-objcopy` cannot rename sections of Mach-O, and takes their ends from Apple's linker (`section$start$`); three differences of the C library; the operator new of the engine is hidden,
 so that the libraries of the system keep theirs. OpenGL is deprecated there but goes up to 4.1 core, so the 3.3 path is used. Played as on Linux: the folder `dukemp` lies in the folder of the game.
 The program is signed only ad hoc: the user has to allow it (`xattr -dr com.apple.quarantine dukemp`). An app that starts without that needs a paid account at Apple.
-Functions with `...` get their arguments in another way than elsewhere; a call through a pointer of the wrong type would show only in the game.
+GitHub's Mac builds and starts it. Functions with `...` get their arguments in another way than elsewhere; a call through a pointer of the wrong type would show only in the game.
 
 ## Nintendo Switch homebrew
 
 SDL's own documentation speaks only of a port under an agreement with Nintendo, but devkitPro has a public one for homebrew: branch `switch-sdl-3.4` of [devkitPro/SDL](https://github.com/devkitPro/SDL), with window, OpenGL ES through Mesa, touch, gamepads and sound. It is not among their packages, so it is built
 with the port. With it `platform/sdl_*.cpp` can stay as they are. `toolchain-switch.cmake` lets Clang compile (src/ needs `-fms-extensions` and `-ivfsoverlay`, which the GCC of devkitA64 does not have) against the headers of devkitA64, and that GCC links. The result is `dukemp.nro`, meant for `sdmc:/switch/dukemp/`
 inside or beside the files of the game.
-Nothing of this has been compiled: it needs devkitPro. Open after that: the stack of the main thread, the memory that the homebrew menu leaves (a start through a game gives all of it), and a console. No emulator was looked at.
+The workflow builds it in the container of devkitPro. Nobody has started it. Open: the stack of the main thread, the memory that the homebrew menu leaves (a start through a game gives all of it), and a console. No emulator was looked at.
+
+## Faults that only another platform showed
+
+`duke_base.dll` calls nine functions of `pmd.dll` as if their names were variables with an address in them: the original jumps to an address made of the first bytes of the import stub (0x10de20: `call dword ptr [0x11d92a]`). Only the classes `decal_pmd` and `ui_modelview` do it, and no file of the game uses them,
+so nobody ever saw the crash. The linker for ARM64 refused it. The port calls the functions (`overlay.json`); `src/` keeps the fault, because it has to give the original bytes.
 
 ## The workflow
 
-`.github/workflows/port.yml` has four builds: Linux x86-64 and ARM64 in Debian 11, macOS, Switch. It is started by hand (`gh workflow run port.yml`), takes every source at a fixed commit (`port/ci/fetch.sh`), and leaves the programs as artifacts of the run; it releases nothing.
+`.github/workflows/port.yml` has four builds: Linux x86-64 and ARM64 in Debian 11, macOS, Switch. It is started by hand (`gh workflow run port.yml`), takes every source at a fixed commit (`port/ci/fetch.sh`), and leaves the programs as artifacts of the run (`gh run download`); it releases nothing. `port/tools/release.py --built` packs them. A Mac can take a long time to become free: a job that waited 15 minutes ends as cancelled and has to be started again.
 **No file of the game goes there.** `empty.py` writes a few lines of its own in the place of the settings, and with them the engine loads all modules, registers its 273 classes, opens OpenGL and sound, and ends. That shows that a build is sound; the pictures and the game need the files, so `tests/run.py` on a real device.

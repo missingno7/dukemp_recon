@@ -136,7 +136,7 @@ def main():
                 clean(n, z.read(n))
                 if n.endswith('.zipfs'): raise SystemExit(f'{n}: data of the game')
         made.append(name)
-    (a.out / 'THIRD-PARTY.txt').write_bytes(licences(a, False).encode())
+    (a.out / 'THIRD-PARTY.txt').write_bytes(licences(a, False, {'Start of the AppImages': 'type2-runtime of the AppImage project, MIT licence, with squashfuse (BSD), libfuse (GNU LGPL 2.1), zstd (BSD), zlib and musl (MIT) in it. Texts and sources:\nhttps://github.com/AppImage/type2-runtime'} if a.built else {}).encode())
     lines = [f'{hashlib.sha256((a.out / n).read_bytes()).hexdigest()}  {n}' for n in made]; (a.out / 'SHA256SUMS.txt').write_text('\n'.join(lines) + '\n', newline='\n')
     print('\n'.join(f'{(a.out / n).stat().st_size:>10,}  {n}' for n in made)); print('\n'.join(lines))
 

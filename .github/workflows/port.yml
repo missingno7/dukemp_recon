@@ -118,7 +118,7 @@ jobs:
       - name: Tools
         run: |
           apt-get update -q
-          apt-get install -qy --no-install-recommends git clang cmake ninja-build python3 ca-certificates
+          apt-get install -qy --no-install-recommends git clang cmake ninja-build python3 ca-certificates curl
       - uses: actions/checkout@v7
       - name: Libraries
         run: sh port/ci/fetch.sh "$SDL_SWITCH" "$OGG" "$VORBIS" https://github.com/devkitPro/SDL
@@ -131,10 +131,8 @@ jobs:
           cmake -S port -B out -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/port/toolchain-switch.cmake" -DDUKEMP_SDL="$PWD/../deps/sdl" -DDUKEMP_XIPH="$PWD/../deps/xiph" -DCMAKE_BUILD_TYPE=RelWithDebInfo
           ninja -C out -k 0 main
           ls -l out/dukemp.nro
-          mkdir -p packages/licences  # of what is linked into it
-          ls "$DEVKITPRO/portlibs/switch/licenses" "$DEVKITPRO/libnx" "$DEVKITPRO/devkitA64/share" || true
-          cp -r "$DEVKITPRO"/portlibs/switch/licenses/. packages/licences/ || true
-          cp "$DEVKITPRO"/libnx/LICENSE* packages/licences/ || true
+          mkdir -p packages
+          sh port/ci/switch-licences.sh packages/licences
           cp out/dukemp.nro packages/
       - uses: actions/upload-artifact@v7
         with:

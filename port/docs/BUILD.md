@@ -39,7 +39,7 @@ Needs Clang (21 was used), binutils and Python 3. `-DDUKEMP_SYSROOT=` takes head
 
 ## A release
 
-Build all three from a clean copy of the committed source, strip the program for Linux, then `port/tools/release.py`. It packs the programs with their instructions and licences and stops when one of them names a folder of this computer.
+Build Windows and both APKs from a clean copy of the committed source, take the other programs from a run of `.github/workflows/port.yml` at the same commit (`gh run download RUN -D BUILT`; Linux x86-64 too, it needs only glibc 2.31), then `port/tools/release.py ... --built BUILT`. It packs the programs with their instructions and licences and stops when one of them names a folder of this computer.
 It signs the APK with the key of the releases (`port/tools/sign_apk.py`), which lies outside the repository, in `dukemp-signing` of the user's home folder. An APK signed with it goes over the first one of version 0.1, which had
 the debug key; afterwards no build with the debug key goes over it any more, so APKs for that device need `sign_apk.py` too.
 
